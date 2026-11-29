@@ -8,6 +8,7 @@
     { "source": "/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/trip", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/trip/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/your-call/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/hq", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/hq/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/reports", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
@@ -154,6 +155,8 @@
     { "source": "/chauffeur/", "destination": "/chauffeur/index.html" },
     { "source": "/ground-transportation", "destination": "/ground-transportation/index.html" },
     { "source": "/ground-transportation/", "destination": "/ground-transportation/index.html" },
+    { "source": "/your-call/:code", "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code" },
+    { "source": "/your-call/:code/", "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code" },
     {
       "has": [{ "type": "host", "value": "aichauffeur.ai" }],
       "source": "/demo",
