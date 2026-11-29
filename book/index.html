@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0F">
 
-<title>Book the AVA Strategy Call — 20 Minutes | AI Voice Agency</title>
-<meta name="description" content="Book the AVA strategy call. 20 minutes on the phone: we go over your calls, how you want jobs booked, and your full price.">
+<title>Book the AVA Discovery Call · 20 Minutes | AI Voice Agency</title>
+<meta name="description" content="Book the AVA Discovery Call. 20 minutes on the phone: we go over your calls, how you want jobs booked, and your full price.">
 <link rel="canonical" href="https://aivoiceagency.ai/book">
 <meta name="robots" content="index, follow">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Book the AVA Strategy Call — 20 Minutes | AI Voice Agency">
-<meta property="og:description" content="Book the AVA strategy call. 20 minutes on the phone.">
+<meta property="og:title" content="Book the AVA Discovery Call · 20 Minutes | AI Voice Agency">
+<meta property="og:description" content="Book the AVA Discovery Call. 20 minutes on the phone.">
 <meta property="og:url" content="https://aivoiceagency.ai/book">
 <meta property="og:site_name" content="AI Voice Agency">
 <meta property="og:image" content="https://aivoiceagency.ai/og-aivoiceagency.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Book the AVA Strategy Call — 20 Minutes | AI Voice Agency">
-<meta name="twitter:description" content="Book the AVA strategy call. 20 minutes on the phone.">
+<meta name="twitter:title" content="Book the AVA Discovery Call · 20 Minutes | AI Voice Agency">
+<meta name="twitter:description" content="Book the AVA Discovery Call. 20 minutes on the phone.">
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%2300D4FF'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%2300D4FF' stroke-opacity='.35' stroke-width='2'/%3E%3C/svg%3E">
 <script>(function(){try{var t=localStorage.getItem('bs-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F4F6FA')}}catch(e){}})()</script>
@@ -281,9 +281,9 @@
 <!-- /BRIDGE:CRUMB -->
 
 <main>
-  <a class="home-back" href="/" data-event="home_back_book"><span aria-hidden="true">&larr;</span> Back to the homepage</a>
+  <a class="home-back" href="/" data-back data-event="home_back_book"><span aria-hidden="true">&larr;</span> Back</a>
   <div class="lead">
-    <h1>Book the AVA strategy call</h1>
+    <h1>Book the AVA Discovery Call</h1>
     <p><strong>20 minutes on the phone.</strong> We go over your calls, how you want jobs booked, and your full price.</p>
   </div>
 
@@ -462,6 +462,21 @@
   addEventListener('blur', onBlur);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+})();
+</script>
+
+<!-- Nov 29 2026 · Shane: the back button. "Back" returns to the page the visitor came from on this site;
+     opened fresh (or from another site) it is a plain link to the homepage. No JS: the link still goes home. -->
+<script>
+(function(){
+  var b = document.querySelector('[data-back]');
+  if (!b) return;
+  b.addEventListener('click', function(e){
+    var r = document.referrer, o = location.origin + '/';
+    if (!r || r.indexOf(o) !== 0 || r.split('#')[0] === location.href.split('#')[0]) return; /* no earlier page here: home */
+    e.preventDefault();
+    if (history.length > 1) history.back(); else location.href = r;
+  });
 })();
 </script>
 

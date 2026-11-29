@@ -16,7 +16,7 @@
 //   BODY (300–450 words):
 //   <paragraphs separated by blank lines; lines starting "1." "2." … become an <ol>>
 //   FAQ (3 pairs, one line each):
-//   Q: … A: …        (three lines)
+//   Q: … A: …        (three lines; two when a pair was cut)
 //   CTA: <one line>
 //
 // FILES
@@ -39,10 +39,10 @@
 //   ".answer" as its answer-box component, so the paste's "answer" would paint the
 //   whole page as a bordered panel). Visible order: breadcrumb
 //   (Answers > question) · H1 = question · META verbatim · BODY · H2 "Questions"
-//   with the three pairs (Q <h3>, A <p>) · the CTA line · "See pricing" · the
+//   with the pairs (Q <h3>, A <p>) · the CTA line · "See pricing" · the
 //   site's book button · "Last reviewed: <build date>".
 //   Schema: Organization + WebSite (the site's spine, copied from the shell) +
-//   WebPage + FAQPage (the three pairs verbatim) + BreadcrumbList. Every claim
+//   WebPage + FAQPage (the pairs verbatim) + BreadcrumbList. Every claim
 //   string is a verbatim substring of the page's visible text (checked here),
 //   and tools/validate_jsonld.py must report 0 errors or nothing is written.
 //
@@ -81,7 +81,7 @@ const SITES = {
     key: 'ava', host: 'aivoiceagency.ai', brand: 'AI Voice Agency', prefix: 'AVA BRICK',
     dir: '', shell: 'pricing/index.html',
     sitemap: 'sitemap.xml', llms: 'llms.txt',
-    pricing: '/pricing', book: { href: '/book', label: 'Book the AVA strategy call' },
+    pricing: '/pricing', book: { href: '/book', label: 'Book the AVA Discovery Call' },
     foreignPhone: /414\)?[\s.-]*775[\s.-]*0019/,
   },
 };
@@ -184,7 +184,7 @@ function parseBrick(text, site) {
   if (!title) errs.push('TITLE is empty');
   if ([...meta].length > 155) errs.push(`META is ${[...meta].length} chars (max 155)`);
   if (!meta) errs.push('META is empty');
-  if (faq.length !== 3) errs.push(`FAQ has ${faq.length} pairs (want exactly 3)`);
+  if (faq.length < 2 || faq.length > 3) errs.push(`FAQ has ${faq.length} pairs (want 2 or 3)`);
   if (!cta) errs.push('CTA is empty');
 
   // BODY: blocks split on blank lines; runs of "1." lines become one <ol>.
