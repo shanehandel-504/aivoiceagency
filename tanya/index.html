@@ -32,12 +32,12 @@ h1 span{color:var(--c)}
 .stage{justify-self:center;width:min(100%,340px);border-radius:0;padding:6px;background:rgba(0,212,255,.28)}
 .stage{position:relative;isolation:isolate}
 .bead{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
-.bead::before{content:"";position:absolute;left:50%;top:50%;width:300%;height:300%;margin:-150% 0 0 -150%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(255,255,255,.95) 88%,#00D4FF 92%,transparent 96%);opacity:0}
+.bead::before{content:"";position:absolute;left:50%;top:50%;width:300%;height:300%;margin:-150% 0 0 -150%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(238,240,244,.7) 88%,rgba(0,212,255,.85) 92%,transparent 96%);opacity:0}
 .stage::after{content:"";position:absolute;inset:-2px;border:2px solid var(--c);opacity:0;pointer-events:none;z-index:2}
-.glow-ready .bead::before{animation:spin 3.2s linear infinite;opacity:1}
-.glow-ready .stage::after{animation:ring 3.2s ease-out infinite}
+.glow-ready .bead::before{animation:spin 9s linear infinite;opacity:1}
+.glow-ready .stage::after{animation:ring 6s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes ring{0%,62%{opacity:0;transform:scale(1)}64%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.09)}}
+@keyframes ring{0%,40%{opacity:0;transform:scale(1)}55%{opacity:.45;transform:scale(1.01)}100%{opacity:0;transform:scale(1.05)}}
 .screen{z-index:1;position:relative;border-radius:0;overflow:hidden;background:#000;aspect-ratio:720/1558}
 video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .cover{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -83,12 +83,14 @@ h2 span{color:var(--cd)}
 .drop i{position:absolute;left:50%;bottom:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);opacity:0;transform:translateY(-72px)}
 .drop i::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--c);opacity:0}
 .glow-ready .drop.live i{animation:fall .7s cubic-bezier(.5,0,.75,0) forwards}
-.glow-ready .drop.live i::after{animation:beat 2.4s ease-out .7s infinite}
+.glow-ready .drop.live i::after{animation:beat 5s ease-in-out .7s infinite}
 @keyframes fall{to{opacity:1;transform:translateY(6px)}}
-@keyframes beat{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(4)}}
+@keyframes beat{0%{opacity:.6;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
 .card{transition:border-color .3s,transform .3s}
 .glow-ready .card.in{animation:wake .9s ease-out both}
 @keyframes wake{0%{opacity:.5;transform:translateY(8px)}60%{opacity:1;border-color:var(--c)}100%{opacity:1;transform:none}}
+.callb{width:100%;margin-top:14px;min-height:56px;font-size:18px}
+.opt .num{display:block;margin-top:8px;font-size:22px}
 .full{margin:12px 0 0;color:var(--dim);font-size:15px}.full a{color:var(--c)}
 @media(max-width:820px){.cal iframe{min-height:100svh}}
 footer{background:var(--void);color:var(--dim);font-size:14px;padding:26px 0 40px;border-top:1px solid rgba(238,240,244,.1)}
@@ -106,12 +108,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <p class="lede">Here are ideas from mild to wild to help you make money now, then grow in any direction you want. Pick one, or pick a few.</p>
       <div class="cta">
         <a class="b p" href="#book" data-event="book_click_hero">Pick a time to talk</a>
-        <a class="b" href="/tanya/ideas-for-tanya.pdf" data-event="view_pdf_hero">View the PDF</a>
+        <a class="b" href="tel:+14142408930" data-event="tel_tap_hero">Call the demo</a>
       </div>
     </div>
     <div>
       <div class="stage"><span class="bead" aria-hidden="true"></span><div class="screen">
-        <video id="v" src="/tanya/tanya-listen.mp4" poster="/tanya/poster.jpg" playsinline preload="metadata" controls></video>
+        <video id="v" src="/tanya/tanya-listen-v2.mp4" poster="/tanya/poster.jpg" playsinline preload="metadata"></video>
         <button class="cover" id="cv" aria-label="Play the voice note"><img src="/tanya/poster.jpg" alt=""></button>
       </div></div>
       <div class="cap">Tap to play · about 6 minutes</div>
@@ -135,8 +137,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <h3 class="sub">More ideas</h3>
   <div class="grid" id="ideas"></div>
   <div class="pdf">
-    <a class="b p" href="/tanya/ideas-for-tanya.pdf" data-event="view_pdf_ideas">View the PDF</a>
-    <a class="b" href="/tanya/ideas-for-tanya.pdf" download="Ideas-for-Tanya.pdf" data-event="download_pdf_ideas">Download the PDF</a>
+    <a class="b p" href="/tanya/ideas-for-tanya.pdf" data-event="view_pdf_ideas">Open the PDF</a>
+    <a class="b" href="tel:+14142408930" data-event="tel_tap_ideas">Call the demo</a>
   </div>
 </div></section>
 
@@ -148,7 +150,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div>
       <div class="opt"><h3>Pick a time</h3><p>Choose any open slot on the calendar and you're set.</p></div>
       <div class="opt"><h3>Or text me</h3><p>Send me a time that works today or tomorrow and I'll call you.</p></div>
-      <div class="opt"><h3>Hear a voice agent</h3><p>Call and ask about a last-minute showing for an out-of-town buyer.</p><a class="num" href="tel:+14142408930">414-240-8930</a></div>
+      <div class="opt"><h3>Hear a voice agent</h3><p>Call and ask about a last-minute showing for an out-of-town buyer.</p><a class="b p callb" href="tel:+14142408930" data-event="tel_tap_book">Tap to call the demo</a><span class="num">414-240-8930</span></div>
     </div>
     <button class="b p open" id="oc" data-event="book_click_reveal">Pick a time</button>
       <div class="cal" id="cal" hidden><iframe data-src="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg" id="aCIv7rUnCGrysobt6Mlg_tanya" title="Pick a time" scrolling="no"></iframe></div>
@@ -183,7 +185,7 @@ document.querySelectorAll('.drop,.card').forEach(el=>io.observe(el));
 const oc=document.getElementById('oc'),cal=document.getElementById('cal');
 oc.addEventListener('click',()=>{const f=cal.querySelector('iframe');f.src=f.dataset.src;cal.hidden=false;oc.remove();});
 const v=document.getElementById('v'),cv=document.getElementById('cv');
-cv.addEventListener('click',()=>{cv.remove();v.play().catch(()=>{});});
+cv.addEventListener('click',()=>{cv.remove();v.controls=true;v.play().catch(()=>{});});
 window.addEventListener('load',()=>document.body.classList.add('glow-ready'));
 }
 </script>
