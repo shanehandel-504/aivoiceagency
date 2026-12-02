@@ -66,6 +66,7 @@ NAV = '''<!-- BRIDGE:NAV -->
         <a href="/professional-services">AI receptionist for professional services</a>
         <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
         <a href="/ground-transportation">AI receptionist for transportation</a>
+        <a href="/solar">AI phone agent for solar companies</a>
       </div>
     </div>
     <div class="bnav-group">
@@ -103,6 +104,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/professional-services">AI receptionist for professional services</a>
           <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
           <a href="/ground-transportation">AI receptionist for transportation</a>
+          <a href="/solar">AI phone agent for solar companies</a>
         </div>
       </details>
       <details class="bfoot-col" open>
@@ -207,6 +209,7 @@ PAGES = [
     dict(f='professional-services/index.html',             kind='circulant', trail=V+[('Professional Services', None)], pill=P('plumbing', 'JOB BOOKED', 'TMRW 7:00 AM', 'circ')),
     dict(f='hospitality/index.html',                       kind='circulant', trail=V+[('Hospitality', None)], pill=P('plumbing', 'JOB BOOKED', 'TMRW 7:00 AM', 'circ')),
     dict(f='ground-transportation/index.html',             kind='circulant', trail=V+[('Transportation', None)], pill=P('black-car', 'SENT TO DISPATCH', 'TMRW 4:30 AM', 'circ')),
+    dict(f='solar/index.html',                             kind='circulant', trail=V+[('Solar', None)], pill=None),
     dict(f='milwaukee/index.html',                         kind='circulant', trail=W+[('Milwaukee', None)]),
     dict(f='madison/index.html',                           kind='circulant', trail=W+[('Madison', None)]),
     dict(f='green-bay/index.html',                         kind='circulant', trail=W+[('Green Bay', None)]),
