@@ -190,18 +190,25 @@ button.go:disabled{opacity:.6;cursor:wait}
         var rec,chunks=[],secs=0,timer;
         try{rec=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);}catch(e){rec=new MediaRecorder(stream);}
         rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        var me;
         rec.onstop=function(){
-          clearInterval(timer);stream.getTracks().forEach(function(t){t.stop();});if(active&&active.n===n)active=null;
+          clearInterval(timer);stream.getTracks().forEach(function(t){t.stop();});if(active===me)active=null;
+          var done=me.onDone||function(){};
           var mt=(rec.mimeType||type||'audio/webm').split(';')[0],blob=new Blob(chunks,{type:mt});
-          if(!blob.size){show('idle');rm.className='rmsg bad';rm.textContent='Nothing was recorded. Try again.';return;}
+          if(!blob.size){show('idle');rm.className='rmsg bad';rm.textContent='Nothing was recorded. Try again.';done();return;}
           dropVoice(n);tries[n]=(tries[n]||0)+1;
           var name=('0'+n).slice(-2)+'-'+SLUG[n]+(tries[n]>1?'-'+tries[n]:'')+'.'+extOf(mt);
           var f;try{f=new File([blob],name,{type:mt});}catch(e){f=blob;f.name=name;}
           var before=queue.length;add([f]);var q=queue[before];q.voice=n;
           var url=URL.createObjectURL(blob);au.src=url;voices[n]={q:q,url:url,name:name};
-          show('done');rm.className='rmsg';rm.textContent='Voice note ready ('+clock(secs)+'). It sends when you tap "Send it to us".';
+          var len=clock(secs);show('done');rm.className='rmsg';rm.textContent='Saving your voice note ('+len+')...';
+          upload(q).then(function(){if(voices[n]&&voices[n].q===q)rm.textContent='Voice note saved ('+len+'). Tap "Send it to us" when you are done.';},
+            function(){if(voices[n]&&voices[n].q===q){rm.className='rmsg bad';rm.textContent='Voice note not saved yet. It will try again when you tap "Send it to us".';}});
+          done();
         };
-        rec.start(1000);active={n:n,stopNow:function(){if(rec.state!=='inactive')rec.stop();}};
+        me={n:n,stopNow:function(){if(rec.state!=='inactive')rec.stop();else if(me.onDone)me.onDone();}};
+        try{rec.start(1000);}catch(e){stream.getTracks().forEach(function(t){t.stop();});rm.className='rmsg bad';rm.textContent='This browser cannot record here. Please type your answer.';return;}
+        active=me;
         show('rec');tm.textContent='Recording 0:00';rm.textContent='';
         timer=setInterval(function(){secs++;tm.textContent='Recording '+clock(secs);if(secs>=900)rec.stop();},1000);
         stop.onclick=function(){if(rec.state!=='inactive')rec.stop();};
@@ -214,6 +221,15 @@ button.go:disabled{opacity:.6;cursor:wait}
 
   function api(body){return fetch('/api/portal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error('api');return j;});});}
   function upload(q){
+    if(q.done)return Promise.resolve();
+    if(q.p)return q.p;
+    q.p=upload1(q).then(function(r){q.p=null;return r;},function(e){q.p=null;throw e;});
+    return q.p;
+  }
+  window.addEventListener('beforeunload',function(e){
+    if(active||queue.some(function(q){return q.voice&&!q.done;})){e.preventDefault();e.returnValue='';}
+  });
+  function upload1(q){
     var stEl=q.li.querySelector('.st'),bar=q.li.querySelector('.bar b');
     stEl.className='st';stEl.textContent='Starting';
     return api({action:'open',name:q.f.name,mime:q.f.type||'application/octet-stream',size:q.f.size}).then(function(j){
@@ -233,10 +249,14 @@ button.go:disabled{opacity:.6;cursor:wait}
   var go=document.getElementById('go'),msg=document.getElementById('msg');
   go.addEventListener('click',function(){
     go.disabled=true;msg.className='msg';msg.textContent='Sending...';
-    var pending=queue.filter(function(q){return !q.done}),fails=0,sent=0;
-    pending.reduce(function(p,q){return p.then(function(){return upload(q).then(function(){sent++},function(){fails++});});},Promise.resolve())
+    var fails=0,sent=0,pending;
+    var stopFirst=active?new Promise(function(r){active.onDone=r;active.stopNow();}):Promise.resolve();
+    stopFirst.then(function(){pending=queue.filter(function(q){return !q.done});
+      sent=queue.filter(function(q){return q.done&&!q.reported}).length;
+      return pending.reduce(function(p,q){return p.then(function(){return upload(q).then(function(){sent++},function(){fails++});});},Promise.resolve());})
     .then(function(){return api({action:'submit',files:sent,text:answers(),test:/[?&]zz=1(&|$)/.test(location.search)});})
     .then(function(){
+      queue.forEach(function(q){if(q.done)q.reported=true;});
       if(fails){msg.className='msg bad';msg.textContent='Your answers are in. '+fails+' file(s) did not send. Tap Send to try them again.';}
       else{msg.className='msg ok';msg.textContent='Got it. Shane has it now. You can come back and add more.';}
     }).catch(function(){msg.className='msg bad';msg.textContent='That did not go through. Check your signal and tap Send again.';})
