@@ -170,7 +170,7 @@ button.go:disabled{opacity:.6;cursor:wait}
     go.disabled=true;msg.className='msg';msg.textContent='Sending...';
     var pending=queue.filter(function(q){return !q.done}),fails=0,sent=0;
     pending.reduce(function(p,q){return p.then(function(){return upload(q).then(function(){sent++},function(){fails++});});},Promise.resolve())
-    .then(function(){return api({action:'submit',files:sent,text:answers()});})
+    .then(function(){return api({action:'submit',files:sent,text:answers(),test:/[?&]zz=1(&|$)/.test(location.search)});})
     .then(function(){
       if(fails){msg.className='msg bad';msg.textContent='Your answers are in. '+fails+' file(s) did not send. Tap Send to try them again.';}
       else{msg.className='msg ok';msg.textContent='Got it. Shane has it now. You can come back and add more.';}
