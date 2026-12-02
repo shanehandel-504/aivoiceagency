@@ -61,6 +61,18 @@ button.go:disabled{opacity:.6;cursor:wait}
 .msg{margin-top:16px;font-size:18px;min-height:27px}
 .msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
 .foot{margin-top:64px;color:var(--muted);font-size:14px}
+.rec{margin:10px 0 0 38px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.free .rec{margin-left:0}
+.rec button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:0;font:600 15px 'Space Grotesk',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.rec button:hover{border-color:var(--accent)}
+.rec .mic i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
+.rec .stop{border-color:var(--accent);color:var(--accent)}
+.rec .stop i{width:10px;height:10px;background:var(--accent);display:inline-block}
+.rec .tm{font-variant-numeric:tabular-nums;color:var(--text);font-size:15px}
+.rec audio{height:40px;max-width:100%;flex:1 1 220px}
+.rec .rmsg{flex-basis:100%;font-size:14px;color:var(--muted)}
+.rec .rmsg.bad{color:var(--red)}
+.rec [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -68,7 +80,7 @@ button.go:disabled{opacity:.6;cursor:wait}
 <main class="wrap">
   <div class="brand">AI Voice Agency</div>
   <h1>Hi Tanya. Here is what we need to build your plan.</h1>
-  <p class="lede">Tick each box as you go, type your answers under each line, and drop your files at the bottom. This page saves on your phone, so you can come back and add more.</p>
+  <p class="lede">Tick each box as you go. Type your answer under each line, or tap Record and just talk. Drop your files at the bottom. Your ticks and typing save on your phone, so you can come back and add more.</p>
   <a class="pdf" href="/tanya/ideas-for-tanya.pdf" target="_blank" rel="noopener"><b>Your ideas PDF</b><span>Open it &rarr;</span></a>
 
   <h2>Your to-do list</h2>
@@ -78,6 +90,7 @@ button.go:disabled{opacity:.6;cursor:wait}
   <div class="free">
     <h2><label for="a-free">Anything else we should know</label></h2>
     <textarea id="a-free" data-key="free" placeholder="Type here"></textarea>
+    <div class="rec-slot" data-n="11"></div>
   </div>
 
   <h2>Your files</h2>
@@ -118,7 +131,7 @@ button.go:disabled{opacity:.6;cursor:wait}
   ITEMS.forEach(function(t,i){
     var n=i+1,li=document.createElement('li');li.className='item';
     li.innerHTML='<label class="chk"><input type="checkbox" data-c="'+n+'"><span class="n">'+n+'.</span><span class="t"></span></label>'+
-      '<label class="ans"><span>Your answer</span><textarea data-key="a'+n+'"></textarea></label>';
+      '<label class="ans"><span>Your answer</span><textarea data-key="a'+n+'"></textarea></label><div class="rec-slot" data-n="'+n+'"></div>';
     li.querySelector('.t').textContent=t;
     ol.appendChild(li);
   });
@@ -148,6 +161,57 @@ button.go:disabled{opacity:.6;cursor:wait}
   ['dragleave','drop'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.remove('over');});});
   drop.addEventListener('drop',function(ev){if(ev.dataTransfer&&ev.dataTransfer.files)add(ev.dataTransfer.files);});
 
+  // ---- voice notes: one recorder under each answer box; the note uploads with Send ----
+  var SLUG=['','listing-rules','brokerage-portal','onboarding-docs','daily-leads','lead-split','google-business-profile','profile-links','open-house','neighborhood-videos','dropbox','anything-else'];
+  var voices={},active=null,tries={};
+  function pickType(){
+    if(!window.MediaRecorder)return null;
+    var c=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+    for(var i=0;i<c.length;i++){if(!MediaRecorder.isTypeSupported||MediaRecorder.isTypeSupported(c[i]))return c[i];}
+    return '';
+  }
+  function extOf(t){t=t||'';return t.indexOf('mp4')>-1||t.indexOf('aac')>-1?'m4a':t.indexOf('ogg')>-1?'ogg':'webm';}
+  function clock(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+  function dropVoice(n){var v=voices[n];if(!v)return;if(!v.q.done){queue.splice(queue.indexOf(v.q),1);v.q.li.remove();}if(v.url)URL.revokeObjectURL(v.url);delete voices[n];}
+  document.querySelectorAll('.rec-slot').forEach(function(slot){
+    var n=+slot.getAttribute('data-n'),box=document.createElement('div');box.className='rec';
+    box.innerHTML='<button type="button" class="mic" data-event="voice_record_portal"><i aria-hidden="true"></i>Record your answer</button>'+
+      '<span class="tm" hidden aria-live="off"></span><button type="button" class="stop" hidden><i aria-hidden="true"></i>Stop</button>'+
+      '<audio controls preload="metadata" hidden></audio><button type="button" class="redo" hidden>Redo</button><span class="rmsg" role="status"></span>';
+    slot.appendChild(box);
+    var mic=box.querySelector('.mic'),stop=box.querySelector('.stop'),tm=box.querySelector('.tm'),au=box.querySelector('audio'),redo=box.querySelector('.redo'),rm=box.querySelector('.rmsg');
+    function show(state){mic.hidden=state!=='idle';stop.hidden=tm.hidden=state!=='rec';au.hidden=redo.hidden=state!=='done';}
+    function start(){
+      var type=pickType();
+      if(type===null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){rm.className='rmsg bad';rm.textContent='This browser cannot record here. Please type your answer.';return;}
+      if(active)active.stopNow();
+      rm.className='rmsg';rm.textContent='Asking for your microphone...';
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+        var rec,chunks=[],secs=0,timer;
+        try{rec=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);}catch(e){rec=new MediaRecorder(stream);}
+        rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        rec.onstop=function(){
+          clearInterval(timer);stream.getTracks().forEach(function(t){t.stop();});if(active&&active.n===n)active=null;
+          var mt=(rec.mimeType||type||'audio/webm').split(';')[0],blob=new Blob(chunks,{type:mt});
+          if(!blob.size){show('idle');rm.className='rmsg bad';rm.textContent='Nothing was recorded. Try again.';return;}
+          dropVoice(n);tries[n]=(tries[n]||0)+1;
+          var name=('0'+n).slice(-2)+'-'+SLUG[n]+(tries[n]>1?'-'+tries[n]:'')+'.'+extOf(mt);
+          var f;try{f=new File([blob],name,{type:mt});}catch(e){f=blob;f.name=name;}
+          var before=queue.length;add([f]);var q=queue[before];q.voice=n;
+          var url=URL.createObjectURL(blob);au.src=url;voices[n]={q:q,url:url,name:name};
+          show('done');rm.className='rmsg';rm.textContent='Voice note ready ('+clock(secs)+'). It sends when you tap "Send it to us".';
+        };
+        rec.start(1000);active={n:n,stopNow:function(){if(rec.state!=='inactive')rec.stop();}};
+        show('rec');tm.textContent='Recording 0:00';rm.textContent='';
+        timer=setInterval(function(){secs++;tm.textContent='Recording '+clock(secs);if(secs>=900)rec.stop();},1000);
+        stop.onclick=function(){if(rec.state!=='inactive')rec.stop();};
+      }).catch(function(){show('idle');rm.className='rmsg bad';rm.textContent='The microphone is blocked. Allow it in your browser settings, or type your answer.';});
+    }
+    mic.addEventListener('click',start);
+    redo.addEventListener('click',function(){au.pause();dropVoice(n);show('idle');rm.textContent='';start();});
+    show('idle');
+  });
+
   function api(body){return fetch('/api/portal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error('api');return j;});});}
   function upload(q){
     var stEl=q.li.querySelector('.st'),bar=q.li.querySelector('.bar b');
@@ -162,8 +226,9 @@ button.go:disabled{opacity:.6;cursor:wait}
     }).catch(function(){stEl.className='st bad';stEl.textContent='Did not send. Tap Send to try again.';throw new Error('up');});
   }
   function answers(){
-    var out=[];ITEMS.forEach(function(t,i){var n=i+1;out.push(n+'. '+t+'\n['+(st['c'+n]?'x':' ')+'] '+(st['a'+n]||'').trim());});
-    out.push('Anything else we should know:\n'+(st.free||'').trim());return out.join('\n\n');
+    function vn(n){var v=voices[n];return v&&v.q.done?'\nVoice note: '+v.name:'';}
+    var out=[];ITEMS.forEach(function(t,i){var n=i+1;out.push(n+'. '+t+'\n['+(st['c'+n]?'x':' ')+'] '+(st['a'+n]||'').trim()+vn(n));});
+    out.push('Anything else we should know:\n'+(st.free||'').trim()+vn(11));return out.join('\n\n');
   }
   var go=document.getElementById('go'),msg=document.getElementById('msg');
   go.addEventListener('click',function(){
