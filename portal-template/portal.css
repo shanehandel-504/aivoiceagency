@@ -279,3 +279,6 @@ body.pv-locked{overflow:hidden}
   .pv-light::before{left:-6px;right:-6px}
 }
 @media (prefers-reduced-motion:reduce){.pv-light,.pv-light::before{transition:none}}
+
+/* phone: hide the browser's own scroll bar where the browser allows it (the cyan light does that job) */
+@media (max-width:767px){html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}}
