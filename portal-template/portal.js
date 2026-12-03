@@ -31,7 +31,7 @@
   function clean(s) { return String(s || 'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 110); }
 
   // ---------- upload engine: one at a time, retry on failure ----------
-  var chain = Promise.resolve(), inflight = 0;
+  var chain = Promise.resolve(), inflight = 0, failed = 0;
   function api(body) {
     body.client = P.key;
     return fetch('/api/portal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -58,9 +58,9 @@
           bar.style.width = '100%'; barW.className = 'pv-bar ok'; stEl.className = 'st ok'; stEl.textContent = 'Sent';
           var k = String(line); (st.sent[k] = st.sent[k] || []).push(name); st.fresh++; save(); refresh(); return true;
         }, function () {
-          stEl.className = 'st bad'; stEl.textContent = 'Did not send';
+          stEl.className = 'st bad'; stEl.textContent = 'Did not send'; failed++;
           var r = el('button', { type: 'button', 'class': 'pv-btn retry', text: 'Retry' });
-          r.onclick = function () { r.remove(); inflight++; busy(); chain = chain.then(go).then(done, done); };
+          r.onclick = function () { r.remove(); failed--; inflight++; busy(); chain = chain.then(go).then(done, done); };
           stEl.appendChild(r); return false;
         });
     }
@@ -84,14 +84,16 @@
   function recorder(n, recBtn, box, line, list) {
     var lab = recBtn.querySelector('.lab'), labs = function (t, a) { lab.textContent = t; recBtn.setAttribute('aria-label', a); }, clk = el('span', { 'class': 'pv-clock', 'aria-live': 'off' }), audio = el('audio', { controls: true, preload: 'metadata', hidden: true });
     box.appendChild(clk); box.appendChild(audio);
-    var cur = null;
+    var cur = null, pending = false;
     function idle() { recBtn.setAttribute('aria-pressed', 'false'); labs('Record', 'Record your answer'); clk.textContent = ''; box.hidden = audio.hidden; }
     function start() {
       var type = pickType();
       if (type === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { line.className = 'pv-line bad'; line.textContent = 'This browser cannot record here. Please type your answer.'; return; }
       if (active && active !== cur) active.stop();
       line.className = 'pv-line'; line.textContent = 'Asking for your microphone...';
+      pending = true;
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        pending = false;
         var parts = [], m, t0 = Date.now(), timer, ended = false, me = {};
         try { m = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); } catch (e) { m = new MediaRecorder(stream); }
         function onHide() { if (document.visibilityState === 'hidden') me.stop(); }
@@ -122,9 +124,9 @@
         recBtn.setAttribute('aria-pressed', 'true'); labs('Stop', 'Stop recording'); box.hidden = false; audio.hidden = true; line.textContent = '';
         clk.textContent = 'Recording 0:00';
         timer = setInterval(function () { var s = (Date.now() - t0) / 1000; clk.textContent = 'Recording ' + clock(s); if (s >= 900) me.stop(); }, 250);
-      }).catch(function () { idle(); line.className = 'pv-line bad'; line.textContent = 'The microphone is blocked. Allow it in your browser settings, or type your answer.'; });
+      }).catch(function () { pending = false; idle(); line.className = 'pv-line bad'; line.textContent = 'The microphone is blocked. Allow it in your browser settings, or type your answer.'; });
     }
-    recBtn.addEventListener('click', function () { if (cur) cur.stop(); else start(); });
+    recBtn.addEventListener('click', function () { if (cur) cur.stop(); else if (!pending) start(); });
     idle(); box.hidden = true;
   }
 
@@ -211,7 +213,7 @@
     viewer = el('div', { 'class': 'pv-view', role: 'dialog', 'aria-modal': 'true', 'aria-label': P.pdf.title, hidden: true }, [
       el('div', { 'class': 'pv-view-top' }, [close, el('span', { text: P.pdf.title }), dl]), body]);
     close.onclick = function () { history.state && history.state.pv ? history.back() : view(false, true); };
-    viewer.addEventListener('keydown', function (e) { if (e.key === 'Escape') close.onclick(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !viewer.hidden) close.onclick(); });
     document.body.appendChild(viewer);
     window.addEventListener('popstate', function () { if (!viewer.hidden) view(false, true); });
   }
@@ -236,10 +238,12 @@
   sendBtn.onclick = function () {
     sending = true; sendBtn.disabled = true; sendMsg.className = 'pv-send-msg'; sendMsg.textContent = 'Sending...';
     var stop = active ? (active.stop(), active.done) : Promise.resolve();
+    var n = 0;
     stop.then(function () { return chain; })
-      .then(function () { return api({ action: 'submit', files: st.fresh, text: answers(), test: ZZ }); })
-      .then(function () { st.fresh = 0; save(); sendMsg.className = 'pv-send-msg ok'; sendMsg.textContent = P.doneLine; },
-        function () { sendMsg.className = 'pv-send-msg bad'; sendMsg.textContent = 'That did not go through. Check your signal and tap Send again.'; })
+      .then(function () { if (failed) throw new Error('failed'); n = st.fresh; })
+      .then(function () { return api({ action: 'submit', files: n, text: answers(), test: ZZ }); })
+      .then(function () { st.fresh = Math.max(0, st.fresh - n); save(); sendMsg.className = 'pv-send-msg ok'; sendMsg.textContent = P.doneLine; },
+        function () { sendMsg.className = 'pv-send-msg bad'; sendMsg.textContent = failed ? 'A file did not send. Tap Retry next to it, then tap Send again.' : 'That did not go through. Check your signal and tap Send again.'; })
       .then(function () { sending = false; sendBtn.disabled = false; busy(); });
   };
   window.addEventListener('beforeunload', function (e) { if (active || inflight) { e.preventDefault(); e.returnValue = ''; } });
