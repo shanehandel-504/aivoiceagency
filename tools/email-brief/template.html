@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>{{subject}}</title>
+<!-- AVA email look v2 (Dec 3 2026): same look as the client portal. Plus Jakarta Sans headings, Inter body, shaded cards. -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light only; supported-color-schemes: light only; }
+  body { margin:0; padding:0; background:#0A0A0F; -webkit-font-smoothing:antialiased; }
+  a { text-decoration:none; }
+  @media (max-width:620px) {
+    .wrap { width:100% !important; }
+    .pad { padding-left:16px !important; padding-right:16px !important; }
+    .cardpad { padding-left:18px !important; padding-right:18px !important; }
+    .h1 { font-size:30px !important; line-height:36px !important; }
+    .statv { font-size:26px !important; line-height:30px !important; }
+    .sys { display:inline-block !important; width:50% !important; padding-bottom:12px !important; }
+    .site { display:none !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0A0A0F;" bgcolor="#0A0A0F">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#0A0A0F;opacity:0;">{{preheader}}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A0A0F" style="background-color:#0A0A0F;">
+<tr><td align="center" style="padding:20px 0 36px 0;">
+
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#EEF0F4;">
+
+  <!-- HEADER -->
+  <tr><td align="center" class="pad" style="padding:4px 24px 0 24px;">
+    <img src="{{envelope_url}}" width="260" height="120" alt="Morning Brief" style="display:block;width:260px;height:120px;border:0;outline:none;">
+  </td></tr>
+  <tr><td align="center" class="pad" style="padding:10px 24px 0 24px;">
+    <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#8A93A2;"><span style="color:#00D4FF;">&#9679;</span>&nbsp; {{lock_line}}</div>
+    <div class="h1" style="font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:36px;line-height:42px;font-weight:700;letter-spacing:-0.8px;color:#EEF0F4;padding-top:10px;">{{date_label}}</div>
+    <div style="font-size:16px;line-height:25px;color:#C9CED8;padding-top:8px;">{{lede}}</div>
+    <div style="font-size:12px;line-height:18px;color:#8A93A2;padding-top:6px;">{{window_line}}</div>
+  </td></tr>
+
+  <!-- MONEY MOVE -->
+  <tr><td class="pad" style="padding:26px 24px 0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#141A1A" style="background-color:#141A1A;background-image:linear-gradient(180deg,#152320 0%,#0F1418 100%);border:1px solid rgba(46,230,168,0.22);border-top-color:rgba(46,230,168,0.40);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.45),0 14px 34px -8px rgba(0,0,0,.65);">
+      <tr><td class="cardpad" style="padding:22px 22px 22px 22px;">
+        <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#2EE6A8;">Today's money move</div>
+        <div style="font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:21px;line-height:29px;font-weight:700;letter-spacing:-0.3px;color:#EEF0F4;padding-top:8px;">{{money_move.text}}</div>
+        {{#money_move.button_url}}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;"><tr>
+          <td bgcolor="#2EE6A8" style="background-color:#2EE6A8;border-radius:8px;"><a href="{{money_move.button_url}}" style="display:inline-block;padding:13px 20px;font-size:15px;line-height:18px;font-weight:600;color:#04121A;border-radius:8px;">{{money_move.button_label}} &rarr;</a></td>
+        </tr></table>
+        {{/money_move.button_url}}
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <!-- BRAND CARDS -->
+  {{#brands}}
+  <tr><td class="pad" style="padding:18px 24px 0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#11131B" style="background-color:#11131B;background-image:linear-gradient(180deg,#131620 0%,#0F1119 100%);border:1px solid rgba(255,255,255,0.07);border-top-color:rgba(255,255,255,0.14);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.45),0 14px 34px -8px rgba(0,0,0,.65);">
+
+      <!-- brand head -->
+      <tr><td class="cardpad" style="padding:22px 22px 6px 22px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td valign="middle" style="font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;line-height:26px;font-weight:700;letter-spacing:-0.3px;color:#EEF0F4;"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background-color:{{accent}};vertical-align:middle;"></span>&nbsp;&nbsp;{{name}}</td>
+          <td class="site" align="right" valign="middle" style="font-size:13px;line-height:18px;font-weight:500;"><a href="{{site_url}}" style="color:{{accent}};">{{site_label}}</a></td>
+        </tr></table>
+      </td></tr>
+
+      <!-- calls and leads -->
+      <tr><td class="cardpad" style="padding:12px 22px 0 22px;">
+        <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#8A93A2;padding-bottom:10px;">Calls and leads</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          {{#stats}}
+          <td width="33%" valign="top" style="width:33%;padding:0 3px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0C0E15" style="background-color:#0C0E15;border:1px solid rgba(255,255,255,0.06);border-radius:10px;"><tr><td height="86" valign="top" style="padding:14px 12px 12px 12px;height:86px;">
+              <div class="statv" style="font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:30px;line-height:34px;font-weight:700;color:{{accent}};">{{value}}</div>
+              <div style="font-size:13px;line-height:17px;font-weight:500;color:#EEF0F4;padding-top:4px;">{{label}}</div>
+              <div style="font-size:12px;line-height:16px;color:#8A93A2;padding-top:2px;">{{#note}}{{note}}{{/note}}{{^note}}&nbsp;{{/note}}</div>
+            </td></tr></table>
+          </td>
+          {{/stats}}
+        </tr></table>
+      </td></tr>
+
+      <!-- done yesterday -->
+      <tr><td class="cardpad" style="padding:22px 22px 0 22px;">
+        <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#8A93A2;padding-bottom:8px;">Done yesterday</div>
+        {{#done}}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td width="26" valign="top" style="width:26px;font-size:15px;line-height:24px;font-weight:600;color:#2EE6A8;">&#10003;</td>
+          <td style="font-size:15px;line-height:23px;color:#C9CED8;padding-bottom:8px;">{{text}}</td>
+        </tr></table>
+        {{/done}}
+        {{^done}}<div style="font-size:15px;line-height:23px;color:#8A93A2;">Nothing finished yesterday.</div>{{/done}}
+      </td></tr>
+
+      <!-- waiting on you -->
+      <tr><td class="cardpad" style="padding:16px 22px 0 22px;">
+        <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#8A93A2;padding-bottom:10px;">Waiting on you</div>
+        {{#waiting}}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#151823" style="background-color:#151823;background-image:linear-gradient(180deg,#171B26 0%,#12151E 100%);border:1px solid rgba(255,255,255,0.07);border-top-color:rgba(255,255,255,0.12);border-radius:12px;margin-bottom:10px;"><tr>
+          <td width="44" valign="top" style="width:44px;padding:14px 0 14px 14px;">
+            <div style="width:30px;height:30px;line-height:30px;text-align:center;border:1px solid rgba(255,255,255,0.16);border-radius:15px;background-color:rgba(255,255,255,0.03);font-size:13px;font-weight:600;color:{{accent}};">{{n}}</div>
+          </td>
+          <td valign="middle" style="padding:14px 10px 14px 4px;font-size:15px;line-height:22px;color:#EEF0F4;">{{text}}</td>
+          {{#url}}<td width="74" align="right" valign="middle" style="width:74px;padding:0 14px 0 0;"><a href="{{url}}" style="display:inline-block;padding:11px 14px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background-color:rgba(255,255,255,0.03);color:{{accent}};font-size:14px;line-height:18px;font-weight:600;white-space:nowrap;">{{url_label}}</a></td>{{/url}}
+        </tr></table>
+        {{/waiting}}
+        {{^waiting}}<div style="font-size:15px;line-height:23px;color:#8A93A2;">Nothing waits on you here.</div>{{/waiting}}
+      </td></tr>
+
+      <!-- needs fixing -->
+      <tr><td class="cardpad" style="padding:12px 22px 22px 22px;">
+        <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#8A93A2;padding-bottom:8px;">Needs fixing</div>
+        {{#broken}}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td width="26" valign="top" style="width:26px;font-size:10px;line-height:23px;color:#FF5A6A;">&#9679;</td>
+          <td style="font-size:15px;line-height:23px;color:#C9CED8;padding-bottom:8px;">{{text}}</td>
+        </tr></table>
+        {{/broken}}
+        {{^broken}}<div style="font-size:15px;line-height:23px;color:#2EE6A8;">&#10003;&nbsp; Nothing needs fixing.</div>{{/broken}}
+      </td></tr>
+    </table>
+  </td></tr>
+  {{/brands}}
+
+  <!-- SYSTEMS -->
+  <tr><td class="pad" style="padding:18px 24px 0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#11131B" style="background-color:#11131B;background-image:linear-gradient(180deg,#131620 0%,#0F1119 100%);border:1px solid rgba(255,255,255,0.07);border-top-color:rgba(255,255,255,0.14);border-radius:14px;">
+      <tr><td class="cardpad" style="padding:18px 22px 8px 22px;">
+        <div style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#8A93A2;padding-bottom:12px;">Systems</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          {{#systems}}
+          <td class="sys" valign="top" style="width:20%;padding-bottom:10px;">
+            <div style="font-size:14px;line-height:19px;font-weight:500;color:#EEF0F4;"><span style="display:inline-block;width:8px;height:8px;border-radius:4px;background-color:{{color}};vertical-align:middle;"></span>&nbsp; {{name}}</div>
+            <div style="font-size:12px;line-height:17px;color:{{color}};padding-left:15px;">{{word}}</div>
+          </td>
+          {{/systems}}
+        </tr></table>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <!-- FOOTER -->
+  <tr><td class="pad" style="padding:26px 24px 0 24px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td bgcolor="#00D4FF" style="background-color:#00D4FF;border-radius:8px;"><a href="{{footer.claude_url}}" style="display:block;padding:13px 18px;font-size:15px;line-height:18px;font-weight:600;color:#04121A;border-radius:8px;">Open in Claude</a></td>
+      <td width="10" style="width:10px;font-size:0;">&nbsp;</td>
+      <td style="border:1px solid rgba(255,255,255,0.14);border-radius:8px;background-color:rgba(255,255,255,0.03);"><a href="{{footer.slack_url}}" style="display:block;padding:12px 18px;font-size:15px;line-height:18px;font-weight:500;color:#EEF0F4;border-radius:8px;">{{footer.slack_label}}</a></td>
+    </tr></table>
+    <div style="font-size:14px;line-height:22px;color:#C9CED8;padding-top:20px;">
+      <a href="https://aivoiceagency.ai" style="color:#00D4FF;font-weight:600;">aivoiceagency.ai</a>
+      &nbsp;&middot;&nbsp; <a href="https://aichauffeur.ai" style="color:#3D7BFF;font-weight:600;">aichauffeur.ai</a><br>
+      Call AVA live: <a href="tel:+14142408930" style="color:#EEF0F4;font-weight:600;">414-240-8930</a>
+    </div>
+    <div style="font-size:14px;line-height:20px;font-weight:600;color:#EEF0F4;padding-top:16px;">AVA Team</div>
+    <div style="font-size:12px;line-height:18px;color:#8A93A2;padding-top:4px;">{{footer.fine_print}}</div>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
