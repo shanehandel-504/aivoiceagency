@@ -1,0 +1,110 @@
+/* look-test/look.css · PREVIEW ONLY (Dec 2 2026). Loaded after /portal-template/portal.css on /look-test/a/ and /b/.
+   Specs: PASTE\ava-portal-look CODEX-ANSWER + GEMINI-ANSWER. One look per page: html[data-look="a"] dark, "b" light.
+   Corners stay 0 (CIRCULANT § 3 beats the specs' 12–16px radius). Type scale is shared by both looks. */
+
+/* ---------- A · dark done right ---------- */
+html[data-look="a"]{--void:#0A0A0F;--panel:#13151C;--panel2:#13151C;--line:#727987;--text:#EEF0F4;--muted:#B9C1CF;
+  --accent:#00D4FF;--on-accent:#0A0A0F;--track:#0A0A0F;--fill:#00D4FF;--focus:#00D4FF;--done:#00D4FF;--hover:#0A0A0F;--field:#0A0A0F;--err:#FF3B4E}
+/* ---------- B · light, built for daylight ---------- */
+html[data-look="b"]{--void:#F4F6F8;--panel:#FFFFFF;--panel2:#FFFFFF;--line:#727987;--text:#141820;--muted:#485363;
+  --accent:#00D4FF;--on-accent:#141820;--track:#DEE4EA;--fill:#141820;--focus:#141820;--done:#141820;--hover:#EEF0F4;--field:#FFFFFF;--err:#B3261E}
+
+html[data-look] body{background:var(--void);color:var(--text);font:400 1.125rem/1.75rem var(--sans)}
+html[data-look] :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+html[data-look] a{color:var(--text)}
+
+/* frame: one canvas top to bottom; rail and markers in the line colour */
+html[data-look] .pv{max-width:720px}
+html[data-look] .pv::before{background:var(--line)}
+html[data-look] .pv-s::before{background:var(--text)}
+html[data-look] .pv-mark{color:var(--text)}
+html[data-look] .pv-eyebrow{font-family:var(--sans);font-size:1rem;line-height:1.5rem;font-weight:600;letter-spacing:0;color:var(--text)}
+html[data-look] .pv h1{font-size:2rem;line-height:2.5rem;max-width:22ch}
+html[data-look] .pv-lede{font-size:1.125rem;line-height:1.75rem}
+html[data-look] .pv-hint{color:var(--muted);font-size:1rem;line-height:1.5rem}
+
+/* progress */
+html[data-look] .pv-prog{background:var(--panel);border-color:var(--line)}
+html[data-look] .pv-ring .bg{stroke:var(--track)}
+html[data-look="a"] .pv-ring .bg{stroke:#2A2E38}
+html[data-look] .pv-ring .fg{stroke:var(--fill)}
+html[data-look] .pv-ring text{fill:var(--text);font-family:var(--sans)}
+html[data-look] .pv-prog span{font-family:var(--sans);font-size:1rem;line-height:1.5rem;color:var(--muted)}
+
+/* PDF card */
+html[data-look] .pv-pdf,html[data-look] .pv-pdf img{border-color:var(--line);background-color:var(--panel)}
+html[data-look] .pv-pdf strong{font-size:1.125rem}
+
+/* buttons: 48px controls, cyan only as a fill with a dark label */
+html[data-look] .pv-btn{min-height:48px;font-size:1rem;line-height:1.5rem;background:var(--panel2);border-color:var(--line);color:var(--text)}
+@media (hover:hover){html[data-look] .pv-btn:hover{background:var(--hover);border-color:var(--line)}
+  html[data-look] .pv-btn.pri:hover{background:var(--accent);box-shadow:inset 0 0 0 1px var(--on-accent)}}
+html[data-look] .pv-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+html[data-look="b"] .pv-btn.pri{border-color:#141820}
+html[data-look] .pv-btn .dot,html[data-look] .pv-btn .sq{background:var(--text)}
+html[data-look] .pv-btn .plus{color:var(--text);font-family:var(--sans);font-size:1.25rem}
+html[data-look] .pv-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+html[data-look="b"] .pv-btn[aria-pressed="true"]{border-color:#141820}
+html[data-look] .pv-btn[aria-pressed="true"] .dot,html[data-look] .pv-btn[aria-pressed="true"] .sq{background:var(--on-accent)}
+
+/* to-do cards: 40px number column, 12px gap, 22/28 headings */
+html[data-look] .pv-list{gap:16px;grid-template-columns:minmax(0,1fr)}
+html[data-look] .pv-card{min-width:0}
+html[data-look] .pv-card{background:var(--panel);border-color:var(--line);padding:20px}
+html[data-look] .pv-card[data-state="answered"]{border-color:var(--line)}
+html[data-look] .pv-card[data-state="done"]{border-color:var(--done);box-shadow:inset 0 0 0 1px var(--done)}
+html[data-look] .pv-head{grid-template-columns:40px minmax(0,1fr);gap:8px 12px}
+html[data-look] .pv-num{width:40px;height:40px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);
+  font-family:var(--sans);font-size:1.25rem;line-height:1.75rem;font-weight:700;font-variant-numeric:tabular-nums;padding:0}
+html[data-look="b"] .pv-num{border:1px solid #141820}
+html[data-look] .pv-title{font-size:1.375rem;line-height:1.75rem;font-weight:600;letter-spacing:-.01em;padding-top:6px;overflow-wrap:anywhere}
+html[data-look] .pv-state{font-family:var(--sans);font-size:1rem;line-height:1.5rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+html[data-look] .pv-state::before{border-color:var(--muted)}
+html[data-look] .pv-card[data-state="answered"] .pv-state{color:var(--text)}
+html[data-look] .pv-card[data-state="answered"] .pv-state::before{border-color:var(--text);background:transparent}
+html[data-look] .pv-card[data-state="done"] .pv-state{color:var(--text)}
+html[data-look] .pv-card[data-state="done"] .pv-state::before{border-color:var(--done);background:var(--done)}
+html[data-look] .pv-tick{min-height:48px;font-size:1.125rem;color:var(--text)}
+html[data-look] .pv-tick input{border:2px solid var(--line);background:var(--field)}
+html[data-look] .pv-tick input:checked{background:var(--accent);border-color:var(--accent)}
+html[data-look="b"] .pv-tick input:checked{border-color:#141820}
+html[data-look] .pv-tick input:checked::after{border-color:var(--on-accent)}
+html[data-look] .pv-ans span{font-family:var(--sans);font-size:1rem;line-height:1.5rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text);margin-bottom:8px}
+html[data-look] .pv textarea{min-height:140px;background:var(--field);color:var(--text);border-color:var(--line);padding:14px;font-size:1.125rem;line-height:1.75rem}
+html[data-look] .pv textarea::placeholder{color:var(--muted)}
+html[data-look] .pv textarea:focus{border-color:var(--line);outline:3px solid var(--focus);outline-offset:3px}
+html[data-look] .pv-ctl{gap:12px;margin-top:16px}
+html[data-look] .pv-clock{font-family:var(--sans);font-size:1rem;color:var(--text)}
+html[data-look] .pv-line{font-size:1rem;line-height:1.5rem;color:var(--muted)}
+html[data-look] .pv-line.bad{color:var(--err)}
+html[data-look] .pv-files li{border-color:var(--line);font-size:1rem}
+html[data-look] .pv-files .nm{font-family:var(--sans);font-size:1rem;min-width:0}
+html[data-look] .pv-files .st{font-family:var(--sans);font-size:1rem;color:var(--muted)}
+html[data-look] .pv-files .st.ok{color:var(--text)}
+html[data-look] .pv-files .st.bad{color:var(--err)}
+html[data-look] .pv-bar{height:6px;background:var(--track)}
+html[data-look] .pv-bar b,html[data-look] .pv-bar.ok b{background:var(--fill)}
+
+/* bottom drop */
+html[data-look] .pv-drop{background:var(--panel);border:2px dashed var(--line)}
+@media (hover:hover){html[data-look] .pv-drop:hover{border-color:var(--text)}}
+html[data-look] .pv-drop.over{border-color:var(--text)}
+
+/* Send: same canvas as the page, 56px button */
+html[data-look] .pv-send{background:var(--void);border-top:1px solid var(--line)}
+html[data-look] .pv-send-msg{font-size:1rem;line-height:1.5rem;color:var(--muted)}
+html[data-look] .pv-send-msg b{color:var(--text)}
+html[data-look] .pv-send-msg.ok{color:var(--text)}
+html[data-look] .pv-send-msg.bad{color:var(--err)}
+html[data-look] .pv-send .pv-btn.pri{min-height:56px;font-size:1.125rem}
+html[data-look] .pv-send .pv-btn:disabled{opacity:1}
+html[data-look] .pv-foot{color:var(--muted);font-size:1rem}
+
+/* PDF viewer */
+html[data-look] .pv-view{background:var(--void)}
+html[data-look] .pv-view-top{background:var(--panel);border-color:var(--line)}
+html[data-look] .pv-view-top span{font-size:1rem}
+
+/* test banner: says plainly that nothing sends */
+.lt-banner{display:block;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);color:var(--text);font:600 1rem/1.5rem var(--sans);text-align:center}
+@media (prefers-reduced-motion:reduce){html[data-look] *{transition:none!important}}

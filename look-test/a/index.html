@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-look="a">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0A0A0F">
+<title>Look test A (dark) | portal preview | AI Voice Agency</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal-template/portal.css?v=fix2c">
+<link rel="stylesheet" href="/look-test/look.css?v=lt1">
+</head>
+<body>
+<div class="lt-banner" role="note">Look test A · dark · preview only · nothing you type or pick is sent</div>
+<main id="portal"><noscript>This page needs JavaScript. Call 414-240-8930 and we will help.</noscript></main>
+<script>
+/* ===== PORTAL DATA · the only part that changes per client (see portal-template/PORTAL-TEMPLATE-HOWTO.md) ===== */
+window.PORTAL = {
+  key: 'look-test',            // the page folder; n8n "AVA portal intake" Config maps it to the client's Drive folder
+  storage: 'look-test-a',        // where ticks and typing save on her phone; never change it once the page is live
+  eyebrow: 'Your private page',
+  title: 'Hi there. Here is what we need to build your plan.',
+  lede: 'Tick each box as you go. Type your answer under each line, or tap Record and just talk. Drop your files at the bottom. Your ticks and typing save on your phone, so you can come back and add more.',
+  pdf: { title: 'Your ideas PDF', file: '/tanya/ideas-for-tanya.pdf', download: 'ideas.pdf',
+         pages: ['/tanya-boruch/pdf/p1.jpg', '/tanya-boruch/pdf/p2.jpg'] },
+  items: [
+    { slug: 'listing-rules',           t: 'Your listing and advertising rules from your brokerage (what you may advertise and how)' },
+    { slug: 'brokerage-portal',        t: 'A login walk-through of your brokerage portal: your site, your CRM, your tools (we set a 30-minute screen share)' },
+    { slug: 'onboarding-docs',         t: 'Your onboarding docs and meeting recordings' },
+    { slug: 'daily-leads',             t: 'What leads you get each day, and from where' },
+    { slug: 'lead-split',              t: 'Your split on a lead you bring in yourself (just the number)' },
+    { slug: 'google-business-profile', t: 'Manager access to your Google Business Profile (an invite, never a password)' },
+    { slug: 'profile-links',           t: 'Links to your Realtor.com, Zillow and social profiles' },
+    { slug: 'open-house',              t: 'Your open house details for Sat Dec 5 and Sun Dec 6: the listing link and about 10 photos' },
+    { slug: 'neighborhood-videos',     t: 'Your neighborhood video clips from Thursday' },
+    { slug: 'dropbox',                 t: 'Your Dropbox: what is in it and what you want set up' }
+  ],
+  free: { slug: 'anything-else', label: 'Anything else we should know' },
+  filesTitle: 'Your files',
+  filesHint: 'Photos, PDFs, videos and docs. Pick several at once. Big videos are fine; keep this page open until each bar is full. You can also share a Dropbox or Google Drive link in a box above.',
+  doneLine: 'Got it. Shane has it now. You can come back and add more.',
+  phone: '414-240-8930'
+};
+</script>
+<script src="/look-test/portal-test.js?v=lt1" defer></script>
+</body>
+</html>
