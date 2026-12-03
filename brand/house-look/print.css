@@ -1,0 +1,44 @@
+/* brand/house-look/print.css · AVA House Look v1 · PDFs printed by Chrome (Dec 3 2026)
+   Link AFTER house-look.css. Print with Chrome: Save as PDF, Paper: Letter, Margins: None,
+   "Background graphics" ON (or headless: page.pdf({format:'Letter', printBackground:true, preferCSSPageSize:true})).
+   Dark pages, cards never split across pages. Fixed things (rail, Send bar) are page-only and are hidden here. */
+
+/* margin 0: Chrome paints @page margins white, so the dark sheet would get a white frame.
+   The space comes from .hl-col padding instead, cloned onto every page. */
+@page{size:letter;margin:0}
+
+@media print{
+  html,body{background:#0A0A0F!important;color:#EEF0F4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* paint the whole sheet dark, margins included */
+  html{background:#0A0A0F}
+  body{margin:0;padding:0!important}
+  .hl-col,.hl-print{max-width:none;padding:0.5in 0.6in;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+  /* things that only make sense on a screen */
+  .hl-rail:not(.hl-rail--static),.hl-sendbar:not(.hl-sendbar--static),.hl-noprint{display:none!important}
+  .hl-top::before{display:none}
+
+  /* drop-shadow filters and blurs print as gray boxes in Chrome PDFs: use solid bright text instead */
+  .hl-h1,.hl-h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#F5F7FB;filter:none}
+  .hl-h3{text-shadow:none}
+
+  /* soft deep shadow kept, but shorter so it stays inside the page */
+  .hl-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5),0 12px 24px -10px rgba(0,0,0,.8)}
+
+  /* never split a card, a step, or a button row */
+  .hl-card,.hl-goal,.hl-note,.hl-step,.hl-btns,.hl-sendbar--static,.hl-rail--static,figure,table,img{break-inside:avoid;page-break-inside:avoid}
+  .hl-h1,.hl-h2,.hl-h3,.hl-label{break-after:avoid;page-break-after:avoid}
+  .hl-sec{break-inside:auto}
+  p,li{orphans:3;widows:3}
+
+  /* manual page breaks */
+  .hl-page-break{break-before:page;page-break-before:always}
+  .hl-keep{break-inside:avoid;page-break-inside:avoid}
+
+  /* links: print the address after button text so paper still has a way there */
+  a.hl-btn[href^="http"]::after,a.hl-btn--ghost[href^="http"]::after{content:" · " attr(href);font-weight:400;font-size:11px;opacity:.85}
+  .hl-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+
+  /* page footer line */
+  .hl-printfoot{margin-top:28px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font:400 11px/1.5 'Inter',system-ui,sans-serif;color:#8A93A2}
+}
