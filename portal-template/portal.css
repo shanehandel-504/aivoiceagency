@@ -211,3 +211,54 @@ body.pv-locked{overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 @media (max-width:479px){.pv-lock{flex-direction:column;align-items:flex-start;gap:0}.pv-lock>span:first-child{min-height:20px}.pv-lock .sep{display:none}}
+
+/* ===== v2.1 polish (Dec 2 2026, 9:50 PM, Shane: "depth inside and out") ===== */
+:root{
+  --card:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.045),rgba(255,255,255,0) 55%),linear-gradient(180deg,#181C28 0%,#10131B 100%);
+  --card-hi:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.06),rgba(255,255,255,0) 55%),linear-gradient(180deg,#1B2130 0%,#121620 100%);
+  --line:rgba(255,255,255,.08);--line-top:rgba(255,255,255,.16);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5),0 22px 44px -14px rgba(0,0,0,.8);
+  --desc:#9AA5B8;--label:#6FBFD3}
+/* words with depth: bright headings with a soft top light, cooler body, tinted labels */
+.pv h1,.pv h2{background:linear-gradient(180deg,#FFFFFF 0%,#D5DCE7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55))}
+.pv h3,.pv-todo-head .t3,.pv-link strong{color:#F5F7FB;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.pv-lede{color:#C3CAD6}
+.pv-step p,.pv-item-d,.pv-link span,.pv-hint{color:var(--desc)}
+.pv-label{color:var(--label)}
+/* boxes with depth */
+.pv-card{border-color:var(--line);border-top-color:var(--line-top)}
+.pv-card::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;border-radius:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.18),rgba(255,255,255,0));pointer-events:none}
+.pv-goal{border-left:2px solid rgba(0,212,255,.55)}
+/* number badges: raised discs with a cyan number */
+.pv-n{width:34px;height:34px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#232A3A 0%,#141925 100%);color:#7FE3F7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.55)}
+.pv-next li::before{background:linear-gradient(180deg,#232A3A,#141925);border-color:rgba(255,255,255,.12);color:#7FE3F7;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.5)}
+/* buttons with depth */
+.pv-btn{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px -2px rgba(0,0,0,.6)}
+.pv-btn:hover{background:linear-gradient(180deg,rgba(0,212,255,.1),rgba(0,212,255,.03))}
+.pv-btn.pri{background:linear-gradient(180deg,#3DE0FF 0%,#00C2EA 100%);border-color:#4FE4FF;color:#03141C;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 24px -6px rgba(0,212,255,.45)}
+.pv-btn[aria-pressed="true"]{background:linear-gradient(180deg,rgba(0,212,255,.16),rgba(0,212,255,.05));border-color:rgba(0,212,255,.5)}
+/* picked card lights up */
+.pv-card[data-picked="1"]{border-color:rgba(0,212,255,.55);background:radial-gradient(120% 90% at 0% 0%,rgba(0,212,255,.1),rgba(0,212,255,0) 60%),linear-gradient(180deg,#16202B 0%,#10161F 100%);
+  box-shadow:inset 0 1px 0 rgba(0,212,255,.18),0 0 0 1px rgba(0,212,255,.12),0 20px 44px -14px rgba(0,212,255,.28)}
+.pv-card[data-picked="1"] .pv-n{background:linear-gradient(180deg,#5BE7FF,#00C2EA);border-color:#5BE7FF;color:#03141C}
+/* inputs sit inside the card */
+.pv textarea{background:linear-gradient(180deg,#090B11,#0D1017);box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
+/* talk-to-us badges */
+.pv-link .badge{background:linear-gradient(180deg,rgba(0,212,255,.16),rgba(0,212,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 8px rgba(0,0,0,.5)}
+/* section pill sits above the Send bar, never over a heading */
+.pv-pill{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,8px);box-shadow:0 8px 24px -6px rgba(0,0,0,.7)}
+.pv-pill.show{transform:translate(-50%,0)}
+/* phone: slim cyan rail on the left, like the AI Chauffeur steps */
+@media (max-width:767px){
+  .pv{padding-left:30px}
+  .pv-rail{display:block;left:6px;width:14px;height:56vh}
+  .pv-rail .trk,.pv-rail .fil{left:6px}
+  .pv-rail .tip{left:5px}
+  .pv-dot{width:14px;height:14px;margin-top:-7px}
+  .pv-dot i{width:7px;height:7px}
+  .pv-dot .tt{display:none}
+}
+@media (max-width:767px){.pv-top::before{max-width:calc(100vw - 48px)}}
+/* phone rail replaces the pill (it covered buttons) */
+.pv-pill{display:none!important}

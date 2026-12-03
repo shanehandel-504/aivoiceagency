@@ -42,6 +42,7 @@
     play: '<circle cx="12" cy="12" r="8.5"/><path d="M10.5 9l4.5 3-4.5 3z"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+    wave: '<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4M21 12h0"/>',
     send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
     back: '<path d="M15 6l-6 6 6 6"/>',
     file: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'
@@ -291,8 +292,8 @@
   }
   var LINKS = [
     { t: 'Book a time with Shane', d: 'Pick a time that works for you.', href: 'https://aivoiceagency.ai/book/' },
-    { t: 'Call AI Voice Agency', d: 'Talk to our AI any time, day or night.', href: 'tel:+14142408930' },
-    { t: 'Try AI Chauffeur', d: 'Hear our AI answer for a car service.', href: 'https://aichauffeur.ai' }
+    { t: 'Visit AI Voice Agency', d: 'See how our AI answers and books. Call it right from the site.', href: 'https://aivoiceagency.ai' },
+    { t: 'Visit AI Chauffeur', d: 'Hear our AI answer for a car service, live.', href: 'https://aichauffeur.ai' }
   ];
   function linksSec() {
     var ls = P.links === false ? [] : (P.links || LINKS); if (!ls.length) return null;
@@ -300,7 +301,7 @@
     ls.forEach(function (l) {
       var tel = /^tel:/.test(l.href), book = /\/book\/?$/.test(l.href);
       grid.appendChild(el('a', { 'class': 'pv-card pv-link', href: l.href, target: tel ? null : '_blank', rel: tel ? null : 'noopener', 'data-event': 'portal_link' }, [
-        el('span', { 'class': 'badge' }, [icon(tel ? 'phone' : book ? 'cal' : 'play')]),
+        el('span', { 'class': 'badge' }, [icon(tel ? 'phone' : book ? 'cal' : /aivoiceagency/.test(l.href) ? 'wave' : 'play')]),
         el('div', null, [el('strong', { text: l.t }), l.d ? el('span', { text: l.d }) : null]), icon(tel ? 'phone' : 'out', 'go')]));
     });
     return sec('Talk to us', [el('h2', { text: P.linksTitle || 'Talk to us' }), grid], true);
@@ -433,7 +434,7 @@
   root.className = 'pv';
   root.appendChild(head());
   [planSec(), MODE === 'pick' ? menuSec() : todoSec(), MODE === 'pick' ? nextSec() : null, freeSec(), filesSec(), linksSec()].forEach(function (s) { if (s) root.appendChild(s); });
-  root.appendChild(el('p', { 'class': 'pv-foot' }, ['Questions? Call ', el('a', { href: 'tel:+1' + String(P.phone || '414-240-8930').replace(/\D/g, ''), text: P.phone || '414-240-8930' }), '.']));
+  if (P.foot) root.appendChild(el('p', { 'class': 'pv-foot', text: P.foot })); // v2.1: no phone line by default (the AVA card calls from the site)
   document.body.appendChild(el('div', { 'class': 'pv-send' }, [el('div', { 'class': 'pv-send-in' }, [sendMsg, sendBtn])]));
   if (MODE === 'work') {
     var first = null; todos.forEach(function (t) { if (!first && !isDone(t)) first = t.el; });
