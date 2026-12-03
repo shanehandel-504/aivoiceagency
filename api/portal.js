@@ -35,13 +35,14 @@ module.exports = async function handler(req, res) {
   let b;
   try { b = await readJson(req); } catch (e) { res.statusCode = 400; return res.end('{"ok":false}'); }
   const action = b && b.action;
+  const client = String((b && b.client) || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
   let out;
   if (action === 'open') {
     const size = Number(b.size);
     if (!b.name || !(size > 0) || size > 5 * 1024 ** 3) { res.statusCode = 400; return res.end('{"ok":false}'); }
-    out = { action, name: String(b.name).slice(0, 120), mime: String(b.mime || '').slice(0, 100), size, origin: String(req.headers.origin || '') };
+    out = { action, name: String(b.name).slice(0, 120), mime: String(b.mime || '').slice(0, 100), size, client, origin: String(req.headers.origin || '') };
   } else if (action === 'submit') {
-    out = { action, files: Math.max(0, Math.min(500, Number(b.files) || 0)), text: String(b.text || '').slice(0, 60000), test: b.test === true };
+    out = { action, files: Math.max(0, Math.min(500, Number(b.files) || 0)), text: String(b.text || '').slice(0, 60000), test: b.test === true, client };
   } else { res.statusCode = 400; return res.end('{"ok":false}'); }
 
   try {
