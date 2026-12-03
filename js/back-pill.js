@@ -44,13 +44,23 @@
       '#ava-back:hover,#ava-back:focus-visible{border-color:rgba(0,212,255,.6);outline:none}' +
       '#ava-back svg{width:16px;height:16px;flex:none;color:#00D4FF}' +
       '@media (prefers-reduced-motion:reduce){#ava-back{transition:none}}' +
-      '@media print{#ava-back{display:none}}';
+      '@media print{#ava-back{display:none}}' +
+      '@media (max-width:420px){#ava-back{height:38px;gap:5px;padding:0 12px 0 9px;font-size:13px;letter-spacing:0;background:rgba(10,10,15,.97)}#ava-back svg{width:15px;height:15px}}' +
+      '@media (max-width:340px){#ava-back .l{display:none}}';
     document.head.appendChild(css);
     var a = document.createElement('a');
     a.id = 'ava-back'; a.href = b; a.setAttribute('data-event', 'back_to_portal');
-    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Back to your page</span>';
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Back<span class="l"> to your page</span></span>';
     document.body.appendChild(a);
     requestAnimationFrame(function () { requestAnimationFrame(function () { a.className = 'in'; }); });
+    // the pill takes the logo's slot: hide a site logo it would half cover
+    try {
+      var pr = a.getBoundingClientRect();
+      Array.prototype.forEach.call(document.querySelectorAll('header a[href="/"], header a[href="./"], header [class*="logo"], header [class*="brand"], nav a[href="/"]'), function (n) {
+        var r = n.getBoundingClientRect();
+        if (r.width && r.top < pr.bottom + 8 && r.bottom > pr.top - 8 && r.left < pr.right + 4 && r.left < 260) n.style.visibility = 'hidden';
+      });
+    } catch (e) {}
   }
   if (document.body) draw(); else document.addEventListener('DOMContentLoaded', draw);
 })();
