@@ -101,3 +101,5 @@ Scroll light: side rail with one dot per section on desktop (over 900px), a 2px 
 **Test:** `?zz=1&mode=work` (or `mode=pick`) previews the other mode with its own test storage, and marks Send as ZZ TEST.
 Local: `python -m http.server 8765` in the repo, then `PASTE\ava-tanya-pick\build\shoot.py http://localhost:8765 <outdir>`
 (both modes at 390 and 1440, console errors, links, sideways scroll; /api/portal is stubbed).
+
+**v2.1 (Dec 2, 9:50 PM):** depth polish on every box, button and heading. Phone shows a slim cyan rail on the left (no pill). Default Talk to us cards: Book a time with Shane, Visit AI Voice Agency (aivoiceagency.ai, they call from the site), Visit AI Chauffeur. No phone line in the footer; set `foot` to add a line. Template links use `?v=tpl21`.
