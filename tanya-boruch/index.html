@@ -10,39 +10,124 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/portal-template/portal.css?v=fix2c">
+<link rel="stylesheet" href="/portal-template/portal.css?v=plan1">
 </head>
 <body>
 <main id="portal"><noscript>This page needs JavaScript. Call 414-240-8930 and we will help.</noscript></main>
 <script>
 /* ===== PORTAL DATA · the only part that changes per client (see portal-template/PORTAL-TEMPLATE-HOWTO.md) ===== */
+/* v2 Dec 2 2026: words by ChatGPT (PASTE/ava-tanya-portal-v2/WORDS.json), placed by Claude. storage moved to tb-portal-v2 (all lines changed). */
 window.PORTAL = {
-  key: 'tanya-boruch',            // the page folder; n8n "AVA portal intake" Config maps it to the client's Drive folder
-  storage: 'tb-portal-v1',        // where ticks and typing save on her phone; never change it once the page is live
-  eyebrow: 'Your private page',
-  title: 'Hi Tanya. Here is what we need to build your plan.',
-  lede: 'Tick each box as you go. Type your answer under each line, or tap Record and just talk. Drop your files at the bottom. Your ticks and typing save on your phone, so you can come back and add more.',
-  pdf: { title: 'Your ideas PDF', file: '/tanya/ideas-for-tanya.pdf', download: 'ideas-for-tanya.pdf',
-         pages: ['/tanya-boruch/pdf/p1.jpg', '/tanya-boruch/pdf/p2.jpg'] },
-  items: [
-    { slug: 'listing-rules',           t: 'Your listing and advertising rules from your brokerage (what you may advertise and how)' },
-    { slug: 'brokerage-portal',        t: 'A login walk-through of your brokerage portal: your site, your CRM, your tools (we set a 30-minute screen share)' },
-    { slug: 'onboarding-docs',         t: 'Your onboarding docs and meeting recordings' },
-    { slug: 'daily-leads',             t: 'What leads you get each day, and from where' },
-    { slug: 'lead-split',              t: 'Your split on a lead you bring in yourself (just the number)' },
-    { slug: 'google-business-profile', t: 'Manager access to your Google Business Profile (an invite, never a password)' },
-    { slug: 'profile-links',           t: 'Links to your Realtor.com, Zillow and social profiles' },
-    { slug: 'open-house',              t: 'Your open house details for Sat Dec 5 and Sun Dec 6: the listing link and about 10 photos' },
-    { slug: 'neighborhood-videos',     t: 'Your neighborhood video clips from Thursday' },
-    { slug: 'dropbox',                 t: 'Your Dropbox: what is in it and what you want set up' }
+  "key": "tanya-boruch",
+  "storage": "tb-portal-v2",
+  "eyebrow": "Your private page",
+  "title": "Hi Tanya. We bring the leads. You show up.",
+  "lede": "We bring in leads and book appointments on your calendar, so you can just show up. Here's the plan and what we need from you. Your ticks and notes save on your phone, so you can come back anytime.",
+  "pdf": null,
+  "plan": {
+    "eyebrow": "Your game plan",
+    "title": "More leads. Appointments on your calendar.",
+    "hint": "We load your old contacts, leads, and title-company list so your ads keep reaching those people.",
+    "steps": [
+      {
+        "t": "We get your leads",
+        "d": "We connect to the leads you already get each day, so we can follow up as soon as they come in."
+      },
+      {
+        "t": "We make new leads",
+        "d": "Low-cost YouTube and Facebook ads: 7 to 10 team listings, one per price, about $5M to $100K, quick forms; we keep what works."
+      },
+      {
+        "t": "We call right away",
+        "d": "Our AI calls and texts every new lead within seconds, day or night."
+      },
+      {
+        "t": "Appointments go on your calendar",
+        "d": "We book appointments on your calendar and send each lead a reminder. You show up."
+      },
+      {
+        "t": "Your name gets found",
+        "d": "We finish your Google Business Profile and Lofty website using what you already have."
+      },
+      {
+        "t": "Your open house follow-up",
+        "d": "We give you a front-desk sign with a QR sign-in, then follow up with every visitor."
+      }
+    ],
+    "foot": "We can start small with your Google Business Profile, a finished Lofty site, your old contacts, and your newsletter. Then we can turn on steps 1 to 4."
+  },
+  "listTitle": "What we need from you",
+  "listHint": "Tick each one, type or tap Record and talk, and add any files.",
+  "items": [
+    {
+      "slug": "daily-leads",
+      "t": "How many leads come in each day, and from where: HomeLight, Zillow, Realtor.com, your team, or somewhere else?"
+    },
+    {
+      "slug": "how-leads-arrive",
+      "t": "Do leads arrive by email, text, or Follow Up Boss, and can you forward them or add us to receive them right away?"
+    },
+    {
+      "slug": "follow-up-boss",
+      "t": "Add us to Follow Up Boss, or ask your team lead to add us as a user."
+    },
+    {
+      "slug": "lofty",
+      "t": "Give us access to your Lofty account for your eXp website and contacts."
+    },
+    {
+      "slug": "exp-portal",
+      "t": "Give us access to your eXp portal through Okta or eXp Hub."
+    },
+    {
+      "slug": "google-business-profile",
+      "t": "Invite shane@aivoiceagency.ai as a manager on your Google Business Profile."
+    },
+    {
+      "slug": "title-company-list",
+      "t": "Forward one day's email with your daily title-company list, or add the spreadsheet here."
+    },
+    {
+      "slug": "old-contacts",
+      "t": "Add your old contact list from the pie party, all 379, as a spreadsheet if you have it."
+    },
+    {
+      "slug": "calendar",
+      "t": "Which calendar should we book appointments on, and which days and hours work for you?"
+    },
+    {
+      "slug": "open-house",
+      "t": "Add your open house listing link and about 10 photos."
+    }
   ],
-  free: { slug: 'anything-else', label: 'Anything else we should know' },
-  filesTitle: 'Your files',
-  filesHint: 'Photos, PDFs, videos and docs. Pick several at once. Big videos are fine; keep this page open until each bar is full. You can also share a Dropbox or Google Drive link in a box above.',
-  doneLine: 'Got it. Shane has it now. You can come back and add more.',
-  phone: '414-240-8930'
+  "free": {
+    "slug": "anything-else",
+    "label": "Anything else on your mind?"
+  },
+  "filesTitle": "Add your files",
+  "filesHint": "Add several files at once, including photos, PDFs, videos, and spreadsheets; keep this page open until each bar is full. You can also paste a Dropbox or Google Drive link in the box.",
+  "doneLine": "Shane has it now, and you can come back to add more.",
+  "linksTitle": "Talk to us",
+  "links": [
+    {
+      "t": "Book time with Shane",
+      "d": "Pick a time on Shane's booking page.",
+      "href": "https://aivoiceagency.ai/book/"
+    },
+    {
+      "t": "Call AI Voice Agency",
+      "d": "Our AI answers at 414-240-8930.",
+      "href": "tel:+14142408930"
+    },
+    {
+      "t": "Try AI Chauffeur",
+      "d": "Hear our AI answer for a car service, live.",
+      "href": "https://aichauffeur.ai"
+    }
+  ],
+  "phone": "414-240-8930"
 };
 </script>
-<script src="/portal-template/portal.js?v=fix2c" defer></script>
+<script src="/portal-template/portal.js?v=plan1" defer></script>
 </body>
 </html>

@@ -61,3 +61,11 @@ A new portal = **one new folder + one data block**. Nothing else is written.
 
 A change to `portal.css` or `portal.js` changes every live portal at once. Render every live portal at 390 and 1440
 before pushing, and bump `?v=` in each portal's two links in the same commit.
+
+## Optional blocks (added Dec 2 2026, Tanya v2)
+
+| Field | What it draws |
+|---|---|
+| `plan` | `{ eyebrow, title, hint, steps:[{t,d}], foot }` drawn right after the header as numbered cards (the game plan). Leave it out and nothing shows. |
+| `links`, `linksTitle` | the "Talk to us" block before the footer. Leave `links` out and every portal shows the three defaults (Book a time with Shane, Call AI Voice Agency, Try AI Chauffeur). `links: false` hides it. Each link `{ t, d, href }`; web links open in a new tab, `tel:` links dial. |
+| `listTitle`, `listHint` | the heading and one line over the to-do cards. |

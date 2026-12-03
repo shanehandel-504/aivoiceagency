@@ -248,6 +248,39 @@
   };
   window.addEventListener('beforeunload', function (e) { if (active || inflight) { e.preventDefault(); e.returnValue = ''; } });
 
+  // ---------- optional: game plan rail (P.plan) and Talk to us block (P.links) ----------
+  function planSec() {
+    if (!P.plan || !P.plan.steps || !P.plan.steps.length) return null;
+    var ol = el('ol', { 'class': 'pv-list pv-plan' });
+    P.plan.steps.forEach(function (s, i) {
+      ol.appendChild(el('li', { 'class': 'pv-card pv-step' }, [el('div', { 'class': 'pv-head' }, [
+        el('span', { 'class': 'pv-num', 'aria-hidden': 'true', text: two(i + 1) }),
+        el('div', null, [el('h3', { 'class': 'pv-title', text: s.t }), s.d ? el('p', { 'class': 'pv-step-d', text: s.d }) : null])])]));
+    });
+    return el('section', { 'class': 'pv-s', 'aria-labelledby': 'pv-plan-h' }, [
+      el('p', { 'class': 'pv-eyebrow', text: P.plan.eyebrow || 'The plan' }),
+      el('h2', { id: 'pv-plan-h', text: P.plan.title || 'Your game plan' }),
+      P.plan.hint ? el('p', { 'class': 'pv-hint', text: P.plan.hint }) : null, ol,
+      P.plan.foot ? el('p', { 'class': 'pv-plan-foot', text: P.plan.foot }) : null]);
+  }
+  var LINKS = [
+    { t: 'Book a time with Shane', d: 'Pick a time that works for you.', href: 'https://aivoiceagency.ai/book/' },
+    { t: 'Call AI Voice Agency', d: 'Talk to our AI any time, day or night.', href: 'tel:+14142408930' },
+    { t: 'Try AI Chauffeur', d: 'Hear our AI answer for a car service.', href: 'https://aichauffeur.ai' }
+  ];
+  function linksSec() {
+    var ls = P.links === false ? [] : (P.links || LINKS);
+    if (!ls.length) return null;
+    var grid = el('div', { 'class': 'pv-links' });
+    ls.forEach(function (l) {
+      var tel = /^tel:/.test(l.href);
+      grid.appendChild(el('a', { 'class': 'pv-link', href: l.href, target: tel ? null : '_blank', rel: tel ? null : 'noopener', 'data-event': 'portal_link' }, [
+        el('strong', { text: l.t }), l.d ? el('span', { text: l.d }) : null, el('i', { 'aria-hidden': 'true', text: tel ? '\u260E' : '\u2197' })]));
+    });
+    return el('section', { 'class': 'pv-s', 'aria-labelledby': 'pv-links-h' }, [
+      el('h2', { id: 'pv-links-h', text: P.linksTitle || 'Talk to us' }), grid]);
+  }
+
   // ---------- draw ----------
   var listEl = el('ol', { 'class': 'pv-list' });
   P.items.forEach(function (it, i) { listEl.appendChild(card(i + 1, it, false)); });
@@ -262,6 +295,7 @@
 
   root.className = 'pv';
   root.appendChild(head());
+  var planEl = planSec(); if (planEl) root.appendChild(planEl);
   root.appendChild(el('section', { 'class': 'pv-s', 'aria-labelledby': 'pv-todo' }, [
     el('p', { 'class': 'pv-eyebrow', text: total + ' things' }), el('h2', { id: 'pv-todo', text: P.listTitle || 'Your to-do list' }),
     P.listHint ? el('p', { 'class': 'pv-hint', text: P.listHint }) : null, listEl]));
@@ -270,6 +304,7 @@
   root.appendChild(el('section', { 'class': 'pv-s', 'aria-labelledby': 'pv-more-h' }, [
     el('h2', { id: 'pv-more-h', text: P.filesTitle || 'Your files' }),
     el('p', { 'class': 'pv-hint', text: P.filesHint }), drop, moreIn, moreList]));
+  var linksEl = linksSec(); if (linksEl) root.appendChild(linksEl);
   root.appendChild(el('p', { 'class': 'pv-foot' }, [document.createTextNode('Questions? Call '), el('a', { href: 'tel:+1' + P.phone.replace(/\D/g, ''), text: P.phone }), document.createTextNode('.')]));
   document.body.appendChild(el('div', { 'class': 'pv-send' }, [el('div', { 'class': 'pv-send-in' }, [sendMsg, sendBtn])]));
   refresh();
