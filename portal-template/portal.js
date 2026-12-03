@@ -6,7 +6,7 @@
      line asks for a file; access lines get one "I sent the invite" tap. Answered = done. One line open at a time on a phone.
    Shared: picks, typing and ticks save on the phone (localStorage, P.storage). Files and voice notes upload to Drive the
    moment they are picked or stopped (POST /api/portal {action:'open'} → Drive upload URL → PUT). Send files everything as one
-   Google Doc and emails Shane. Partial Send is fine. Scroll light: side rail with section dots on desktop, top line + pill on
+   Google Doc and emails Shane. Partial Send is fine. Scroll light (v2.2): one floating cyan light bar on the left that rides the scroll, top line on
    a phone. In-page PDF viewer with Back + Download. ?zz=1 marks a Send as ZZ TEST. */
 (function () {
   'use strict';
@@ -38,6 +38,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     phone: '<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     out: '<path d="M8 16L16 8M9 8h7v7"/>',
     play: '<circle cx="12" cy="12" r="8.5"/><path d="M10.5 9l4.5 3-4.5 3z"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
@@ -188,7 +189,7 @@
   function head() {
     var who = P.client ? 'Prepared for ' + P.client : (P.eyebrow || 'Your private page');
     var lock = el('div', { 'class': 'pv-lock' }, [el('span', { text: who }), el('span', { 'class': 'sep', 'aria-hidden': 'true', text: '·' }),
-      el('a', { href: '/', target: '_blank', rel: 'noopener' }, [el('i', { 'aria-hidden': 'true' }), 'AI Voice Agency'])]);
+      el('a', { href: withBack('/') }, [el('i', { 'aria-hidden': 'true' }), 'AI Voice Agency'])]);
     var kids = [lock, el('h1', { id: 'pv-h1', text: P.title }), P.lede ? el('p', { 'class': 'pv-lede', text: P.lede }) : null];
     if (P.goal) kids.push(el('div', { 'class': 'pv-card pv-goal' }, [icon('target'), el('div', null, [el('span', { 'class': 'pv-label', text: P.goalLabel || 'Your goal' }), el('p', { text: P.goal })])]));
     if (MODE === 'work' && items.length) {
@@ -295,14 +296,21 @@
     { t: 'Visit AI Voice Agency', d: 'See how our AI answers and books. Call it right from the site.', href: 'https://aivoiceagency.ai' },
     { t: 'Visit AI Chauffeur', d: 'Hear our AI answer for a car service, live.', href: 'https://aichauffeur.ai' }
   ];
+  function withBack(h) {
+    try {
+      var u = new URL(h, location.href); if (!/^https?:$/.test(u.protocol)) return h;
+      u.searchParams.set('back', u.host === location.host ? location.pathname : location.origin + location.pathname);
+      return u.toString();
+    } catch (e) { return h; }
+  }
   function linksSec() {
     var ls = P.links === false ? [] : (P.links || LINKS); if (!ls.length) return null;
     var grid = el('div', { 'class': 'pv-links' });
     ls.forEach(function (l) {
       var tel = /^tel:/.test(l.href), book = /\/book\/?$/.test(l.href);
-      grid.appendChild(el('a', { 'class': 'pv-card pv-link', href: l.href, target: tel ? null : '_blank', rel: tel ? null : 'noopener', 'data-event': 'portal_link' }, [
+      grid.appendChild(el('a', { 'class': 'pv-card pv-link', href: tel ? l.href : withBack(l.href), 'data-event': 'portal_link' }, [
         el('span', { 'class': 'badge' }, [icon(tel ? 'phone' : book ? 'cal' : /aivoiceagency/.test(l.href) ? 'wave' : 'play')]),
-        el('div', null, [el('strong', { text: l.t }), l.d ? el('span', { text: l.d }) : null]), icon(tel ? 'phone' : 'out', 'go')]));
+        el('div', null, [el('strong', { text: l.t }), l.d ? el('span', { text: l.d }) : null]), icon(tel ? 'phone' : 'arrow', 'go')]));
     });
     return sec('Talk to us', [el('h2', { text: P.linksTitle || 'Talk to us' }), grid], true);
   }
@@ -384,50 +392,32 @@
   };
   window.addEventListener('beforeunload', function (e) { if (active || inflight) { e.preventDefault(); e.returnValue = ''; } });
 
-  // ---------- scroll light ----------
+  // ---------- scroll light (v2.2: one floating light bar, no dots) ----------
   function scrollLight() {
-    var N = rails.length; if (N < 2) return;
-    var rail = el('div', { 'class': 'pv-rail', 'aria-hidden': 'true' }), fil = el('div', { 'class': 'fil' }), tip = el('div', { 'class': 'tip' });
-    rail.appendChild(el('div', { 'class': 'trk' })); rail.appendChild(fil); rail.appendChild(tip);
-    var dots = rails.map(function (s, i) {
-      var d = el('div', { 'class': 'pv-dot', style: 'top:' + (i / (N - 1) * 100) + '%' }, [el('i'), el('span', { 'class': 'tt', text: s.getAttribute('data-rail') })]);
-      d.onclick = function () { window.scrollTo({ top: Math.max(0, s.getBoundingClientRect().top + scrollY - 24), behavior: reduce ? 'auto' : 'smooth' }); };
-      rail.appendChild(d); return d;
-    });
+    if (rails.length < 2) return;
+    var bar = el('div', { 'class': 'pv-light' });
+    var rail = el('div', { 'class': 'pv-rail', 'aria-hidden': 'true' }, [el('div', { 'class': 'trk' }), bar]);
     var topI = el('i'), top = el('div', { 'class': 'pv-topline', 'aria-hidden': 'true' }, [topI]);
-    var pillN = el('b'), pillT = el('span'), pill = el('div', { 'class': 'pv-pill', 'aria-hidden': 'true' }, [pillN, document.createTextNode(' / ' + N + ' · '), pillT]);
-    document.body.appendChild(rail); document.body.appendChild(top); document.body.appendChild(pill);
-    var cur = 0, curTop = 0, raf = 0, lastA = -1;
-    function target() {
-      var y = scrollY, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      var marks = rails.map(function (s) { return Math.max(0, s.getBoundingClientRect().top + y - innerHeight * .4); });
-      var a = 0; for (var i = 0; i < N; i++) if (y >= marks[i] - 1) a = i;
-      var pos;
-      if (y >= max - 2) { a = N - 1; pos = 1; }
-      else if (a >= N - 1) pos = 1;
-      else { var span = Math.max(1, Math.min(marks[a + 1], max) - marks[a]); pos = (a + Math.min(1, (y - marks[a]) / span)) / (N - 1); }
-      return { a: a, pos: pos, page: Math.min(1, y / max) };
-    }
-    function paint(t) {
-      fil.style.height = (cur * 100) + '%'; tip.style.top = (cur * 100) + '%';
-      topI.style.transform = 'scaleX(' + curTop.toFixed(4) + ')';
-      if (t.a !== lastA) {
-        dots.forEach(function (d, i) { d.className = 'pv-dot' + (i === t.a ? ' on' : i < t.a ? ' passed' : ''); });
-        pillN.textContent = String(t.a + 1); pillT.textContent = rails[t.a].getAttribute('data-rail'); lastA = t.a;
-      }
-      pill.classList.toggle('show', scrollY > 140);
+    document.body.appendChild(rail); document.body.appendChild(top);
+    var cur = -1, raf = 0, idle = 0;
+    function page() { var max = Math.max(1, document.documentElement.scrollHeight - innerHeight); return Math.min(1, Math.max(0, scrollY / max)); }
+    function paint() {
+      var room = Math.max(0, rail.clientHeight - bar.offsetHeight);
+      bar.style.transform = 'translate3d(0,' + (cur * room).toFixed(1) + 'px,0)';
+      topI.style.transform = 'scaleX(' + cur.toFixed(4) + ')';
     }
     function tick() {
-      raf = 0; var t = target();
-      if (reduce) { cur = t.pos; curTop = t.page; paint(t); return; }
-      cur += (t.pos - cur) * .16; curTop += (t.page - curTop) * .16;
-      if (Math.abs(t.pos - cur) < .0005) cur = t.pos; if (Math.abs(t.page - curTop) < .0005) curTop = t.page;
-      paint(t);
-      if (cur !== t.pos || curTop !== t.page) raf = requestAnimationFrame(tick);
+      raf = 0; var t = page();
+      if (reduce || cur < 0) { cur = t; paint(); return; }
+      cur += (t - cur) * .14; if (Math.abs(t - cur) < .0005) cur = t;
+      paint(); if (cur !== t) raf = requestAnimationFrame(tick);
     }
-    function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-    window.addEventListener('scroll', kick, { passive: true }); window.addEventListener('resize', kick);
-    kick();
+    function kick() {
+      if (!reduce) { rail.classList.add('live'); clearTimeout(idle); idle = setTimeout(function () { rail.classList.remove('live'); }, 700); }
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    window.addEventListener('scroll', kick, { passive: true }); window.addEventListener('resize', function () { if (!raf) raf = requestAnimationFrame(tick); });
+    raf = requestAnimationFrame(tick);
   }
 
   // ---------- draw ----------
