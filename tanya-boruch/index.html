@@ -5,129 +5,93 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0A0A0F">
-<title>Your plan portal | AI Voice Agency</title>
+<title>Your page | AI Voice Agency</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/portal-template/portal.css?v=plan1">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal-template/portal.css?v=tpl2">
 </head>
 <body>
 <main id="portal"><noscript>This page needs JavaScript. Call 414-240-8930 and we will help.</noscript></main>
 <script>
 /* ===== PORTAL DATA · the only part that changes per client (see portal-template/PORTAL-TEMPLATE-HOWTO.md) ===== */
-/* v2 Dec 2 2026: words by ChatGPT (PASTE/ava-tanya-portal-v2/WORDS.json), placed by Claude. storage moved to tb-portal-v2 (all lines changed). */
+/* v3 Dec 2 2026 (LOADER-TANYA-v4): template v2, pick mode. Words by ChatGPT (PASTE/ava-tanya-pick/WORDS.json), placed by Claude.
+   Menu ids 1-9 match the email. Her 10 asks stay below for work mode (switch mode to 'work' after she pays).
+   storage tb-portal-v3 (new shape). */
 window.PORTAL = {
   "key": "tanya-boruch",
-  "storage": "tb-portal-v2",
-  "eyebrow": "Your private page",
-  "title": "Hi Tanya. We bring the leads. You show up.",
-  "lede": "We bring in leads and book appointments on your calendar, so you can just show up. Here's the plan and what we need from you. Your ticks and notes save on your phone, so you can come back anytime.",
+  "storage": "tb-portal-v3",
+  "mode": "pick",
+  "client": "Tanya Boruch",
+  "title": "Hi Tanya. Let's start small.",
+  "lede": "You want leads followed up and appointments on your calendar, without chasing people yourself. Pick what you want help with, and we can start small.",
+  "goal": "Leads followed up. Appointments on your calendar. Less chasing for you.",
   "pdf": null,
   "plan": {
-    "eyebrow": "Your game plan",
-    "title": "More leads. Appointments on your calendar.",
-    "hint": "We load your old contacts, leads, and title-company list so your ads keep reaching those people.",
+    "eyebrow": "The plan",
+    "title": "From leads to appointments",
+    "rail": "Game plan",
     "steps": [
-      {
-        "t": "We get your leads",
-        "d": "We connect to the leads you already get each day, so we can follow up as soon as they come in."
-      },
-      {
-        "t": "We make new leads",
-        "d": "Low-cost YouTube and Facebook ads: 7 to 10 team listings, one per price, about $5M to $100K, quick forms; we keep what works."
-      },
-      {
-        "t": "We call right away",
-        "d": "Our AI calls and texts every new lead within seconds, day or night."
-      },
-      {
-        "t": "Appointments go on your calendar",
-        "d": "We book appointments on your calendar and send each lead a reminder. You show up."
-      },
-      {
-        "t": "Your name gets found",
-        "d": "We finish your Google Business Profile and Lofty website using what you already have."
-      },
-      {
-        "t": "Your open house follow-up",
-        "d": "We give you a front-desk sign with a QR sign-in, then follow up with every visitor."
-      }
-    ],
-    "foot": "We can start small with your Google Business Profile, a finished Lofty site, your old contacts, and your newsletter. Then we can turn on steps 1 to 4."
+      { "t": "We get the leads", "d": "We start with the leads you already have or help bring new people to your form." },
+      { "t": "Our AI calls right away", "d": "Our AI calls new leads right away to find out what they need." },
+      { "t": "Appointments land on your calendar", "d": "Our AI books the appointment on your calendar." }
+    ]
   },
-  "listTitle": "What we need from you",
-  "listHint": "Tick each one, type or tap Record and talk, and add any files.",
-  "items": [
-    {
-      "slug": "daily-leads",
-      "t": "How many leads come in each day, and from where: HomeLight, Zillow, Realtor.com, your team, or somewhere else?"
-    },
-    {
-      "slug": "how-leads-arrive",
-      "t": "Do leads arrive by email, text, or Follow Up Boss, and can you forward them or add us to receive them right away?"
-    },
-    {
-      "slug": "follow-up-boss",
-      "t": "Add us to Follow Up Boss, or ask your team lead to add us as a user."
-    },
-    {
-      "slug": "lofty",
-      "t": "Give us access to your Lofty account for your eXp website and contacts."
-    },
-    {
-      "slug": "exp-portal",
-      "t": "Give us access to your eXp portal through Okta or eXp Hub."
-    },
-    {
-      "slug": "google-business-profile",
-      "t": "Invite shane@aivoiceagency.ai as a manager on your Google Business Profile."
-    },
-    {
-      "slug": "title-company-list",
-      "t": "Forward one day's email with your daily title-company list, or add the spreadsheet here."
-    },
-    {
-      "slug": "old-contacts",
-      "t": "Add your old contact list from the pie party, all 379, as a spreadsheet if you have it."
-    },
-    {
-      "slug": "calendar",
-      "t": "Which calendar should we book appointments on, and which days and hours work for you?"
-    },
-    {
-      "slug": "open-house",
-      "t": "Add your open house listing link and about 10 photos."
-    }
+  "menuTitle": "Pick where you want to start",
+  "menuHint": "Tap 'I want this' on any you want, then Send. Picks aren't a commitment. We'll talk price on a short call.",
+  "menu": [
+    { "id": 1, "t": "Follow up with your current leads", "d": "We set up follow-up drips in Follow Up Boss for the leads you already get." },
+    { "id": 2, "t": "Missed calls, new leads, booked appointments", "d": "Our AI answers your missed calls, calls back every new lead right away, and books the appointment on your calendar." },
+    { "id": 3, "t": "Ads for your team's listings", "d": "We run ads for your team's listings that send people to your own form." },
+    { "id": 4, "t": "Use your daily title company lists", "d": "We turn your daily title company lists into ads and emails that bring people to your form." },
+    { "id": 5, "t": "Clean contacts and a monthly newsletter", "d": "We clean up your 379 old contacts and set up a monthly newsletter." },
+    { "id": 6, "t": "Finish your Lofty website", "d": "We finish your Lofty website and add your team's listings." },
+    { "id": 7, "t": "Help you get found", "d": "We help with your Google Business Profile, plus your Zillow and Realtor.com links." },
+    { "id": 8, "t": "Social cleanup, listing posts, and short videos", "d": "We clean up your social media and create listing posts and short videos." },
+    { "id": 9, "t": "Grok Bot for three set jobs", "d": "We set up one Grok Bot for listing presentations, a daily lead briefing, and social captions." }
   ],
-  "free": {
-    "slug": "anything-else",
-    "label": "Anything else on your mind?"
+  "pickLabel": "I want this",
+  "pickedLabel": "Picked",
+  "next": {
+    "title": "What happens after you pick",
+    "steps": [
+      "Pick the items you want help with.",
+      "We agree on the work and price on a short call.",
+      "We start with the work you chose."
+    ]
   },
+  "free": { "slug": "anything-else", "label": "Anything else you want help with?" },
+  "sendLabel": "Send",
+  "doneLine": "Thanks, Tanya. Shane will follow up to talk through your picks and set a short call.",
+
+  /* work mode (after she pays): set "mode": "work"; keep only the lines for what she picked */
+  "listTitle": "What we need from you",
+  "listHint": "Type or tap Record and talk. Send any time, even part way.",
+  "items": [
+    { "slug": "daily-leads", "t": "How many leads come in each day, and from where: HomeLight, Zillow, Realtor.com, your team, or somewhere else?" },
+    { "slug": "how-leads-arrive", "t": "Do leads arrive by email, text, or Follow Up Boss, and can you forward them or add us to receive them right away?" },
+    { "slug": "follow-up-boss", "kind": "access", "t": "Add us to Follow Up Boss, or ask your team lead to add us as a user." },
+    { "slug": "lofty", "kind": "access", "t": "Give us access to your Lofty account for your eXp website and contacts." },
+    { "slug": "exp-portal", "kind": "access", "t": "Give us access to your eXp portal through Okta or eXp Hub." },
+    { "slug": "google-business-profile", "kind": "access", "t": "Invite shane@aivoiceagency.ai as a manager on your Google Business Profile." },
+    { "slug": "title-company-list", "kind": "file", "t": "Forward one day's email with your daily title-company list, or add the spreadsheet here." },
+    { "slug": "old-contacts", "kind": "file", "t": "Add your old contact list from the pie party, all 379, as a spreadsheet if you have it." },
+    { "slug": "calendar", "t": "Which calendar should we book appointments on, and which days and hours work for you?" },
+    { "slug": "open-house", "kind": "file", "t": "Add your open house listing link and about 10 photos." }
+  ],
   "filesTitle": "Add your files",
-  "filesHint": "Add several files at once, including photos, PDFs, videos, and spreadsheets; keep this page open until each bar is full. You can also paste a Dropbox or Google Drive link in the box.",
-  "doneLine": "Shane has it now, and you can come back to add more.",
+  "filesHint": "Add several files at once. Keep this page open until each bar is full. You can also paste a Dropbox or Google Drive link in a box.",
+
   "linksTitle": "Talk to us",
   "links": [
-    {
-      "t": "Book time with Shane",
-      "d": "Pick a time on Shane's booking page.",
-      "href": "https://aivoiceagency.ai/book/"
-    },
-    {
-      "t": "Call AI Voice Agency",
-      "d": "Our AI answers at 414-240-8930.",
-      "href": "tel:+14142408930"
-    },
-    {
-      "t": "Try AI Chauffeur",
-      "d": "Hear our AI answer for a car service, live.",
-      "href": "https://aichauffeur.ai"
-    }
+    { "t": "Book time with Shane", "d": "Pick a time on Shane's booking page.", "href": "https://aivoiceagency.ai/book/" },
+    { "t": "Call AI Voice Agency", "d": "Our AI answers at 414-240-8930.", "href": "tel:+14142408930" },
+    { "t": "Try AI Chauffeur", "d": "Hear our AI answer for a car service, live.", "href": "https://aichauffeur.ai" }
   ],
   "phone": "414-240-8930"
 };
 </script>
-<script src="/portal-template/portal.js?v=plan1" defer></script>
+<script src="/portal-template/portal.js?v=tpl2" defer></script>
 </body>
 </html>

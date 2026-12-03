@@ -5,8 +5,8 @@ Every portal shares two files and never copies them:
 
 | File | What it is |
 |---|---|
-| `portal-template/portal.css` | the look: CIRCULANT dark, Space Grotesk + JetBrains Mono labels, flat, 0 radius |
-| `portal-template/portal.js` | everything that moves: progress ring, to-do cards, Record, Add files, PDF viewer, Send bar |
+| `portal-template/portal.css` | the look: template v2 (see the v2 section at the bottom) |
+| `portal-template/portal.js` | everything that moves: pick menu or to-do cards, scroll light, Record, Add files, PDF viewer, Send bar |
 | `portal-template/pdf-pages.py` | turns the client's PDF into page pictures for the in-page viewer |
 | `api/portal.js` | relay to n8n "AVA portal intake" (`FZ2u4fMrnuptD1eq`); the n8n URL lives only in Vercel env `PORTAL_INTAKE_URL` |
 
@@ -69,3 +69,35 @@ before pushing, and bump `?v=` in each portal's two links in the same commit.
 | `plan` | `{ eyebrow, title, hint, steps:[{t,d}], foot }` drawn right after the header as numbered cards (the game plan). Leave it out and nothing shows. |
 | `links`, `linksTitle` | the "Talk to us" block before the footer. Leave `links` out and every portal shows the three defaults (Book a time with Shane, Call AI Voice Agency, Try AI Chauffeur). `links: false` hides it. Each link `{ t, d, href }`; web links open in a new tab, `tel:` links dial. |
 | `listTitle`, `listHint` | the heading and one line over the to-do cards. |
+
+
+## Template v2 (Dec 2 2026, LOADER-TANYA-v4) · the locked look
+
+**Look (portals only; websites keep CIRCULANT fonts):** Plus Jakarta Sans 600/700 headings, Inter 400/500/600 body. Every
+portal page loads `family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600`. Dark #0A0A0F, cyan only on the
+rail tip, active dot, focus and the main button; green for done. Shaded cards (14px), thin 1.5px line icons, no emoji.
+Scroll light: side rail with one dot per section on desktop (over 900px), a 2px top line + "2 / 5 · Section" pill on a phone.
+
+**Two modes, one template** (`mode`):
+
+| Field | pick (prospect) | work (client, default) |
+|---|---|---|
+| `client` | "Prepared for [client] · AI Voice Agency" lockup | same |
+| `goal` | small box under the greeting | optional |
+| `plan` | short stages (keep to 3) | optional |
+| `menu` `[{id,t,d}]`, `menuTitle`, `menuHint`, `pickLabel`, `pickedLabel` | numbered menu with "I want this" taps. Ids are stable and match the email numbers | not shown |
+| `next` `{title, steps:[...]}` | what happens after she picks | not shown |
+| `items` | not shown (kept for later) | the to-do list, one open at a time on a phone |
+| `free` | open box with Record | same |
+| `files` | hidden unless `files:true` | drop zone shown unless `files:false` |
+| `sendLabel`, `doneLine` | Send button and the line after Send | same |
+
+**To-do line kinds** (`items[].kind`): `ask` (default: one answer box with Record built in), `file` (adds Add files),
+`access` (one "I sent the invite" tap; `tap`, `doneLabel` change the words). Optional `d` (one line under the title),
+`file:true` on an ask line, `placeholder`. Answered = done; there is no separate done tick. Send works part way.
+
+**Moving a prospect to client:** change `mode` to `"work"`, keep only the lines for what they picked. Keep `storage`.
+
+**Test:** `?zz=1&mode=work` (or `mode=pick`) previews the other mode with its own test storage, and marks Send as ZZ TEST.
+Local: `python -m http.server 8765` in the repo, then `PASTE\ava-tanya-pick\build\shoot.py http://localhost:8765 <outdir>`
+(both modes at 390 and 1440, console errors, links, sideways scroll; /api/portal is stubbed).
