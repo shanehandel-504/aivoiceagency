@@ -1,6 +1,6 @@
 /* AI100X preview · blueprint.js · built on Shane's "The Blueprint" mockup.
    Flow: describe the business (or pick a starter) -> three quick questions -> a blueprint draws
-   on the page -> Save my game plan (private plan page) or Set up my AI (Discovery Call).
+   on the page -> Save my game plan (private plan page) or Set up AI on my phones (Discovery Call).
    Free questions go to /api/ask (preview answers until the AI key is set). Lines typed after the
    plan is drawn are added to the plan as rules. Nothing here calls, texts or books anyone. */
 (function () {
@@ -13,19 +13,25 @@
 
   /* Trades. Sample call lines are scripted examples, shown as such. */
   var IND = [
-    { k: /limo|chauffeur|black car|livery|charter|party bus|sprinter/i, n: 'limo company', sys: 'Dispatch Desk', a: 'Answers every booking call in your company name, quotes trips from your rate rules, and takes airport and event pickups.', c: 'Calls back web and app quote requests in seconds, while the client is still shopping around.', h: 'Hands VIP and corporate callers straight to you or your dispatcher, with a short summary.', call: [['caller', 'Hi, I need a car from the airport Friday night.'], ['ai', 'Happy to set that up. Which airline, and about what time do you land?'], ['caller', 'Delta, around ten forty.'], ['ai', 'Got it. I have a sedan open Friday at ten forty. Want me to book it and text you the details?']] },
-    { k: /roof|storm|siding|gutter|hail/i, n: 'roofing company', sys: 'Storm Line', a: 'Answers every storm and estimate call, day or night, and sorts emergencies from quotes.', c: 'Calls back ad and form leads in seconds, before the next roofer gets them.', h: 'Sends active leaks and insurance jobs to your on-call person with a short summary.', call: [['caller', 'We had hail last night and water is coming in.'], ['ai', 'Sorry about that, let us move fast. Is the leak active right now?'], ['caller', 'Yes, in the back bedroom.'], ['ai', 'I am flagging it urgent for the on-call crew. I have an inspection slot tomorrow at eight. Does that work?']] },
-    { k: /hvac|heat|cool|air|furnace|plumb|drain|water heater|electric/i, n: 'home service company', sys: 'Service Desk', a: 'Answers every service call, books the visit, and asks what your techs need to know before they roll.', c: 'Calls back form and ad leads in seconds, while they still need you.', h: 'Sends no-heat and no-water emergencies to the on-call tech right away.', call: [['caller', 'My furnace stopped and it is freezing in here.'], ['ai', 'Let us get you warm. Is it making any noise, or completely off?'], ['caller', 'Completely off.'], ['ai', 'I can have a tech there this afternoon between one and three. Want me to book it and text you the details?']] },
-    { k: /dent|clinic|medical|med spa|chiro|vet|ortho/i, n: 'practice', sys: 'Front Desk', a: 'Answers every new-patient call, handles the common questions, and books into your schedule.', c: 'Calls back web inquiries in seconds, during and after office hours.', h: 'Sends urgent calls and anything clinical to your team, never guessing.', call: [['caller', 'Do you take new patients? I chipped a tooth.'], ['ai', 'We do, and sorry about the tooth. Is it hurting right now?'], ['caller', 'A little.'], ['ai', 'I have an opening tomorrow at nine. Want me to book it and text you the new patient form?']] },
-    { k: /law|attorney|legal|injury|firm/i, n: 'law firm', sys: 'Intake Line', a: 'Answers every new-case call, collects the facts your intake team asks for, and books the consult.', c: 'Calls back web inquiries in seconds, while they are still choosing a firm.', h: 'Sends the strongest cases to an attorney right away, with the intake notes.', call: [['caller', 'I was in a car accident last week and think I need a lawyer.'], ['ai', 'I am sorry that happened. Are you okay, and did you see a doctor?'], ['caller', 'Yes, urgent care.'], ['ai', 'Thank you. I can set a consultation with an attorney tomorrow morning. Want me to book it?']] },
-    { k: /restor|mold|fire|flood|water damage/i, n: 'restoration company', sys: 'Emergency Line', a: 'Answers every emergency call, any hour, and gets the details your crew needs.', c: 'Calls back ad and form leads in seconds, because the first company to answer gets the job.', h: 'Sends active water and fire jobs to the on-call crew lead with a summary.', call: [['caller', 'A pipe burst and the basement is flooding.'], ['ai', 'Let us move fast. Is the water shut off at the main?'], ['caller', 'Yes, just now.'], ['ai', 'Good. I am sending the on-call crew now and will text you their name and arrival window.']] }
+    { room: true, k: /phone room|call cent|dialer|dialing|sales team|sales floor|setters?\b|outbound|campaign|seats?\b|speed to lead/i, n: 'phone room', sys: 'AI Phone Room', call: [['ai', 'Hi, this is the assistant for the team. You asked for a call about a quote on our website. Is now a good time?'], ['caller', 'Yes, I filled that out.'], ['ai', 'Thanks. Two quick questions, then I can connect you with a specialist who is on now.'], ['caller', 'Sure, go ahead.'], ['ai', 'Got it. Connecting you now, and I am sending them your answers so you do not repeat yourself.']] },
+    { k: /limo|chauffeur|black car|livery|charter|party bus|sprinter/i, n: 'limo company', sys: 'Dispatch Desk', a: 'Answers every booking call in your company name, quotes trips from your rate rules, and takes airport and event pickups.', c: 'Calls back web and app quote requests from people who asked for a call.', h: 'Hands VIP and corporate callers straight to you or your dispatcher, with a short summary.', call: [['caller', 'Hi, I need a car from the airport Friday night.'], ['ai', 'Happy to set that up. Which airline, and about what time do you land?'], ['caller', 'Delta, around ten forty.'], ['ai', 'Got it. I have a sedan open Friday at ten forty. Want me to book it and text you the details?']] },
+    { k: /roof|storm|siding|gutter|hail/i, n: 'roofing company', sys: 'Storm Line', a: 'Answers every storm and estimate call, day or night, and sorts emergencies from quotes.', c: 'Calls back ad and form leads who asked for a call, even on the busiest storm days.', h: 'Sends active leaks and insurance jobs to your on-call person with a short summary.', call: [['caller', 'We had hail last night and water is coming in.'], ['ai', 'Sorry about that, let us move fast. Is the leak active right now?'], ['caller', 'Yes, in the back bedroom.'], ['ai', 'I am flagging it urgent for the on-call crew. I have an inspection slot tomorrow at eight. Does that work?']] },
+    { k: /hvac|heat|cool|air|furnace|plumb|drain|water heater|electric/i, n: 'home service company', sys: 'Service Desk', a: 'Answers every service call, books the visit, and asks what your techs need to know before they roll.', c: 'Calls back form and ad leads who asked for a call.', h: 'Sends no-heat and no-water emergencies to the on-call tech right away.', call: [['caller', 'My furnace stopped and it is freezing in here.'], ['ai', 'Let us get you warm. Is it making any noise, or completely off?'], ['caller', 'Completely off.'], ['ai', 'I can have a tech there this afternoon between one and three. Want me to book it and text you the details?']] },
+    { k: /dent|clinic|medical|med spa|chiro|vet|ortho/i, n: 'practice', sys: 'Front Desk', a: 'Answers every new-patient call, handles the common questions, and books into your schedule.', c: 'Calls back web inquiries, during and after office hours.', h: 'Sends urgent calls and anything clinical to your team, never guessing.', call: [['caller', 'Do you take new patients? I chipped a tooth.'], ['ai', 'We do, and sorry about the tooth. Is it hurting right now?'], ['caller', 'A little.'], ['ai', 'I have an opening tomorrow at nine. Want me to book it and text you the new patient form?']] },
+    { k: /law|attorney|legal|injury|firm/i, n: 'law firm', sys: 'Intake Line', a: 'Answers every new-case call, collects the facts your intake team asks for, and books the consult.', c: 'Calls back web inquiries from people who asked for a call.', h: 'Sends the strongest cases to an attorney right away, with the intake notes.', call: [['caller', 'I was in a car accident last week and think I need a lawyer.'], ['ai', 'I am sorry that happened. Are you okay, and did you see a doctor?'], ['caller', 'Yes, urgent care.'], ['ai', 'Thank you. I can set a consultation with an attorney tomorrow morning. Want me to book it?']] },
+    { k: /restor|mold|fire|flood|water damage/i, n: 'restoration company', sys: 'Emergency Line', a: 'Answers every emergency call, any hour, and gets the details your crew needs.', c: 'Calls back ad and form leads, any hour.', h: 'Sends active water and fire jobs to the on-call crew lead with a summary.', call: [['caller', 'A pipe burst and the basement is flooding.'], ['ai', 'Let us move fast. Is the water shut off at the main?'], ['caller', 'Yes, just now.'], ['ai', 'Good. I am sending the on-call crew now and will text you their name and arrival window.']] }
   ];
-  var GEN = { n: 'business', sys: 'AI Front Desk', a: 'Answers every call in your company name, handles the common questions, and books the next step.', c: 'Calls back form and ad leads in seconds, while they are still interested.', h: 'Sends hot leads and anything unusual to you with a short summary.', call: [['caller', 'Hi, I saw your ad and had a question.'], ['ai', 'Glad you called. What can I help you with?'], ['caller', 'I wanted to get a quote.'], ['ai', 'I can help with that. Two quick details and I will book a time with the team.']] };
+  var GEN = { n: 'business', sys: 'AI Front Desk', a: 'Answers every call in your company name, handles the common questions, and books the next step.', c: 'Calls back form and ad leads who asked for a call.', h: 'Sends hot leads and anything unusual to you with a short summary.', call: [['caller', 'Hi, I saw your ad and had a question.'], ['ai', 'Glad you called. What can I help you with?'], ['caller', 'I wanted to get a quote.'], ['ai', 'I can help with that. Two quick details and I will book a time with the team.']] };
   var DAYCALL = [['caller', 'What do I have today?'], ['ai', 'Three meetings, two leads waiting on a reply, and one invoice past due. I drafted both replies for your OK.'], ['caller', 'Send the first one.'], ['ai', 'Sent. I will remind you about the invoice at two.']];
   var QB = [
     { q: 'How do new leads reach you right now?', o: ['Phone calls', 'Web forms', 'Paid ads', 'All of it'] },
     { q: 'What happens to a call after hours?', o: ['Voicemail', 'Answering service', 'It rings my cell', 'Nothing yet'] },
     { q: 'Where do you book the work?', o: ['A calendar', 'Booking software', 'Pen and paper', 'Not sure'] }
+  ];
+  var QR = [
+    { q: 'How many people work your phones today?', o: ['Just me', '2 to 10', '11 to 50', 'More than 50'] },
+    { q: 'Where do your leads come from?', o: ['Web forms', 'Paid ads', 'Lists that opted in', 'All of it'] },
+    { q: 'What should a hot lead get?', o: ['A live transfer', 'A booked call', 'A text and a callback', 'Not sure yet'] }
   ];
   var QD = [
     { q: 'Where does your day get stuck?', o: ['Email', 'Calls and texts', 'Scheduling', 'Following up'] },
@@ -34,7 +40,7 @@
   ];
 
   var S = { ind: null, step: -1, ans: [], said: [], busy: false, mode: 'biz', plan: null, convo: [] };
-  var Q = function () { return S.mode === 'day' ? QD : QB; };
+  var Q = function () { return S.mode === 'day' ? QD : S.mode === 'room' ? QR : QB; };
   var lists = function () { return $$('[data-thread]'); };
 
   function push(who, html) {
@@ -93,20 +99,21 @@
       if (isQuestion(text) && !/^i\b/i.test(text)) return relay(text);
       if (/my day|daily work|inbox|learn ai|teach me|chief of staff|personal/i.test(text)) S.mode = 'day';
       S.ind = IND.filter(function (i) { return i.k.test(text); })[0] || GEN;
+      if (S.ind.room && S.mode !== 'day') S.mode = 'room';
       S.step = 0;
-      return aiSay(S.mode === 'day' ? 'Love it. Three quick questions and I will lay out your setup right here.' : 'Got it, a ' + esc(S.ind.n) + '. Three quick questions and I will build your plan right here.').then(ask);
+      return aiSay(S.mode === 'day' ? 'Love it. Three quick questions and I will lay out your setup right here.' : (S.mode === 'room' ? 'Love it, a phone room. Think of it as a full phone team.' : 'Love it, a ' + esc(S.ind.n) + '. Think of it as a full phone team.') + ' Three quick questions and I will show you how I would set it up.').then(ask);
     }
     if (S.step < 3) {
       S.ans[S.step] = text; S.step++;
       if (S.step < 3) return ask();
       S.step = 99;
-      return aiSay(S.mode === 'day' ? 'That is all I need. Laying out your setup now.' : 'That is everything I need. Building your plan now.').then(planOut);
+      return aiSay(S.mode === 'day' ? 'That is all I need. Laying out your setup now.' : 'Got it. Here is how I would set that up for you.').then(planOut);
     }
     if (/price|cost|how much|charge|fee/i.test(text)) return relay(text);
-    if (/human|person|real|talk to/i.test(text)) return aiSay('You can talk to a person anytime. Book the Discovery Call and you get the team, with this whole conversation in hand.');
+    if (/human|person|real|talk to/i.test(text)) return aiSay('You bet. The Discovery Call is twenty minutes with real people on the team, and they get your build notes before the call.');
     if (isQuestion(text)) return relay(text);
     addRule(text);
-    return aiSay('Done. I added that to your plan. Anything else it should handle?');
+    return aiSay('Yeah, I can take care of that. I am putting it in your build notes. What else would you love the phones doing?');
   }
 
   function buildPlan() {
@@ -118,9 +125,17 @@
       ['Your tools', a[1] && a[1] !== 'Not sure' ? 'Works inside your ' + a[1] + ' mail and calendar, the ones you already use.' : 'Works inside the mail and calendar you already use.'],
       ['You stay in charge', 'Nothing goes out, gets paid or gets deleted until you say yes.']
     ] };
+    if (S.mode === 'room') return { title: 'AI Phone Room for your team', cards: [
+      ['Answers', 'Answers every inbound call in your company name, asks your qualifying questions, and books or passes the call on.'],
+      ['Speed to lead', 'When someone asks for a call on your form or ad, the AI calls them back instead of letting the lead sit.'],
+      ['Dialer campaigns', (a[1] === 'Lists that opted in' || a[1] === 'All of it' ? 'Works your opted-in lead lists' : 'Works the lists of people who agreed to be called') + ' on a schedule, in each contact\'s local calling hours, with do-not-call lists checked first.'],
+      ['Hot leads', /transfer/i.test(a[2] || '') ? 'Hot leads go straight to a person on your team, with a short summary on their screen.' : /booked/i.test(a[2] || '') ? 'Hot leads get a call booked with your team, and the details go to your CRM.' : 'Hot leads go to the right person on your team, with a short summary.'],
+      ['Stop list', 'Anyone who says stop comes off every list right away, across calls, texts and your CRM.'],
+      ['Every morning', 'You get a short report on every call, every transfer and every booking' + (/11|50/.test(a[0] || '') ? ', by campaign and by seat.' : '.')]
+    ] };
     return { title: i.sys + ' for your ' + i.n, cards: [
       ['Answers', i.a],
-      ['Calls back', i.c + ' Only people who asked for a call.'],
+      ['Calls back', i.c],
       ['After hours', /voicemail|nothing/i.test(a[1] || '') ? 'No more voicemail after hours. It picks up every time, in your company name.' : 'Takes the after-hours calls so your team gets their nights back.'],
       ['Books', /software/i.test(a[2] || '') ? 'Books straight into your booking software. If it has a way in, we connect it.' : a[2] === 'Pen and paper' ? 'Puts every job on one simple calendar and texts the customer the details.' : 'Books into your calendar and texts the customer the details.'],
       ['Hands off', i.h + ' When it is not sure, it stops and asks a person.'],
@@ -135,9 +150,9 @@
     sec.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
     var k = 0;
     function next() {
-      if (k >= S.plan.cards.length) { showSave(); return aiSay(S.mode === 'day' ? 'Your setup is below. Save it, or set it up on a Discovery Call.' : 'Your plan is below. Play the sample call, save your plan, or set it up.'); }
+      if (k >= S.plan.cards.length) { showSave(); return aiSay(S.mode === 'day' ? 'Your setup is below. Save it, or set it up on a Discovery Call.' : 'Your plan is below. Tap one to keep going, or type a rule like: send big accounts straight to me.').then(function () { chips(S.mode === 'room' ? ['Add a live transfer', 'What does it cost?', 'Talk to a person'] : ['Call my new leads too', 'What does it cost?', 'Talk to a person']); }); }
       var c = S.plan.cards[k];
-      var extra = k === 0 ? '<div class="script" id="script"><span class="script-k">Sample call, scripted</span>' + call.map(function (l) { return '<p><b>' + (l[0] === 'ai' ? 'AI' : (S.mode === 'day' ? 'You' : 'Caller')) + '</b>' + esc(l[1]) + '</p>'; }).join('') + '</div>' : '';
+      var extra = k === 0 ? '<div class="script" id="script"><span class="script-k">Sample call, scripted</span>' + call.map(function (l) { return '<p><b>' + (l[0] === 'ai' ? 'AI' : (S.mode === 'day' ? 'You' : S.mode === 'room' ? 'Lead' : 'Caller')) + '</b>' + esc(l[1]) + '</p>'; }).join('') + '</div>' : '';
       ol.insertAdjacentHTML('beforeend', '<li class="stage-step"><span class="n">' + (k + 1) + '</span><div class="box"><h3>' + esc(c[0]) + '</h3><ul' + (k === 1 ? ' id="rules"' : '') + '><li>' + esc(c[1]) + '</li></ul>' + extra + '</div></li>');
       k++;
       return wait(450).then(next);
@@ -226,7 +241,7 @@
   /* Typing placeholder, as in the mockup */
   var ph = $('[data-typer]');
   if (ph && !RM) {
-    var lines = ['I run a limo company. I want help with calls, bookings, and keeping track of it all.', 'I run an HVAC company and want every lead called back in seconds.', 'Learn AI for my daily work.'];
+    var lines = ['I run a 20-seat phone room and want every web lead called back.', 'I run a call center and want help with dialer campaigns.', 'I run an HVAC company and miss calls after hours.'];
     var li = 0, ci = 0, del = false;
     setInterval(function () {
       if (document.activeElement === ph || ph.value) return;
