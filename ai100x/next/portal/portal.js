@@ -7,25 +7,27 @@
   var m = /[#&]p=([\w-]+)/.exec(location.hash);
   var code = m ? m[1] : (function () { try { return localStorage.getItem(P.KEY); } catch (e) { return null; } })();
   var plan = code && P.decode(code);
-  if (!plan || !plan.pieces.length) { document.getElementById('p-empty').hidden = false; document.querySelector('.p-head').hidden = true; Array.prototype.forEach.call(document.querySelectorAll('.band'), function (b) { b.hidden = true; }); return; }
+  if (!plan || (!plan.pieces.length && !plan.cards.length)) { document.getElementById('p-empty').hidden = false; document.querySelector('.p-head').hidden = true; Array.prototype.forEach.call(document.querySelectorAll('.band'), function (b) { b.hidden = true; }); return; }
   try { localStorage.setItem(P.KEY, code); } catch (e) {}
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   if (plan.name) document.getElementById('h1').textContent = plan.name + ', here is your game plan.';
   if (plan.made) document.getElementById('p-made').textContent = 'Your private plan page · made ' + plan.made;
+  if (plan.title) document.querySelector('.p-head .sub').textContent = plan.title + '. Ask the AI about any part, or talk to a person.';
+  var items = plan.cards.length ? plan.cards.map(function (c, i) { return { key: 'c' + i, d: { name: c[0], what: c[1] } }; }) : plan.pieces.map(function (k) { return { key: k, d: P.PIECES[k] }; });
 
   var list = document.getElementById('p-list');
-  plan.pieces.forEach(function (k, i) {
-    var d = P.PIECES[k];
+  items.forEach(function (it, i) {
+    var k = it.key, d = it.d;
     var card = el('article', 'piece'); card.id = 'piece-' + k;
     var head = el('div', 'fhead');
     var h = el('h2', null, d.name); h.style.fontSize = '26px';
     head.appendChild(h); head.appendChild(el('span', 'status', 'Not started'));
     card.appendChild(head);
     card.appendChild(el('p', null, d.what));
-    var ol = el('ol', 'route'); d.route.forEach(function (r) { ol.appendChild(el('li', null, r)); }); card.appendChild(ol);
-    card.appendChild(el('p', 'lands', d.lands));
+    if (d.route) { var ol = el('ol', 'route'); d.route.forEach(function (r) { ol.appendChild(el('li', null, r)); }); card.appendChild(ol); }
+    if (d.lands) card.appendChild(el('p', 'lands', d.lands));
 
     var ctl = el('div', 'piece-ctl');
     var askBtn = el('button', 'btn btn-cyan', 'Ask the AI about this'); askBtn.type = 'button'; askBtn.setAttribute('data-event', 'portal_ask_' + k); askBtn.setAttribute('aria-expanded', 'false');
@@ -36,7 +38,7 @@
     var thread = el('div', 'thread'); thread.setAttribute('aria-live', 'polite');
     var form = el('form', 'ask-form'); form.autocomplete = 'off';
     var lab = el('label', 'sr', 'Your question about ' + d.name); lab.htmlFor = 'pq-' + k;
-    var ta = el('textarea', 'ask-input'); ta.id = 'pq-' + k; ta.rows = 2; ta.maxLength = 1200; ta.placeholder = 'What would ' + d.name.toLowerCase() + ' look like for me?';
+    var ta = el('textarea', 'ask-input'); ta.id = 'pq-' + k; ta.rows = 2; ta.maxLength = 1200; ta.placeholder = 'Ask about ' + d.name.toLowerCase() + '...';
     var bar = el('div', 'ask-bar'); var send = el('button', 'btn btn-cyan ask-send', 'Ask'); send.type = 'submit'; bar.appendChild(send);
     form.appendChild(lab); form.appendChild(ta); form.appendChild(bar);
     box.appendChild(form); box.appendChild(thread); card.appendChild(box);

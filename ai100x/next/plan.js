@@ -34,6 +34,8 @@
       p.pieces = p.pieces.filter(function (k) { return PIECES[k]; });
       p.questions = (p.questions || []).filter(function (q) { return typeof q === 'string'; }).slice(0, 8);
       p.name = typeof p.name === 'string' ? p.name.slice(0, 40) : '';
+      p.title = typeof p.title === 'string' ? p.title.slice(0, 80) : '';
+      p.cards = Array.isArray(p.cards) ? p.cards.filter(function (c) { return Array.isArray(c) && typeof c[0] === 'string' && typeof c[1] === 'string'; }).slice(0, 10).map(function (c) { return [c[0].slice(0, 60), c[1].slice(0, 400)]; }) : [];
       return p;
     } catch (e) { return null; }
   }
