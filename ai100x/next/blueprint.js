@@ -13,7 +13,7 @@
 
   /* Trades. Sample call lines are scripted examples, shown as such. */
   var IND = [
-    { room: true, k: /phone room|call cent|dialer|dialing|sales team|sales floor|setters?\b|outbound|campaign|seats?\b|speed to lead/i, n: 'phone room', sys: 'AI Phone Room', call: [['ai', 'Hi, this is the assistant for the team. You asked for a call about a quote on our website. Is now a good time?'], ['caller', 'Yes, I filled that out.'], ['ai', 'Thanks. Two quick questions, then I can connect you with a specialist who is on now.'], ['caller', 'Sure, go ahead.'], ['ai', 'Got it. Connecting you now, and I am sending them your answers so you do not repeat yourself.']] },
+    { room: true, k: /phone room|call cent|dialer|dialing|sales team|sales floor|setters?\b|outbound|campaign|seats?\b|speed to lead|new leads|follow up|pass calls|my team/i, n: 'phone room', sys: 'AI Phone Room', call: [['ai', 'Hi, this is the assistant for the team. You asked for a call about a quote on our website. Is now a good time?'], ['caller', 'Yes, I filled that out.'], ['ai', 'Thanks. Two quick questions, then I can connect you with a specialist who is on now.'], ['caller', 'Sure, go ahead.'], ['ai', 'Got it. Connecting you now, and I am sending them your answers so you do not repeat yourself.']] },
     { k: /limo|chauffeur|black car|livery|charter|party bus|sprinter/i, n: 'limo company', sys: 'Dispatch Desk', a: 'Answers every booking call in your company name, quotes trips from your rate rules, and takes airport and event pickups.', c: 'Calls back web and app quote requests from people who asked for a call.', h: 'Hands VIP and corporate callers straight to you or your dispatcher, with a short summary.', call: [['caller', 'Hi, I need a car from the airport Friday night.'], ['ai', 'Happy to set that up. Which airline, and about what time do you land?'], ['caller', 'Delta, around ten forty.'], ['ai', 'Got it. I have a sedan open Friday at ten forty. Want me to book it and text you the details?']] },
     { k: /roof|storm|siding|gutter|hail/i, n: 'roofing company', sys: 'Storm Line', a: 'Answers every storm and estimate call, day or night, and sorts emergencies from quotes.', c: 'Calls back ad and form leads who asked for a call, even on the busiest storm days.', h: 'Sends active leaks and insurance jobs to your on-call person with a short summary.', call: [['caller', 'We had hail last night and water is coming in.'], ['ai', 'Sorry about that, let us move fast. Is the leak active right now?'], ['caller', 'Yes, in the back bedroom.'], ['ai', 'I am flagging it urgent for the on-call crew. I have an inspection slot tomorrow at eight. Does that work?']] },
     { k: /hvac|heat|cool|air|furnace|plumb|drain|water heater|electric/i, n: 'home service company', sys: 'Service Desk', a: 'Answers every service call, books the visit, and asks what your techs need to know before they roll.', c: 'Calls back form and ad leads who asked for a call.', h: 'Sends no-heat and no-water emergencies to the on-call tech right away.', call: [['caller', 'My furnace stopped and it is freezing in here.'], ['ai', 'Let us get you warm. Is it making any noise, or completely off?'], ['caller', 'Completely off.'], ['ai', 'I can have a tech there this afternoon between one and three. Want me to book it and text you the details?']] },
@@ -101,7 +101,8 @@
       S.ind = IND.filter(function (i) { return i.k.test(text); })[0] || GEN;
       if (S.ind.room && S.mode !== 'day') S.mode = 'room';
       S.step = 0;
-      return aiSay(S.mode === 'day' ? 'Love it. Three quick questions and I will lay out your setup right here.' : (S.mode === 'room' ? 'Love it, a phone room. Think of it as a full phone team.' : 'Love it, a ' + esc(S.ind.n) + '. Think of it as a full phone team.') + ' Three quick questions and I will show you how I would set it up.').then(ask);
+      var named = S.ind !== GEN && (!S.ind.room || /phone room|call cent/i.test(text));
+      return aiSay(S.mode === 'day' ? 'Love it. Three quick questions and I will lay out your setup right here.' : (named ? 'Love it, a ' + esc(S.ind.n) + '. ' : 'Love it. ') + 'Think of it as a full phone team. Three quick questions and I will show you starting ideas.').then(ask);
     }
     if (S.step < 3) {
       S.ans[S.step] = text; S.step++;
@@ -208,6 +209,8 @@
     });
   }
 
+  window.AI100X_SAY = function (t) { handle(t); };
+
   /* ── TALK: live voice stays off until a copy agent and a token relay exist (cost needs Shane's yes). ── */
   var VOICE = { tokenUrl: null };
   $$('[data-mic]').forEach(function (b) {
@@ -241,7 +244,7 @@
   /* Typing placeholder, as in the mockup */
   var ph = $('[data-typer]');
   if (ph && !RM) {
-    var lines = ['I run a 20-seat phone room and want every web lead called back.', 'I run a call center and want help with dialer campaigns.', 'I run an HVAC company and miss calls after hours.'];
+    var lines = ['I run a 20-seat phone room and want new leads called.', 'I run a call center and want calls passed to my closers.', 'I run an HVAC company and miss calls after hours.'];
     var li = 0, ci = 0, del = false;
     setInterval(function () {
       if (document.activeElement === ph || ph.value) return;
@@ -251,12 +254,18 @@
     }, 55);
   }
 
-  /* Bottom chat: shows once the top box scrolls away, hides at the stage buttons on phones */
+  /* Bottom chat and the "Ask the AI" bubble: show once the ask box has scrolled up and away.
+     On phones they step aside while a section's buttons are on screen. */
   var dock = $('#dock'), hero = $('#hero-box');
   if (dock && hero && 'IntersectionObserver' in window) {
-    var heroIn = true, ctlIn = false, ctl = $('.stage-ctl'), phone = matchMedia('(max-width:767px)');
-    var upd = function () { document.body.classList.toggle('past-hero', !heroIn); dock.classList.toggle('show', document.body.classList.contains('talking') && !heroIn && !(phone.matches && ctlIn) && !($('#sheet') || {}).open); };
+    var heroIn = true, actsIn = 0, phone = matchMedia('(max-width:767px)');
+    var upd = function () {
+      var past = !heroIn && hero.getBoundingClientRect().top < 0, clear = !(phone.matches && actsIn > 0);
+      document.body.classList.toggle('past-hero', past && clear);
+      dock.classList.toggle('show', document.body.classList.contains('talking') && past && clear);
+    };
     new IntersectionObserver(function (es) { heroIn = es[0].isIntersecting; upd(); }).observe(hero);
-    if (ctl) new IntersectionObserver(function (es) { ctlIn = es[0].isIntersecting; upd(); }).observe(ctl);
+    var ao = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting !== !!x.target._in) { actsIn += x.isIntersecting ? 1 : -1; x.target._in = x.isIntersecting; } }); upd(); });
+    $$('.acts').forEach(function (el) { ao.observe(el); });
   }
 })();
