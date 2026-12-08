@@ -100,34 +100,36 @@ module.exports = async function handler(req, res) {
   const messages = clean(body.messages);
   if (!messages) return send(res, 400, { ok: false });
 
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) {
+  // Two ways to reach Claude, no key in the page or repo either way:
+  // 1. ANTHROPIC_API_KEY (from Doppler) straight to Anthropic.
+  // 2. Vercel AI Gateway with the project's own OIDC token (Vercel issues it per deployment;
+  //    spend shows and is capped under the team's AI Gateway budget).
+  // If neither works, it answers from the canned preview text.
+  const stub = () => {
     const q = messages[messages.length - 1].content;
     const hit = STUB.find(s => s.k.test(q));
     return send(res, 200, { ok: true, mode: 'stub', reply: hit ? hit.a : STUB_DEFAULT });
-  }
+  };
+  const key = process.env.ANTHROPIC_API_KEY;
+  const oidc = req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
+  if (!key && !oidc) return stub();
 
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-beta': 'server-side-fallback-2026-07-01'
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 2000,
-        output_config: { effort: 'low' },
-        fallbacks: 'default',
-        system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-        messages
-      })
-    });
-    if (!r.ok) return send(res, 502, { ok: false, reply: 'The ask box is resting. Call AVA at 414-240-8930 to hear it live.' });
+    const base = { max_tokens: 700, system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }], messages };
+    const r = key
+      ? await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify(Object.assign({ model: MODEL }, base))
+        })
+      : await fetch('https://ai-gateway.vercel.sh/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + oidc, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify(Object.assign({ model: 'anthropic/' + MODEL }, base))
+        });
+    if (!r.ok) { console.error('ask relay', key ? 'anthropic' : 'gateway', r.status, (await r.text()).slice(0, 300)); return stub(); }
     const j = await r.json();
-    if (j.stop_reason === 'refusal') return send(res, 200, { ok: true, mode: 'live', reply: 'I can only help with questions about AI phone agents for your business. Call AVA at 414-240-8930 to hear it live.' });
+    if (j.stop_reason === 'refusal') return send(res, 200, { ok: true, mode: 'live', reply: 'I can only help with questions about AI phone teams for your business. Call AVA at 414-240-8930 to hear it live.' });
     const reply = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     return send(res, 200, { ok: true, mode: 'live', reply: reply || STUB_DEFAULT });
   } catch (e) {
