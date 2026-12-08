@@ -210,6 +210,25 @@
   </div>
 </aside>
 
+<!-- "Save my game plan": shown in both ask boxes after the first answer -->
+<template id="save-tpl">
+  <div class="save" hidden>
+    <button type="button" class="btn btn-line save-open" data-event="plan_open_{box}">Save my game plan</button>
+    <form class="save-form" hidden novalidate>
+      <p class="save-h">Save your plan. You get a private page with every piece of it.</p>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><label for="sv-name-{box}">First name</label><input id="sv-name-{box}" name="name" autocomplete="given-name" maxlength="60"></div>
+      <div class="field"><label for="sv-email-{box}">Email</label><input id="sv-email-{box}" name="email" type="email" autocomplete="email" maxlength="120"><span class="err" data-err="email"></span></div>
+      <div class="field"><label for="sv-phone-{box}">Mobile <span class="muted">(optional)</span></label><input id="sv-phone-{box}" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"><span class="err" data-err="phone"></span></div>
+      <label class="check"><input type="checkbox" name="consent"><span class="consent-text">You may text or call me about this plan. Message and data rates may apply. Reply STOP to opt out.</span></label>
+      <span class="err" data-err="consent"></span><span class="err" data-err="contact"></span>
+      <button type="submit" class="btn btn-cyan" data-event="plan_submit_{box}">Save my plan</button>
+    </form>
+    <div class="save-done" hidden aria-live="polite"></div>
+  </div>
+</template>
+
+<script src="/ai100x/next/plan.js" defer></script>
 <script src="/ai100x/next/next.js" defer></script>
 </body>
 </html>

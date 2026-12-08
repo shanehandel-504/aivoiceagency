@@ -61,7 +61,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         var note = j.mode === 'stub' ? 'Preview answer. The AI is not connected yet.' : '';
-        typeOut(j.reply || 'The ask box is resting. Call AVA at 414-240-8930 to hear it live.', note, function () { busy = false; });
+        typeOut(j.reply || 'The ask box is resting. Call AVA at 414-240-8930 to hear it live.', note, function () { busy = false; showSave(); });
       })
       .catch(function () {
         typeOut('The ask box is resting. Call AVA at 414-240-8930 to hear it live.', 'Preview: no connection to the relay.', function () { busy = false; });
@@ -75,6 +75,59 @@
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit')); }
     });
   });
+  /* ── SAVE MY GAME PLAN ─────────────────────────────────────────────────
+     After the first answer, each box offers "Save my game plan". /api/plan checks the form; in
+     preview it stores nothing. The plan page link carries only first name, pieces and questions. */
+  var tpl = document.getElementById('save-tpl');
+  var saves = boxes.map(function (box) {
+    var key = box.getAttribute('data-ask');
+    var holder = document.createElement('div');
+    holder.innerHTML = tpl.innerHTML.replace(/\{box\}/g, key);
+    var node = holder.firstElementChild;
+    box.querySelector('.thread').insertAdjacentElement('afterend', node);
+    return node;
+  });
+  function showSave() { saves.forEach(function (n) { n.hidden = false; }); }
+  function questions() { return convo.filter(function (c) { return c.role === 'user'; }).map(function (c) { return c.content; }); }
+  saves.forEach(function (node) {
+    var form = node.querySelector('.save-form');
+    var open = node.querySelector('.save-open');
+    var done = node.querySelector('.save-done');
+    open.addEventListener('click', function () { open.hidden = true; form.hidden = false; form.querySelector('input[name=name]').focus(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var P = window.AI100X_PLAN, qs = questions(), pieces = P.pick(qs);
+      var f = form.elements, btn = form.querySelector('[type=submit]');
+      Array.prototype.forEach.call(form.querySelectorAll('[data-err]'), function (x) { x.textContent = ''; });
+      btn.disabled = true;
+      fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        name: f.name.value, email: f.email.value, phone: f.phone.value, consent: f.consent.checked,
+        consentText: form.querySelector('.consent-text').textContent, website: f.website.value, pieces: pieces, questions: qs
+      }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          btn.disabled = false;
+          if (!j.ok) {
+            var errs = j.errors || { contact: j.error || 'Could not save right now. Call AVA at 414-240-8930.' };
+            Object.keys(errs).forEach(function (k) { var x = form.querySelector('[data-err="' + k + '"]'); if (x) x.textContent = errs[k]; });
+            return;
+          }
+          var plan = { v: 1, name: f.name.value.trim().split(/\s+/)[0] || '', pieces: pieces, questions: qs.slice(0, 8), made: new Date().toISOString().slice(0, 10) };
+          var code = P.encode(plan);
+          try { localStorage.setItem(P.KEY, code); } catch (err) {}
+          var url = '/ai100x/next/portal/#p=' + code;
+          saves.forEach(function (n) {
+            n.querySelector('.save-form').hidden = true; n.querySelector('.save-open').hidden = true;
+            var d = n.querySelector('.save-done'); d.hidden = false; d.textContent = '';
+            d.appendChild(el('p', null, 'Your game plan is saved. It has ' + pieces.length + ' pieces, each with its own page section.'));
+            var a = el('a', 'btn btn-cyan', 'Open my plan page'); a.href = url; a.setAttribute('data-event', 'plan_open_portal'); d.appendChild(a);
+            if (j.mode !== 'live') d.appendChild(el('span', 'msg-note', 'Preview: nothing was sent or stored. Your details stay in this browser.'));
+          });
+        })
+        .catch(function () { btn.disabled = false; form.querySelector('[data-err="contact"]').textContent = 'Could not save right now. Call AVA at 414-240-8930.'; });
+    });
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
     c.addEventListener('click', function () { ask(c.getAttribute('data-q')); });
   });
@@ -96,7 +149,7 @@
       es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
       launch.classList.toggle('is-off', seen.size > 0);
     }, { threshold: 0.2 });
-    io.observe(document.querySelector('[data-ask="hero"] .ask-form'));
+    io.observe(document.querySelector('[data-ask="hero"]'));
     var ctl = document.querySelector('.stage-ctl');
     if (ctl && window.matchMedia('(max-width:767px)').matches) io.observe(ctl);
   }
