@@ -54,8 +54,12 @@
       <button type="button" class="starter" data-say="Speed to lead for my web leads" data-event="starter_speed"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><span class="st-h">Speed to lead</span><span class="st-s">People who ask for a call on your form or ads get called back, not left waiting.</span></span></button>
       <button type="button" class="starter" data-say="Answer my missed calls" data-event="starter_answer"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span><span class="st-h">Answer my missed calls</span><span class="st-s">Smaller shop? Every call answered in your company name and booked on your calendar.</span></span></button>
     </div>
-    <div class="cta"><button type="button" class="btn btn-pri btn-big" data-setup data-event="setup_open_hero">Set up AI on my phones</button></div>
-    <p class="muted small center">Start with a Discovery Call. Or call AVA live: <a href="tel:+14142408930" data-event="tel_tap_hero">414-240-8930</a></p>
+    <div class="reach" aria-label="Other ways to reach us">
+      <button type="button" class="btn btn-ghost btn-sm" data-chat data-event="chat_open_hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat with us</button>
+      <button type="button" class="btn btn-ghost btn-sm talk" data-talk data-event="talk_live_hero"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="talk-l">Talk to us live</span></button>
+    </div>
+    <p class="muted small center talk-note" hidden>Live talk is switched off in this preview. Call AVA now: <a href="tel:+14142408930" data-event="tel_tap_talk">414-240-8930</a></p>
+    <p class="muted small center">Ready? <button type="button" class="linkish" data-setup data-event="setup_open_hero">Set up AI on my phones</button> with a twenty-minute Discovery Call.</p>
   </div>
 </section>
 
@@ -72,6 +76,29 @@
     </div>
     <textarea id="copybox" class="copybox" hidden aria-label="Your plan to copy"></textarea>
     <div class="save-slot"></div>
+  </div>
+</section>
+
+<!-- 2b · SEE IT WORK: three simple flows -->
+<section class="flow" id="flow" aria-labelledby="flow-h">
+  <div class="wrap">
+    <p class="eyebrow">See it work</p>
+    <h2 id="flow-h">Watch the AI do the job.</h2>
+    <p class="sub">Pick one. Each step lights up as the AI does it.</p>
+    <div class="flow-tabs" role="tablist" aria-label="Pick a flow">
+      <button type="button" role="tab" class="ft" data-flow="call" aria-selected="true">A call comes in</button>
+      <button type="button" role="tab" class="ft" data-flow="lead" aria-selected="false">A web lead comes in</button>
+      <button type="button" role="tab" class="ft" data-flow="notes" aria-selected="false">You change your prices</button>
+    </div>
+    <div class="flow-box">
+      <ol class="flow-steps" id="flow-steps" aria-live="polite"></ol>
+      <div class="flow-screen" id="flow-screen" aria-hidden="true"></div>
+    </div>
+    <p class="muted small">Example, scripted for this preview. Names and numbers are made up.</p>
+    <div class="works">
+      <p class="muted small">Works with what you already use</p>
+      <ul class="works-list" id="works-list"></ul>
+    </div>
   </div>
 </section>
 
@@ -137,6 +164,7 @@
 </footer>
 
 <!-- Bottom chat: the same conversation, docked, once the top box scrolls away -->
+<button type="button" id="bubble" data-chat aria-label="Chat with us" data-event="chat_open_bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Chat with us</span></button>
 <div id="dock" aria-label="Keep chatting">
   <div class="thread" data-thread></div>
   <form class="dock-form" data-form autocomplete="off">
@@ -184,6 +212,7 @@
 </template>
 
 <script src="plan.js" defer></script>
+<script src="flow.js" defer></script>
 <script src="blueprint.js" defer></script>
 <script src="next.js" defer></script>
 </body>

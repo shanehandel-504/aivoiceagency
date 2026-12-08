@@ -227,3 +227,66 @@ dialog#sheet::backdrop{background:rgba(10,10,15,.7)}
   .piece{break-inside:avoid}
 }
 @media (max-width:767px){#dock .thread{max-height:92px}#dock .thread .qchips{display:none}}
+
+/* ── Reach row, bubble, live-talk wave ── */
+.reach{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.reach svg{width:18px;height:18px}
+.linkish{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+.wave{display:inline-flex;align-items:center;gap:3px;height:18px}
+.wave i{display:block;width:3px;height:6px;border-radius:2px;background:currentColor;opacity:.8}
+.talk.on .wave i,.wave.on i{animation:wv 1s ease-in-out infinite;background:var(--acc2)}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+@keyframes wv{0%,100%{height:5px}50%{height:17px}}
+.talk.on{border-color:var(--acc)}
+#bubble{position:fixed;right:16px;bottom:16px;z-index:39;display:none;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:99px;border:0;background:var(--acc);color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 12px 32px -10px var(--glow)}
+#bubble svg{width:22px;height:22px}
+body.past-hero #bubble{display:inline-flex}
+#dock.show~#bubble,body.dock-open #bubble{display:none!important}
+body.dock-open #dock{transform:translate(-50%,0)}
+@media (max-width:767px){#bubble span{display:none}#bubble{padding:0;width:52px;justify-content:center}}
+
+/* ── See it work ── */
+.flow{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+.flow-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.ft{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.ft[aria-selected=true]{background:var(--chipq);border-color:var(--acc);color:var(--ink)}
+.flow-box{display:grid;grid-template-columns:1fr;gap:16px;margin:20px 0 12px}
+@media (min-width:860px){.flow-box{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.flow-steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.fstep{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);opacity:.5;cursor:pointer;transition:opacity .3s,border-color .3s}
+.fstep b{display:block;font-size:16px}
+.fstep span span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.fic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bub);color:var(--mut);transition:background .3s,color .3s}
+.fic svg{width:22px;height:22px}
+.fstep.done{opacity:.85}.fstep.done .fic{color:var(--green)}
+.fstep.now{opacity:1;border-color:var(--acc)}.fstep.now .fic{background:var(--acc);color:#fff}
+.flow-screen{min-height:220px;padding:20px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,rgba(76,102,255,.14),transparent 60%),var(--card)}
+@media (min-width:860px){.flow-screen{position:sticky;top:90px;min-height:300px}}
+.flow-screen.in{animation:fsin .35s ease-out}
+@keyframes fsin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fs-k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);margin-bottom:14px}
+.fs-k svg{width:18px;height:18px}
+.fs-big{font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em}
+.fs-sub{color:var(--mut);margin-top:4px}
+.fl{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--bub);font-size:15px;line-height:1.45}
+.fl b{color:var(--acc2);font-size:13px;margin-right:8px}
+.fs-card{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--bub);border:1px solid var(--line)}
+.fs-card b{display:block}.fs-card span{color:var(--mut);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.g{background:var(--green);box-shadow:0 0 0 4px rgba(46,230,168,.15)}
+.fs-tags{display:flex;gap:6px;margin-top:10px}.fs-tags span{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--chipq);color:var(--acc2)}
+.fs-sms{max-width:34ch;padding:12px 14px;border-radius:18px 18px 18px 4px;background:var(--acc);color:#fff;font-size:15px;line-height:1.45}
+.fs-form{display:grid;gap:8px}.fs-form>span{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bub);color:var(--mut);font-size:14px}
+.fs-form b{color:var(--ink)}.fs-form .yes{justify-content:flex-start;align-items:center;color:var(--ink)}.fs-form .yes svg{width:18px;height:18px;color:var(--green)}
+.fs-ring{position:relative;width:96px;height:96px;margin:18px auto;display:grid;place-items:center;border-radius:50%;background:var(--acc);color:#fff}
+.fs-ring svg{width:36px;height:36px}
+.fs-ring i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);animation:ring 1.6s ease-out infinite}.fs-ring i+i{animation-delay:.8s}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.6);opacity:0}}
+.fs-doc{display:grid;gap:8px;padding:16px;border-radius:14px;background:#EEF0F4;color:#14161C}
+.fs-doc b{font-size:18px}.fs-doc s{color:#6B7080}.fs-doc em{font-style:normal;font-weight:700;background:rgba(76,102,255,.18);padding:0 4px;border-radius:4px}
+.works{margin-top:28px}
+.works-list{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.works-list li{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px}
+.works-list svg{width:18px;height:18px;color:var(--acc2)}
+@media (prefers-reduced-motion:reduce){.wave i,.fs-ring i,.flow-screen.in{animation:none!important}}
+@media print{#bubble,.flow,.reach{display:none!important}}
+@media (max-width:859px){.flow-screen{order:-1;min-height:250px}.flow-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ft{flex:none}}

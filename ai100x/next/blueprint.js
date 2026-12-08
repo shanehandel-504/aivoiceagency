@@ -255,7 +255,7 @@
   var dock = $('#dock'), hero = $('#hero-box');
   if (dock && hero && 'IntersectionObserver' in window) {
     var heroIn = true, ctlIn = false, ctl = $('.stage-ctl'), phone = matchMedia('(max-width:767px)');
-    var upd = function () { dock.classList.toggle('show', !heroIn && !(phone.matches && ctlIn) && !($('#sheet') || {}).open); };
+    var upd = function () { document.body.classList.toggle('past-hero', !heroIn); dock.classList.toggle('show', document.body.classList.contains('talking') && !heroIn && !(phone.matches && ctlIn) && !($('#sheet') || {}).open); };
     new IntersectionObserver(function (es) { heroIn = es[0].isIntersecting; upd(); }).observe(hero);
     if (ctl) new IntersectionObserver(function (es) { ctlIn = es[0].isIntersecting; upd(); }).observe(ctl);
   }
