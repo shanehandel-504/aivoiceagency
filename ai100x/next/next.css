@@ -1,5 +1,5 @@
 /* AI100X preview · /ai100x/next/ · CIRCULANT-X tokens (CLAUDE.md § 2). Flat, square, one accent. */
-@font-face{font-family:'Space Grotesk';src:url('/fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
 :root{
   --void:#0A0A0F;--panel:#12121A;--line:#23232E;--text:#EEF0F4;--muted:#7E8299;
   --cyan:#00D4FF;--green:#2EE6A8;--amber:#FFB020;
@@ -205,3 +205,18 @@ h3{font-size:22px;font-weight:600;line-height:1.2}
   .route li{border-color:#C9CCD6}
   .piece{break-inside:avoid}
 }
+
+/* CARRIED FROM ai100x.ai: operator credit, two ways to start, network strip */
+.credit{margin-top:var(--s3);font-size:14px;color:var(--muted)}
+.spokes{display:grid;gap:var(--s4);margin-top:var(--s6)}
+@media (min-width:768px){.spokes{grid-template-columns:1fr 1fr}}
+.spoke{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--cyan);padding:var(--s5);display:flex;flex-direction:column}
+@media (min-width:768px){.spoke{padding:var(--s6)}}
+.spoke>p{margin-top:var(--s3);color:#C9CCD6;max-width:48ch;flex:1}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s4);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.go:hover{color:var(--cyan)}
+.go::after{content:"→";margin-left:var(--s2);text-decoration:none}
+.url{font-size:13px;color:var(--muted)}
+.network{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin:var(--s4) 0}
+.network a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--text)}
+.network a:hover{color:var(--cyan)}

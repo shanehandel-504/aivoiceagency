@@ -7,6 +7,8 @@
    VOICE ("Talk instead") is OFF. It shows only when VOICE.tokenUrl is set (see the block below). */
 (function () {
   'use strict';
+  /* Same page serves at aivoiceagency.ai/ai100x/next/ and ai100x.ai/next/. Recorded calls live on aivoiceagency.ai. */
+  var AUDIO = location.pathname.indexOf('/ai100x/') === 0 ? '/audio/samples/v3/' : 'https://aivoiceagency.ai/audio/samples/v3/';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── 1 · ASK ──────────────────────────────────────────────────────────── */
@@ -115,7 +117,7 @@
           var plan = { v: 1, name: f.name.value.trim().split(/\s+/)[0] || '', pieces: pieces, questions: qs.slice(0, 8), made: new Date().toISOString().slice(0, 10) };
           var code = P.encode(plan);
           try { localStorage.setItem(P.KEY, code); } catch (err) {}
-          var url = '/ai100x/next/portal/#p=' + code;
+          var url = 'portal/#p=' + code;
           saves.forEach(function (n) {
             n.querySelector('.save-form').hidden = true; n.querySelector('.save-open').hidden = true;
             var d = n.querySelector('.save-done'); d.hidden = false; d.textContent = '';
@@ -275,7 +277,7 @@
     clearTimers();
     var c = calls[cur];
     bubblesEl.textContent = ''; flash.classList.remove('in'); flash.hidden = true; line = 0;
-    audio = new Audio('/audio/samples/v3/' + c.id + '.mp3');
+    audio = new Audio(AUDIO + c.id + '.mp3');
     playBtn.textContent = 'Stop the recording';
     audio.addEventListener('timeupdate', function () {
       while (line < c.lines.length && audio && audio.currentTime >= c.t[line][0]) addLine(line++);
@@ -295,7 +297,7 @@
     select(cur + (e.key === 'ArrowRight' ? 1 : -1)); tabs.children[cur].focus();
   });
 
-  fetch('/ai100x/next/stage.json').then(function (r) { return r.json(); }).then(function (d) {
+  fetch('stage.json').then(function (r) { return r.json(); }).then(function (d) {
     calls = d;
     calls.forEach(function (c, k) {
       var t = el('button', 'stab', c.tab);

@@ -29,7 +29,7 @@
 
     var ctl = el('div', 'piece-ctl');
     var askBtn = el('button', 'btn btn-cyan', 'Ask the AI about this'); askBtn.type = 'button'; askBtn.setAttribute('data-event', 'portal_ask_' + k); askBtn.setAttribute('aria-expanded', 'false');
-    var person = el('a', 'btn btn-line', 'Talk to a person'); person.href = '/book'; person.setAttribute('data-event', 'portal_person_' + k);
+    var person = el('a', 'btn btn-line', 'Talk to a person'); person.href = 'https://aivoiceagency.ai/book'; person.setAttribute('data-event', 'portal_person_' + k);
     ctl.appendChild(askBtn); ctl.appendChild(person); card.appendChild(ctl);
 
     var box = el('div', 'ask'); box.hidden = true;
