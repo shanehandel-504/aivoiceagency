@@ -84,6 +84,22 @@
   var wl = $('#works-list');
   if (wl) wl.innerHTML = W.map(function (w) { return '<li>' + icon(w[0]) + esc(w[1]) + '</li>'; }).join('');
 
+  /* Talk to us live: Retell's website widget, voice mode, on a COPY of the v5 agent (never the 8930 agent).
+     Both values stay empty until that copy and a public key locked to our domains exist. The public key is
+     made to sit in a web page; the secret Retell key never does. */
+  var RETELL = { publicKey: '', agentId: '' };
+  var retellLoaded = false;
+  function loadRetell() {
+    if (retellLoaded) return; retellLoaded = true;
+    var sc = document.createElement('script');
+    sc.id = 'retell-widget'; sc.src = 'https://dashboard.retellai.com/retell-widget-v2.js'; sc.type = 'module';
+    sc.setAttribute('data-voice-public-key', RETELL.publicKey);
+    sc.setAttribute('data-voice-agent-id', RETELL.agentId);
+    sc.setAttribute('data-title', 'Talk to us live');
+    sc.setAttribute('data-fab-text', 'Talk to us live');
+    document.body.appendChild(sc);
+  }
+
   /* Chat with us: opens the bottom chat. */
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-chat]')) {
@@ -93,6 +109,7 @@
     }
     /* Talk to us live: switched off in this preview. Wiring is Retell's website widget on a copy agent, with Shane's yes. */
     var tk = e.target.closest('[data-talk]');
+    if (tk && RETELL.publicKey && RETELL.agentId) { loadRetell(); tk.classList.add('on'); return; }
     if (tk) {
       tk.classList.add('on'); tk.querySelector('.talk-l').textContent = 'Live talk is coming soon';
       var n = $('.talk-note'); if (n) n.hidden = false;
