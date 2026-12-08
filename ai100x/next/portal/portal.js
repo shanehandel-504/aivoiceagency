@@ -71,6 +71,8 @@
     list.appendChild(card);
   });
 
+  document.getElementById('p-pdf').addEventListener('click', function () { window.print(); });
+
   if (plan.questions.length) {
     var qs = document.getElementById('p-qs');
     plan.questions.forEach(function (q) { qs.appendChild(el('li', null, q)); });

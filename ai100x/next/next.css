@@ -195,3 +195,13 @@ h3{font-size:22px;font-weight:600;line-height:1.2}
 .qs{list-style:none;display:grid;gap:var(--s2);margin-top:var(--s4)}
 .qs li{border-left:2px solid var(--line);padding-left:var(--s3);color:#C9CCD6;max-width:64ch}
 .p-empty{padding:var(--s8) 0}
+
+/* PRINT: the plan page saves as a clean PDF */
+@media print{
+  .draft-bar,.nav,.launch,.drawer,.piece-ctl,.piece .ask,.foot,.p-empty{display:none!important}
+  body{background:#fff;color:#14161C}
+  .piece,.band-panel{background:#fff;border-color:#C9CCD6}
+  .piece>p,.qs li,.sub,.lands,.eyebrow,.status{color:#14161C}
+  .route li{border-color:#C9CCD6}
+  .piece{break-inside:avoid}
+}
