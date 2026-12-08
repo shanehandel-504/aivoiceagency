@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI100X preview: ask anything</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Preview build. Not public. Draft words, not approved.">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ai100x/next/next.css">
+</head>
+<body>
+
+<div class="draft-bar" role="note">Preview build. Draft words, not approved. Not public.</div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="mark" href="/ai100x/next/" aria-label="AI100X preview home">AI100X</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#stage">Hear it</a>
+      <a href="#modules">Modules</a>
+      <a href="#price">Price</a>
+    </nav>
+    <a class="btn btn-line btn-sm" href="tel:+14142408930" data-event="tel_tap_nav">Call AVA</a>
+  </div>
+</header>
+
+<main>
+
+<!-- 1 · HERO: the ask box -->
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <p class="eyebrow">AI100X · the operator's AI stack</p>
+    <h1 id="h1">Ask what AI can do for your business.</h1>
+    <p class="sub">Tell it your trade and how your phones run today. You get a plan made for you, not a brochure.</p>
+
+    <div class="ask" data-ask="hero">
+      <form class="ask-form" autocomplete="off">
+        <label class="sr" for="ask-hero">Your question</label>
+        <textarea id="ask-hero" class="ask-input" rows="2" maxlength="1200" placeholder="I run a limo company. How would this work for me?"></textarea>
+        <div class="ask-bar">
+          <button type="button" class="ask-voice" data-voice hidden data-event="voice_start_hero">
+            <span class="ask-voice-ic" aria-hidden="true"></span>Talk instead
+          </button>
+          <button type="submit" class="btn btn-cyan ask-send" data-event="ask_submit_hero">Ask</button>
+        </div>
+      </form>
+      <div class="chips" role="group" aria-label="Start with your trade">
+        <button type="button" class="chip" data-q="I run a limo company. How would this work for me?" data-event="ask_chip_hero">Limo</button>
+        <button type="button" class="chip" data-q="I own a plumbing company. What would AVA do for me?" data-event="ask_chip_hero">Plumbing</button>
+        <button type="button" class="chip" data-q="I run an HVAC company. How would this work in my busy season?" data-event="ask_chip_hero">HVAC</button>
+        <button type="button" class="chip" data-q="I own a dental office. How would AVA help my front desk?" data-event="ask_chip_hero">Dental</button>
+        <button type="button" class="chip" data-q="How do speed to lead and dialer campaigns work?" data-event="ask_chip_hero">Dialers</button>
+      </div>
+      <p class="micro">No signup · An AI answers · Or call AVA: <a href="tel:+14142408930" data-event="tel_tap_hero">414-240-8930</a></p>
+      <div class="thread" aria-live="polite"></div>
+      <div class="wave" hidden aria-live="polite">
+        <div class="wave-bars" aria-hidden="true"></div>
+        <p class="wave-note">Talking to AVA. Allow the mic and talk like a customer would.</p>
+        <button type="button" class="btn btn-line wave-end" data-event="voice_end_hero">End the call</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · THE STAGE: a call becomes a booking -->
+<section class="stage-band" id="stage" aria-labelledby="stage-h">
+  <div class="wrap">
+    <p class="eyebrow">Sample calls</p>
+    <h2 id="stage-h">Watch a call turn into a booking.</h2>
+    <p class="sub">Scripted samples with recorded voices and sample data. Not customer recordings.</p>
+
+    <div class="stage">
+      <div class="stage-tabs" role="tablist" aria-label="Pick a sample call"></div>
+      <div class="stage-screen">
+        <div class="photo" aria-hidden="true">
+          <span class="photo-tag">Photo slot: a caller on the phone. To be shot or generated.</span>
+        </div>
+        <div class="bubbles" aria-live="off"></div>
+        <div class="flash" hidden>
+          <div class="cal">
+            <span class="cal-k">Calendar</span>
+            <span class="cal-label"></span>
+            <span class="cal-big"></span>
+            <span class="cal-small"></span>
+          </div>
+          <div class="sms">
+            <span class="sms-k">Text message</span>
+            <span class="sms-body"></span>
+          </div>
+        </div>
+        <div class="stage-who"><span class="stage-biz"></span></div>
+      </div>
+      <div class="stage-ctl">
+        <button type="button" class="btn btn-cyan" data-play data-event="hear_ava_stage">Hear the recorded call</button>
+        <button type="button" class="btn btn-line" data-pause data-event="stage_pause">Pause</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · MODULES: everything packaged into folders -->
+<section class="band" id="modules" aria-labelledby="mod-h">
+  <div class="wrap">
+    <p class="eyebrow">The modules</p>
+    <h2 id="mod-h">Every piece in its own folder.</h2>
+    <p class="sub">Start with one. Each folder shows what it does and where the work lands.</p>
+
+    <div class="folders">
+      <div class="folder-tabs" role="tablist" aria-label="Modules">
+        <button role="tab" class="ftab" id="t-answer" aria-controls="p-answer" aria-selected="true">Answer</button>
+        <button role="tab" class="ftab" id="t-speed" aria-controls="p-speed" aria-selected="false" tabindex="-1">Speed to lead</button>
+        <button role="tab" class="ftab" id="t-follow" aria-controls="p-follow" aria-selected="false" tabindex="-1">Follow-up</button>
+        <button role="tab" class="ftab" id="t-dialer" aria-controls="p-dialer" aria-selected="false" tabindex="-1">Dialer campaigns</button>
+        <button role="tab" class="ftab" id="t-dispatch" aria-controls="p-dispatch" aria-selected="false" tabindex="-1">Dispatch</button>
+        <button role="tab" class="ftab" id="t-see" aria-controls="p-see" aria-selected="false" tabindex="-1">See it all</button>
+      </div>
+
+      <div class="fpanel" role="tabpanel" id="p-answer" aria-labelledby="t-answer">
+        <div class="fhead"><h3>Answer</h3><span class="status status-live">Live now</span></div>
+        <p>AVA answers every call in your business name, day or night. It gets the name, number, address and what they need, and books the job.</p>
+        <ol class="route"><li>Call answered</li><li>Job booked on your calendar</li><li>Text to the caller</li><li>Text and email to you</li></ol>
+        <p class="lands">Lands in: your calendar, your CRM, your phone.</p>
+      </div>
+      <div class="fpanel" role="tabpanel" id="p-speed" aria-labelledby="t-speed" hidden>
+        <div class="fhead"><h3>Speed to lead</h3><span class="status">Built on request</span></div>
+        <p>Someone fills out the form on your website and asks for a call. AVA calls them back and books the job while they still remember you.</p>
+        <ol class="route"><li>Form filled, call requested</li><li>AVA calls back</li><li>Job booked</li><li>Lead and notes to your CRM</li></ol>
+        <p class="lands">Only calls people who asked for a call.</p>
+      </div>
+      <div class="fpanel" role="tabpanel" id="p-follow" aria-labelledby="t-follow" hidden>
+        <div class="fhead"><h3>Follow-up</h3><span class="status">Built on request</span></div>
+        <p>Leads who didn't book get a short run of texts and emails, each with a different way back to you.</p>
+        <ol class="route"><li>No booking</li><li>Follow-up texts and emails</li><li>Reply or book</li><li>You get the reply</li></ol>
+        <p class="lands">Every text lets them reply STOP.</p>
+      </div>
+      <div class="fpanel" role="tabpanel" id="p-dialer" aria-labelledby="t-dialer" hidden>
+        <div class="fhead"><h3>Dialer campaigns</h3><span class="status">Built on request</span></div>
+        <p>AVA calls through a list of your own customers who said yes to calls in writing: reminders, reactivation, renewals.</p>
+        <ol class="route"><li>Consented list loaded</li><li>Do-not-call lists checked</li><li>Calls in their local hours</li><li>Results to your CRM</li></ol>
+        <p class="lands">Written consent only. Dialer calls never take card payments.</p>
+      </div>
+      <div class="fpanel" role="tabpanel" id="p-dispatch" aria-labelledby="t-dispatch" hidden>
+        <div class="fhead"><h3>Dispatch</h3><span class="status">AI Chauffeur</span></div>
+        <p>For limo and black car companies. AVA takes the whole trip, quotes your set rate, and sends the trip sheet to dispatch.</p>
+        <ol class="route"><li>Trip taken</li><li>Rate quoted</li><li>Trip sheet to dispatch</li><li>Text and email to the rider</li></ol>
+        <p class="lands">Runs on <a href="https://aichauffeur.ai/" data-event="dispatch_link_modules">AI Chauffeur</a>, from $997 a month.</p>
+      </div>
+      <div class="fpanel" role="tabpanel" id="p-see" aria-labelledby="t-see" hidden>
+        <div class="fhead"><h3>See it all</h3><span class="status status-live">Live now</span></div>
+        <p>Every call recorded and written out. You get a text and an email after each one, and a dashboard with all of them.</p>
+        <ol class="route"><li>Call ends</li><li>Summary written</li><li>Text and email to you</li><li>Saved to your dashboard</li></ol>
+        <p class="lands">Lands in: your phone, your inbox, your dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · PRICE -->
+<section class="band band-panel" id="price" aria-labelledby="price-h">
+  <div class="wrap price">
+    <div>
+      <p class="eyebrow">Price</p>
+      <h2 id="price-h">AVA is $497 a month.</h2>
+      <p class="sub">Every job goes into your CRM. No setup fee. Limo and black car companies run on AI Chauffeur, from $997 a month. The other modules are priced on the AVA Discovery Call.</p>
+    </div>
+    <div class="cta-pair">
+      <a class="btn btn-cyan" href="/book" data-event="book_click_price">Book the AVA Discovery Call</a>
+      <a class="btn btn-line" href="tel:+14142408930" data-event="tel_tap_price">Call AVA Live</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Call AVA live: <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></p>
+    <p class="muted">© 2026 AI100X · A Circulant Systems company · Built by Shane Handel.</p>
+  </div>
+</footer>
+
+<!-- The bubble: same AI, same conversation, from anywhere on the page -->
+<button type="button" class="launch" aria-expanded="false" aria-controls="drawer" data-event="ask_open_bubble">
+  <span class="launch-dot" aria-hidden="true"></span>Ask AI100X
+</button>
+<aside class="drawer" id="drawer" hidden aria-label="Ask AI100X">
+  <div class="drawer-head">
+    <span>Ask anything about your business</span>
+    <button type="button" class="drawer-x" aria-label="Close">Close</button>
+  </div>
+  <div class="ask ask-drawer" data-ask="bubble">
+    <div class="thread" aria-live="polite"></div>
+    <form class="ask-form" autocomplete="off">
+      <label class="sr" for="ask-bubble">Your question</label>
+      <textarea id="ask-bubble" class="ask-input" rows="2" maxlength="1200" placeholder="Want to learn how this works for your company?"></textarea>
+      <div class="ask-bar">
+        <button type="button" class="ask-voice" data-voice hidden data-event="voice_start_bubble">
+          <span class="ask-voice-ic" aria-hidden="true"></span>Talk instead
+        </button>
+        <button type="submit" class="btn btn-cyan ask-send" data-event="ask_submit_bubble">Ask</button>
+      </div>
+    </form>
+    <div class="wave" hidden aria-live="polite">
+      <div class="wave-bars" aria-hidden="true"></div>
+      <p class="wave-note">Talking to AVA. Allow the mic and talk like a customer would.</p>
+      <button type="button" class="btn btn-line wave-end" data-event="voice_end_bubble">End the call</button>
+    </div>
+  </div>
+</aside>
+
+<script src="/ai100x/next/next.js" defer></script>
+</body>
+</html>
