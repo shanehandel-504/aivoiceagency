@@ -255,7 +255,7 @@
   }
 
   /* Bottom chat and the "Ask the AI" bubble: show once the ask box has scrolled up and away.
-     On phones they step aside while a section's buttons are on screen. */
+     On phones they step aside while a section's buttons or the call flow are on screen. */
   var dock = $('#dock'), hero = $('#hero-box');
   if (dock && hero && 'IntersectionObserver' in window) {
     var heroIn = true, actsIn = 0, phone = matchMedia('(max-width:767px)');
@@ -266,7 +266,7 @@
     };
     new IntersectionObserver(function (es) { heroIn = es[0].isIntersecting; upd(); }).observe(hero);
     var ao = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting !== !!x.target._in) { actsIn += x.isIntersecting ? 1 : -1; x.target._in = x.isIntersecting; } }); upd(); });
-    $$('.acts').forEach(function (el) { ao.observe(el); });
+    $$('.acts, #example').forEach(function (el) { ao.observe(el); });
     var pc = $('.price');
     if (pc) new IntersectionObserver(function (es) { document.body.classList.toggle('at-price', es[0].isIntersecting); }).observe(pc);
   }
