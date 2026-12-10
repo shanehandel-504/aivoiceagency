@@ -1,5 +1,4 @@
-/* AI100X preview · flow.js · the tap-through example at the top (New lead · Incoming call ·
-   Pass to your team), the note demo, the "works with" icon row and the Hear it live section.
+/* AI100X preview · flow.js · the page's jump buttons, the note demo, the "works with" icon row and the Hear it live section.
    Every example is made up. Nothing here calls, texts, books or saves anything. */
 (function () {
   'use strict';
@@ -34,74 +33,16 @@
   var card = function (k, big, small) { return '<div class="ex-card"><span class="ex-card-k">' + esc(k) + '</span><b>' + esc(big) + '</b>' + (small ? '<span>' + esc(small) + '</span>' : '') + '</div>'; };
   var sms = function (t) { return '<p class="ex-sms">' + esc(t) + '</p>'; };
 
-  /* DRAFT captions from the merged plan (Dec 7 2026). Each step: icon, caption, what shows under it. */
-  var EX = {
-    lead: [
-      ['form', 'A new lead fills out a form.', card('Web form', 'Sam', 'Wants a quote') + '<p class="ex-yes">' + icon('check') + 'Yes, you can call me.</p>'],
-      ['check', 'It checks Sam said yes to a call.', '<p class="ex-yes">' + icon('check') + 'Permission on file</p>'],
-      ['phone', 'It calls Sam.', ai('Hi Sam, you asked about a quote. Thursday at 2 is open. Want it?')],
-      ['person', 'Sam says yes.', who('Sam', 'Yes, Thursday works.')],
-      ['cal', 'The calendar books it.', card('Calendar', 'Thursday, 2 PM', 'Quote · Sam')],
-      ['crm', 'The notes go in your system.', card('Your system', 'Sam', 'Quote · Thursday 2 PM')],
-      ['text', 'A text goes to Sam.', sms('Your time is Thursday at 2.')]
-    ],
-    call: [
-      ['phone', 'Your phone rings.', card('Incoming call', 'Your business line', '')],
-      ['wave', 'It answers.', ai('Thanks for calling. How can I help?')],
-      ['person', 'It asks what they need.', who('Caller', 'I need a quote this week.') + ai('Happy to help. What is the quote for?')],
-      ['cal', 'It offers open times.', ai('I have Tuesday at 10 or Wednesday at 3. Which works?')],
-      ['person', 'The caller picks one.', who('Caller', 'Tuesday at 10.')],
-      ['cal', 'The calendar books it.', card('Calendar', 'Tuesday, 10 AM', 'Quote')],
-      ['crm', 'The notes are saved.', card('Your system', 'New caller', 'Quote · Tuesday 10 AM')]
-    ],
-    pass: [
-      ['person', 'Dana wants a quote this week.', who('Dana', 'I need a quote, this week if you can.')],
-      ['wave', 'It offers a person.', ai('Want me to get someone from the team?') + who('Dana', 'Yes, please.')],
-      ['phone', 'It calls your team.', card('Calling', 'Your team', '')],
-      ['team', 'Your closer picks up.', card('Answered', 'Your closer', '')],
-      ['ear', 'Your closer hears a quick private note first.', '<div class="ex-whisper"><span class="ex-card-k">Private note · only your closer hears it</span>Dana. Wants a quote. Wants it this week.</div>'],
-      ['transfer', 'Dana joins the call.', card('On the call', 'Dana and your closer', '')],
-      ['text', 'Your closer gets the notes by text.', sms('Dana · wants a quote · this week.')]
-    ]
-  };
-  var FIT = { lead: 'Call my new leads', call: 'Answer my calls', pass: 'Pass calls to my team' };
-
-  var feed = $('#ex-feed'), cnt = $('#ex-count'), end = $('#ex-end'), extra = $('#ex-extra');
-  var cur = 'lead', n = 1;
-  function draw(fresh) {
-    var F = EX[cur];
-    $$('.ext').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-ex') === cur)); });
-    feed.innerHTML = F.slice(0, n).map(function (s, i) {
-      return '<li class="ex-step' + (i === n - 1 && fresh ? ' new' : '') + '"><span class="ex-ic">' + icon(s[0]) + '</span><div><p class="ex-cap"><span class="ex-n">' + (i + 1) + '</span>' + esc(s[1]) + '</p>' + s[2] + '</div></li>';
-    }).join('');
-    cnt.textContent = 'Step ' + n + ' of ' + F.length;
-    $('[data-ex-back]').disabled = n <= 1;
-    $('[data-ex-next]').disabled = n >= F.length;
-    end.hidden = n < F.length;
-    extra.innerHTML = (cur === 'pass' && n >= F.length) ? '<button type="button" class="btn btn-ghost btn-sm" data-nofree>What if nobody\'s free?</button>' : '';
-    if (fresh && feed.lastElementChild && n > 1) {
-      var r = feed.lastElementChild.getBoundingClientRect();
-      if (r.bottom > innerHeight - 90) window.scrollBy({ top: r.bottom - innerHeight + 140, behavior: RM ? 'auto' : 'smooth' });
-    }
-  }
-  function pick(k) { cur = k; n = 1; draw(false); }
-
-  if (feed) {
-    draw(false);
-    document.addEventListener('click', function (e) {
-      var t = e.target.closest('.ext'); if (t) { pick(t.getAttribute('data-ex')); return; }
-      if (e.target.closest('[data-ex-next]')) { if (n < EX[cur].length) { n++; draw(true); } return; }
-      if (e.target.closest('[data-ex-back]')) { if (n > 1) { n--; draw(false); } return; }
-      if (e.target.closest('[data-ex-all]')) { n = EX[cur].length; draw(false); return; }
-      if (e.target.closest('[data-ex-replay]')) { n = 1; draw(false); $('#example').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); return; }
-      if (e.target.closest('[data-nofree]')) { extra.innerHTML = '<div class="ex-nofree"><p class="ex-cap">' + icon('note') + 'No one\'s free. It takes a message. Your team calls back.</p>' + ai('No one\'s free right now. Can I take a message? Someone from the team will call you back.') + '</div>'; return; }
-      if (e.target.closest('[data-ex-fit]')) { toAsk(); say(FIT[cur]); return; }
-      var go = e.target.closest('[data-ex-go]'); if (go) { pick(go.getAttribute('data-ex-go')); $('#example').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); return; }
-      if (e.target.closest('[data-show-how]')) { $('#example').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); if (n < 2) { n = 2; draw(true); } setTimeout(function () { $('[data-ex-next]').focus({ preventScroll: true }); }, RM ? 0 : 500); return; }
-      var as = e.target.closest('[data-ask-say]'); if (as) { toAsk(); say(as.getAttribute('data-ask-say')); return; }
-      if (e.target.closest('[data-goask]')) { toAsk(); var i = $('#ask-hero'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, RM ? 0 : 500); return; }
-    });
-  }
+  /* The drawn call flow lives in callflow.js (window.AI100X_FLOW). These are the page's jump buttons. */
+  var toFlow = function () { var x = $('#example'); if (x) x.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); };
+  document.addEventListener('click', function (e) {
+    var F = window.AI100X_FLOW;
+    if (e.target.closest('[data-ex-fit]')) { toAsk(); if (F) say(F.fit()); return; }
+    var go = e.target.closest('[data-ex-go]'); if (go) { toFlow(); if (F) F.pick(go.getAttribute('data-ex-go'), true); return; }
+    if (e.target.closest('[data-show-how]')) { toFlow(); return; }
+    var as = e.target.closest('[data-ask-say]'); if (as) { toAsk(); say(as.getAttribute('data-ask-say')); return; }
+    if (e.target.closest('[data-goask]')) { toAsk(); var i = $('#ask-hero'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, RM ? 0 : 500); return; }
+  });
 
   /* Change it like a note: the sample answer uses what the visitor typed. No dollar amounts. */
   var nf = $('#note-form');

@@ -6,22 +6,24 @@
 <title>AI100X preview: AI answers your phones and calls your new leads</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Preview build. Not public. Draft words, not approved.">
-<meta name="theme-color" content="#0A0A0F">
+<meta name="theme-color" content="#F7F8FA">
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="next.css">
+<link rel="stylesheet" href="light.css">
+<script>(function(){var m=/[?&]look=(warm)/.exec(location.search);if(m)document.documentElement.setAttribute("data-look",m[1]);})();</script>
 </head>
 <body>
 
-<div class="draft-bar" role="note">Preview. Draft words, not approved. Top button and booking button are first picks, waiting on Shane.</div>
+<div class="draft-bar" role="note">Preview. Draft words, not approved.</div>
 
 <header class="nav">
   <div class="wrap nav-in">
     <a class="mark" href="./" aria-label="AI100X preview home">AI100<b>X</b></a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#example">See it work</a>
-      <a href="#ask">Ask</a>
+      <a href="#jobs">What it does</a>
       <a href="#rules">Calling rules</a>
-      <a href="#live">Hear it live</a>
+      <a href="#price">Price</a>
     </nav>
     <a class="btn btn-ink btn-sm" href="#close" data-event="book_jump_nav">Book my Discovery Call</a>
   </div>
@@ -29,56 +31,12 @@
 
 <main id="top">
 
-<!-- 1 · TOP + THE TAP-THROUGH EXAMPLE -->
-<section class="hero" aria-labelledby="h1">
+<!-- 1 · TOP: the line and the ask box -->
+<section class="hero" id="ask" aria-labelledby="h1">
   <div class="wrap hero-in">
-    <p class="eyebrow">For phone rooms, call centers and busy businesses.</p>
+    <p class="eyebrow">For phone rooms, call centers and busy businesses</p>
     <h1 id="h1">AI answers your phones and calls your new leads.</h1>
     <p class="sub">We build it for your business. It books times on your calendar and passes ready callers to your team.</p>
-    <div class="hero-acts">
-      <button type="button" class="btn btn-pri btn-big" data-show-how data-event="how_click_hero">Show me how it works</button>
-      <a class="linkish" href="#live" data-event="hear_live_hero">Hear it live</a>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="ex" id="example" aria-labelledby="ex-h">
-      <h2 id="ex-h" class="sr">Example</h2>
-      <div class="ex-tabs" role="tablist" aria-label="Pick an example">
-        <button type="button" role="tab" class="ext" data-ex="lead" aria-selected="true">New lead</button>
-        <button type="button" role="tab" class="ext" data-ex="call" aria-selected="false">Incoming call</button>
-        <button type="button" role="tab" class="ext" data-ex="pass" aria-selected="false">Pass to your team</button>
-      </div>
-      <p class="ex-tag">Example only. Made-up details. No real calls, bookings or texts.</p>
-      <ol class="ex-feed" id="ex-feed" aria-live="polite"></ol>
-      <div class="ex-extra" id="ex-extra"></div>
-      <div class="ex-ctl acts">
-        <button type="button" class="btn btn-ghost btn-sm" data-ex-back data-event="ex_back">Back</button>
-        <button type="button" class="btn btn-pri btn-sm" data-ex-next data-event="ex_next">Next step</button>
-        <span class="ex-count muted small" id="ex-count"></span>
-        <span class="sp"></span>
-        <button type="button" class="linkish" data-ex-all data-event="ex_all">Show all steps</button>
-        <button type="button" class="linkish" data-ex-replay data-event="ex_replay">Replay</button>
-      </div>
-      <div class="ex-end" id="ex-end" hidden>
-        <button type="button" class="btn btn-pri" data-ex-fit data-event="ex_fit">See how this fits my business</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 2 · ASK ABOUT YOUR BUSINESS -->
-<section class="band ask-band" id="ask" aria-labelledby="ask-h">
-  <div class="wrap ask-in">
-    <p class="eyebrow">Ask about your business</p>
-    <h2 id="ask-h">What do you want help with?</h2>
-    <p class="sub">Tap one, type it, or say it.</p>
-    <div class="starters chips4" id="starters">
-      <button type="button" class="starter" data-say="Call my new leads" data-event="starter_leads"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span><span class="st-h">Call my new leads</span></button>
-      <button type="button" class="starter" data-say="Answer my calls" data-event="starter_answer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span class="st-h">Answer my calls</span></button>
-      <button type="button" class="starter" data-say="Follow up with leads" data-event="starter_follow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><span class="st-h">Follow up with leads</span></button>
-      <button type="button" class="starter" data-say="Pass calls to my team" data-event="starter_pass"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg></span><span class="st-h">Pass calls to my team</span></button>
-    </div>
     <div class="ask" id="hero-box" data-ask="hero">
       <div class="thread" data-thread aria-live="polite"></div>
       <form class="ask-form" data-form autocomplete="off">
@@ -87,10 +45,68 @@
         <div class="ask-row">
           <button type="button" class="icon" data-mic aria-label="Say it instead of typing" data-event="voice_mic_ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <span class="sp"></span>
-          <button type="submit" class="btn btn-pri btn-sm" data-event="ask_submit">See ideas for my team</button>
+          <button type="submit" class="btn btn-pri btn-sm" data-event="ask_submit">Ask</button>
         </div>
       </form>
     </div>
+    <div class="starters chips4" id="starters">
+      <button type="button" class="starter" data-say="Call my new leads" data-event="starter_leads"><span class="st-h">Call my new leads</span></button>
+      <button type="button" class="starter" data-say="Answer my calls" data-event="starter_answer"><span class="st-h">Answer my calls</span></button>
+      <button type="button" class="starter" data-say="Follow up with leads" data-event="starter_follow"><span class="st-h">Follow up with leads</span></button>
+      <button type="button" class="starter" data-say="Pass calls to my team" data-event="starter_pass"><span class="st-h">Pass calls to my team</span></button>
+    </div>
+    <p class="ask-hint">Ask anything. Tap one, type it, or say it.</p>
+    <div class="hero-acts">
+      <button type="button" class="linkish" data-show-how data-event="how_click_hero">Show me how it works</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · WATCH ONE CALL: the drawn call flow -->
+<section class="band flow-sec dark" id="example" aria-labelledby="ex-h">
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow">Watch one call</p>
+      <h2 id="ex-h">From the first ring to the booked time.</h2>
+    </div>
+    <div class="ex-tabs" role="tablist" aria-label="Pick an example">
+      <button type="button" role="tab" class="ext" data-ex="call" aria-selected="true" data-event="flow_tab_call">Incoming call</button>
+      <button type="button" role="tab" class="ext" data-ex="lead" aria-selected="false" data-event="flow_tab_lead">New lead</button>
+      <button type="button" role="tab" class="ext" data-ex="pass" aria-selected="false" data-event="flow_tab_pass">Pass to your team</button>
+    </div>
+    <div class="cf" id="cf" data-mode="idle">
+      <div class="cf-orb" aria-hidden="true">
+        <div class="cf-disc"><span id="cf-disc-ic"></span><span class="cf-bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <p class="cf-state" id="cf-state"></p>
+        <p class="cf-meta" id="cf-meta"></p>
+        <div class="cf-dots" id="cf-dots"></div>
+      </div>
+      <ol class="cf-rail" id="cf-rail"></ol>
+    </div>
+    <div class="cf-ctl">
+      <button type="button" class="btn btn-ghost" data-cf-play data-event="flow_play">Play the call</button>
+      <button type="button" class="btn btn-pri" data-ex-fit data-event="ex_fit">See how this fits my business</button>
+    </div>
+    <p class="ex-tag cf-foot">Example only. Made-up details. No real calls, bookings or texts.</p>
+  </div>
+</section>
+
+<!-- 3 · THE JOBS: the menu from the master plan. Tap one and it goes to the ask box. -->
+<section class="band" id="jobs" aria-labelledby="jobs-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">What it does</p>
+      <h2 id="jobs-h">Six jobs. Pick where to start.</h2>
+      <p class="sub">Each one is a build we already know. Tap one to ask about it.</p>
+    </div>
+    <ul class="jobs">
+      <li><button type="button" class="job" data-ask-say="Tell me about answering calls and booking" data-event="job_answer_book"><span class="job-n">01</span><span class="job-h">Answer and book</span><span class="job-s">It answers the call and puts the time on your calendar.</span><span class="job-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+      <li><button type="button" class="job" data-ask-say="Tell me about missed calls and after hours" data-event="job_after_hours"><span class="job-n">02</span><span class="job-h">Missed calls and after hours</span><span class="job-s">It picks up when your team can't.</span><span class="job-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+      <li><button type="button" class="job" data-ask-say="Tell me about sending calls to the right person" data-event="job_router"><span class="job-n">03</span><span class="job-h">Send calls to the right person</span><span class="job-s">It asks what they need and passes the call on.</span><span class="job-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+      <li><button type="button" class="job" data-ask-say="Tell me about calling back web leads" data-event="job_lead_callback"><span class="job-n">04</span><span class="job-h">Call back web leads</span><span class="job-s">It calls new leads who asked for a call.</span><span class="job-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+      <li><button type="button" class="job" data-ask-say="Tell me about reminder calls" data-event="job_reminders"><span class="job-n">05</span><span class="job-h">Reminders</span><span class="job-s">It reminds booked customers about their time.</span><span class="job-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+      <li><button type="button" class="job" data-ask-say="Tell me about intake and screening" data-event="job_intake"><span class="job-n">06</span><span class="job-h">Intake and screening</span><span class="job-s">It asks your questions first, then passes the notes on.</span><span class="job-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+    </ul>
   </div>
 </section>
 
@@ -119,12 +135,34 @@
       <div class="panel"><p class="panel-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/></svg>The AI</p><ul class="ticks"><li>Answers calls</li><li>Calls new leads</li><li>Follows up</li><li>Books times</li></ul></div>
       <div class="panel"><p class="panel-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3 19a5 5 0 0 1 10 0M13.5 19a4 4 0 0 1 7.5-1.5"/></svg>Your team</p><ul class="ticks"><li>Picks up the ready callers</li><li>Closes</li></ul></div>
     </div>
-    <div class="two ex-small">
-      <div class="mini"><p class="mini-k">Nobody's free</p><p class="say ai">No one's free right now. Can I take a message? Your team will call you back.</p></div>
-      <div class="mini"><p class="mini-k">An odd question</p><p class="say ai">Someone from the team needs to answer that. Want me to check who's free?</p></div>
-    </div>
-    <p class="ex-tag">Example only. Made-up details.</p>
     <div class="acts"><button type="button" class="btn btn-ghost" data-ex-go="pass" data-event="team_see_pass">See when a person takes over</button></div>
+  </div>
+</section>
+
+<!-- 4b · SET A RULE: the owner plays with three switches and the work sheet follows -->
+<section class="band" id="setrule" aria-labelledby="sr-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">You make the rules</p>
+      <h2 id="sr-h">Set a rule. Watch it follow it.</h2>
+      <p class="sub">Flip a switch. The same call ends a different way.</p>
+    </div>
+    <div class="rulebox" id="sr">
+      <div class="sr-rules" role="group" aria-label="Your rules">
+        <label class="sw"><input type="checkbox" data-rule="full" data-event="rule_full"><span class="sw-t" aria-hidden="true"></span><span class="sw-l">Tuesday is full</span></label>
+        <label class="sw"><input type="checkbox" data-rule="area" data-event="rule_area"><span class="sw-t" aria-hidden="true"></span><span class="sw-l">That town is outside our area</span></label>
+        <label class="sw"><input type="checkbox" data-rule="urgent" data-event="rule_urgent"><span class="sw-t" aria-hidden="true"></span><span class="sw-l">Urgent calls come to me</span></label>
+      </div>
+      <div class="sheet" aria-live="polite">
+        <p class="sheet-k">Work sheet</p>
+        <p class="say me"><b>Caller</b>My heat is out. Can someone come Tuesday?</p>
+        <p class="say ai" id="sr-say"></p>
+        <div class="sheet-out" id="sr-out"></div>
+        <p class="ex-sms" id="sr-sms"></p>
+        <p class="sheet-who">Text to you, the owner</p>
+      </div>
+    </div>
+    <p class="ex-tag" style="margin-top:20px">Example only. Made-up details.</p>
   </div>
 </section>
 
@@ -172,11 +210,43 @@
   </div>
 </section>
 
-<!-- 6 · HEAR IT LIVE -->
+<!-- 6 · PRICE: one line, from the master plan -->
+<section class="band" id="price" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="price">
+      <div>
+        <p class="eyebrow">Price</p>
+        <h2 id="price-h"><span class="price-big">$497</span><span class="price-per">a month plus talk time.</span></h2>
+        <p class="price-note">Simple builds start at $497 setup.</p>
+      </div>
+      <div>
+        <ul class="ticks">
+          <li>You keep your phone number</li>
+          <li>No contract</li>
+          <li>Turn it off any time</li>
+          <li>You see every call and every dollar on your page</li>
+        </ul>
+        <a class="btn btn-big" href="https://aivoiceagency.ai/book" data-event="book_click_price">Book my Discovery Call</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · HEAR IT LIVE -->
 <section class="band" id="live" aria-labelledby="live-h">
   <div class="wrap live-in">
-    <h2 id="live-h">Want to hear it? Talk to it.</h2>
-    <p class="sub">Right here in your browser. No phone needed.</p>
+    <p class="eyebrow">Listen</p>
+    <h2 id="live-h">Hear what your phone can sound like.</h2>
+    <div class="player" id="player">
+      <button type="button" class="player-btn" data-play aria-label="Play the sample call" data-event="sample_play"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div class="player-mid">
+        <p class="player-t">Sample call · home service</p>
+        <div class="player-bar" data-seek><i id="player-fill"></i></div>
+      </div>
+      <span class="player-time" id="player-time">0:00</span>
+    </div>
+    <p class="muted small" style="margin-top:14px">Sample call. Scripted, with recorded voices.</p>
+    <p class="sub" style="margin-top:40px">Or talk to it yourself, right here in your browser.</p>
     <div class="acts center-acts">
       <button type="button" class="btn btn-pri btn-big talk" data-talk data-event="talk_live_open"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Talk to it live</button>
       <button type="button" class="btn btn-ghost btn-big" data-chat data-event="talk_type_instead">Type instead</button>
@@ -189,17 +259,17 @@
   </div>
 </section>
 
-<!-- 7 · WORKS WITH YOUR PHONES -->
+<!-- 8 · WORKS WITH YOUR PHONES -->
 <section class="band" id="works" aria-labelledby="works-h">
   <div class="wrap">
     <h2 id="works-h">We connect to your phones. You keep your numbers.</h2>
-    <p class="sub">We connect to almost every CRM. The team checks yours on a quick call.</p>
+    <p class="sub">Forward your number to us. We connect to almost every CRM, and the team checks yours on a quick call.</p>
     <ul class="works-list" id="works-list"></ul>
     <div class="acts"><button type="button" class="btn btn-ghost" data-ask-say="Will it work with my phones and CRM?" data-event="works_ask">Ask about my setup</button></div>
   </div>
 </section>
 
-<!-- 8 · CLOSE -->
+<!-- 9 · CLOSE -->
 <section class="band close" id="close" aria-labelledby="close-h">
   <div class="wrap close-in">
     <h2 id="close-h">Want this for your phones?</h2>
@@ -253,6 +323,8 @@
 
 <script src="plan.js" defer></script>
 <script src="flow.js" defer></script>
+<script src="callflow.js" defer></script>
+<script src="rules.js" defer></script>
 <script src="blueprint.js" defer></script>
 </body>
 </html>
