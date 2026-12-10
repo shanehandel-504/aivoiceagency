@@ -72,7 +72,7 @@
   }
   function rest() {
     root.setAttribute('data-mode', 'idle');
-    disc.innerHTML = icon('phone'); state.textContent = FLOWS[cur].name; meta.textContent = 'Example call';
+    disc.innerHTML = icon('phone'); state.textContent = FLOWS[cur].name; meta.textContent = 'Call';
     if (playBtn) playBtn.textContent = played ? 'Replay' : 'Play the call';
   }
   function light(i, fin) {
@@ -96,14 +96,14 @@
     stop(); build();
     FLOWS[cur].steps.forEach(function (_, i) { light(i, true); });
     $$('.cf-step').forEach(function (x) { x.classList.add('past'); });
-    meta.textContent = 'Example call';
+    meta.textContent = 'Call';
   }
   function play() {
     stop(); build(); played = true;
     if (playBtn) playBtn.textContent = 'Replay';
     if (RM) { showAll(); return; }
     t0 = Date.now();
-    clock = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); meta.textContent = 'Example call · 0:' + (s < 10 ? '0' : '') + s; }, 250);
+    clock = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); meta.textContent = 'Call · 0:' + (s < 10 ? '0' : '') + s; }, 250);
     var i = 0, n = FLOWS[cur].steps.length;
     (function next() {
       var hold = light(i, false);

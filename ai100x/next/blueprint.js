@@ -153,7 +153,7 @@
     function next() {
       if (k >= S.plan.cards.length) { showSave(); return aiSay(S.mode === 'day' ? 'Your setup is below. Save it, or set it up on a Discovery Call.' : 'Your plan is below. Tap one to keep going, or type a rule like: send big accounts straight to me.').then(function () { chips(S.mode === 'room' ? ['Add a live transfer', 'What does it cost?', 'Talk to a person'] : ['Call my new leads too', 'What does it cost?', 'Talk to a person']); }); }
       var c = S.plan.cards[k];
-      var extra = k === 0 ? '<div class="script" id="script"><span class="script-k">Sample call, scripted</span>' + call.map(function (l) { return '<p><b>' + (l[0] === 'ai' ? 'AI' : (S.mode === 'day' ? 'You' : S.mode === 'room' ? 'Lead' : 'Caller')) + '</b>' + esc(l[1]) + '</p>'; }).join('') + '</div>' : '';
+      var extra = k === 0 ? '<div class="script" id="script"><span class="script-k">The call</span>' + call.map(function (l) { return '<p><b>' + (l[0] === 'ai' ? 'AI' : (S.mode === 'day' ? 'You' : S.mode === 'room' ? 'Lead' : 'Caller')) + '</b>' + esc(l[1]) + '</p>'; }).join('') + '</div>' : '';
       ol.insertAdjacentHTML('beforeend', '<li class="stage-step"><span class="n">' + (k + 1) + '</span><div class="box"><h3>' + esc(c[0]) + '</h3><ul' + (k === 1 ? ' id="rules"' : '') + '><li>' + esc(c[1]) + '</li></ul>' + extra + '</div></li>');
       k++;
       return wait(450).then(next);
