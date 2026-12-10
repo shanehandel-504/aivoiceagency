@@ -2,7 +2,7 @@
    clean, easy to read, not jammed). Loads after next.css and re-points its tokens.
    Paper #F7F8FA, Ink #14161C, one colour: cobalt. Space Grotesk. Buttons are ink.
    A second look, html[data-look="warm"], swaps paper and the one colour only. */
-:root{--bg:#F7F8FA;--ink:#14161C;--mut:#5A6072;--card:#FFFFFF;--line:#E2E5EC;--acc:#3350E0;--acc2:#2A43C4;
+:root{--bg:#F7F8FA;--ink:#14161C;--mut:#344054;--card:#FFFFFF;--line:#E2E5EC;--acc:#3350E0;--acc2:#2A43C4;
   --ring:rgba(51,80,224,.16);--glow:rgba(20,22,28,.16);--bub:#EEF1F6;--chipq:rgba(51,80,224,.08);
   --green:#0B7A55;--amber:#8A5A00;--red:#C2273A;--soft:#F0F2F7;color-scheme:light}
 html[data-look="warm"]{--bg:#F6F3EC;--card:#FFFDF8;--line:#E4DFD3;--bub:#EFEBE1;--soft:#EFEBE1;--mut:#5C5A52;
@@ -14,7 +14,7 @@ body{background:var(--bg);background-image:none;font-size:17px;line-height:1.6}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
 /* NAV */
-.nav{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .mark b{color:var(--acc)}
 .nav-links a{color:var(--mut)}
 
@@ -172,10 +172,10 @@ h3{font-weight:600}
 /* PRICE: the one dark moment on a light page */
 .price{background:var(--ink);color:#EEF0F4;border-radius:32px;padding:clamp(32px,6vw,80px);display:grid;gap:40px}
 @media (min-width:900px){.price{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:72px;align-items:end}}
-.price .eyebrow{color:#9EA3B0}
+.price .eyebrow{color:#D0D5DD}
 .price-big{font-size:clamp(64px,11vw,136px);font-weight:600;letter-spacing:-.055em;line-height:.9}
 .price-per{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:600;letter-spacing:-.025em;line-height:1.15;margin-top:18px}
-.price-note{color:#9EA3B0;margin-top:14px;font-size:17px}
+.price-note{color:#F2F3F6;margin-top:14px;font-size:19px;font-weight:500}
 .price .ticks li{font-size:18px;padding-left:30px}
 .price .ticks li::before{border-color:#2EE6A8}
 .price .btn{background:#fff;color:var(--ink);margin-top:28px}
@@ -193,7 +193,7 @@ h3{font-weight:600}
 
 /* DOCK + BUBBLE */
 #dock{background:var(--card);border-color:var(--line);box-shadow:0 24px 60px -24px rgba(20,22,28,.35)}
-#bubble{background:var(--ink)}
+#bubble{background:var(--ink)}body.at-price #bubble{display:none!important}
 dialog#sheet::backdrop{background:rgba(20,22,28,.4)}
 .piece>p,.qs li{color:var(--mut)}
 .msg-you{background:var(--ink)}
@@ -213,7 +213,7 @@ dialog#sheet::backdrop{background:rgba(20,22,28,.4)}
 @media (prefers-reduced-motion:reduce){.cf-step{opacity:1}.cf-step::after{transform:scaleY(1)}}
 
 /* BLACK PROOF BAND: same parts, night tokens. Sharp edge, no fade. */
-.dark{--bg:#0A0A0B;--card:#121216;--ink:#F2F3F6;--mut:#A3A8B5;--line:#26262C;--bub:#1A1A20;--soft:#1A1A20;--acc:#5B76FF;--acc2:#9DB0FF;--ring:rgba(91,118,255,.28);--chipq:rgba(91,118,255,.16);--green:#2EE6A8;
+.dark{--bg:#0A0A0B;--card:#121216;--ink:#F2F3F6;--mut:#D0D5DD;--line:#26262C;--bub:#1A1A20;--soft:#1A1A20;--acc:#5B76FF;--acc2:#9DB0FF;--ring:rgba(91,118,255,.28);--chipq:rgba(91,118,255,.16);--green:#2EE6A8;
   background:var(--bg);color:var(--ink);border-color:var(--bg)!important}
 .dark .ext[aria-selected=true]{background:#fff;border-color:#fff;color:#0A0A0B}
 .dark .btn-pri{background:#fff;color:#0A0A0B}.dark .btn-pri:hover{background:#DADDE5}

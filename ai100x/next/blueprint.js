@@ -267,5 +267,7 @@
     new IntersectionObserver(function (es) { heroIn = es[0].isIntersecting; upd(); }).observe(hero);
     var ao = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting !== !!x.target._in) { actsIn += x.isIntersecting ? 1 : -1; x.target._in = x.isIntersecting; } }); upd(); });
     $$('.acts').forEach(function (el) { ao.observe(el); });
+    var pc = $('.price');
+    if (pc) new IntersectionObserver(function (es) { document.body.classList.toggle('at-price', es[0].isIntersecting); }).observe(pc);
   }
 })();
