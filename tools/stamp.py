@@ -175,7 +175,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
       <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Hear AVA live — 414-240-8930</a>
       <a class="bf-book" href="/book" data-event="book_click_footer">Book the AVA Discovery Call</a>
     </div>
-    <p class="bfoot-legal">AVA is an AI assistant. Demo calls are scripted samples using AVA's demo voice and sample data. &copy; 2026 AI Voice Agency.</p>
+    <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
   </div>
 </footer>
 <!-- /BRIDGE:FOOTER -->'''
@@ -419,10 +419,10 @@ def pill_html(pill):
     return ('<!-- BRIDGE:PILL -->\n'
             '<div class="dp-wrap">\n'
             '  <a class="dp-pill ava-pulse%s" href="/?trade=%s#stage" data-event="demo_pill_tap" '
-            'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute sample call">\n'
+            'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute call">\n'
             '    <span class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>\n'
             '    <span class="dp-copy">\n'
-            '      <span class="dp-kicker"><b>1-MIN</b> SAMPLE CALL</span>\n'
+            '      <span class="dp-kicker"><b>1-MIN</b> CALL</span>\n'
             '      <span class="dp-result%s">CALL RESULT &rarr; <b>%s</b> &middot; %s</span>\n'
             '    </span>\n'
             '    <span class="dp-go">HEAR THE FULL CALL <span aria-hidden="true">&rarr;</span></span>\n'
