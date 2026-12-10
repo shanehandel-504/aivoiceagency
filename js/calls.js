@@ -157,7 +157,7 @@
     el.wave.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(tl.total));
     el.play.classList.toggle('on', playing);
     el.play.setAttribute('aria-pressed', String(playing));
-    el.label.textContent = playing ? 'Pause' : (t > 0 && t < tl.total) ? 'Resume the call' : finished ? 'Play it again' : 'Play the sample call';
+    el.label.textContent = playing ? 'Pause' : (t > 0 && t < tl.total) ? 'Resume the call' : finished ? 'Play it again' : 'Play the call';
     if (el.after) el.after.hidden = !(finished && !playing);
     draw(now || 0);
   }
