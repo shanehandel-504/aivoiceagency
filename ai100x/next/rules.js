@@ -9,7 +9,7 @@
     var on = function (k) { var i = box.querySelector('[data-rule="' + k + '"]'); return !!(i && i.checked); };
     var draw = function (flash) {
       var r;
-      if (on('urgent')) r = ['No heat is urgent. I am getting the owner on the line now.', 'b', 'Live handoff', 'To you, right now', 'URGENT. No heat. Caller is on the line for you.'];
+      if (on('urgent')) r = ['No heat is urgent. I am getting the owner on the line now.', 'b', 'Live Transfer', 'To you, right now', 'URGENT. No heat. Caller is on the line for you.'];
       else if (on('area')) r = ['That town is outside our area, so I can\'t book it. I will pass your number to the team.', 'n', 'Not booked', 'Message taken', 'Caller outside our area. No heat. Number saved.'];
       else if (on('full')) r = ['Tuesday is full. I have Wednesday at 9. Want it?', 'g', 'Booked', 'Wednesday, 9 AM', 'BOOKED. No heat. Wednesday at 9 AM.'];
       else r = ['Yes. I have Tuesday at 10. Want it?', 'g', 'Booked', 'Tuesday, 10 AM', 'BOOKED. No heat. Tuesday at 10 AM.'];

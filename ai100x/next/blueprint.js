@@ -31,7 +31,7 @@
   var QR = [
     { q: 'How many people work your phones today?', o: ['Just me', '2 to 10', '11 to 50', 'More than 50'] },
     { q: 'Where do your leads come from?', o: ['Web forms', 'Paid ads', 'Lists that opted in', 'All of it'] },
-    { q: 'What should a hot lead get?', o: ['A live transfer', 'A booked call', 'A text and a callback', 'Not sure yet'] }
+    { q: 'What should a hot lead get?', o: ['A Live Transfer', 'A booked call', 'A text and a callback', 'Not sure yet'] }
   ];
   var QD = [
     { q: 'Where does your day get stuck?', o: ['Email', 'Calls and texts', 'Scheduling', 'Following up'] },
@@ -132,7 +132,7 @@
       ['Dialer campaigns', (a[1] === 'Lists that opted in' || a[1] === 'All of it' ? 'Works your opted-in lead lists' : 'Works the lists of people who agreed to be called') + ' on a schedule, in each contact\'s local calling hours, with do-not-call lists checked first.'],
       ['Hot leads', /transfer/i.test(a[2] || '') ? 'Hot leads go straight to a person on your team, with a short summary on their screen.' : /booked/i.test(a[2] || '') ? 'Hot leads get a call booked with your team, and the details go to your CRM.' : 'Hot leads go to the right person on your team, with a short summary.'],
       ['Stop list', 'Anyone who says stop comes off every list right away, across calls, texts and your CRM.'],
-      ['Every morning', 'You get a short report on every call, every transfer and every booking' + (/11|50/.test(a[0] || '') ? ', by campaign and by seat.' : '.')]
+      ['Every morning', 'You get a short report on every call, every Live Transfer and every booking' + (/11|50/.test(a[0] || '') ? ', by campaign and by seat.' : '.')]
     ] };
     return { title: i.sys + ' for your ' + i.n, cards: [
       ['Answers', i.a],
@@ -151,7 +151,7 @@
     sec.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
     var k = 0;
     function next() {
-      if (k >= S.plan.cards.length) { showSave(); return aiSay(S.mode === 'day' ? 'Your setup is below. Save it, or set it up on a Discovery Call.' : 'Your plan is below. Tap one to keep going, or type a rule like: send big accounts straight to me.').then(function () { chips(S.mode === 'room' ? ['Add a live transfer', 'What does it cost?', 'Talk to a person'] : ['Call my new leads too', 'What does it cost?', 'Talk to a person']); }); }
+      if (k >= S.plan.cards.length) { showSave(); return aiSay(S.mode === 'day' ? 'Your setup is below. Save it, or set it up on a Discovery Call.' : 'Your plan is below. Tap one to keep going, or type a rule like: send big accounts straight to me.').then(function () { chips(S.mode === 'room' ? ['Add a Live Transfer', 'What does it cost?', 'Talk to a person'] : ['Call my new leads too', 'What does it cost?', 'Talk to a person']); }); }
       var c = S.plan.cards[k];
       var extra = k === 0 ? '<div class="script" id="script"><span class="script-k">The call</span>' + call.map(function (l) { return '<p><b>' + (l[0] === 'ai' ? 'AI' : (S.mode === 'day' ? 'You' : S.mode === 'room' ? 'Lead' : 'Caller')) + '</b>' + esc(l[1]) + '</p>'; }).join('') + '</div>' : '';
       ol.insertAdjacentHTML('beforeend', '<li class="stage-step"><span class="n">' + (k + 1) + '</span><div class="box"><h3>' + esc(c[0]) + '</h3><ul' + (k === 1 ? ' id="rules"' : '') + '><li>' + esc(c[1]) + '</li></ul>' + extra + '</div></li>');

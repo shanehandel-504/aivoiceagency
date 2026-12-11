@@ -50,8 +50,8 @@
       ['ear', 'Listens', 'Dana wants a quote this week.', who('Dana', 'I need a quote, this week if you can.'), 'hear', 'Listening'],
       ['think', 'Thinks', 'It checks your rules.', think([['Ready to talk:', 'yes'], ['Your rule:', 'ready callers go to a person'], ['Who is free:', 'your closer']]), 'think', 'Thinking'],
       ['wave', 'Talks', 'It offers a person.', ai('Want me to get someone from the team?') + who('Dana', 'Yes, please.'), 'talk', 'Talking'],
-      ['team', 'Calls your team', 'Your closer hears a quick private note first.', '<div class="ex-whisper"><span class="ex-card-k">Private note · only your closer hears it</span>Dana. Wants a quote. Wants it this week.</div>', 'ring', 'Calling your team'],
-      ['person', 'Hands off', 'Dana joins the call. Your closer gets the notes by text.', sms('Dana · wants a quote · this week.'), 'done', 'Handed off']
+      ['team', 'Calls your team', 'Your closer gets a 10-second heads-up first.', '<div class="ex-whisper"><span class="ex-card-k">10-second heads-up · only your closer hears it</span>Dana. Wants a quote. Wants it this week.</div>', 'ring', 'Calling your team'],
+      ['person', 'Live Transfer', 'Dana joins the call. Your closer gets the notes by text.', sms('Dana · wants a quote · this week.'), 'done', 'Connected']
     ] }
   };
   var FIT = { lead: 'Call my new leads', call: 'Answer my calls', pass: 'Pass calls to my team' };
