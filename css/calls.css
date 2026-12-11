@@ -25,14 +25,13 @@ body.backstage main > section.brv{opacity:1;transform:none;transition:none}
 .cx-hcta{display:flex;flex-wrap:wrap;gap:10px}
 .cx-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:10px;
   min-height:52px;padding:0 24px;border:1px solid var(--line);border-radius:0;background:var(--panel);
-  color:var(--text);font:700 15px/1 "Space Grotesk",sans-serif;letter-spacing:.04em;text-decoration:none;
-  cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .18s ease}
-.cx-btn:hover{transform:translateY(-2px);border-color:var(--cyan);color:var(--text)}
-.cx-btn:active{transform:translateY(1px)}
+  color:var(--text);font:700 15px/1 "Space Grotesk",sans-serif;letter-spacing:.01em;text-decoration:none;
+  cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.cx-btn:hover{border-color:var(--cyan);color:var(--text)}
 .cx-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 .cx-btn svg{flex:none;width:13px;height:15px;fill:currentColor}
 .cx-btn--go{background:var(--cyan);border-color:var(--cyan);color:var(--canvas)}
-.cx-btn--go:hover{color:var(--canvas)}
+.cx-btn--go:hover{background:var(--text);border-color:var(--text);color:var(--canvas)}
 .cx-hero .bs-micro{margin:14px 0 0}
 
 /* ---------- the instrument ---------- */

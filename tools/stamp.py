@@ -80,7 +80,7 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-top" href="/live" data-event="hear_ava_live_nav">Hear AVA Live</a>
     <a class="bnav-top" href="/pricing">Pricing</a>
     <a class="bnav-top" href="/roi">ROI</a>
-    <a class="bnav-cta" href="/book" data-event="book_click_nav">Book the AVA Discovery Call</a>
+    <a class="bnav-cta" href="/book" data-event="book_click_nav">Book My AVA Discovery Call</a>
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
@@ -89,11 +89,13 @@ NAV = '''<!-- BRIDGE:NAV -->
 <details class="bprice-more">
 <summary data-event="price_strip_open">See How Pricing &amp; Talk Time Work</summary>
 <div class="bprice-body">
-<p><b>One service fee.</b>$497 a month runs your shared company brain. That is everything your business knows, kept in one place. Month to month. You keep your existing phone number.</p>
-<p><b>Up to 10 specialist AI phone agents.</b>One fee can power up to 10 agents. Each one has one job, like after-hours answering, daytime overflow booking or quote follow-up. Each agent you add has a one-time setup fee, scoped on a call.</p>
-<p><b>One usage meter.</b>Talk time works like your electric or water meter. All your agents share one meter, and you pay for what you use. Pause any agent in a slow month and its usage drops to $0. Unlike an electric bill, a bigger talk-time bill means more booked jobs.</p>
-<p><b>Reports and a clean exit.</b>You get a performance report for each agent every month, so you can see what converts and tune or pause any agent anytime. It is month to month, with no annual contract. To stop, give 30 days&rsquo; written notice. We settle the final usage and export all your leads, data and recordings to you.</p>
-<a href="/pricing#talk-time" data-event="price_strip_tap">See the full pricing page</a>
+<ul class="bprice-cards">
+<li><b>One $497 fee.</b>Runs your shared company brain. Month to month.</li>
+<li><b>Up to 10 agents.</b>One job each. One-time setup per added agent, scoped on a call.</li>
+<li><b>One usage meter.</b>Pay for what you use. Pause an agent and its usage drops to $0.</li>
+<li><b>Reports and a clean exit.</b>A report per agent each month. 30 days&rsquo; notice and a full data export.</li>
+</ul>
+<a href="/pricing" data-event="price_strip_tap">See Full Pricing &amp; FAQs &rarr;</a>
 </div>
 </details>
 </div>
@@ -185,8 +187,8 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
       </details>
     </div>
     <div class="bfoot-action">
-      <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Hear AVA live — 414-240-8930</a>
-      <a class="bf-book" href="/book" data-event="book_click_footer">Book the AVA Discovery Call</a>
+      <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
+      <a class="bf-book" href="/book" data-event="book_click_footer">Book My AVA Discovery Call</a>
     </div>
     <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
   </div>
@@ -195,8 +197,8 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
 
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 <div class="bcallbar" role="region" aria-label="Contact AVA">
-  <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">&#9654; HEAR AVA LIVE</a>
-  <a class="bbook" href="/book" data-event="book_click_callbar">BOOK A CALL</a>
+  <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">Call AVA Live</a>
+  <a class="bbook" href="/book" data-event="book_click_callbar">Book My AVA Discovery Call</a>
 </div>
 <script src="/js/desktop-call.js" defer></script>
 <!-- /BRIDGE:CALLBAR -->'''
