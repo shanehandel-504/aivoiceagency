@@ -48,19 +48,16 @@ body.backstage::before{content:"";position:fixed;inset:0;pointer-events:none;z-i
    Both variants now render the QUIET treatment. The one solid green per viewport
    is opted into explicitly with .cta (assets/circulant.css). */
 .bs-cta{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;
-  padding:0 28px;border-radius:999px;font-weight:700;font-size:15.5px;letter-spacing:.04em;max-width:100%;
+  padding:0 24px;border-radius:0;font-weight:700;font-size:15.5px;letter-spacing:.01em;max-width:100%;
   text-decoration:none;border:1px solid transparent;cursor:pointer;
-  transition:transform .15s var(--quiet-settle),border-color .15s var(--quiet-settle)}
-.bs-cta:active{transform:scale(.98)}
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 /* Dec 2026: primary = solid high-contrast fill, secondary = hairline. No glow, no ring. 150ms lift. */
-.bs-cta-cyan{background:#EEF0F4;color:#0A0A0F;border-color:#EEF0F4;box-shadow:none}
-.bs-cta-line{background:transparent;color:var(--ink);border-color:rgba(238,240,244,.28);box-shadow:none}
-.bs-cta-cyan:hover{color:#0A0A0F;transform:translateY(-2px)}
-.bs-cta-line:hover{border-color:#EEF0F4;color:var(--ink);transform:translateY(-2px)}
-html[data-theme="light"] .bs-cta-cyan{background:#14161C;color:#FFFFFF;border-color:#14161C}
-html[data-theme="light"] .bs-cta-cyan:hover{color:#FFFFFF}
+.bs-cta-cyan{background:var(--cyan);color:var(--canvas);border-color:var(--cyan)}
+.bs-cta-line{background:transparent;color:var(--ink);border-color:rgba(238,240,244,.28)}
+.bs-cta-cyan:hover{background:var(--text);border-color:var(--text);color:var(--canvas)}
+.bs-cta-line:hover{border-color:var(--cyan);color:var(--ink)}
 html[data-theme="light"] .bs-cta-line{background:transparent;color:var(--ink);border-color:rgba(16,19,26,.28)}
-html[data-theme="light"] .bs-cta-line:hover{border-color:#14161C;color:var(--ink)}
+html[data-theme="light"] .bs-cta-line:hover{border-color:var(--cyan);color:var(--ink)}
 
 /* ============================================================
    ORB — one <span class="orb"> + <i>✓</i>. Three paint layers,
@@ -177,13 +174,13 @@ body.glow-ready .bs-wavethumb rect{animation:wavethumb 1.6s ease-in-out infinite
    fill here would double whatever green that viewport already owns. Both buttons
    are quiet; the green hover border still reads "this is the next step". */
 .bs-callbar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-  border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.04em;text-decoration:none;padding:0 18px;
-  border:1px solid rgba(255,255,255,.14);transition:border-color .18s var(--quiet-settle)}
-.bs-callbar .bs-cb-tel{background:#EEF0F4;color:#0A0A0F;border-color:#EEF0F4;flex:1;max-width:420px}
-.bs-callbar .bs-cb-book{background:transparent;color:var(--ink);border-color:rgba(238,240,244,.28)}
-.bs-callbar .bs-cb-book:hover{border-color:#EEF0F4}
-html[data-theme="light"] .bs-callbar .bs-cb-tel{background:#14161C;color:#FFFFFF;border-color:#14161C}
-html[data-theme="light"] .bs-callbar .bs-cb-book{background:transparent;color:var(--ink);border-color:rgba(16,19,26,.28)}
+  border-radius:0;font-weight:700;font-size:13.5px;letter-spacing:0;text-decoration:none;padding:0 12px;white-space:nowrap;
+  border:1px solid rgba(238,240,244,.28);transition:background-color .15s ease,border-color .15s ease}
+.bs-callbar .bs-cb-tel{background:transparent;color:var(--ink);flex:0 0 auto}
+.bs-callbar .bs-cb-tel:hover{border-color:var(--cyan)}
+.bs-callbar .bs-cb-book{background:var(--cyan);color:var(--canvas);border-color:var(--cyan);flex:1 1 auto;min-width:0;max-width:420px}
+.bs-callbar .bs-cb-book:hover{background:var(--text);border-color:var(--text)}
+html[data-theme="light"] .bs-callbar .bs-cb-tel{border-color:rgba(16,19,26,.28)}
 /* yield to the open mobile burger menu (bnav-menu is z 899, callbar 940) */
 body:has(.bnav-burger[aria-expanded="true"]) .bs-callbar{visibility:hidden}
 
@@ -771,17 +768,14 @@ html[data-theme="light"] .bs-tier[data-tier="growth"] .t-flag{color:var(--neutra
    banned (§ 3) and a second filled button fought the one-green-per-viewport law.
    Every tier CTA is now .cta--quiet shaped; the ONE solid green is transferred
    onto the selected card's CTA by .is-picked (see PRICING SELECTION below). */
-.bs-tier .bs-cta{margin-top:auto;width:100%;border-radius:999px;
-  background:rgba(18,18,26,.72);color:var(--text);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+.bs-tier .bs-cta{margin-top:auto;width:100%;border-radius:0;
+  background:transparent;color:var(--text);border:1px solid rgba(238,240,244,.28)}
 .bs-tier .bs-cta:hover{border-color:color-mix(in srgb,var(--cyan) 50%,transparent);background:rgba(18,18,26,.72)}
 /* THE TRANSFER — the solid green lives on whichever card is selected, and only
    on that one. Selecting a different card moves it. There is exactly one green
    on this screen at every moment, including mid-transition. */
-.bs-tier.is-picked .bs-cta{
-  background:var(--green);color:var(--canvas);border-color:rgba(255,255,255,.16);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px color-mix(in srgb,var(--cyan) 18%,transparent)}
-.bs-tier.is-picked .bs-cta:hover{background:var(--green);color:var(--canvas);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 38px color-mix(in srgb,var(--cyan) 27%,transparent)}
+.bs-tier.is-picked .bs-cta{background:var(--cyan);color:var(--canvas);border-color:var(--cyan)}
+.bs-tier.is-picked .bs-cta:hover{background:var(--text);border-color:var(--text);color:var(--canvas)}
 html[data-theme="light"] .bs-tier.is-picked .bs-cta,
 html[data-theme="light"] .bs-tier.is-picked .bs-cta:hover{
   background:var(--green);color:#FFFFFF;border-color:transparent}
