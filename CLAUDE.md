@@ -225,6 +225,7 @@ Verbatim. Never touch without a CEO order. **Re-verified against production 2026
 sub = `Play a sample call. The job ticket fills in while AVA is still on the phone.` The page is a
 conversion page built around five recorded sample calls (`css/calls.css`, `js/calls.js`,
 `/audio/samples/v3/`; v2 kept, additive law) — limousine, plumbing, heating, dental, live transfer. The pre-change homepage is kept at `legacy/index-3am-2026-10-01.html`.
+**Dec 11 2026 swap root (Shane's typed go):** `/` is now the 2027 homepage (white and black bands, Geist, own header, the shared stamped footer). It was promoted from `/preview-2027/`, which stays as a noindex copy. The Oct 1 calls homepage is kept at `legacy/index-calls-2026-12-11.html` (noindex). `tools/stamp.py` treats `index.html` as kind `home2027`: footer and cache token only.
 Anchor drift is a real failure mode: this table was wrong for a week before RUN 9.5.
 **Re-verify against prod before citing a row, and stamp the date when you do.**
 

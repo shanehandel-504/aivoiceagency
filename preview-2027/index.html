@@ -367,7 +367,6 @@ footer a{color:var(--snow)}
 </style>
 </head>
 <body>
-<div class="draft">Draft preview. Not live. Words wait for Shane's ok.</div>
 <header class="nav"><div class="wrap">
 <a class="brand" href="/">AI Voice Agency</a>
 <nav class="navr" aria-label="Main">
@@ -550,7 +549,7 @@ window.avaStream=function(el,text){
     var on=[].slice.call(document.querySelectorAll('.pain input:checked')).map(function(i){return i.parentNode.textContent.trim()});
     if(document.activeElement!==q)q.value=on.length?'Help me with: '+on.join(', '):'';
     show()})});
-  /* Draft preview: answers come only from the approved answer cards above. The live build posts the question to /api/ask instead. */
+  /* Answers come only from the approved answer cards above. */
   document.getElementById('askf').addEventListener('submit',function(e){e.preventDefault();
     var t=(q.value||q.placeholder).toLowerCase(),hit=null;
     kb.cards.forEach(function(c){if(!hit&&c.k.some(function(w){return t.indexOf(w)>-1}))hit=c});
