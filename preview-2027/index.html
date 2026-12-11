@@ -25,7 +25,7 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
-:root{--paper:#FFFFFF;--mist:#F3F4F7;--ink:#0A0A0F;--body:#3A4252;--soft:#5A6272;--rule:#D9DDE5;--night:#0A0A0F;--night2:#12121A;--nrule:#23232E;--snow:#EEF0F4;--haze:#A3ABBB;--ok:#2EE6A8;--okink:#03150E;--okpaper:#067647;--acc:#00D4FF;--accink:#0A0A0F;--cta:#00D4FF;--ctaink:#0A0A0F}
+:root{--paper:#FFFFFF;--mist:#F3F4F7;--ink:#0A0A0F;--body:#3A4252;--soft:#5A6272;--rule:#D9DDE5;--night:#0A0A0B;--night2:#12121A;--nrule:#23232E;--snow:#EEF0F4;--haze:#A3ABBB;--ok:#2EE6A8;--okink:#03150E;--okpaper:#067647;--acc:#00D4FF;--accink:#0A0A0F;--cta:#00D4FF;--ctaink:#0A0A0F}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
@@ -214,6 +214,100 @@ footer a{color:var(--snow)}
  .big span{font-size:19px}
  .faq summary{font-size:17px}
 }
+
+/* everything box */
+.evb{max-width:860px;margin:0 auto;text-align:center}
+.evb h2{margin-top:14px}
+.evb .lede{margin:18px auto 0}
+.ask{margin-top:36px;display:flex;border:1px solid #5B6272;background:var(--night2);border-radius:18px;padding:8px;gap:8px;text-align:left}
+.ask:focus-within{border-color:var(--snow)}
+.ask input{flex:1;min-width:0;background:transparent;border:0;color:var(--snow);font:inherit;font-size:18px;padding:12px 14px;outline:0}
+.ask input::placeholder{color:var(--haze);opacity:1}
+.ask .btn{border-radius:12px;min-height:52px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pains{margin:28px 0 0;padding:0;border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left}
+.pains legend{padding:0;margin-bottom:14px;font-size:15px;color:var(--haze);text-align:center;width:100%}
+.pain{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 14px;border:1px solid var(--nrule);border-radius:14px;background:var(--night2);font-size:15px;font-weight:500;line-height:1.3;cursor:pointer;transition:border-color .15s,background-color .15s}
+.pain:hover{border-color:#5B6272}
+.pain input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}
+.pain .bx{flex:none;width:22px;height:22px;border:1.5px solid #5B6272;border-radius:6px;display:grid;place-items:center;transition:background-color .15s,border-color .15s}
+.pain .bx svg{width:14px;height:14px;stroke:var(--okink);stroke-width:2.4;fill:none;opacity:0}
+.pain:has(input:checked){border-color:var(--ok);background:#0E1A16}
+.pain:has(input:checked) .bx{background:var(--ok);border-color:var(--ok)}
+.pain:has(input:checked) .bx svg{opacity:1}
+.pain:has(input:focus-visible){outline:2px solid var(--snow);outline-offset:3px}
+.ans{margin-top:28px;text-align:left;display:grid;gap:10px}
+.ans:empty{display:none}
+.acard{border:1px solid var(--nrule);border-radius:14px;background:var(--night2);padding:18px 20px;animation:rise .25s ease-out}
+.acard .q{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ok)}
+.acard p{margin-top:8px;font-size:16px;line-height:1.55;color:var(--snow)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.acard{animation:none}}
+.next{margin-top:24px;text-align:left;border-top:1px solid var(--nrule);padding-top:24px}
+.next[hidden]{display:none}
+.next p{font-size:17px;color:var(--snow)}
+.next .cta{margin-top:18px}
+.next .quiet{margin-top:20px;font-size:14px;color:var(--haze)}
+/* brain */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--ink)}
+.step{padding:28px 28px 8px 0;border-left:1px solid var(--rule);padding-left:28px}
+.step:first-child{border-left:0;padding-left:0}
+.step .n{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.step h3{margin-top:12px;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.step p{margin-top:12px;font-size:16px;color:var(--body)}
+.step .pr{margin-top:14px;font-weight:600;color:var(--ink)}
+/* video + flow */
+.vid{position:relative;aspect-ratio:16/9;border:1px solid #5B6272;border-radius:18px;background:var(--night2);display:grid;place-items:center;overflow:hidden}
+.vid .pl{width:76px;height:76px;border-radius:50%;border:1px solid var(--snow);display:grid;place-items:center}
+.vid .pl svg{width:22px;height:22px;fill:var(--snow);margin-left:4px}
+.vid .cap{position:absolute;left:20px;bottom:16px;right:20px;font-size:14px;color:var(--haze)}
+.vid .cap b{display:block;color:var(--snow);font-size:17px;font-weight:600}
+.flow{position:relative;margin-top:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.flow svg.wire{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.flow svg.wire path{fill:none;stroke:#5B6272;stroke-width:2;stroke-dasharray:1 8;stroke-linecap:round}
+.fc{position:relative;border:1px solid var(--nrule);border-radius:16px;background:var(--night);padding:16px 14px;min-height:124px}
+.fc:nth-child(even){transform:translateY(22px)}
+.fc:not(:last-child)::after{content:"";position:absolute;left:100%;top:22px;width:22px;height:16px;margin-left:1px;border-top:2px dotted #7A8296;border-radius:50%/100% 100% 0 0}
+.fc:nth-child(even):not(:last-child)::after{top:auto;bottom:60px;border-top:0;border-bottom:2px dotted #7A8296;border-radius:50%/0 0 100% 100%}
+.fc .ic{width:36px;height:36px;border-radius:10px;background:var(--night2);border:1px solid var(--nrule);display:grid;place-items:center}
+.fc .ic svg{width:18px;height:18px;stroke:var(--snow);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fc.g .ic{border-color:var(--ok)}.fc.g .ic svg{stroke:var(--ok)}
+.fc b{display:block;margin-top:12px;font-size:15px;line-height:1.25}
+.fc span{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--haze)}
+.mrow{margin-top:96px}
+.mrow .meter dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mrow .meter div{border-top:0;border-left:1px solid var(--nrule)}
+.mrow .meter div:first-child{border-left:0}
+/* customer hook */
+.hook{padding:56px 0}
+.hook .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+.hook h3{font-size:20px}
+.hook p{margin-top:6px;font-size:15px;color:var(--soft)}
+@media (max-width:960px){
+ .steps{grid-template-columns:1fr}
+ .step{border-left:0;padding:24px 0 8px;border-top:1px solid var(--rule)}
+ .step:first-child{border-top:0}
+ .mrow .meter dl{grid-template-columns:1fr 1fr}
+ .mrow .meter div:nth-child(3){border-left:0}
+ .mrow .meter div:nth-child(n+3){border-top:1px solid var(--nrule)}
+}
+@media (max-width:640px){
+ .ask{flex-direction:column;border-radius:16px}
+ .ask input{font-size:17px}
+ .pains{grid-template-columns:1fr}
+ .flow{grid-template-columns:1fr;gap:0;padding-left:0}
+ .flow svg.wire{display:none}
+ .fc,.fc:nth-child(even){transform:none;min-height:0;display:grid;grid-template-columns:36px 1fr;column-gap:14px;align-items:start;margin-top:14px}
+ .fc:first-of-type{margin-top:0}
+ .fc .ic{grid-row:1 / span 2;grid-column:1}.fc b{margin-top:0;grid-column:2}.fc > span:not(.ic){grid-column:2;display:block}
+ .fc:not(:last-child)::after,.fc:nth-child(even):not(:last-child)::after{display:none}
+ .fc + .fc::before{content:"";position:absolute;left:31px;top:-15px;height:14px;border-left:2px dotted #5B6272}
+ .mrow{margin-top:64px}
+ .mrow .meter dl{grid-template-columns:1fr}
+ .mrow .meter div{border-left:0;border-top:1px solid var(--nrule)}
+ .mrow .meter div:first-child{border-top:0}
+ .hook .btn{width:100%}
+}
 </style>
 </head>
 <body>
@@ -221,7 +315,7 @@ footer a{color:var(--snow)}
 <header class="nav"><div class="wrap">
 <a class="brand" href="/">AI Voice Agency</a>
 <nav class="navr" aria-label="Main">
-<a class="navl" href="#hear">Hear a call</a>
+<a class="navl" href="#ask">Ask AVA</a><a class="navl" href="#hear">Hear a call</a>
 <a class="navl" href="#handoff">Handoff levels</a>
 <a class="navl" href="#price">Pricing</a>
 <a class="btn sec sm" href="/book">Book My AVA Discovery Call</a>
@@ -249,6 +343,32 @@ footer a{color:var(--snow)}
 </div>
 </div></section>
 
+<section class="band dark" id="ask"><div class="wrap"><div class="evb">
+<p class="eyebrow">Ask AVA anything</p>
+<h2>What is going wrong on your phones?</h2>
+<p class="lede">Type a question, or tick the boxes. AVA shows you how it would handle each one.</p>
+<form class="ask" id="askf" autocomplete="off">
+<label class="sr" for="askq">Your question</label>
+<input id="askq" type="text" placeholder="What happens when I miss a call?" maxlength="200">
+<button class="btn pri" type="submit">Ask</button>
+</form>
+<fieldset class="pains"><legend>Or tick what is hurting your phones. Pick as many as you like.</legend><label class="pain"><input type="checkbox" value="missed"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Missed Calls &amp; After-Hours</span></label><label class="pain"><input type="checkbox" value="wrong"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Calls Going to Wrong Department</span></label><label class="pain"><input type="checkbox" value="slow"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Slow Lead Follow-Up</span></label><label class="pain"><input type="checkbox" value="overflow"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Daytime Overflow</span></label><label class="pain"><input type="checkbox" value="booking"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Appointment Booking</span></label><label class="pain"><input type="checkbox" value="handoff"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Live Handoffs &amp; Urgent Routing</span></label></fieldset>
+<div class="ans" id="ans" aria-live="polite"></div>
+<div class="next" id="next" hidden>
+<p>Every plan starts the same way: the AVA Brain answers your phones for $497/month + talk time. Then you add what you ticked, one piece at a time.</p>
+<div class="cta"><a class="btn pri" href="/book">Book My AVA Discovery Call</a><a class="btn sec" href="tel:+14142408930">Call AVA Live — 414-240-8930</a></div>
+<p class="quiet">Already running AVA? Need help setting up AI for your office? <a href="/book">Ask us on your call.</a></p>
+</div>
+</div></div></section>
+<script type="application/json" id="kb">{"starters": ["What happens when I miss a call?", "Can AVA book on my calendar?", "Do I keep my phone number?", "What does it cost?", "What if a caller needs a real person?"], "pains": [["missed", "Missed Calls & After-Hours", "AVA backs up your staff on missed calls, nights and weekends. It answers, takes the details and books the job. You can start small, with a simple missed-call and voicemail catcher."], ["wrong", "Calls Going to Wrong Department", "Callers just say what they need. No \u201cpress 1, press 2\u201d phone menus. AVA sends each call to the right person on your team."], ["slow", "Slow Lead Follow-Up", "Add a second agent on the same brain. It calls your new web and ad leads right away and follows up by text."], ["overflow", "Daytime Overflow", "When your lines are busy, AVA picks up. It answers multiple callers at the same time. Zero hold music."], ["booking", "Appointment Booking", "AVA checks your open slots, pulls your rates, books the job and updates your software during the call."], ["handoff", "Live Handoffs & Urgent Routing", "Live Handoff With a 10-Second Heads-Up: the caller goes on a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller."]], "cards": [{"k": ["cost", "price", "much", "497", "pay", "bill"], "a": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call and put in writing before you start."}, {"k": ["number", "contract", "cancel", "port"], "a": "You keep your number and forward it to us. There is no contract. It is month to month, and you can turn it off any time."}, {"k": ["person", "human", "transfer", "handoff", "urgent", "upset"], "a": "Live Handoff With a 10-Second Heads-Up: the caller goes on a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller."}, {"k": ["book", "calendar", "appointment", "schedule"], "a": "AVA checks your open slots, pulls your rates, books the job and updates your software during the call."}, {"k": ["miss", "after", "night", "weekend", "voicemail"], "a": "AVA backs up your staff on missed calls, nights and weekends. It answers, takes the details and books the job."}, {"k": ["lead", "follow", "form", "ad"], "a": "Add a second agent on the same brain. It calls your new web and ad leads right away and follows up by text."}, {"k": ["busy", "overflow", "hold", "same time"], "a": "When your lines are busy, AVA picks up. It answers multiple callers at the same time. Zero hold music."}], "fallback": "That one is best answered by a person. Call AVA live at 414-240-8930, or book your AVA Discovery Call and we map it out in 20 minutes."}</script>
+
+<section class="band light" id="brain"><div class="wrap">
+<p class="eyebrow">How every client starts</p>
+<h2 style="margin-top:14px">Start with the phones. Grow on the same brain.</h2>
+<p class="lede" style="margin-top:20px">Every client starts with one shared AVA Brain. It is everything your business knows, kept in one place.</p>
+<div class="steps"><div class="step"><div class="n">Step 1</div><h3>The AVA Brain answers your phones</h3><p>Start as small as a simple missed-call and voicemail catcher. AVA picks up, takes the details and gets them to your team.</p><p class="pr">$497/month + talk time</p></div><div class="step"><div class="n">Step 2</div><h3>Add fast lead follow-up</h3><p>New web and ad leads get a call right away. Follow-ups go out by text, so no lead sits and waits.</p></div><div class="step"><div class="n">Step 3</div><h3>Grow to 10 specialist agents</h3><p>One job each, like booking, overflow or after-hours. All on the same brain and one usage meter.</p></div></div>
+</div></section>
+
 <section class="band dark" id="hear"><div class="wrap two">
 <div>
 <h2>Hear what your phone can sound like.</h2>
@@ -257,7 +377,7 @@ footer a{color:var(--snow)}
 <ul class="calls"><li><button type="button" class="call" aria-pressed="false" data-src="/audio/samples/v3/limousine.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg></span><span><span class="n">Limousine</span><span class="d">Airport trip taken, trip sheet sent</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li><li><button type="button" class="call" aria-pressed="false" data-src="/audio/samples/v3/plumbing.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg></span><span><span class="n">Plumbing</span><span class="d">Urgent leak, visit booked</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li><li><button type="button" class="call" aria-pressed="false" data-src="/audio/samples/v3/heating.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg></span><span><span class="n">Heating and cooling</span><span class="d">No-heat call, same-day slot</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li><li><button type="button" class="call" aria-pressed="false" data-src="/audio/samples/v3/dental.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg></span><span><span class="n">Dental</span><span class="d">New patient, appointment booked</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li><li><button type="button" class="call" aria-pressed="false" data-src="/audio/samples/v3/transfer.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg></span><span><span class="n">A caller who needs a person</span><span class="d">Live Handoff With a 10-Second Heads-Up</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li></ul>
 </div></section>
 
-<section class="band mist" id="handoff"><div class="wrap">
+<section class="band light" id="handoff"><div class="wrap">
 <h2>Where the job goes.</h2>
 <div class="four"><div><h3>Your calendar</h3><p>The visit lands on your calendar with the address and the notes.</p></div><div><h3>The customer’s phone</h3><p>A text with the time arrives right after the call.</p></div><div><h3>Your dashboard</h3><p>Every call, recording and transcript in one place.</p></div><div><h3>Your software</h3><p>AVA puts the job in the software you already use.</p></div></div>
 <div class="sub">
@@ -277,8 +397,12 @@ footer a{color:var(--snow)}
 <div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_hero">Call AVA Live — 414-240-8930</a><a class="btn sec" href="/book" data-event="book_click_hero">Book My AVA Discovery Call</a></div>
 <p class="small" style="margin-top:16px">Full price in writing before you start.</p>
 </div>
-<div class="meter"><h3>How talk time works</h3><dl><div><dt>One $497 a month shared brain</dt><dd>One service fee runs your shared company brain. That is everything your business knows, kept in one place.</dd></div><div><dt>Up to 10 specialist agents</dt><dd>Each AI phone agent does one job. Each agent you add has a one-time setup fee, scoped on a call.</dd></div><div><dt>One meter, like electric or water</dt><dd>All your agents share one usage meter. Pause an agent and its usage drops to $0. Unlike an electric bill, a bigger talk-time bill means more booked jobs.</dd></div><div><dt>Monthly reports and a clean exit</dt><dd>A performance report for each agent every month. To stop, give 30 days’ written notice. We export all your leads, data and recordings to you.</dd></div></dl></div>
+<div>
+<div class="vid" role="img" aria-label="Explainer video slot"><span class="pl" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></span><div class="cap"><b>See a call from ring to booked.</b>Two-minute video. Coming soon.</div></div>
+<div class="flow"><div class="fc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3h3l1.5 4-2 1.2a11 11 0 0 0 4.3 4.3L13 10.5l4 1.5v3a2 2 0 0 1-2 2A12 12 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><b>A call comes in</b><span>Day, night or weekend</span></div><div class="fc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 2.5l1.8 4.7 4.7 1.8-4.7 1.8L10 15.5l-1.8-4.7L3.5 9l4.7-1.8z"/></svg></span><b>AVA answers</b><span>In your company name</span></div><div class="fc g"><span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4M7.5 12.5l1.8 1.8 3.4-3.6"/></svg></span><b>Books the job</b><span>Or hands off to your team</span></div><div class="fc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M17 3L9 11M17 3l-5 14-3-6-6-3z"/></svg></span><b>Text and CRM</b><span>Caller gets a text. Job lands in your software.</span></div></div>
 </div>
+</div>
+<div class="mrow"><div class="meter"><h3>How talk time works</h3><dl><div><dt>One $497 a month shared brain</dt><dd>One service fee runs your shared company brain. That is everything your business knows, kept in one place.</dd></div><div><dt>Up to 10 specialist agents</dt><dd>Each AI phone agent does one job. Each agent you add has a one-time setup fee, scoped on a call.</dd></div><div><dt>One meter, like electric or water</dt><dd>All your agents share one usage meter. Pause an agent and its usage drops to $0. Unlike an electric bill, a bigger talk-time bill means more booked jobs.</dd></div><div><dt>Monthly reports and a clean exit</dt><dd>A performance report for each agent every month. To stop, give 30 days’ written notice. We export all your leads, data and recordings to you.</dd></div></dl></div></div>
 <p class="nh">What connects into your shared brain</p>
 <div class="nine"><div><h3>24/7 Call Answering &amp; Overflow</h3><p>Backs up your staff on missed calls, rushes, nights and weekends.</p></div><div><h3>Live Handoff With a 10-Second Heads-Up</h3><p>Short hold, no hold music. Your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller.</p></div><div><h3>Live Calendar Booking &amp; Software Sync</h3><p>Checks your open slots, pulls your rates, books the job and updates your software during the call.</p></div><div><h3>Follows Your Exact Playbook</h3><p>Says your required lines word for word. Talks in a natural way everywhere else.</p></div><div><h3>Remembers Repeat Callers</h3><p>One shared history across calls and texts, so repeat callers do not start over.</p></div><div><h3>Fast Replies &amp; Noise Canceling</h3><p>Cuts road and shop noise. No awkward pauses.</p></div><div><h3>Smart Call Routing</h3><p>Callers just say what they need. No “press 1, press 2” phone menus.</p></div><div><h3>Top Studio Voices &amp; Extra Languages</h3><p>Pick a studio-quality voice. Add more languages when your callers need them.</p></div><div><h3>Stress-Tested Before Launch &amp; Ready for Call Spikes</h3><p>We run practice calls before a single customer calls. Answers multiple callers at the same time. Zero hold music.</p></div></div>
 
@@ -292,6 +416,11 @@ footer a{color:var(--snow)}
 <section class="band dark close"><div class="wrap">
 <h2>Twenty minutes. We map your calls.</h2>
 <div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_hero">Call AVA Live — 414-240-8930</a><a class="btn sec" href="/book" data-event="book_click_hero">Book My AVA Discovery Call</a></div>
+</div></section>
+
+<section class="band light hook"><div class="wrap">
+<div><h3>Already running AVA? Need help setting up AI for your office?</h3><p>Consultations from $250/hr · Full office AI builds scoped — for voice AI customers</p></div>
+<a class="btn sec" href="/book">Book My AVA Discovery Call</a>
 </div></section>
 </main>
 <footer><div class="wrap">AI Voice Agency · <a href="/">aivoiceagency.ai</a> · <a href="tel:+14142408930">414-240-8930</a> · Limousine and black car companies run on AI Chauffeur.</div></footer>
@@ -316,6 +445,27 @@ footer a{color:var(--snow)}
   });
   au.addEventListener('timeupdate',function(){if(!cur||!au.duration)return;cur.parentNode.querySelector('.bar i').style.width=(au.currentTime/au.duration*100)+'%';cur.querySelector('.tm').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)});
   au.addEventListener('ended',function(){reset(cur);cur=null});
+})();
+</script><script>
+(function(){
+  var kbEl=document.getElementById('kb');if(!kbEl)return;
+  var kb=JSON.parse(kbEl.textContent),ans=document.getElementById('ans'),next=document.getElementById('next'),q=document.getElementById('askq');
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,si=0;
+  if(!rm)setInterval(function(){if(document.activeElement===q||q.value)return;si=(si+1)%kb.starters.length;q.placeholder=kb.starters[si]},2800);
+  function card(id,t,a){var d=document.createElement('div');d.className='acard';d.setAttribute('data-id',id);var h=document.createElement('div');h.className='q';h.textContent=t;var p=document.createElement('p');p.textContent=a;d.appendChild(h);d.appendChild(p);return d}
+  function drop(id){var e=ans.querySelector('[data-id="'+id+'"]');if(e)e.remove()}
+  function show(){next.hidden=!ans.children.length}
+  [].slice.call(document.querySelectorAll('.pain input')).forEach(function(c){c.addEventListener('change',function(){
+    var p=kb.pains.filter(function(x){return x[0]===c.value})[0];drop(p[0]);
+    if(c.checked)ans.appendChild(card(p[0],p[1],p[2]));
+    var on=[].slice.call(document.querySelectorAll('.pain input:checked')).map(function(i){return i.parentNode.textContent.trim()});
+    if(document.activeElement!==q)q.value=on.length?'Help me with: '+on.join(', '):'';
+    show()})});
+  /* Draft preview: answers come only from the approved answer cards above. The live build posts the question to /api/ask instead. */
+  document.getElementById('askf').addEventListener('submit',function(e){e.preventDefault();
+    var t=(q.value||q.placeholder).toLowerCase(),hit=null;
+    kb.cards.forEach(function(c){if(!hit&&c.k.some(function(w){return t.indexOf(w)>-1}))hit=c});
+    drop('ask');ans.insertBefore(card('ask',q.value||q.placeholder,hit?hit.a:kb.fallback),ans.firstChild);show()});
 })();
 </script>
 </body>
