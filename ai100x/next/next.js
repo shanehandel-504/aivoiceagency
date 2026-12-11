@@ -26,7 +26,7 @@
     Array.prototype.forEach.call(tabs.children, function (t, k) { t.setAttribute('aria-selected', k === cur ? 'true' : 'false'); t.tabIndex = k === cur ? 0 : -1; });
     bubblesEl.textContent = '';
     flash.classList.remove('in'); flash.hidden = true;
-    bizEl.textContent = calls[cur].biz + ' · sample call';
+    bizEl.textContent = calls[cur].biz + ' · call recording';
     if (reduce) { showStatic(); return; }
     schedule();
   }

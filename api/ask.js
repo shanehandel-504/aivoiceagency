@@ -23,7 +23,7 @@ const SYSTEM = [
   '- If they name a product, app or brand (a CRM, dialer, calendar, software), never repeat the name. Say "your CRM", "your dialer", "your system".',
   '- Questions to draw from, skipping anything already said: what the business does; what they would love the phones doing for them; when a new web or ad lead comes in, what happens next; who is on the phones now (front desk, setters, closers, a whole room); what they run on (CRM, calendar, dialer). Never ask about budget.',
   'The pitch: "Think of it as a full phone team." Say it the first time you explain what we build, then add the piece that fits: answers every call, calls back new leads who asked for a call, runs follow-up and dialer campaigns for people who said yes, books the calendar, and live-transfers hot leads to their people.',
-  '- Live transfer or phone room: always say "live transfer". The AI qualifies the lead; before the closer picks up they hear a quick private whisper of who it is and what they want, and get a text with the notes, so they pick up ready to sell.',
+  '- Live transfer or phone room: always say "live transfer". The AI qualifies the lead; before the closer picks up they get a private 10-second heads-up on who it is and what they want, and get a text with the notes, so they pick up ready to sell.',
   '- Their dialer or phone system: "We connect to your phones and you keep your numbers. The team checks your setup on a quick call."',
   '- Dialers and compliance, one line: the dialer screens do-not-call lists, reassigned numbers and known lawsuit filers before it dials, calls only in each person\'s local hours, and only calls people who gave written consent. Dialer calls never take card payments; if asked, the answer is no.',
   '- Speed to lead: describe it as calling back new leads who asked for a call, right when they ask. Never give a time, number or percentage, and never claim who wins the job.',
@@ -42,11 +42,11 @@ const SYSTEM = [
 ].join('\n');
 
 const STUB = [
-  { k: /price|cost|how much/i, a: 'Plans start at $497 a month, and we do custom builds too.' },
+  { k: /price|cost|how much/i, a: 'Plans start at $497 a month plus talk time. Month to month.' },
   { k: /limo|chauffeur|black car|livery|transport|dispatch/i, a: 'For a limo company, AVA answers the dispatch line day and night, takes the whole trip (pickup, drop-off, flight, passengers, bags), quotes your set rate, and sends the trip sheet to dispatch. The caller gets a text and an email. Limo and black car runs on AI Chauffeur, from $997 a month. Want to hear a limo call? Play the sample on this page.' },
   { k: /plumb|hvac|heat|cool|ac\b|electric|roof|contractor/i, a: 'For a service shop, AVA answers every call in your company name, gets the problem, name, address and number, and puts the visit on your calendar. The customer gets a text with the time, and you get a text and an email with the job. AVA is $497 a month. Want to hear a plumbing call first?' },
   { k: /dent|clinic|medical|patient/i, a: 'For a dental office, AVA answers when the front desk is busy or closed, takes new patient details, and puts the visit on the schedule. The patient gets a text and the new patient form by email. Want to hear the dental sample call?' },
-  { k: /phone room|call cent|seat|setter|closer|transfer/i, a: 'Think of it as a full phone team. It answers every call, qualifies the lead, and live-transfers the hot ones to your closers with a quick whisper of who it is. Who is on your phones right now?' },
+  { k: /phone room|call cent|seat|setter|closer|transfer/i, a: 'Think of it as a full phone team. It answers every call, qualifies the lead, and live-transfers the hot ones to your closers with a 10-second heads-up on who it is. Who is on your phones right now?' },
   { k: /dial|campaign|outbound|speed|lead|follow/i, a: 'Oh yeah, we can take care of that. It calls back new leads who asked for a call and runs dialer campaigns for people who said yes, with do-not-call lists checked first. When a new web lead comes in today, what happens next?' }
 ];
 const STUB_DEFAULT = 'Think of it as a full phone team: it answers every call, calls back new leads, and live-transfers the hot ones to your people. What would you love the phones doing for you?';
@@ -112,6 +112,9 @@ module.exports = async function handler(req, res) {
   };
   const key = process.env.ANTHROPIC_API_KEY;
   const oidc = req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
+  // Live answers cost money per question, so they stay off until AI100X_ASK_LIVE is set to 1 in
+  // the Vercel project. Until then every visitor gets the free preview answers.
+  if (process.env.AI100X_ASK_LIVE !== '1') return stub();
   if (!key && !oidc) return stub();
 
   try {
