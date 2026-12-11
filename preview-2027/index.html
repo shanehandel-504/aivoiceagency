@@ -248,6 +248,28 @@ footer a{color:var(--snow)}
 .next p{font-size:17px;color:var(--snow)}
 .next .cta{margin-top:18px}
 .next .quiet{margin-top:20px;font-size:14px;color:var(--haze)}
+/* thinking steps */
+.think{margin-top:28px;text-align:left;border:1px solid var(--nrule);border-radius:14px;background:var(--night2);overflow:hidden}
+.think[hidden]{display:none}
+.think + .ans{margin-top:10px}
+.thb{appearance:none;width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;background:none;border:0;color:var(--snow);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.thb .thc{margin-left:auto;font-size:13px;color:var(--haze)}
+.thb:focus-visible{outline:2px solid var(--snow);outline-offset:-3px}
+.ring{flex:none;width:24px;height:24px;display:block}
+.ring svg{display:block;width:24px;height:24px;animation:rstep 4.16s steps(8,end) infinite}
+.ring rect{fill:var(--snow);opacity:.16;transform-box:fill-box;transform-origin:center;animation:kdot 1.04s linear infinite}
+@keyframes kdot{0%{opacity:1;transform:scale(1.4)}18%{opacity:1;transform:scale(1)}45%{opacity:.4}70%,100%{opacity:.16;transform:scale(.8)}}
+@keyframes rstep{to{transform:rotate(360deg)}}
+.think.done .ring svg,.think.done .ring rect{animation:none}
+.think.done .ring rect{opacity:.16;transform:none}
+.think.done .ring rect:nth-child(odd){opacity:1}
+.ths{list-style:none;margin:0;padding:0 16px 14px 52px;display:none}
+.think.open .ths{display:block}
+.ths li{position:relative;padding:5px 0;font-size:15px;color:var(--haze)}
+.ths li::before{content:"";position:absolute;left:-23px;top:13px;width:6px;height:6px;background:var(--haze);opacity:.5}
+.ths li.ok{color:var(--snow)}
+.ths li.ok::before{content:"\2713";background:none;opacity:1;top:5px;left:-26px;width:auto;height:auto;color:var(--ok);font-weight:700}
+@media (prefers-reduced-motion:reduce){.ring svg,.ring rect{animation:none}}
 /* brain */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--ink)}
 .step{padding:28px 28px 8px 0;border-left:1px solid var(--rule);padding-left:28px}
@@ -353,6 +375,7 @@ footer a{color:var(--snow)}
 <button class="btn pri" type="submit">Ask</button>
 </form>
 <fieldset class="pains"><legend>Or tick what is hurting your phones. Pick as many as you like.</legend><label class="pain"><input type="checkbox" value="missed"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Missed Calls &amp; After-Hours</span></label><label class="pain"><input type="checkbox" value="wrong"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Calls Going to Wrong Department</span></label><label class="pain"><input type="checkbox" value="slow"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Slow Lead Follow-Up</span></label><label class="pain"><input type="checkbox" value="overflow"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Daytime Overflow</span></label><label class="pain"><input type="checkbox" value="booking"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Appointment Booking</span></label><label class="pain"><input type="checkbox" value="handoff"><span class="bx" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span><span>Live Handoffs &amp; Urgent Routing</span></label></fieldset>
+<div class="think" id="think" hidden><button type="button" class="thb" aria-expanded="true" aria-controls="ths"><span class="ring" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="10.30" y="2.00" width="3.4" height="3.4" style="animation-delay:0.00s"/><rect x="16.17" y="4.43" width="3.4" height="3.4" style="animation-delay:0.13s"/><rect x="18.60" y="10.30" width="3.4" height="3.4" style="animation-delay:0.26s"/><rect x="16.17" y="16.17" width="3.4" height="3.4" style="animation-delay:0.39s"/><rect x="10.30" y="18.60" width="3.4" height="3.4" style="animation-delay:0.52s"/><rect x="4.43" y="16.17" width="3.4" height="3.4" style="animation-delay:0.65s"/><rect x="2.00" y="10.30" width="3.4" height="3.4" style="animation-delay:0.78s"/><rect x="4.43" y="4.43" width="3.4" height="3.4" style="animation-delay:0.91s"/></svg></span><span class="thl">Working on it</span><span class="thc" aria-hidden="true">▴</span></button><ol class="ths" id="ths"></ol></div>
 <div class="ans" id="ans" aria-live="polite"></div>
 <div class="next" id="next" hidden>
 <p>Every plan starts the same way: the AVA Brain answers your phones for $497/month + talk time. Then you add what you ticked, one piece at a time.</p>
@@ -360,7 +383,7 @@ footer a{color:var(--snow)}
 <p class="quiet">Already running AVA? Need help setting up AI for your office? <a href="/book">Ask us on your call.</a></p>
 </div>
 </div></div></section>
-<script type="application/json" id="kb">{"starters": ["What happens when I miss a call?", "Can AVA book on my calendar?", "Do I keep my phone number?", "What does it cost?", "What if a caller needs a real person?"], "pains": [["missed", "Missed Calls & After-Hours", "AVA backs up your staff on missed calls, nights and weekends. It answers, takes the details and books the job. You can start small, with a simple missed-call and voicemail catcher."], ["wrong", "Calls Going to Wrong Department", "Callers just say what they need. No \u201cpress 1, press 2\u201d phone menus. AVA sends each call to the right person on your team."], ["slow", "Slow Lead Follow-Up", "Add a second agent on the same brain. It calls your new web and ad leads right away and follows up by text."], ["overflow", "Daytime Overflow", "When your lines are busy, AVA picks up. It answers multiple callers at the same time. Zero hold music."], ["booking", "Appointment Booking", "AVA checks your open slots, pulls your rates, books the job and updates your software during the call."], ["handoff", "Live Handoffs & Urgent Routing", "Live Handoff With a 10-Second Heads-Up: the caller goes on a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller."]], "cards": [{"k": ["cost", "price", "much", "497", "pay", "bill"], "a": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call and put in writing before you start."}, {"k": ["number", "contract", "cancel", "port"], "a": "You keep your number and forward it to us. There is no contract. It is month to month, and you can turn it off any time."}, {"k": ["person", "human", "transfer", "handoff", "urgent", "upset"], "a": "Live Handoff With a 10-Second Heads-Up: the caller goes on a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller."}, {"k": ["book", "calendar", "appointment", "schedule"], "a": "AVA checks your open slots, pulls your rates, books the job and updates your software during the call."}, {"k": ["miss", "after", "night", "weekend", "voicemail"], "a": "AVA backs up your staff on missed calls, nights and weekends. It answers, takes the details and books the job."}, {"k": ["lead", "follow", "form", "ad"], "a": "Add a second agent on the same brain. It calls your new web and ad leads right away and follows up by text."}, {"k": ["busy", "overflow", "hold", "same time"], "a": "When your lines are busy, AVA picks up. It answers multiple callers at the same time. Zero hold music."}], "fallback": "That one is best answered by a person. Call AVA live at 414-240-8930, or book your AVA Discovery Call and we map it out in 20 minutes."}</script>
+<script type="application/json" id="kb">{"steps": ["Reading your business rules", "Checking missed-call and handoff paths", "Building your starter plan"], "starters": ["What happens when I miss a call?", "Can AVA book on my calendar?", "Do I keep my phone number?", "What does it cost?", "What if a caller needs a real person?"], "pains": [["missed", "Missed Calls & After-Hours", "AVA backs up your staff on missed calls, nights and weekends. It answers, takes the details and books the job. You can start small, with a simple missed-call and voicemail catcher."], ["wrong", "Calls Going to Wrong Department", "Callers just say what they need. No \u201cpress 1, press 2\u201d phone menus. AVA sends each call to the right person on your team."], ["slow", "Slow Lead Follow-Up", "Add a second agent on the same brain. It calls your new web and ad leads right away and follows up by text."], ["overflow", "Daytime Overflow", "When your lines are busy, AVA picks up. It answers multiple callers at the same time. Zero hold music."], ["booking", "Appointment Booking", "AVA checks your open slots, pulls your rates, books the job and updates your software during the call."], ["handoff", "Live Handoffs & Urgent Routing", "Live Handoff With a 10-Second Heads-Up: the caller goes on a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller."]], "cards": [{"k": ["cost", "price", "much", "497", "pay", "bill"], "a": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call and put in writing before you start."}, {"k": ["number", "contract", "cancel", "port"], "a": "You keep your number and forward it to us. There is no contract. It is month to month, and you can turn it off any time."}, {"k": ["person", "human", "transfer", "handoff", "urgent", "upset"], "a": "Live Handoff With a 10-Second Heads-Up: the caller goes on a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller."}, {"k": ["book", "calendar", "appointment", "schedule"], "a": "AVA checks your open slots, pulls your rates, books the job and updates your software during the call."}, {"k": ["miss", "after", "night", "weekend", "voicemail"], "a": "AVA backs up your staff on missed calls, nights and weekends. It answers, takes the details and books the job."}, {"k": ["lead", "follow", "form", "ad"], "a": "Add a second agent on the same brain. It calls your new web and ad leads right away and follows up by text."}, {"k": ["busy", "overflow", "hold", "same time"], "a": "When your lines are busy, AVA picks up. It answers multiple callers at the same time. Zero hold music."}], "fallback": "That one is best answered by a person. Call AVA live at 414-240-8930, or book your AVA Discovery Call and we map it out in 20 minutes."}</script>
 
 <section class="band light" id="brain"><div class="wrap">
 <p class="eyebrow">How every client starts</p>
@@ -447,6 +470,30 @@ footer a{color:var(--snow)}
   au.addEventListener('ended',function(){reset(cur);cur=null});
 })();
 </script><script>
+window.avaThink=(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,cur=null;
+  var box=document.getElementById('think');if(!box)return function(s,cb){cb()};
+  var btn=box.querySelector('.thb'),lab=box.querySelector('.thl'),chev=box.querySelector('.thc'),ol=box.querySelector('.ths');
+  function open(on){box.classList.toggle('open',on);btn.setAttribute('aria-expanded',on?'true':'false');
+    if(box.classList.contains('done')){lab.textContent=on?'Hide thinking steps':'See thinking steps'}chev.textContent=on?'▴':'▾'}
+  btn.addEventListener('click',function(){open(!box.classList.contains('open'))});
+  function run(steps,cb){
+    if(cur)cur();
+    box.hidden=false;box.classList.remove('done');ol.innerHTML='';lab.textContent='Working on it';open(true);
+    var i=0,t=null,ended=false;
+    function add(){var li=document.createElement('li');li.textContent=steps[i];ol.appendChild(li);if(i>0)ol.children[i-1].className='ok';i++}
+    function end(){if(ended)return;ended=true;clearTimeout(t);while(i<steps.length)add();[].forEach.call(ol.children,function(l){l.className='ok'});box.classList.add('done');open(false);cur=null;cb()}
+    cur=end;if(rm){end();return}
+    (function tick(){if(i<steps.length){add();t=setTimeout(tick,560)}else{t=setTimeout(end,420)}})();
+  }
+  return run;
+})();
+window.avaStream=function(el,text){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(rm){el.textContent=text;return}
+  var w=text.split(' '),i=0;el.textContent='';(function tick(){if(i<w.length){el.textContent+=(i?' ':'')+w[i++];setTimeout(tick,26)}})();
+};
+
 (function(){
   var kbEl=document.getElementById('kb');if(!kbEl)return;
   var kb=JSON.parse(kbEl.textContent),ans=document.getElementById('ans'),next=document.getElementById('next'),q=document.getElementById('askq');
@@ -457,7 +504,7 @@ footer a{color:var(--snow)}
   function show(){next.hidden=!ans.children.length}
   [].slice.call(document.querySelectorAll('.pain input')).forEach(function(c){c.addEventListener('change',function(){
     var p=kb.pains.filter(function(x){return x[0]===c.value})[0];drop(p[0]);
-    if(c.checked)ans.appendChild(card(p[0],p[1],p[2]));
+    if(c.checked)avaThink(kb.steps,function(){if(!c.checked)return;drop(p[0]);var d=card(p[0],p[1],'');ans.appendChild(d);avaStream(d.querySelector('p'),p[2]);show()});
     var on=[].slice.call(document.querySelectorAll('.pain input:checked')).map(function(i){return i.parentNode.textContent.trim()});
     if(document.activeElement!==q)q.value=on.length?'Help me with: '+on.join(', '):'';
     show()})});
@@ -465,7 +512,7 @@ footer a{color:var(--snow)}
   document.getElementById('askf').addEventListener('submit',function(e){e.preventDefault();
     var t=(q.value||q.placeholder).toLowerCase(),hit=null;
     kb.cards.forEach(function(c){if(!hit&&c.k.some(function(w){return t.indexOf(w)>-1}))hit=c});
-    drop('ask');ans.insertBefore(card('ask',q.value||q.placeholder,hit?hit.a:kb.fallback),ans.firstChild);show()});
+    var qt=q.value||q.placeholder;drop('ask');avaThink(kb.steps,function(){drop('ask');var d=card('ask',qt,'');ans.insertBefore(d,ans.firstChild);avaStream(d.querySelector('p'),hit?hit.a:kb.fallback);show()})});
 })();
 </script>
 </body>
