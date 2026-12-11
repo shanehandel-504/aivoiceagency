@@ -55,17 +55,17 @@ def head_block(page):
 
 NAV = '''<!-- BRIDGE:NAV -->
 <nav class="bnav" aria-label="Main">
-  <a class="bnav-brand" href="/"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</a>
+  <a class="bnav-brand" href="/">AI VOICE AGENCY</a>
   <button class="bnav-burger" aria-expanded="false" aria-controls="bnavMenu" aria-label="Menu">MENU</button>
   <div class="bnav-menu" id="bnavMenu">
     <div class="bnav-group">
       <button class="bnav-top" type="button" aria-expanded="false">Verticals</button>
       <div class="bnav-drop">
-        <a href="/home-services">AI receptionist for home services</a>
-        <a href="/medical-practices">AI receptionist for medical practices</a>
-        <a href="/professional-services">AI receptionist for professional services</a>
-        <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
-        <a href="/ground-transportation">AI receptionist for transportation</a>
+        <a href="/home-services">AI phone agent for home services</a>
+        <a href="/medical-practices">AI phone agent for medical practices</a>
+        <a href="/professional-services">AI phone agent for professional services</a>
+        <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
+        <a href="/ground-transportation">AI phone agent for transportation</a>
       </div>
     </div>
     <div class="bnav-group">
@@ -84,6 +84,19 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
+<div class="bprice">
+<p class="bprice-line"><b>$497/month + talk time</b><i aria-hidden="true">&middot;</i><span>Month to Month</span><i aria-hidden="true">&middot;</i><span>Keep Your Existing Phone Number</span></p>
+<details class="bprice-more">
+<summary data-event="price_strip_open">See How Pricing &amp; Talk Time Work</summary>
+<div class="bprice-body">
+<p><b>One service fee.</b>$497 a month runs your shared company brain. That is everything your business knows, kept in one place. Month to month. You keep your existing phone number.</p>
+<p><b>Up to 10 specialist AI phone agents.</b>One fee can power up to 10 agents. Each one has one job, like after-hours answering, daytime overflow booking or quote follow-up. Each agent you add has a one-time setup fee, scoped on a call.</p>
+<p><b>One usage meter.</b>Talk time works like your electric or water meter. All your agents share one meter, and you pay for what you use. Pause any agent in a slow month and its usage drops to $0. Unlike an electric bill, a bigger talk-time bill means more booked jobs.</p>
+<p><b>Reports and a clean exit.</b>You get a performance report for each agent every month, so you can see what converts and tune or pause any agent anytime. It is month to month, with no annual contract. To stop, give 30 days&rsquo; written notice. We settle the final usage and export all your leads, data and recordings to you.</p>
+<a href="/pricing#talk-time" data-event="price_strip_tap">See the full pricing page</a>
+</div>
+</details>
+</div>
 <!-- /BRIDGE:NAV -->'''
 
 FOOTER = '''<!-- BRIDGE:FOOTER -->
@@ -98,11 +111,11 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
       <details class="bfoot-col" open>
         <summary>Verticals</summary>
         <div class="bfoot-items">
-          <a href="/home-services">AI receptionist for home services</a>
-          <a href="/medical-practices">AI receptionist for medical practices</a>
-          <a href="/professional-services">AI receptionist for professional services</a>
-          <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
-          <a href="/ground-transportation">AI receptionist for transportation</a>
+          <a href="/home-services">AI phone agent for home services</a>
+          <a href="/medical-practices">AI phone agent for medical practices</a>
+          <a href="/professional-services">AI phone agent for professional services</a>
+          <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
+          <a href="/ground-transportation">AI phone agent for transportation</a>
         </div>
       </details>
       <details class="bfoot-col" open>
@@ -182,7 +195,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
 
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 <div class="bcallbar" role="region" aria-label="Contact AVA">
-  <a class="bcall ava-pulse" href="tel:+14142408930" data-event="tel_tap_callbar">&#9654; HEAR AVA LIVE</a>
+  <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">&#9654; HEAR AVA LIVE</a>
   <a class="bbook" href="/book" data-event="book_click_callbar">BOOK A CALL</a>
 </div>
 <script src="/js/desktop-call.js" defer></script>
