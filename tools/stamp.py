@@ -224,7 +224,7 @@ def P(trade, result, when, anchor):
 V = [('Verticals', None)]
 W = [('Wisconsin', None)]
 PAGES = [
-    dict(f='index.html',                                   kind='home',      trail=None),
+    dict(f='index.html',                                   kind='home2027',  trail=None),   # Dec 11 2026 swap root: the 2027 homepage keeps its own head and header; only the footer and the cache token are stamped
     dict(f='book/index.html',                              kind='book',      trail=[('Book', None)], jsonld=True, pill=None),   # Oct 1 rev c: no pill on the booking page (one job per page)
     dict(f='home-services/index.html',                     kind='circulant', trail=V+[('Home Services', None)], pill=P('plumbing', 'JOB BOOKED', 'TMRW 7:00 AM', 'circ')),
     dict(f='medical-practices/index.html',                 kind='circulant', trail=V+[('Medical Practices', None)], pill=P('dental', 'VISIT BOOKED', 'TODAY 2:30 PM', 'circ')),
@@ -476,6 +476,14 @@ def stamp(page):
         c = fh.read()
     orig = c
     kind = page['kind']
+    if kind == 'home2027':
+        done = between(c, 'FOOTER', FOOTER)
+        c = version_stamp(done if done is not None else c)
+        if c != orig:
+            with io.open(path, 'w', encoding='utf-8', newline='\n') as fh:
+                fh.write(c)
+            return True
+        return False
     crumb = crumb_html(page['trail']) if page['trail'] else ''
     navblock = NAV + ('\n' + crumb if crumb else '')
 
