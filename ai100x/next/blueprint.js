@@ -202,7 +202,7 @@
           try { localStorage.setItem(P.KEY, code); } catch (err) {}
           form.hidden = true; done.hidden = false; done.textContent = '';
           var p = document.createElement('p'); p.textContent = 'Your game plan is saved. It has its own private page.'; done.appendChild(p);
-          var a = document.createElement('a'); a.className = 'btn btn-pri'; a.textContent = 'Open my plan page'; a.href = 'portal/#p=' + code; a.setAttribute('data-event', 'plan_open_portal'); done.appendChild(a);
+          var a = document.createElement('a'); a.className = 'btn btn-pri'; a.textContent = 'Open my plan page'; a.href = '/next/portal/#p=' + code; a.setAttribute('data-event', 'plan_open_portal'); done.appendChild(a);
           if (j.mode !== 'live') { var n = document.createElement('span'); n.className = 'msg-note'; n.textContent = 'Preview: nothing was sent or stored. Your details stay in this browser.'; done.appendChild(n); }
         })
         .catch(function () { btn.disabled = false; form.querySelector('[data-err="contact"]').textContent = 'Could not save right now. Call AVA at 414-240-8930.'; });
