@@ -604,7 +604,7 @@ before the mistake, not after.
 
 - Every feature or capability named on aivoiceagency.ai, aichauffeur.ai and ai100x.ai starts from the wording in Shane's five saved reference docs in Google Drive (the phone platform's main page, "The go-to Voice AI platform speaks for itself", "Enterprise-grade security and reliability", the tell-1 page, "AI voice agent FAQs"), then is rewritten in plain 6th-to-7th-grade owner English in our own words.
 - White label: never name the platform vendor on a public page. No developer talk (no "deterministic + generative", "code execution", "concurrency burst", "IVR").
-- Live Transfer rule (Shane, Dec 11 2026; replaces the Dec 10 "Live Handoff" wording): customer pages say "Live Transfer", never "live handoff". Name the three options in fifth-grade English: Level 1 · Instant Live Transfer (straight to the team, no hold); Level 2 · Live Transfer With a 10-Second Heads-Up (short hold, the team gets a 10-second heads-up on who is calling and why, and the agent comes back to the caller if nobody answers); Level 3 · Smart AI Live Transfer (the agent reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives the team a heads-up made for that call before connecting). Never "whisper" and never a bare "warm transfer" on a customer page. Pages already live keep the old wording until Shane's typed go live on a wording sweep.
+- Live Transfer rule (Shane, Dec 11 2026; replaces the Dec 10 "Live Handoff" wording): customer pages say "Live Transfer", never "live handoff". Name the three options in fifth-grade English: Level 1 · Instant Live Transfer (straight to the team, no hold); Level 2 · Live Transfer With a 10-Second Heads-Up (short hold, the team gets a 10-second heads-up on who is calling and why, and the agent comes back to the caller if nobody answers); Level 3 · Smart AI Live Transfer (the agent reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives the team a heads-up made for that call before connecting). Never "whisper" and never a bare "warm transfer" on a customer page.
 - Also Dec 11 2026: always "appointment setters" (never "appointment centers"); never "hoping someone picks up"; the consultation line is always "$250 Pro AI Setup Consultation".
 - Price cards list the nine options (Dec 10, 6:54 PM version): 24/7 call answering and overflow; Live Transfer With a 10-Second Heads-Up; live calendar booking and software sync; follows your exact playbook; remembers repeat callers; fast replies and noise canceling; smart call routing; top studio voices and extra languages; stress-tested before launch and ready for call spikes. Fifth-grade English.
 - Exact per-minute cents stay off public price cards. The card carries a plain "How talk time works" box.
@@ -612,3 +612,11 @@ before the mistake, not after.
 - The sitewide price strip (tools/stamp.py) reads "$497/month + talk time · Month to Month · Keep Your Existing Phone Number" with the tap-open "See How Pricing & Talk Time Work" breakdown.
 - Price line: "$497/month plus talk time. Month to month. One-time setup scoped on your call." No setup price. Never "simple builds".
 - New wording is shown to Shane as before and after for "words ok" before anything goes live.
+
+## LIVE TEMP PAGE RULE (Shane, Dec 11 2026, permanent)
+
+- Never ask Shane to open GitHub pull request code or a login-gated Vercel preview link to review a design. He reviews on his phone in Safari with zero logins.
+- Every new website draft publishes to a clean temp path on our own real domain (`/preview-2027/`, `/next/` and the like) once Shane says go. The temp page carries `<meta name="robots" content="noindex, nofollow">`, stays out of `sitemap.xml` and the llms files, and is not linked from any live page.
+- The live root `/` and every other live page stay untouched while a temp page is up.
+- Once Shane sees the temp page and types "swap root", `/` flips in one commit, with the rollback commit saved in 00-SHARED-NOTES.
+- A private client or prospect portal never goes in this repo or on a public path.

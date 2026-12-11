@@ -243,6 +243,19 @@ input[type=range]::-moz-range-thumb{width:32px!important;height:32px!important;b
 .bfoot-action .bf-book{background:var(--bz-cyan);color:var(--bz-void);border:1px solid var(--bz-cyan)}
 .bfoot-action .bf-book:hover{background:var(--bz-ink);border-color:var(--bz-ink);color:var(--bz-void)}
 .bfoot-action a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+/* Dec 11 2026: the "Areas we serve" row (five Wisconsin city hubs) and the name, city and phone line. */
+.bfoot-areas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 24px;
+  margin-top:40px;padding-top:24px;border-top:1px solid var(--bz-line)}
+.bfoot-areas-h{flex:0 0 100%;text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--bz-ink);margin:0 0 4px}
+.bfoot-areas a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);
+  font-size:15px;text-decoration:none;transition:color .15s ease}
+.bfoot-areas a:hover{color:var(--bz-cyan)}
+.bfoot-areas a:focus-visible,.bfoot-nap a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.bfoot-areas + .bfoot-action{margin-top:24px}
+.bfoot-nap{margin-top:26px;text-align:center;font-size:14px;color:var(--bz-ink)}
+.bfoot-nap a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.bfoot-nap + .bfoot-legal{margin-top:4px}
 .bfoot-legal{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-2)}
 @media(max-width:820px){
   .bfoot{padding:40px 0 24px}

@@ -186,10 +186,19 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
         </div>
       </details>
     </div>
+    <nav class="bfoot-areas" aria-label="Areas we serve">
+      <span class="bfoot-areas-h">Areas we serve</span>
+      <a href="/milwaukee">Milwaukee</a>
+      <a href="/madison">Madison</a>
+      <a href="/green-bay">Green Bay</a>
+      <a href="/waukesha">Waukesha</a>
+      <a href="/west-bend">West Bend</a>
+    </nav>
     <div class="bfoot-action">
       <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
       <a class="bf-book" href="/book" data-event="book_click_footer">Book My AVA Discovery Call</a>
     </div>
+    <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
     <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
   </div>
 </footer>
