@@ -613,6 +613,13 @@ before the mistake, not after.
 - Price line: "$497/month plus talk time. Month to month. One-time setup scoped on your call." No setup price. Never "simple builds".
 - New wording is shown to Shane as before and after for "words ok" before anything goes live.
 
+## DASHBOARD PRICE RULE (Shane, Dec 11 2026, permanent)
+
+- No dollar prices on custom dashboards, anywhere: pages, temp pages, llms files, copy docs.
+- Basic Dashboard reads "Included free with $497/month + talk time".
+- Office & Department Dashboards and the Pro Executive Command Dashboard read "Custom build · scoped on your call". Never a dollar figure or a range.
+- "$497/month + talk time" and "$250 Pro AI Setup Consultation" stay as they are.
+
 ## LIVE TEMP PAGE RULE (Shane, Dec 11 2026, permanent)
 
 - Never ask Shane to open GitHub pull request code or a login-gated Vercel preview link to review a design. He reviews on his phone in Safari with zero logins.
