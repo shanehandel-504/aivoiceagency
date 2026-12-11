@@ -61,11 +61,11 @@ NAV = '''<!-- BRIDGE:NAV -->
     <div class="bnav-group">
       <button class="bnav-top" type="button" aria-expanded="false">Verticals</button>
       <div class="bnav-drop">
-        <a href="/home-services">AI receptionist for home services</a>
-        <a href="/medical-practices">AI receptionist for medical practices</a>
-        <a href="/professional-services">AI receptionist for professional services</a>
-        <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
-        <a href="/ground-transportation">AI receptionist for transportation</a>
+        <a href="/home-services">AI phone agent for home services</a>
+        <a href="/medical-practices">AI phone agent for medical practices</a>
+        <a href="/professional-services">AI phone agent for professional services</a>
+        <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
+        <a href="/ground-transportation">AI phone agent for transportation</a>
       </div>
     </div>
     <div class="bnav-group">
@@ -84,7 +84,7 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
-<a class="bprice" href="/pricing" data-event="price_strip_tap"><span>Custom AI Phone Agents</span><i aria-hidden="true">&middot;</i><b>$497/month plus talk time</b><i aria-hidden="true">&middot;</i><span>Month to month</span></a>
+<a class="bprice" href="/pricing" data-event="price_strip_tap"><span>Custom AI Phone Agents</span><i aria-hidden="true">&middot;</i><b>$497/month + talk time</b><i aria-hidden="true">&middot;</i><span>Month to month</span></a>
 <!-- /BRIDGE:NAV -->'''
 
 FOOTER = '''<!-- BRIDGE:FOOTER -->
@@ -99,11 +99,11 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
       <details class="bfoot-col" open>
         <summary>Verticals</summary>
         <div class="bfoot-items">
-          <a href="/home-services">AI receptionist for home services</a>
-          <a href="/medical-practices">AI receptionist for medical practices</a>
-          <a href="/professional-services">AI receptionist for professional services</a>
-          <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
-          <a href="/ground-transportation">AI receptionist for transportation</a>
+          <a href="/home-services">AI phone agent for home services</a>
+          <a href="/medical-practices">AI phone agent for medical practices</a>
+          <a href="/professional-services">AI phone agent for professional services</a>
+          <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
+          <a href="/ground-transportation">AI phone agent for transportation</a>
         </div>
       </details>
       <details class="bfoot-col" open>

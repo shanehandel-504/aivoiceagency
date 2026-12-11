@@ -190,3 +190,16 @@ body.backstage main > section.brv{opacity:1;transform:none;transition:none}
 @media (prefers-reduced-motion:reduce){
   .cx-btn,.cx-tab,.cx-script li,.cx-row dd,.cx-booked{transition:none}
 }
+/* Dec 10 2026 · talk time box and pricing questions */
+.cx-talk{margin:24px 0 0;padding:22px 24px;border:1px solid var(--line);max-width:860px}
+.cx-talk h3{margin:0 0 8px;font-size:17px;font-weight:600;color:var(--ink)}
+.cx-talk p{margin:0;font-size:15.5px;line-height:1.6;color:var(--body-dim)}
+.cx-faq{margin:56px 0 0;max-width:860px}
+.cx-q{border-top:1px solid var(--line)}
+.cx-q:last-child{border-bottom:1px solid var(--line)}
+.cx-q summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:56px;padding:12px 0;font-size:17px;font-weight:600;color:var(--ink)}
+.cx-q summary::-webkit-details-marker{display:none}
+.cx-q summary::after{content:"+";flex:none;font-size:22px;line-height:1;color:var(--body-dim)}
+.cx-q[open] summary::after{content:"\2212"}
+.cx-q summary:focus-visible{outline:2px solid #00D4FF;outline-offset:2px}
+.cx-q-a p{margin:0 0 18px;font-size:15.5px;line-height:1.65;color:var(--body-dim);max-width:70ch}
