@@ -84,7 +84,19 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
-<a class="bprice" href="/pricing" data-event="price_strip_tap"><span>Custom AI Phone Agents</span><i aria-hidden="true">&middot;</i><b>$497/month + talk time</b><i aria-hidden="true">&middot;</i><span>Month to month</span></a>
+<div class="bprice">
+<p class="bprice-line"><b>$497/month + talk time</b><i aria-hidden="true">&middot;</i><span>Month to Month</span><i aria-hidden="true">&middot;</i><span>Keep Your Existing Phone Number</span></p>
+<details class="bprice-more">
+<summary data-event="price_strip_open">See How Pricing &amp; Talk Time Work</summary>
+<div class="bprice-body">
+<p><b>One service fee.</b>$497 a month runs your shared company brain. That is everything your business knows, kept in one place. Month to month. You keep your existing phone number.</p>
+<p><b>Up to 10 specialist AI phone agents.</b>One fee can power up to 10 agents. Each one has one job, like after-hours answering, overflow booking or quote follow-up. Each agent you add has a one-time setup fee, scoped on a call.</p>
+<p><b>One usage meter.</b>Talk time works like your electric or water meter. All your agents share one meter, and you pay for what you use. Pause any agent in a slow month and its usage drops to $0. Unlike an electric bill, a bigger talk-time bill means more booked jobs.</p>
+<p><b>Reports and a clean exit.</b>You get a report for each agent every month. To stop, give 30 days&rsquo; written notice. We settle the final usage and export all your leads and data to you.</p>
+<a href="/pricing#talk-time" data-event="price_strip_tap">See the full pricing page</a>
+</div>
+</details>
+</div>
 <!-- /BRIDGE:NAV -->'''
 
 FOOTER = '''<!-- BRIDGE:FOOTER -->

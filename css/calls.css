@@ -191,7 +191,16 @@ body.backstage main > section.brv{opacity:1;transform:none;transition:none}
   .cx-btn,.cx-tab,.cx-script li,.cx-row dd,.cx-booked{transition:none}
 }
 /* Dec 10 2026 · talk time box and pricing questions */
+/* up to 10 specialist agents (Dec 10 2026) */
+.cx-ten{margin:48px 0 0;max-width:860px}
+.cx-ten .cx-plug-h{margin:0 0 8px}
+.cx-ten-sub{margin:0 0 16px;font-size:15.5px;line-height:1.6;color:var(--body-dim);max-width:62ch}
+.cx-ten-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;border-bottom:1px solid var(--line)}
+.cx-ten-list li{padding:11px 0 11px 20px;border-top:1px solid var(--line);position:relative;font-size:16px;line-height:1.4;color:var(--text)}
+.cx-ten-list li::before{content:"";position:absolute;left:0;top:19px;width:7px;height:7px;background:var(--cyan)}
+@media(max-width:640px){.cx-ten-list{grid-template-columns:1fr}}
 .cx-talk{margin:24px 0 0;padding:22px 24px;border:1px solid var(--line);max-width:860px}
+.cx-talk p+p{margin-top:10px}
 .cx-talk h3{margin:0 0 8px;font-size:17px;font-weight:600;color:var(--ink)}
 .cx-talk p{margin:0;font-size:15.5px;line-height:1.6;color:var(--body-dim)}
 .cx-faq{margin:56px 0 0;max-width:860px}
