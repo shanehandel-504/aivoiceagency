@@ -202,7 +202,7 @@
 
   /* ---------- render a script into the cards (payloads live in the DOM) ---------- */
   function renderScript() {
-    if (els.clockLabel) els.clockLabel.textContent = 'INBOUND · ' + trade.clockLabel + ' · sample data';
+    if (els.clockLabel) els.clockLabel.textContent = 'INBOUND · ' + trade.clockLabel + '';
     if (els.caller) els.caller.textContent = '“' + trade.callerLine + '”';
     /* mute the role=log feed during the bulk swap so a trade change doesn't
        queue announcements on a screen reader */
@@ -318,7 +318,7 @@
        toggle alone never reaches a screen reader; write it into a live region */
     if (els.announce && trade) {
       els.announce.textContent = trade.payoff.result + ' — ' + trade.payoff.when +
-        '. ' + trade.payoff.seconds + ' seconds. Sample call.';
+        '. ' + trade.payoff.seconds + ' seconds.';
     }
     emit('ava:freeze', { trade: trade.id, seconds: finalT() });
     /* payoff holds, no auto-restart. "review the call" (B4) collapses it into

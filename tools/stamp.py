@@ -55,17 +55,17 @@ def head_block(page):
 
 NAV = '''<!-- BRIDGE:NAV -->
 <nav class="bnav" aria-label="Main">
-  <a class="bnav-brand" href="/"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</a>
+  <a class="bnav-brand" href="/">AI VOICE AGENCY</a>
   <button class="bnav-burger" aria-expanded="false" aria-controls="bnavMenu" aria-label="Menu">MENU</button>
   <div class="bnav-menu" id="bnavMenu">
     <div class="bnav-group">
       <button class="bnav-top" type="button" aria-expanded="false">Verticals</button>
       <div class="bnav-drop">
-        <a href="/home-services">AI receptionist for home services</a>
-        <a href="/medical-practices">AI receptionist for medical practices</a>
-        <a href="/professional-services">AI receptionist for professional services</a>
-        <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
-        <a href="/ground-transportation">AI receptionist for transportation</a>
+        <a href="/home-services">AI phone agent for home services</a>
+        <a href="/medical-practices">AI phone agent for medical practices</a>
+        <a href="/professional-services">AI phone agent for professional services</a>
+        <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
+        <a href="/ground-transportation">AI phone agent for transportation</a>
       </div>
     </div>
     <div class="bnav-group">
@@ -80,10 +80,25 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-top" href="/live" data-event="hear_ava_live_nav">Hear AVA Live</a>
     <a class="bnav-top" href="/pricing">Pricing</a>
     <a class="bnav-top" href="/roi">ROI</a>
-    <a class="bnav-cta" href="/book" data-event="book_click_nav">Book the AVA Discovery Call</a>
+    <a class="bnav-cta" href="/book" data-event="book_click_nav">Book My AVA Discovery Call</a>
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
+<div class="bprice">
+<p class="bprice-line"><b>$497/month + talk time</b><i aria-hidden="true">&middot;</i><span>Month to Month</span><i aria-hidden="true">&middot;</i><span>Keep Your Existing Phone Number</span></p>
+<details class="bprice-more">
+<summary data-event="price_strip_open">See How Pricing &amp; Talk Time Work</summary>
+<div class="bprice-body">
+<ul class="bprice-cards">
+<li><b>One $497 fee.</b>Runs your shared company brain. Month to month.</li>
+<li><b>Up to 10 agents.</b>One job each. One-time setup per added agent, scoped on a call.</li>
+<li><b>One usage meter.</b>Pay for what you use. Pause an agent and its usage drops to $0.</li>
+<li><b>Reports and a clean exit.</b>A report per agent each month. 30 days&rsquo; notice and a full data export.</li>
+</ul>
+<a href="/pricing" data-event="price_strip_tap">See Full Pricing &amp; FAQs &rarr;</a>
+</div>
+</details>
+</div>
 <!-- /BRIDGE:NAV -->'''
 
 FOOTER = '''<!-- BRIDGE:FOOTER -->
@@ -98,11 +113,11 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
       <details class="bfoot-col" open>
         <summary>Verticals</summary>
         <div class="bfoot-items">
-          <a href="/home-services">AI receptionist for home services</a>
-          <a href="/medical-practices">AI receptionist for medical practices</a>
-          <a href="/professional-services">AI receptionist for professional services</a>
-          <a href="/hospitality">AI receptionist for hospitality &amp; events</a>
-          <a href="/ground-transportation">AI receptionist for transportation</a>
+          <a href="/home-services">AI phone agent for home services</a>
+          <a href="/medical-practices">AI phone agent for medical practices</a>
+          <a href="/professional-services">AI phone agent for professional services</a>
+          <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
+          <a href="/ground-transportation">AI phone agent for transportation</a>
         </div>
       </details>
       <details class="bfoot-col" open>
@@ -171,19 +186,28 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
         </div>
       </details>
     </div>
+    <nav class="bfoot-areas" aria-label="Areas we serve">
+      <span class="bfoot-areas-h">Areas we serve</span>
+      <a href="/milwaukee">Milwaukee</a>
+      <a href="/madison">Madison</a>
+      <a href="/green-bay">Green Bay</a>
+      <a href="/waukesha">Waukesha</a>
+      <a href="/west-bend">West Bend</a>
+    </nav>
     <div class="bfoot-action">
-      <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Hear AVA live — 414-240-8930</a>
-      <a class="bf-book" href="/book" data-event="book_click_footer">Book the AVA Discovery Call</a>
+      <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
+      <a class="bf-book" href="/book" data-event="book_click_footer">Book My AVA Discovery Call</a>
     </div>
-    <p class="bfoot-legal">AVA is an AI assistant. Demo calls are scripted samples using AVA's demo voice and sample data. &copy; 2026 AI Voice Agency.</p>
+    <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
+    <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
   </div>
 </footer>
 <!-- /BRIDGE:FOOTER -->'''
 
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 <div class="bcallbar" role="region" aria-label="Contact AVA">
-  <a class="bcall ava-pulse" href="tel:+14142408930" data-event="tel_tap_callbar">&#9654; HEAR AVA LIVE</a>
-  <a class="bbook" href="/book" data-event="book_click_callbar">BOOK A CALL</a>
+  <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">Call AVA Live</a>
+  <a class="bbook" href="/book" data-event="book_click_callbar">Book My AVA Discovery Call</a>
 </div>
 <script src="/js/desktop-call.js" defer></script>
 <!-- /BRIDGE:CALLBAR -->'''
@@ -419,10 +443,10 @@ def pill_html(pill):
     return ('<!-- BRIDGE:PILL -->\n'
             '<div class="dp-wrap">\n'
             '  <a class="dp-pill ava-pulse%s" href="/?trade=%s#stage" data-event="demo_pill_tap" '
-            'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute sample call">\n'
+            'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute call">\n'
             '    <span class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>\n'
             '    <span class="dp-copy">\n'
-            '      <span class="dp-kicker"><b>1-MIN</b> SAMPLE CALL</span>\n'
+            '      <span class="dp-kicker"><b>1-MIN</b> CALL</span>\n'
             '      <span class="dp-result%s">CALL RESULT &rarr; <b>%s</b> &middot; %s</span>\n'
             '    </span>\n'
             '    <span class="dp-go">HEAR THE FULL CALL <span aria-hidden="true">&rarr;</span></span>\n'
