@@ -37,7 +37,12 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - Site: https://aivoiceagency.ai
 - Phone: 414-240-8930
 - Email: shane@aivoiceagency.ai
-- Mailing address: PO Box 241, Kewaskum, WI 53040
+- Location: Kewaskum, Wisconsin
+- Business listing: AI Voice Agency · Kewaskum, Wisconsin · 414-240-8930
+- Areas we serve in Wisconsin: Milwaukee, Waukesha, West Bend, Kewaskum, Madison, Green Bay, Wauwatosa, West Allis, Brookfield, Menomonee Falls, Germantown, Mequon, Racine, Kenosha, Sheboygan, Fond du Lac, Oshkosh and Appleton, and the rest of the state.
+- Wisconsin city pages: https://aivoiceagency.ai/milwaukee · https://aivoiceagency.ai/madison · https://aivoiceagency.ai/green-bay · https://aivoiceagency.ai/waukesha · https://aivoiceagency.ai/west-bend
+- Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on a call.
+- Dashboards: Basic Dashboard, free with $497/month + talk time. Office & Department Dashboards, $1,500–$3,500 custom build. Pro Executive Command Dashboard, $3,500–$10,000+ custom build.
 - Our limo and black car product is AI Chauffeur: https://aichauffeur.ai
 - Facebook: https://www.facebook.com/AIVoiceAgency
 - Instagram: https://www.instagram.com/aivoiceagency.ai
