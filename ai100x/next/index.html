@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI100X preview: AI answers your phones and calls your new leads</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Preview build. Not public. Draft words, not approved.">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="next.css">
+</head>
+<body>
+
+<div class="draft-bar" role="note">Preview. Draft words, not approved. Top button and booking button are first picks, waiting on Shane.</div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="mark" href="./" aria-label="AI100X preview home">AI100<b>X</b></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#example">See it work</a>
+      <a href="#ask">Ask</a>
+      <a href="#rules">Calling rules</a>
+      <a href="#live">Hear it live</a>
+    </nav>
+    <a class="btn btn-ink btn-sm" href="#close" data-event="book_jump_nav">Book my Discovery Call</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1 · TOP + THE TAP-THROUGH EXAMPLE -->
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap hero-in">
+    <p class="eyebrow">For phone rooms, call centers and busy businesses.</p>
+    <h1 id="h1">AI answers your phones and calls your new leads.</h1>
+    <p class="sub">We build it for your business. It books times on your calendar and passes ready callers to your team.</p>
+    <div class="hero-acts">
+      <button type="button" class="btn btn-pri btn-big" data-show-how data-event="how_click_hero">Show me how it works</button>
+      <a class="linkish" href="#live" data-event="hear_live_hero">Hear it live</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="ex" id="example" aria-labelledby="ex-h">
+      <h2 id="ex-h" class="sr">Example</h2>
+      <div class="ex-tabs" role="tablist" aria-label="Pick an example">
+        <button type="button" role="tab" class="ext" data-ex="lead" aria-selected="true">New lead</button>
+        <button type="button" role="tab" class="ext" data-ex="call" aria-selected="false">Incoming call</button>
+        <button type="button" role="tab" class="ext" data-ex="pass" aria-selected="false">Pass to your team</button>
+      </div>
+      <p class="ex-tag">Example only. Made-up details. No real calls, bookings or texts.</p>
+      <ol class="ex-feed" id="ex-feed" aria-live="polite"></ol>
+      <div class="ex-extra" id="ex-extra"></div>
+      <div class="ex-ctl acts">
+        <button type="button" class="btn btn-ghost btn-sm" data-ex-back data-event="ex_back">Back</button>
+        <button type="button" class="btn btn-pri btn-sm" data-ex-next data-event="ex_next">Next step</button>
+        <span class="ex-count muted small" id="ex-count"></span>
+        <span class="sp"></span>
+        <button type="button" class="linkish" data-ex-all data-event="ex_all">Show all steps</button>
+        <button type="button" class="linkish" data-ex-replay data-event="ex_replay">Replay</button>
+      </div>
+      <div class="ex-end" id="ex-end" hidden>
+        <button type="button" class="btn btn-pri" data-ex-fit data-event="ex_fit">See how this fits my business</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · ASK ABOUT YOUR BUSINESS -->
+<section class="band ask-band" id="ask" aria-labelledby="ask-h">
+  <div class="wrap ask-in">
+    <p class="eyebrow">Ask about your business</p>
+    <h2 id="ask-h">What do you want help with?</h2>
+    <p class="sub">Tap one, type it, or say it.</p>
+    <div class="starters chips4" id="starters">
+      <button type="button" class="starter" data-say="Call my new leads" data-event="starter_leads"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span><span class="st-h">Call my new leads</span></button>
+      <button type="button" class="starter" data-say="Answer my calls" data-event="starter_answer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span class="st-h">Answer my calls</span></button>
+      <button type="button" class="starter" data-say="Follow up with leads" data-event="starter_follow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><span class="st-h">Follow up with leads</span></button>
+      <button type="button" class="starter" data-say="Pass calls to my team" data-event="starter_pass"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg></span><span class="st-h">Pass calls to my team</span></button>
+    </div>
+    <div class="ask" id="hero-box" data-ask="hero">
+      <div class="thread" data-thread aria-live="polite"></div>
+      <form class="ask-form" data-form autocomplete="off">
+        <label class="sr" for="ask-hero">Tell us about your business, or ask a question</label>
+        <textarea id="ask-hero" class="ask-input" rows="2" maxlength="1200" data-typer placeholder="I run a 20-seat phone room and want new leads called."></textarea>
+        <div class="ask-row">
+          <button type="button" class="icon" data-mic aria-label="Say it instead of typing" data-event="voice_mic_ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <span class="sp"></span>
+          <button type="submit" class="btn btn-pri btn-sm" data-event="ask_submit">See ideas for my team</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- 2b · THE PLAN: drawn from the three answers -->
+<section id="plan" hidden aria-live="polite" aria-labelledby="ptitle">
+  <div class="wrap plan-in">
+    <p class="muted small">Starting ideas, built from your answers</p>
+    <h2 id="ptitle"></h2>
+    <ol class="stages" id="stages"></ol>
+    <div class="endacts">
+      <a class="btn btn-pri" href="#close" data-event="book_jump_plan">Book my Discovery Call</a>
+      <button type="button" class="btn btn-ghost" id="playg" data-event="plan_play_script">Play the sample call</button>
+      <button type="button" class="btn btn-ghost" data-copy data-event="plan_copy">Copy my plan</button>
+    </div>
+    <textarea id="copybox" class="copybox" hidden aria-label="Your plan to copy"></textarea>
+    <div class="save-slot"></div>
+  </div>
+</section>
+
+<!-- 3 · YOUR TEAM STEPS IN WHERE YOU WANT -->
+<section class="band" id="team" aria-labelledby="team-h">
+  <div class="wrap">
+    <h2 id="team-h">Your team steps in where you want.</h2>
+    <p class="sub">You decide which calls the AI takes and where a person picks up.</p>
+    <div class="two">
+      <div class="panel"><p class="panel-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/></svg>The AI</p><ul class="ticks"><li>Answers calls</li><li>Calls new leads</li><li>Follows up</li><li>Books times</li></ul></div>
+      <div class="panel"><p class="panel-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3 19a5 5 0 0 1 10 0M13.5 19a4 4 0 0 1 7.5-1.5"/></svg>Your team</p><ul class="ticks"><li>Picks up the ready callers</li><li>Closes</li></ul></div>
+    </div>
+    <div class="two ex-small">
+      <div class="mini"><p class="mini-k">Nobody's free</p><p class="say ai">No one's free right now. Can I take a message? Your team will call you back.</p></div>
+      <div class="mini"><p class="mini-k">An odd question</p><p class="say ai">Someone from the team needs to answer that. Want me to check who's free?</p></div>
+    </div>
+    <p class="ex-tag">Example only. Made-up details.</p>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-ex-go="pass" data-event="team_see_pass">See when a person takes over</button></div>
+  </div>
+</section>
+
+<!-- 4 · CALLING RULES -->
+<section class="band" id="rules" aria-labelledby="rules-h">
+  <div class="wrap two-col">
+    <div>
+      <h2 id="rules-h">It only calls people who said yes.</h2>
+      <p class="sub">Written permission comes first.</p>
+      <p class="rule-ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>No permission on file? The call doesn't start.</p>
+    </div>
+    <div class="panel">
+      <ul class="ticks">
+        <li>Only calls people who gave written permission</li>
+        <li>Checks do-not-call lists first</li>
+        <li>Calls only during each person's local hours</li>
+        <li>Stops when someone asks</li>
+        <li>Says it's AI when asked</li>
+        <li>Never takes card payments on a call</li>
+      </ul>
+      <div class="acts"><button type="button" class="btn btn-ghost btn-sm" data-ask-say="What are your calling rules?" data-event="rules_ask">See our calling rules</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · CHANGE IT LIKE A NOTE -->
+<section class="band" id="note" aria-labelledby="note-h">
+  <div class="wrap two-col">
+    <div>
+      <h2 id="note-h">Change a note. It uses the new info.</h2>
+      <p class="sub">Hours, holiday rates, today's specials. Save it and your AI uses it on the next call.</p>
+      <p class="muted small" style="margin-top:12px">This is a sample. We set up your real notes with you.</p>
+    </div>
+    <div class="panel">
+      <form id="note-form" class="note-form" autocomplete="off">
+        <label for="note-in" class="panel-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Your note</label>
+        <input id="note-in" class="note-in" maxlength="120" value="Saturday hours: 9 AM to 2 PM">
+        <div class="acts"><button type="submit" class="btn btn-pri btn-sm" data-event="note_save">Save</button><span class="muted small" id="note-saved" aria-live="polite"></span></div>
+      </form>
+      <div class="note-call">
+        <p class="say me">Are you open Saturday?</p>
+        <p class="say ai" id="note-say">We're open Saturday from 9 AM to 2 PM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · HEAR IT LIVE -->
+<section class="band" id="live" aria-labelledby="live-h">
+  <div class="wrap live-in">
+    <h2 id="live-h">Want to hear it? Talk to it.</h2>
+    <p class="sub">Right here in your browser. No phone needed.</p>
+    <div class="acts center-acts">
+      <button type="button" class="btn btn-pri btn-big talk" data-talk data-event="talk_live_open"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Talk to it live</button>
+      <button type="button" class="btn btn-ghost btn-big" data-chat data-event="talk_type_instead">Type instead</button>
+    </div>
+    <div class="live-pre panel" id="live-pre" hidden>
+      <p>This is an AI call. It's recorded.</p>
+      <div class="acts"><button type="button" class="btn btn-pri" data-talk-start data-event="talk_live_start">Start call</button><button type="button" class="btn btn-ghost" data-chat>Type instead</button></div>
+      <p class="muted small" id="live-state" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · WORKS WITH YOUR PHONES -->
+<section class="band" id="works" aria-labelledby="works-h">
+  <div class="wrap">
+    <h2 id="works-h">We connect to your phones. You keep your numbers.</h2>
+    <p class="sub">We connect to almost every CRM. The team checks yours on a quick call.</p>
+    <ul class="works-list" id="works-list"></ul>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-ask-say="Will it work with my phones and CRM?" data-event="works_ask">Ask about my setup</button></div>
+  </div>
+</section>
+
+<!-- 8 · CLOSE -->
+<section class="band close" id="close" aria-labelledby="close-h">
+  <div class="wrap close-in">
+    <h2 id="close-h">Want this for your phones?</h2>
+    <div class="acts center-acts">
+      <span class="book"><a class="btn btn-pri btn-big" href="https://aivoiceagency.ai/book" data-event="book_click_close">Book my Discovery Call</a><span class="muted small">20 minutes. Real people.</span></span>
+      <button type="button" class="btn btn-ghost btn-big" data-goask data-event="plan_email_close">Email me my plan</button>
+    </div>
+    <p class="muted small">Your plan shows on screen first. Email only sends you a copy.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="mark">AI100<b>X</b></span>
+    <nav class="network" aria-label="The Circulant network"><a href="https://aivoiceagency.ai/">AI Voice Agency</a><a href="https://aichauffeur.ai/">AI Chauffeur</a><a href="./">AI100X</a></nav>
+    <span class="muted small quiet-line">Working with us already? Ask us to set up Claude for your office.</span>
+    <span class="muted small">© 2026 AI100X · A Circulant Systems company · Privacy · Terms</span>
+  </div>
+</footer>
+
+<!-- Bottom chat: the same conversation, docked, once the top box scrolls away -->
+<button type="button" id="bubble" data-chat aria-label="Ask the AI" data-event="chat_open_bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask the AI</span></button>
+<div id="dock" aria-label="Keep chatting">
+  <div class="thread" data-thread></div>
+  <form class="dock-form" data-form autocomplete="off">
+    <label class="sr" for="ask-dock">Keep chatting</label>
+    <input id="ask-dock" type="text" maxlength="1200" placeholder="Ask anything, or add a rule: send emergencies to my cell">
+    <button type="submit" class="icon go" aria-label="Send" data-event="ask_submit_dock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</div>
+
+<!-- "Save my game plan": shown in both ask boxes after the first answer -->
+<template id="save-tpl">
+  <div class="save" hidden>
+    <button type="button" class="btn btn-ghost save-open" data-event="plan_open_{box}">Save my game plan</button>
+    <form class="save-form" hidden novalidate>
+      <p class="save-h">Save your plan. You get a private page with every piece of it.</p>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><label for="sv-name-{box}">First name</label><input id="sv-name-{box}" name="name" autocomplete="given-name" maxlength="60"></div>
+      <div class="field"><label for="sv-email-{box}">Email</label><input id="sv-email-{box}" name="email" type="email" autocomplete="email" maxlength="120"><span class="err" data-err="email"></span></div>
+      <div class="field"><label for="sv-phone-{box}">Mobile <span class="muted">(optional)</span></label><input id="sv-phone-{box}" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"><span class="err" data-err="phone"></span></div>
+      <label class="check"><input type="checkbox" name="consent"><span class="consent-text">You may text or call me about this plan. Message and data rates may apply. Reply STOP to opt out.</span></label>
+      <span class="err" data-err="consent"></span><span class="err" data-err="contact"></span>
+      <button type="submit" class="btn btn-pri" data-event="plan_submit_{box}">Save my plan</button>
+    </form>
+    <div class="save-done" hidden aria-live="polite"></div>
+  </div>
+</template>
+
+<script src="plan.js" defer></script>
+<script src="flow.js" defer></script>
+<script src="blueprint.js" defer></script>
+</body>
+</html>
