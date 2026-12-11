@@ -37,7 +37,14 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - Site: https://aivoiceagency.ai
 - Phone: 414-240-8930
 - Email: shane@aivoiceagency.ai
-- Mailing address: PO Box 241, Kewaskum, WI 53040
+- Location: Kewaskum, Wisconsin
+- Business listing: AI Voice Agency · Kewaskum, Wisconsin · 414-240-8930
+- Areas we serve in Wisconsin: Milwaukee, Waukesha, West Bend, Kewaskum, Madison, Green Bay, Wauwatosa, West Allis, Brookfield, Menomonee Falls, Germantown, Mequon, Racine, Kenosha, Sheboygan, Fond du Lac, Oshkosh and Appleton, and the rest of the state.
+- Wisconsin city pages: https://aivoiceagency.ai/milwaukee · https://aivoiceagency.ai/madison · https://aivoiceagency.ai/green-bay · https://aivoiceagency.ai/waukesha · https://aivoiceagency.ai/west-bend
+- Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on a call.
+- Dashboards: Basic Dashboard, free with $497/month + talk time. Office & Department Dashboards, $1,500–$3,500 custom build. Pro Executive Command Dashboard, $3,500–$10,000+ custom build.
+- $250 Pro AI Setup Consultation: want a plan first? We show you how to go to the next level.
+- Three Live Transfer options. Level 1 · Instant Live Transfer: AVA connects the caller straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: the caller goes on a short hold with no hold music, your team gets a 10-second heads-up on who is calling and why, then the call connects. If nobody answers, AVA comes back to the caller. The caller is not dropped. Level 3 · Smart AI Live Transfer: AVA reads the whole conversation, works out what matters most for an upset caller, a VIP or a tricky problem, and gives your team a heads-up made for that call before it connects.
 - Our limo and black car product is AI Chauffeur: https://aichauffeur.ai
 - Facebook: https://www.facebook.com/AIVoiceAgency
 - Instagram: https://www.instagram.com/aivoiceagency.ai
@@ -159,6 +166,8 @@ def build(root):
     for url, f in answers:
         parts += ["", "-" * 72, HOST + url, "-" * 72, ""] + answer_lines((root / f).read_text(encoding="utf-8"))
     text = "\n".join(parts).rstrip() + "\n"
+    # Dec 11 2026 wording rule: the feature is named "Live Transfer With a 10-Second Heads-Up".
+    text = text.replace("Live Handoff With a 10-Second Heads-Up", "Live Transfer With a 10-Second Heads-Up")
     return htmllib.unescape(text), len(answers)
 
 

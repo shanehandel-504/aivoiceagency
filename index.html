@@ -34,15 +34,113 @@
 <style>
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/space-grotesk.woff2') format('woff2')}
 </style>
-<link rel="stylesheet" href="/assets/circulant.css?v=853f57d">
-<link rel="stylesheet" href="/assets/guide.css?v=853f57d">
-<link rel="stylesheet" href="/css/backstage.css?v=853f57d">
-<link rel="stylesheet" href="/css/calls.css?v=853f57d">
+<link rel="stylesheet" href="/assets/circulant.css?v=13d5da9">
+<link rel="stylesheet" href="/assets/guide.css?v=13d5da9">
+<link rel="stylesheet" href="/css/backstage.css?v=13d5da9">
+<link rel="stylesheet" href="/css/calls.css?v=13d5da9">
 
+<!-- GOOGLE BUSINESS PROFILE: once the profile is verified, add its share link to the LocalBusiness block below as "hasMap" and as an entry in "sameAs". -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://aivoiceagency.ai/#localbusiness",
+      "name": "AI Voice Agency",
+      "url": "https://aivoiceagency.ai/",
+      "telephone": "+1-414-240-8930",
+      "image": "https://aivoiceagency.ai/og-image.png",
+      "description": "AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your team on missed calls, overflow, nights and weekends.",
+      "priceRange": "$497/month + talk time",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Kewaskum",
+        "addressRegion": "WI",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        {
+          "@type": "State",
+          "name": "Wisconsin"
+        },
+        {
+          "@type": "City",
+          "name": "Milwaukee"
+        },
+        {
+          "@type": "City",
+          "name": "Waukesha"
+        },
+        {
+          "@type": "City",
+          "name": "West Bend"
+        },
+        {
+          "@type": "City",
+          "name": "Kewaskum"
+        },
+        {
+          "@type": "City",
+          "name": "Madison"
+        },
+        {
+          "@type": "City",
+          "name": "Green Bay"
+        },
+        {
+          "@type": "City",
+          "name": "Wauwatosa"
+        },
+        {
+          "@type": "City",
+          "name": "West Allis"
+        },
+        {
+          "@type": "City",
+          "name": "Brookfield"
+        },
+        {
+          "@type": "City",
+          "name": "Menomonee Falls"
+        },
+        {
+          "@type": "City",
+          "name": "Germantown"
+        },
+        {
+          "@type": "City",
+          "name": "Mequon"
+        },
+        {
+          "@type": "City",
+          "name": "Racine"
+        },
+        {
+          "@type": "City",
+          "name": "Kenosha"
+        },
+        {
+          "@type": "City",
+          "name": "Sheboygan"
+        },
+        {
+          "@type": "City",
+          "name": "Fond du Lac"
+        },
+        {
+          "@type": "City",
+          "name": "Oshkosh"
+        },
+        {
+          "@type": "City",
+          "name": "Appleton"
+        }
+      ],
+      "parentOrganization": {
+        "@id": "https://aivoiceagency.ai/#organization"
+      }
+    },
     {
       "@type": "Organization",
       "@id": "https://aivoiceagency.ai/#organization",
@@ -340,11 +438,11 @@
   ]
 }
 </script>
-<script src="/js/tracking.js?v=853f57d" async></script>
+<script src="/js/tracking.js?v=13d5da9" async></script>
 <!-- BRIDGE:HEAD -->
-<script>window.__ASSET_V='853f57d';(function(){try{var t=localStorage.getItem('bs-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F4F6FA')}}catch(e){}})()</script>
-<link rel="stylesheet" href="/assets/bridge.css?v=853f57d">
-<script src="/js/bridge.js?v=853f57d" defer></script>
+<script>window.__ASSET_V='13d5da9';(function(){try{var t=localStorage.getItem('bs-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F4F6FA')}}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/bridge.css?v=13d5da9">
+<script src="/js/bridge.js?v=13d5da9" defer></script>
 <!-- /BRIDGE:HEAD -->
 </head>
 <body class="backstage">
@@ -891,10 +989,19 @@
         </div>
       </details>
     </div>
+    <nav class="bfoot-areas" aria-label="Areas we serve">
+      <span class="bfoot-areas-h">Areas we serve</span>
+      <a href="/milwaukee">Milwaukee</a>
+      <a href="/madison">Madison</a>
+      <a href="/green-bay">Green Bay</a>
+      <a href="/waukesha">Waukesha</a>
+      <a href="/west-bend">West Bend</a>
+    </nav>
     <div class="bfoot-action">
       <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
       <a class="bf-book" href="/book" data-event="book_click_footer">Book My AVA Discovery Call</a>
     </div>
+    <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
     <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
   </div>
 </footer>
@@ -906,10 +1013,10 @@
   <a class="bs-cb-book" href="/book" data-event="book_click_callbar">Book My AVA Discovery Call</a>
 </div>
 
-<script src="/js/backstage.js?v=853f57d" defer></script>
-<script src="/js/ava-signal.js?v=853f57d" defer></script>
-<script src="/js/calls.js?v=853f57d" defer></script>
-<script src="/js/desktop-call.js?v=853f57d" defer></script>
-<script src="/js/back-pill.js?v=853f57d" defer></script>
+<script src="/js/backstage.js?v=13d5da9" defer></script>
+<script src="/js/ava-signal.js?v=13d5da9" defer></script>
+<script src="/js/calls.js?v=13d5da9" defer></script>
+<script src="/js/desktop-call.js?v=13d5da9" defer></script>
+<script src="/js/back-pill.js?v=13d5da9" defer></script>
 </body>
 </html>
