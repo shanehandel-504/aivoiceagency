@@ -73,6 +73,22 @@
   .pp-back a:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; }
   .pp-close .cx-aic{ margin-top:10px; }
   .pp-close .cx-aic a{ color:var(--text); text-decoration:underline; text-underline-offset:3px; }
+  .pp-lede{ margin:-8px 0 20px; color:var(--body-dim); font-size:16.5px; line-height:1.5; }
+  .pp-tiers{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-top:2px solid var(--cyan); }
+  .pp-tiers > li{ background:var(--canvas); padding:26px 28px 28px; min-width:0; }
+  .pp-tag{ margin:0; font-size:12.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--body-dim); }
+  .pp-tiers h3{ margin:8px 0 0; font-size:20px; font-weight:600; line-height:1.25; color:var(--text); text-wrap:balance; }
+  .pp-tprice{ margin:8px 0 0; font-size:16.5px; font-weight:600; line-height:1.4; color:var(--text); }
+  .pp-tone{ margin:6px 0 0; font-size:15.5px; line-height:1.5; color:var(--body-dim); }
+  .pp-tiers ul{ list-style:none; margin:16px 0 0; padding:14px 0 0; border-top:1px solid var(--line); display:grid; gap:8px; }
+  .pp-tiers ul li{ position:relative; padding-left:18px; font-size:15px; line-height:1.45; color:var(--body-dim); }
+  .pp-tiers ul li::before{ content:""; position:absolute; left:0; top:.55em; width:5px; height:5px; background:var(--neutral); }
+  .pp-tiers ul b{ color:var(--text); font-weight:600; }
+  .pp-quiet{ margin:18px 0 0; font-size:15px; line-height:1.6; color:var(--body-dim); max-width:92ch; }
+  .pp-quiet a{ color:var(--text); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .pp-quiet a:hover{ color:var(--cyan); }
+  .pp-quiet a:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; }
+  @media(max-width:900px){ .pp-tiers{ grid-template-columns:minmax(0,1fr); } .pp-tiers > li{ padding:18px 18px 20px; } }
   @media(max-width:700px){
     .pp-cta .cx-btn{ width:100%; }
     .pp-four,.pp-nine{ grid-template-columns:minmax(0,1fr); }
@@ -341,7 +357,7 @@
     <h2 class="pp-h2">What connects into your shared brain</h2>
     <ul class="pp-nine">
       <li><b>24/7 Call Answering &amp; Overflow</b><span>Backs up your staff on missed calls, rushes, nights and weekends.</span></li>
-      <li><b>Live Handoff With a 10-Second Heads-Up</b><span>Short hold, no hold music. Your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller.</span></li>
+      <li><b>Live Transfer With a 10-Second Heads-Up</b><span>Short hold, no hold music. Your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, AVA comes back to the caller.</span></li>
       <li><b>Live Calendar Booking &amp; Software Sync</b><span>Checks your open slots, pulls your rates, books the job and updates your software during the call.</span></li>
       <li><b>Follows Your Exact Playbook</b><span>Says your required lines word for word. Talks in a natural way everywhere else.</span></li>
       <li><b>Remembers Repeat Callers</b><span>One shared history across calls and texts, so repeat callers do not start over.</span></li>
@@ -350,6 +366,53 @@
       <li><b>Top Studio Voices &amp; Extra Languages</b><span>Pick a studio-quality voice. Add more languages when your callers need them.</span></li>
       <li><b>Stress-Tested Before Launch &amp; Ready for Call Spikes</b><span>We run practice calls before a single customer calls. Answers multiple callers at the same time. Zero hold music.</span></li>
     </ul>
+  </div>
+</section>
+
+<section class="pp-sec" id="dashboards">
+  <div class="g-wrap">
+    <h2 class="pp-h2">One screen. Your whole business.</h2>
+    <p class="pp-lede">Start with the phones. Grow when you are ready.</p>
+    <ul class="pp-tiers">
+      <li>
+        <p class="pp-tag">Included free</p>
+        <h3>Basic Dashboard</h3>
+        <p class="pp-tprice">Free with $497/month + talk time</p>
+        <p class="pp-tone">See every call your AI phone agent takes.</p>
+        <ul>
+          <li>A live list of your calls</li>
+          <li>A recording of each call</li>
+          <li>A <b>View Transcript</b> tab for each call</li>
+          <li>The appointments AVA set</li>
+          <li>A talk-time meter, so you always know your usage</li>
+        </ul>
+      </li>
+      <li>
+        <p class="pp-tag">The next step up</p>
+        <h3>Office &amp; Department Dashboards</h3>
+        <p class="pp-tprice">$1,500&ndash;$3,500 custom build</p>
+        <p class="pp-tone">One clean screen for each team.</p>
+        <ul>
+          <li>Everything in Basic</li>
+          <li>A screen for each team: dispatch, sales, billing, support</li>
+          <li>Works with the customer software you already use</li>
+          <li>Your own company <b>Everything Box</b>: type, talk or search to find anything in your business info and how-to notes</li>
+        </ul>
+      </li>
+      <li>
+        <p class="pp-tag">The full setup</p>
+        <h3>Pro Executive Command Dashboard</h3>
+        <p class="pp-tprice">$3,500&ndash;$10,000+ custom build</p>
+        <p class="pp-tone">Run the office and your day from one place.</p>
+        <ul>
+          <li>Everything in Office &amp; Department</li>
+          <li>A private <b>Passcode Owner Dashboard</b>, opened only with your passcode</li>
+          <li>Fresh every day: your next moves, your emails to answer, your calendar</li>
+          <li><b>Smart Office Controls</b>: lights, heat and garage doors</li>
+        </ul>
+      </li>
+    </ul>
+    <p class="pp-quiet">Want a plan first? <a href="/book" data-event="book_click_pricing_consult">$250 Pro AI Setup Consultation.</a> We show you how to go to the next level.</p>
   </div>
 </section>
 
