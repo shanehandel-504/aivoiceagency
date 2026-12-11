@@ -50,14 +50,17 @@ body.backstage::before{content:"";position:fixed;inset:0;pointer-events:none;z-i
 .bs-cta{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;
   padding:0 28px;border-radius:999px;font-weight:700;font-size:15.5px;letter-spacing:.04em;max-width:100%;
   text-decoration:none;border:1px solid transparent;cursor:pointer;
-  transition:transform .18s var(--quiet-settle),border-color .18s var(--quiet-settle)}
+  transition:transform .15s var(--quiet-settle),border-color .15s var(--quiet-settle)}
 .bs-cta:active{transform:scale(.98)}
-.bs-cta-cyan,.bs-cta-line{background:rgba(18,18,26,.72);color:var(--ink);border-color:rgba(255,255,255,.14);box-shadow:none}
-.bs-cta-cyan:hover,.bs-cta-line:hover{border-color:color-mix(in srgb,var(--cyan) 50%,transparent);color:var(--ink);transform:translateY(-2px)}
-html[data-theme="light"] .bs-cta-cyan,
-html[data-theme="light"] .bs-cta-line{background:#FFFFFF;color:var(--ink);border-color:rgba(16,19,26,.20)}
-html[data-theme="light"] .bs-cta-cyan:hover,
-html[data-theme="light"] .bs-cta-line:hover{border-color:var(--green);color:var(--ink)}
+/* Dec 2026: primary = solid high-contrast fill, secondary = hairline. No glow, no ring. 150ms lift. */
+.bs-cta-cyan{background:#EEF0F4;color:#0A0A0F;border-color:#EEF0F4;box-shadow:none}
+.bs-cta-line{background:transparent;color:var(--ink);border-color:rgba(238,240,244,.28);box-shadow:none}
+.bs-cta-cyan:hover{color:#0A0A0F;transform:translateY(-2px)}
+.bs-cta-line:hover{border-color:#EEF0F4;color:var(--ink);transform:translateY(-2px)}
+html[data-theme="light"] .bs-cta-cyan{background:#14161C;color:#FFFFFF;border-color:#14161C}
+html[data-theme="light"] .bs-cta-cyan:hover{color:#FFFFFF}
+html[data-theme="light"] .bs-cta-line{background:transparent;color:var(--ink);border-color:rgba(16,19,26,.28)}
+html[data-theme="light"] .bs-cta-line:hover{border-color:#14161C;color:var(--ink)}
 
 /* ============================================================
    ORB — one <span class="orb"> + <i>✓</i>. Three paint layers,
@@ -176,11 +179,11 @@ body.glow-ready .bs-wavethumb rect{animation:wavethumb 1.6s ease-in-out infinite
 .bs-callbar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
   border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.04em;text-decoration:none;padding:0 18px;
   border:1px solid rgba(255,255,255,.14);transition:border-color .18s var(--quiet-settle)}
-.bs-callbar a:hover{border-color:color-mix(in srgb,var(--cyan) 50%,transparent)}
-.bs-callbar .bs-cb-tel{background:rgba(18,18,26,.72);color:var(--ink);flex:1;max-width:420px}
-.bs-callbar .bs-cb-book{background:rgba(18,18,26,.72);color:var(--ink)}
-html[data-theme="light"] .bs-callbar a{background:#FFFFFF;color:var(--ink);border-color:rgba(16,19,26,.20)}
-html[data-theme="light"] .bs-callbar a:hover{border-color:var(--green)}
+.bs-callbar .bs-cb-tel{background:#EEF0F4;color:#0A0A0F;border-color:#EEF0F4;flex:1;max-width:420px}
+.bs-callbar .bs-cb-book{background:transparent;color:var(--ink);border-color:rgba(238,240,244,.28)}
+.bs-callbar .bs-cb-book:hover{border-color:#EEF0F4}
+html[data-theme="light"] .bs-callbar .bs-cb-tel{background:#14161C;color:#FFFFFF;border-color:#14161C}
+html[data-theme="light"] .bs-callbar .bs-cb-book{background:transparent;color:var(--ink);border-color:rgba(16,19,26,.28)}
 /* yield to the open mobile burger menu (bnav-menu is z 899, callbar 940) */
 body:has(.bnav-burger[aria-expanded="true"]) .bs-callbar{visibility:hidden}
 
@@ -719,8 +722,6 @@ html[data-theme="light"] .bs-payoff{background:color-mix(in srgb,var(--e3) 96%,t
   color:var(--neutral);margin:0 0 14px}
 /* RUN 1.9: desync the 3 tier CTA laps (they aren't DOM siblings, so bridge's
    nth-of-type stagger can't reach them) */
-.bs-tier[data-tier="growth"] .ava-lap::before{animation-delay:-1.7s}
-.bs-tier[data-tier="operations"] .ava-lap::before{animation-delay:-2.9s}
 /* RUN 3.5 · light theme is the SAME glass recipe, frosted white — not a second
    design. The old pair of rules here re-introduced an e2/e3 elevation ladder
    (banned, § 3) AND a per-card accent border, which is the exact "the cards

@@ -599,3 +599,12 @@ zoom never disabled, **zero horizontal scroll at 390px**. Reserve space for medi
 
 **Forms** — visible labels always. Errors adjacent to their field, never only at the top. Helper text
 before the mistake, not after.
+
+## WEBSITE WORDING RULE (Shane, Dec 10 2026, permanent)
+
+- Every feature or capability named on aivoiceagency.ai, aichauffeur.ai and ai100x.ai starts from the wording in Shane's five saved reference docs in Google Drive (the phone platform's main page, "The go-to Voice AI platform speaks for itself", "Enterprise-grade security and reliability", the tell-1 page, "AI voice agent FAQs"), then is rewritten in plain 6th-to-7th-grade owner English in our own words.
+- White label: never name the platform vendor on a public page. No developer talk (no "deterministic + generative", "code execution", "concurrency burst", "IVR").
+- Never print a bare "live handoff" or "live transfer". Always explain the whisper: the team hears a 10-second summary of who is calling and what they need before the line connects.
+- Price cards list the nine blocks: live handoff with a 10-second whisper brief; books and updates your software live on the call; strict on your rules, natural everywhere else; one shared memory across every call and text; fast replies and background noise canceling; smart call routing; stress-tested before a customer calls; call spikes and safety fallbacks; privacy and sensitive info protection.
+- Price line: "$497/month plus talk time. Month to month. One-time setup scoped on your call." No setup price. Never "simple builds".
+- New wording is shown to Shane as before and after for "words ok" before anything goes live.

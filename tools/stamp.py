@@ -55,7 +55,7 @@ def head_block(page):
 
 NAV = '''<!-- BRIDGE:NAV -->
 <nav class="bnav" aria-label="Main">
-  <a class="bnav-brand" href="/"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</a>
+  <a class="bnav-brand" href="/">AI VOICE AGENCY</a>
   <button class="bnav-burger" aria-expanded="false" aria-controls="bnavMenu" aria-label="Menu">MENU</button>
   <div class="bnav-menu" id="bnavMenu">
     <div class="bnav-group">
@@ -84,6 +84,7 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
+<a class="bprice" href="/pricing" data-event="price_strip_tap"><span>Custom AI Phone Agents</span><i aria-hidden="true">&middot;</i><b>$497/month plus talk time</b><i aria-hidden="true">&middot;</i><span>Month to month</span></a>
 <!-- /BRIDGE:NAV -->'''
 
 FOOTER = '''<!-- BRIDGE:FOOTER -->
@@ -182,7 +183,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
 
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 <div class="bcallbar" role="region" aria-label="Contact AVA">
-  <a class="bcall ava-pulse" href="tel:+14142408930" data-event="tel_tap_callbar">&#9654; HEAR AVA LIVE</a>
+  <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">&#9654; HEAR AVA LIVE</a>
   <a class="bbook" href="/book" data-event="book_click_callbar">BOOK A CALL</a>
 </div>
 <script src="/js/desktop-call.js" defer></script>

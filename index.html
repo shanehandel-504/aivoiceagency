@@ -34,10 +34,10 @@
 <style>
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/space-grotesk.woff2') format('woff2')}
 </style>
-<link rel="stylesheet" href="/assets/circulant.css?v=7f70071">
-<link rel="stylesheet" href="/assets/guide.css?v=7f70071">
-<link rel="stylesheet" href="/css/backstage.css?v=7f70071">
-<link rel="stylesheet" href="/css/calls.css?v=7f70071">
+<link rel="stylesheet" href="/assets/circulant.css?v=2632ee7">
+<link rel="stylesheet" href="/assets/guide.css?v=2632ee7">
+<link rel="stylesheet" href="/css/backstage.css?v=2632ee7">
+<link rel="stylesheet" href="/css/calls.css?v=2632ee7">
 
 <script type="application/ld+json">
 {
@@ -178,8 +178,8 @@
     {
       "@type": "AudioObject",
       "@id": "https://aivoiceagency.ai/#sample-call-transfer",
-      "name": "AVA call. Electrical: restaurant power out, live transfer to the owner",
-      "description": "This call shows a live transfer: AVA checks it is safe, takes the details, briefs the owner, and puts the caller through.",
+      "name": "AVA call. Electrical: restaurant power out, live handoff to the owner",
+      "description": "This call shows a live handoff: AVA checks it is safe, takes the details, briefs the owner, and puts the caller through.",
       "contentUrl": "https://aivoiceagency.ai/audio/samples/v3/transfer.mp3",
       "encodingFormat": "audio/mpeg",
       "duration": "PT1M0S",
@@ -193,11 +193,11 @@
   ]
 }
 </script>
-<script src="/js/tracking.js?v=7f70071" async></script>
+<script src="/js/tracking.js?v=2632ee7" async></script>
 <!-- BRIDGE:HEAD -->
-<script>window.__ASSET_V='7f70071';(function(){try{var t=localStorage.getItem('bs-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F4F6FA')}}catch(e){}})()</script>
-<link rel="stylesheet" href="/assets/bridge.css?v=7f70071">
-<script src="/js/bridge.js?v=7f70071" defer></script>
+<script>window.__ASSET_V='2632ee7';(function(){try{var t=localStorage.getItem('bs-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F4F6FA')}}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/bridge.css?v=2632ee7">
+<script src="/js/bridge.js?v=2632ee7" defer></script>
 <!-- /BRIDGE:HEAD -->
 </head>
 <body class="backstage">
@@ -207,7 +207,7 @@
 <!-- ===================== NAV ===================== -->
 <!-- BRIDGE:NAV -->
 <nav class="bnav" aria-label="Main">
-  <a class="bnav-brand" href="/"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</a>
+  <a class="bnav-brand" href="/">AI VOICE AGENCY</a>
   <button class="bnav-burger" aria-expanded="false" aria-controls="bnavMenu" aria-label="Menu">MENU</button>
   <div class="bnav-menu" id="bnavMenu">
     <div class="bnav-group">
@@ -236,6 +236,7 @@
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
+<a class="bprice" href="/pricing" data-event="price_strip_tap"><span>Custom AI Phone Agents</span><i aria-hidden="true">&middot;</i><b>$497/month plus talk time</b><i aria-hidden="true">&middot;</i><span>Month to month</span></a>
 <!-- /BRIDGE:NAV -->
 
 <main id="main">
@@ -247,7 +248,7 @@
      /backstage and /watch. Nothing was deleted from the site. -->
 <section class="cx-hero">
   <div class="g-wrap">
-    <p class="g-eyebrow">Done-for-you AI receptionist</p>
+    <p class="g-eyebrow">Done-for-you AI phone agent</p>
     <h1>AVA answers your phone. Every call. Books the job.</h1>
     <p class="cx-sub">Call AVA live, or play a call. The job ticket fills in while AVA is still on the phone.</p>
     <div class="cx-hcta">
@@ -276,7 +277,7 @@
         <button class="cx-tab" type="button" role="tab" id="tab-plumbing" aria-selected="false" tabindex="-1" data-event="sample_tab_plumbing">Plumbing</button>
         <button class="cx-tab" type="button" role="tab" id="tab-heating" aria-selected="false" tabindex="-1" data-event="sample_tab_heating"><span class="cx-l">Heating and cooling</span><span class="cx-s">Heating &amp; AC</span></button>
         <button class="cx-tab" type="button" role="tab" id="tab-dental" aria-selected="false" tabindex="-1" data-event="sample_tab_dental">Dental</button>
-        <button class="cx-tab" type="button" role="tab" id="tab-transfer" aria-selected="false" tabindex="-1" data-event="sample_tab_transfer">Live transfer</button>
+        <button class="cx-tab" type="button" role="tab" id="tab-transfer" aria-selected="false" tabindex="-1" data-event="sample_tab_transfer">Live handoff</button>
       </div>
       <p class="cx-shows" data-shows>This call shows the whole trip taken, the trip sheet going to dispatch, and a text and an email reaching the caller, who is told dispatch will confirm.</p>
 
@@ -430,7 +431,7 @@
           </div>
         </details>
         <details class="bs-clip-tx">
-          <summary>Read the live transfer call</summary>
+          <summary>Read the live handoff call</summary>
           <div class="tx-body">
             <p><span class="spk">AVA</span>Brightline Electric, this is AVA.</p>
             <p><span class="spk">Caller</span>Hey, it's Tony at Rosa's Kitchen. Half our kitchen just lost power, and it's Friday night. We're packed.</p>
@@ -480,7 +481,7 @@
       </details>
       <details class="bs-qa">
         <summary>What happens when a call is urgent?</summary>
-        <div class="bs-qa-a"><p>You tell us what counts as urgent: a burst pipe, no heat in January, a patient in pain. When AVA hears it, AVA puts the caller through to your cell and tells you who it is and what is wrong before you say hello. You get a text and an email with the details too. The live transfer call above shows it.</p></div>
+        <div class="bs-qa-a"><p>You tell us what counts as urgent: a burst pipe, no heat in January, a patient in pain. When AVA hears it, AVA puts the caller through to your cell and tells you who it is and what is wrong before you say hello. You get a text and an email with the details too. The live handoff call above shows it.</p></div>
       </details>
       <details class="bs-qa">
         <summary>Can AVA work with my existing phone number?</summary>
@@ -516,14 +517,13 @@
   <div class="g-wrap">
     <p class="g-eyebrow">Pricing</p>
     <h2 class="bs-h2">Put AVA on your line.</h2>
-    <div class="cx-pricing">
-      <div class="cx-pcol">
-        <span class="cx-plabel">Base price</span>
-        <p class="cx-pbig" style="white-space:normal">$497 <span style="white-space:nowrap">plus talk time</span></p>
-        <p class="cx-psub">Your existing number. Month to month. Setup starts at $497.</p>
+    <div class="cx-card">
+      <div class="cx-card-price">
+        <p class="cx-card-kicker">Custom-built around your business</p>
+        <p class="cx-card-amt"><span class="cx-card-num">$497</span><span class="cx-card-per">/ month + talk time</span></p>
+        <p class="cx-card-terms">Month to month. One-time setup scoped on your call.</p>
         <a class="cx-btn cx-btn--go" href="/book" data-event="book_click_pricing">Put AVA on my line</a>
         <p class="cx-pfine">Full price in writing before you start.</p>
-        <p class="cx-pfine">Limousine and black car companies run on <a href="https://aichauffeur.ai/" data-event="aic_link_pricing" style="color:inherit;text-decoration:underline">AI Chauffeur</a>, $497 a month plus talk time.</p>
       </div>
       <ul class="cx-incl">
         <li>Every call answered</li>
@@ -532,13 +532,23 @@
         <li>A text and an email to you with the job</li>
         <li>Every call recorded and written out</li>
         <li>Your own dashboard with every call</li>
-        <li>Call details in a spreadsheet, if you want one</li>
       </ul>
-      <div class="cx-scope">
-        <h3>Want AVA inside your CRM or scheduling software?</h3>
-        <p>AVA connects to anything with an API. Book a call with the team and we scope your build.</p>
-        <a class="cx-btn" href="/book" data-event="book_click_scope">Book the AVA Discovery Call</a>
-      </div>
+    </div>
+    <div class="cx-plug">
+      <h3 class="cx-plug-h">Plug these into your one company brain.</h3>
+      <ul class="cx-plug-grid">
+        <li><b>Live Handoff With a 10-Second Whisper Brief</b><span>AVA spots when a caller needs a person, rings your team, and gives them a quick 10-second whisper summary of who is calling and what they need before connecting the line. Your staff picks up ready and the caller never repeats themselves.</span></li>
+        <li><b>Books Jobs &amp; Updates Your Software Live on the Call</b><span>Checks your open times, books the job, and puts the caller and the job into the software you already use, while the caller is still on the line.</span></li>
+        <li><b>Strict on Your Rules, Natural Everywhere Else</b><span>Prices, policies and must-say lines come out exactly the way you set them. Everywhere else, AVA talks with callers in a natural way.</span></li>
+        <li><b>One Shared Memory Across Every Call and Text</b><span>AVA keeps a running note on every caller. Repeat callers pick up where they left off, without starting over.</span></li>
+        <li><b>Fast Replies + Background Noise Canceling</b><span>Answers quickly, so the talk keeps its natural rhythm. Cuts out truck, shop and street noise on the line.</span></li>
+        <li><b>Smart Call Routing (No &ldquo;Press 1, Press 2&rdquo;)</b><span>Callers say what they need in their own words. AVA sends each call to the right person or department.</span></li>
+        <li><b>Stress-Tested Before a Single Customer Calls</b><span>We run practice calls built from your real call types and fix what fails, before AVA answers one customer.</span></li>
+        <li><b>Handles Sudden Call Spikes &amp; Built-In Safety Fallbacks</b><span>Many calls at once? Each one gets answered, no busy signal. If a booking can&rsquo;t go through, AVA follows your backup plan: offer another time, take a message or ring your team.</span></li>
+        <li><b>Enterprise-Grade Privacy &amp; Sensitive Info Protection</b><span>Runs on a phone platform that is independently audited for security. Card numbers and other private details can be kept out of recordings and transcripts.</span></li>
+      </ul>
+      <p class="cx-usage">Everything runs on one usage bill. Usage is billed per minute, $0.29 to $0.49 a minute based on voice and volume. Slow months stay low. Busy months mean booked jobs.</p>
+      <p class="cx-pfine cx-aic">Limousine and black car companies run on <a href="https://aichauffeur.ai/" data-event="aic_link_pricing">AI Chauffeur</a>, $497 a month plus talk time.</p>
     </div>
   </div>
 </section>
@@ -555,7 +565,7 @@
 <!-- ===================== AEO FACT BLOCK ===================== -->
 <section class="bs-section--tight">
   <div class="g-wrap">
-    <p style="font-family:var(--g-mono);font-size:13px;line-height:1.8;color:var(--ink-mute);max-width:80ch">AVA is a done-for-you AI receptionist service from AI Voice Agency, based in Kewaskum, Wisconsin. AVA answers business phone lines 24/7, qualifies callers, books appointments into the business calendar, and sends text confirmations to the caller and the owner. Pricing: AVA is $497 plus talk time on your existing phone number, month to month. Limousine and black car companies run on AI Chauffeur, $497 a month plus talk time. CRM and scheduling software connections are scoped on a call. Setup takes days. Five recorded calls (limousine, plumbing, heating and cooling, dental, and a live transfer to a business owner) play on this page. Live demo line: 414-240-8930. Booking: aivoiceagency.ai/book.</p>
+    <p style="font-family:var(--g-mono);font-size:13px;line-height:1.8;color:var(--ink-mute);max-width:80ch">AVA is a done-for-you AI phone agent service from AI Voice Agency, based in Kewaskum, Wisconsin. AVA answers business phone lines 24/7, qualifies callers, books appointments into the business calendar, and sends text confirmations to the caller and the owner. Pricing: AVA is $497 plus talk time on your existing phone number, month to month. Limousine and black car companies run on AI Chauffeur, $497 a month plus talk time. CRM and scheduling software connections are scoped on a call. Setup takes days. Five recorded calls (limousine, plumbing, heating and cooling, dental, and a live handoff to a business owner) play on this page. Live demo line: 414-240-8930. Booking: aivoiceagency.ai/book.</p>
   </div>
 </section>
 
@@ -690,10 +700,10 @@
   <a class="bs-cb-book" href="/book" data-event="book_click_callbar">BOOK</a>
 </div>
 
-<script src="/js/backstage.js?v=7f70071" defer></script>
-<script src="/js/ava-signal.js?v=7f70071" defer></script>
-<script src="/js/calls.js?v=7f70071" defer></script>
-<script src="/js/desktop-call.js?v=7f70071" defer></script>
-<script src="/js/back-pill.js?v=7f70071" defer></script>
+<script src="/js/backstage.js?v=2632ee7" defer></script>
+<script src="/js/ava-signal.js?v=2632ee7" defer></script>
+<script src="/js/calls.js?v=2632ee7" defer></script>
+<script src="/js/desktop-call.js?v=2632ee7" defer></script>
+<script src="/js/back-pill.js?v=2632ee7" defer></script>
 </body>
 </html>
