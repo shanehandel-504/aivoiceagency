@@ -6,6 +6,7 @@
     { "source": "/js/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/css/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { "source": "/assets/shane-handel.vcf", "headers": [{ "key": "Content-Type", "value": "text/vcard; charset=utf-8" }, { "key": "Cache-Control", "value": "public, max-age=300" }] },
     { "source": "/tanya-boruch", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/tanya-boruch/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/portal-template/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
@@ -164,6 +165,8 @@
   "rewrites": [
     { "source": "/overview", "destination": "/overview.html" },
     { "source": "/overview/", "destination": "/overview.html" },
+    { "source": "/shane", "destination": "/shane/index.html" },
+    { "source": "/shane/", "destination": "/shane/index.html" },
     { "source": "/book", "destination": "/book/index.html" },
     { "source": "/book/", "destination": "/book/index.html" },
     { "source": "/intake", "destination": "/intake/index.html" },
