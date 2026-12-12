@@ -15,10 +15,50 @@
 <meta name="twitter:title" content="AI100X: AI answers your phones and calls your new leads">
 <meta name="twitter:description" content="AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://ai100x.ai/#org", "name": "AI100X", "url": "https://ai100x.ai/", "description": "AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.", "founder": {"@type": "Person", "name": "Shane Handel"}, "parentOrganization": {"@type": "Organization", "name": "Circulant Systems"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+1-414-240-8930", "contactType": "sales", "areaServed": "US", "availableLanguage": "English"}, "sameAs": ["https://aivoiceagency.ai/", "https://aichauffeur.ai/"]}, {"@type": "WebPage", "@id": "https://ai100x.ai/#webpage", "url": "https://ai100x.ai/", "name": "AI100X: AI answers your phones and calls your new leads", "isPartOf": {"@id": "https://ai100x.ai/#org"}}]}</script>
-<meta name="theme-color" content="#F7F8FA">
+<meta name="theme-color" content="#F3F5F9">
 <link rel="preload" href="next/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="next/next.css">
 <link rel="stylesheet" href="next/light.css">
+<style>/* icon call-flow drop */
+.cfd{margin-top:32px;margin-bottom:40px;text-align:left;--c-canvas:#F3F5F9;--c-card:#FFFFFF;--c-line:#DFE4EC;--c-ink:#0A0A0F;--c-body:#344054;--c-hi:#067647;--c-glow:#2EE6A8;view-timeline:--cfd block;background:var(--c-canvas);color:var(--c-ink);border:1px solid var(--c-line);border-radius:24px;padding:28px 20px 22px;max-width:680px;margin-left:auto;margin-right:auto}
+.cfd *{box-sizing:border-box}
+.cfd-top{display:flex;align-items:center;gap:14px;width:max-content;max-width:100%;margin:0 auto;background:var(--c-card);border:1px solid var(--c-line);border-radius:999px;padding:10px 22px 10px 10px}
+.cfd-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c-ink)}
+.cfd-ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cfd-top b{display:block;font-size:17px;line-height:1.2;font-weight:600;color:var(--c-ink)}
+.cfd-top span span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--c-body)}
+.cfd-w{display:block;width:100%;height:56px;overflow:visible}
+.cfd-w.w2{height:40px}
+.cfd-w path{fill:none;stroke:#98A2B3;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke .2s}
+.cfd-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cfd-pill{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--c-card);border:1px solid var(--c-line);border-radius:18px;padding:14px 8px;font-size:14px;line-height:1.25;font-weight:600;color:var(--c-ink);transition:border-color .2s}
+.cfd-pill .cfd-ic{width:38px;height:38px;background:var(--c-canvas);border:1px solid var(--c-line)}
+.cfd-pill .cfd-ic svg{width:18px;height:18px;stroke:var(--c-ink)}
+.cfd-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:76px;text-align:center;background:var(--c-ink);color:#fff;border:2px solid var(--c-ink);border-radius:18px;padding:12px 8px;font:inherit;font-size:14px;line-height:1.25;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}
+.cfd-act svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.cfd-act:hover{border-color:#667085}
+.cfd-act[aria-pressed=true]{border-color:var(--c-glow)}
+.cfd-act[aria-pressed=true] svg{stroke:var(--c-glow)}
+.cfd-act:focus-visible{outline:2px solid var(--c-ink);outline-offset:3px}
+.cfd[data-on="0"] .cfd-w path:nth-child(1),.cfd[data-on="1"] .cfd-w path:nth-child(2),.cfd[data-on="2"] .cfd-w path:nth-child(3){stroke:var(--c-hi);stroke-width:2.5}
+.cfd[data-on="0"] .cfd-pill:nth-child(1),.cfd[data-on="1"] .cfd-pill:nth-child(2),.cfd[data-on="2"] .cfd-pill:nth-child(3){border-color:var(--c-hi)}
+.cfd-out{margin-top:14px;background:var(--c-card);border:1px solid var(--c-line);border-left:3px solid var(--c-hi);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.45;color:var(--c-body);min-height:76px}
+.cfd-out b{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--c-hi);font-weight:700;margin-bottom:2px}
+.cfd-hint{margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--c-body);text-align:center}
+@keyframes cfd-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){
+  .cfd-w path{animation:cfd-draw linear both;animation-timeline:--cfd;animation-range:cover 8% cover 30%}
+  .cfd-w.w2 path{animation-range:cover 24% cover 42%}
+ }
+ @supports not (animation-timeline:view()){
+  .cfd.cfd-js .cfd-w path{stroke-dashoffset:1;transition:stroke-dashoffset .9s ease,stroke .2s}
+  .cfd.cfd-js .cfd-w.w2 path{transition-delay:.5s,0s}
+  .cfd.cfd-js.cfd-in .cfd-w path{stroke-dashoffset:0}
+ }
+}
+@media (min-width:641px){.cfd{padding:36px 36px 28px}.cfd-row{gap:16px}.cfd-pill,.cfd-act{font-size:15px;padding:16px 12px}}
+</style>
 <script>(function(){var m=/[?&]look=(warm)/.exec(location.search);if(m)document.documentElement.setAttribute("data-look",m[1]);})();</script>
 </head>
 <body>
@@ -76,6 +116,15 @@
     <div class="head center">
       <p class="eyebrow">Watch one call</p>
       <h2 id="ex-h">From the first ring to the booked time.</h2>
+    </div>
+    <div class="cfd" id="callflow" data-cfd data-on="0">
+    <div class="cfd-top"><span class="cfd-ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3h3l1.5 4-2 1.2a11 11 0 0 0 4.3 4.3L13 10.5l4 1.5v3a2 2 0 0 1-2 2A12 12 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><span><b>Call Comes In</b><span>Day, night, overflow, or weekend</span></span></div>
+    <svg class="cfd-w w1" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M150 0C150 34 50 20 50 56"/><path pathLength="1" vector-effect="non-scaling-stroke" d="M150 0V56"/><path pathLength="1" vector-effect="non-scaling-stroke" d="M150 0C150 34 250 20 250 56"/></svg>
+    <div class="cfd-row"><div class="cfd-pill"><span class="cfd-ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3h8a1 1 0 0 1 1 1v13H5V4a1 1 0 0 1 1-1zM8 7.5l1.2 1.2L12 6M8 12.5l1.2 1.2L12 11"/></svg></span>Checks Your Rules</div><div class="cfd-pill"><span class="cfd-ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 2.5l1.8 4.7 4.7 1.8-4.7 1.8L10 15.5l-1.8-4.7L3.5 9l4.7-1.8zM15.5 14v3M14 15.5h3"/></svg></span>Your Company Brain</div><div class="cfd-pill"><span class="cfd-ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 4h12v9H9l-3.5 3v-3H4z"/><path d="M7.5 8.5h5"/></svg></span>Quotes &amp; Answers</div></div>
+    <svg class="cfd-w w2" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M50 0V40"/><path pathLength="1" vector-effect="non-scaling-stroke" d="M150 0V40"/><path pathLength="1" vector-effect="non-scaling-stroke" d="M250 0V40"/></svg>
+    <div class="cfd-row" role="group" aria-label="Pick what happens next"><button type="button" class="cfd-act" aria-pressed="true" data-event="flow_pick_book"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4M7.5 12.5l1.8 1.8 3.4-3.6"/></svg>Book on Calendar</button><button type="button" class="cfd-act" aria-pressed="false" data-event="flow_pick_transfer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h11l-3-3M17 13H6l3 3"/></svg>Live Transfer (10-Sec Heads-Up)</button><button type="button" class="cfd-act" aria-pressed="false" data-event="flow_pick_text"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v9H9l-3.5 3v-3H4z"/><path d="M8.5 7v3.5l3-1.75z"/></svg>Owner Text + Recording</button></div>
+    <div class="cfd-out" aria-live="polite"><b data-cfd-k>Booked</b><span data-cfd-t>The time goes on your calendar while the caller is still on the phone.</span></div>
+    <p class="cfd-hint">Tap a black button to follow that path.</p>
     </div>
     <div class="ex-tabs" role="tablist" aria-label="Pick an example">
       <button type="button" role="tab" class="ext" data-ex="call" aria-selected="true" data-event="flow_tab_call">Incoming call</button>
@@ -338,5 +387,23 @@
 <script src="next/callflow.js" defer></script>
 <script src="next/rules.js" defer></script>
 <script src="next/blueprint.js" defer></script>
+<script>
+(function(){
+  var r=document.querySelector('[data-cfd]');if(!r)return;
+  var O=[["Booked", "The time goes on your calendar while the caller is still on the phone."], ["Live Transfer", "Short hold. Your team gets a 10-second heads-up on who is calling and why. Then the call connects."], ["Owner text", "Right after the call, you get a text with the details and the recording."]];
+  var b=[].slice.call(r.querySelectorAll('.cfd-act')),k=r.querySelector('[data-cfd-k]'),t=r.querySelector('[data-cfd-t]');
+  b.forEach(function(x,i){x.addEventListener('click',function(){b.forEach(function(y,j){y.setAttribute('aria-pressed',String(i===j))});r.setAttribute('data-on',i);k.textContent=O[i][0];t.textContent=O[i][1]})});
+  function lay(){var w1=r.querySelector('.w1'),w2=r.querySelector('.w2'),W=w1.clientWidth,l=w1.getBoundingClientRect().left;if(!W)return;
+    var p1=w1.querySelectorAll('path'),p2=w2.querySelectorAll('path'),c=W/2;
+    w1.setAttribute('viewBox','0 0 '+W+' 56');w2.setAttribute('viewBox','0 0 '+W+' 40');
+    [].forEach.call(r.querySelectorAll('.cfd-pill'),function(e,i){var q=e.getBoundingClientRect(),x=Math.round(q.left+q.width/2-l);
+      p1[i].setAttribute('d',Math.abs(x-c)<2?'M'+c+' 0V56':'M'+c+' 0C'+c+' 34 '+x+' 20 '+x+' 56');p2[i].setAttribute('d','M'+x+' 0V40')})}
+  lay();window.addEventListener('resize',lay);window.addEventListener('load',lay);
+  if(!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline: view()'))){
+    r.classList.add('cfd-js');
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){e.forEach(function(n){if(n.isIntersecting){r.classList.add('cfd-in');o.disconnect()}})},{threshold:.35}).observe(r)}else{r.classList.add('cfd-in')}
+  }
+})();
+</script>
 </body>
 </html>
