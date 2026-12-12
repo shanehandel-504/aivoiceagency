@@ -1,0 +1,145 @@
+// /api/maps-quote — one small relay for the "Test Live Route & Rate Quote" box
+// (aichauffeur.ai) and the "Test Live Service-Zone & Address Check" box
+// (aivoiceagency.ai, ai100x.ai). The other two sites call this one URL.
+//
+// $0 by default: with no GOOGLE_MAPS_SERVER_KEY set it never calls Google and
+// answers from built-in presets. With a key it calls only:
+//   Routes API computeRoutes (TRAFFIC_UNAWARE, 3-field mask)  -> Essentials SKU
+//   Address Validation (zone mode only)                       -> one call per check
+// Guards: origin allow-list, 15 live checks per IP per hour (per server instance),
+// 120-character inputs, and the daily quota caps set in Google Cloud Console,
+// which are the hard stop.
+
+const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
+const LIMIT = 15, WINDOW = 3600e3;
+const hits = new Map();
+
+const RATE = { base: 60, perMile: 4, min: 95, vehicle: 'Sedan' };
+const SHOP = { label: 'Milwaukee, WI', address: 'Milwaukee, WI 53202', radius: 25 };
+
+const PRESETS = {
+  trip: {
+    scottsdale: { from: 'PHX Sky Harbor Airport', to: 'Scottsdale, AZ', miles: 22, minutes: 26 },
+    tempe: { from: 'PHX Sky Harbor Airport', to: 'Tempe, AZ', miles: 7, minutes: 13 },
+    mesa: { from: 'PHX Sky Harbor Airport', to: 'Mesa, AZ', miles: 18, minutes: 22 },
+    glendale: { from: 'PHX Sky Harbor Airport', to: 'Glendale, AZ', miles: 20, minutes: 24 }
+  },
+  zone: {
+    brookfield: { addr: 'Brookfield, WI', miles: 15, minutes: 21 },
+    waukesha: { addr: 'Waukesha, WI', miles: 19, minutes: 25 },
+    racine: { addr: 'Racine, WI', miles: 29, minutes: 35 },
+    madison: { addr: 'Madison, WI', miles: 79, minutes: 80 }
+  }
+};
+
+function quote(miles) {
+  const total = Math.max(RATE.min, Math.round(RATE.base + RATE.perMile * miles));
+  return { vehicle: RATE.vehicle, base: RATE.base, perMile: RATE.perMile, total };
+}
+
+function hostOf(v) { try { return new URL(v).hostname; } catch (e) { return ''; } }
+
+function allowed(req) {
+  const o = hostOf(req.headers.origin || '') || hostOf(req.headers.referer || '');
+  return ALLOW.includes(o) ? o : '';
+}
+
+function limited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter(t => now - t < WINDOW);
+  if (list.length >= LIMIT) { hits.set(ip, list); return true; }
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return false;
+}
+
+function clean(v) { return String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120); }
+
+async function route(key, from, to) {
+  const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': key,
+      'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline'
+    },
+    body: JSON.stringify({ origin: { address: from }, destination: { address: to }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', units: 'IMPERIAL' })
+  });
+  if (!r.ok) throw new Error('route ' + r.status);
+  const j = await r.json();
+  const x = j.routes && j.routes[0];
+  if (!x) throw new Error('no route');
+  return {
+    miles: Math.round((x.distanceMeters || 0) / 1609.344),
+    minutes: Math.max(1, Math.round(parseInt(String(x.duration || '0').replace('s', ''), 10) / 60)),
+    polyline: x.polyline && x.polyline.encodedPolyline
+  };
+}
+
+async function validate(key, addr) {
+  const r = await fetch('https://addressvalidation.googleapis.com/v1:validateAddress?key=' + encodeURIComponent(key), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ address: { regionCode: 'US', addressLines: [addr] } })
+  });
+  if (!r.ok) throw new Error('validate ' + r.status);
+  const j = await r.json();
+  const res = j.result || {};
+  const v = res.verdict || {};
+  return {
+    verified: !!(v.addressComplete || v.validationGranularity === 'PREMISE' || v.validationGranularity === 'SUB_PREMISE' || v.validationGranularity === 'LOCALITY'),
+    formatted: (res.address && res.address.formattedAddress) || addr
+  };
+}
+
+module.exports = async (req, res) => {
+  const origin = allowed(req);
+  if (origin) { res.setHeader('Access-Control-Allow-Origin', 'https://' + origin); res.setHeader('Vary', 'Origin'); }
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if (req.method === 'OPTIONS') { res.setHeader('Access-Control-Allow-Methods', 'GET'); return res.status(204).end(); }
+  if (req.method !== 'GET') return res.status(405).json({ ok: false });
+
+  const q = req.query || {};
+  const key = process.env.GOOGLE_MAPS_SERVER_KEY || '';
+
+  if (q.config) {
+    const out = { ok: true, live: !!key, shop: SHOP, rate: RATE };
+    if (origin && process.env.GOOGLE_MAPS_BROWSER_KEY) {
+      out.browserKey = process.env.GOOGLE_MAPS_BROWSER_KEY; // restricted to our three sites in Google Cloud
+      out.mapId = process.env.GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID';
+    }
+    return res.status(200).json(out);
+  }
+
+  const mode = q.mode === 'zone' ? 'zone' : 'trip';
+  const p = PRESETS[mode][clean(q.preset)];
+  if (p) {
+    const base = mode === 'trip'
+      ? { mode, live: false, from: p.from, to: p.to, miles: p.miles, minutes: p.minutes, quote: quote(p.miles) }
+      : { mode, live: false, shop: SHOP.label, addr: p.addr, formatted: p.addr, verified: true, miles: p.miles, minutes: p.minutes, radius: SHOP.radius, inside: p.miles <= SHOP.radius };
+    return res.status(200).json(Object.assign({ ok: true }, base));
+  }
+
+  if (!key) return res.status(200).json({ ok: false, reason: 'presets-only' });
+  if (!origin) return res.status(403).json({ ok: false, reason: 'origin' });
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  if (limited(ip)) return res.status(429).json({ ok: false, reason: 'rate' });
+
+  try {
+    if (mode === 'trip') {
+      const from = clean(q.from), to = clean(q.to);
+      if (!from || !to) return res.status(400).json({ ok: false, reason: 'input' });
+      const r = await route(key, from, to);
+      return res.status(200).json({ ok: true, mode, live: true, from, to, miles: r.miles, minutes: r.minutes, polyline: r.polyline, quote: quote(r.miles) });
+    }
+    const addr = clean(q.addr);
+    if (!addr) return res.status(400).json({ ok: false, reason: 'input' });
+    const v = await validate(key, addr);
+    if (!v.verified) return res.status(200).json({ ok: true, mode, live: true, addr, formatted: v.formatted, verified: false });
+    const r = await route(key, SHOP.address, v.formatted);
+    return res.status(200).json({ ok: true, mode, live: true, shop: SHOP.label, addr, formatted: v.formatted, verified: true, miles: r.miles, minutes: r.minutes, polyline: r.polyline, radius: SHOP.radius, inside: r.miles <= SHOP.radius });
+  } catch (e) {
+    return res.status(200).json({ ok: false, reason: 'lookup' });
+  }
+};
