@@ -4,7 +4,7 @@
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Same page serves at aivoiceagency.ai/ai100x/next/ and ai100x.ai/next/. Recorded calls live on aivoiceagency.ai. */
-  var AUDIO = location.pathname.indexOf('/ai100x/') === 0 ? '/audio/samples/v3/' : 'https://aivoiceagency.ai/audio/samples/v3/';
+  var AUDIO = location.pathname.indexOf('/ai100x/') === 0 ? '/audio/samples/v4/' : 'https://aivoiceagency.ai/audio/samples/v4/';
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   if (!document.querySelector('.stage')) return;
 

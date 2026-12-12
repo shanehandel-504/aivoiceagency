@@ -26,7 +26,7 @@
   /* Sample call player. Recorded calls live on aivoiceagency.ai. Loads only on tap. */
   var pl = $('#player');
   if (pl) {
-    var SRC = (location.pathname.indexOf('/ai100x/') === 0 ? '' : 'https://aivoiceagency.ai') + '/audio/samples/v3/heating.mp3';
+    var SRC = (location.pathname.indexOf('/ai100x/') === 0 ? '' : 'https://aivoiceagency.ai') + '/audio/samples/v4/heating.mp3';
     var a = null, fill = $('#player-fill'), time = $('#player-time');
     var fmt = function (s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); };
     var make = function () {
