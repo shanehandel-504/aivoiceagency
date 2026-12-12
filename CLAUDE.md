@@ -628,3 +628,18 @@ before the mistake, not after.
 - The live root `/` and every other live page stay untouched while a temp page is up.
 - Once Shane sees the temp page and types "swap root", `/` flips in one commit, with the rollback commit saved in 00-SHARED-NOTES.
 - A private client or prospect portal never goes in this repo or on a public path.
+
+## AUTO-VISUAL PROOF RULE (Shane, Dec 11 2026, permanent)
+
+- Every website change that goes live gets visual proof, made by the builder without being asked.
+- Run the 390px and 1440px checks first (status 200, no sideways scroll, no console errors).
+- Capture a 390px PNG and a 1440px PNG of each changed page, plus one clean 15-second mobile scroll `.mp4` that shows the change and any animation.
+- Save the files in Drive `AI-VOICE-AGENCY-HQ > 01-WEBSITES-SEO-AEO`, named "YYYY-MM-DD – plain name".
+- Log the live URLs, the file names and the one-commit rollback SHAs at the top of 00-SHARED-NOTES.
+- Shane never has to open GitHub or a preview link to see proof. He opens the live page or the Drive files.
+
+## HOMEPAGE CANVAS AND CALL FLOW (Dec 11 2026, Shane's typed go)
+
+- Homepage canvases are tinted, never stark `#FFFFFF`: aivoiceagency.ai Warm Stone Paper `#F6F6F3` (hairlines `#E4E4DE`, alternate bands `#ECECE7`); ai100x.ai Cool Ice Mist `#F3F5F9`. Cards are `#FFFFFF`, spotlight cards `#0D0F14`, ink `#0A0A0F`, body copy `#344054` / `#475467` at weight 400 or more.
+- The call-flow section is the icon call-flow drop (`.cfd`, id `callflow`): Call Comes In, three white pills, three black action buttons with `aria-pressed`. Its script redraws the curved lines from the real pill positions on load and resize; keep that when editing. No raw diagram code on public pages.
+- `llms.txt` lines must match live page text word for word (`node scripts/llms-verify.mjs --local`).
