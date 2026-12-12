@@ -262,8 +262,19 @@
     var upd = function () {
       var past = !heroIn && hero.getBoundingClientRect().top < 0, clear = !(phone.matches && actsIn > 0);
       document.body.classList.toggle('past-hero', past && clear);
-      dock.classList.toggle('show', document.body.classList.contains('talking') && past && clear);
+      /* Phones: the chat never sits over the page. It folds into the "Ask AI100X" pill
+         past the hero and opens only when the pill is tapped. */
+      dock.classList.toggle('show', document.body.classList.contains('talking') && past && clear && !phone.matches);
+      if (phone.matches && !past) document.body.classList.remove('dock-open');
     };
+    var lastY = window.scrollY;
+    window.addEventListener('scroll', function () {
+      if (phone.matches && document.body.classList.contains('dock-open') && document.activeElement !== $('#ask-dock') && Math.abs(window.scrollY - lastY) > 120) {
+        document.body.classList.remove('dock-open');
+      }
+      if (!document.body.classList.contains('dock-open')) lastY = window.scrollY;
+    }, { passive: true });
+    phone.addEventListener && phone.addEventListener('change', upd);
     new IntersectionObserver(function (es) { heroIn = es[0].isIntersecting; upd(); }).observe(hero);
     var ao = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting !== !!x.target._in) { actsIn += x.isIntersecting ? 1 : -1; x.target._in = x.isIntersecting; } }); upd(); });
     $$('.acts, #example').forEach(function (el) { ao.observe(el); });

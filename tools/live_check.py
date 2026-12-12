@@ -7,7 +7,9 @@ When the relay has keys, typed trips and addresses get real miles and drive time
 and a browser key turns on a vector map; otherwise a plain SVG map is drawn.
 Usage: python3 tools/live_check.py aic|ava|ai100x
 """
-import sys, json
+import sys, json, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import iso_map
 
 CSS = r"""
 <style id="lq-css">
@@ -29,17 +31,17 @@ CSS = r"""
 .lq-go{margin-top:16px;width:100%;min-height:52px;border:0;background:var(--lq-ink);color:#FFFFFF;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .lq-help{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--lq-soft)}
 .lq-out{padding:32px;display:grid;gap:16px;align-content:start}
-.lq-map{position:relative;border:1px solid var(--lq-rule);background:#FBFBF9;aspect-ratio:16/10;overflow:hidden}
+.lq-map{position:relative;border:1px solid var(--lq-rule);background:linear-gradient(180deg,#FDFDFB,#F3F3EF);aspect-ratio:16/10;overflow:hidden}
 .lq-map svg,.lq-gmap{display:block;width:100%;height:100%}
 .lq-gmap{position:absolute;inset:0}
-.lq-st{stroke:#E6E6E0;fill:none}.lq-st.b{stroke:#D9D9D2;stroke-width:6}.lq-st.m{stroke:#E3E3DC;stroke-width:3.5}.lq-st.s{stroke:#ECECE6;stroke-width:1.6}
-.lq-park{fill:#EDF3EC}.lq-water{fill:#EAF1F6}
-.lq-zone{fill:var(--lq-acc);fill-opacity:.06;stroke:var(--lq-acc);stroke-width:1.4;stroke-dasharray:5 5}
-.lq-route{fill:none;stroke:var(--lq-acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+__ISO_CSS__
+.lq-zone{fill:var(--lq-acc);fill-opacity:.08;stroke:var(--lq-acc);stroke-width:2;stroke-dasharray:5 5}
+.lq-route{fill:none;stroke:var(--lq-acc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 .lq-route.go{transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);stroke-dashoffset:0}
-.lq-under{fill:none;stroke:#FFFFFF;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.lq-under{fill:none;stroke:#FFFFFF;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 .lq-a{fill:var(--lq-ink)}.lq-b{fill:#FFFFFF;stroke:var(--lq-ink);stroke-width:3}
-.lq-tag{position:absolute;transform:translate(-50%,-100%);background:var(--lq-ink);color:#FFFFFF;font-size:12px;font-weight:600;line-height:1;padding:7px 9px;white-space:nowrap;pointer-events:none}
+.lq-tag{position:absolute;z-index:2;transform:translate(-50%,-100%);background:var(--lq-ink);color:#FFFFFF;font-size:12px;font-weight:600;line-height:1;padding:7px 9px;white-space:nowrap;pointer-events:none}
+.lq-tag.dn{transform:translate(-50%,0)}
 .lq-res{display:grid;gap:0;margin:0}
 .lq-res div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--lq-rule);font-size:15px}
 .lq-res dt{color:var(--lq-soft)}.lq-res dd{margin:0;font-weight:600;text-align:right}
@@ -54,7 +56,6 @@ CSS = r"""
 </style>
 """
 
-GRID = """<rect width="400" height="250" fill="#FBFBF9"/><path class="lq-park" d="M250 150h70v55h-70z"/><path class="lq-water" d="M0 205c60-14 110 10 170-4s120-22 230-6v55H0z"/><path class="lq-st s" d="M0 30h400M0 60h400M0 90h400M0 120h400M0 150h400M0 180h400M40 0v250M80 0v250M120 0v250M160 0v250M200 0v250M240 0v250M280 0v250M320 0v250M360 0v250"/><path class="lq-st m" d="M0 105h400M140 0v250M300 0v250"/><path class="lq-st b" d="M-10 240C80 190 160 175 230 120S350 40 410 20"/>"""
 
 TRIP = dict(mode='trip', eye='Try it', h2='Test Live Route & Rate Quote',
   p='Pick a trip or type your own airport and drop-off. You get the miles, the drive time and a quote from a demo rate sheet, the same check AI Chauffeur runs on a call.',
@@ -95,7 +96,11 @@ JS = r"""
   function mins(m){return m>=60?Math.floor(m/60)+' hr '+(m%60?m%60+' min':''):m+' min'}
   function quote(mi){return Math.max(RATE.min,Math.round(RATE.base+RATE.perMile*mi))}
   function decode(s){var p=[],i=0,la=0,ln=0;while(i<s.length){var b,sh=0,v=0;do{b=s.charCodeAt(i++)-63;v|=(b&31)<<sh;sh+=5}while(b>=32);la+=v&1?~(v>>1):v>>1;sh=0;v=0;do{b=s.charCodeAt(i++)-63;v|=(b&31)<<sh;sh+=5}while(b>=32);ln+=v&1?~(v>>1):v>>1;p.push([la/1e5,ln/1e5])}return p}
-  function tag(x,y,t){var e=document.createElement('span');e.className='lq-tag';e.style.left=(x/4)+'%';e.style.top=(y/2.5)+'%';e.textContent=t;tags.appendChild(e)}
+  __PLACE__
+  var mbox=$('.lq-map');
+  function tag(x,y,t,dn){var e=document.createElement('span');e.className='lq-tag'+(dn?' dn':'');e.textContent=t;e._iso=[x,y,dn?-14:16];tags.appendChild(e);isoPlace(mbox,layer,e,x,y,e._iso[2])}
+  function relay(){[].forEach.call(tags.children,function(e){if(e._iso)isoPlace(mbox,layer,e,e._iso[0],e._iso[1],e._iso[2])})}
+  addEventListener('resize',relay);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relay);
   function draw(d){ /* SVG map: real line when the relay sent one, a simple stand-in line otherwise */
     layer.innerHTML='';tags.innerHTML='';var a,b,path,zone='';
     if(d.polyline){var pts=decode(d.polyline),la0=pts[0][0],k=Math.cos(la0*Math.PI/180),xy=pts.map(function(p){return[(p[1]-pts[0][1])*69*k,-(p[0]-la0)*69]});
@@ -106,11 +111,11 @@ JS = r"""
       path='M'+q.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('L')}
     else{if(C.mode==='zone'){a=[200,125];var s=Math.min(d.miles,RAD*2.3)*90/RAD,ang={'Brookfield, WI':200,'Waukesha, WI':195,'Racine, WI':120,'Madison, WI':185}[d.addr]||210,rad=ang*Math.PI/180;
         b=[a[0]+Math.cos(rad)*s,a[1]-Math.sin(rad)*s*.6];b=[Math.max(24,Math.min(376,b[0])),Math.max(30,Math.min(232,b[1]))]}
-      else{a=[70,196];var f=Math.min(1,d.miles/24);b=[70+250*f,196-150*f]}
+      else{a=[160,210];var f=Math.min(1,d.miles/24);b=[160+130*f,210-195*f]}
       path='M'+a[0]+' '+a[1]+'H'+((a[0]+b[0])/2).toFixed(1)+'V'+b[1].toFixed(1)+'H'+b[0].toFixed(1)}
     if(C.mode==='zone')zone='<circle class="lq-zone" cx="'+a[0]+'" cy="'+a[1]+'" r="90"/>';
     layer.innerHTML=zone+'<path class="lq-under" d="'+path+'"/><path class="lq-route" pathLength="1" d="'+path+'"/><rect class="lq-a" x="'+(a[0]-7)+'" y="'+(a[1]-7)+'" width="14" height="14"/><circle class="lq-b" cx="'+b[0]+'" cy="'+b[1]+'" r="8"/>';
-    tag(a[0],a[1]-12,C.mode==='zone'?'Shop':d.from);tag(b[0],b[1]-14,C.mode==='zone'?d.addr:d.to);
+    tag(a[0],a[1],C.mode==='zone'?'Shop':d.from,C.mode==='zone');tag(b[0],b[1],C.mode==='zone'?d.addr:d.to);
     var rt=layer.querySelector('.lq-route');if(rm)rt.style.strokeDashoffset=0;else requestAnimationFrame(function(){requestAnimationFrame(function(){rt.classList.add('go')})});
     if(d.polyline&&cfg.browserKey)gdraw(d.polyline)}
   function gload(){if(gready)return gready;gready=new Promise(function(ok,no){window.__lqMap=ok;var s=document.createElement('script');
@@ -174,7 +179,7 @@ def build(site):
 <p class="lq-help">{s['help']}</p>
 </div>
 <div class="lq-out" aria-live="polite">
-<div class="lq-map"><svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{GRID}<g data-lq-layer></g></svg><div data-lq-tags></div></div>
+<div class="lq-map"><svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{iso_map.ground("lq")}{iso_map.buildings("lq", seed=11, avoid=[(200, 125), (160, 210), (290, 15)])}<g transform="{iso_map.MATRIX}" data-lq-layer></g></svg><div data-lq-tags></div></div>
 <div class="lq-stat" data-lq-stat></div>
 <dl class="lq-res" data-lq-res></dl>
 <p class="lq-src" data-lq-src></p>
@@ -183,7 +188,7 @@ def build(site):
 <script type="application/json">{cfg}</script>
 </section>
 """
-    return CSS + html + JS
+    return CSS.replace('__ISO_CSS__', iso_map.css('lq')) + html + JS.replace('__PLACE__', iso_map.PLACE_JS)
 
 
 if __name__ == '__main__':

@@ -5,7 +5,9 @@ vanilla script. One template, three word sets.
 
 Usage: python3 tools/motion_block.py ava|ai100x|aic  -> prints the snippet.
 """
-import sys
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import iso_map
 
 CSS = r"""
 <style id="mx-css">
@@ -19,22 +21,17 @@ CSS = r"""
 .mx-card{background:var(--mx-card);border:1px solid var(--mx-rule);padding:24px}
 .mx-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;font-size:14px;font-weight:600;color:var(--mx-ink)}
 .mx-cap span{font-weight:400;color:var(--mx-soft)}
-.mx-map{position:relative;border:1px solid var(--mx-rule);background:#FBFBF9;aspect-ratio:16/10;overflow:hidden}
+.mx-map{position:relative;border:1px solid var(--mx-rule);background:linear-gradient(180deg,#FDFDFB,#F3F3EF);aspect-ratio:16/10;overflow:hidden}
 .mx-map svg{display:block;width:100%;height:100%}
-.mx-st{stroke:#E6E6E0;fill:none}
-.mx-st.b{stroke:#D9D9D2;stroke-width:6}
-.mx-st.m{stroke:#E3E3DC;stroke-width:3.5}
-.mx-st.s{stroke:#ECECE6;stroke-width:1.6}
-.mx-park{fill:#EDF3EC}
-.mx-water{fill:#EAF1F6}
-.mx-zone{fill:var(--mx-acc);fill-opacity:.06;stroke:var(--mx-acc);stroke-width:1.4;stroke-dasharray:5 5;opacity:0;transition:opacity .4s}
-.mx-route{fill:none;stroke:var(--mx-acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)}
-.mx-route-under{fill:none;stroke:#FFFFFF;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+__ISO_CSS__
+.mx-zone{fill:var(--mx-acc);fill-opacity:.08;stroke:var(--mx-acc);stroke-width:2;stroke-dasharray:5 5;opacity:0;transition:opacity .4s}
+.mx-route{fill:none;stroke:var(--mx-acc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)}
+.mx-route-under{fill:none;stroke:#FFFFFF;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 .mx-pin-a{fill:var(--mx-ink)}
 .mx-pin-b{fill:#FFFFFF;stroke:var(--mx-ink);stroke-width:3}
 .mx-pin-b2{fill:var(--mx-acc);opacity:0;transition:opacity .3s}
-.mx-tag{position:absolute;transform:translate(-50%,-100%);background:var(--mx-ink);color:#FFFFFF;font-size:12px;font-weight:600;line-height:1;padding:7px 9px;white-space:nowrap}
-.mx-dist{position:absolute;transform:translate(-50%,-50%);background:#FFFFFF;border:1px solid var(--mx-ink);color:var(--mx-ink);font-size:12px;font-weight:600;line-height:1;padding:6px 8px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.mx-tag{position:absolute;z-index:2;transform:translate(-50%,-100%);background:var(--mx-ink);color:#FFFFFF;font-size:12px;font-weight:600;line-height:1;padding:7px 9px;white-space:nowrap}
+.mx-dist{position:absolute;z-index:2;transform:translate(-50%,-50%);background:#FFFFFF;border:1px solid var(--mx-ink);color:var(--mx-ink);font-size:12px;font-weight:600;line-height:1;padding:6px 8px;white-space:nowrap;opacity:0;transition:opacity .3s}
 .mx-chk{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
 .mx-chk li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35;color:var(--mx-body);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
 .mx-chk li b{color:var(--mx-ink);font-weight:600}
@@ -103,26 +100,16 @@ TICK = '<svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-4.8"/></svg>'
 
 TOOLS = [('map', 'Maps'), ('cal', 'Calendar'), ('mail', 'Email'), ('file', 'Files'), ('sms', 'Text'), ('crm', 'CRM')]
 
-# Street grid: original, drawn by hand on a 400 x 250 canvas.
-GRID = """
-<rect width="400" height="250" fill="#FBFBF9"/>
-<path class="mx-park" d="M250 150h70v55h-70z"/>
-<path class="mx-water" d="M0 205c60-14 110 10 170-4s120-22 230-6v55H0z"/>
-<path class="mx-st s" d="M0 30h400M0 60h400M0 90h400M0 120h400M0 150h400M0 180h400"/>
-<path class="mx-st s" d="M40 0v250M80 0v250M120 0v250M160 0v250M200 0v250M240 0v250M280 0v250M320 0v250M360 0v250"/>
-<path class="mx-st m" d="M0 105h400M140 0v250M300 0v250"/>
-<path class="mx-st b" d="M-10 240C80 190 160 175 230 120S350 40 410 20"/>
-"""
 
 SITES = {
  'ava': dict(paper='#F6F6F3', acc='#0090C8',
    eye='How AVA checks a job',
    h2='AVA checks the address before it books the job.',
    lede='Watch one call. AVA checks where the caller is, checks your service area, checks your calendar, then books the visit. Built for HVAC, plumbing, electrical and every field trade.',
-   mapcap=('Service-area check', 'Your shop to the caller'),
-   a=(150, 172, 'Your shop'), b=(300, 64, 'Caller'), zone=True, dist='11 mi',
-   route='M150 172V105H300V64',
-   checks=[('Caller address verified', ''), ('11 mi from your shop', ' · Inside your service area'), ('Tech slot booked', ' · Today, 2 to 4 PM')],
+   mapcap=('Service-zone check', 'Scottsdale / Service Area'),
+   a=(140, 172, 'Shop'), b=(240, 30, 'Caller · Scottsdale, AZ'), zone=True, dist='11 mi', mid=(190, 105),
+   route='M140 172V105H240V30',
+   checks=[('Caller address verified', ''), ('11 mi from Shop', ' · Inside Service Zone'), ('Tech slot booked', ' · Today, 2 to 4 PM')],
    flow=[('phone', 'Call comes in', 'Night, overflow or weekend'), ('map', 'Checks the address', 'Inside your area'),
          ('cal', 'Checks open slots', 'Today, 2 to 4 PM'), ('rules', 'Checks your rules', 'Your prices and hours')],
    lit=['map', 'cal', 'file', 'sms', 'crm', 'mail'],
@@ -136,9 +123,9 @@ SITES = {
    eye='How AI Chauffeur quotes a trip',
    h2='AI Chauffeur maps the trip and quotes it on the call.',
    lede='Watch one call. AI Chauffeur maps the pickup and drop-off, checks your rate sheet, quotes the trip and books it while the caller is still on the phone.',
-   mapcap=('Trip check', 'Pickup to drop-off'),
-   a=(70, 196, 'PHX Sky Harbor Airport'), b=(318, 46, 'Scottsdale, AZ'), zone=False, dist='22 mi · 26 min',
-   route='M70 196H140V105H300V46H318',
+   mapcap=('Trip check', 'PHX Sky Harbor to Scottsdale, AZ'),
+   a=(160, 210, 'PHX Sky Harbor Airport'), b=(280, 30, 'Scottsdale, AZ'), zone=False, dist='22 mi · 26 min', mid=(220, 150),
+   route='M160 210V150H280V30',
    checks=[('Pickup and drop-off mapped', ''), ('22 mi · 26 min', ' · Your rate sheet checked'), ('$148 Quote · Booked', '')],
    flow=[('phone', 'Call comes in', 'Night, overflow or weekend'), ('map', 'Maps the trip', '22 mi · 26 min'),
          ('money', 'Checks your rate sheet', 'Sedan, airport run'), ('cal', 'Checks open cars', 'Car free')],
@@ -154,8 +141,9 @@ SITES['ai100x'] = dict(SITES['ava'], paper='#F3F5F9', acc='#3350E0')
 NAME = {'ava': 'AVA', 'ai100x': 'AVA', 'aic': 'AI Chauffeur'}
 
 
-def pct(x, y):
-    return 'left:%.2f%%;top:%.2f%%' % (x / 4.0, y / 2.5)
+def pct(u, v, lift=0):
+    x, y = iso_map.project(u, v)
+    return 'left:%.2f%%;top:%.2f%%' % (x / 4.0, (y - lift) / 2.5)
 
 
 def build(site):
@@ -176,9 +164,10 @@ def build(site):
     acts = ''.join('<div class="mx-act">%s<span>%s</span></div>' % (ICON[k], t) for k, t in s['acts'])
     data = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % kv for kv in s['data'])
     rules = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % kv for kv in s['rules'])
-    zone = '<circle class="mx-zone" cx="%d" cy="%d" r="205" data-mx="1"/>' % (ax, ay) if s['zone'] else ''
+    zone = '<circle class="mx-zone" cx="%d" cy="%d" r="125" data-mx="1"/>' % (ax, ay) if s['zone'] else ''
     # distance chip sits on the middle leg of the route
-    dx, dy = 220, 105
+    dx, dy = s['mid']
+    city = iso_map.buildings('mx', avoid=[(ax, ay), (bx, by), (dx, dy)])
     nm = NAME[site]
     html = f"""
 <section class="mx" id="motion" data-lit="{','.join(s['lit'])}" style="--mx-paper:{s['paper']};--mx-acc:{s['acc']}" aria-labelledby="mx-h">
@@ -190,16 +179,16 @@ def build(site):
 <div class="mx-card">
 <p class="mx-cap">{s['mapcap'][0]} <span>{s['mapcap'][1]}</span></p>
 <div class="mx-map" role="img" aria-label="Street map. A line runs from {al} to {bl}. {s['checks'][1][0]}.">
-<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{GRID}{zone}
+<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{iso_map.ground('mx')}<g transform="{iso_map.MATRIX}">{zone}</g>{city}<g transform="{iso_map.MATRIX}" data-mx-g>
 <path class="mx-route-under" d="{s['route']}"/>
 <path class="mx-route" pathLength="1" d="{s['route']}" data-mx="1"/>
-<rect class="mx-pin-a" x="{ax-7}" y="{ay-7}" width="14" height="14"/>
-<circle class="mx-pin-b" cx="{bx}" cy="{by}" r="8"/>
-<circle class="mx-pin-b2" cx="{bx}" cy="{by}" r="3.6" data-mx="2"/>
-</svg>
-<span class="mx-tag" style="{pct(ax, ay-12)}">{al}</span>
-<span class="mx-tag" style="{pct(bx, by-14)}">{bl}</span>
-<span class="mx-dist" style="{pct(dx, dy)}" data-mx="2">{s['dist']}</span>
+<rect class="mx-pin-a" x="{ax-8}" y="{ay-8}" width="16" height="16"/>
+<circle class="mx-pin-b" cx="{bx}" cy="{by}" r="9"/>
+<circle class="mx-pin-b2" cx="{bx}" cy="{by}" r="4" data-mx="2"/>
+</g></svg>
+<span class="mx-tag" data-iso="{ax},{ay},16" style="{pct(ax, ay, 16)}">{al}</span>
+<span class="mx-tag" data-iso="{bx},{by},16" style="{pct(bx, by, 16)}">{bl}</span>
+<span class="mx-dist" data-iso="{dx},{dy},0" style="{pct(dx, dy)}" data-mx="2">{s['dist']}</span>
 </div>
 <ul class="mx-chk">{checks}</ul>
 </div>
@@ -223,7 +212,7 @@ def build(site):
 <noscript><style>.mx .mx-chk li,.mx .mx-cols>div,.mx .mx-pill,.mx .mx-dist,.mx .mx-zone,.mx .mx-pin-b2,.mx .mx-act{{opacity:1;transform:none}}.mx .mx-route{{stroke-dashoffset:0}}</style></noscript>
 </section>
 """
-    return CSS + html + JS
+    return CSS.replace('__ISO_CSS__', iso_map.css('mx')) + html + JS.replace('__PLACE__', iso_map.PLACE_JS)
 
 
 JS = r"""
@@ -236,6 +225,10 @@ JS = r"""
   var route=r.querySelector('.mx-route'),zone=r.querySelector('.mx-zone'),pin=r.querySelector('.mx-pin-b2'),dist=r.querySelector('.mx-dist'),pill=r.querySelector('.mx-pill');
   var lit=(r.getAttribute('data-lit')||'map,cal,file,sms,crm,mail').split(',');
   var T=[],run=false;
+  __PLACE__
+  var mbox=r.querySelector('.mx-map'),mg=r.querySelector('[data-mx-g]'),isoEls=q('[data-iso]');
+  function lay(){isoEls.forEach(function(e){var a=e.getAttribute('data-iso').split(',');isoPlace(mbox,mg,e,+a[0],+a[1],+a[2])})}
+  lay();addEventListener('resize',lay);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);
   function on(e){if(e)e.classList.add('in')}
   function tool(k){tools.forEach(function(t){t.classList.toggle('lit',t.getAttribute('data-tool')===k)})}
   function reset(){T.forEach(clearTimeout);T=[];
