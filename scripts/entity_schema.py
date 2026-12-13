@@ -126,7 +126,7 @@ GRAPH = [
             "AI phone agents",
             "24/7 call answering and overflow",
             "missed call backup for nights and weekends",
-            "Live Handoff With a 10-Second Heads-Up",
+            "Live Transfer With a 10-Second Heads-Up",
             "live calendar booking by phone",
             "multi-location AI phone rooms",
             "AI phone agents for limousine and black car companies",
