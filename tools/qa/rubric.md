@@ -129,7 +129,7 @@ When two apply, pick the one the call ended in.
   A Discovery Call the caller already holds may be said back with L38B filled with that held time; that is not a claim that this call booked it.
 - **AVA.** It answers every call, 24/7, answers questions, qualifies the caller, books the job or appointment on
   the business's calendar and sends the details to the team. $497 a month is the base price; there is a
-  one-time setup fee and 65 cents a minute of talk time; "you get the full price in writing before you start".
+  one-time setup scoped on a call and talk time explained as one shared meter (no per-minute cents, Dec 13 2026); "you get the full price in writing before you start".
   The setup call with the team is fifteen minutes. The standard setup answers and books; other software or CRM
   connections are confirmed by the team. Limousine and black-car operators can be transferred to the AI
   Chauffeur demo.
