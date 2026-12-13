@@ -450,3 +450,10 @@ body.t27.motion-ok .rv.in{opacity:1;transform:none}
 .t27 .xv-snd[aria-pressed="true"]{background:var(--acc);color:#fff}
 .t27 .xv-snd:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (max-width:767px){.t27 .xv-snd{position:static;display:block;width:100%;margin-top:12px}}
+/* preview switcher bar (noindex previews only) */
+.t27 .pvbar{background:#090A0D;color:#F8F9FA;font-size:14px}
+.t27 .pvbar .wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.t27 .pvbar span{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:#B4BAC6;margin-right:6px}
+.t27 .pvbar a{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:#F8F9FA;text-decoration:none}
+.t27 .pvbar a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--acc)}
+.t27 .pvbar a:focus-visible{outline:2px solid #fff;outline-offset:-4px}

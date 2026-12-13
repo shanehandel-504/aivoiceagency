@@ -275,6 +275,7 @@ def page(b):
     w('<style>@font-face{font-family:"Geist";src:url("%sgeist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"JetBrains Mono";src:url("%sjetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}</style>' % (b["fonts"], b["fonts"]))
     w('<link rel="stylesheet" href="%s?v=%s">\n</head>\n<body class="t27">\n<a class="skip" href="#main">Skip to the page</a>' % (b["css"], V))
     # nav
+    w('<nav class="pvbar" aria-label="Preview pages"><div class="wrap"><span>Preview</span><a href="https://aivoiceagency.ai/preview-unified/"%s>AVA</a><a href="https://ai100x.ai/preview-unified/"%s>AI100X</a><a href="https://aichauffeur.ai/preview-unified/">AI Chauffeur</a><a href="https://aivoiceagency.ai/look/">All 13 previews</a></div></nav>' % ((' aria-current="page"', '') if b["brand"] == "ava" else ('', ' aria-current="page"')))
     w('<header class="nav"><div class="wrap"><a class="brand" href="#top" aria-label="%s">%s</a><nav aria-label="Main"><a href="#flow">How It Works</a><a href="#livecheck">Live Map</a><a href="#price">Pricing &amp; Dashboards</a><a href="tel:+14142408930" data-event="tel_tap_nav">Call Live</a><a class="btn pri" href="%s" data-event="book_click_nav">Book Discovery Call</a></nav></div></header>' % (E(b["name"]), b["mark"], b["book"]))
     w('<main id="main">')
     # ---- band 1
