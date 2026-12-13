@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Command Board · A to Z</title>
+<style>
+:root{--ink:#0a0a0f;--mute:#5b6070;--line:#e3e5ea;--bg:#f7f7f5;--card:#fff;--red:#d7261e;--green:#16a34a;--amber:#b45309;--blue:#1d4ed8;--gray:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:.95rem}
+.tabs{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.tab{flex:1;min-height:48px;border:2px solid var(--ink);background:#fff;border-radius:12px;font-weight:700;font-size:1rem;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.panel[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-size:.85rem}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.progress{font-size:.9rem;color:var(--mute);margin:0 0 8px}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:48px}
+.item input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--green)}
+.item .n{font-weight:700;color:var(--mute);min-width:1.6em}
+.item .body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.item .d{color:var(--mute);font-size:.92rem;overflow-wrap:anywhere}
+.item input:checked ~ .body strong{text-decoration:line-through;color:var(--mute)}
+.tag{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:6px;color:#fff}
+.tag.done{background:var(--green)} .tag.claude-ready{background:var(--blue)} .tag.needs-shane-tap{background:var(--red)} .tag.parked{background:var(--gray)}
+.proof{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+.proof header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.proof h3{margin:0;font-size:1.05rem}
+.note{color:var(--mute);font-size:.9rem;margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0}
+.copy{min-height:48px;min-width:96px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:800;cursor:pointer}
+.copy.ok{background:var(--green)}
+footer{color:var(--mute);font-size:.8rem;margin:24px 0}
+@media(min-width:1024px){.wrap{padding:32px} h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Command Board · A to Z</h1>
+<p class="sub">Updated Dec 13 2026 · fastest cash first · Neutral labels only. Full details live in the private board on Shane's PC.</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="tab-todo" aria-selected="true" aria-controls="p-todo">1 · To-Do</button>
+<button class="tab" role="tab" id="tab-proof" aria-selected="false" aria-controls="p-proof">2 · Proofs</button>
+</div>
+<section class="panel" id="p-todo" role="tabpanel">
+<div class="chips"><button class="chip on" data-f="ALL">ALL · 37</button><button class="chip" data-f="NEEDS SHANE TAP">NEEDS SHANE TAP · 20</button><button class="chip" data-f="CLAUDE READY">BUILD READY · 4</button><button class="chip" data-f="DONE">DONE · 8</button><button class="chip" data-f="PARKED">PARKED · 5</button></div>
+<p class="progress" id="progress"></p>
+<ol class="list">
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="lead1-reset"><span class="n">1</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Warm lead · Sprinter fleet franchise · Midwest · send the $497/month reset email</strong><span class="d">Draft is ready in Gmail Drafts. The earlier email was the old scope answers; this reset has not been sent.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="lead2-call"><span class="n">2</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Warm lead · limo fleet · Arkansas · call back, then send the follow-up email</strong><span class="d">Phone script and follow-up email are ready in the private board and Gmail Drafts. The To line stays empty until the call gives the right email.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="lead3-email"><span class="n">3</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Warm lead · neighbor vet clinic · Wisconsin · send the neighbor email or stop by</strong><span class="d">Draft is ready in Gmail Drafts, strictly under AI Voice Agency.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="forum-a"><span class="n">4</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Forum reply · home-services agency buyer · two packages</strong><span class="d">Reply is written with every bracket filled. Two lines need a quick true-or-false check before it is pasted.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="forum-b"><span class="n">5</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Forum reply · home-services web agency · ongoing builder</strong><span class="d">Reply is ready to paste.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="radar-94-102"><span class="n">6</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Buyer radar · 9 more verified buyer posts to review</strong><span class="d">Replies are drafted. Pick the ones that fit.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="deadline-offer"><span class="n">7</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Platform deadline rescue offer · words ok on three cards</strong><span class="d">Three paid offer cards are drafted and wait on a words ok.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="openers"><span class="n">8</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Pasteboard Section 1 · send the ready openers</strong><span class="d">22 ready messages are on the private pasteboard.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="marketplace"><span class="n">9</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Marketplace blitz · post the 6 profiles</strong><span class="d">Paste blocks and thumbnails are ready.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="citations"><span class="n">10</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Top 10 free citation listings · submit</strong><span class="d">Prefill board is ready; nothing has been submitted.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="drip-tap"><span class="n">11</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Speed-to-lead drip · words ok, then run the test-tap checklist</strong><span class="d">Workflow is built and switched off. Nothing has been sent.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="test-booking"><span class="n">12</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>One test booking on the limo site + yes or no on brand-aware reminder wording</strong><span class="d">Proves the new brand field on the shared calendar.</span></span></label></li>
+<li class="item" data-tag="CLAUDE READY"><label><input type="checkbox" data-id="book-bug"><span class="n">13</span><span class="body"><span class="tag claude-ready">BUILD READY</span><strong>Fix the mobile calendar on the main booking page and the third site</strong><span class="d">Same fix that already shipped on the limo site.</span></span></label></li>
+<li class="item" data-tag="CLAUDE READY"><label><input type="checkbox" data-id="capture-desk"><span class="n">14</span><span class="body"><span class="tag claude-ready">BUILD READY</span><strong>Limo capture line · fix booking path and number readback, then retire the old price line</strong><span class="d">Draft fix is next; the live line stays as is until a typed yes.</span></span></label></li>
+<li class="item" data-tag="CLAUDE READY"><label><input type="checkbox" data-id="aic-live"><span class="n">15</span><span class="body"><span class="tag claude-ready">BUILD READY</span><strong>Limo demo line · fix 4 test misses on the next version</strong><span class="d">Current live version stays on until the fixes pass.</span></span></label></li>
+<li class="item" data-tag="CLAUDE READY"><label><input type="checkbox" data-id="for-pages"><span class="n">16</span><span class="body"><span class="tag claude-ready">BUILD READY</span><strong>Private noindex pitch pages for warm leads (in flight today)</strong><span class="d">Being built in a parallel lane.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="trust-lines"><span class="n">17</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Keep or rewrite the remaining &#x27;never made up&#x27; trust lines</strong><span class="d">One word and the sweep runs.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="maps-key"><span class="n">18</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Add the maps key in the hosting dashboard</strong><span class="d">Until then the map runs its free preset.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="ai100x-gsc"><span class="n">19</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Verify the third site in Search Console</strong><span class="d">Steps are written up.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="reindex"><span class="n">20</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Request indexing on the 5 city hub pages</strong><span class="d">Button lives in the Search Console screen only.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="social-hide"><span class="n">21</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Archive 8 old social posts on the phone · decide 4 old reels</strong><span class="d">Phone app only.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="voice-key"><span class="n">22</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Refresh one expired tool key in the secrets vault</strong><span class="d">Needed for a local tool.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="sub-cancel"><span class="n">23</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Review one subscription cancel checklist</strong><span class="d">Nothing has been cancelled.</span></span></label></li>
+<li class="item" data-tag="NEEDS SHANE TAP"><label><input type="checkbox" data-id="video-engine"><span class="n">24</span><span class="body"><span class="tag needs-shane-tap">NEEDS SHANE TAP</span><strong>Video engine · yes or no on one paid tool, install one free tool</strong><span class="d">Waiting on a typed yes.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="pr25"><span class="n">25</span><span class="body"><span class="tag done">DONE</span><strong>Limo site Wave-2 subpages merged</strong><span class="d">Merged today.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="pr96"><span class="n">26</span><span class="body"><span class="tag done">DONE</span><strong>Main site Wave-2 subpages merged</strong><span class="d">Merged today.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="aic-book"><span class="n">27</span><span class="body"><span class="tag done">DONE</span><strong>Limo site booking calendar fixed on phones</strong><span class="d">Checked live on a phone-size screen.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="hours"><span class="n">28</span><span class="body"><span class="tag done">DONE</span><strong>Booking hours set to 1:00 to 7:00 PM Central everywhere</strong><span class="d">Read back on every calendar.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="callback-fix"><span class="n">29</span><span class="body"><span class="tag done">DONE</span><strong>Booking rail shows the caller&#x27;s real callback number</strong><span class="d">Published and read back.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="prs-88-95"><span class="n">30</span><span class="body"><span class="tag done">DONE</span><strong>Main site Wave 1, positive-only sweep, new explainer, preview pages</strong><span class="d">Merged with rollback notes.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="lead1-first"><span class="n">31</span><span class="body"><span class="tag done">DONE</span><strong>Sprinter fleet lead · first scope email</strong><span class="d">Sent earlier; the reset email is separate.</span></span></label></li>
+<li class="item" data-tag="DONE"><label><input type="checkbox" data-id="radar"><span class="n">32</span><span class="body"><span class="tag done">DONE</span><strong>Daily 7 AM buyer radar scheduled</strong><span class="d">Read-only.</span></span></label></li>
+<li class="item" data-tag="PARKED"><label><input type="checkbox" data-id="lead4-parked"><span class="n">33</span><span class="body"><span class="tag parked">PARKED</span><strong>Powersports dealer · Wisconsin · pilot plan</strong><span class="d">Parked.</span></span></label></li>
+<li class="item" data-tag="PARKED"><label><input type="checkbox" data-id="aic-rebuild"><span class="n">34</span><span class="body"><span class="tag parked">PARKED</span><strong>Limo demo line modular rebuild</strong><span class="d">After the first client.</span></span></label></li>
+<li class="item" data-tag="PARKED"><label><input type="checkbox" data-id="stage2-ads"><span class="n">35</span><span class="body"><span class="tag parked">PARKED</span><strong>Stage 2 paid ads pack</strong><span class="d">Staged at zero spend.</span></span></label></li>
+<li class="item" data-tag="PARKED"><label><input type="checkbox" data-id="paid-maps"><span class="n">36</span><span class="body"><span class="tag parked">PARKED</span><strong>Paid map modes</strong><span class="d">Parked.</span></span></label></li>
+<li class="item" data-tag="PARKED"><label><input type="checkbox" data-id="ideas"><span class="n">37</span><span class="body"><span class="tag parked">PARKED</span><strong>Ideas vault (design polish, glass themes, future AI)</strong><span class="d">Nothing started.</span></span></label></li>
+</ol>
+</section>
+<section class="panel" id="p-proof" role="tabpanel" hidden>
+<article class="proof"><header><h3>Proof A · Warm lead · Sprinter fleet franchise · Midwest — $497/month + talk time reset email</h3></header><p class="note">Full word-for-word proof is in PASTE\COMMAND-BOARD.html and in Gmail Drafts.</p></article>
+<article class="proof"><header><h3>Proof B · Warm lead · neighbor vet clinic · Wisconsin — $497/month + talk time neighbor email</h3></header><p class="note">Full word-for-word proof is in PASTE\COMMAND-BOARD.html and in Gmail Drafts.</p></article>
+<article class="proof"><header><h3>Proof C1 · Warm lead · limo fleet · Arkansas — dispatch call-back phone script</h3></header><p class="note">Full word-for-word proof is in PASTE\COMMAND-BOARD.html.</p></article>
+<article class="proof"><header><h3>Proof C2 · Warm lead · limo fleet · Arkansas — follow-up email after the call</h3></header><p class="note">Full word-for-word proof is in PASTE\COMMAND-BOARD.html and in Gmail Drafts.</p></article>
+<article class="proof"><header><h3>Proof D · Forum reply — home-services agency buyer, two packages</h3></header><p class="note">Full word-for-word proof is in PASTE\COMMAND-BOARD.html.</p></article>
+<article class="proof"><header><h3>Proof E · Forum reply — home-services web agency, ongoing builder</h3></header><p class="note">Full word-for-word proof is in PASTE\COMMAND-BOARD.html.</p></article>
+</section>
+<footer>Checkboxes are saved in this browser only. Nothing on this board sends, posts or pays anything.</footer>
+</div>
+<script>
+(function(){
+var KEY="cb-public-v1",state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
+var boxes=document.querySelectorAll('input[type=checkbox][data-id]');
+function prog(){var d=0;boxes.forEach(function(b){if(b.checked)d++});document.getElementById("progress").textContent=d+" of "+boxes.length+" ticked";}
+boxes.forEach(function(b){b.checked=!!state[b.dataset.id];b.addEventListener("change",function(){state[b.dataset.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}prog();});});
+prog();
+var tabs=document.querySelectorAll(".tab");
+tabs.forEach(function(t){t.addEventListener("click",function(){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});});});
+var chips=document.querySelectorAll(".chip");
+chips.forEach(function(c){c.addEventListener("click",function(){chips.forEach(function(x){x.classList.toggle("on",x===c)});var f=c.dataset.f;document.querySelectorAll(".item").forEach(function(li){li.hidden=!(f==="ALL"||li.dataset.tag===f);});});});
+document.querySelectorAll(".copy").forEach(function(btn){btn.addEventListener("click",function(){var t=document.getElementById(btn.dataset.target).textContent;
+function ok(){btn.textContent="COPIED";btn.classList.add("ok");setTimeout(function(){btn.textContent="COPY";btn.classList.remove("ok")},1500)}
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}
+function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove();}
+});});
+})();
+</script>
+</body>
+</html>
