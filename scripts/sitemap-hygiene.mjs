@@ -320,7 +320,8 @@ async function auditHost(cfg) {
       missingFile.push({ loc, tried: cands });
     } else if (lastmod) {
       const gitDate = gitLastContentDate(src);
-      if (gitDate && gitDate !== lastmod) {
+      // lastmod is the full git timestamp since stamp-sitemap.mjs (Sep 28 2026); the day is what must agree.
+      if (gitDate && gitDate.slice(0, 10) !== lastmod.slice(0, 10)) {
         staleLastmod.push({ loc, src, lastmod, gitDate });
       }
     }
