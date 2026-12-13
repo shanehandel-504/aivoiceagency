@@ -112,6 +112,7 @@
     if (c.a) d.appendChild(el('p', null, c.a));
     if (c.steps) { var ol = el('ol'); c.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); }); d.appendChild(ol); }
     if (c.calc && D.calcs[c.calc]) d.appendChild(calcCard(c));
+    if (window.AskGrounding) window.AskGrounding.render(d, c); /* web source chips, only on live web answers */
     var qt = el('p', 'fib-quiet'); qt.innerHTML = QUIET_HTML; d.appendChild(qt);
     var old = out.querySelector('[data-id="' + c.id + '"]'); if (old) out.removeChild(old);
     out.insertBefore(d, out.firstChild);
@@ -139,7 +140,7 @@
     var done = false, ctl = window.AbortController ? new AbortController() : null;
     function fin(j) {
       if (done) return; done = true;
-      if (j && j.ok && j.reply && j.mode !== 'fallback') render({ id: 'api', a: j.reply }, text);
+      if (j && j.ok && j.reply && j.mode !== 'fallback') render({ id: 'api', a: j.reply, sources: j.sources, suggest: j.suggest }, text);
       else render(local || { id: 'none', a: j && j.reply ? j.reply : D.fallback }, text);
     }
     setTimeout(function () { if (ctl) ctl.abort(); fin(null); }, 6000);
