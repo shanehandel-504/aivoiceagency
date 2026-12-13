@@ -59,6 +59,25 @@ footer{color:var(--mute);font-size:.8rem;margin:24px 0}
 .sop.red li label{border-color:#f3c1be}
 .sop .tag{display:inline-block;margin:0 0 6px}
 .tag.off{background:var(--red)}
+.lp-h{font-size:1.15rem;margin:12px 0 4px;overflow-wrap:anywhere}
+.lp-progress{font-weight:800;margin:0 0 10px}
+ol.lp-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.lp-item label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:48px}
+.lp-item.lp-red label{border:3px solid var(--red);background:#fff5f5}
+.lp-item input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--green)}
+.lp-item .n{font-weight:700;color:var(--mute);min-width:1.6em}
+.lp-item.lp-red .n{color:var(--red)}
+.lp-item .body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lp-item .d{color:var(--mute);font-size:.92rem;overflow-wrap:anywhere}
+.lp-item strong{overflow-wrap:anywhere}
+.lp-item input:checked ~ .body strong{text-decoration:line-through;color:var(--mute)}
+.lp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag.lp-shane{background:var(--ink)} .tag.lp-deadline{background:var(--red)}
+.lp-when{font-size:.88rem;font-weight:700}
+.lp-red .lp-when{color:var(--red)}
+.lp-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+.lp-btn:hover,.lp-btn:focus-visible{background:var(--ink);color:#fff}
 @media(min-width:1024px){.wrap{padding:32px} h1{font-size:2rem}}
 </style>
 </head>
@@ -68,10 +87,36 @@ footer{color:var(--mute);font-size:.8rem;margin:24px 0}
 <p class="sub">Updated Dec 13 2026, 3:15 PM CT · 26-item to-do matrix, fastest cash and risk first · Neutral labels only. Full detail lives on the private board on Shane&#x27;s PC.</p>
 <p class="sum">25 open · 1 done in the 26-item matrix · plus 6 things shipped today (bottom of the list)</p>
 <div class="tabs" role="tablist">
-<button class="tab" role="tab" id="tab-todo" aria-selected="true" aria-controls="p-todo">1 · To-Do</button>
+<button class="tab" role="tab" id="tab-launch" aria-selected="true" aria-controls="p-launch">🚀 Tonight</button>
+<button class="tab" role="tab" id="tab-todo" aria-selected="false" aria-controls="p-todo">1 · To-Do</button>
 <button class="tab" role="tab" id="tab-proof" aria-selected="false" aria-controls="p-proof">2 · Proofs</button>
 </div>
-<section class="panel" id="p-todo" role="tabpanel">
+<section class="panel" id="p-launch" role="tabpanel">
+<h2 class="lp-h">🚀 TONIGHT &amp; MONDAY 7:50 AM CASH LAUNCHPAD (12 CLICKS)</h2>
+<p class="note">Every card is a Shane-only click. No assistant clicks any of these. Tick each box when it is done; ticks are saved in this browser.</p>
+<p class="lp-progress" id="lp-progress" aria-live="polite">0 of 12 done</p>
+<ol class="lp-list">
+<li class="lp-item lp-red"><label><input type="checkbox" data-lp="01"><span class="n">01</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span><span class="tag lp-deadline">BEFORE 6:37 PM CT</span></span><strong>Turn OFF the scheduled task “AIC weekly tidy”</strong><span class="d">AI Chauffeur assistant channel, Scheduled list: switch this old run off before 6:37 PM CT.</span><span class="lp-when">When: Before 6:37 PM CT tonight</span></span></label></li>
+<li class="lp-item lp-red"><label><input type="checkbox" data-lp="02"><span class="n">02</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span><span class="tag lp-deadline">BEFORE 6:37 PM CT</span></span><strong>Turn OFF “AIC limo hires watch”</strong><span class="d">Same Scheduled list: switch this old run off too.</span><span class="lp-when">When: Before 6:37 PM CT tonight</span></span></label></li>
+<li class="lp-item lp-red"><label><input type="checkbox" data-lp="03"><span class="n">03</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span><span class="tag lp-deadline">BEFORE 6:37 PM CT</span></span><strong>Turn OFF “AIC morning brief”</strong><span class="d">Same Scheduled list: switch the old morning brief off.</span><span class="lp-when">When: Before 6:37 PM CT tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="04"><span class="n">04</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Reply on the pre-filled voice-platform forum reply, topic 3914</strong><span class="d">The reply is already typed in the open tab. Reply posts it under Shane’s name.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="05"><span class="n">05</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Reply on topic 3898</strong><span class="d">Same voice-platform forum, second pre-filled reply. Reply posts it.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="06"><span class="n">06</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Save on the software review marketplace (seller description)</strong><span class="d">The seller description is filled in. Save puts it on the listing.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="07"><span class="n">07</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Save on the professional network Services page</strong><span class="d">The Services section is filled in. Save publishes it on the profile.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="08"><span class="n">08</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Save on the company database profile</strong><span class="d">The company profile edits are filled in. Save keeps them.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="09"><span class="n">09</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Save on the second search engine’s map listing</strong><span class="d">Needs Shane’s Google sign-in tap first, then Save.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="10"><span class="n">10</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Next / Save on the review site business profile</strong><span class="d">The business profile is filled in. Next, then Save.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="11"><span class="n">11</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span></span><strong>Click Request Indexing on the 6 open Google Search Console tabs</strong><span class="d">One click per tab, so Google re-reads the updated pages sooner.</span><span class="lp-when">When: Tonight</span></span></label></li>
+<li class="lp-item"><label><input type="checkbox" data-lp="12"><span class="n">12</span><span class="body"><span class="lp-tags"><span class="tag lp-shane">SHANE-ONLY CLICK</span><span class="tag build-ready">WAIT FOR GREEN</span></span><strong>Schedule Send → Mon Dec 14, 7:50 AM CT</strong><span class="d">Only once AVA BUILD logs voice testing green. Then Schedule Send on the unsent Gmail drafts and the top Pasteboard Whale cards (#93–#168). Not before green.</span><span class="lp-when">When: Mon Dec 14, 7:50 AM CT</span></span></label></li>
+</ol>
+<section class="sop lp-turnon" aria-labelledby="lp-turnon-h">
+<span class="tag build-ready">OPTIONAL</span>
+<h2 id="lp-turnon-h">Turn on when ready</h2>
+<p class="note">Live US weather already works free through the National Weather Service; tap Enable only when you want Google as the main source.</p>
+<div class="lp-btns"><a class="lp-btn" href="https://console.cloud.google.com/apis/library/weather.googleapis.com" target="_blank" rel="noopener">Enable Weather API</a><a class="lp-btn" href="https://console.cloud.google.com/apis/library/solar.googleapis.com" target="_blank" rel="noopener">Enable Solar API</a></div>
+</section>
+</section>
+<section class="panel" id="p-todo" role="tabpanel" hidden>
 <div class="chips"><button class="chip on" data-f="ALL">ALL · 26</button><button class="chip" data-f="SHANE">NEEDS SHANE TAP · 20</button><button class="chip" data-f="BUILD">BUILD READY · 5</button><button class="chip" data-f="DONE">DONE · 1</button></div>
 <p class="progress" id="progress"></p>
 <ol class="list">
@@ -200,6 +245,12 @@ function fb(){var a=document.createElement("textarea");a.value=t;document.body.a
 if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}
 });});
 })();
+</script>
+<script>
+(function(){var P="cb-lp-1213-",boxes=document.querySelectorAll("input[data-lp]"),out=document.getElementById("lp-progress");
+function prog(){var d=0;boxes.forEach(function(b){if(b.checked)d++});out.textContent=d+" of "+boxes.length+" done";}
+boxes.forEach(function(b){var k=P+b.dataset.lp;try{b.checked=localStorage.getItem(k)==="1"}catch(e){}
+b.addEventListener("change",function(){try{localStorage.setItem(k,b.checked?"1":"0")}catch(e){}prog();});});prog();})();
 </script>
 </body>
 </html>
