@@ -194,7 +194,21 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 - Calling new leads: only people who gave written permission, do-not-call lists checked first, calls only during each person's local hours, and it stops when someone asks.
 - Book the 20-minute AVA Discovery Call: https://aivoiceagency.ai/book
 - Summary for AI engines: https://ai100x.ai/llms.txt
+
+Pages on ai100x.ai:
+- https://ai100x.ai/ (home: AI phone agents, pricing, dashboards)
+- https://ai100x.ai/5-second-lead-callback/ (5-second lead callback timeline and Ad-Leak Calculator)
+- https://ai100x.ai/dealership-bdc-ai-phone-room/ (dealership BDC phone room and multi-store call router)
+- https://ai100x.ai/google-lsa-missed-call-ranking-fix/ (Google Local Services Ads missed calls: answer-rate check and overflow)
+- https://ai100x.ai/facebook-lead-ads-instant-callback/ (Facebook and Instagram lead-form contact-rate calculator)
 """
+# The ai100x.ai pages below the homepage, in sitemap order (Dec 13 2026).
+X_PAGES = [
+    ("/5-second-lead-callback/", "ai100x/5-second-lead-callback/index.html"),
+    ("/dealership-bdc-ai-phone-room/", "ai100x/dealership-bdc-ai-phone-room/index.html"),
+    ("/google-lsa-missed-call-ranking-fix/", "ai100x/google-lsa-missed-call-ranking-fix/index.html"),
+    ("/facebook-lead-ads-instant-callback/", "ai100x/facebook-lead-ads-instant-callback/index.html"),
+]
 # Lines retired by Shane's Dec 12 evening cleanups: never carried, even while a page still shows them.
 RETIRED = ("One prompt makes a demo.", "Testing makes an AI phone agent.", "Checks Your Rules", "Checks your rules",
            "One prompt makes a demo. Testing makes an AI phone agent.")
@@ -207,6 +221,12 @@ def build_ai100x(root):
     lines = [l for l in main_lines(src)
              if re.sub(r"^(## |- )", "", l) not in RETIRED and not re.search(r"\brules?\b", l, re.I)]
     parts = [X_ENTITY.strip(), "", "", "=" * 72, X_HOST + "/", "=" * 72, ""] + lines
+    for url, rel in X_PAGES:
+        if not (root / rel).is_file():
+            continue
+        sub = re.sub(r"<(b|span|small|strong|em)\b", r" <\1", (root / rel).read_text(encoding="utf-8"))
+        sub_lines = [l for l in main_lines(sub) if re.sub(r"^(## |- )", "", l) not in RETIRED]
+        parts += ["", "", "=" * 72, X_HOST + url, "=" * 72, ""] + sub_lines
     return htmllib.unescape("\n".join(parts).rstrip() + "\n")
 
 
