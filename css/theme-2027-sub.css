@@ -1,0 +1,123 @@
+/* theme-2027-sub.css · Wave 1 subpage layer (Dec 13 2026)
+   Loads LAST, right after /css/theme-2027.css, on the pages listed in tools/stamp.py WAVE1.
+   Those pages open as <html data-theme="light" data-t27="wave1">, so every measured
+   light-theme fix in bridge.css / circulant.css / styles.css already applies; this file
+   re-points the shared tokens to the AVA 2027 signature palette (Porsche GT3 Vermilion,
+   daylight) and restyles the shared chrome. No page HTML, copy, heading, schema or URL
+   is changed by it. Remove a page from WAVE1 and re-stamp to put it back.
+   Contrast, measured on daylight #F8F9FA / card #FFFFFF:
+     ink #090A0D 19.3:1 · body #344054 10.0:1 · muted #475467 7.4:1
+     vermilion text #C42B1A 5.4:1 (accent text and links) · emerald text #15803D 4.9:1
+     white on ink fill 19.9:1 · white on #C42B1A fill 5.7:1
+   Accent #E63926 carries rules, bars and focus marks only (never body-size text). */
+
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+
+html[data-t27][data-theme]{
+  /* CIRCULANT tokens */
+  --void:#F8F9FA; --void-raise:#FFFFFF; --ink:#090A0D; --matter:#090A0D;
+  --ink-mute:#475467; --dim:rgba(9,10,13,.66);
+  --cyan:#C42B1A; --cyan-bright:#A32314; --cyan-active:#A32314;
+  --live-green:#C42B1A; --live-green-bright:#A32314;
+  --gold:#090A0D; --gold-bright:#090A0D; --violet:#C42B1A; --violet-bright:#A32314;
+  --danger:#B42318;
+  --line:#E3E3DE; --line-strong:rgba(230,57,38,.45);
+  --canvas:#F8F9FA; --panel:#FFFFFF; --text:#090A0D; --body-dim:#344054; --neutral:#475467;
+  --green:#C42B1A; --status-booked:#15803D; --amber:#8A5A00; --red:#B42318;
+  --paper:#F8F9FA; --paper-ink:#090A0D; --light-link:#C42B1A;
+  /* BRIDGE chrome tokens */
+  --bz-void:#F8F9FA; --bz-ink:#090A0D; --bz-cyan:#C42B1A; --bz-pulse:#E63926;
+  --bz-line:#E3E3DE; --bz-surface:#FFFFFF; --ink-2:#475467;
+  /* type + shape */
+  --font-display:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --font-body:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius-md:14px; --radius-lg:14px; --tap:48px;
+  /* no smoked glass: flat white cards */
+  --glass-fill:#FFFFFF; --glass-border:1px solid #E3E3DE; --glass-blur:0px;
+  --gx-fill:#FFFFFF; --gx-blur:0px; --gx-edge:none;
+  color-scheme:light;
+}
+html[data-t27] body{background:#F8F9FA;color:#344054;font-family:var(--font-body);font-weight:400;-webkit-font-smoothing:antialiased}
+
+/* No blur, no haze, no glow anywhere on a converted page (DEC 12 RULES 6) */
+html[data-t27] *,html[data-t27] *::before,html[data-t27] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+
+/* Geist over any hard-coded display face; mono stays for the small // labels */
+html[data-t27] :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.btn-primary,.btn-outline,.btn-secondary,.cta,.section-title){font-family:var(--font-display)}
+html[data-t27] :is(h1,h2,h3,h4){color:#090A0D;letter-spacing:-.03em}
+html[data-t27] :is(p,li,dd,td){font-weight:400}
+
+/* ---------- nav: crisp white bar, ink type, ink pill CTA ---------- */
+html[data-t27] .bs-theme{display:none}
+html[data-t27] .bnav{background:#FFFFFF;border-bottom:1px solid #E3E3DE;font-family:var(--font-body)}
+html[data-t27] .bnav-brand,html[data-t27] .bnav-top{color:#090A0D}
+html[data-t27] .bnav-top:hover{color:#C42B1A}
+html[data-t27] .bnav-drop{background:#FFFFFF;border-color:#E3E3DE;box-shadow:0 12px 32px rgba(9,10,13,.10)}
+html[data-t27] .bnav-drop a{color:#090A0D}
+html[data-t27] .bnav-drop a:hover{background:#FCEAE7;color:#090A0D}
+html[data-t27] .bnav-cta{background:#090A0D;border-color:#090A0D;color:#FFFFFF;border-radius:999px}
+html[data-t27] .bnav-cta:hover{background:#2A2D36;border-color:#2A2D36;color:#FFFFFF}
+html[data-t27] .bnav-tel{color:#090A0D}
+html[data-t27] .bnav-tel:hover{color:#C42B1A}
+html[data-t27] .bnav-burger{border-color:#C9CDD4;color:#090A0D;border-radius:999px}
+
+/* price strip: Warm Stone tint band */
+html[data-t27] .bprice{background:#F2F2EE;border-bottom:1px solid #E3E3DE;color:#344054}
+html[data-t27] .bprice-line b,html[data-t27] .bprice-cards b{color:#090A0D}
+html[data-t27] .bprice-line i{color:#8A94A6}
+html[data-t27] .bprice-cards{background:#E3E3DE;border-color:#E3E3DE}
+html[data-t27] .bprice-cards li{background:#FFFFFF;color:#344054}
+html[data-t27] .bprice-more summary,html[data-t27] .bprice-body a{color:#090A0D}
+
+/* breadcrumbs */
+html[data-t27] .bcrumb{color:#475467;font-family:var(--font-body)}
+html[data-t27] .bcrumb .bc-here{color:#090A0D}
+
+/* ---------- buttons: pill shapes, ink primary (the 2027 homepage button set) ---------- */
+html[data-t27] :is(.btn-primary,.cta,.btn-cta,.cta-btn,.bf-book,.bbook,.cx-btn--go){background:#090A0D!important;color:#FFFFFF!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;font-weight:600;letter-spacing:0;text-transform:none}
+html[data-t27] :is(.btn-primary,.cta,.btn-cta,.cta-btn,.bf-book,.bbook,.cx-btn--go):hover{background:#2A2D36!important;border-color:#2A2D36!important;color:#FFFFFF!important;transform:none}
+html[data-t27] :is(.btn-outline,.btn-ghost,.bf-tel,.bcall,.cx-btn:not(.cx-btn--go)){background:transparent!important;color:#090A0D!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;font-weight:600}
+html[data-t27] :is(.btn-outline,.btn-ghost,.bf-tel,.bcall,.cx-btn:not(.cx-btn--go)):hover{background:#090A0D!important;color:#FFFFFF!important}
+html[data-t27] .btn-secondary{color:#090A0D;border-color:#E63926;font-family:var(--font-body);letter-spacing:.02em}
+html[data-t27] .btn-secondary:hover{color:#C42B1A}
+html[data-t27] :is(.btn-primary,.btn-outline,.cta,.bf-book,.bf-tel):focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
+
+/* ---------- cards and panels: white on daylight, hairline, no glow ---------- */
+html[data-t27] :is(.card,.meta-block,.hero-meta,.glass,.panel,.tile,.faq-item,.price-card,.plan,.pricing-card,.answer-card,.q-card,.step,.calls-card){background:#FFFFFF;border-color:#E3E3DE;box-shadow:none;background-image:none}
+html[data-t27] .card:hover{border-color:#E63926;box-shadow:none;transform:none}
+html[data-t27] .hero-meta{border:1px solid #E3E3DE;border-top:4px solid #E63926;border-radius:14px}
+html[data-t27] .section-divider{background:#E3E3DE;height:1px}
+html[data-t27] .section-divider::before,html[data-t27] .section-divider::after{display:none}
+html[data-t27] .section-label,html[data-t27] .meta-label,html[data-t27] .marker{color:#C42B1A}
+html[data-t27] .hero h1 .accent,html[data-t27] .accent{color:#C42B1A}
+html[data-t27] :is(.section-title,.hero h1,main h1,main h2,main h3){text-transform:none}
+html[data-t27] .hero-sub,html[data-t27] .pain-text{color:#344054}
+html[data-t27] .hero-founder-line,html[data-t27] .hero-local-trust-line{color:#475467}
+html[data-t27] main a:not([class]){color:#090A0D;text-decoration-color:#E63926;text-underline-offset:3px}
+html[data-t27] main a:not([class]):hover{color:#C42B1A}
+
+/* page backgrounds painted by old dark helpers */
+html[data-t27] :is(main,.page,.wrap-dark,.section-dark,.band-dark){background-color:transparent}
+html[data-t27] .grid-bg,html[data-t27] .noise,html[data-t27] .scanlines,html[data-t27] .glow,html[data-t27] .orb{display:none}
+
+/* ---------- footer: Solid Obsidian (3-brand band + the shared link footer) ---------- */
+html[data-t27] .t27f .f360{padding:56px 0 40px;background:#090A0D}
+html[data-t27] .t27f .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+html[data-t27] .bfoot{background:#090A0D;border-top:1px solid #262A33;color:#CBD5E1;
+  --bz-ink:#F8FAFC; --ink-2:#CBD5E1; --neutral:#B4BAC6; --bz-cyan:#FFFFFF; --cyan:#FFFFFF; --bz-line:#262A33}
+html[data-t27] .bfoot :is(.bfoot-items a,.bfoot-areas a){color:#CBD5E1}
+html[data-t27] .bfoot :is(.bfoot-items a,.bfoot-areas a):hover{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+html[data-t27] .bfoot .bdot{background:#E63926}
+html[data-t27] .bfoot .bf-book{background:#FFFFFF!important;color:#090A0D!important;border-color:#FFFFFF!important}
+html[data-t27] .bfoot .bf-book:hover{background:#CBD5E1!important;border-color:#CBD5E1!important;color:#090A0D!important}
+html[data-t27] .bfoot .bf-tel{color:#F8FAFC!important;border-color:#6B7385!important}
+html[data-t27] .bfoot .bf-tel:hover{background:#FFFFFF!important;color:#090A0D!important;border-color:#FFFFFF!important}
+@media(max-width:820px){html[data-t27] .bfoot-col{border-bottom-color:#262A33}}
+
+/* mobile call bar: white thumb bar like the homepage */
+@media(max-width:820px){
+  html[data-t27] .bcallbar{background:#FFFFFF;border-top:1px solid #E3E3DE}
+  html[data-t27] .bcallbar a{min-height:48px}
+}
