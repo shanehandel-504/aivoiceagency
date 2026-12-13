@@ -46,11 +46,51 @@ HEAD = '''<!-- BRIDGE:HEAD -->
 PILL_CSS = '<link rel="stylesheet" href="/css/demo-pill.css">'
 
 
+# WAVE 1 · theme-2027 (Dec 13 2026, from the Drive "GLOBAL SUBPAGE CONVERSION PLAN").
+# Pages listed here load the 2027 token file plus the subpage bridge layer LAST in
+# BRIDGE:HEAD, carry data-theme="light" data-t27="wave1" on <html>, and get the 3-brand
+# colour-bar footer band above the shared link footer. One revert of this list (and a
+# stamp run) puts every page back. URLs, titles, metas, JSON-LD and body copy are not touched.
+THEME27_CSS = ('<link rel="stylesheet" href="/css/theme-2027.css">\n'
+               '<link rel="stylesheet" href="/css/theme-2027-sub.css">')
+WAVE1 = {
+    'pricing/index.html', 'book/index.html', 'home-services/index.html',
+    'plumber-answering-service/index.html', 'hvac-answering-service/index.html',
+    'electrician-answering-service/index.html', '24-hour-answering-service/index.html',
+    'medical-practices/index.html', 'professional-services/index.html', 'hospitality/index.html',
+    'ground-transportation/index.html', 'overview.html',
+    'milwaukee/index.html', 'madison/index.html', 'green-bay/index.html',
+    'waukesha/index.html', 'west-bend/index.html',
+    'milwaukee-hvac/index.html', 'milwaukee-plumbing/index.html', 'milwaukee-electrical/index.html',
+    'milwaukee-dental/index.html', 'milwaukee-roofing/index.html',
+    'answers/index.html', 'wisconsin-limo/index.html',
+}
+HTML_TAG_RE = re.compile(r'<html\b[^>]*>')
+
+
+def html_tag(c, page):
+    """Wave pages open as <html lang="en" data-theme="light" data-t27="wave1">; every
+    other page keeps (or gets back) a plain <html lang="en">."""
+    tag = '<html lang="en" data-theme="light" data-t27="wave1">' if page['f'] in WAVE1 else '<html lang="en">'
+    m = HTML_TAG_RE.search(c)
+    if not m or m.group(0) == tag:
+        return c
+    if page['f'] not in WAVE1 and 'data-t27' not in m.group(0):
+        return c   # never rewrite a non-wave page's own <html> attributes
+    return c[:m.start()] + tag + c[m.end():]
+
+
 def head_block(page):
-    """BRIDGE:HEAD, plus the demo-pill stylesheet on hub pages that carry a pill."""
-    if not page.get('pill'):
+    """BRIDGE:HEAD, plus the demo-pill stylesheet on hub pages that carry a pill, plus the
+    theme-2027 pair (last, so it wins) on WAVE1 pages."""
+    extra = []
+    if page.get('pill'):
+        extra.append(PILL_CSS)
+    if page['f'] in WAVE1:
+        extra.append(THEME27_CSS)
+    if not extra:
         return HEAD
-    return HEAD.replace('<!-- /BRIDGE:HEAD -->', PILL_CSS + '\n<!-- /BRIDGE:HEAD -->')
+    return HEAD.replace('<!-- /BRIDGE:HEAD -->', '\n'.join(extra) + '\n<!-- /BRIDGE:HEAD -->')
 
 
 NAV = '''<!-- BRIDGE:NAV -->
@@ -204,6 +244,20 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
   </div>
 </footer>
 <!-- /BRIDGE:FOOTER -->'''
+
+# The universal 3-brand colour-bar band (DEC 12 RULES 4). Same three cards, words and
+# links as the 2027 homepage footer; the brand signature bars come from theme-2027.css.
+# WAVE1 pages get it directly above the shared link footer, inside BRIDGE:FOOTER.
+BRAND3 = '''<div class="t27 t27f">
+<section class="band b-obs on-dark f360" aria-label="AI Voice Agency 3-brand footer"><div class="wrap">
+<div class="f360-label">One Wisconsin Operator · Three Focused AI Phone Platforms</div><nav class="f360-brands" aria-label="Our platforms"><a class="f360-card" href="https://aivoiceagency.ai/" aria-current="page"><strong>AI Voice Agency</strong><span>24/7 AI phone agents, appointment setters &amp; Live Transfer for local businesses</span></a><a class="f360-card" href="https://aichauffeur.ai/"><strong>AI Chauffeur</strong><span>24/7 trip intake &amp; rate-sheet AI phone agents for limo, black car &amp; charter fleets</span></a><a class="f360-card" href="https://ai100x.ai/"><strong>AI100X</strong><span>Multi-location AI phone rooms, 5-second consented ad-lead callbacks &amp; command dashboards</span></a></nav>
+</div></section>
+</div>'''
+FOOTER27 = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + BRAND3 + '\n', 1)
+
+
+def footer_block(page):
+    return FOOTER27 if page['f'] in WAVE1 else FOOTER
 
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 <div class="bcallbar" role="region" aria-label="Contact AVA">
@@ -378,6 +432,31 @@ def _register_answer_pages():
 _register_answer_pages()
 
 
+# --check (Dec 13 2026): build every page in memory and report drift without writing.
+# The ?v=<hash> cache token and the inline __ASSET_V literal are ignored, because they
+# change with every commit by design; anything else that differs is real drift.
+CHECK = False
+DRIFT = []
+_VNORM = re.compile(r"\?v=[0-9A-Za-z]+|(window\.__ASSET_V=')[^']*'")
+
+
+def _norm(s):
+    return _VNORM.sub(lambda m: (m.group(1) + "'") if m.group(1) else '?v=', s)
+
+
+def _commit(path, orig, new):
+    if new == orig:
+        return False
+    if CHECK:
+        if _norm(new) != _norm(orig):
+            DRIFT.append(os.path.relpath(path, ROOT).replace(os.sep, '/'))
+            return True
+        return False
+    with io.open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(new)
+    return True
+
+
 def crumb_html(trail):
     parts = ['<a href="/">Home</a>']
     for i, (label, href) in enumerate(trail):
@@ -480,11 +559,7 @@ def stamp(page):
     if kind == 'home2027':
         done = between(c, 'FOOTER', FOOTER)
         c = version_stamp(done if done is not None else c)
-        if c != orig:
-            with io.open(path, 'w', encoding='utf-8', newline='\n') as fh:
-                fh.write(c)
-            return True
-        return False
+        return _commit(path, orig, c)
     crumb = crumb_html(page['trail']) if page['trail'] else ''
     navblock = NAV + ('\n' + crumb if crumb else '')
 
@@ -514,17 +589,21 @@ def stamp(page):
             else:
                 c = re.sub(r'<body>', lambda m: '<body>\n' + navblock, c, count=1)
 
-    # --- footer ---
-    done = between(c, 'FOOTER', FOOTER)
+    # --- footer (WAVE1 pages: 3-brand colour-bar band + the shared link footer) ---
+    fb = footer_block(page)
+    done = between(c, 'FOOTER', fb)
     if done is not None:
         c = done
     else:
         if kind == 'home':
-            c = re.sub(r'<footer class="foot">[\s\S]*?</footer>', lambda m: FOOTER, c, count=1)
+            c = re.sub(r'<footer class="foot">[\s\S]*?</footer>', lambda m: fb, c, count=1)
         elif kind == 'circulant':
-            c = re.sub(r'<footer class="main-footer">[\s\S]*?</footer>', lambda m: FOOTER, c, count=1)
+            c = re.sub(r'<footer class="main-footer">[\s\S]*?</footer>', lambda m: fb, c, count=1)
         else:  # legal / insert / book — plain <footer>
-            c = re.sub(r'<footer[^>]*>[\s\S]*?</footer>', lambda m: FOOTER, c, count=1)
+            c = re.sub(r'<footer[^>]*>[\s\S]*?</footer>', lambda m: fb, c, count=1)
+
+    # --- <html> attributes (WAVE1 theme switch) ---
+    c = html_tag(c, page)
 
     # --- call bar (not on the homepage: it keeps its own richer sticky bar) ---
     if kind != 'home':
@@ -551,11 +630,7 @@ def stamp(page):
     # --- cache armor: version-stamp first-party asset URLs (last, over the whole page) ---
     c = version_stamp(c)
 
-    if c != orig:
-        with io.open(path, 'w', encoding='utf-8', newline='\n') as fh:
-            fh.write(c)
-        return True
-    return False
+    return _commit(path, orig, c)
 
 
 # These pages carry a hand-authored BRIDGE:HEAD (not regenerated by stamp(), since they
@@ -576,11 +651,7 @@ def version_only(page_f):
         c = fh.read()
     out = version_stamp(c)
     out = ASSET_V_RE.sub(lambda m: m.group(1) + VER + m.group(2), out)
-    if out != c:
-        with io.open(path, 'w', encoding='utf-8', newline='\n') as fh:
-            fh.write(out)
-        return True
-    return False
+    return _commit(path, c, out)
 
 
 def main():
@@ -602,14 +673,17 @@ def main():
     print('--- %d/%d version-only pages armored ---' % (vchanged, len(VERSION_ONLY)))
 
 
-USAGE = '''usage: python tools/stamp.py
+USAGE = '''usage: python tools/stamp.py [--check]
 
 Stamps every registered page in place: global nav / breadcrumbs / footer / call bar
 between the BRIDGE:* markers, plus the ?v=<git hash> cache token on first-party
 assets (PAGES and VERSION_ONLY). Run it from the repo root.
 
-It takes no options and has no dry run: a plain run rewrites the pages.
+A plain run rewrites the pages.
 
+  --check      dry run: build every page in memory, write nothing, list any page whose
+               stamped regions differ from the file (the ?v= cache token is ignored).
+               Exit 1 on drift, 0 when clean.
   -h, --help   show this message and exit (nothing is stamped)'''
 
 
@@ -622,10 +696,22 @@ def guard(argv):
     if '-h' in argv or '--help' in argv:
         print(USAGE)
         sys.exit(0)
+    if argv == ['--check']:
+        return
     sys.stderr.write('stamp.py: unknown argument: %s (nothing stamped)\n\n%s\n' % (' '.join(argv), USAGE))
     sys.exit(2)
 
 
 if __name__ == '__main__':
     guard(sys.argv[1:])
+    if sys.argv[1:] == ['--check']:
+        CHECK = True
+        main()
+        if DRIFT:
+            print('stamp --check: DRIFT on %d page(s):' % len(DRIFT))
+            for f in DRIFT:
+                print('  ' + f)
+            sys.exit(1)
+        print('stamp --check: clean (%d stamped + %d version-only pages match)' % (len(PAGES), len(VERSION_ONLY)))
+        sys.exit(0)
     main()

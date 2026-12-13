@@ -31,7 +31,8 @@
   }
   (function mountTheme() {
     var navEl = document.querySelector('.bnav');
-    if (!navEl || document.querySelector('.bs-theme')) return;
+    /* theme-2027 wave pages are daylight only: no dark/light toggle */
+    if (!navEl || document.querySelector('.bs-theme') || document.documentElement.hasAttribute('data-t27')) return;
     var saved;
     try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
     var btn = document.createElement('button');
