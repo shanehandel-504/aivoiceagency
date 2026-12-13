@@ -8,6 +8,18 @@
   var $$ = function (s, p) { return [].slice.call((p || document).querySelectorAll(s)); };
   if (!rm) window.addEventListener('load', function () { document.body.classList.add('motion-ok'); reveal(); });
 
+  /* ---- live call chips: Caller Need -> Your Hours & Prices -> Address Verified ->
+     Appointment Set or Level 2 Live Transfer -> Owner Text Sent, in step with the recording ---- */
+  var lc = document.querySelector('[data-lchips]'), lcItems = lc ? $$('li', lc) : [];
+  function chips(btn, frac) {
+    if (!lc) return;
+    var end = btn ? btn.getAttribute('data-end') : 'book';
+    lcItems.forEach(function (li) {
+      var alt = li.getAttribute('data-' + end); if (alt) li.lastChild.textContent = alt;
+      li.classList.toggle('on', !!btn && frac >= parseFloat(li.getAttribute('data-at')));
+    });
+  }
+
   /* ---- audio ---- */
   var V = '?v=20261212', cur = null;
   function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
@@ -22,13 +34,13 @@
     }
     function make() { /* the audio element is made on first tap, so the page loads no audio up front */
       a = document.createElement('audio'); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.src = src + V; b.parentNode.appendChild(a);
-      a.addEventListener('stop', function () { idle(); a.currentTime = 0; bar.style.width = '0'; label(); });
+      a.addEventListener('stop', function () { idle(); a.currentTime = 0; bar.style.width = '0'; label(); chips(null, 0); });
       a.addEventListener('loadedmetadata', label);
       a.addEventListener('waiting', function () { if (!a.paused) b.classList.add('wait'); });
       a.addEventListener('playing', function () { b.classList.remove('wait'); label(); });
-      a.addEventListener('timeupdate', function () { if (!a.duration) return; bar.style.width = (a.currentTime / a.duration * 100) + '%'; label(); });
+      a.addEventListener('timeupdate', function () { if (!a.duration) return; bar.style.width = (a.currentTime / a.duration * 100) + '%'; label(); chips(b, a.currentTime / a.duration); });
       a.addEventListener('error', function () { if (cur === a && swap()) go(); else idle(); });
-      a.addEventListener('ended', function () { idle(); a.currentTime = 0; bar.style.width = '0'; label(); if (cur === a) cur = null; });
+      a.addEventListener('ended', function () { idle(); a.currentTime = 0; bar.style.width = '0'; label(); chips(b, 1); if (cur === a) cur = null; });
     }
     function go() {
       b.setAttribute('aria-pressed', 'true'); if (a.readyState < 3) b.classList.add('wait');
