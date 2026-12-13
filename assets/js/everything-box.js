@@ -248,6 +248,8 @@
   var warm = document.getElementById('eb-warm');
   try {
     var qs = new URLSearchParams(location.search), p = qs.get('p'), cid = qs.get('call_id'), k = qs.get('k');
+    /* ?q= from the after-call page (call_id rides along): the question is put in the box, never sent on its own. */
+    var pre = qs.get('q'); if (pre && q && !q.value) q.value = String(pre).replace(/[<>]/g, '').slice(0, MAX_LEN);
     var api = root.getAttribute('data-context-api');
     if (warm && api && p && /^[a-z0-9-]{2,60}$/.test(p)) {
       fetch(api + '/prospect-context?p=' + encodeURIComponent(p)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

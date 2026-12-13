@@ -1,0 +1,82 @@
+/* page-polish-2027.css · Dec 13 2026 · small shared polish layer for /shane and
+   /preview-unified/your-call-map/. Pure CSS, no build. Classes start with pp- so nothing
+   else on the site is touched. Brand is picked by data-pp-brand on <html> (ava | aic | ai100x):
+   AVA Porsche GT3 Vermilion, AIC Scottsdale Forged Gold, AI100X Wall Street Cobalt.
+   Obsidian / Studio White cards carry a crisp 1px specular edge: no blur, no haze. */
+
+:root,html[data-pp-brand="ava"]{--pp-acc:#E63926;--pp-obs:#090A0D;--pp-white:#FFFFFF;--pp-line:#E3E3DE;--pp-ink:#090A0D;--pp-body:#344054;--pp-soft:#C9CED8}
+html[data-pp-brand="aic"]{--pp-acc:#C58B2B;--pp-obs:#0D0C0A;--pp-line:#E4DED3;--pp-ink:#0D0C0A}
+html[data-pp-brand="ai100x"]{--pp-acc:#0052FF;--pp-obs:#0A0D14;--pp-line:#D9E0EC;--pp-ink:#0A0D14}
+/* AIC tokens for pages built on theme-2027.css, which ships ava + ai100x only */
+html[data-brand="aic"]{--day:#F7F5F0;--tint:#EDE8DF;--obs:#0D0C0A;--obs-2:#1A1814;--obs-rule:#2B2822;--acc:#C58B2B;--acc-quiet:#F5ECDC;--ink:#0D0C0A;--rule:#E4DED3}
+
+/* ---------- mini Brand Orb badge ---------- */
+.pp-orb{position:relative;display:inline-block;flex:none;width:var(--pp-orb,36px);height:var(--pp-orb,36px);border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0 6%,color-mix(in srgb,var(--pp-acc) 55%,#fff) 16%,var(--pp-acc) 46%,color-mix(in srgb,var(--pp-acc) 55%,#000) 100%);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.16)}
+.pp-orb::before{content:"";position:absolute;inset:-4px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 62%,var(--pp-acc) 82%,#fff 88%,transparent 92%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));
+          mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));
+  animation:pp-spin 3.6s linear infinite}
+.pp-orb::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 color-mix(in srgb,var(--pp-acc) 45%,transparent);animation:pp-pulse 2.4s ease-out infinite}
+@keyframes pp-spin{to{transform:rotate(360deg)}}
+@keyframes pp-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pp-acc) 45%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.pp-badge{display:inline-flex;align-items:center;gap:12px;min-width:0}
+.pp-badge-t{font-size:13px;line-height:1.3;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- Obsidian / Studio White cards, 1px specular edge ---------- */
+.pp-card{position:relative;border:1px solid transparent;border-radius:14px;padding:20px;min-width:0}
+.pp-card.obs{color:#EEF0F4;
+  background:linear-gradient(var(--pp-obs),var(--pp-obs)) padding-box,
+             linear-gradient(140deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 70%,rgba(255,255,255,.22)) border-box}
+.pp-card.wht{color:var(--pp-ink);
+  background:linear-gradient(var(--pp-white),var(--pp-white)) padding-box,
+             linear-gradient(140deg,#FFFFFF,var(--pp-line) 30%,var(--pp-line) 70%,#C7CAD1) border-box;
+  box-shadow:0 1px 0 rgba(9,10,13,.05)}
+.pp-card.obs h2,.pp-card.obs h3{color:#fff}
+.pp-card.obs p{color:#D5D9E2}
+@media (min-width:1024px){.pp-card{padding:28px}}
+
+/* ---------- Discovery Call CTA (19px bold = large text, so white on Vermilion clears 3:1) ---------- */
+.pp-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 18px;border-radius:999px;
+  background:var(--pp-acc);color:#fff;border:1px solid var(--pp-acc);font:inherit;font-size:19px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:background-color .15s,color .15s}
+.pp-cta:hover{background:var(--pp-obs);border-color:var(--pp-obs);color:#fff}
+.pp-cta:focus-visible{outline:2px solid var(--pp-ink);outline-offset:3px}
+html[data-pp-brand="aic"] .pp-cta{color:var(--pp-obs)}
+html[data-pp-brand="aic"] .pp-cta:hover{color:#fff}
+.pp-card.obs .pp-cta:hover,html[data-pp-brand="aic"] .pp-card.obs .pp-cta:hover{background:#fff;border-color:#fff;color:var(--pp-obs)}
+.pp-card.obs .pp-cta:focus-visible{outline-color:#fff}
+.pp-cta .pp-hrs{white-space:nowrap}
+
+/* ---------- View Transcript drawer ---------- */
+.pp-tx-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.pp-tx-btn[aria-expanded="true"] .pp-chev{transform:rotate(180deg)}
+.pp-chev{width:14px;height:14px;transition:transform .2s}
+.pp-tx{margin-top:14px}
+.pp-tx ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.pp-line{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;width:100%;min-height:48px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.4;text-align:left;cursor:pointer}
+.pp-line:hover,.pp-line.on{border-color:var(--pp-acc);background:rgba(255,255,255,.05)}
+.pp-line .pp-ts{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:500;padding-top:2px;color:var(--pp-soft)}
+.pp-line.on .pp-ts{color:#fff}
+.pp-line b{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--pp-soft)}
+.pp-player{display:grid;gap:10px;margin-top:16px}
+.pp-player audio{width:100%;min-width:0}
+.pp-bar{position:relative;height:6px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.pp-bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--pp-acc);transition:width .25s}
+.pp-now{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--pp-soft)}
+
+/* ---------- 1-tap continuation bar ---------- */
+.pp-ask{position:sticky;bottom:0;z-index:20;padding:10px var(--pad,16px) calc(10px + env(safe-area-inset-bottom));background:var(--pp-obs);border-top:1px solid rgba(255,255,255,.18)}
+.pp-ask a{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1180px;margin:0 auto;min-height:48px;padding:10px 14px 10px 18px;border-radius:999px;
+  border:1px solid transparent;color:#fff;text-decoration:none;font-size:16px;font-weight:600;line-height:1.3;
+  background:linear-gradient(var(--pp-obs),var(--pp-obs)) padding-box,linear-gradient(120deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 45%,var(--pp-acc)) border-box}
+.pp-ask a span{min-width:0}
+.pp-ask a b{flex:none;padding:8px 14px;border-radius:999px;background:#fff;color:var(--pp-obs);box-shadow:0 0 0 2px var(--pp-acc);font-weight:700;white-space:nowrap}
+.pp-ask a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  .pp-orb::before,.pp-orb::after{animation:none}
+  .pp-cta,.pp-chev,.pp-bar i{transition:none}
+}
