@@ -126,6 +126,36 @@ footer{color:var(--mute);font-size:.8rem;margin:24px 0}
 <li><label><input type="checkbox" data-sid="ft5"><span>Same settings: set the daily hours back to 1:00&#x2013;7:00 PM CT, save, recheck /book at 390px.</span></label></li>
 </ol>
 </section>
+<section class="sop" aria-labelledby="gps-h" id="google-suite">
+<span class="tag build-ready" id="gps-tag">CHECKING</span>
+<h2 id="gps-h">Google lookups endpoint &#x2014; <code>/api/google-pro-suite</code></h2>
+<p class="note" id="gps-status">Checking the endpoint&#x2026;</p>
+<p class="note">4 lookups: weather (also for phone agents mid-call, 20-minute cache per metro), garage-to-garage miles with tolls, ready-made aerial video lookup (never a new render), and site phone speed. It only looks things up. It never sends, calls or books.</p>
+<p class="sum">Daily caps in the endpoint (Google requests per Pacific day)</p>
+<ul class="ship">
+<li>Weather: <b>250</b> a day (each live lookup uses 2: conditions + alerts)</li>
+<li>Routes with tolls and live traffic: <b>30</b> a day</li>
+<li>Aerial video lookup: <b>150</b> a day</li>
+<li>Site phone speed: <b>250</b> a day</li>
+</ul>
+<p class="sum" style="margin-top:12px">5-line key checklist (hard $0 lock) &#x2014; nothing here is done yet</p>
+<ol>
+<li><label><input type="checkbox" data-sid="gp1"><span><b>1.</b> In one Google Cloud project, turn on: Weather API, Routes API, Aerial View API, PageSpeed Insights API, Chrome UX Report API (plus the map APIs already in use: Maps JavaScript, Places, Geocoding, Time Zone, Solar).</span></label></li>
+<li><label><input type="checkbox" data-sid="gp2"><span><b>2.</b> Google Cloud Console, Google Maps Platform, Quotas: set hard daily caps. Maps JS <b>300</b> · Routes Essentials <b>300</b> · Routes Pro <b>150</b> · Routes Enterprise (tolls) <b>30</b> · Route Matrix <b>200</b> · Places <b>250</b> · Address Validation <b>150</b> · Aerial View lookup <b>150</b> · Weather and Air Quality <b>250</b> · Pollen <b>150</b> · Solar <b>150</b> · Roads <b>150</b>.</span></label></li>
+<li><label><input type="checkbox" data-sid="gp3"><span><b>3.</b> Browser key (<code>GOOGLE_MAPS_BROWSER_KEY</code>): Websites only, the 3 site domains only, Maps JavaScript API only.</span></label></li>
+<li><label><input type="checkbox" data-sid="gp4"><span><b>4.</b> Server key (<code>GOOGLE_MAPS_SERVER_KEY</code>): server side only, never in page code, limited to the backend map APIs plus PageSpeed Insights and Chrome UX Report.</span></label></li>
+<li><label><input type="checkbox" data-sid="gp5"><span><b>5.</b> Hosting dashboard, Production: add <code>GOOGLE_MAPS_SERVER_KEY</code> and <code>GOOGLE_MAPS_BROWSER_KEY</code> (optional: <code>KV_REST_API_URL</code> and <code>KV_REST_API_TOKEN</code> for one shared daily count), then redeploy once. Example badges flip to live. Only on Shane&#x27;s typed yes.</span></label></li>
+</ol>
+</section>
+<script>
+(function(){var s=document.getElementById("gps-status"),t=document.getElementById("gps-tag");
+function show(tag,cls,msg){t.textContent=tag;t.className="tag "+cls;s.textContent=msg;}
+fetch("/api/google-pro-suite",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+if(!j||!j.ok){show("CHECK FAILED","needs-shane-tap","The endpoint did not answer. Pages fall back to typical examples.");return;}
+if(j.live){show("KEYED","done","Keyed: live lookups are on, inside the daily caps below."+(j.sharedCounter?" Shared daily count is on.":" Daily count is per server copy; the console quotas are the hard stop."));}
+else{show("$0 PRESET MODE","build-ready","$0 preset mode: no map server key is set, so every answer is a typical example, marked as one. Spend $0.00.");}
+}).catch(function(){show("CHECK FAILED","needs-shane-tap","The endpoint did not answer. Pages fall back to typical examples.");});})();
+</script>
 <section class="sop red" aria-labelledby="preflight-h">
 <span class="tag off">KEEP OFF</span>
 <h2 id="preflight-h">GEMINI_API_KEY Pre-Flight &#x2014; keep OFF until all checked</h2>
