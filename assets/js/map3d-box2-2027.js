@@ -184,7 +184,9 @@
   }
   function tap(id) {
     if (rm) { pick(id, false); return; }
-    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    var st = box.querySelector('.stage') || box, r = st.getBoundingClientRect();
+    if (Math.abs(r.top + r.height / 2 - innerHeight / 2) < 40) { pick(id, true); return; } /* already centered */
+    try { st.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     setTimeout(function () { pick(id, true); }, 350);
   }
   chips.forEach(function (b) { b.addEventListener('click', function () { tap(b.getAttribute('data-id')); }); });
