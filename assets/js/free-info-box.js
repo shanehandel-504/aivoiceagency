@@ -1,8 +1,8 @@
 /* free-info-box.js · the Free Business Info & Calculator Box. Plain vanilla JS, zero login, $0.
    Owners get free, plain-English operating answers and calculators that use only their own numbers.
    Zero pitch: every answer card ends with one quiet line, and nothing else sells.
-   Nothing is sent anywhere: answers and calculators come from the JSON printed in the page
-   (<script type="application/json" id="fib-data">). Styles are injected once, using the page's
+   Calculators and the page's own answer cards run in the page (<script type="application/json" id="fib-data">);
+   a question those cards do not cover goes to /api/ask, the shared brain for all three sites. Styles are injected once, using the page's
    own color tokens when it has them. */
 (function () {
   'use strict';
@@ -118,19 +118,34 @@
     while (out.children.length > 3) out.removeChild(out.lastChild);
   }
 
+  var lastScore = 0;
   function match(text) {
     var t = ' ' + text.toLowerCase().replace(/[^a-z0-9$ ]+/g, ' ') + ' ', best = null, score = 0;
     D.cards.forEach(function (c) {
       var s = 0; c.k.forEach(function (w) { if (t.indexOf(w) > -1) s += w.length > 5 ? 2 : 1; });
       if (s > score) { score = s; best = c; }
     });
+    lastScore = score;
     return best;
   }
 
+  /* A strong match on this page's own cards answers at once. Anything else asks /api/ask, the shared
+     brain for all three sites; if that is slow or blocked, the closest card (or the fallback) answers. */
   function ask(text) {
     text = String(text || '').slice(0, 200).trim(); if (!text) return;
     if (blackbox(text)) { render({ id: 'bb', a: BB_CARD }, text); return; }
-    render(match(text) || { id: 'none', a: D.fallback }, text);
+    var local = match(text);
+    if ((local && lastScore >= 3) || !window.fetch) { render(local || { id: 'none', a: D.fallback }, text); return; }
+    var done = false, ctl = window.AbortController ? new AbortController() : null;
+    function fin(j) {
+      if (done) return; done = true;
+      if (j && j.ok && j.reply && j.mode !== 'fallback') render({ id: 'api', a: j.reply }, text);
+      else render(local || { id: 'none', a: j && j.reply ? j.reply : D.fallback }, text);
+    }
+    setTimeout(function () { if (ctl) ctl.abort(); fin(null); }, 6000);
+    fetch(root.getAttribute('data-ask-api') || '/api/ask', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ q: text, brand: /ai100x/.test(location.hostname) ? 'ai100x' : 'ava', page: location.pathname }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(fin);
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value); });
