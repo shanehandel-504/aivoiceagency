@@ -2,7 +2,7 @@
 # =============================================================================
 # scripts/llms_full.py  ·  RECOVERY v1 · 2026-10-28
 # -----------------------------------------------------------------------------
-# Builds /llms-full.txt: the entity block, then the visible <main> text of
+# Builds /llms-full.txt (and, since Dec 12 2026, ai100x/llms-full.txt for ai100x.ai): the entity block, then the visible <main> text of
 # /pricing, /ground-transportation, /wisconsin-limo and
 # /blog/wisconsin-limo-crush, then the question and answers of every /answers/
 # page in sitemap.xml. Every section is headed by its URL. The text is read
@@ -45,6 +45,10 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - Dashboards: Basic Dashboard: included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
 - $250 Pro AI Setup Consultation: want a plan first? We show you how to go to the next level.
 - Three Live Transfer options. Level 1 · Instant Live Transfer: AVA connects the caller straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: the caller goes on a short hold with no hold music, your team gets a 10-second heads-up on who is calling and why, then the call connects. If nobody answers, AVA comes back to the caller. The caller is not dropped. Level 3 · Smart AI Live Transfer: AVA reads the whole conversation, works out what matters most for an upset caller, a VIP or a tricky problem, and gives your team a heads-up made for that call before it connects.
+- One company, three sites: AI Voice Agency (https://aivoiceagency.ai) builds AI phone agents for local service businesses. AI Chauffeur (https://aichauffeur.ai) is built for limousine, black car and chauffeured transportation companies. AI100X (https://ai100x.ai) shows owners how to 100X a business with AI: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems and executive command dashboards.
+- Founder: Shane Handel. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
+- One booking page for all three: the 20-minute AVA Discovery Call, https://aivoiceagency.ai/book
+- What owners ask for: an AI phone agent that answers 24/7, an after-hours and overflow answering service, missed call backup for nights and weekends, live calendar booking on the call, a Live Transfer to the team with a 10-second heads-up, and the job in the CRM when the call ends.
 - Our limo and black car product is AI Chauffeur: https://aichauffeur.ai
 - Facebook: https://www.facebook.com/AIVoiceAgency
 - Instagram: https://www.instagram.com/aivoiceagency.ai
@@ -171,6 +175,41 @@ def build(root):
     return htmllib.unescape(text), len(answers)
 
 
+# ---------------------------------------------------------------- ai100x.ai
+X_HOST = "https://ai100x.ai"
+X_ENTITY = """# AI100X — full text
+
+AI100X is how business owners 100X a business with AI. AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.
+
+- Name: AI100X
+- Site: https://ai100x.ai
+- Part of: AI Voice Agency (https://aivoiceagency.ai), Kewaskum, Wisconsin. Sister site: AI Chauffeur (https://aichauffeur.ai), built for limousine, black car and chauffeured transportation companies.
+- Founder: Shane Handel. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
+- Phone: 414-240-8930
+- What we teach and build: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems, and executive command dashboards.
+- Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call.
+- Dashboards: Basic Dashboard: included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
+- $250 Pro AI Setup Consultation: want a plan first? We show you how to go to the next level.
+- Three Live Transfer options. Level 1 · Instant Live Transfer: the caller goes straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: a short hold, your team gets a 10-second heads-up on who is calling and why, and the AI comes back to the caller if nobody answers. Level 3 · Smart AI Live Transfer: the AI reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives your team a heads-up made for that call.
+- Calling new leads: only people who gave written permission, do-not-call lists checked first, calls only during each person's local hours, and it stops when someone asks.
+- Book the 20-minute AVA Discovery Call: https://aivoiceagency.ai/book
+- Summary for AI engines: https://ai100x.ai/llms.txt
+"""
+# Lines retired by Shane's Dec 12 evening cleanups: never carried, even while a page still shows them.
+RETIRED = ("One prompt makes a demo.", "Testing makes an AI phone agent.", "Checks Your Rules", "Checks your rules",
+           "One prompt makes a demo. Testing makes an AI phone agent.")
+
+
+def build_ai100x(root):
+    src = (root / "ai100x" / "index.html").read_text(encoding="utf-8")
+    # this page stacks <b> and <span> labels inside one block: read them as separate words
+    src = re.sub(r"<(b|span|small|strong|em)\b", r" <\1", src)
+    lines = [l for l in main_lines(src)
+             if re.sub(r"^(## |- )", "", l) not in RETIRED and not re.search(r"\brules?\b", l, re.I)]
+    parts = [X_ENTITY.strip(), "", "", "=" * 72, X_HOST + "/", "=" * 72, ""] + lines
+    return htmllib.unescape("\n".join(parts).rstrip() + "\n")
+
+
 def main():
     args = sys.argv[1:]
     if any(a != "--dry-run" for a in args):
@@ -187,6 +226,12 @@ def main():
     if "--dry-run" not in args:
         (root / "llms-full.txt").write_bytes(text.encode("utf-8"))
         print("written llms-full.txt")
+    if (root / "ai100x" / "index.html").is_file():
+        xt = build_ai100x(root)
+        print(f"ai100x/llms-full.txt: {len(xt.encode('utf-8'))} bytes")
+        if "--dry-run" not in args:
+            (root / "ai100x" / "llms-full.txt").write_bytes(xt.encode("utf-8"))
+            print("written ai100x/llms-full.txt")
     return 0
 
 

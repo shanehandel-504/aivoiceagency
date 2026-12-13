@@ -1,30 +1,47 @@
 #!/usr/bin/env python3
 # =============================================================================
-# scripts/entity_schema.py  ·  RECOVERY v1 · 2026-10-28
+# scripts/entity_schema.py  ·  v2 · 2026-12-12  (v1 RECOVERY: 2026-10-28)
 # -----------------------------------------------------------------------------
-# One entity on every page a machine reads. For each <loc> in sitemap.xml,
-# mapped to the file Vercel serves for it, the page ends up with exactly one
-# schema.org Organization, and that Organization is THE ENTITY below, verbatim.
+# ONE entity graph on every page a machine reads, on all three sites.
 #
-#   * Organization already present (as a node inside an @graph, or as its own
-#     <script type="application/ld+json"> block): only that object is replaced,
-#     in place. Its text span is cut out and the entity is written back at the
-#     same indentation. Every other node and block (WebSite, Service, FAQPage,
-#     Article, WebPage, BreadcrumbList ...) stays byte for byte, and the script
-#     proves it by re-parsing the block and comparing every other node.
-#   * No Organization on the page: one standalone block is added in <head>,
-#     right before </head>.
-#   * More than one Organization: refused, nothing written for that page.
+# Every sitemap page ends up with exactly one stamp region in <head>:
 #
-# The same file runs in both repos. The site is read off sitemap.xml's host:
-#   aivoiceagency.ai  -> AI Voice Agency  (subOrganization AI Chauffeur)
-#   aichauffeur.ai    -> AI Chauffeur     (parentOrganization AI Voice Agency)
+#   <!-- ENTITY:GRAPH -->
+#   <script type="application/ld+json">{"@context":...,"@graph":[...]}</script>
+#   <!-- /ENTITY:GRAPH -->
 #
-# USAGE   python scripts/entity_schema.py            apply, print every page
-#         python scripts/entity_schema.py --dry-run  print, write nothing
-#         python scripts/entity_schema.py --check    exit 1 unless every page
-#                                                    already carries the entity
+# The graph inside is THE GRAPH below, the same five nodes on every page of
+# aivoiceagency.ai, aichauffeur.ai and ai100x.ai. One difference by host: a page
+# prints only its own brand's phone and email (never cross phone numbers), so
+# the AVA line never appears on aichauffeur.ai and the limo line never on the
+# other two.
+#
+#   Organization   AI Voice Agency   (parent; brand + subOrganization = the two below)
+#   Organization   AI Chauffeur      (parentOrganization = AI Voice Agency)
+#   Organization   AI100X            (parentOrganization = AI Voice Agency)
+#   LocalBusiness  AI Voice Agency, Kewaskum WI, service-area form: city and
+#                  state only, no street and no box (Shane, Dec 11 2026)
+#   Person         Shane Handel, founder
+#
+# The region is the ONLY place these five nodes live. Any older copy of one of
+# them elsewhere on the page (an Organization node inside a page @graph, the
+# Dec 11 LocalBusiness node on the homepage and the five city hubs, a
+# standalone Organization block) is cut out; every other node on the page
+# (WebSite, Service, FAQPage, Article, WebPage, BreadcrumbList ...) stays byte
+# for byte, and the script proves it by re-parsing each block it touched.
+# Other nodes keep pointing at the entity by {"@id": ".../#organization"}.
+#
+# The same file runs in both repos. Sites are found by their sitemap:
+#   sitemap.xml          aivoiceagency.ai or aichauffeur.ai (repo root)
+#   ai100x/sitemap.xml   ai100x.ai (its Vercel project is rooted at ai100x/)
+#
+# USAGE   python3 scripts/entity_schema.py            apply, print every page
+#         python3 scripts/entity_schema.py --dry-run  print, write nothing
+#         python3 scripts/entity_schema.py --check    exit 1 unless every page
+#                                                     already carries the graph
 # Standard library only. Line endings of each page are preserved. Idempotent.
+# To change the entity (a new profile link, the Google Business Profile share
+# link as "hasMap"), edit it HERE, run the script in both repos, commit both.
 # =============================================================================
 
 import json
@@ -33,99 +50,180 @@ import re
 import subprocess
 import sys
 
-# Founder: one Person, one @id, shared by both sites (FOUNDER-ENTITY v1, 2026-10-31).
-# Markup only: adding it changes no visible words on either site.
-FOUNDER = {
-    "@type": "Person",
-    "@id": "https://aivoiceagency.ai/#founder",
-    "name": "Shane Handel",
-    "jobTitle": "Founder",
-    "description": "Founder of AI Voice Agency and AI Chauffeur. 30 years operating, 14 in corporate ground transportation.",
-    "sameAs": [
-        "https://www.linkedin.com/in/shane-handel",
-        "https://www.facebook.com/shanehandel",
-        "https://x.com/HandelShane",
-    ],
+AVA_ID = "https://aivoiceagency.ai/#organization"
+AIC_ID = "https://aichauffeur.ai/#organization"
+X_ID = "https://ai100x.ai/#org"          # the @id the ai100x.ai page already uses
+LB_ID = "https://aivoiceagency.ai/#localbusiness"
+FOUNDER_ID = "https://aivoiceagency.ai/#founder"
+MANAGED_IDS = {AVA_ID, AIC_ID, X_ID, "https://ai100x.ai/#organization", LB_ID, FOUNDER_ID}
+
+ADDRESS = {  # city and state only: no street, no box (Shane, Dec 11 2026)
+    "@type": "PostalAddress",
+    "addressLocality": "Kewaskum",
+    "addressRegion": "WI",
+    "addressCountry": "US",
 }
 
-AVA = {
-    "@type": "Organization",
-    "@id": "https://aivoiceagency.ai/#organization",
-    "name": "AI Voice Agency",
-    "url": "https://aivoiceagency.ai",
-    "logo": "https://aivoiceagency.ai/og-image.png",
-    "description": (
-        "AI Voice Agency builds AI phone agents for local service businesses. AVA answers "
-        "every call in the company's name, books the job on the calendar, and sends the "
-        "details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for "
-        "businesses nationwide. Any voice. Any business."
-    ),
-    "telephone": "+1-414-240-8930",
-    "email": "shane@aivoiceagency.ai",
-    "address": {
-        "@type": "PostalAddress",
-        "postOfficeBoxNumber": "241",
-        "addressLocality": "Kewaskum",
-        "addressRegion": "WI",
-        "postalCode": "53040",
-        "addressCountry": "US",
-    },
-    "sameAs": [
-        "https://www.facebook.com/AIVoiceAgency",
-        "https://www.instagram.com/aivoiceagency.ai",
-        "https://www.tiktok.com/@aivoiceagency.ai",
-        "https://www.youtube.com/@aivoiceagency",
-        "https://www.linkedin.com/company/aivoiceagency",
-        "https://x.com/AIVoiceAgency",
-    ],
-    "founder": FOUNDER,
-    "subOrganization": {
-        "@type": "Organization",
-        "@id": "https://aichauffeur.ai/#organization",
-        "name": "AI Chauffeur",
-        "url": "https://aichauffeur.ai",
-    },
-}
+WI_CITIES = [
+    "Milwaukee", "Waukesha", "West Bend", "Kewaskum", "Madison", "Green Bay", "Wauwatosa",
+    "West Allis", "Brookfield", "Menomonee Falls", "Germantown", "Mequon", "Racine",
+    "Kenosha", "Sheboygan", "Fond du Lac", "Oshkosh", "Appleton",
+]
 
-# No email until the aichauffeur.ai mailbox is live.
-AIC = {
-    "@type": "Organization",
-    "@id": "https://aichauffeur.ai/#organization",
-    "name": "AI Chauffeur",
-    "url": "https://aichauffeur.ai",
-    "logo": None,  # filled from LOGO below at run time
-    "description": (
-        "AI Chauffeur is the AI reservation desk for limousine and black car companies. It "
-        "answers calls in your company's name, quotes from your rate sheet in your service "
-        "area, books the trip, and sends dispatch the trip sheet with the recording and "
-        "transcript right after the call. Built in Wisconsin, set up for operators nationwide."
-    ),
-    "telephone": "+1-414-775-0019",
-    "address": {
-        "@type": "PostalAddress",
-        "postOfficeBoxNumber": "241",
-        "addressLocality": "Kewaskum",
-        "addressRegion": "WI",
-        "postalCode": "53040",
-        "addressCountry": "US",
-    },
-    "sameAs": [
-        "https://www.instagram.com/aichauffeur",
-        "https://www.youtube.com/@aichauffeur",
-        "https://www.facebook.com/profile.php?id=61595146328236",
-        "https://www.tiktok.com/@shanehandel",
-    ],
-    "founder": FOUNDER,
-    "parentOrganization": {
+GRAPH = [
+    {
         "@type": "Organization",
-        "@id": "https://aivoiceagency.ai/#organization",
+        "@id": AVA_ID,
         "name": "AI Voice Agency",
         "url": "https://aivoiceagency.ai",
+        "logo": "https://aivoiceagency.ai/og-image.png",
+        "description": (
+            "AI Voice Agency builds AI phone agents for local service businesses. AVA answers "
+            "every call in the company's name, books the job on the calendar, and sends the "
+            "details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for "
+            "businesses nationwide. Any voice. Any business."
+        ),
+        "telephone": "+1-414-240-8930",
+        "email": "shane@aivoiceagency.ai",
+        "address": ADDRESS,
+        "areaServed": {"@type": "Country", "name": "United States"},
+        "knowsAbout": [
+            "AI phone agents",
+            "24/7 call answering and overflow",
+            "missed call backup for nights and weekends",
+            "Live Transfer With a 10-Second Heads-Up",
+            "live calendar booking by phone",
+            "multi-location AI phone rooms",
+            "AI phone agents for limousine and black car companies",
+            "5-second callbacks for new ad leads",
+        ],
+        "founder": {"@id": FOUNDER_ID},
+        "brand": [
+            {"@type": "Brand", "name": "AVA", "url": "https://aivoiceagency.ai"},
+            {"@type": "Brand", "name": "AI Chauffeur", "url": "https://aichauffeur.ai"},
+            {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"},
+        ],
+        "subOrganization": [{"@id": AIC_ID}, {"@id": X_ID}],
+        "sameAs": [
+            "https://aichauffeur.ai",
+            "https://ai100x.ai",
+            "https://www.facebook.com/AIVoiceAgency",
+            "https://www.instagram.com/aivoiceagency.ai",
+            "https://www.tiktok.com/@aivoiceagency.ai",
+            "https://www.youtube.com/@aivoiceagency",
+            "https://www.linkedin.com/company/aivoiceagency",
+            "https://x.com/AIVoiceAgency",
+        ],
     },
-}
+    {
+        "@type": "Organization",
+        "@id": AIC_ID,
+        "name": "AI Chauffeur",
+        "url": "https://aichauffeur.ai",
+        "logo": "https://aichauffeur.ai/assets/brand/lockup-short.svg",
+        "description": (
+            "Built for limousine, black car & chauffeured transportation companies. It answers "
+            "calls in your company's name, quotes from your rate sheet in your service area, books "
+            "the trip, and sends dispatch the trip sheet with the recording and transcript right "
+            "after the call. Built in Wisconsin, set up for operators nationwide."
+        ),
+        "telephone": "+1-414-775-0019",
+        "email": "dispatch@aichauffeur.ai",
+        "address": ADDRESS,
+        "founder": {"@id": FOUNDER_ID},
+        "parentOrganization": {"@id": AVA_ID},
+        "sameAs": [
+            "https://aivoiceagency.ai",
+            "https://ai100x.ai",
+            "https://www.instagram.com/aichauffeur",
+            "https://www.youtube.com/@aichauffeur",
+            "https://www.facebook.com/profile.php?id=61595146328236",
+            "https://www.tiktok.com/@shanehandel",
+        ],
+    },
+    {
+        "@type": "Organization",
+        "@id": X_ID,
+        "name": "AI100X",
+        "url": "https://ai100x.ai",
+        "description": (
+            "AI answers your phones and calls your new leads. We build it for your business. "
+            "It books times on your calendar and passes ready callers to your team."
+        ),
+        "telephone": "+1-414-240-8930",
+        "address": ADDRESS,
+        "founder": {"@id": FOUNDER_ID},
+        "parentOrganization": {"@id": AVA_ID},
+        "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"],
+    },
+    {
+        "@type": "LocalBusiness",
+        "@id": LB_ID,
+        "name": "AI Voice Agency",
+        "url": "https://aivoiceagency.ai/",
+        "telephone": "+1-414-240-8930",
+        "image": "https://aivoiceagency.ai/og-image.png",
+        "description": (
+            "AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your "
+            "team on missed calls, overflow, nights and weekends."
+        ),
+        "priceRange": "$497/month + talk time",
+        "address": ADDRESS,
+        "areaServed": [{"@type": "State", "name": "Wisconsin"}]
+        + [{"@type": "City", "name": c} for c in WI_CITIES],
+        "founder": {"@id": FOUNDER_ID},
+        "parentOrganization": {"@id": AVA_ID},
+    },
+    {
+        "@type": "Person",
+        "@id": FOUNDER_ID,
+        "name": "Shane Handel",
+        "jobTitle": "Founder",
+        "description": (
+            "Founder of AI Voice Agency, AI Chauffeur and AI100X, based in Wisconsin. 30 years "
+            "in business, about 25 running phone rooms, and 14 years with a 25-car limo company."
+        ),
+        "url": FOUNDER_ID,
+        "homeLocation": {
+            "@type": "Place",
+            "address": {"@type": "PostalAddress", "addressRegion": "WI", "addressCountry": "US"},
+        },
+        "worksFor": {"@id": AVA_ID},
+        "sameAs": [
+            "https://www.linkedin.com/in/shane-handel",
+            "https://www.facebook.com/shanehandel",
+            "https://x.com/HandelShane",
+        ],
+    },
+]
 
-ENTITIES = {"aivoiceagency.ai": AVA, "aichauffeur.ai": AIC}
-LOGO = {"aichauffeur.ai": "https://aichauffeur.ai/assets/brand/lockup-short.svg"}  # the logo the site already names
+HOSTS = ("aivoiceagency.ai", "aichauffeur.ai", "ai100x.ai")
+OPEN, CLOSE = "<!-- ENTITY:GRAPH -->", "<!-- /ENTITY:GRAPH -->"
+REGION_RE = re.compile(r"[ \t]*<!-- ENTITY:GRAPH -->.*?<!-- /ENTITY:GRAPH -->[ \t]*\r?\n?", re.S)
+
+
+# Never cross phone numbers: a page carries only its own brand's line and inbox.
+# aivoiceagency.ai and ai100x.ai share the AVA line; aichauffeur.ai has its own.
+LINE_OF = {AVA_ID: "ava", X_ID: "ava", LB_ID: "ava", AIC_ID: "aic"}
+SITE_LINE = {"aivoiceagency.ai": "ava", "ai100x.ai": "ava", "aichauffeur.ai": "aic"}
+
+
+def graph_for(host):
+    out = []
+    for node in GRAPH:
+        node = dict(node)
+        if LINE_OF.get(node["@id"], SITE_LINE[host]) != SITE_LINE[host]:
+            node.pop("telephone", None)
+            node.pop("email", None)
+        out.append(node)
+    return out
+
+
+def region(eol, host):
+    body = json.dumps({"@context": "https://schema.org", "@graph": graph_for(host)}, ensure_ascii=False, separators=(",", ":"))
+    assert "</" not in body
+    return OPEN + eol + '<script type="application/ld+json">' + body + "</script>" + eol + CLOSE + eol
+
 
 LD_RE = re.compile(
     r'(<script\b[^>]*type\s*=\s*["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)',
@@ -139,8 +237,8 @@ def repo_root():
 
 
 # ------------------------------------------------------------- sitemap -> file
-def sitemap_locs(root):
-    xml = (root / "sitemap.xml").read_text(encoding="utf-8")
+def sitemap_locs(sitemap):
+    xml = sitemap.read_text(encoding="utf-8")
     xml = re.sub(r"<!--.*?-->", "", xml, flags=re.S)
     return [l.strip() for l in re.findall(r"<loc\b[^>]*>(.*?)</loc>", xml, flags=re.S)]
 
@@ -237,79 +335,93 @@ def graph_element_spans(text):
         i = v_end
 
 
-def is_org(node):
-    t = node.get("@type") if isinstance(node, dict) else None
-    return t == "Organization" or (isinstance(t, list) and "Organization" in t)
+def is_managed(node):
+    if not isinstance(node, dict):
+        return False
+    if node.get("@id") in MANAGED_IDS:
+        return True
+    t = node.get("@type")
+    types = t if isinstance(t, list) else [t]
+    # an Organization with no @id that is one of ours by name (older pages)
+    return "Organization" in types and "@id" not in node and node.get("name") in ("AI Voice Agency", "AI Chauffeur", "AI100X")
 
 
-def dump_at(node, indent, eol):
-    """JSON for node, its first line at the current column, later lines at `indent`."""
-    lines = json.dumps(node, indent=2, ensure_ascii=False).split("\n")
-    return (eol + indent).join(lines)
+def cut_element(text, s, e):
+    """Remove the array element text[s:e] together with one separating comma."""
+    j = e
+    while text[j] in " \t\r\n":
+        j += 1
+    if text[j] == ",":
+        j += 1
+        while text[j] in " \t\r\n":
+            j += 1
+        return text[:s] + text[j:]
+    i = s - 1
+    while text[i] in " \t\r\n":
+        i -= 1
+    if text[i] == ",":
+        return text[:i] + text[e:]
+    return text[:s] + text[e:]
 
 
 # ------------------------------------------------------------- one page
-def process(html, entity):
+def process(html, host):
     eol = "\r\n" if "\r\n" in html else "\n"
-    blocks = list(LD_RE.finditer(html))
-    hits = []  # (kind, block_match, span_or_None)
-    for b in blocks:
+    html = REGION_RE.sub("", html)
+    notes = []
+    out, pos = [], 0
+    for b in LD_RE.finditer(html):
         body = b.group(2)
         data = json.loads(body)
+        new_body, drop = body, False
         if isinstance(data, dict) and isinstance(data.get("@graph"), list):
             spans = graph_element_spans(body)
-            for (s, e) in spans:
-                if is_org(json.loads(body[s:e])):
-                    hits.append(("graph", b, (s, e)))
-        elif isinstance(data, dict) and is_org(data):
-            hits.append(("block", b, None))
-        elif isinstance(data, list) and any(is_org(x) for x in data):
-            hits.append(("list", b, None))
+            hits = [(s, e) for (s, e) in spans if is_managed(json.loads(body[s:e]))]
+            for (s, e) in reversed(hits):
+                new_body = cut_element(new_body, s, e)
+            if hits:
+                keep = [n for n in data["@graph"] if not is_managed(n)]
+                after = json.loads(new_body)
+                assert after["@graph"] == keep, "a node outside the entity changed"
+                assert {k: v for k, v in after.items() if k != "@graph"} == {k: v for k, v in data.items() if k != "@graph"}
+                notes.append(f"cut {len(hits)} from @graph")
+                drop = not keep
+        elif isinstance(data, dict) and is_managed(data):
+            drop = True
+            notes.append("cut standalone block")
+        elif isinstance(data, list) and any(is_managed(x) for x in data):
+            return None, "REFUSED: entity node inside a bare JSON-LD array (not handled)"
+        if drop:
+            end = b.end()
+            m = re.compile(r"[ \t]*\r?\n").match(html, end)
+            out.append(html[pos:b.start()])
+            pos = m.end() if m else end
+            # also take the indentation in front of the removed block
+            out[-1] = re.sub(r"[ \t]+$", "", out[-1])
+        elif new_body != body:
+            out.append(html[pos:b.start(2)])
+            out.append(new_body)
+            pos = b.end(2)
+    out.append(html[pos:])
+    html = "".join(out)
+    head_end = html.lower().find("</head>")
+    if head_end < 0:
+        return None, "REFUSED: no </head>"
+    line_start = html.rfind("\n", 0, head_end) + 1
+    if html[line_start:head_end].strip():
+        html = html[:head_end] + eol + html[head_end:]
+        head_end += len(eol)
+        line_start = head_end
+    html = html[:line_start] + region(eol, host) + html[line_start:]
+    return html, "; ".join(notes) or "region only"
 
-    if len(hits) > 1:
-        return None, f"REFUSED: {len(hits)} Organization objects on the page"
-    if hits and hits[0][0] == "list":
-        return None, "REFUSED: Organization inside a bare JSON-LD array (not handled)"
 
-    if not hits:
-        head_end = html.lower().find("</head>")
-        if head_end < 0:
-            return None, "REFUSED: no </head>"
-        line_start = html.rfind("\n", 0, head_end) + 1
-        indent = re.match(r"[ \t]*", html[line_start:head_end]).group(0)
-        node = {"@context": "https://schema.org", **entity}
-        block = '<script type="application/ld+json">' + eol + dump_at(node, "", eol) + eol + "</script>" + eol + indent
-        return html[:head_end] + block + html[head_end:], "inserted before </head>"
-
-    kind, b, span = hits[0]
-    body = b.group(2)
-    before = json.loads(body)
-    if kind == "graph":
-        s, e = span
-        current = json.loads(body[s:e])
-        if current == entity:
-            return html, "unchanged"
-        line_start = body.rfind("\n", 0, s) + 1
-        indent = re.match(r"[ \t]*", body[line_start:s]).group(0)
-        new_body = body[:s] + dump_at(entity, indent, eol) + body[e:]
-        after = json.loads(new_body)
-        others_before = [n for n in before["@graph"] if not is_org(n)]
-        others_after = [n for n in after["@graph"] if not is_org(n)]
-        assert others_before == others_after, "a non-Organization node changed"
-        assert [n for n in after["@graph"] if is_org(n)] == [entity], "entity not written"
-        assert {k: v for k, v in before.items() if k != "@graph"} == {k: v for k, v in after.items() if k != "@graph"}
-        action = "replaced Organization node in @graph"
-    else:
-        node = {"@context": before.get("@context", "https://schema.org"), **entity}
-        if before == node:
-            return html, "unchanged"
-        lead = re.match(r"\s*", body).group(0)
-        trail = re.search(r"\s*$", body).group(0)
-        new_body = lead + dump_at(node, "", eol) + trail
-        assert json.loads(new_body) == node
-        action = "replaced Organization block"
-    start, end = b.span(2)
-    return html[:start] + new_body + html[end:], action
+def sites(root):
+    found = []
+    for sm, base in (("sitemap.xml", ""), ("ai100x/sitemap.xml", "ai100x")):
+        if (root / sm).is_file():
+            found.append((root / sm, root / base if base else root))
+    return found
 
 
 def main():
@@ -320,47 +432,48 @@ def main():
         return 2
     dry, check = "--dry-run" in args, "--check" in args
     root = repo_root()
-    locs = sitemap_locs(root)
-    host = re.match(r"^https?://([^/]+)", locs[0]).group(1)
-    if host not in ENTITIES:
-        print(f"no entity for host {host}")
-        return 2
-    entity = dict(ENTITIES[host])
-    if entity.get("logo") is None:
-        entity["logo"] = LOGO[host]
-    cfg = vercel_cfg(root)
-
-    touched, problems, seen = [], [], set()
-    for loc in locs:
-        f, err = source_file(root, cfg, host, loc)
-        if err:
-            problems.append(f"{loc}: {err}")
-            continue
-        if f in seen:
-            continue
-        seen.add(f)
-        path = root / f
-        raw = path.read_bytes().decode("utf-8")
-        try:
-            new, action = process(raw, entity)
-        except (ValueError, AssertionError) as e:
-            problems.append(f"{f}: {e.__class__.__name__}: {e}")
-            continue
-        if new is None:
-            problems.append(f"{f}: {action}")
-            continue
-        changed = new != raw
-        print(f"{'~' if changed else '='} {f:62s} {action}")
-        if changed:
-            touched.append(f)
-            if not dry and not check:
-                path.write_bytes(new.encode("utf-8"))
+    touched, problems, total = [], [], 0
+    for sm, base in sites(root):
+        locs = sitemap_locs(sm)
+        host = re.match(r"^https?://([^/]+)", locs[0]).group(1)
+        if host not in HOSTS:
+            print(f"no entity for host {host}")
+            return 2
+        cfg = vercel_cfg(base)
+        seen = set()
+        for loc in locs:
+            f, err = source_file(base, cfg, host, loc)
+            if err:
+                problems.append(f"{loc}: {err}")
+                continue
+            if f in seen:
+                continue
+            seen.add(f)
+            path = base / f
+            rel = str(path.relative_to(root))
+            raw = path.read_bytes().decode("utf-8")
+            try:
+                new, action = process(raw, host)
+            except (ValueError, AssertionError) as e:
+                problems.append(f"{rel}: {e.__class__.__name__}: {e}")
+                continue
+            if new is None:
+                problems.append(f"{rel}: {action}")
+                continue
+            changed = new != raw
+            print(f"{'~' if changed else '='} {rel:62s} {action if changed else 'unchanged'}")
+            if changed:
+                touched.append(rel)
+                if not dry and not check:
+                    path.write_bytes(new.encode("utf-8"))
+        total += len(seen)
+        print(f"{host}: {len(seen)} sitemap pages")
 
     print()
     for p in problems:
         print(f"!! {p}")
     verb = "would touch" if (dry or check) else "touched"
-    print(f"{host}: {len(seen)} sitemap pages | {verb} {len(touched)} | problems {len(problems)}")
+    print(f"{total} pages | {verb} {len(touched)} | problems {len(problems)}")
     if check and (touched or problems):
         return 1
     return 1 if problems else 0

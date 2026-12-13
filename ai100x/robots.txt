@@ -1,0 +1,89 @@
+# ============================================================================
+# ai100x.ai — robots  (Dec 12 2026)
+# ----------------------------------------------------------------------------
+# Same rule as aivoiceagency.ai's robots: a crawler obeys exactly ONE group,
+# the most specific User-agent match, so every named group repeats the same
+# Disallow lines. Search crawlers and AI answer engines are all welcome.
+# /cockpit/ is internal and /api/ is the ask box's own endpoints. Old homepage
+# copies and preview pages carry their own noindex tag and stay crawlable, so a
+# crawler can read that tag.
+# ============================================================================
+
+User-agent: *
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+# --- Search crawlers --------------------------------------------------------
+
+User-agent: Googlebot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+# --- Answer engines ---------------------------------------------------------
+# These are the agents that read a page in order to answer a question about it.
+# They are the audience the schema layer in every <head> was written for, so
+# each one is named rather than left to the wildcard.
+
+# OpenAI: OAI-SearchBot indexes for ChatGPT search; ChatGPT-User fetches a page
+# live when a user's prompt cites it; GPTBot is the training crawler. They are
+# three separate agents and allowing one does not allow the others.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+# Anthropic: same three-way split — Claude-SearchBot indexes for search,
+# Claude-User fetches on a user's behalf, ClaudeBot is the crawler.
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /cockpit/
+Disallow: /api/
+
+Sitemap: https://ai100x.ai/sitemap.xml

@@ -80,7 +80,7 @@ NAV = '''<!-- BRIDGE:NAV -->
     <a class="bnav-top" href="/live" data-event="hear_ava_live_nav">Hear AVA Live</a>
     <a class="bnav-top" href="/pricing">Pricing</a>
     <a class="bnav-top" href="/roi">ROI</a>
-    <a class="bnav-cta" href="/book" data-event="book_click_nav">Book My AVA Discovery Call</a>
+    <a class="bnav-cta" href="/book?brand=ava" data-event="book_click_nav">Book My AVA Discovery Call</a>
     <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
   </div>
 </nav>
@@ -196,7 +196,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
     </nav>
     <div class="bfoot-action">
       <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
-      <a class="bf-book" href="/book" data-event="book_click_footer">Book My AVA Discovery Call</a>
+      <a class="bf-book" href="/book?brand=ava" data-event="book_click_footer">Book My AVA Discovery Call</a>
     </div>
     <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
     <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
@@ -207,7 +207,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 <div class="bcallbar" role="region" aria-label="Contact AVA">
   <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">Call AVA Live</a>
-  <a class="bbook" href="/book" data-event="book_click_callbar">Book My AVA Discovery Call</a>
+  <a class="bbook" href="/book?brand=ava" data-event="book_click_callbar">Book My AVA Discovery Call</a>
 </div>
 <script src="/js/desktop-call.js" defer></script>
 <!-- /BRIDGE:CALLBAR -->'''
