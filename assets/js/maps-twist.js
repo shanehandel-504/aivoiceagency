@@ -66,6 +66,11 @@
     var card = el('div', 'tw-card'); card.hidden = true; card.setAttribute('aria-live', 'polite');
     ui.f.appendChild(card);
     box.classList.add('tw'); box.appendChild(ui.f);
+    /* a link that arrives with ?shop=Company+City fills the bar and runs the preview once */
+    try {
+      var arrive = (new URLSearchParams(location.search).get('shop') || '').trim().slice(0, 90);
+      if (arrive && !shop.ran) { shop.ran = true; ui.i.value = arrive; setTimeout(function () { go(arrive); }, 0); }
+    } catch (e) { /* older browsers */ }
 
     function go(v) {
       card.hidden = false; card.textContent = 'Setting up your preview…';
