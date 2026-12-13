@@ -44,16 +44,7 @@ RX = _rx()
 # Lines already on the wire on Dec 12 2026, before this guard existed. Each entry is (page, exact piece
 # of the hit's context). They are reported, not failed, until a words-ok sweep gives them new words.
 # Remove an entry the day its line changes. Never add one without Shane's say.
-KNOWN = [
-    ('intake/index.html', 'Calendar GoHighLevel ServiceTitan'),    # customer CRM picker, live
-    ('intake/index.html', 'e.g. GoHighLevel, HubSpot'),             # customer CRM hint, live
-    ('pdf/ava-overview.html', 'HighLevel and HubSpot'),            # print overview, live
-    ('solar/index.html', 'connect to HighLevel, HubSpot'),          # live solar page
-    ('tanya/index.html', 'Claude Partner Network'),                 # private prospect page, live
-    ('templates/prospect-page/index.html', 'Claude Partner Network'),  # template of the above
-    ('templates/lander-master.html', 'CLAUDE.md'),                  # builder notes in a template
-    ('voice-ab/index.html', 'Text Claude the winning letter'),      # internal voice A/B page
-]
+KNOWN = []  # Dec 12 night: every legacy line reworded (draft PR, waits on Shane's words ok)
 
 SKIP_DIRS = {'.git', 'node_modules', 'reports', 'tools', 'scripts', 'docs', 'automation', 'retell-backups',
              '.claude', 'infra', 'archive', 'ops', 'config-snapshots', 'audits', 'bricks', 'hq',
