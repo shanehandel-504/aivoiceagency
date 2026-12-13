@@ -1,0 +1,186 @@
+/* everything-box.js · the Top Chat Box ("Everything Box"), plain vanilla JS.
+   $0 by default: every answer comes from the approved answer cards printed in the page
+   (<script type="application/json" id="eb-data">). Nothing is sent anywhere when you ask.
+   A live relay (/api/ask) is used only when the page sets data-ask-live="on" AND the server
+   has its own switch on; a failed or blocked relay falls back to the card, silently.
+   Voice: the "Talk" control loads the browser-call script only on first use (0 KB at page load).
+   Call back: the button stays off until the visitor ticks the consent box. */
+(function () {
+  'use strict';
+  var root = document.getElementById('eb');
+  var dataEl = document.getElementById('eb-data');
+  if (!root || !dataEl) return;
+  var D = JSON.parse(dataEl.textContent);
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var $ = function (s, p) { return (p || root).querySelector(s); };
+  var $$ = function (s, p) { return [].slice.call((p || root).querySelectorAll(s)); };
+  var form = $('#askf'), q = $('#askq'), ans = $('#eb-ans'), think = $('#eb-think');
+  var thb = $('.think-b', think), thl = $('.think-t', think), ol = $('.think-l', think);
+  var asks = 0, MAX_ASKS = 12, MAX_LEN = 280;
+
+  /* ---- rotating placeholder: stops on focus, static under reduced motion ---- */
+  var pi = 0;
+  if (!rm && D.placeholders && D.placeholders.length > 1) {
+    setInterval(function () {
+      if (document.activeElement === q || q.value) return;
+      pi = (pi + 1) % D.placeholders.length; q.placeholder = D.placeholders[pi];
+    }, 4000);
+  }
+
+  /* ---- sticky thumb bar steps aside while typing ---- */
+  q.addEventListener('focus', function () { document.body.classList.add('typing'); });
+  q.addEventListener('blur', function () { document.body.classList.remove('typing'); });
+
+  /* ---- thinking steps: three owner-readable steps, about 650 ms, then folds ---- */
+  var stop = null;
+  function setOpen(on) {
+    think.classList.toggle('open', on);
+    thb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (think.classList.contains('done')) thl.textContent = on ? 'Hide thinking steps' : 'See thinking steps (' + D.steps.length + ')';
+  }
+  thb.addEventListener('click', function () { setOpen(!think.classList.contains('open')); });
+  function run(cb) {
+    if (stop) stop();
+    think.hidden = false; think.classList.remove('done'); think.classList.add('busy');
+    ol.innerHTML = ''; thl.textContent = 'Working on it'; setOpen(true);
+    var i = 0, t = null, over = false;
+    function add() { var li = document.createElement('li'); li.textContent = D.steps[i]; ol.appendChild(li); if (i > 0) ol.children[i - 1].className = 'ok'; i++; }
+    function end() {
+      if (over) return; over = true; clearTimeout(t);
+      while (i < D.steps.length) add();
+      [].forEach.call(ol.children, function (l) { l.className = 'ok'; });
+      think.classList.remove('busy'); think.classList.add('done'); setOpen(false); stop = null; cb();
+    }
+    stop = end;
+    if (rm) { end(); return; }
+    (function tick() { if (i < D.steps.length) { add(); t = setTimeout(tick, 215); } else { t = setTimeout(end, 5); } })();
+  }
+
+  /* ---- card matcher: approved cards only ---- */
+  function match(text) {
+    var t = ' ' + text.toLowerCase().replace(/[^a-z0-9$ ]+/g, ' ') + ' ', best = null, score = 0;
+    D.cards.forEach(function (c) {
+      var s = 0;
+      c.k.forEach(function (w) { if (t.indexOf(w) > -1) s += w.length > 5 ? 2 : 1; });
+      if (s > score) { score = s; best = c; }
+    });
+    return best;
+  }
+  function byId(id) { for (var i = 0; i < D.cards.length; i++) if (D.cards[i].id === id) return D.cards[i]; return null; }
+  function stream(el, text) {
+    if (rm) { el.textContent = text; return; }
+    var w = text.split(' '), i = 0; el.textContent = '';
+    (function tick() { if (i < w.length) { el.textContent += (i ? ' ' : '') + w[i++]; setTimeout(tick, 18); } })();
+  }
+  function drop(id) { var e = ans.querySelector('[data-id="' + id + '"]'); if (e) e.remove(); }
+  function render(id, title, card) {
+    drop(id);
+    var d = document.createElement('div'); d.className = 'acard'; d.setAttribute('data-id', id);
+    var h = document.createElement('div'); h.className = 'q'; h.textContent = title;
+    var p = document.createElement('p'); d.appendChild(h); d.appendChild(p);
+    var text = card ? card.a : D.fallback; stream(p, text);
+    var ups = card && card.f ? card.f : D.fallbackUps;
+    if (ups && ups.length) {
+      var m = document.createElement('div'); m.className = 'more';
+      ups.forEach(function (cid) {
+        var c = byId(cid); if (!c) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c.t;
+        b.addEventListener('click', function () { ask(c.t, c); });
+        m.appendChild(b);
+      });
+      d.appendChild(m);
+    }
+    ans.insertBefore(d, ans.firstChild);
+    while (ans.children.length > 4) ans.removeChild(ans.lastChild);
+    if (card && typeof card.flow === 'number') document.dispatchEvent(new CustomEvent('t27:flow', { detail: card.flow }));
+  }
+  function ask(text, forced) {
+    text = String(text || '').slice(0, MAX_LEN).trim(); if (!text) return;
+    if (asks >= MAX_ASKS) { render('ask', text, { a: D.capped, f: [] }); return; }
+    asks++;
+    var card = forced || match(text);
+    run(function () { render('ask', text, card); });
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value || q.placeholder); });
+
+  /* ---- starter pills: one tap puts the question in and answers it ---- */
+  $$('[data-ask]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('[data-ask]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      q.value = b.getAttribute('data-ask'); ask(q.value, byId(b.getAttribute('data-card')));
+    });
+  });
+
+  /* ---- one-sentence configurator (AI100X): two pickers make the question ---- */
+  var cfg = $('[data-config]');
+  if (cfg) {
+    var sel = $$('select', cfg);
+    sel.forEach(function (x) {
+      x.addEventListener('change', function () {
+        var kind = sel[0].value.toLowerCase(), n = sel[1].value.toLowerCase();
+        q.value = 'I run a ' + kind + ' across ' + n + '. How would this work?';
+        ask(q.value, byId('agents'));
+      });
+    });
+  }
+
+  /* ---- owner pain checkboxes: each tick adds its own answer card ---- */
+  $$('.pain input').forEach(function (c) {
+    c.addEventListener('change', function () {
+      var card = byId(c.value), id = 'pain-' + c.value, label = c.parentNode.textContent.trim();
+      if (!c.checked) { drop(id); return; }
+      run(function () { if (c.checked) render(id, label, card); });
+    });
+  });
+
+  /* ---- Talk: browser call script loads on first use only; phones dial as always ---- */
+  var talk = $('[data-talk]'), talkSrc = root.getAttribute('data-talk-src');
+  var touch = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || navigator.maxTouchPoints > 1;
+  if (talk && talkSrc && !touch) {
+    var loaded = false;
+    talk.addEventListener('click', function (e) {
+      if (loaded) return;
+      e.preventDefault(); e.stopPropagation(); loaded = true;
+      var s = document.createElement('script'); s.src = talkSrc;
+      s.onload = function () { talk.click(); };
+      s.onerror = function () { location.href = talk.href; };
+      document.head.appendChild(s);
+    }, true);
+  }
+
+  /* ---- Call Me Back: explicit consent first ---- */
+  var cbBtn = $('[data-callback]'), drawer = $('#eb-cb');
+  if (cbBtn && drawer) {
+    var box = $('#eb-consent', drawer), go = $('#eb-cb-go', drawer), tel = $('#eb-tel', drawer), note = $('#eb-cb-note', drawer);
+    cbBtn.addEventListener('click', function () {
+      var on = drawer.hidden; drawer.hidden = !on; cbBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) tel.focus();
+    });
+    function ready() { var ok = box.checked && tel.value.replace(/\D/g, '').length >= 10; go.setAttribute('aria-disabled', ok ? 'false' : 'true'); return ok; }
+    box.addEventListener('change', ready); tel.addEventListener('input', ready);
+    go.addEventListener('click', function () {
+      if (!ready()) { note.textContent = box.checked ? 'Type a 10-digit US phone number.' : 'Tick the box first. We only call when you ask.'; return; }
+      note.textContent = D.callbackNote; /* preview: nothing is sent and nobody is called */
+    });
+  }
+
+  /* ---- warm links: ?p= (public company fields only) and ?call_id= (signed, from the after-call page) ---- */
+  var warm = document.getElementById('eb-warm');
+  try {
+    var qs = new URLSearchParams(location.search), p = qs.get('p'), cid = qs.get('call_id'), k = qs.get('k');
+    var api = root.getAttribute('data-context-api');
+    if (warm && api && p && /^[a-z0-9-]{2,60}$/.test(p)) {
+      fetch(api + '/prospect-context?p=' + encodeURIComponent(p)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.business_name) return;
+        warm.textContent = 'Prepared for ' + j.business_name + (j.city ? ' · ' + j.city : ''); warm.classList.add('on');
+        var pill = j.industry_pill && root.querySelector('[data-card="' + j.industry_pill + '"]'); if (pill) pill.setAttribute('aria-pressed', 'true');
+      }).catch(function () {});
+    } else if (warm && api && cid && k && /^[A-Za-z0-9_-]{6,80}$/.test(cid)) {
+      fetch(api + '/call-context?call_id=' + encodeURIComponent(cid) + '&k=' + encodeURIComponent(k)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.ok) return;
+        warm.textContent = 'Picking up right where your phone call left off'; warm.classList.add('on');
+        (j.pains || []).forEach(function (v) { var c = root.querySelector('.pain input[value="' + v + '"]'); if (c && !c.checked) c.click(); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+})();
