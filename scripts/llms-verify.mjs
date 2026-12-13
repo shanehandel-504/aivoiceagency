@@ -55,8 +55,12 @@ const UA = 'aivoiceagency-llms-verify/1.0';
 
 const HOSTS = [
   { host: 'aivoiceagency.ai', file: path.join(ROOT, 'llms.txt'), dir: ROOT },
+  // ai100x.ai is its own Vercel project rooted at ai100x/ (Dec 12 2026).
+  { host: 'ai100x.ai', file: path.join(ROOT, 'ai100x', 'llms.txt'), dir: path.join(ROOT, 'ai100x') },
   // aichauffeur.ai moved to shanehandel-504/aichauffeur on 2026-10-22; its links are now checked live like any other host.
 ];
+
+const SIBLINGS = { 'aichauffeur.ai': path.resolve(ROOT, '..', 'aichauffeur'), 'aivoiceagency.ai': path.resolve(ROOT, '..', 'aivoiceagency'), 'ai100x.ai': path.resolve(ROOT, '..', 'aivoiceagency', 'ai100x') };
 
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -135,7 +139,18 @@ async function getLocal(url) {
   let u;
   try { u = new URL(url); } catch { return { status: 0, type: '', body: '' }; }
   const entry = HOSTS.find((h) => h.host === u.hostname.replace(/^www\./, ''));
-  if (!entry) return get(url); // a third-party link is still checked live
+  if (!entry) {
+    // A sister site checked out beside this repo (../aichauffeur) answers from disk
+    // too, so a pre-deploy run does not need the network for a cross-brand link.
+    const sib = SIBLINGS[u.hostname.replace(/^www\./, '')];
+    if (sib) {
+      const sp = decodeURIComponent(u.pathname);
+      for (const t of sp.endsWith('/') ? [sp + 'index.html'] : [sp + '.html', sp + '/index.html']) {
+        try { await readFile(path.join(sib, t)); return { status: 200, type: 'text/html', body: '' }; } catch {}
+      }
+    }
+    return get(url); // a third-party link is still checked live
+  }
   const p = decodeURIComponent(u.pathname);
   const tries = p.endsWith('/') ? [p + 'index.html']
     : /\.[a-z0-9]+$/i.test(p) ? [p] : [p + '.html', p + '/index.html'];

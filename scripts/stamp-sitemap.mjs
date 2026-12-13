@@ -55,6 +55,8 @@ const execFileP = promisify(execFile);
 const SITES = [
   { host: 'aivoiceagency.ai', sitemap: 'sitemap.xml', root: '', vercel: 'vercel.json' },
   // aichauffeur.ai left this repo on 2026-10-22 (shanehandel-504/aichauffeur, its own hook and sitemap).
+  // ai100x.ai: its own Vercel project rooted at ai100x/ (Dec 12 2026).
+  { host: 'ai100x.ai', sitemap: 'ai100x/sitemap.xml', root: 'ai100x/', vercel: 'ai100x/vercel.json' },
 ];
 
 const argv = process.argv.slice(2);
