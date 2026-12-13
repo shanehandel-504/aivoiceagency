@@ -209,6 +209,10 @@ the color gold on AVA surfaces · emoji used as icons · placeholder-only form l
 
 ---
 
+## § 4A · ONLY SAY WHAT WE CAN DO (Shane, Dec 13 2026, permanent house law)
+
+Never print what our product does NOT do on any public page of aivoiceagency.ai, aichauffeur.ai or ai100x.ai (visible copy, JSON-LD, meta, `/llms.txt`, `/llms-full.txt`, Ask-box answers). No "Zero active dispatching", "Reservations, FAQs & Missed-Call Backup Only", "It does not dispatch", "no dispatch automation", "doesn't take an actual run", "Demo dashboard with a demo company", "demo mode" or "will connect when live". Say the capability instead (for example "Need a mid-trip change or dispatcher? Instant Live Transfer With a 10-Second Heads-Up to your team."). Every claim must still be true: never claim a capability the product does not have.
+
 ## § 5 · PROTECTED ANCHORS
 
 Verbatim. Never touch without a CEO order. **Re-verified against production 2026-07-29
