@@ -1,3 +1,15 @@
+/* =====================================================================================================
+ * !!! GEMINI_API_KEY PRE-FLIGHT — KEEP OFF UNTIL ALL CHECKED !!!
+ * This file stays dark (available() returns false) until GEMINI_API_KEY exists in Vercel. Do not add
+ * that key until every box below is checked, in order:
+ *   [ ] 1. Model ID is 'gemini-2.5-flash' (MODEL below). Confirm it appears in the Generative Language
+ *          API models list (GET https://generativelanguage.googleapis.com/v1beta/models) before keying.
+ *   [ ] 2. The DAILY cap counter is per server instance today (a soft cap: each warm instance counts on
+ *          its own and a cold start begins at zero). Add a shared daily counter in Upstash Redis /
+ *          Vercel KV and confirm it increments across instances before turning this on.
+ *   [ ] 3. Google Cloud budget alert set, plus a hard quota on the Generative Language API.
+ *   [ ] 4. Only then add GEMINI_API_KEY in Vercel. Spend stays $0.00 until Shane's typed yes.
+ * ===================================================================================================== */
 // grounded.js · optional live answers grounded on Google Search, for questions the compiled brain
 // cannot answer well. OFF unless the Vercel project has GEMINI_API_KEY (never in the page or repo).
 // Request shape: generateContent with tools: [{ google_search: {} }] (Gemini API docs, Dec 2026).
@@ -17,7 +29,7 @@ const BLACKBOX = require('./blackbox.js');
 
 const DAILY = Number(process.env.GROUNDED_DAILY_CAP || 200);
 const MONTHLY = Number(process.env.GROUNDED_MONTHLY_CAP || 4500);
-const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const count = { day: '', d: 0, month: '', m: 0 };
 const IP_MAX = 12, IP_WINDOW = 600000;
 const perIp = new Map();
