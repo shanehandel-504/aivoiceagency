@@ -111,7 +111,8 @@
       });
       d.appendChild(m);
     }
-    if (card && card.sources && card.sources.length) {
+    if (card && window.AskGrounding && window.AskGrounding.render(d, card)) { /* source chips: everything-box-grounding.js */ }
+    else if (card && card.sources && card.sources.length) {
       var src = document.createElement('ul'); src.className = 'srcs';
       card.sources.forEach(function (x) {
         if (!/^https:\/\//.test(x.url)) return;
@@ -121,7 +122,7 @@
       });
       d.appendChild(src);
     }
-    if (card && card.suggest) { /* Google Search Suggestions, shown as Google sends them, in a sandboxed frame */
+    if (card && card.suggest && !d.querySelector('.ask-grounding')) { /* Google Search Suggestions, shown as Google sends them, in a sandboxed frame */
       var fr = document.createElement('iframe'); fr.className = 'gsugg'; fr.title = 'Google Search suggestions';
       fr.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox'); fr.setAttribute('loading', 'lazy');
       fr.style.cssText = 'display:block;width:100%;height:64px;border:0;margin-top:8px';
