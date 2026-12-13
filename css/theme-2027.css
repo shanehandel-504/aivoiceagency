@@ -457,3 +457,17 @@ body.t27.motion-ok .rv.in{opacity:1;transform:none}
 .t27 .pvbar a{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:#F8F9FA;text-decoration:none}
 .t27 .pvbar a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--acc)}
 .t27 .pvbar a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+
+/* Dec 13 go-to-print: wide 2-row AI box. Row 1 = full-width 2-line message, Row 2 = Talk / Call Me Back / Ask */
+.t27 .eb-row.eb2{display:grid;gap:10px}
+.t27 .eb2 textarea{display:block;width:100%;min-height:76px;resize:none;padding:14px 16px;border:1.5px solid var(--ctl);border-radius:var(--r-tile);background:#fff;font:inherit;font-size:17px;line-height:1.4;color:var(--ink)}
+.t27 .eb2 textarea::placeholder{color:#5D6B82;opacity:1}
+.t27 .eb2 textarea:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.t27 .eb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.t27 .eb-act .eb-ask{margin-left:auto;min-height:var(--tap);padding:12px 28px;border-radius:var(--r-pill);font-weight:700;background:var(--acc);border-color:var(--acc);color:#fff}
+@media (max-width:767px){.t27 .eb-act .chip{flex:1 1 0;justify-content:center;padding:10px 12px}.t27 .eb-act .eb-ask{flex:1 0 100%;margin-left:0}}
+/* Dec 13: brand signature bars on the 3-brand footer cards */
+.t27 .f360-card{border-top:4px solid transparent}
+.t27 .f360-card[href^="https://aivoiceagency.ai"]{border-top-color:#E63926}
+.t27 .f360-card[href^="https://aichauffeur.ai"]{border-top-color:#C58B2B}
+.t27 .f360-card[href^="https://ai100x.ai"]{border-top-color:#0052FF}

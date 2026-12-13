@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seo_preview as S  # noqa: E402
 
 ROOT = S.ROOT
-V = '20261213w2'
+V = '20261213w3'
 
 # ------------------------------------------------------------------ free info box
 FIB_CALCS = {
@@ -84,7 +84,8 @@ def fib_block(pills, head, lede, open_id=None, band=True):
             '<p class="fib-eye">Free business info &amp; calculators · no login</p>'
             '<h2 id="fib-h">%s</h2><p class="fib-lede">%s</p>'
             '<form role="search" autocomplete="off"><label class="fib-sr" for="fib-q">Search free business answers</label>'
-            '<input id="fib-q" type="search" maxlength="200" placeholder="Ask a business phone question"><button type="submit">Search Free</button></form>'
+            '<textarea id="fib-q" rows="2" maxlength="200" enterkeyhint="search" placeholder="Ask a business phone question"></textarea>'
+            '<div class="fib-act"><a class="fib-btn" href="tel:+14142408930" data-event="talk_ava_fib">Talk to AVA</a><a class="fib-btn" href="https://aivoiceagency.ai/#callback" data-event="callback_fib">Call Me Back</a><button type="submit" class="fib-go">Search Free</button></div></form>'
             '<div class="fib-pills" role="group" aria-label="Popular topics">%s</div>'
             '<div class="fib-out" aria-live="polite"></div></div>'
             '<script type="application/json" id="fib-data">%s</script>') % (head, lede, pill_html, json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))

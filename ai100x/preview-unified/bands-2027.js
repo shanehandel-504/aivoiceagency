@@ -49,7 +49,7 @@
       clearInterval(dog); last = -1;
       dog = setInterval(function () { if (a.paused) { clearInterval(dog); return; } if (a.currentTime === last) { if (swap()) go(); } last = a.currentTime; }, 4000);
     }
-    b.addEventListener('click', function () {
+    if (b) b.addEventListener('click', function () {
       if (!a) make();
       if (cur === a) { if (a.paused) go(); else { a.pause(); idle(); } return; }
       if (cur) { cur.pause(); cur.dispatchEvent(new Event('stop')); }
@@ -100,7 +100,7 @@
   }
 })();
 
-/* explainer band: plays muted only while in view (and never under reduced motion); one tap turns sound on */
+/* explainer band: plays muted only while in view (and never under reduced motion); always muted (Dec 13) */
 (function () {
   var f = document.querySelector('[data-xv]');
   if (!f) return;
@@ -112,7 +112,7 @@
       es.forEach(function (e) { if (e.isIntersecting) { v.preload = 'auto'; play(); } else v.pause(); });
     }, { threshold: 0.4 }).observe(f);
   }
-  b.addEventListener('click', function () {
+  if (b) b.addEventListener('click', function () {
     var on = v.muted;
     v.muted = !on;
     b.setAttribute('aria-pressed', on ? 'true' : 'false');

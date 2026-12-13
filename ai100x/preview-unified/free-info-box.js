@@ -11,7 +11,7 @@
   var D = JSON.parse(dataEl.textContent);
   var $ = function (s, p) { return (p || root).querySelector(s); };
   var $$ = function (s, p) { return [].slice.call((p || root).querySelectorAll(s)); };
-  var form = $('form'), q = $('input[type="search"]'), out = $('.fib-out');
+  var form = $('form'), q = $('#fib-q'), out = $('.fib-out');
   var QUIET_HTML = 'Want this handled automatically on live calls? Built by #AIVoiceAgency · <a href="tel:+14142408930" data-event="tel_tap_fib">Hear a live call</a> or <a href="#fib-q" data-fib-again>keep searching free above</a>.';
 
   /* ---- BLACK-BOX LAW (Shane, Dec 12 2026): answer WHAT it does, never HOW we build it. Same list as
@@ -34,9 +34,11 @@
       '.fib .fib-eye{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--f-body)}',
       '.fib h2{margin-top:12px}',
       '.fib .fib-lede{margin-top:14px;max-width:62ch;color:var(--f-body)}',
-      '.fib form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:24px;max-width:760px}',
-      '.fib input[type="search"]{min-height:56px;padding:12px 16px;border:2px solid var(--f-ink);border-radius:0;background:var(--f-card);color:var(--f-ink);font:inherit;font-size:17px;min-width:0}',
-      '.fib form button{min-height:56px;padding:12px 22px;border:2px solid var(--f-ink);border-radius:0;background:var(--f-ink);color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer}',
+      '.fib form{display:grid;gap:10px;margin-top:24px;max-width:860px}',
+      '.fib textarea,.fib input[type="search"]{display:block;width:100%;min-height:76px;resize:none;padding:12px 16px;border:2px solid var(--f-ink);border-radius:0;background:var(--f-card);color:var(--f-ink);font:inherit;font-size:17px;line-height:1.4;min-width:0}',
+      '.fib .fib-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+      '.fib .fib-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:1.5px solid var(--f-ink);border-radius:999px;background:transparent;color:var(--f-ink);font-weight:600;text-decoration:none}',
+      '.fib .fib-go{margin-left:auto;min-height:48px;padding:12px 28px;border:2px solid var(--f-acc);border-radius:999px;background:var(--f-acc);color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer}',
       '.fib .fib-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}',
       '.fib .fib-pill{min-height:48px;padding:10px 16px;border:1px solid var(--f-ink);border-radius:0;background:transparent;color:var(--f-ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-align:left}',
       '.fib .fib-pill[aria-pressed="true"]{background:var(--f-ink);color:#FFFFFF}',
@@ -55,7 +57,7 @@
       '.fib .fib-quiet{margin-top:18px;padding-top:12px;border-top:1px solid var(--f-rule);font-size:15px;color:var(--f-body)}',
       '.fib .fib-quiet a{color:var(--f-ink);font-weight:600;text-underline-offset:3px;display:inline-block;min-height:24px}',
       '.fib .fib-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}',
-      '@media (max-width:767px){.fib form{grid-template-columns:1fr}.fib .fib-card{padding:18px}}'
+      '@media (max-width:767px){.fib .fib-btn{flex:1 1 0}.fib .fib-go{flex:1 0 100%;margin-left:0}.fib .fib-card{padding:18px}}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -132,6 +134,9 @@
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value); });
+  if (q.tagName === 'TEXTAREA') q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); }
+  });
   $$('.fib-pill').forEach(function (b) {
     b.addEventListener('click', function () {
       $$('.fib-pill').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
