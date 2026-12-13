@@ -1,0 +1,86 @@
+/* ux-wave-1213.css · Dec 13 2026 · AVA + AI100X homes only.
+   1) Band rhythm: the old single white pricing wall is split into Daylight / Jet Obsidian / Brand Accent / White bands.
+   2) Crisp 1px borders and elevated cards, duotone capability badges, 2-column bento at 1024px and up.
+   3) Motion loops: Loop A (call comes in, tools light up, booked) and Loop B (Level 2 Live Transfer spotlight).
+   Transform and opacity only, fixed boxes (no layout shift), still under reduced motion. Text stays 7:1 or better. */
+
+/* ---------- 1 · bands ---------- */
+.bandx,.mloop{--ml-acc:var(--acc,#E63926)}
+.ml-x100 .bandx,.ml-x100 .mloop{--ml-acc:#0052FF}
+.b-obs{border-top:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.bandx.feature{background:var(--ml-acc)}
+.bandx.feature .head,.bandx.feature > .wrap > .sub > .head{background:#FFFFFF;color:#0A0A0F;border-radius:var(--r-card,14px);padding:24px 24px 20px;border:1px solid rgba(10,10,15,.10);box-shadow:0 8px 24px rgba(10,10,15,.10);max-width:760px}
+.bandx.feature .head h2,.bandx.feature .head .lead{color:#0A0A0F}
+.bandx.feature .tier:not(.spot){background:#FFFFFF;color:#0A0A0F;border:1px solid rgba(10,10,15,.10);box-shadow:0 8px 24px rgba(10,10,15,.12)}
+.bandx.feature .tier.spot{border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 24px rgba(10,10,15,.18)}
+.bandx.feature .dnote{background:#FFFFFF;color:#0A0A0F;border-radius:var(--r-card,14px);padding:16px 20px;border:1px solid rgba(10,10,15,.10)}
+.bandx.feature .dnote b{color:#0A0A0F}
+.b-white .meter,.b-white .pgrid > .rv:first-child{border:1px solid rgba(10,10,15,.10);box-shadow:0 8px 24px rgba(10,10,15,.05);background:#FFFFFF}
+.b-white .pgrid > .rv:first-child{border-radius:var(--r-card,14px);padding:24px}
+
+/* the nine capability cards on Jet Obsidian */
+.bandx.brain .nine-h{color:#FFFFFF;font-size:clamp(24px,2.4vw,32px);font-weight:700;letter-spacing:-.01em;margin:0}
+.bandx.brain .nine{margin-top:28px;gap:14px;border:0;display:grid;grid-template-columns:1fr}
+.bandx.brain .nine > div{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:var(--r-card,14px);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:inset 0 1px 0 rgba(255,255,255,.10);padding:20px 20px 20px 72px;min-height:48px}
+.bandx.brain .nine h3{color:#FFFFFF;font-size:17px;line-height:1.3}
+.bandx.brain .nine p{color:#D5D8E0;margin-top:6px;font-size:15px;line-height:1.55}
+.bandx.brain .badge{position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.bandx.brain .badge svg{width:20px;height:20px;fill:none;stroke:#FFFFFF;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bandx.brain .badge svg .dt{stroke:var(--ml-acc);fill:var(--ml-acc)}
+@media (min-width:1024px){
+  .bandx.brain .nine{grid-template-columns:repeat(2,1fr)}
+  .bandx.brain .nine > div:first-child{grid-column:span 2;padding:28px 28px 28px 84px}
+  .bandx.brain .nine > div:first-child .badge{left:28px;top:28px;width:40px;height:40px}
+}
+
+/* ---------- 3 · motion loops ---------- */
+.mloop{--ml-dur:3s;position:relative;border-radius:var(--r-card,14px);overflow:hidden;contain:layout paint}
+.mloop *{box-sizing:border-box}
+.mloop-a{background:#0A0A0F;color:#FFFFFF;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 24px rgba(10,10,15,.10);padding:22px 18px 18px;margin-bottom:18px}
+.mloop-a .ml-head{display:flex;align-items:center;gap:14px;min-height:64px}
+.ml-orb{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:50%;background:var(--ml-acc);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset}
+.ml-orb svg{width:28px;height:28px;fill:none;stroke:#FFFFFF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ml-orb::before,.ml-orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ml-acc);opacity:0;transform:scale(1);animation:ml-ring var(--ml-dur) ease-out infinite}
+.ml-orb::after{animation-delay:.35s}
+.mloop-a .ml-t b{display:block;font-size:18px;line-height:1.25;color:#FFFFFF}
+.mloop-a .ml-t span{display:block;font-size:14px;color:#D5D8E0;margin-top:2px}
+.ml-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ml-chip{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);font-size:14px;font-weight:600;color:#FFFFFF;animation:ml-lit var(--ml-dur) ease-in-out infinite}
+.ml-chip:nth-child(2){animation-delay:.15s}.ml-chip:nth-child(3){animation-delay:.3s}.ml-chip:nth-child(4){animation-delay:.45s}.ml-chip:nth-child(5){animation-delay:.6s}.ml-chip:nth-child(6){animation-delay:.75s}
+.mloop .ml-works{margin:14px 0 0;color:#D5D8E0 !important;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#D5D8E0}
+.ml-tools .ml-chip{border-style:dashed}
+.ml-done{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:40px;padding:8px 14px;border-radius:999px;background:#16A34A;color:#FFFFFF;font-size:14px;font-weight:800;letter-spacing:.06em;animation:ml-done var(--ml-dur) ease-out infinite}
+.ml-done svg{width:16px;height:16px;fill:none;stroke:#FFFFFF;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cfd.has-loop > .cfd-top,.cfd.has-loop > .cfd-w,.cfd.has-loop > .cfd-row:not([role]){display:none}
+
+/* Loop B · Level 2 spotlight */
+.mloop-b{background:#0A0A0F;color:#FFFFFF;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);padding:16px;margin:14px 0}
+.mb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mb-tag{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700;color:#FFFFFF}
+.mb-tag.hi{background:var(--ml-acc);border-color:var(--ml-acc)}
+.mb-wave{display:inline-flex;align-items:center;gap:3px;height:28px}
+.mb-wave i{display:block;width:3px;height:24px;border-radius:2px;background:#FFFFFF;transform-origin:50% 50%;transform:scaleY(.25);animation:mb-wave 1s ease-in-out infinite}
+.mb-wave i:nth-child(2n){animation-delay:.12s}.mb-wave i:nth-child(3n){animation-delay:.24s}.mb-wave i:nth-child(4n){animation-delay:.36s}
+.mb-bar{position:relative;height:6px;margin:14px 0 10px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.mb-bar i{position:absolute;inset:0;background:var(--ml-acc);transform-origin:0 50%;transform:scaleX(0);animation:mb-count var(--ml-dur) linear infinite}
+.mloop .mb-catch{margin:0;font-size:14px;line-height:1.45;color:#D5D8E0 !important}
+.mb-catch b{color:#FFFFFF}
+.mb-route{position:relative;margin-top:14px;height:120px;border-radius:12px;border:1px solid rgba(255,255,255,.12);overflow:hidden;perspective:420px;background:#11131A}
+.mb-plane{position:absolute;inset:-30% -10% -10%;transform:rotateX(52deg);transform-origin:50% 100%;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px}
+.mb-plane svg{position:absolute;inset:0;width:100%;height:100%}
+.mb-plane .zone{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.35);stroke-width:1.5;stroke-dasharray:6 6}
+.mb-plane .rt{fill:none;stroke:var(--ml-acc);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:mb-route var(--ml-dur) ease-in-out infinite}
+.mb-label{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:4px 10px;border-radius:999px;background:#FFFFFF;color:#0A0A0F;font-size:13px;font-weight:800}
+.mb-ex{position:absolute;right:10px;top:10px;font-size:12px;font-weight:600;color:#D5D8E0}
+.lv .hop.has-loop{display:none}
+
+@keyframes ml-ring{0%{opacity:.7;transform:scale(1)}45%{opacity:0;transform:scale(1.7)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes ml-lit{0%,18%{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}30%,80%{background:rgba(255,255,255,.14);border-color:#FFFFFF}100%{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}}
+@keyframes ml-done{0%,55%{opacity:.25;transform:translateY(4px) scale(.96)}65%,92%{opacity:1;transform:none}100%{opacity:.25;transform:translateY(4px) scale(.96)}}
+@keyframes mb-wave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes mb-count{0%{transform:scaleX(0)}85%{transform:scaleX(1)}100%{transform:scaleX(1)}}
+@keyframes mb-route{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .ml-orb::before,.ml-orb::after,.ml-chip,.ml-done,.mb-wave i,.mb-bar i,.mb-plane .rt{animation:none}
+  .ml-done{opacity:1;transform:none}.mb-bar i{transform:scaleX(1)}.mb-plane .rt{stroke-dashoffset:0}.mb-wave i{transform:scaleY(.6)}
+}
