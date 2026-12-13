@@ -15,7 +15,7 @@ Both pages stay noindex, out of sitemap.xml and the llms files, and unlinked fro
 import html, json, math, os, shutil, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261213x4"
+V = "20261213v32"
 
 CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'
 PLAY = '<svg class="ic i1" viewBox="0 0 16 16"><path d="M4 1.8v12.4l10-6.2z"/></svg><svg class="ic i2" viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg><svg class="hr" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26"/></svg>'
