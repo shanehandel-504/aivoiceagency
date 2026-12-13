@@ -5,6 +5,11 @@
 //       -> temperature, rain / snow / wind flags, active hail / freeze / heat alerts, one plain sentence (say)
 //          Weather API currentConditions:lookup + publicAlerts:lookup. 20-minute cache per metro (or per
 //          lat/lng rounded to 0.1 degree), so a cached hit answers in a few milliseconds.
+//          Backup: when that weather call is off, errors, is refused (403 / not enabled) or no key exists, the
+//          answer comes from the US National Weather Service (api.weather.gov, no key, $0): points -> stations ->
+//          latest observation + hourly forecast + active alerts, about 2.5 s per call, never throws. Same shape,
+//          plus `source` ('google' | 'nws' | 'preset'), an `hourly` list and up to 3 `alertList` items on nws.
+//          Points outside the US (NWS 404) fall back to the preset as before.
 //   { action: 'routes', garage, pickup, drop }  (addresses)  or  { action: 'routes', preset: 'phoenix' }
 //       -> garage -> pickup -> drop -> garage miles and minutes per leg, deadhead miles, rush buffer, tolls
 //          Routes API computeRoutes, TRAFFIC_AWARE_OPTIMAL, extraComputations ["TOLLS"] (one call, 3 legs)
@@ -32,8 +37,9 @@
 //     Content-Type: application/json
 //     X-Agent-Token: <the value of GOOGLE_SUITE_AGENT_TOKEN, if that env var is ever set>
 //     { "action": "weather", "metro": "milwaukee" }      or      { "action": "weather", "lat": 43.04, "lng": -87.91 }
-//   and read back the `say` field. Callers with no Origin header get cached or preset answers; live lookups
-//   need an allowed site Origin or the agent token. A browser Origin that is not on ALLOW gets 403.
+//   and read back the `say` field. Callers with no Origin header get cached, $0 weather-service backup or preset
+//   answers; paid live lookups need an allowed site Origin or the agent token. A browser Origin that is not on
+//   ALLOW gets 403.
 'use strict';
 const crypto = require('crypto');
 
@@ -121,7 +127,7 @@ function weatherSay(r) {
 }
 function presetWeather(metroKey, label) {
   const m = METROS[metroKey] || METROS.milwaukee; const cold = m.cold;
-  const r = { ok: true, action: 'weather', mode: 'preset', live: false, example: true, note: EXAMPLE_NOTE, attribution: 'Google Maps',
+  const r = { ok: true, action: 'weather', mode: 'preset', live: false, example: true, source: 'preset', note: EXAMPLE_NOTE, attribution: 'Google Maps',
     label: label || m.label, temperatureF: cold ? 24 : 71, feelsLikeF: cold ? 15 : 71,
     conditionType: cold ? 'LIGHT_SNOW' : 'CLEAR', conditionText: cold ? 'Light snow' : 'Clear',
     rain: false, snow: cold, wind: false, windGustMph: cold ? 21 : 6,
@@ -140,7 +146,7 @@ async function liveWeather(lat, lng, label, key) {
   const alerts = ((al.json && (al.json.weatherAlerts || al.json.alerts)) || []).slice(0, 10);
   const titles = alerts.map(x => clean((x.alertTitle && x.alertTitle.text) || x.eventType || '', 80)).filter(Boolean);
   const blob = alerts.map(x => ((x.eventType || '') + ' ' + ((x.alertTitle && x.alertTitle.text) || ''))).join(' ').toUpperCase();
-  const r = { ok: true, action: 'weather', mode: 'live', live: true, example: false, attribution: 'Google Maps', label,
+  const r = { ok: true, action: 'weather', mode: 'live', live: true, example: false, source: 'google', attribution: 'Google Maps', label,
     temperatureF: Math.round(num(w.temperature.degrees)), feelsLikeF: Math.round(num((w.feelsLikeTemperature || w.temperature).degrees)),
     conditionType: type, conditionText: clean((w.weatherCondition && w.weatherCondition.description && w.weatherCondition.description.text) || type.replace(/_/g, ' '), 40),
     rain: /RAIN|SHOWER|DRIZZLE|THUNDER/.test(type), snow: /SNOW|FLURR|SLEET|ICE|BLIZZARD|HAIL/.test(type),
@@ -148,6 +154,63 @@ async function liveWeather(lat, lng, label, key) {
     alerts: { hail: /HAIL|SEVERE THUNDER/.test(blob), freeze: /FREEZE|FROST|WIND CHILL|WINTER|ICE STORM|BLIZZARD/.test(blob), heat: /HEAT/.test(blob) },
     alertTitles: titles };
   r.say = weatherSay(r); return r;
+}
+
+// ---- weather backup: US National Weather Service (api.weather.gov). No key, $0, never throws.
+const NWS = 'https://api.weather.gov';
+const NWS_HEADERS = { 'User-Agent': 'AIVoiceAgency/2027', Accept: 'application/geo+json' };
+const NWS_MS = 2500;
+const NWS_POINT_TTL = 24 * 3600000, NWS_MISS_TTL = 6 * 3600000; // grid + station change rarely; a non-US point stays non-US
+const nwsGet = url => getJson(url, { headers: NWS_HEADERS }, NWS_MS);
+const toF = q => { const v = num(q && q.value); if (q == null || q.value == null || !Number.isFinite(v)) return NaN; return /degF/i.test(q.unitCode || '') ? v : v * 9 / 5 + 32; };
+const toMph = q => { const v = num(q && q.value); if (q == null || q.value == null || !Number.isFinite(v)) return NaN; const u = String(q.unitCode || ''); return /m_s-1/.test(u) ? v * 2.23694 : /km_h-1/.test(u) ? v / 1.609344 : v; };
+async function nwsPoint(lat, lng) {
+  const pk = 'np:' + lat + ',' + lng; const hit = cacheGet(pk);
+  if (hit) return hit.v;
+  const p = await nwsGet(NWS + '/points/' + lat + ',' + lng);
+  if (p.status === 404) { cachePut(pk, { miss: true }, NWS_MISS_TTL); return { miss: true }; }
+  const pr = p.json && p.json.properties; if (!pr || !pr.forecastHourly) return null;
+  const rl = (pr.relativeLocation && pr.relativeLocation.properties) || {};
+  const st = pr.observationStations ? await nwsGet(pr.observationStations) : { json: null };
+  const f = st.json && st.json.features && st.json.features[0];
+  const point = { hourlyUrl: pr.forecastHourly, station: (f && (f.id || (f.properties && f.properties['@id']))) || '',
+    grid: { id: pr.gridId || '', x: pr.gridX, y: pr.gridY }, city: clean(rl.city, 40), state: clean(rl.state, 4) };
+  cachePut(pk, point, NWS_POINT_TTL); return point;
+}
+async function nwsWeather(latIn, lngIn, label) {
+  try {
+    const lat = Math.round(latIn * 1e4) / 1e4, lng = Math.round(lngIn * 1e4) / 1e4;
+    const alertsP = nwsGet(NWS + '/alerts/active?point=' + lat + ',' + lng);
+    const pt = await nwsPoint(lat, lng);
+    if (!pt || pt.miss) return null; // outside the US or the service is down: caller keeps the old behavior
+    const [obs, hr, al] = await Promise.all([pt.station ? nwsGet(pt.station + '/observations/latest') : { json: null }, nwsGet(pt.hourlyUrl), alertsP]);
+    const o = (obs.json && obs.json.properties) || {};
+    const periods = ((hr.json && hr.json.properties && hr.json.properties.periods) || []).slice(0, 4);
+    const hourly = periods.map(p => ({ time: clean(p.startTime, 30),
+      temperatureF: Math.round(/C/i.test(p.temperatureUnit || 'F') ? num(p.temperature) * 9 / 5 + 32 : num(p.temperature)),
+      shortForecast: clean(p.shortForecast, 60),
+      precipChance: p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value != null ? Math.round(num(p.probabilityOfPrecipitation.value)) : null }))
+      .filter(h => Number.isFinite(h.temperatureF));
+    let tF = toF(o.temperature);
+    if (!Number.isFinite(tF) && hourly[0]) tF = hourly[0].temperatureF;
+    if (!Number.isFinite(tF)) return null;
+    const feels = [toF(o.windChill), toF(o.heatIndex)].find(Number.isFinite);
+    const text = clean(o.textDescription, 40) || (hourly[0] && clean(hourly[0].shortForecast, 40)) || 'Clear';
+    const type = text.toUpperCase().replace(/[^A-Z]+/g, '_').replace(/^_|_$/g, '') || 'CLEAR';
+    const gust = toMph(o.windGust), speed = toMph(o.windSpeed);
+    const feats = ((al.json && al.json.features) || []).map(x => x.properties || {}).filter(x => x.event);
+    const alertList = feats.slice(0, 3).map(x => ({ event: clean(x.event, 60), severity: clean(x.severity, 20), headline: clean(x.headline, 160) }));
+    const blob = feats.map(x => x.event + ' ' + (x.headline || '')).join(' ').toUpperCase();
+    const place = label || (pt.city ? pt.city + (pt.state ? ', ' + pt.state : '') : lat.toFixed(1) + ', ' + lng.toFixed(1));
+    const r = { ok: true, action: 'weather', mode: 'live', live: true, example: false, source: 'nws', attribution: 'National Weather Service', label: place,
+      temperatureF: Math.round(tF), feelsLikeF: Math.round(Number.isFinite(feels) ? feels : tF),
+      conditionType: type, conditionText: text,
+      rain: /RAIN|SHOWER|DRIZZLE|THUNDER/.test(type), snow: /SNOW|FLURR|SLEET|ICE|BLIZZARD|HAIL/.test(type),
+      wind: /WIND|BREEZ/.test(type) || (gust || speed || 0) >= 30, windGustMph: Math.round(gust || speed || 0),
+      alerts: { hail: /HAIL|SEVERE THUNDER/.test(blob), freeze: /FREEZE|FROST|WIND CHILL|WINTER|ICE STORM|BLIZZARD/.test(blob), heat: /HEAT/.test(blob) },
+      alertTitles: alertList.map(x => x.event), alertList, hourly, grid: pt.grid };
+    r.say = weatherSay(r); return r;
+  } catch (e) { return null; }
 }
 
 // ---- routes (garage -> pickup -> drop -> garage, one call)
@@ -256,14 +319,20 @@ async function run(body, ctx) {
     const lat = metro ? metro.lat : num(body.lat), lng = metro ? metro.lng : num(body.lng);
     const hasPoint = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
     if (!hasPoint) return presetWeather(metroKey);
-    const label = metro ? metro.label : clean(body.label, 60) || (lat.toFixed(1) + ', ' + lng.toFixed(1));
+    const given = metro ? metro.label : clean(body.label, 60);
+    const label = given || (lat.toFixed(1) + ', ' + lng.toFixed(1));
     const ck = 'w:' + (metro ? metroKey : lat.toFixed(1) + ',' + lng.toFixed(1));
     const hit = cacheGet(ck);
     if (hit) return Object.assign({}, hit.v, { cached: true, ageSeconds: Math.round((Date.now() - hit.t) / 1000) });
-    if (await live('weather')) {
+    if (!ipOk(ip)) return presetWeather(metro ? metroKey : (lat < 37 ? 'phoenix' : 'milwaukee'), label);
+    // Primary: the keyed weather call (allowed site Origin or agent token, inside the daily cap).
+    if (key && canLive && await take('weather')) {
       const r = await liveWeather(Math.round(lat * 100) / 100, Math.round(lng * 100) / 100, label, key);
       if (r) { cachePut(ck, r, TTL.weather); return Object.assign({ cached: false }, r); }
     }
+    // Backup ($0, no key): off, refused (403 / not enabled), errored, over the cap, or no key at all.
+    const b = await nwsWeather(lat, lng, given);
+    if (b) { cachePut(ck, b, TTL.weather); return Object.assign({ cached: false }, b); }
     return presetWeather(metro ? metroKey : (lat < 37 ? 'phoenix' : 'milwaukee'), label);
   }
   if (action === 'routes') {
@@ -309,7 +378,7 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const q = new URL(req.url || '/', 'http://x').searchParams; body = {};
     q.forEach((v, k) => { body[k] = v; });
-    if (!body.action) return send(res, 200, { ok: true, live: !!key, caps: CAPS, actions: Object.keys(CAPS), sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) });
+    if (!body.action) return send(res, 200, { ok: true, live: !!key, caps: CAPS, actions: Object.keys(CAPS), weatherBackup: 'nws', sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) });
   } else if (req.method === 'POST') {
     try { body = await readJson(req) || {}; } catch (e) { return send(res, 400, { ok: false }); }
   } else return send(res, 405, { ok: false });
