@@ -361,10 +361,9 @@ Source: claude/FACT-SHEET-v3.6-2026-11-20.md (project doc; a copy in OneDrive\De
 - AVA — $497/mo. It includes putting every job in your CRM. No setup fee is shown or said anywhere (Shane, Nov 20 2026, 4:27 PM).
 - RETIRED Nov 20 2026, never printed or said again: "AVA with your CRM, $997 a month plus $997 setup" and "AVA $497 setup". AVA has no Starter or Growth tier.
 - AVA extras (the auto attendant and the add-ons) and bigger builds are priced on the AVA Discovery Call.
-- AI Chauffeur — $997/mo + $997 one-time setup
-- AI Chauffeur with your CRM & reservation software — $1,697/mo + $1,697 one-time setup
+- AI Chauffeur — $497/month + talk time, month to month, keep your existing phone number, one-time setup scoped on a call (matches the live aichauffeur.ai home, Dec 13 2026). RETIRED: $997/mo + $997 setup and $1,697/mo + $1,697 setup.
 - Add-ons (more than 50 languages, flight tracking, a website talk button) — priced on a quote
-- Talk time is 49 cents a minute from the first minute, every plan, both brands. It appears ONLY in one pricing FAQ answer per pricing page and in llms-full.txt, never on a card, a hero or the homepage. "65 cents" appears nowhere.
+- Talk time (Shane, Dec 13 2026, replaces the Oct 23 49-cent rule): public pages print ZERO per-minute cent numbers. Say "$497/month + talk time" and explain talk time like an electric meter: one shared meter across up to 10 AI phone agents, you pay for the minutes your agents are on the phone, heavier extras add only a little. No cents, no "a minute" rate, on any card, hero, FAQ or llms file.
 - AI Chauffeur names limo software only (the ten in the aichauffeur repo's llms.txt). Never HubSpot or HighLevel on that host.
 - Refund: if we can't connect the software within 30 days, a full refund within 10 days.
 
@@ -453,7 +452,7 @@ The status rail, the 3AM strip, the 16-agent replay and the three-tier pricing l
 theater still lives at `/backstage` and `/watch`. `feed.css` / `feed.js` no longer load on `/`.
 The freeze applies again to the new page: bug fixes only until Shane says otherwise.
 Homepage pricing law (Oct 1 2026): ONE base price on the page ($497 a month), the AI Chauffeur
-line under it (from $997 a month), no per-minute rate, no price for CRM or integration work, and
+line under it ($497/month + talk time, Dec 13 2026), no per-minute rate, no price for CRM or integration work, and
 never the word "custom".
 
 ---
