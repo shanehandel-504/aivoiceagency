@@ -149,9 +149,29 @@
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(fin);
   }
 
-  form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value); });
+  /* ---- 1-TAP ASK (Dec 13 2026): Ask or Enter on an empty box runs the question shown in the box.
+     The shown question is copied into the box first, so the visitor sees what was asked. ---- */
+  function oneTap(el) {
+    var v = String(el.value || '').trim();
+    if (!v) { v = String(el.getAttribute('placeholder') || '').replace(/(…|\.\.\.)\s*$/, '').trim(); if (v) el.value = v; }
+    if (el.__tapHint) el.__tapHint.hidden = !!String(el.value || '').trim();
+    return v;
+  }
+  function tapHint(el, after) {
+    if (!document.getElementById('tap-hint-css')) {
+      var cs = document.createElement('style'); cs.id = 'tap-hint-css';
+      cs.textContent = '.tap-hint{margin:8px 0 0;font-size:14px;line-height:1.4;font-weight:600;letter-spacing:.01em;opacity:.78}.tap-hint[hidden]{display:none}';
+      document.head.appendChild(cs);
+    }
+    var h = document.createElement('p'); h.className = 'tap-hint'; h.setAttribute('aria-hidden', 'true');
+    h.textContent = 'Tap Ask to run this question →';
+    after.parentNode.insertBefore(h, after.nextSibling); el.__tapHint = h;
+    el.addEventListener('input', function () { h.hidden = !!el.value.trim(); });
+  }
+  tapHint(q, form);
+  form.addEventListener('submit', function (e) { e.preventDefault(); ask(oneTap(q)); });
   if (q.tagName === 'TEXTAREA') q.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(oneTap(q)); }
   });
   $$('.fib-pill').forEach(function (b) {
     b.addEventListener('click', function () {
