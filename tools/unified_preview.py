@@ -15,7 +15,7 @@ Both pages stay noindex, out of sitemap.xml and the llms files, and unlinked fro
 import html, json, math, os, shutil, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261213w2"
+V = "20261213x3"
 
 CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'
 PLAY = '<svg class="ic i1" viewBox="0 0 16 16"><path d="M4 1.8v12.4l10-6.2z"/></svg><svg class="ic i2" viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg><svg class="hr" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26"/></svg>'
@@ -344,6 +344,13 @@ def page(b):
     w('<article class="lv rv"><p class="k">Level 3</p><h3>Smart AI Live Transfer</h3>%s<p>%s reads the whole conversation and works out what really matters, like an upset caller, a VIP or a tricky problem. Your team gets a heads-up made for that call before it connects. The caller does not have to say it all twice.</p></article>' % (hop([("Caller", 0), ("Full-call summary", 1), ("Your team", 0)]), A))
     w('</div><p class="after">Every level is built so the caller is never left hanging.</p></div>')
     w('</div></section>')
+    # ---- explainer band (Dec 12 night brief): 35s motion-UI explainer, silent autoplay in view, tap for sound
+    med = "/assets/video/" if b["brand"] == "ava" else ""
+    w('<section class="band b-obs on-dark xvb" id="explainer" aria-labelledby="xv-h"><div class="wrap">')
+    w('<div class="head rv"><p class="eye">See it in 35 seconds</p><h2 id="xv-h">One call, start to finish.</h2><p class="lead">The call comes in, %s checks your area, books the job or makes a Live Transfer, and you get the text.</p></div>' % ("AVA" if b["brand"] == "ava" else "the AI"))
+    w('<div class="xvw" data-xv><figure class="xv"><video muted playsinline loop preload="none" poster="%sava-explainer-35s-16x9.webp?v=%s" width="1280" height="720" aria-label="35-second explainer: one call, start to finish"><source src="%sava-explainer-35s-16x9.mp4?v=%s" type="video/mp4"></video></figure>' % (med, V, med, V))
+    w('<button type="button" class="xv-snd" aria-pressed="false" data-event="explainer_sound">Tap for sound</button></div>')
+    w('</div></section>')
     # ---- band 4
     w('<section class="band b-white" id="price"><div class="wrap">')
     w('<div class="pgrid"><div class="rv"><p class="eye">%s</p><p class="big"><b>$497</b><span>/ month + talk time</span></p><ul class="terms"><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li></ul>%s<p class="fine">Full price in writing before you start.</p></div>' % (E(b["price_eye"]), cta("price")))
@@ -392,6 +399,8 @@ def main():
     shutil.copy(os.path.join(ROOT, "css/theme-2027.css"), os.path.join(d, "theme-2027.css"))
     for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js", "free-info-box.js"):
         shutil.copy(os.path.join(ROOT, "assets/js", f), os.path.join(d, f))
+    for f in ("ava-explainer-35s-16x9.mp4", "ava-explainer-35s-16x9.webp"):
+        shutil.copy(os.path.join(ROOT, "assets/video", f), os.path.join(d, f))
     for f in ("geist-variable.woff2", "jetbrains-mono.woff2", "GEIST-LICENSE.txt"):
         shutil.copy(os.path.join(ROOT, "fonts", f), os.path.join(d, "fonts", f))
     print("copied shared files to ai100x/preview-unified/")

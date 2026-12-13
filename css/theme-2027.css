@@ -441,3 +441,12 @@ body.t27.motion-ok .rv.in{opacity:1;transform:none}
 .t27 .b2x-out ul{margin-top:8px;display:grid;gap:6px}
 .t27 .b2x-out li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--obs-rule)}
 .t27 .b2x-out li.near b{color:var(--ok)}
+/* explainer band (Dec 12 night): 16:9 video, space reserved so CLS stays 0 */
+.t27 .xvb .head{margin-bottom:32px}
+.t27 .xv{position:relative;margin:0;aspect-ratio:16/9;width:100%;background:var(--obs-2);border:1px solid var(--obs-rule);border-radius:var(--r-card);overflow:hidden}
+.t27 .xv video{display:block;width:100%;height:100%;object-fit:cover}
+.t27 .xvw{position:relative}
+.t27 .xv-snd{position:absolute;right:16px;bottom:16px;min-height:var(--tap);padding:10px 16px;border-radius:var(--r-tile);border:0;background:#fff;color:#0A0A0F;font:600 15px/1 var(--sans);cursor:pointer}
+.t27 .xv-snd[aria-pressed="true"]{background:var(--acc);color:#fff}
+.t27 .xv-snd:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (max-width:767px){.t27 .xv-snd{position:static;display:block;width:100%;margin-top:12px}}
