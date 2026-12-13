@@ -84,3 +84,12 @@
   .ml-orb::before,.ml-orb::after,.ml-chip,.ml-done,.mb-wave i,.mb-bar i,.mb-plane .rt{animation:none}
   .ml-done{opacity:1;transform:none}.mb-bar i{transform:scaleX(1)}.mb-plane .rt{stroke-dashoffset:0}.mb-wave i{transform:scaleY(.6)}
 }
+
+/* Dec 13 2026: video loops in the .mloop slots (orb studio). CSS loop stays as the fallback:
+ reduced motion or a video error (.vid-off) shows the CSS version. The video prints the same words. */
+.mloop .ml-vid{display:none}
+@media (prefers-reduced-motion:no-preference){
+.mloop.has-vid:not(.vid-off){padding:0;width:100%;max-width:340px;aspect-ratio:1/1;background:#0A0A0F}
+.mloop.has-vid:not(.vid-off)>:not(.ml-vid){display:none}
+.mloop.has-vid:not(.vid-off)>.ml-vid{display:block;width:100%;height:100%;object-fit:cover}
+}
