@@ -654,3 +654,36 @@ Six standing rules from Shane's Dec 12 brief. Shane's word in the session still 
 4. **One 3-brand footer and one funnel.** Every page on aivoiceagency.ai, aichauffeur.ai and ai100x.ai carries the same 3-brand footer bar linking all three sites, the same `Organization` + `LocalBusiness` + `Person` (Shane Handel) + `sameAs` schema graph, and points to ONE shared AVA Discovery Call calendar and CRM funnel. Footer markup stays stamp-owned (`tools/stamp.py` / the AIC stamp tool), never hand-edited per page.
 5. **Address check = Box #2.** The Google Maps route / place / address check sits right under the hero and the `$497/month + talk time` price bar on aichauffeur.ai, and is a featured block on aivoiceagency.ai and ai100x.ai. No key = $0 preset mode; live keys stay inside the free-tier guard.
 6. **One URL, adaptive design, no smoked-glass haze.** Single-URL responsive CSS with 100% content, heading and schema parity between phone and desktop (Google indexes the phone view). Under 768px: bright daylight, thumb-first, 48px touch targets. 1024px and up: bold full-bleed architectural layout. No glass blur or haze layers.
+
+## DEC 12 EVENING STANDARDS (Shane, Dec 12 2026 evening, permanent)
+
+From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoiceagency and aichauffeur repos so every worktree reads one rulebook. Scope: the 2027 unified build (`theme-2027.css`, `/preview-unified/`, and every page converted to it). There it replaces the older palette, font-color and canvas values in this file (§ 2 tokens, the Dec 11 homepage canvas tints, and the "no gold" line for aichauffeur.ai only). Pages not yet converted keep what they ship. Shane's word in the session still wins (§ 0).
+
+1. **Full-bleed hard-split color bands.** Every band is `100vw`, edge to edge, and cuts razor-sharp into the next band. `0px` blur. No `backdrop-filter`, no smoked-glass haze, no soft fades between bands. Band order on a homepage:
+   1. Crisp Daylight: Top Chat Box hero + offer
+   2. Solid Obsidian: Box #2 3D Google Maps + live board
+   3. Tinted Daylight: 0.4s half-ring audio + call-flow drop
+   4. Pure White: pricing + 3-tier dashboards
+   5. Bold Signature Accent: 20-minute call closer
+   6. Pure White: `$250 Pro AI Setup Consultation` Office-AI bar
+   7. Solid Obsidian: universal 3-brand footer
+2. **One signature palette per site. Never cross them.**
+
+   | Site | Name | Daylight | Tint | Obsidian | Accent |
+   |---|---|---|---|---|---|
+   | aivoiceagency.ai | Porsche GT3 Vermilion | `#F8F9FA` + `#FFFFFF` | Warm Stone `#F2F2EE` | Jet Obsidian `#090A0D` | `#E63926` |
+   | aichauffeur.ai | Scottsdale Forged Gold | Soft Alabaster `#F7F5F0` + `#FFFFFF` | Warm Champagne `#EDE8DF` | Midnight Obsidian `#0D0C0A` | `#C58B2B` (zero AVA cyan) |
+   | ai100x.ai | Wall Street Cobalt | Cool Ice `#F4F6FA` + `#FFFFFF` | Platinum Mist `#E8EEF7` | Carbon Navy Noir `#0A0D14` | `#0052FF` |
+
+   Verified Signal Emerald `#16A34A` is shared by all three and only marks something that is literally live, verified or booked. Accents carry large type, fills, rules and controls. Body-size copy stays ink on daylight or daylight on obsidian at 4.5:1 or better, measured.
+3. **ai100x.ai frame.** "100X Your Business With AI": teach owners how (multi-location AI phone rooms, 5-second consented ad-lead callbacks, Office AI systems, Executive Command Dashboards) and always close into the shared AVA Discovery Call / `$250 Pro AI Setup Consultation` funnel.
+4. **Single URL, mobile-first parity (`theme-2027.css`).** Under 768px: crystal-bright, thumb-first, 48px tap targets, LCP under 2.0s. 1024px and up: bold architectural full-bleed. Same URL, with 100% DOM, heading, link and JSON-LD parity between the two.
+5. **Enterprise authority strip on all 3 homepages, word for word, no backend vendor name:**
+   - Headline: "Built on the enterprise voice infrastructure high-volume contact centers run on."
+   - Subline: "Production-grade AI phone agents built, stress-tested, and tuned to handle real call volume — so your team spends its time on the conversations that need a person."
+6. **Four copy cleanups, everywhere (roots, previews, llms files):**
+   1. Remove "One prompt makes a demo. Testing makes an AI phone agent."
+   2. The call-flow drop pill "Checks Your Rules" becomes "Your Hours & Prices". Visible "rules" and "handoff" wording becomes plain owner English ("Built around how your business runs", "Live Transfer").
+   3. "Demo dashboard with a demo company. Your calls land on a screen like this." becomes "Every call, quote, and transfer lands on one live screen like this."
+   4. The offer reads the same on every page: `$497/month + talk time` · Month to month · Keep your existing phone number · One-time setup scoped on your call · Basic Dashboard ("Included free with $497/month + talk time") · Office & Department Dashboards and Pro Executive Command Dashboard ("Custom build · scoped on your call") · `$250 Pro AI Setup Consultation` · Level 1 · Instant Live Transfer, Level 2 · Live Transfer With a 10-Second Heads-Up, Level 3 · Smart AI Live Transfer. Rich SEO and AEO phrases live in `<meta>`, JSON-LD and `/llms-full.txt`.
+7. **Stage first.** New work publishes only to noindex live-domain previews (`/preview-unified/` on all 3 domains, `/preview-seo/` for tool pages). Live `/` roots swap only on Shane's typed words after he reviews on his phone. Lane merge order: 3, 1, 2, 4. Stamp-owned regions (footer, schema, CSS links) change through the stamp tool (`tools/stamp.py` here, `tools/stamp_chauffeur.py` in aichauffeur), one lane per region.
