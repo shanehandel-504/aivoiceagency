@@ -92,13 +92,52 @@ def cards(b):
             c.append(o)
     return c
 
+# ---- Dec 13 2026 · 2027 UI: emerald LIVE 24/7 orb badge + brand thinking spinners (preview pages only)
+UI27 = ('<style>'
+  '.t27 .eye.live27{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35);color:#047857;font-weight:600;letter-spacing:.04em;font-size:12.5px;line-height:1.3}'
+  '.t27 .orb27{position:relative;flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#6EE7B7,#10B981 55%,#047857);box-shadow:0 0 0 3px rgba(16,185,129,.18)}'
+  '.t27 .orb27 i{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(16,185,129,.55)}'
+  'body.t27.motion-ok .orb27{animation:o27p 1.8s ease-in-out infinite}'
+  'body.t27.motion-ok .orb27 i{animation:o27h 1.8s ease-out infinite}'
+  '@keyframes o27p{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}'
+  '@keyframes o27h{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}'
+  '.t27 .sp27{width:28px;height:28px;flex:none;overflow:visible}'
+  '.t27 .think.busy .sp27 .w{animation:s27w .9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}'
+  '.t27 .think.busy .sp27 .rot{animation:s27r 2.4s linear infinite;transform-origin:20px 20px}'
+  '.t27 .think.busy .sp27 .n{animation:s27n 1.2s ease-in-out infinite}'
+  '.t27 .think.busy .sp27 .l{stroke-dasharray:4 4;animation:s27l .8s linear infinite}'
+  '@keyframes s27w{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}'
+  '@keyframes s27r{to{transform:rotate(360deg)}}'
+  '@keyframes s27n{0%,100%{opacity:.3}50%{opacity:1}}'
+  '@keyframes s27l{to{stroke-dashoffset:-8}}'
+  '@media (prefers-reduced-motion:reduce){.t27 .orb27,.t27 .orb27 i,.t27 .sp27 *{animation:none!important}}'
+  '</style>')
+def _wave():
+    bars = []
+    for k in range(12):
+        a = k * math.pi / 6
+        x, y = 20 + 13 * math.sin(a), 20 - 13 * math.cos(a)
+        h = (4, 7, 5, 8)[k % 4]
+        bars.append('<rect class="w" x="%.2f" y="%.2f" width="2.4" height="%d" rx="1.2" transform="rotate(%d %.2f %.2f)" style="animation-delay:%.2fs"/>' % (x - 1.2, y - h / 2, h, k * 30, x, y, k * .075))
+    return ('<svg class="sp27" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#E63926" stroke-opacity=".18" stroke-width="1.5"/>'
+            '<g class="rot"><path d="M20 2a18 18 0 0 1 18 18" fill="none" stroke="#E63926" stroke-width="2" stroke-linecap="round"/></g>'
+            '<g fill="#E63926">' + "".join(bars) + '</g><circle cx="20" cy="20" r="3" fill="#E63926"/></svg>')
+def _switch():
+    pts = [(8, 8), (20, 6), (32, 8), (6, 20), (34, 20), (8, 32), (20, 34), (32, 32)]
+    lines = "".join('<line class="l" x1="20" y1="20" x2="%d" y2="%d" style="animation-delay:%.2fs"/>' % (x, y, k * .1) for k, (x, y) in enumerate(pts))
+    nodes = "".join('<circle class="n" cx="%d" cy="%d" r="2.6" style="animation-delay:%.2fs"/>' % (x, y, k * .15) for k, (x, y) in enumerate(pts))
+    return ('<svg class="sp27" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="none" stroke="#0052FF" stroke-opacity=".2" stroke-width="1.5"/>'
+            '<g stroke="#0052FF" stroke-width="1.3" stroke-linecap="round">' + lines + '</g><g fill="#0052FF">' + nodes + '</g>'
+            '<rect x="15" y="15" width="10" height="10" rx="2.5" fill="#0052FF"/></svg>')
+SPIN = {"ava": _wave(), "x": _switch()}
+
 BRANDS = {
     "ava": dict(
         out="preview-unified/index.html", brand="ava", host="aivoiceagency.ai", name="AI Voice Agency", mark='AI Voice Agency', agent="AVA",
         css="/css/theme-2027.css", js="/assets/js/", fonts="/fonts/", audio="/audio/samples/v4/", home="/", site="",
         talk_src="/js/desktop-call.js", theme="#F8F9FA",
         title="2027 preview · AI Voice Agency",
-        eye="24/7 AI phone agent · Live demo line open",
+        eye="LIVE 24/7 · AVA AI PHONE AGENT · FIRST RING", spin="ava",
         h1="Answers your phones. Sets appointments. Backs up your team 24/7.",
         lead="Built around how your business runs — your hours, your service area, your prices.",
         book="/book?brand=ava", book_label="Book My AVA Discovery Call",
@@ -114,16 +153,16 @@ BRANDS = {
         close_h="Twenty minutes. We map your calls.", close_p="The AVA Discovery Call. You talk, we map every kind of call you get.",
         consult_h="Already running AVA? Need help setting up AI for your office?",
         price_eye="AVA · Built around how your business runs",
-        callback_note="This is a preview page, so no call goes out from here yet. Call 414-240-8930 now and AVA picks up.",
+        callback_note="Want to hear it right now? Call 414-240-8930 and AVA picks up on the first ring.",
     ),
     "ai100x": dict(
         out="ai100x/preview-unified/index.html", brand="ai100x", host="ai100x.ai", name="AI100X", mark='AI100<i>X</i>', agent="The AI",
         css="theme-2027.css", js="", fonts="fonts/", audio="https://aivoiceagency.ai/audio/samples/v4/", home="/", site="https://aivoiceagency.ai",
         talk_src="", theme="#F4F6FA",
         title="2027 preview · AI100X",
-        eye="100X your business with AI · Live demo line open",
-        h1="One company brain. Every phone line, ad lead, and location.",
-        lead="Up to 10 specialist AI phone agents and appointment setters sharing one $497/month + talk time plan — plus custom department and executive command dashboards.",
+        eye="LIVE 24/7 · AI100X MULTI-LOCATION PHONE ROOM & 5-SEC CALLBACK", spin="x",
+        h1="Every location answered. Every ad lead called back in 5 seconds.",
+        lead="Multi-Location Phone Rooms: one shared AI brain answers every store line 24/7. 5-Second Ad-Lead Callbacks: new web and ad leads who ask for a call get one in about 5 seconds. One $497/month + talk time plan.",
         book="https://aivoiceagency.ai/book?brand=ai100x", book_label="Book My AVA Discovery Call",
         pills=[("4–15 Store Dealership", "I run a dealership group with 4 to 15 stores. How would this work?", "agents"), ("5-Second Ad-Lead Callback", "How does the 5-second ad-lead callback work?", "leads"), ("Multi-Location Trades", "I run a trades company with several locations. How would this work?", "agents"), ("Executive Command Dashboard", "What is the Executive Command Dashboard?", "office")],
         config=True,
@@ -140,7 +179,7 @@ BRANDS = {
         close_h="Twenty minutes. We map your phone room.", close_p="The AVA Discovery Call. You talk, we map every line, lead source and location.",
         consult_h="Want the plan before the build?",
         price_eye="AI100X · One shared brain, one plan",
-        callback_note="This is a preview page, so no call goes out from here yet. Call 414-240-8930 now and hear it live.",
+        callback_note="Want to hear it right now? Call 414-240-8930 and it picks up on the first ring.",
         card_over=[
             dict(id="leads", t="How does the 5-second callback work?", k=["lead", "follow", "form", "ad ", "callback", "call back", "5-second", "speed"],
                  a="A new form or ad lead gets a call in about 5 seconds, while they are still looking at your page. It only calls leads who ticked a box asking for the call, and it says up front that it is an automated AI phone agent.", f=["agents", "cost"]),
@@ -166,7 +205,7 @@ def rnd(i, j, salt=""):
 
 def city(home, pins, zone_r, homes=None):
     """home=(i,j) · pins=[(id,label,(i,j),from_ij)] · homes=[(label,(i,j))] extra always-on pins."""
-    o = ['<svg class="iso" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawn map of the demo service area"><g class="cam">']
+    o = ['<svg class="iso" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawn map of the service area"><g class="cam">']
     a, b_, c_, d = iso(0, 0), iso(N, 0), iso(N, N), iso(0, N)
     o.append('<polygon class="slab-l" points="%s"/>' % pts([d, c_, (c_[0], c_[1] + 14), (d[0], d[1] + 14)]))
     o.append('<polygon class="slab-r" points="%s"/>' % pts([b_, c_, (c_[0], c_[1] + 14), (b_[0], b_[1] + 14)]))
@@ -224,13 +263,14 @@ def ava_map():
     spots = [("brookfield", "Brookfield, WI", 15, 21, at(2.5, W), 43.0606, -88.1065),
              ("waukesha", "Waukesha, WI", 19, 25, at(3.2, (-.3, 1)), 43.0117, -88.2315),
              ("racine", "Racine, WI", 29, 35, at(4.9, (1, .55)), 42.7261, -87.7829),
+             ("lakecountry", "Lake Country, WI", 34, 40, at(5.6, (-1, .25)), 43.1117, -88.4993),
              ("madison", "Madison, WI", 79, 80, at(6.4, W), 43.0731, -89.4012)]
     svg, xy, home = city(H, [(s[0], s[1].split(",")[0], s[4], H) for s in spots], 4.2, homes=[("Shop", H)])
     presets = {s[0]: dict(addr=s[1], miles=s[2], minutes=s[3], lat=s[5], lng=s[6], **xy[s[0]]) for s in spots}
     cfg = dict(mode="zone", api="/api/maps-quote", acc="#E63926", radius=25, shop=dict(label="Milwaukee, WI", lat=43.0389, lng=-87.9065, x=home[0], y=home[1]),
                words=dict(inside="Inside Service Area — Ready to Set Appointment", outside="Outside the service area · Owner gets a text"), presets=presets)
     chips = [(s[0], s[1]) for s in spots]
-    help_ = "Demo shop: Milwaukee, WI, with a 25-mile service area. Built for HVAC, plumbing, electrical and every field trade. Your own area goes in when we build your AI phone agent."
+    help_ = "Example shop: Milwaukee, WI, with a 25-mile service area. Built for HVAC, plumbing, electrical and every field trade. Your own area goes in when we build your AI phone agent."
     return svg, cfg, chips, help_
 
 def x_map():
@@ -244,7 +284,7 @@ def x_map():
     cfg = dict(mode="branch", api="https://aivoiceagency.ai/api/maps-quote", acc="#0052FF", radius=25, shop=dict(label="the Milwaukee store", lat=43.0389, lng=-87.9065, x=home[0], y=home[1]),
                words=dict(inside="Inside the service area — ready to set the appointment", outside="Outside the service area · Owner gets a text"), presets=presets)
     chips = [(c[0], "Caller in " + c[1].split(",")[0]) for c in callers]
-    help_ = "Demo group: four Wisconsin stores on one shared brain. Miles and minutes are rounded. Your own locations go in when we build your AI phone agents."
+    help_ = "Example group: four Wisconsin stores on one shared brain. Miles and minutes are rounded. Your own locations go in when we build your AI phone agents."
     return svg, cfg, chips, help_
 
 # ---------------------------------------------------------------- page
@@ -255,7 +295,7 @@ def page(b):
     cs = cards(b)
     pains = [("busy", "Cover calls when we are busy"), ("missed", "Cover nights and weekends"), ("booking", "Set appointments on our calendar"), ("person", "Connect urgent callers with Live Transfer"), ("leads", "Call back new form leads fast"), ("after", "Give me one screen for every call")]
     data = dict(
-        steps=["Checking your business setup and phone volume", "Matching Live Transfer and calendar options", "Preparing your plain-English plan"],
+        steps=["Connecting to Calendar...", "Checking Area & Pricing...", "Live Transfer Ready"],
         placeholders=["Ask anything about your phones…", "How does %s back up my team when every line is busy?" % ("AVA" if b["brand"] == "ava" else "it"), "What happens when a caller wants to talk to a person?", "How do I keep my existing phone number?", "How does talk time work across multiple agents or locations?", "What do I see on my phone and dashboard after every call?"],
         cards=cs,
         fallback="That one is best answered on a real call. Call 414-240-8930 and ask it out loud, or book your AVA Discovery Call and we will map it to your business.",
@@ -273,14 +313,14 @@ def page(b):
     w('<title>%s</title>\n<meta name="robots" content="noindex, nofollow">\n<meta name="theme-color" content="%s">' % (E(b["title"]), b["theme"]))
     w('<link rel="preload" href="%sgeist-variable.woff2" as="font" type="font/woff2" crossorigin>' % b["fonts"])
     w('<style>@font-face{font-family:"Geist";src:url("%sgeist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"JetBrains Mono";src:url("%sjetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}</style>' % (b["fonts"], b["fonts"]))
-    w('<link rel="stylesheet" href="%s?v=%s">\n</head>\n<body class="t27">\n<a class="skip" href="#main">Skip to the page</a>' % (b["css"], V))
+    w('<link rel="stylesheet" href="%s?v=%s">%s\n</head>\n<body class="t27">\n<a class="skip" href="#main">Skip to the page</a>' % (b["css"], V, UI27))
     # nav
     w('<nav class="pvbar" aria-label="Preview pages"><div class="wrap"><span>Preview</span><a href="https://aivoiceagency.ai/preview-unified/"%s>AVA</a><a href="https://ai100x.ai/preview-unified/"%s>AI100X</a><a href="https://aichauffeur.ai/preview-unified/">AI Chauffeur</a><a href="https://aivoiceagency.ai/look/">All 13 previews</a></div></nav>' % ((' aria-current="page"', '') if b["brand"] == "ava" else ('', ' aria-current="page"')))
     w('<header class="nav"><div class="wrap"><a class="brand" href="#top" aria-label="%s">%s</a><nav aria-label="Main"><a href="#flow">How It Works</a><a href="#livecheck">Live Map</a><a href="#price">Pricing &amp; Dashboards</a><a href="tel:+14142408930" data-event="tel_tap_nav">Call Live</a><a class="btn pri" href="%s" data-event="book_click_nav">Book Discovery Call</a></nav></div></header>' % (E(b["name"]), b["mark"], b["book"]))
     w('<main id="main">')
     # ---- band 1
     w('<section class="band b-day hero" id="top"><div class="wrap">')
-    w('<div class="hero-top"><p class="eye"><span class="live-dot" aria-hidden="true"></span>%s</p><h1>%s</h1><p class="lead">%s</p></div>' % (E(b["eye"]), E(b["h1"]), E(b["lead"])))
+    w('<div class="hero-top"><p class="eye live27"><span class="orb27" aria-hidden="true"><i></i></span><span>%s</span></p><h1>%s</h1><p class="lead">%s</p></div>' % (E(b["eye"]), E(b["h1"]), E(b["lead"])))
     w('<p class="warm" id="eb-warm" aria-live="polite"></p>')
     w('<div class="eb" id="eb" data-ask-live="off"%s>' % ((' data-talk-src="%s?v=%s"' % (b["talk_src"], V)) if b["talk_src"] else ""))
     w('<form class="eb-row eb2" id="askf" autocomplete="off"><label class="sr" for="askq">Ask a question about your phones</label><textarea id="askq" rows="2" maxlength="280" enterkeyhint="send" placeholder="%s"></textarea>'
@@ -297,8 +337,8 @@ def page(b):
           '<label class="sr" for="cfg-b">Number of locations</label><select class="chip" id="cfg-b"><option>1 location</option><option>2–5 locations</option><option>6–15+ locations</option></select></div>')
     w('<span class="eb-label" id="pl-l">Tap a starter</span><div class="eb-pills" role="group" aria-labelledby="pl-l">%s</div>' % "".join('<button type="button" class="chip" aria-pressed="false" data-ask="%s" data-card="%s">%s</button>' % (E(q), c, E(l)) for l, q, c in b["pills"]))
     w('<fieldset><legend class="eb-label">Or tick what you need. Pick as many as you like.</legend><div class="pains">%s</div></fieldset>' % "".join('<label class="pain"><input type="checkbox" value="%s"><span class="bx" aria-hidden="true">%s</span><span>%s</span></label>' % (v, CHECK, E(l)) for v, l in pains))
-    ring = "".join('<circle cx="%.2f" cy="%.2f" r="1.5" style="animation-delay:%.3fs"/>' % (8 + 6 * math.sin(k * math.pi / 4), 8 - 6 * math.cos(k * math.pi / 4), k * .125) for k in range(8))
-    w('<div class="think" id="eb-think" hidden><button type="button" class="think-b" aria-expanded="false" aria-controls="eb-steps"><svg class="ring" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">%s</svg><span class="think-t">Working on it</span></button><ol class="think-l" id="eb-steps"></ol></div>' % ring)
+    ring = SPIN[b.get("spin", "ava")]
+    w('<div class="think" id="eb-think" hidden><button type="button" class="think-b" aria-expanded="false" aria-controls="eb-steps">%s<span class="think-t">Working on it</span></button><ol class="think-l" id="eb-steps"></ol></div>' % ring)
     w('<div class="ans" id="eb-ans" aria-live="polite"></div></div>')
     w('<div class="offer"><p class="offer-t"><b>$497/month + talk time</b><span>Month to month</span><span>Keep your existing phone number</span><span>Basic Dashboard included free</span></p>%s</div>' % cta("hero"))
     w('<p class="fine">One-time setup scoped on your call. <a href="#price">See how talk time works</a></p>')
@@ -312,7 +352,7 @@ def page(b):
     w('<form class="lqf" novalidate><label for="lq-addr">Or type your own · %s</label><div class="r"><input id="lq-addr" type="text" autocomplete="off" maxlength="120" placeholder="City or street address"><button class="btn pri" type="submit">Check</button></div></form>' % E(b["map_label"]))
     w('<p class="lq-help">%s</p>' % E(mhelp))
     w('</div><div class="b2-s"><div class="stage">%s<div class="mount" hidden></div><div class="badge" aria-live="polite"></div></div><p class="src"></p></div>' % svg)
-    w('<div class="b2-b"><div class="board" data-board><div class="board-h"><span>%s</span><span>Demo company</span></div><ul>%s</ul></div>' % (E(b["board_h"]), "".join('<li><span class="tag%s">%s</span><b>%s</b><span class="mono">%s</span></li>' % (" ok" if ok else "", E(t), E(x), E(y)) for t, ok, x, y in b["board"])))
+    w('<div class="b2-b"><div class="board" data-board><div class="board-h"><span>%s</span><span>Example day</span></div><ul>%s</ul></div>' % (E(b["board_h"]), "".join('<li><span class="tag%s">%s</span><b>%s</b><span class="mono">%s</span></li>' % (" ok" if ok else "", E(t), E(x), E(y)) for t, ok, x, y in b["board"])))
     w('<p class="cap">Every call, quote, and transfer lands on one live screen like this.</p></div>')
     w('</div></div></section>')
     w('<script type="application/json" id="lq-data">%s</script>' % json.dumps(mcfg, ensure_ascii=False))
@@ -384,7 +424,7 @@ def page(b):
     w('<nav class="f360-links" aria-label="More"><a href="%s/pricing">Pricing</a><a href="%s/milwaukee">Milwaukee</a><a href="%s/madison">Madison</a><a href="%s/green-bay">Green Bay</a><a href="%s/privacy">Privacy</a><a href="%s/terms.html">Terms</a><a href="%s/sms-policy.html">SMS policy</a></nav>' % ((S,) * 7))
     w('<p class="f360-legal">© 2026 AI Voice Agency · A Circulant Systems company</p></div></footer>')
     w('<div class="thumb"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_sticky">Call Live</a><a class="btn sec" href="%s" data-event="book_click_sticky">Book Discovery Call</a></div>' % b["book"])
-    for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js") + (("free-info-box.js",) if b["teach"] else ()):
+    for f in ("everything-box.js", "map3d-box2-2027.js", "bands-2027.js") + (("free-info-box.js",) if b["teach"] else ()):
         w('<script src="%s%s?v=%s" defer></script>' % (b["js"], f, V))
     w('</body>\n</html>\n')
     return "\n".join(out)
@@ -398,7 +438,7 @@ def main():
     d = os.path.join(ROOT, "ai100x/preview-unified")
     os.makedirs(os.path.join(d, "fonts"), exist_ok=True)
     shutil.copy(os.path.join(ROOT, "css/theme-2027.css"), os.path.join(d, "theme-2027.css"))
-    for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js", "free-info-box.js"):
+    for f in ("everything-box.js", "map3d-box2-2027.js", "bands-2027.js", "free-info-box.js"):
         shutil.copy(os.path.join(ROOT, "assets/js", f), os.path.join(d, f))
     for f in ("ava-explainer-35s-16x9.mp4", "ava-explainer-35s-16x9.webp"):
         shutil.copy(os.path.join(ROOT, "assets/video", f), os.path.join(d, f))
