@@ -10,8 +10,11 @@
 #   <script type="application/ld+json">{"@context":...,"@graph":[...]}</script>
 #   <!-- /ENTITY:GRAPH -->
 #
-# The graph inside is THE GRAPH below, byte for byte the same on every page of
-# aivoiceagency.ai, aichauffeur.ai and ai100x.ai:
+# The graph inside is THE GRAPH below, the same five nodes on every page of
+# aivoiceagency.ai, aichauffeur.ai and ai100x.ai. One difference by host: a page
+# prints only its own brand's phone and email (never cross phone numbers), so
+# the AVA line never appears on aichauffeur.ai and the limo line never on the
+# other two.
 #
 #   Organization   AI Voice Agency   (parent; brand + subOrganization = the two below)
 #   Organization   AI Chauffeur      (parentOrganization = AI Voice Agency)
@@ -91,7 +94,7 @@ GRAPH = [
             "Live Transfer With a 10-Second Heads-Up",
             "live calendar booking by phone",
             "multi-location AI phone rooms",
-            "AI reservation desk for limousine and black car companies",
+            "AI phone agents for limousine and black car companies",
             "5-second callbacks for new ad leads",
         ],
         "founder": {"@id": FOUNDER_ID},
@@ -113,19 +116,19 @@ GRAPH = [
         ],
     },
     {
-        # No email until the aichauffeur.ai mailbox is live.
         "@type": "Organization",
         "@id": AIC_ID,
         "name": "AI Chauffeur",
         "url": "https://aichauffeur.ai",
         "logo": "https://aichauffeur.ai/assets/brand/lockup-short.svg",
         "description": (
-            "AI Chauffeur is the AI reservation desk for limousine and black car companies. It "
-            "answers calls in your company's name, quotes from your rate sheet in your service "
-            "area, books the trip, and sends dispatch the trip sheet with the recording and "
-            "transcript right after the call. Built in Wisconsin, set up for operators nationwide."
+            "Built for limousine, black car & chauffeured transportation companies. It answers "
+            "calls in your company's name, quotes from your rate sheet in your service area, books "
+            "the trip, and sends dispatch the trip sheet with the recording and transcript right "
+            "after the call. Built in Wisconsin, set up for operators nationwide."
         ),
         "telephone": "+1-414-775-0019",
+        "email": "dispatch@aichauffeur.ai",
         "address": ADDRESS,
         "founder": {"@id": FOUNDER_ID},
         "parentOrganization": {"@id": AVA_ID},
@@ -199,8 +202,25 @@ OPEN, CLOSE = "<!-- ENTITY:GRAPH -->", "<!-- /ENTITY:GRAPH -->"
 REGION_RE = re.compile(r"[ \t]*<!-- ENTITY:GRAPH -->.*?<!-- /ENTITY:GRAPH -->[ \t]*\r?\n?", re.S)
 
 
-def region(eol):
-    body = json.dumps({"@context": "https://schema.org", "@graph": GRAPH}, ensure_ascii=False, separators=(",", ":"))
+# Never cross phone numbers: a page carries only its own brand's line and inbox.
+# aivoiceagency.ai and ai100x.ai share the AVA line; aichauffeur.ai has its own.
+LINE_OF = {AVA_ID: "ava", X_ID: "ava", LB_ID: "ava", AIC_ID: "aic"}
+SITE_LINE = {"aivoiceagency.ai": "ava", "ai100x.ai": "ava", "aichauffeur.ai": "aic"}
+
+
+def graph_for(host):
+    out = []
+    for node in GRAPH:
+        node = dict(node)
+        if LINE_OF.get(node["@id"], SITE_LINE[host]) != SITE_LINE[host]:
+            node.pop("telephone", None)
+            node.pop("email", None)
+        out.append(node)
+    return out
+
+
+def region(eol, host):
+    body = json.dumps({"@context": "https://schema.org", "@graph": graph_for(host)}, ensure_ascii=False, separators=(",", ":"))
     assert "</" not in body
     return OPEN + eol + '<script type="application/ld+json">' + body + "</script>" + eol + CLOSE + eol
 
@@ -345,7 +365,7 @@ def cut_element(text, s, e):
 
 
 # ------------------------------------------------------------- one page
-def process(html):
+def process(html, host):
     eol = "\r\n" if "\r\n" in html else "\n"
     html = REGION_RE.sub("", html)
     notes = []
@@ -392,7 +412,7 @@ def process(html):
         html = html[:head_end] + eol + html[head_end:]
         head_end += len(eol)
         line_start = head_end
-    html = html[:line_start] + region(eol) + html[line_start:]
+    html = html[:line_start] + region(eol, host) + html[line_start:]
     return html, "; ".join(notes) or "region only"
 
 
@@ -433,7 +453,7 @@ def main():
             rel = str(path.relative_to(root))
             raw = path.read_bytes().decode("utf-8")
             try:
-                new, action = process(raw)
+                new, action = process(raw, host)
             except (ValueError, AssertionError) as e:
                 problems.append(f"{rel}: {e.__class__.__name__}: {e}")
                 continue
