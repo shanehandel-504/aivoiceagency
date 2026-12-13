@@ -99,3 +99,24 @@
     $$('.rv').forEach(function (e) { io.observe(e); });
   }
 })();
+
+/* explainer band: plays muted only while in view (and never under reduced motion); one tap turns sound on */
+(function () {
+  var f = document.querySelector('[data-xv]');
+  if (!f) return;
+  var v = f.querySelector('video'), b = f.querySelector('.xv-snd');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  if (!calm && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { v.preload = 'auto'; play(); } else v.pause(); });
+    }, { threshold: 0.4 }).observe(f);
+  }
+  b.addEventListener('click', function () {
+    var on = v.muted;
+    v.muted = !on;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? 'Sound on · tap to mute' : 'Tap for sound';
+    if (on) { v.currentTime = v.ended ? 0 : v.currentTime; play(); }
+  });
+})();
