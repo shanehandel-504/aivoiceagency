@@ -131,7 +131,7 @@ footer{color:var(--mute);font-size:.8rem;margin:24px 0}
 <h2 id="preflight-h">GEMINI_API_KEY Pre-Flight &#x2014; keep OFF until all checked</h2>
 <p class="note">The grounded ask answer stays off while the key is absent. Spend stays $0.00 until Shane&#x27;s typed yes.</p>
 <ol>
-<li><label><input type="checkbox" data-sid="pf1"><span><b>(a)</b> Set <code>GEMINI_MODEL</code> (the default model ID in api/_ask/grounded.js) to the 2.5 Flash model ID, and confirm that ID is listed by the models list call before any key goes in.</span></label></li>
+<li><label><input type="checkbox" data-sid="pf1"><span><b>(a)</b> Confirm <code>GEMINI_MODEL</code> (the default model ID in api/_ask/grounded.js, switched Dec 13) is the 2.5 Flash model ID, and confirm that ID is listed by the models list call before any key goes in.</span></label></li>
 <li><label><input type="checkbox" data-sid="pf2"><span><b>(b)</b> The daily cap counter (<code>GROUNDED_DAILY_CAP</code>, 200) is per server instance today. Put a shared daily counter in Upstash KV and confirm it increments across instances.</span></label></li>
 <li><label><input type="checkbox" data-sid="pf3"><span><b>(c)</b> Set a Google Cloud budget alert at $0 and a hard daily cap.</span></label></li>
 <li><label><input type="checkbox" data-sid="pf4"><span><b>(d)</b> Only then add <code>GEMINI_API_KEY</code> in the hosting dashboard. Spend stays $0.00 until Shane&#x27;s typed yes.</span></label></li>
