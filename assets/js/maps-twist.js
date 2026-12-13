@@ -136,7 +136,7 @@
           catch (e) { strong.textContent = new Date().toLocaleTimeString(); }
         }
         show(); clearInterval(tick); tick = setInterval(show, 30000);
-        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example with demo company hubs' + (j.label ? ' · caller in ' + j.label : '') + '. ' + (j.note || '') : 'Live drive times' + (j.label ? ' from ' + j.label : '') + '.'));
+        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example with demo company hubs' + (j.label ? ' · caller in ' + j.label : '') + '. Live drive times answer for the real address once the map service is switched on.' : 'Live drive times' + (j.label ? ' from ' + j.label : '') + '.'));
       });
     }
   }
@@ -174,7 +174,7 @@
         ul.appendChild(pill('Sunshine', j.sunshineHours.toLocaleString('en-US') + ' hrs/yr', ''));
         ul.appendChild(pill('Panel fit', 'Up to ' + j.maxPanels + ' panels', ''));
         outEl.appendChild(ul);
-        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example home (' + j.label + '). ' + (j.note || '') : 'Live roof data' + (j.label ? ' for ' + j.label : '') + '.'));
+        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example home (' + j.label + '). Live roof data answers for the real address once the map service is switched on.' : 'Live roof data' + (j.label ? ' for ' + j.label : '') + '.'));
         outEl.appendChild(el('p', 'tw-close', 'When a homeowner sends your ad form, your AI phone agent calls back in about 5 seconds with this roof card ready, then books the inspection or makes a Level 2 Live Transfer With a 10-Second Heads-Up.'));
       });
     }
