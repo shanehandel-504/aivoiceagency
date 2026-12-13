@@ -115,6 +115,10 @@
     run(function () { render('ask', text, card); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value || q.placeholder); });
+  /* 2-row box: Enter sends, Shift+Enter makes a new line */
+  if (q.tagName === 'TEXTAREA') q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value || q.placeholder); }
+  });
 
   /* ---- starter pills: one tap puts the question in and answers it ---- */
   $$('[data-ask]').forEach(function (b) {
@@ -175,6 +179,7 @@
       if (!ready()) { note.textContent = box.checked ? 'Type a 10-digit US phone number.' : 'Tick the box first. We only call when you ask.'; return; }
       note.textContent = D.callbackNote; /* preview: nothing is sent and nobody is called */
     });
+    if (location.hash === '#callback') { cbBtn.click(); root.scrollIntoView({ block: 'start' }); }
   }
 
   /* ---- warm links: ?p= (public company fields only) and ?call_id= (signed, from the after-call page) ---- */

@@ -15,7 +15,7 @@ Both pages stay noindex, out of sitemap.xml and the llms files, and unlinked fro
 import html, json, math, os, shutil, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261213x3"
+V = "20261213x4"
 
 CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'
 PLAY = '<svg class="ic i1" viewBox="0 0 16 16"><path d="M4 1.8v12.4l10-6.2z"/></svg><svg class="ic i2" viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg><svg class="hr" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26"/></svg>'
@@ -283,8 +283,8 @@ def page(b):
     w('<div class="hero-top"><p class="eye"><span class="live-dot" aria-hidden="true"></span>%s</p><h1>%s</h1><p class="lead">%s</p></div>' % (E(b["eye"]), E(b["h1"]), E(b["lead"])))
     w('<p class="warm" id="eb-warm" aria-live="polite"></p>')
     w('<div class="eb" id="eb" data-ask-live="off"%s>' % ((' data-talk-src="%s?v=%s"' % (b["talk_src"], V)) if b["talk_src"] else ""))
-    w('<form class="eb-row" id="askf" autocomplete="off"><label class="sr" for="askq">Ask a question about your phones</label><input id="askq" type="text" maxlength="280" placeholder="%s"><button class="btn pri" type="submit">Send</button></form>' % E(data["placeholders"][0]))
-    w('<div class="eb-modes"><a class="chip" href="tel:+14142408930" data-talk data-event="talk_ava_box">%sTalk to AVA</a><button type="button" class="chip" data-callback aria-expanded="false" aria-controls="eb-cb">%sCall Me Back</button></div>' % (I_MIC, I_BACK))
+    w('<form class="eb-row eb2" id="askf" autocomplete="off"><label class="sr" for="askq">Ask a question about your phones</label><textarea id="askq" rows="2" maxlength="280" enterkeyhint="send" placeholder="%s"></textarea>'
+      '<div class="eb-act"><a class="chip" href="tel:+14142408930" data-talk data-event="talk_ava_box">%sTalk to AVA</a><button type="button" class="chip" data-callback aria-expanded="false" aria-controls="eb-cb">%sCall Me Back</button><button class="btn pri eb-ask" type="submit" data-event="ask_send_hero">Ask</button></div></form>' % (E(data["placeholders"][0]), I_MIC, I_BACK))
     w('<div class="drawer" id="eb-cb" hidden><h3>Get one live demo call</h3><p>Type your number. Our AI phone agent calls you once so you can hear it work.</p><label class="f" for="eb-tel">Your US phone number</label><input id="eb-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="414-555-0123">'
       '<label class="consent"><input type="checkbox" id="eb-consent"><span>Yes — call my number right now for one live demo call from our automated AI phone agent. Standard carrier rates apply.</span></label>'
       '<button type="button" class="btn pri" id="eb-cb-go" aria-disabled="true">Call Me Now</button><p class="note" id="eb-cb-note" aria-live="polite"></p>')
@@ -350,7 +350,7 @@ def page(b):
     w('<section class="band b-obs on-dark xvb" id="explainer" aria-labelledby="xv-h"><div class="wrap">')
     w('<div class="head rv"><p class="eye">See it in 35 seconds</p><h2 id="xv-h">One call, start to finish.</h2><p class="lead">The call comes in, %s checks your area, books the job or makes a Live Transfer, and you get the text.</p></div>' % ("AVA" if b["brand"] == "ava" else "the AI"))
     w('<div class="xvw" data-xv><figure class="xv"><video muted playsinline loop preload="none" poster="%sava-explainer-35s-16x9.webp?v=%s" width="1280" height="720" aria-label="35-second explainer: one call, start to finish"><source src="%sava-explainer-35s-16x9.mp4?v=%s" type="video/mp4"></video></figure>' % (med, V, med, V))
-    w('<button type="button" class="xv-snd" aria-pressed="false" data-event="explainer_sound">Tap for sound</button></div>')
+    w('</div>')  # Dec 13: strictly muted visual loop, no sound button (the call chips carry live audio)
     w('</div></section>')
     # ---- band 4
     w('<section class="band b-white" id="price"><div class="wrap">')

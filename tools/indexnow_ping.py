@@ -38,7 +38,7 @@ ENDPOINT = "https://api.indexnow.org/indexnow"
 KEY = "69c6723b4b145a13877f1c954bdb0e09"   # public by design: it is served at /<key>.txt on each site
 UA = "indexnow-ping/1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PRIVATE = re.compile(r"^/(work|hq|cockpit|legacy|preview[^/]*|api|reports|docs|tools|staging)(/|$)")
+PRIVATE = re.compile(r"^/(work|hq|cockpit|legacy|preview[^/]*|api|reports|docs|tools(?!/(?:service-area-checker|missed-call-csr-calculator|replace-phone-tree-keep-number|servicetitan-after-hours-calls|jobber-missed-calls|housecall-pro-phone-answering|speed-to-lead-calculator|solar-roofing-5-second-lead-callback)/)|staging)(/|$)")
 
 SITES = [
     dict(host="aivoiceagency.ai", local=ROOT / "sitemap.xml"),

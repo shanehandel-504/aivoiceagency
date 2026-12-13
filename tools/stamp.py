@@ -169,6 +169,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/guides/ac-running-but-not-cooling.html">AC running but not cooling</a>
           <a href="/videos">Videos</a>
           <a href="/watch">Watch AVA book a job</a>
+          <a href="/backstage">Backstage: one call, start to finish</a>
         </div>
       </details>
       <details class="bfoot-col" open>
