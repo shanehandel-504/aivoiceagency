@@ -3,7 +3,7 @@
 //
 // How an answer is picked, cheapest first:
 //   1. A question about how we build it, or one that names an internal tool, gets the fixed black-box card.
-//   2. The compiled brain (assets/ask-brain.json, lines already live on the sites) answers when it has a
+//   2. The compiled brain (assets/data/site-brain-2027.json, 200 pairs from live lines) answers when it has a
 //      good match. This is $0 and covers the price, Live Transfer, Discovery Call hours, the 8 free tools,
 //      and the trade and fleet questions.
 //   3. Only when the brain has no good match AND GEMINI_API_KEY is set in the Vercel project, a live answer
@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
   if (m.pair && m.score >= GOOD) return send(res, 200, brainReply(m.pair));
 
   // 3. live answer grounded on Google Search, only with a key and under the cap
-  const g = await GROUNDED.ask(q, NAMES[brand], BRAIN.facts(brand));
+  const g = await GROUNDED.ask(q, NAMES[brand], BRAIN.facts(brand), ip);
   if (g) return send(res, 200, { ok: true, mode: 'grounded', reply: g.reply, sources: g.sources, suggest: g.suggest });
 
   // 4. the brain's closest answer, or the Discovery Call

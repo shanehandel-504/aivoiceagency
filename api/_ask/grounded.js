@@ -8,6 +8,10 @@
 // under the 5,000 free search requests a month). No shared store exists in this project, so the
 // counter lives in the function's memory: every warm instance keeps its own count and a cold start
 // begins at zero. That makes it a per-instance cap, not a global one. Past the cap, the brain answers.
+// Per visitor: 12 grounded calls per IP per 10 minutes (per instance); past that, the brain answers.
+// URL context: when a question holds a public https link (2 at most; local and private addresses are
+// removed), the url_context tool reads that page too. Competitor domains (BLOCKED) are removed from the
+// sources server-side on every call; GROUNDED_EXCLUDE_IN_REQUEST=1 also sends them as exclude_domains.
 'use strict';
 const BLACKBOX = require('./blackbox.js');
 
@@ -15,6 +19,25 @@ const DAILY = Number(process.env.GROUNDED_DAILY_CAP || 200);
 const MONTHLY = Number(process.env.GROUNDED_MONTHLY_CAP || 4500);
 const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const count = { day: '', d: 0, month: '', m: 0 };
+const IP_MAX = 12, IP_WINDOW = 600000;
+const perIp = new Map();
+function ipOk(ip) {
+  const now = Date.now(); const k = String(ip || 'unknown');
+  const rec = perIp.get(k) || { n: 0, t: now };
+  if (now - rec.t > IP_WINDOW) { rec.n = 0; rec.t = now; }
+  if (perIp.size > 5000) perIp.clear();
+  if (rec.n >= IP_MAX) { perIp.set(k, rec); return false; }
+  rec.n += 1; perIp.set(k, rec); return true;
+}
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|\d{1,3}(\.\d{1,3}){3}|\[.*\])$/i;
+function publicUrls(text) {
+  const out = [];
+  for (const m of String(text || '').match(/https:\/\/[^\s"'<>]+/gi) || []) {
+    try { const u = new URL(m); if (!PRIVATE_HOST.test(u.hostname) && u.hostname.includes('.') && !blocked(u.hostname)) out.push(u.href); } catch (e) { /* skip */ }
+    if (out.length >= 2) break;
+  }
+  return out;
+}
 
 // Voice-AI and answering-service competitors: their pages are never shown as a source.
 const BLOCKED = ['retellai.com', 'retell.ai', 'elevenlabs.io', 'vapi.ai', 'bland.ai', 'synthflow.ai', 'air.ai',
@@ -34,9 +57,14 @@ function available() {
 function spend() { count.d += 1; count.m += 1; }
 function blocked(s) { s = String(s || '').toLowerCase(); return BLOCKED.some(d => s.includes(d)) || BLACKBOX.named(s); }
 
-async function ask(question, brandName, facts) {
+async function ask(question, brandName, facts, ip) {
   if (!available()) return null;
+  if (!ipOk(ip)) return null;
   spend();
+  const urls = publicUrls(question);
+  question = String(question).replace(/https?:\/\/[^\s"'<>]+/gi, ' ').replace(/\s+/g, ' ').trim() + (urls.length ? ' ' + urls.join(' ') : '');
+  const tools = [process.env.GROUNDED_EXCLUDE_IN_REQUEST === '1' ? { google_search: { exclude_domains: BLOCKED } } : { google_search: {} }];
+  if (urls.length) tools.push({ url_context: {} });
   const sys = [
     'You answer short questions on the ' + brandName + ' website for business owners. Two or three plain sentences, 6th-grade English, about 50 words.',
     'For anything about ' + brandName + ' itself, use ONLY these facts and add nothing:', facts,
@@ -52,7 +80,7 @@ async function ask(question, brandName, facts) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sys }] },
         contents: [{ role: 'user', parts: [{ text: question }] }],
-        tools: [{ google_search: {} }],
+        tools,
         generationConfig: { maxOutputTokens: 400, temperature: 0.3 }
       })
     });

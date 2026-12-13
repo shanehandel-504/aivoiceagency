@@ -1,9 +1,12 @@
 // brain.js · the compiled Ask Box brain shared by aivoiceagency.ai, ai100x.ai and aichauffeur.ai.
-// assets/ask-brain.json is built by scripts/build-ask-brain.js from lines already live on the sites.
+// It reads assets/data/site-brain-2027.json (200 pairs, built by tools/compile-site-brain-200.mjs) and
+// falls back to assets/ask-brain.json (built by scripts/build-ask-brain.js) if that file is missing.
 // Brand rule: aichauffeur.ai only ever answers from AI Chauffeur pairs; aivoiceagency.ai and ai100x.ai
 // answer from the AVA and AI100X pairs. One brand never fills the other's gap.
 'use strict';
-const DATA = require('../../assets/ask-brain.json');
+let DATA;
+try { DATA = require('../../assets/data/site-brain-2027.json'); if (!DATA.pairs || !DATA.pairs.length) throw new Error('empty'); }
+catch (e) { DATA = require('../../assets/ask-brain.json'); }
 
 const STOP = new Set('a an the and or of to in on for is are do does did i my me we our you your it its can how what when where who why with at be this that there as if so will would could should about any have has get got from by'.split(' '));
 const words = s => String(s || '').toLowerCase().replace(/[^a-z0-9$/:' -]+/g, ' ').replace(/'/g, '').split(/[\s/-]+/).filter(w => w.length > 1 && !STOP.has(w));
