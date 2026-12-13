@@ -1,0 +1,56 @@
+// brain.js · the compiled Ask Box brain shared by aivoiceagency.ai, ai100x.ai and aichauffeur.ai.
+// assets/ask-brain.json is built by scripts/build-ask-brain.js from lines already live on the sites.
+// Brand rule: aichauffeur.ai only ever answers from AI Chauffeur pairs; aivoiceagency.ai and ai100x.ai
+// answer from the AVA and AI100X pairs. One brand never fills the other's gap.
+'use strict';
+const DATA = require('../../assets/ask-brain.json');
+
+const STOP = new Set('a an the and or of to in on for is are do does did i my me we our you your it its can how what when where who why with at be this that there as if so will would could should about any have has get got from by'.split(' '));
+const words = s => String(s || '').toLowerCase().replace(/[^a-z0-9$/:' -]+/g, ' ').replace(/'/g, '').split(/[\s/-]+/).filter(w => w.length > 1 && !STOP.has(w));
+const SYN = { '3am': 'night', overnight: 'night', midnight: 'night', late: 'night', evening: 'night', weekend: 'weekend', saturday: 'weekend', sunday: 'weekend',
+  cost: 'price', pricing: 'price', much: 'price', fee: 'price', expensive: 'price', charge: 'price', human: 'person', someone: 'person', transfer: 'transfer',
+  limo: 'limo', limousine: 'limo', chauffeur: 'limo', sprinter: 'sprinter', bus: 'coach', passenger: 'pax', passengers: 'pax', pax: 'pax',
+  plumber: 'plumb', plumbers: 'plumb', plumbing: 'plumb', electrician: 'electric', electricians: 'electric', electrical: 'electric',
+  hvac: 'hvac', heating: 'hvac', furnace: 'hvac', ac: 'hvac', roofer: 'roof', roofers: 'roof', roofing: 'roof', dentist: 'dental', dental: 'dental' };
+const stem = w => SYN[w] || w.replace(/(ers|er|ing|ed|es|s)$/, '').slice(0, 7);
+
+const TOOLQ = /tool|calculat|checker|guide|free|jobber|servicetitan|housecall|speed to lead|mileage|service area/i;
+const POOLS = { aic: ['aic'], ava: ['ava', 'ai100x'], ai100x: ['ai100x', 'ava'] };
+const INDEX = DATA.pairs.map(p => ({
+  p,
+  q: new Set(words(p.q).map(stem)),
+  k: new Set(words(p.k || '').map(stem)),
+  a: new Set(words(p.a).map(stem))
+}));
+// rarer words count more (simple idf over the whole brain)
+const DF = {};
+INDEX.forEach(e => new Set([...e.q, ...e.k, ...e.a]).forEach(w => { DF[w] = (DF[w] || 0) + 1; }));
+const idf = w => Math.log(1 + INDEX.length / (DF[w] || 1));
+
+function match(text, brand) {
+  const pool = POOLS[brand] || POOLS.ava;
+  const qs = [...new Set(words(text).map(stem))];
+  if (!qs.length) return { pair: null, score: 0 };
+  let best = null, top = 0;
+  for (const e of INDEX) {
+    if (!pool.includes(e.p.b)) continue;
+    let s = 0;
+    for (const w of qs) {
+      const i = idf(w);
+      if (e.q.has(w)) s += 3 * i; else if (e.k.has(w)) s += 2.5 * i; else if (e.a.has(w)) s += 0.8 * i;
+    }
+    s = s / Math.sqrt(qs.length + 1);
+    if (e.p.tool && !TOOLQ.test(text)) s *= 0.55; // a free-tool card only when they ask about tools
+    if (pool[0] !== e.p.b) s *= 0.97; // the page's own brand first on a tie
+    if (s > top) { top = s; best = e.p; }
+  }
+  return { pair: best, score: top };
+}
+
+// a few brand facts to brief a grounded answer (never more than the brain says)
+function facts(brand) {
+  const pool = POOLS[brand] || POOLS.ava;
+  return DATA.pairs.filter(p => pool.includes(p.b) && p.core).slice(0, 8).map(p => '- ' + p.q + ' ' + p.a).join('\n');
+}
+
+module.exports = { match, facts, size: DATA.pairs.length, version: DATA.v };

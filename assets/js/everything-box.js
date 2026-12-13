@@ -1,8 +1,9 @@
 /* everything-box.js · the Top Chat Box ("Everything Box"), plain vanilla JS.
-   $0 by default: every answer comes from the approved answer cards printed in the page
-   (<script type="application/json" id="eb-data">). Nothing is sent anywhere when you ask.
-   A live relay (/api/ask) is used only when the page sets data-ask-live="on" AND the server
-   has its own switch on; a failed or blocked relay falls back to the card, silently.
+   Typed questions go to /api/ask, the one shared answer service for aivoiceagency.ai, ai100x.ai and
+   aichauffeur.ai (compiled brain of live site answers; live search answers only when the server has a key,
+   inside a hard daily cap). Starter pills, pain boxes and follow-up chips use the approved answer cards
+   printed in the page (<script type="application/json" id="eb-data">). If /api/ask is slow or blocked,
+   the box answers from those cards instead, so it always answers.
    Voice: the "Talk" control loads the browser-call script only on first use (0 KB at page load).
    Call back: the button stays off until the visitor ticks the consent box. */
 (function () {
@@ -17,6 +18,13 @@
   var form = $('#askf'), q = $('#askq'), ans = $('#eb-ans'), think = $('#eb-think');
   var thb = $('.think-b', think), thl = $('.think-t', think), ol = $('.think-l', think);
   var asks = 0, MAX_ASKS = 12, MAX_LEN = 280;
+  var API = root.getAttribute('data-ask-api') || '/api/ask';
+  if (!document.getElementById('eb-src-css')) {
+    var st = document.createElement('style'); st.id = 'eb-src-css';
+    st.textContent = '.acard .srcs{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.acard .srcs a{color:inherit;text-decoration:underline;text-underline-offset:3px}';
+    document.head.appendChild(st);
+  }
+  var BRAND = root.getAttribute('data-brand') || (/ai100x/.test(location.hostname) ? 'ai100x' : 'ava');
 
   /* ---- rotating placeholder: stops on focus, static under reduced motion ---- */
   var pi = 0;
@@ -103,6 +111,22 @@
       });
       d.appendChild(m);
     }
+    if (card && card.sources && card.sources.length) {
+      var src = document.createElement('ul'); src.className = 'srcs';
+      card.sources.forEach(function (x) {
+        if (!/^https:\/\//.test(x.url)) return;
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = x.url; a.target = '_blank'; a.rel = 'noopener nofollow'; a.textContent = x.title || 'Source';
+        li.appendChild(a); src.appendChild(li);
+      });
+      d.appendChild(src);
+    }
+    if (card && card.suggest) { /* Google Search Suggestions, shown as Google sends them, in a sandboxed frame */
+      var fr = document.createElement('iframe'); fr.className = 'gsugg'; fr.title = 'Google Search suggestions';
+      fr.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox'); fr.setAttribute('loading', 'lazy');
+      fr.style.cssText = 'display:block;width:100%;height:64px;border:0;margin-top:8px';
+      fr.srcdoc = '<base target="_blank">' + card.suggest; d.appendChild(fr);
+    }
     ans.insertBefore(d, ans.firstChild);
     while (ans.children.length > 4) ans.removeChild(ans.lastChild);
     if (card && typeof card.flow === 'number') document.dispatchEvent(new CustomEvent('t27:flow', { detail: card.flow }));
@@ -111,8 +135,25 @@
     text = String(text || '').slice(0, MAX_LEN).trim(); if (!text) return;
     if (asks >= MAX_ASKS) { render('ask', text, { a: D.capped, f: [] }); return; }
     asks++;
-    var card = forced || (blackbox(text) ? { a: BB_CARD, f: [] } : match(text));
-    run(function () { render('ask', text, card); });
+    var card = forced || (blackbox(text) ? { a: BB_CARD, f: [] } : null);
+    if (card || !window.fetch) { card = card || match(text); run(function () { render('ask', text, card); }); return; }
+    /* the shared brain: ask /api/ask while the thinking steps run; fall back to the page's cards */
+    var got = null, shown = false, stepsDone = false;
+    function show() {
+      if (shown || !stepsDone || got === null) return; shown = true;
+      var j = got, c = null;
+      if (j && j.ok && j.reply) c = (j.id && byId(j.id)) || { a: j.reply, f: D.fallbackUps, sources: j.sources, suggest: j.suggest };
+      render('ask', text, c || match(text));
+      think.classList.remove('busy');
+    }
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); if (got === null) { got = false; show(); } }, 6000);
+    fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ q: text, brand: BRAND, page: location.pathname }) })
+      .then(function (r) { return r.ok ? r.json() : false; })
+      .catch(function () { return false; })
+      .then(function (j) { clearTimeout(timer); if (got === null) { got = j; show(); } });
+    run(function () { stepsDone = true; if (got === null) { think.classList.add('busy'); thl.textContent = 'Working on it'; } show(); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value || q.placeholder); });
   /* 2-row box: Enter sends, Shift+Enter makes a new line */
