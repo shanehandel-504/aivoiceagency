@@ -47,6 +47,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fafafa;border:1px so
 .copy{min-height:48px;min-width:96px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:800;cursor:pointer}
 .copy.ok{background:var(--green)}
 footer{color:var(--mute);font-size:.8rem;margin:24px 0}
+.sop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+.sop h2{margin:0 0 4px}
+.sop ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.sop li label{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.sop li input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--green)}
+.sop li input:checked + span{text-decoration:line-through;color:var(--mute)}
+.sop code{font:14px ui-monospace,Consolas,monospace;background:#f1f2f4;border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.sop.red{border:3px solid var(--red);background:#fff5f5}
+.sop.red h2{color:var(--red)}
+.sop.red li label{border-color:#f3c1be}
+.sop .tag{display:inline-block;margin:0 0 6px}
+.tag.off{background:var(--red)}
 @media(min-width:1024px){.wrap{padding:32px} h1{font-size:2rem}}
 </style>
 </head>
@@ -99,6 +111,36 @@ footer{color:var(--mute);font-size:.8rem;margin:24px 0}
 <li>Limo booking calendar fixed on phones: 5 of 5 checks at 390px, desktop OK. <span class="links"><a href="https://aichauffeur.ai/book/" target="_blank" rel="noopener">Limo booking page</a></span></li>
 <li>4 main video channel titles fixed; rollback file saved. </li>
 </ul>
+<h2 id="floodgate">Floodgate Throttle SOP</h2>
+<section class="sop" aria-labelledby="floodgate">
+<p class="note">Shared Discovery Call calendar. Default window: <b>1:00&#x2013;7:00 PM CT, every day</b>. Bookings tagged <code>utm_term=whale-2-4</code> or <code>utm_term=whale-5plus</code> (the 2&#x2013;4 and 5+ picks on /book) get Shane&#x27;s prep first.</p>
+<p class="sum">Tighten when daily bookings are above 4</p>
+<ol>
+<li><label><input type="checkbox" data-sid="ft1"><span>Open the CRM calendar&#x27;s availability settings for the shared Discovery Call calendar.</span></label></li>
+<li><label><input type="checkbox" data-sid="ft2"><span>Change the daily hours from 1:00&#x2013;7:00 PM CT to <b>2:00&#x2013;5:00 PM CT</b> for the next day(s).</span></label></li>
+<li><label><input type="checkbox" data-sid="ft3"><span>Save.</span></label></li>
+<li><label><input type="checkbox" data-sid="ft4"><span>Check <a href="https://aivoiceagency.ai/book/" target="_blank" rel="noopener">/book</a> at 390px wide: fewer open slots show.</span></label></li>
+</ol>
+<p class="sum" style="margin-top:12px">Reverse when bookings drop to 4 or fewer</p>
+<ol>
+<li><label><input type="checkbox" data-sid="ft5"><span>Same settings: set the daily hours back to 1:00&#x2013;7:00 PM CT, save, recheck /book at 390px.</span></label></li>
+</ol>
+</section>
+<section class="sop red" aria-labelledby="preflight-h">
+<span class="tag off">KEEP OFF</span>
+<h2 id="preflight-h">GEMINI_API_KEY Pre-Flight &#x2014; keep OFF until all checked</h2>
+<p class="note">The grounded ask answer stays off while the key is absent. Spend stays $0.00 until Shane&#x27;s typed yes.</p>
+<ol>
+<li><label><input type="checkbox" data-sid="pf1"><span><b>(a)</b> Set <code>GEMINI_MODEL</code> (the default model ID in api/_ask/grounded.js) to the 2.5 Flash model ID, and confirm that ID is listed by the models list call before any key goes in.</span></label></li>
+<li><label><input type="checkbox" data-sid="pf2"><span><b>(b)</b> The daily cap counter (<code>GROUNDED_DAILY_CAP</code>, 200) is per server instance today. Put a shared daily counter in Upstash KV and confirm it increments across instances.</span></label></li>
+<li><label><input type="checkbox" data-sid="pf3"><span><b>(c)</b> Set a Google Cloud budget alert at $0 and a hard daily cap.</span></label></li>
+<li><label><input type="checkbox" data-sid="pf4"><span><b>(d)</b> Only then add <code>GEMINI_API_KEY</code> in the hosting dashboard. Spend stays $0.00 until Shane&#x27;s typed yes.</span></label></li>
+</ol>
+</section>
+<script>
+(function(){var K="cb-sop-v1",s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){s={}}
+document.querySelectorAll("input[data-sid]").forEach(function(b){b.checked=!!s[b.dataset.sid];b.addEventListener("change",function(){s[b.dataset.sid]=b.checked;try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}});});})();
+</script>
 </section>
 <section class="panel" id="p-proof" role="tabpanel" hidden>
 <article class="proof"><header><h3>Proof A · Warm lead A · Sprinter fleet franchise · reset email</h3></header><p class="note">Full word-for-word proof is on the private board on Shane&#x27;s PC.</p></article>

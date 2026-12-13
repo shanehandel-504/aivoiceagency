@@ -170,6 +170,41 @@
     border:1px solid rgba(255,255,255,.14); box-shadow:none; }
   html[data-theme="light"] body.focus .bfoot-action .bf-book{ background:#FFFFFF; color:var(--ink); border-color:rgba(16,19,26,.20); }
   html body.focus .bfoot-action .bf-book{ display:none; }
+
+  /* Dec 13 2026 · WHALE FILTER. One tap tells us the size of the phone
+     operation before a slot is picked; the pick rides into the calendar as
+     utm_term (scale-1 | whale-2-4 | whale-5plus) and the website as website=.
+     Nothing picked = the calendar loads exactly as before. */
+  .scale-panel{ max-width:760px; margin:0 auto 14px; }
+  .scale-set{ border:1px solid var(--gx-line,rgba(0,212,255,.22)); border-radius:14px; padding:14px 14px 12px;
+    background:var(--e1); min-width:0; }
+  .scale-set legend{ float:left; width:100%; font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--ink); line-height:1.25; }
+  .scale-help{ clear:both; margin:4px 0 10px; font-size:14px; color:var(--ink-mute); }
+  .scale-opts{ display:grid; grid-template-columns:1fr; gap:8px; }
+  @media(min-width:700px){ .scale-opts{ grid-template-columns:1fr 1fr 1.35fr; } }
+  .scale-opt{ position:relative; display:block; cursor:pointer; }
+  .scale-opt input{ position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none; }
+  .scale-opt span{ display:flex; align-items:center; justify-content:center; text-align:center; min-height:52px; height:100%;
+    padding:8px 12px; border-radius:12px; border:2px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0);
+    color:var(--ink); font-size:15px; font-weight:600; line-height:1.25; transition:border-color .15s, background-color .15s; }
+  .scale-opt:hover span{ border-color:var(--cyan); }
+  .scale-opt input:focus-visible + span{ outline:2px solid var(--cyan); outline-offset:2px; }
+  .scale-opt input:checked + span{ border-color:var(--cyan); background:var(--cyan); color:#0A0A0F; }
+  .scale-site{ display:block; margin-top:10px; font-size:14px; font-weight:600; color:var(--ink); }
+  .scale-site i{ font-style:normal; font-weight:400; color:var(--ink-mute); }
+  .scale-site input{ display:block; width:100%; margin-top:6px; min-height:48px; padding:0 14px; border-radius:10px;
+    border:1px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0); color:var(--ink);
+    font:inherit; font-size:16px; font-weight:400; }
+  .scale-site input:focus-visible{ outline:2px solid var(--cyan); outline-offset:1px; }
+  .priority{ margin-top:10px; padding:12px 14px; border-radius:12px; border:1px solid var(--gx-line,rgba(0,212,255,.22));
+    background:var(--e1); font-size:14.5px; line-height:1.5; color:var(--ink-mute); transition:border-color .2s, box-shadow .2s; }
+  .priority p + p{ margin-top:6px; }
+  .priority b{ color:var(--ink); font-weight:700; }
+  .priority-h{ font-size:15.5px; font-weight:700; color:var(--ink); }
+  .priority-hot{ display:none; font-weight:600; color:var(--ink); }
+  .priority.is-hot{ border:2px solid var(--cyan); box-shadow:0 0 0 4px rgba(0,212,255,.14); }
+  .priority.is-hot .priority-hot{ display:block; }
+  @media(prefers-reduced-motion:reduce){ .scale-opt span,.priority{ transition:none; } }
 </style>
 <script src="/js/tracking.js?v=77854dd" async></script>
 <script type="application/ld+json">
@@ -269,6 +304,27 @@
   <!-- RUN 3 · proof rail — what the slot actually is, stated before they pick one -->
   <p class="proof-rail"><b>20 minutes</b> · On the phone · No deck</p>
 
+  <!-- WHALE:FILTER (Dec 13 2026). Pick happens before the slot; see the script under the calendar. -->
+  <section class="scale-panel" aria-label="Your phone operation">
+    <fieldset class="scale-set" data-scale>
+      <legend id="scale-q">How big is your phone operation?</legend>
+      <p class="scale-help" id="scale-help">Pick one first, then choose your time.</p>
+      <div class="scale-opts" role="radiogroup" aria-labelledby="scale-q" aria-describedby="scale-help">
+        <label class="scale-opt"><input type="radio" name="scale" value="one" data-event="book_scale_1"><span>1 Location</span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span>2–4 Locations / Fleet</span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span>5+ Locations / Phone Room / Dealership / Agency</span></label>
+      </div>
+      <label class="scale-site" for="book-site">Company website <i>(optional)</i>
+        <input id="book-site" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourcompany.com"></label>
+    </fieldset>
+    <div class="priority" data-priority>
+      <p class="priority-h" data-priority-h>Running more than one location?</p>
+      <p>Multi-location, phone-room, fleet and dealership teams can start with the <b>$250 Pro AI Setup Consultation</b>: one working session to plan AI for every phone line you run.</p>
+      <p>Standard Job Packs are <b>$497/month + talk time</b>. Month to month. Keep your existing phone number.</p>
+      <p class="priority-hot">Thanks. We look over your setup before the call.</p>
+    </div>
+  </section>
+
   <div class="shell" data-cal-shell>
     <!-- RUN 3 · branded skeleton shaped like the calendar it replaces (header,
          7-column month grid, slot list) so the real widget swaps in without a
@@ -287,7 +343,7 @@
     <iframe src="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava"
       style="width:100%;border:none;min-height:920px" scrolling="no"
       id="aCIv7rUnCGrysobt6Mlg_booking" title="AVA discovery call calendar"
-      onload="var s=document.querySelector('[data-cal-skel]'); if(s) s.classList.add('gone');"></iframe>
+      onload="this.removeAttribute('data-reloading'); var s=document.querySelector('[data-cal-skel]'); if(s) s.classList.add('gone');"></iframe>
 <!-- BOOK:BRAND -->
 <script>
 /* ONE FUNNEL (tools/book_brand.py). A visitor who lands with ?brand=ava|aic|ai100x
@@ -306,6 +362,76 @@
 </script>
 <!-- /BOOK:BRAND -->
   </div>
+<!-- WHALE:FILTER (Dec 13 2026). Runs after BOOK:BRAND, so the brand swap is already in the URLs.
+     A tap (or a website change, on change or blur only, skipping keystrokes) rebuilds the booking URL with every
+     existing param kept, plus utm_term (scale-1 | whale-2-4 | whale-5plus) and website=. The frame is
+     reloaded only when its src actually changes, under the same skeleton. Nothing picked = untouched. -->
+<script>
+(function(){
+  'use strict';
+  var box = document.querySelector('[data-scale]');
+  var frame = document.getElementById('aCIv7rUnCGrysobt6Mlg_booking');
+  if (!box || !frame || !window.URL) return;
+  var TERMS = { one: 'scale-1', mid: 'whale-2-4', big: 'whale-5plus' };
+  var KS = 'book-scale', KW = 'book-site';
+  var site = document.getElementById('book-site');
+  var call = document.querySelector('[data-priority]');
+  var skel = document.querySelector('[data-cal-skel]');
+  /* ai100x.ai books here too (?brand=ai100x): same panel, office wording on the heading. */
+  if (/[?&]brand=ai100x(?:&|$)/.test(location.search)) { var hh = document.querySelector('[data-priority-h]'); if (hh) hh.textContent = 'Planning AI for your whole office?'; }
+  function put(k, v){ try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
+  function get(k){ try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function picked(){ var r = box.querySelector('input[name="scale"]:checked'); return r && TERMS[r.value] ? r.value : ''; }
+  function norm(v){
+    v = String(v || '').replace(/\s+/g, '');
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    try {
+      var u = new URL(v), h = u.hostname.toLowerCase();
+      if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)) return '';
+      return (u.protocol + '//' + h + u.pathname.replace(/\/+$/, '')).slice(0, 200);
+    } catch (e) { return ''; }
+  }
+  function build(v){
+    var u; try { u = new URL(v, location.href); } catch (e) { return v; }
+    var p = picked(), w = norm(site && site.value);
+    if (!p && !w && !u.searchParams.has('website')) return v;
+    if (p) u.searchParams.set('utm_term', TERMS[p]);
+    if (w) u.searchParams.set('website', w); else u.searchParams.delete('website');
+    var out = u.toString();
+    return out === v ? v : out;
+  }
+  function apply(){
+    var p = picked();
+    put(KS, p); put(KW, site ? site.value.trim() : '');
+    if (call) call.classList.toggle('is-hot', p === 'mid' || p === 'big');
+    var reload = false;
+    ['src', 'data-src'].forEach(function(a){
+      var v = frame.getAttribute(a);
+      if (!v || v.indexOf('widget/booking') < 0) return;
+      var n = build(v);
+      if (n !== v) { frame.setAttribute(a, n); if (a === 'src') reload = true; }
+    });
+    if (reload) { frame.setAttribute('data-reloading', ''); if (skel) skel.classList.remove('gone'); }
+    var links = document.querySelectorAll('a[href*="widget/booking"]');
+    for (var i = 0; i < links.length; i++) {
+      var h = links[i].getAttribute('href'), n2 = build(h);
+      if (n2 !== h) links[i].setAttribute('href', n2);
+    }
+  }
+  var s0 = get(KS), w0 = get(KW);
+  if (s0 && TERMS[s0]) { var r0 = box.querySelector('input[name="scale"][value="' + s0 + '"]'); if (r0) r0.checked = true; } else s0 = '';
+  if (w0 && site) site.value = w0;
+  if (s0 || w0) apply();
+  box.addEventListener('change', function(e){ if (e.target && e.target.name === 'scale') apply(); });
+  if (site) {
+    site.addEventListener('change', apply);
+    site.addEventListener('blur', apply);
+    site.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+  }
+})();
+</script>
+<!-- /WHALE:FILTER -->
 
   <!-- AVA site cleanup · approved no-contract trust line. -->
   <p class="trust-line"><b>No contract.</b> Cancel anytime.</p>
