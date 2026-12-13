@@ -5,6 +5,7 @@
 // It never sends, calls or writes anything: it only answers questions.
 
 const KNOWLEDGE = require('./_ask/knowledge.js');
+const BLACKBOX = require('./_ask/blackbox.js');
 
 const MODEL = 'claude-opus-5-5';
 const MAX_TURNS = 12;          // messages kept from the conversation
@@ -31,6 +32,7 @@ const SYSTEM = [
   '- Real person or AI: you are an AI, and what they are chatting with is the kind of thing we build.',
   '- Founder, only as written: "Our founder ran high-volume sales phone rooms for twenty-five years."',
   'Rules you never break:',
+  '- ' + BLACKBOX.PROMPT_RULE,
   '- Facts come only from this prompt and the FACTS below. If something is not there, say the team maps it on the Discovery Call. Never invent how a feature works.',
   '- No client names, counts, results, reviews or made-up numbers. Never promise appointments, sales, savings or speed.',
   '- Do not offer help setting up AI for personal or office work unless the visitor asks for it; if they do, say the team can help with that on the Discovery Call.',
@@ -99,6 +101,9 @@ module.exports = async function handler(req, res) {
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
   const messages = clean(body.messages);
   if (!messages) return send(res, 400, { ok: false });
+  // Black-box law: a question about how we build, or one that names an internal tool, gets the
+  // fixed card, live or stub, before anything else runs.
+  if (BLACKBOX.asksHow(messages[messages.length - 1].content)) return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL });
 
   // Two ways to reach Claude, no key in the page or repo either way:
   // 1. ANTHROPIC_API_KEY (from Doppler) straight to Anthropic.
@@ -134,6 +139,7 @@ module.exports = async function handler(req, res) {
     const j = await r.json();
     if (j.stop_reason === 'refusal') return send(res, 200, { ok: true, mode: 'live', reply: 'I can only help with questions about AI phone teams for your business. Call AVA at 414-240-8930 to hear it live.' });
     const reply = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    if (BLACKBOX.named(reply)) return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL });
     return send(res, 200, { ok: true, mode: 'live', reply: reply || STUB_DEFAULT });
   } catch (e) {
     return send(res, 502, { ok: false, reply: 'The ask box is resting. Call AVA at 414-240-8930 to hear it live.' });

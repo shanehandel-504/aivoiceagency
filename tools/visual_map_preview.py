@@ -300,8 +300,10 @@ def page():
 
 
 if __name__ == "__main__":
-    d = os.path.join(ROOT, "preview-unified", "visual-map")
-    os.makedirs(d, exist_ok=True)
     s = page()
-    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(s)
-    print("wrote preview-unified/visual-map/index.html", len(s))
+    # Same draft at two noindex paths: /visual-map/ (Dec 12) and /your-call-map/ (Wave 2 brief name).
+    for sub in ("visual-map", "your-call-map"):
+        d = os.path.join(ROOT, "preview-unified", sub)
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(s)
+        print("wrote preview-unified/%s/index.html" % sub, len(s))

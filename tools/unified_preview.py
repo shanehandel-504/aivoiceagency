@@ -15,7 +15,7 @@ Both pages stay noindex, out of sitemap.xml and the llms files, and unlinked fro
 import html, json, math, os, shutil, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261212u"
+V = "20261213w2"
 
 CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'
 PLAY = '<svg class="ic i1" viewBox="0 0 16 16"><path d="M4 1.8v12.4l10-6.2z"/></svg><svg class="ic i2" viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg><svg class="hr" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26"/></svg>'
@@ -315,10 +315,16 @@ def page(b):
     w('<p class="cap">Every call, quote, and transfer lands on one live screen like this.</p></div>')
     w('</div></div></section>')
     w('<script type="application/json" id="lq-data">%s</script>' % json.dumps(mcfg, ensure_ascii=False))
+    # live call chips: pop out in step with the recording (bands-2027.js), reset when it stops
+    lchips = ('<div class="lchips" data-lchips aria-live="polite"><p class="lchips-h">Press play. Watch the call work.</p><ol>%s</ol></div>' % "".join(
+        '<li data-at="%s"%s><span class="lc-dot" aria-hidden="true"></span>%s</li>' % (at, extra, lab) for at, extra, lab in [
+            ("0.08", "", "Caller Need"), ("0.28", "", "Your Hours &amp; Prices"), ("0.48", "", "Address Verified"),
+            ("0.70", ' data-book="Appointment Set" data-transfer="Level 2 Live Transfer"', "Appointment Set"), ("0.90", "", "Owner Text Sent")]))
     # ---- band 3
     w('<section class="band b-tint" id="flow"><div class="wrap">')
-    w('<div class="split"><div class="rv"><h2>Hear what your phone can sound like.</h2><p class="lead" style="margin-top:16px">%s</p><ul class="calls">%s</ul></div>' % (E(b["hear_p"]), "".join(
-        '<li><button type="button" class="call" aria-pressed="false" data-src="%s%s.m4a"><span class="pb" aria-hidden="true">%s</span><span><span class="n">%s</span><span class="d">%s</span></span><span class="tm mono"></span></button><div class="bar"><i></i></div></li>' % (b["audio"], f, PLAY, E(n), E(d)) for f, n, d in b["calls"])))
+    w('<div class="split"><div class="rv"><h2>Hear what your phone can sound like.</h2><p class="lead" style="margin-top:16px">%s</p><ul class="calls">%s</ul>%s</div>' % (E(b["hear_p"]), "".join(
+        '<li><button type="button" class="call" aria-pressed="false" data-src="%s%s.m4a" data-end="%s"><span class="pb" aria-hidden="true">%s</span><span><span class="n">%s</span><span class="d">%s</span></span><span class="tm mono"></span></button><div class="bar"><i></i></div></li>' % (b["audio"], f, "transfer" if f == "transfer" else "book", PLAY, E(n), E(d)) for f, n, d in b["calls"]), lchips))
+
     outs = [["Booked", "The job goes on your calendar while the caller is still on the phone."], ["Live Transfer", "A short hold. Your team gets a 10-second heads-up on who is calling and why. If nobody is free, %s comes back to the caller." % ("AVA" if b["brand"] == "ava" else "the AI")], ["Owner text", "You get a text with what the caller needed and a link to the recording."]]
     w('<div class="rv"><h2 style="font-size:clamp(24px,2.6vw,34px);margin-bottom:20px">Follow one call.</h2><div class="cfd" id="callflow" data-cfd data-on="0" data-out="%s">' % E(json.dumps(outs, ensure_ascii=False)))
     w('<div class="cfd-top"><span class="cfd-ic" aria-hidden="true">%s</span><span><b>Call Comes In</b><span>Day, night, overflow, or weekend</span></span></div>' % I_PHONE)
@@ -328,6 +334,8 @@ def page(b):
     w('<div class="cfd-row" role="group" aria-label="Pick what happens next"><button type="button" class="cfd-act" aria-pressed="true" data-event="flow_pick_book">%sBook on Calendar</button><button type="button" class="cfd-act" aria-pressed="false" data-event="flow_pick_transfer">%sLive Transfer (10-Sec Heads-Up)</button><button type="button" class="cfd-act" aria-pressed="false" data-event="flow_pick_text">%sOwner Text + Recording</button></div>' % (I_CAL, I_SWAP, I_TEXT))
     w('<div class="cfd-out" aria-live="polite"><b data-cfd-k>%s</b><span data-cfd-t>%s</span></div><p class="cfd-hint">Tap a black button to follow that path.</p></div></div></div>' % (outs[0][0], E(outs[0][1])))
     if b["teach"]:
+        import seo_preview_wave2 as W2
+        w('<div class="sub">%s</div>' % W2.fib_block(['speed', 'appt', 'cover', 'missed', 'script'], 'Free business answers and calculators.', 'Run the numbers on your own leads, calls and coverage. Plain answers, no login, nothing to buy.', band=False))
         w('<div class="sub"><div class="head rv"><p class="eye">100X your business with AI</p><h2>Four ways owners put AI to work.</h2><p class="lead">Start with the phones. Add the next piece when you are ready. Every piece runs on the same shared brain.</p></div><div class="teach">%s</div></div>' % "".join('<article class="rv"><h3>%s</h3><p>%s</p></article>' % (E(t), E(p)) for t, p in b["teach"]))
     hop = lambda xs: '<div class="hop" aria-hidden="true">' + "<i></i>".join('<span%s>%s</span>' % (' class="f"' if f else "", E(x)) for x, f in xs) + "</div>"
     w('<div class="sub"><div class="head rv"><h2>When a caller needs a person.</h2><p class="lead">Three Live Transfer options. We set the right one for each kind of call when we build your AI phone agent.</p></div><div class="levels">')
@@ -368,7 +376,7 @@ def page(b):
     w('<nav class="f360-links" aria-label="More"><a href="%s/pricing">Pricing</a><a href="%s/milwaukee">Milwaukee</a><a href="%s/madison">Madison</a><a href="%s/green-bay">Green Bay</a><a href="%s/privacy">Privacy</a><a href="%s/terms.html">Terms</a><a href="%s/sms-policy.html">SMS policy</a></nav>' % ((S,) * 7))
     w('<p class="f360-legal">© 2026 AI Voice Agency · A Circulant Systems company</p></div></footer>')
     w('<div class="thumb"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_sticky">Call Live</a><a class="btn sec" href="%s" data-event="book_click_sticky">Book Discovery Call</a></div>' % b["book"])
-    for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js"):
+    for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js") + (("free-info-box.js",) if b["teach"] else ()):
         w('<script src="%s%s?v=%s" defer></script>' % (b["js"], f, V))
     w('</body>\n</html>\n')
     return "\n".join(out)
@@ -382,7 +390,7 @@ def main():
     d = os.path.join(ROOT, "ai100x/preview-unified")
     os.makedirs(os.path.join(d, "fonts"), exist_ok=True)
     shutil.copy(os.path.join(ROOT, "css/theme-2027.css"), os.path.join(d, "theme-2027.css"))
-    for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js"):
+    for f in ("everything-box.js", "map3d-box2.js", "bands-2027.js", "free-info-box.js"):
         shutil.copy(os.path.join(ROOT, "assets/js", f), os.path.join(d, f))
     for f in ("geist-variable.woff2", "jetbrains-mono.woff2", "GEIST-LICENSE.txt"):
         shutil.copy(os.path.join(ROOT, "fonts", f), os.path.join(d, "fonts", f))

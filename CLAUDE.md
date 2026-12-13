@@ -614,6 +614,17 @@ before the mistake, not after.
 - Price line: "$497/month plus talk time. Month to month. One-time setup scoped on your call." No setup price. Never "simple builds".
 - New wording is shown to Shane as before and after for "words ok" before anything goes live.
 
+## BLACK-BOX LAW (Shane, Dec 12 2026, permanent)
+
+Answer customer questions generously on **what** our AI phone agents and systems do for a business. **Never** explain **how we build**, and never name an internal AI model, builder or backend tool on any public surface: pages, temp pages, ask boxes, info boxes, llms files, schema, social posts, profiles, captions, ads.
+
+- **Deny-list (exact, one list everywhere):** `Gemini`, `Carbon`, `Neon`, `Claude`, `Claude Code`, `Opus`, `Fable`, `Duet`, `ChatGPT`, `Codex`, `Grok`, `Perplexity`, `Retell`, `Tell-1`, `Conductor`, `n8n`, `GoHighLevel`, `Doppler`, `Vercel`, `Higgsfield`, `HyperFrames`, `onetake`, `OpenMotion`, `git worktree`, `system prompt`, `prompt engineering`. The guards also catch `HighLevel`, `Anthropic` and `OpenAI`. Common words on the list (`Carbon`, `Neon`, `Opus`, `Fable`, `Duet`, `Conductor`, `Codex`, `Grok`) match only in their capitalized brand spelling.
+- **Allowed:** customer-owned tools, such as Google Maps, Google Calendar, ServiceTitan, Jobber, Housecall Pro, Book Rides Online, WhatsApp Business, Facebook Lead Ads.
+- **Fallback card**, word for word, whenever a visitor asks how it is built or names a listed tool: "Our systems run on proprietary enterprise voice infrastructure — tell me about your phone volume or locations and I'll map how it works for your team."
+- **Where it is enforced:** `tools/blackbox_guard.py` (served pages + llms files; same file in both repos, only its KNOWN list differs), `api/_ask/blackbox.js` + `api/ask.js` (question gate, prompt rule, reply filter), `assets/js/everything-box.js`, `assets/js/free-info-box.js` (AVA repo), `assets/js/everything-box-aic.js` and `tools/words-guard.py` (AIC repo). Change every copy together.
+- **KNOWN** lines in the guard are pages that were already live on Dec 12 2026. They are reported, not failed, until a words-ok sweep gives them new words. Add one only with Shane's say.
+- Internal files (this file, tools, reports, handoff notes) may name our tools; nothing a customer can read may.
+
 ## DASHBOARD PRICE RULE (Shane, Dec 11 2026, permanent)
 
 - No dollar prices on custom dashboards, anywhere: pages, temp pages, llms files, copy docs.

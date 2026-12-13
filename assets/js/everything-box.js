@@ -56,6 +56,19 @@
     (function tick() { if (i < D.steps.length) { add(); t = setTimeout(tick, 215); } else { t = setTimeout(end, 5); } })();
   }
 
+  /* ---- BLACK-BOX LAW (Shane, Dec 12 2026): answer WHAT it does, never HOW we build it. Same list as
+     tools/blackbox_guard.py, api/_ask/blackbox.js and CLAUDE.md. Customer-owned tools stay allowed. ---- */
+  var BB_DENY = ['Gemini', 'Carbon', 'Neon', 'Claude', 'Claude Code', 'Opus', 'Fable', 'Duet', 'ChatGPT', 'Codex',
+    'Grok', 'Perplexity', 'Retell', 'Tell-1', 'Conductor', 'n8n', 'GoHighLevel', 'Doppler', 'Vercel',
+    'Higgsfield', 'HyperFrames', 'onetake', 'OpenMotion', 'git worktree', 'system prompt', 'prompt engineering'];
+  var BB_CASE = { Carbon: 1, Neon: 1, Opus: 1, Fable: 1, Duet: 1, Conductor: 1, Codex: 1, Grok: 1 };
+  var BB_RX = BB_DENY.concat(['Go High Level', 'HighLevel', 'Tell 1', 'Anthropic', 'OpenAI', 'GPT', 'LLM']).map(function (t) {
+    return new RegExp('(^|[^\\w-])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+') + '(?!\\w)', BB_CASE[t] ? '' : 'i');
+  });
+  var BB_HOW = /(what|which)\s+(ai|model|llm|software|platform|tech|stack|tools?|engine|vendor|provider)\b.*\b(use|run|built|power|behind|under)|\bhow\s+(do|did|does|is|are)\s+(you|it|they|this)\s+(build|built|make|made|train|trained|program|coded)|tech(nology)?\s+stack|under\s+the\s+hood|\bwho\s+(makes|built|powers)\b/i;
+  var BB_CARD = 'Our systems run on proprietary enterprise voice infrastructure \u2014 tell me about your phone volume or locations and I\u2019ll map how it works for your team.';
+  function blackbox(text) { return BB_HOW.test(text) || BB_RX.some(function (r) { return r.test(text); }); }
+
   /* ---- card matcher: approved cards only ---- */
   function match(text) {
     var t = ' ' + text.toLowerCase().replace(/[^a-z0-9$ ]+/g, ' ') + ' ', best = null, score = 0;
@@ -98,7 +111,7 @@
     text = String(text || '').slice(0, MAX_LEN).trim(); if (!text) return;
     if (asks >= MAX_ASKS) { render('ask', text, { a: D.capped, f: [] }); return; }
     asks++;
-    var card = forced || match(text);
+    var card = forced || (blackbox(text) ? { a: BB_CARD, f: [] } : match(text));
     run(function () { render('ask', text, card); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(q.value || q.placeholder); });
