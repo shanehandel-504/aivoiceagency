@@ -1,0 +1,93 @@
+/* signal-2027.css · 5-color semantic signal switching for the 3 root homepages.
+   Brand = the ask, the customizer ring, the closer bands.
+   Emerald = booked.  Amber = Live Transfer With a 10-Second Heads-Up.
+   Violet = owner text + recording, shared brain, repeat callers.  Cyan = map, drive, clock, roof data.
+   Every switch lands in 0.2s. Text colors were checked for WCAG AA on the band they sit on. */
+:root{--sg-em:#10B981;--sg-em-d:#047857;--sg-em-bg:#ECFDF5;--sg-am:#F59E0B;--sg-am-d:#B45309;--sg-am-bg:#FFFBEB;--sg-vi:#7C3AED;--sg-vi-l:#A78BFA;--sg-vi-d:#6D28D9;--sg-vi-bg:#F5F3FF;--sg-cy:#06B6D4;--sg-cy-l:#22D3EE;--sg-cy-d:#0E7490;--sg-cy-bg:#ECFEFF;--sg-ink:#0A0A0F;--sg-t:.2s;--sg-brand:#E63926;--sg-brand-ink:#FFFFFF}
+html[data-brand="aic"]{--sg-brand:#C58B2B;--sg-brand-ink:#0A0A0F}
+html[data-brand="ai100x"]{--sg-brand:#0052FF;--sg-brand-ink:#FFFFFF}
+
+/* ---- Brand signature: hero Ask + 1-second shop customizer ring ---- */
+.eb-ask,.t27 .btn.pri.eb-ask,.ebx-send{background:var(--sg-brand)!important;border-color:var(--sg-brand)!important;color:var(--sg-brand-ink)!important;font-size:19px!important;font-weight:700!important;transition:background var(--sg-t),box-shadow var(--sg-t)}
+.eb-ask:hover,.eb-ask:focus-visible,.ebx-send:hover,.ebx-send:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb,var(--sg-brand) 30%,transparent)}
+.tw-slot .tw-bar{transition:border-color var(--sg-t),box-shadow var(--sg-t)}
+.tw-slot .tw-bar:focus-within,.tw-slot.sg-on .tw-bar{border-color:var(--sg-brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--sg-brand) 28%,transparent)}
+
+/* ---- Hero badge row: LIVE 24/7 pulse (emerald) + brand orb ---- */
+.live-dot,.livepill i{background:var(--sg-em)!important;box-shadow:0 0 0 0 rgba(16,185,129,.55);animation:sgpulse 1.6s ease-out infinite!important}
+@keyframes sgpulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}80%,100%{box-shadow:0 0 0 9px rgba(16,185,129,0)}}
+.sg-orb{display:inline-block;width:28px;height:28px;flex:none;vertical-align:middle;margin-left:10px;border-radius:50%}
+.eye .sg-orb,.livepill .sg-orb{margin:-6px 0 -6px 10px}
+
+/* ---- Call-Flow Drop: 3 buttons, 3 meanings ---- */
+.cfd-act{transition:border-color var(--sg-t),box-shadow var(--sg-t),background var(--sg-t)!important}
+.cfd-act:nth-child(1)[aria-pressed="true"]{border-color:var(--sg-em)!important;box-shadow:inset 0 -4px 0 var(--sg-em),0 0 0 3px rgba(16,185,129,.28)}
+.cfd-act:nth-child(1)[aria-pressed="true"] svg{stroke:var(--sg-em)!important}
+.cfd-act:nth-child(2)[aria-pressed="true"]{border-color:var(--sg-am)!important;box-shadow:inset 0 -4px 0 var(--sg-am),0 0 0 3px rgba(245,158,11,.30)}
+.cfd-act:nth-child(2)[aria-pressed="true"] svg{stroke:var(--sg-am)!important}
+.cfd-act:nth-child(3)[aria-pressed="true"]{border-color:var(--sg-vi-l)!important;box-shadow:inset 0 -4px 0 var(--sg-vi),0 0 0 3px rgba(124,58,237,.32)}
+.cfd-act:nth-child(3)[aria-pressed="true"] svg{stroke:var(--sg-vi-l)!important}
+/* connector paths: show the last wire under the loop card and animate the live path */
+.cfd.has-loop > .cfd-w.w2{display:block!important}
+.cfd .cfd-w path{transition:stroke var(--sg-t),stroke-width var(--sg-t)}
+.cfd[data-on="0"] .cfd-w path:nth-child(1){stroke:var(--sg-em)!important;stroke-width:3!important;stroke-dasharray:6 5;animation:sgflow .7s linear infinite}
+.cfd[data-on="1"] .cfd-w path:nth-child(2){stroke:var(--sg-am)!important;stroke-width:3!important;stroke-dasharray:6 5;animation:sgflow .7s linear infinite}
+.cfd[data-on="2"] .cfd-w path:nth-child(3){stroke:var(--sg-vi)!important;stroke-width:3!important;stroke-dasharray:6 5;animation:sgflow .7s linear infinite}
+@keyframes sgflow{to{stroke-dashoffset:-11}}
+/* outcome card */
+.cfd .cfd-out{transition:background var(--sg-t),border-color var(--sg-t);color:var(--sg-ink)!important}
+.cfd .cfd-out span{color:#1D2433!important}
+.cfd[data-on="0"] .cfd-out{background:var(--sg-em-bg)!important;border-color:#A7F3D0!important;border-left:5px solid var(--sg-em)!important}
+.cfd[data-on="0"] .cfd-out b{color:var(--sg-em-d)!important}
+.cfd[data-on="1"] .cfd-out{background:var(--sg-am-bg)!important;border-color:#FDE68A!important;border-left:5px solid var(--sg-am)!important}
+.cfd[data-on="1"] .cfd-out b{color:var(--sg-am-d)!important}
+.cfd[data-on="2"] .cfd-out{background:var(--sg-vi-bg)!important;border-color:#DDD6FE!important;border-left:5px solid var(--sg-vi)!important}
+.cfd[data-on="2"] .cfd-out b{color:var(--sg-vi-d)!important}
+
+/* ---- Emerald: BOOKED ticks, Inside Service Area ---- */
+.tag.ok,.row .s,.ml-done{background:var(--sg-em)!important;color:var(--sg-ink)!important;border-color:var(--sg-em)!important}
+.ml-done svg{stroke:var(--sg-ink)!important}
+.badge .v:not(.out) i{background:var(--sg-em)!important;box-shadow:0 0 0 3px rgba(16,185,129,.3)}
+.badge .v:not(.out){color:#6EE7B7}
+.mb-label,.sg-in{background:var(--sg-em)!important;color:var(--sg-ink)!important;border-radius:6px;padding:2px 8px;font-weight:700}
+
+/* ---- Amber: Level 2 heads-up badge, waveform, 20-second catch ---- */
+.mb-tag.hi{background:var(--sg-am)!important;color:var(--sg-ink)!important;border-color:var(--sg-am)!important;font-weight:700}
+.mb-wave i{background:var(--sg-am)!important}
+.mb-bar i{background:var(--sg-am)!important}
+.mb-catch{border-left:4px solid var(--sg-am);padding-left:10px}
+.mb-catch b{color:var(--sg-am)!important}
+
+/* ---- Violet: shared brain + repeat callers + CRM sync ---- */
+.sg-vi .badge,.sg-vi > .badge{background:var(--sg-vi)!important;border-color:var(--sg-vi)!important}
+.sg-vi .badge svg,.sg-vi > .badge svg{stroke:#FFFFFF!important}
+.sg-vi h3,.sg-vi h4{text-decoration:underline 3px var(--sg-vi-l);text-underline-offset:5px}
+.ml-chip.sg-vic{border-color:var(--sg-vi-l)!important;color:#FFFFFF!important;background:rgba(124,58,237,.35)!important}
+
+/* ---- Cyan: Box 2 live data chips (drive time, tolls, local clock, roof + sun) ---- */
+.badge .mono,.b2-tag,.b2-badge .mono{color:var(--sg-cy-l)!important}
+.b2-tag{border:1px solid var(--sg-cy)!important}
+.tw-pills li,.b2x-row .chip[aria-pressed="true"],.sg-cy{border-left:4px solid var(--sg-cy)!important}
+.tw-pills li strong{color:inherit}
+.on-dark .tw-pills li span,.b-obs .tw-pills li span,.obs .tw-pills li span{color:var(--sg-cy-l);opacity:1}
+.b-white .tw-pills li span,.white .tw-pills li span,.b-day .tw-pills li span{color:var(--sg-cy-d);opacity:1}
+
+/* ---- AI100X unified Box 2 mode pills ---- */
+.sg-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px}
+@media (min-width:768px){.sg-modes{display:flex;flex-wrap:wrap}}
+.sg-mode{min-height:44px;padding:8px 12px;line-height:1.2;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FFFFFF;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background var(--sg-t),border-color var(--sg-t),color var(--sg-t)}
+.sg-mode[aria-pressed="true"]{background:var(--sg-cy);border-color:var(--sg-cy);color:var(--sg-ink)}
+.sg-mode:focus-visible{outline:2px solid var(--sg-cy-l);outline-offset:2px}
+.box2[data-mode]:not([data-mode="branch"]) .presets,.box2[data-mode]:not([data-mode="branch"]) .lqf,.box2[data-mode]:not([data-mode="branch"]) .lq-help,.box2[data-mode]:not([data-mode="branch"]) .b2-s,.box2[data-mode]:not([data-mode="branch"]) .b2-b{display:none!important}
+.sg-panel{display:none}
+@media (min-width:1024px){.t27 .box2[data-mode]:not([data-mode="branch"]){grid-template-columns:1fr;grid-template-areas:"a"}}
+.box2[data-mode="clock"] .sg-panel[data-panel="clock"],.box2[data-mode="roof"] .sg-panel[data-panel="roof"],.box2[data-mode="curb"] .sg-panel[data-panel="curb"]{display:block}
+.sg-panel{margin-top:10px;color:#FFFFFF}
+.sg-curb{border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;background:#0D121C}
+.sg-curb svg{display:block;width:100%;height:auto}
+.sg-curb p{margin:0;padding:12px 14px;font-size:15px;line-height:1.45;color:#E6EAF2}
+.sg-curb .sg-ex{display:inline-block;margin:12px 14px 0;padding:2px 8px;border-radius:6px;background:var(--sg-cy);color:var(--sg-ink);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---- No glass haze on phones ---- */
+@media (max-width:767px){.t27 *,.t27 *::before,.t27 *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){.live-dot,.livepill i,.cfd .cfd-w path{animation:none!important}}
