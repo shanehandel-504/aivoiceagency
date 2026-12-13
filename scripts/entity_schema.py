@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =============================================================================
-# scripts/entity_schema.py  ·  v2 · 2026-12-12  (v1 RECOVERY: 2026-10-28)
+# scripts/entity_schema.py  ·  v3 · 2026-12-13  (v2 2026-12-12 · v1 RECOVERY: 2026-10-28)
 # -----------------------------------------------------------------------------
 # ONE entity graph on every page a machine reads, on all three sites.
 #
@@ -42,6 +42,13 @@
 # Standard library only. Line endings of each page are preserved. Idempotent.
 # To change the entity (a new profile link, the Google Business Profile share
 # link as "hasMap"), edit it HERE, run the script in both repos, commit both.
+#
+# v3 (Dec 13 2026): token slots for the Google Business Profile share link and
+# the 4 Wikidata QIDs. A slot that still holds its TOKEN name prints nothing, so
+# the graph stays valid until Shane supplies the real value. To fill one, put
+# the real value in its constant below (GBP: the full https share link; QID:
+# "Q" + digits), run this script in both repos, commit both.
+# Social profile URLs are the Dec 13 set (Drive "1. WORKER #2 BRIEFING").
 # =============================================================================
 
 import json
@@ -56,6 +63,34 @@ X_ID = "https://ai100x.ai/#org"          # the @id the ai100x.ai page already us
 LB_ID = "https://aivoiceagency.ai/#localbusiness"
 FOUNDER_ID = "https://aivoiceagency.ai/#founder"
 MANAGED_IDS = {AVA_ID, AIC_ID, X_ID, "https://ai100x.ai/#organization", LB_ID, FOUNDER_ID}
+
+# ---- TOKEN SLOTS (Dec 13 2026). Unfilled = left out of the graph. ----------
+GBP_SHARE_LINK = "GBP_SHARE_LINK_TOKEN"      # 5.0-star Google Business Profile share link (hasMap + sameAs)
+WIKIDATA_QID_1 = "WIKIDATA_QID_1_TOKEN"      # AI Voice Agency
+WIKIDATA_QID_2 = "WIKIDATA_QID_2_TOKEN"      # AI Chauffeur
+WIKIDATA_QID_3 = "WIKIDATA_QID_3_TOKEN"      # AI100X
+WIKIDATA_QID_4 = "WIKIDATA_QID_4_TOKEN"      # Shane Handel
+
+
+def gbp():
+    """The GBP share link as a list, or [] while the slot still holds its token."""
+    return [GBP_SHARE_LINK] if GBP_SHARE_LINK.startswith("https://") else []
+
+
+def wikidata(qid):
+    """The Wikidata entity URL as a list, or [] while the slot still holds its token."""
+    return ["https://www.wikidata.org/wiki/" + qid] if re.fullmatch(r"Q[0-9]+", qid) else []
+
+
+# The Dec 13 AI Voice Agency company profiles (Organization + LocalBusiness).
+AVA_SOCIAL = [
+    "https://www.facebook.com/AIVoiceAgency",
+    "https://www.instagram.com/aivoiceagency.ai",
+    "https://www.tiktok.com/@aivoiceagency.ai",
+    "https://www.youtube.com/@aivoiceagency",
+    "https://www.linkedin.com/company/aivoiceagency",
+    "https://x.com/AIVoiceAgency",
+]
 
 ADDRESS = {  # city and state only: no street, no box (Shane, Dec 11 2026)
     "@type": "PostalAddress",
@@ -104,16 +139,7 @@ GRAPH = [
             {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"},
         ],
         "subOrganization": [{"@id": AIC_ID}, {"@id": X_ID}],
-        "sameAs": [
-            "https://aichauffeur.ai",
-            "https://ai100x.ai",
-            "https://www.facebook.com/AIVoiceAgency",
-            "https://www.instagram.com/aivoiceagency.ai",
-            "https://www.tiktok.com/@aivoiceagency.ai",
-            "https://www.youtube.com/@aivoiceagency",
-            "https://www.linkedin.com/company/aivoiceagency",
-            "https://x.com/AIVoiceAgency",
-        ],
+        "sameAs": ["https://aichauffeur.ai", "https://ai100x.ai"] + AVA_SOCIAL + gbp() + wikidata(WIKIDATA_QID_1),
     },
     {
         "@type": "Organization",
@@ -139,7 +165,7 @@ GRAPH = [
             "https://www.youtube.com/@aichauffeur",
             "https://www.facebook.com/profile.php?id=61595146328236",
             "https://www.tiktok.com/@shanehandel",
-        ],
+        ] + wikidata(WIKIDATA_QID_2),
     },
     {
         "@type": "Organization",
@@ -154,7 +180,7 @@ GRAPH = [
         "address": ADDRESS,
         "founder": {"@id": FOUNDER_ID},
         "parentOrganization": {"@id": AVA_ID},
-        "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"],
+        "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3),
     },
     {
         "@type": "LocalBusiness",
@@ -173,6 +199,8 @@ GRAPH = [
         + [{"@type": "City", "name": c} for c in WI_CITIES],
         "founder": {"@id": FOUNDER_ID},
         "parentOrganization": {"@id": AVA_ID},
+        "sameAs": AVA_SOCIAL + gbp(),
+        **({"hasMap": GBP_SHARE_LINK} if gbp() else {}),
     },
     {
         "@type": "Person",
@@ -193,7 +221,7 @@ GRAPH = [
             "https://www.linkedin.com/in/shane-handel",
             "https://www.facebook.com/shanehandel",
             "https://x.com/HandelShane",
-        ],
+        ] + wikidata(WIKIDATA_QID_4),
     },
 ]
 
