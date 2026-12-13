@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google LSA Missed Calls: Answer-Rate Fix & Overflow</title>
+<meta name="description" content="Check your Google Local Services Ads answer rate with your own numbers. Set up overflow forwarding, keep your number, and let AVA answer calls you miss.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F4F6FA">
+<meta name="format-detection" content="telephone=no, address=no">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI100X">
+<meta property="og:title" content="Google LSA Missed Calls: Answer-Rate Fix & Overflow">
+<meta property="og:description" content="Check your Google Local Services Ads answer rate with your own numbers. Set up overflow forwarding, keep your number, and let AVA answer calls you miss.">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style id="theme-2027-local">
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* theme-2027 local copy: ai100x.ai = Wall Street Cobalt */
+:root{--day:#F4F6FA;--white:#FFFFFF;--stone:#E8EEF7;--obs:#0A0D14;--acc:#0052FF;--sig:#16A34A;--ink:#0A0D14;--body:#344054;--soft:#475467;--rule:#D3DAE6;--nrule:#262C3A;--snow:#F4F6FA;--haze:#B6BFCF}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:var(--ink);background:var(--day);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+/* bands: every one is 100vw, 0px blur, hard cut into the next */
+.band{width:100%;padding:112px 0}
+.b-day{background:var(--day)}
+.b-white{background:var(--white)}
+.b-stone{background:var(--stone)}
+.b-acc{background:var(--acc);color:#FFFFFF}
+.obs{width:100%;background:var(--obs);color:var(--snow);padding-top:104px}
+.obs-head{padding-bottom:48px}
+.obs .lq-wrap{max-width:1240px;padding:0 40px}
+.obs-head h2{margin-top:14px}
+.obs-head .lede{margin-top:18px;color:var(--haze)}
+.obs .eyebrow{color:var(--haze)}
+.split{margin-top:96px;padding-top:96px;border-top:1px solid var(--rule)}
+.nav{background:var(--day);border-bottom:1px solid var(--ink)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.brand::before{content:"";width:10px;height:10px;background:var(--acc)}
+.navr{display:flex;align-items:center;gap:8px}
+.navl{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:500;text-decoration:none;padding:0 14px;color:var(--body)}
+.navl:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:14px 26px;font:inherit;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.01em;text-decoration:none;text-align:center;border:2px solid transparent;border-radius:0;cursor:pointer;transition:background-color .18s,color .18s,border-color .18s}
+.btn.pri{background:var(--acc);color:#FFFFFF;border-color:var(--acc)}
+.btn.pri:hover{background:var(--ink);border-color:var(--ink)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.sec:hover{background:var(--ink);color:#FFFFFF}
+.btn.sm{min-height:48px;padding:8px 18px}
+.b-acc .btn.pri{background:#FFFFFF;color:var(--ink);border-color:#FFFFFF}
+.b-acc .btn.pri:hover{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}
+.b-acc .btn.sec{color:#FFFFFF;border-color:#FFFFFF}
+.b-acc .btn.sec:hover{background:#FFFFFF;color:var(--ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.b-acc a:focus-visible,.foot a:focus-visible{outline-color:#FFFFFF}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.eyebrow::before{content:"";flex:none;width:24px;height:2px;background:currentColor}
+.hero .eyebrow::before{background:var(--acc)}
+h1{font-size:clamp(40px,6.6vw,88px);line-height:.98;letter-spacing:-.045em;font-weight:680;text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(30px,4.2vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:660;text-wrap:balance;max-width:22ch}
+h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.lede{font-size:20px;line-height:1.5;color:var(--body);max-width:36em;text-wrap:pretty}
+.small{font-size:15px;line-height:1.5;color:var(--soft)}
+.hero{padding:88px 0 80px}
+.hero h1{margin-top:22px}
+.hero .lede{margin-top:26px}
+.offer{margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);background:var(--white)}
+.offer b{display:flex;align-items:center;padding:18px 24px;background:var(--ink);color:#FFFFFF;font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:700;white-space:nowrap}
+.offer span{display:flex;align-items:center;padding:16px 24px;font-size:16px;line-height:1.4;color:var(--body)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px;padding-top:32px;border-top:2px solid var(--ink)}
+.cols p{margin-top:10px;font-size:17px;color:var(--body)}
+.steps{counter-reset:s;list-style:none;margin:48px 0 0;padding:0;border-top:2px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:28px 0;border-bottom:1px solid var(--rule)}
+.steps li::before{counter-increment:s;content:counter(s);font-size:40px;font-weight:680;letter-spacing:-.04em;line-height:.9}
+.steps p{margin-top:6px;color:var(--body);max-width:62ch}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px;border:2px solid var(--ink);background:var(--white)}
+.lv{padding:28px 24px 32px;border-left:1px solid var(--rule)}
+.lv:first-child{border-left:0}
+.lv .n{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.lv h3{margin-top:10px;font-size:22px;line-height:1.18}
+.lv p{margin-top:10px;font-size:16px;color:var(--body)}
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}
+.two .lede{margin-top:20px}
+.calls{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.calls li{border-bottom:1px solid var(--rule)}
+.call{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:16px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.call .pb{width:56px;height:56px;display:grid;place-items:center;background:var(--ink);color:#FFFFFF;border:2px solid var(--ink);transition:background-color .18s,border-color .18s}
+.call:hover .pb,.call[aria-pressed=true] .pb{background:var(--acc);border-color:var(--acc)}
+.call .pb svg{width:16px;height:16px;fill:currentColor}
+.call .i2{display:none}
+.call[aria-pressed=true] .i1{display:none}
+.call[aria-pressed=true] .i2{display:block}
+.call .n{display:block;font-size:19px;font-weight:650}
+.call .d{display:block;font-size:15px;color:var(--soft)}
+.call.wait .pb{border-style:dashed}
+.calls audio{display:none}
+.call .tm{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{height:3px}
+.bar i{display:block;height:3px;width:0;background:var(--acc)}
+.tool{background:var(--white);border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.tool-in{padding:36px;border-right:1px solid var(--rule)}
+.tool-out{padding:36px;display:grid;gap:16px;align-content:start}
+.fld{margin-top:18px}
+.fld:first-child{margin-top:0}
+.fld label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.fld .hint{display:block;font-size:14px;color:var(--soft);margin-top:6px}
+.fld input,.fld select{width:100%;min-height:52px;padding:12px 14px;border:1px solid #B9B9B1;background:#FFFFFF;color:var(--ink);font:inherit;font-size:17px;border-radius:0}
+.big{font-size:clamp(40px,5vw,68px);font-weight:680;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.res{margin:0;border-top:2px solid var(--ink)}
+.res div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.res dt{color:var(--soft)}
+.res dd{margin:0;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.meter{display:grid;gap:10px;margin-top:4px}
+.meter .row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.meter .track{height:16px;background:var(--stone);border:1px solid var(--rule)}
+.meter .fill{height:100%;background:var(--ink);width:0}
+.meter .fill.a{background:var(--acc)}
+.note{font-size:14px;line-height:1.5;color:var(--soft)}
+.plan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:2px solid var(--ink);margin-top:48px}
+.plan-l{padding:40px 36px;background:var(--ink);color:#FFFFFF}
+.plan-l .eyebrow{color:var(--haze)}
+.plan-l .amt{margin-top:18px;font-size:clamp(34px,3.6vw,52px);font-weight:680;letter-spacing:-.04em;line-height:1}
+.plan-l ul{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--nrule)}
+.plan-l li{padding:14px 0;border-bottom:1px solid var(--nrule);font-size:17px;color:var(--snow)}
+.plan-r{padding:40px 36px;background:var(--white)}
+.dash{margin:16px 0 0;border-top:2px solid var(--ink)}
+.dash div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.dash dt{font-weight:650;font-size:17px}
+.dash dd{margin:0;color:var(--body);font-size:16px}
+.sub{margin-top:64px}
+.faq{margin-top:40px;border-top:2px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 48px 22px 0;min-height:56px;font-size:19px;font-weight:650;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:18px;font-size:26px;font-weight:400}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding:0 0 24px;color:var(--body);max-width:68ch}
+.close h2{max-width:18ch;font-size:clamp(34px,5.4vw,76px)}
+.close .line{margin-top:22px;font-size:21px;line-height:1.4;font-weight:700;max-width:34em}
+.consult .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.consult{padding:72px 0}
+.consult h2{font-size:clamp(26px,3vw,40px);margin-top:12px;max-width:none}
+.consult p.lede{margin-top:12px;font-size:18px}
+.foot{width:100%;background:var(--obs);color:var(--haze);padding:72px 0 48px;font-size:15px}
+.foot a{color:var(--snow);text-decoration:none}
+.foot a:hover{text-decoration:underline;text-underline-offset:4px}
+.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nrule);border-bottom:1px solid var(--nrule)}
+.brands a{display:block;padding:28px 24px 28px 0;border-left:1px solid var(--nrule);padding-left:24px;min-height:48px}
+.brands a:first-child{border-left:0;padding-left:0}
+.brands b{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--snow)}
+.brands b::before{content:"";width:10px;height:10px;background:var(--bc)}
+.brands span{display:block;margin-top:8px;color:var(--haze);font-size:15px}
+.footl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:28px}
+.footl a{display:inline-flex;align-items:center;min-height:48px}
+.mt{margin-top:24px}
+@media (max-width:1023px){.two,.tool,.plan{grid-template-columns:minmax(0,1fr)}.two{gap:40px}.tool-in{border-right:0;border-bottom:1px solid var(--rule)}.cols,.levels{grid-template-columns:minmax(0,1fr)}.cols{gap:28px}.lv{border-left:0;border-top:1px solid var(--rule)}.lv:first-child{border-top:0}.consult .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.wrap,.obs .lq-wrap{padding:0 20px}.band{padding:64px 0}.obs{padding-top:56px}.obs-head{padding-bottom:32px}.split{margin-top:56px;padding-top:56px}.hero{padding:44px 0 48px}.navl.hide{display:none}.tool-in,.tool-out,.plan-l,.plan-r{padding:24px 20px}.meter .row{grid-template-columns:92px minmax(0,1fr) auto}.btn{width:100%}.nav .btn{width:auto;font-size:16px}.offer{grid-template-columns:minmax(0,1fr)}.offer b{white-space:normal}.steps li{grid-template-columns:48px minmax(0,1fr)}.steps li::before{font-size:32px}.brands{grid-template-columns:minmax(0,1fr)}.brands a,.brands a:first-child{border-left:0;padding:20px 0;border-top:1px solid var(--nrule)}.brands a:first-child{border-top:0}.dash div{grid-template-columns:minmax(0,1fr);gap:4px}.consult{padding:56px 0}.sub{margin-top:48px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ai100x stage 4 additions */
+.b-obs{background:var(--obs);color:var(--snow)}
+.b-obs .eyebrow,.b-obs .lede,.b-obs .note{color:var(--haze)}
+.b-obs h2,.b-obs h3{color:var(--snow)}
+.b-obs .rule{border-color:var(--nrule)}
+.btn.inv{background:transparent;color:var(--snow);border-color:var(--snow)}
+.btn.inv:hover{background:var(--snow);color:var(--ink)}
+.b-obs a:focus-visible,.b-obs button:focus-visible,.b-obs input:focus-visible{outline-color:#FFFFFF}
+.tool .out-empty{color:var(--soft);font-size:16px}
+.tool-head h2{max-width:none;font-size:clamp(26px,3vw,38px)}
+.tool-head p{margin-top:10px;color:var(--body);max-width:60ch}
+.tool-wrap{margin-top:48px}
+.tool-wrap .tool{margin-top:24px}
+.fld input:focus{border-color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--rule);font-size:16px;min-height:48px;padding:8px 16px}
+.btn.ghost:hover{border-color:var(--ink)}
+.row2{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+/* timeline (band 2) */
+.tl{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--nrule)}
+.tl li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--nrule);opacity:.55;transition:opacity .25s}
+.tl li.on,.tl.idle li{opacity:1}
+.tl .t{font-size:28px;font-weight:680;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--snow)}
+.tl li.on .t{color:#FFFFFF}
+.tl li.on{box-shadow:inset 4px 0 0 var(--acc);padding-left:16px}
+.tl li.done-booked.on{box-shadow:inset 4px 0 0 var(--sig)}
+.tl h3{font-size:20px}
+.tl p{margin-top:6px;color:var(--haze);max-width:60ch}
+.tl .tag{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--sig)}
+/* router map (band 2, dealership) */
+.rmap{margin-top:40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;border:1px solid var(--nrule)}
+.rctl{padding:28px;border-right:1px solid var(--nrule)}
+.rctl label,.rctl .lbl{display:block;font-size:15px;font-weight:600;color:var(--snow);margin-bottom:8px}
+.rctl .grp{margin-top:24px}
+.rctl input[type=range]{width:100%;height:48px;accent-color:#0052FF;background:transparent}
+.rv{font-size:44px;font-weight:680;letter-spacing:-.04em;line-height:1;color:var(--snow);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:10px 14px;background:transparent;color:var(--snow);border:1px solid var(--haze);font:inherit;font-size:15px;font-weight:600;cursor:pointer;border-radius:0}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.rout{padding:28px}
+.roofs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.roof{border:1px solid var(--nrule);padding:8px 6px 10px;min-height:76px}
+.roof .rn{font-size:13px;font-weight:600;color:var(--haze)}
+.roof .dp{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:8px}
+.roof .dp i{display:block;height:14px;background:#1C2230}
+.roof.off{opacity:.18}
+.roof.hit{border-color:var(--acc)}
+.roof .dp i.hit{background:var(--acc)}
+.roof .dp i.hit.bk{background:var(--sig)}
+.rkey{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--haze)}
+.rpath{margin-top:20px;border-top:1px solid var(--nrule);padding-top:16px;font-size:17px;color:var(--snow)}
+.rpath ol{margin:8px 0 0;padding-left:22px}
+.rpath li{padding:4px 0;color:var(--haze)}
+.rpath li b{color:var(--snow)}
+/* overflow flow (band 2, LSA) */
+.flow{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--nrule)}
+.fs{padding:24px 20px;border-left:1px solid var(--nrule);min-height:170px}
+.fs:first-child{border-left:0}
+.fs .k{font-size:13px;font-weight:600;color:var(--haze)}
+.fs h3{margin-top:10px;font-size:19px}
+.fs p{margin-top:8px;font-size:15px;color:var(--haze)}
+.fs.on{box-shadow:inset 0 4px 0 var(--acc)}
+.fs.on.bk{box-shadow:inset 0 4px 0 var(--sig)}
+.fs.skip{opacity:.35}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--white);border-top:2px solid var(--ink)}
+.sbar .btn{min-height:52px;font-size:16px;padding:8px 10px;width:auto}
+@media (max-width:1023px){.rmap{grid-template-columns:minmax(0,1fr)}.rctl{border-right:0;border-bottom:1px solid var(--nrule)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.fs:nth-child(3){border-left:0}.fs:nth-child(n+3){border-top:1px solid var(--nrule)}}
+@media (max-width:767px){body{padding-bottom:76px}.sbar{display:grid}.tl li{grid-template-columns:64px minmax(0,1fr);gap:12px}.tl .t{font-size:22px}.rctl,.rout{padding:20px}.roofs{grid-template-columns:repeat(3,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)}.fs{border-left:0;border-top:1px solid var(--nrule);min-height:0}.fs:first-child{border-top:0}.tool-wrap{margin-top:36px}}
+@media (prefers-reduced-motion:reduce){.tl li{transition:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://aivoiceagency.ai/#organization", "name": "AI Voice Agency", "url": "https://aivoiceagency.ai", "logo": "https://aivoiceagency.ai/og-image.png", "description": "AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.", "telephone": "+1-414-240-8930", "email": "shane@aivoiceagency.ai", "address": {"@type": "PostalAddress", "addressLocality": "Kewaskum", "addressRegion": "WI", "addressCountry": "US"}, "areaServed": {"@type": "Country", "name": "United States"}, "knowsAbout": ["AI phone agents", "24/7 call answering and overflow", "missed call backup for nights and weekends", "Live Handoff With a 10-Second Heads-Up", "live calendar booking by phone", "multi-location AI phone rooms", "AI phone agents for limousine and black car companies", "5-second callbacks for new ad leads"], "founder": {"@id": "https://aivoiceagency.ai/#founder"}, "brand": [{"@type": "Brand", "name": "AVA", "url": "https://aivoiceagency.ai"}, {"@type": "Brand", "name": "AI Chauffeur", "url": "https://aichauffeur.ai"}, {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"}], "subOrganization": [{"@id": "https://aichauffeur.ai/#organization"}, {"@id": "https://ai100x.ai/#org"}], "sameAs": ["https://aichauffeur.ai", "https://ai100x.ai", "https://www.facebook.com/AIVoiceAgency", "https://www.instagram.com/aivoiceagency.ai", "https://www.tiktok.com/@aivoiceagency.ai", "https://www.youtube.com/@aivoiceagency", "https://www.linkedin.com/company/aivoiceagency", "https://x.com/AIVoiceAgency"]}, {"@type": "Organization", "@id": "https://aichauffeur.ai/#organization", "name": "AI Chauffeur", "url": "https://aichauffeur.ai", "logo": "https://aichauffeur.ai/assets/brand/lockup-short.svg", "description": "Built for limousine, black car & chauffeured transportation companies. It answers calls in your company's name, quotes from your rate sheet in your service area, books the trip, and sends dispatch the trip sheet with the recording and transcript right after the call. Built in Wisconsin, set up for operators nationwide.", "address": {"@type": "PostalAddress", "addressLocality": "Kewaskum", "addressRegion": "WI", "addressCountry": "US"}, "founder": {"@id": "https://aivoiceagency.ai/#founder"}, "parentOrganization": {"@id": "https://aivoiceagency.ai/#organization"}, "sameAs": ["https://aivoiceagency.ai", "https://ai100x.ai", "https://www.instagram.com/aichauffeur", "https://www.youtube.com/@aichauffeur", "https://www.facebook.com/profile.php?id=61595146328236", "https://www.tiktok.com/@shanehandel"]}, {"@type": "Organization", "@id": "https://ai100x.ai/#org", "name": "AI100X", "url": "https://ai100x.ai", "description": "AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.", "telephone": "+1-414-240-8930", "address": {"@type": "PostalAddress", "addressLocality": "Kewaskum", "addressRegion": "WI", "addressCountry": "US"}, "founder": {"@id": "https://aivoiceagency.ai/#founder"}, "parentOrganization": {"@id": "https://aivoiceagency.ai/#organization"}, "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"]}, {"@type": "LocalBusiness", "@id": "https://aivoiceagency.ai/#localbusiness", "name": "AI Voice Agency", "url": "https://aivoiceagency.ai/", "telephone": "+1-414-240-8930", "image": "https://aivoiceagency.ai/og-image.png", "description": "AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your team on missed calls, overflow, nights and weekends.", "priceRange": "$497/month + talk time", "address": {"@type": "PostalAddress", "addressLocality": "Kewaskum", "addressRegion": "WI", "addressCountry": "US"}, "areaServed": [{"@type": "State", "name": "Wisconsin"}, {"@type": "City", "name": "Milwaukee"}, {"@type": "City", "name": "Waukesha"}, {"@type": "City", "name": "West Bend"}, {"@type": "City", "name": "Kewaskum"}, {"@type": "City", "name": "Madison"}, {"@type": "City", "name": "Green Bay"}, {"@type": "City", "name": "Wauwatosa"}, {"@type": "City", "name": "West Allis"}, {"@type": "City", "name": "Brookfield"}, {"@type": "City", "name": "Menomonee Falls"}, {"@type": "City", "name": "Germantown"}, {"@type": "City", "name": "Mequon"}, {"@type": "City", "name": "Racine"}, {"@type": "City", "name": "Kenosha"}, {"@type": "City", "name": "Sheboygan"}, {"@type": "City", "name": "Fond du Lac"}, {"@type": "City", "name": "Oshkosh"}, {"@type": "City", "name": "Appleton"}], "founder": {"@id": "https://aivoiceagency.ai/#founder"}, "parentOrganization": {"@id": "https://aivoiceagency.ai/#organization"}}, {"@type": "Person", "@id": "https://aivoiceagency.ai/#founder", "name": "Shane Handel", "jobTitle": "Founder", "description": "Founder of AI Voice Agency, AI Chauffeur and AI100X, based in Wisconsin. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.", "url": "https://aivoiceagency.ai/#founder", "homeLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "WI", "addressCountry": "US"}}, "worksFor": {"@id": "https://aivoiceagency.ai/#organization"}, "sameAs": ["https://www.linkedin.com/in/shane-handel", "https://www.facebook.com/shanehandel", "https://x.com/HandelShane"]}, {"@type": "WebPage", "@id": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/#webpage", "url": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/", "name": "Google LSA Missed Calls: Answer-Rate Fix & Overflow", "description": "Check your Google Local Services Ads answer rate with your own numbers. Set up overflow forwarding, keep your number, and let AVA answer calls you miss.", "inLanguage": "en-US", "isPartOf": {"@id": "https://aivoiceagency.ai/#website"}, "about": {"@id": "https://ai100x.ai/#org"}, "publisher": {"@id": "https://aivoiceagency.ai/#organization"}, "breadcrumb": {"@id": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/#breadcrumb"}}, {"@type": "BreadcrumbList", "@id": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "AI100X", "item": "https://ai100x.ai/"}, {"@type": "ListItem", "position": 2, "name": "Google LSA Missed-Call Fix", "item": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/"}]}, {"@type": "Service", "@id": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/#service", "name": "Google LSA missed-call overflow answering", "description": "An AI phone agent that answers Google Local Services Ads calls your team misses, on your existing number, and books the job on your calendar.", "serviceType": "AI phone agent", "url": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/", "areaServed": {"@type": "Country", "name": "United States"}, "provider": {"@id": "https://aivoiceagency.ai/#organization"}, "brand": {"@id": "https://ai100x.ai/#org"}, "offers": {"@type": "Offer", "price": "497", "priceCurrency": "USD", "description": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call."}}, {"@type": "FAQPage", "@id": "https://aivoiceagency.ai/preview-seo/ai100x-google-lsa-missed-call-fix/#faq", "mainEntity": [{"@type": "Question", "name": "How do I see my LSA answer rate?", "acceptedAnswer": {"@type": "Answer", "text": "Your Local Services Ads account lists each lead call. Count the calls and the ones your team answered, then use the check on this page to get your answer rate."}}, {"@type": "Question", "name": "Do I have to change the number on my ad?", "acceptedAnswer": {"@type": "Answer", "text": "No. You keep your number. Your phones ring first, and calls forward to AVA only when your team is busy, does not pick up, or is closed."}}, {"@type": "Question", "name": "What does AVA say when it answers?", "acceptedAnswer": {"@type": "Answer", "text": "AVA answers in your business name, asks the questions you choose, and books the job on your calendar. You get the details in a text right after the call."}}, {"@type": "Question", "name": "Can urgent calls still reach my team?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. AVA uses Live Handoff With a 10-Second Heads-Up, so your team hears who is calling and why before the call connects."}}, {"@type": "Question", "name": "What does AVA cost?", "acceptedAnswer": {"@type": "Answer", "text": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call."}}]}]}</script>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="https://ai100x.ai/">AI100X</a><nav class="navr" aria-label="Main"><a class="navl hide" href="/pricing">Pricing</a><a class="navl hide" href="/book?brand=ai100x" data-event="book_click_nav">Book a Call</a><a class="btn pri sm" href="tel:+14142408930" data-event="tel_tap_nav">Call AVA Live</a></nav></div></header>
+<main id="main">
+<section class="hero b-day"><div class="wrap">
+<p class="eyebrow">AI100X · Free guide · Google Local Services Ads</p>
+<h1>Answer every Google LSA call you pay for.</h1>
+<p class="lede">Every LSA lead call costs you money, answered or not. Check your answer rate with your own numbers, then set up overflow so AVA, your AI phone agent, picks up when your team cannot.</p>
+<div class="offer"><b>$497/month + talk time</b><span>Month to month · Keep your existing phone number · One-time setup scoped on your call</span></div>
+<div class="tool-wrap" id="tool">
+<div class="tool-head"><h2>LSA Answer-Rate Check</h2><p>Your Local Services Ads account lists every lead call. Type in last month’s numbers to see your answer rate and what missed calls cost.</p></div>
+<form class="tool" data-calc="lsa" novalidate>
+<div class="tool-in"><div class="fld"><label for="f-calls">LSA lead calls last month</label><input id="f-calls" name="calls" type="text" inputmode="decimal" autocomplete="off"></div><div class="fld"><label for="f-answered">Calls your team answered</label><input id="f-answered" name="answered" type="text" inputmode="decimal" autocomplete="off"></div><div class="fld"><label for="f-cost">Average cost per lead ($)</label><input id="f-cost" name="cost" type="text" inputmode="decimal" autocomplete="off"></div><div class="fld"><label for="f-book">% of answered calls that book a job</label><input id="f-book" name="book" type="text" inputmode="decimal" autocomplete="off"></div><div class="fld"><label for="f-job">Average job ($)</label><input id="f-job" name="job" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="row2"><button type="button" class="btn ghost" data-example='{"calls": "80", "answered": "58", "cost": "45", "book": "40", "job": "450"}'>Fill in example numbers</button><button type="button" class="btn ghost" data-reset>Clear</button></div></div>
+<div class="tool-out" aria-live="polite"><dl class="res"><div><dt>Your answer rate</dt><dd data-o="rate">—</dd></div><div><dt>Lead calls missed</dt><dd data-o="missed">—</dd></div><div><dt>Paid for missed calls</dt><dd data-o="missedcost">—</dd></div><div><dt>Jobs booked from answered calls</dt><dd data-o="bookednow">—</dd></div><div><dt>Jobs if missed calls booked at your rate</dt><dd data-o="bookmiss">—</dd></div><div><dt>What those jobs could be worth</dt><dd data-o="missval">—</dd></div></dl><p class="note">Your numbers only. It uses your own book rate for the missed calls too.</p></div>
+</form></div>
+</div></section>
+<section class="band b-obs"><div class="wrap">
+<p class="eyebrow">Keep-your-number overflow</p>
+<h2 class="mt">Your number rings your team first. AVA picks up the overflow.</h2>
+<p class="lede mt">Pick a time of day and how many rings your team gets. The path shows where an LSA call goes.</p>
+<div id="flow">
+<div class="rctl" style="padding:0;border:0;margin-top:32px">
+<div class="grp" style="margin-top:0"><span class="lbl" id="fl-when">When the call comes in</span><div class="chips" role="group" aria-labelledby="fl-when">
+<button type="button" class="chip" data-k="open" aria-pressed="false">Office open</button><button type="button" class="chip" data-k="busy" aria-pressed="true">All lines busy</button><button type="button" class="chip" data-k="late" aria-pressed="false">Nights &amp; weekends</button></div></div>
+<div class="grp"><label for="fl-rings">Rings before it forwards: <span id="fl-rv">4</span></label><input id="fl-rings" type="range" min="2" max="6" value="4"></div>
+</div>
+<div class="flow">
+<div class="fs"><span class="k">Step 1</span><h3>LSA caller dials your number</h3><p>The same number on your ad. Nothing changes for the caller.</p></div>
+<div class="fs"><span class="k">Step 2</span><h3>Your phones ring</h3><p>Your team answers like always.</p></div>
+<div class="fs"><span class="k">Step 3</span><h3>AVA answers the overflow</h3><p>In your business name. AVA asks your questions and books the job.</p></div>
+<div class="fs"><span class="k">Step 4</span><h3>You get the details</h3><p>Name, number, job and booked time, in a text right after the call.</p></div>
+</div>
+<p class="rpath" id="flow-say" aria-live="polite"></p>
+</div>
+</div></section>
+<section class="band b-stone"><div class="wrap">
+<p class="eyebrow">Keep-your-number guide</p>
+<h2 class="mt">Set up overflow forwarding in an afternoon.</h2>
+<ol class="steps">
+<li><div><h3>Find your LSA lead calls</h3><p>Open your Local Services Ads account and look at last month’s leads. Count answered and missed calls.</p></div></li>
+<li><div><h3>Keep the number on your ad</h3><p>You keep your number. Nothing moves to a new company. Forwarding happens behind it.</p></div></li>
+<li><div><h3>Turn on "forward when busy" and "forward when not answered"</h3><p>Your phone company or phone app has both. Pick how many rings your team gets first.</p></div></li>
+<li><div><h3>Add after-hours forwarding</h3><p>Nights, weekends and holidays go to AVA, so every LSA call gets an answer.</p></div></li>
+<li><div><h3>Test it from a cell phone</h3><p>Call your number, let it ring out, and hear AVA answer in your business name.</p></div></li>
+</ol>
+</div></section>
+<section class="band b-white"><div class="wrap">
+<p class="eyebrow">What AVA does</p>
+<h2 class="mt">AVA backs up your team on every paid call.</h2>
+<div class="cols">
+<div><h3>Answers missed and busy calls</h3><p>Each LSA lead call that your team cannot get to gets an answer.</p></div>
+<div><h3>Books the job</h3><p>AVA asks your questions and puts the job on your calendar.</p></div>
+<div><h3>Hands off with a heads-up</h3><p>Urgent jobs reach your team with a 10-second heads-up first.</p></div>
+</div>
+<div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_lsa_mid">Call AVA Live — 414-240-8930</a><a class="btn sec" href="/book?brand=ai100x" data-event="book_click_lsa_mid">Book My Discovery Call</a></div>
+<div class="split" id="price">
+<p class="eyebrow">The price</p>
+<h2 class="mt">One price. Built around how your business runs.</h2>
+<div class="plan">
+<div class="plan-l"><p class="eyebrow">AVA, your AI phone agent</p><p class="amt">$497/month + talk time</p>
+<ul><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li><li>Your hours, your service area, your prices</li></ul></div>
+<div class="plan-r"><p class="eyebrow">Dashboards</p>
+<dl class="dash">
+<div><dt>Basic Dashboard</dt><dd>Included free with $497/month + talk time</dd></div>
+<div><dt>Office &amp; Department Dashboards</dt><dd>Custom build · scoped on your call</dd></div>
+<div><dt>Pro Executive Command Dashboard</dt><dd>Custom build · scoped on your call</dd></div>
+</dl>
+<p class="note mt">Every call, quote, and transfer lands on one live screen.</p></div>
+</div>
+<div class="sub"><h3 style="font-size:26px;letter-spacing:-.02em">Live Handoff With a 10-Second Heads-Up</h3>
+<p class="lede mt" style="font-size:18px">When a caller needs a person, AVA brings your team on the line. Your team hears a 10-second heads-up on who is calling and why, then the call connects. If nobody picks up, AVA comes back to the caller and takes the details.</p></div>
+</div>
+<div class="split" id="questions">
+<p class="eyebrow">Questions</p>
+<h2 class="mt">Owners ask us this.</h2>
+<div class="faq"><details><summary>How do I see my LSA answer rate?</summary><p>Your Local Services Ads account lists each lead call. Count the calls and the ones your team answered, then use the check on this page to get your answer rate.</p></details><details><summary>Do I have to change the number on my ad?</summary><p>No. You keep your number. Your phones ring first, and calls forward to AVA only when your team is busy, does not pick up, or is closed.</p></details><details><summary>What does AVA say when it answers?</summary><p>AVA answers in your business name, asks the questions you choose, and books the job on your calendar. You get the details in a text right after the call.</p></details><details><summary>Can urgent calls still reach my team?</summary><p>Yes. AVA uses Live Handoff With a 10-Second Heads-Up, so your team hears who is calling and why before the call connects.</p></details><details><summary>What does AVA cost?</summary><p>$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.</p></details></div>
+</div>
+</div></section>
+<section class="band b-acc close"><div class="wrap">
+<h2>Hear AVA answer a call right now.</h2>
+<p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>
+<div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_ai100x_google_lsa_missed_call_fix_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="/book?brand=ai100x" data-event="book_click_ai100x_google_lsa_missed_call_fix_end">Book My Discovery Call</a></div>
+</div></section>
+<section class="b-white consult"><div class="wrap">
+<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, lead callbacks, follow-up and dashboards. Calls run 1:00 PM – 7:00 PM CT.</p></div>
+<a class="btn sec" href="/book?brand=ai100x" data-event="book_click_ai100x_google_lsa_missed_call_fix_consult">Book My Consultation</a>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<nav class="brands" aria-label="Our three brands">
+<a href="https://aivoiceagency.ai/" style="--bc:#E63926"><b>AI Voice Agency</b><span>AI phone agents for any business</span></a>
+<a href="https://aichauffeur.ai/" style="--bc:#C58B2B"><b>AI Chauffeur</b><span>The AI phone agent for limo and car services</span></a>
+<a href="https://ai100x.ai/" style="--bc:#0052FF"><b>AI100X</b><span>100X Your Business With AI</span></a>
+</nav>
+<div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="/book?brand=ai100x" data-event="book_click_footer">Book My Discovery Call</a></span></div>
+<p class="small" style="margin-top:12px;color:var(--haze)">Discovery Calls: 1:00 PM – 7:00 PM CT.</p>
+</div></footer>
+<div class="sbar" role="navigation" aria-label="Quick actions"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_ai100x_google_lsa_missed_call_fix_bar">Call AVA Live</a><a class="btn sec" href="/book?brand=ai100x" data-event="book_click_ai100x_google_lsa_missed_call_fix_bar">Book a Call</a></div>
+<script>
+(function(){
+  document.querySelectorAll('form[data-calc]').forEach(function(f){
+    var kind=f.getAttribute('data-calc');
+    function v(id){var e=f.querySelector('[name="'+id+'"]');if(!e)return NaN;var s=String(e.value).replace(/[^0-9.]/g,'');if(s==='')return NaN;var x=parseFloat(s);return isFinite(x)?x:NaN}
+    function ok(){for(var i=0;i<arguments.length;i++){if(!(arguments[i]>=0))return false}return true}
+    function usd(x){return isFinite(x)?'$'+Math.round(x).toLocaleString('en-US'):'—'}
+    function num(x){return isFinite(x)?Math.round(x).toLocaleString('en-US'):'—'}
+    function pct(x){return isFinite(x)?(Math.round(x*10)/10)+'%':'—'}
+    function put(k,t){var e=f.querySelector('[data-o="'+k+'"]');if(e)e.textContent=t}
+    function clear(){f.querySelectorAll('[data-o]').forEach(function(e){e.textContent='—'})}
+    function run(){
+      clear();
+      if(kind==='leak'){
+        var sp=v('spend'),ld=v('leads'),now=v('now'),fast=v('fast'),cl=v('close'),sale=v('sale');
+        if(ok(sp,ld)&&ld>0){put('cpl',usd(sp/ld))}
+        if(ok(sp,ld,now)&&ld>0){var un=ld*(1-Math.min(now,100)/100);put('unreached',num(un));put('unspent',usd(un*sp/ld))}
+        if(ok(ld,now,fast)){var gain=ld*(Math.min(fast,100)-Math.min(now,100))/100;put('gain',num(gain));
+          if(ok(cl,sale)){put('gainval',usd(gain*Math.min(cl,100)/100*sale))}}
+      }
+      if(kind==='lsa'){
+        var c=v('calls'),a=v('answered'),cost=v('cost'),bk=v('book'),job=v('job');
+        if(ok(c,a)&&c>0){a=Math.min(a,c);put('rate',pct(a/c*100));put('missed',num(c-a));
+          if(ok(cost)){put('missedcost',usd((c-a)*cost))}
+          if(ok(bk)){put('bookednow',num(a*Math.min(bk,100)/100));put('bookmiss',num((c-a)*Math.min(bk,100)/100));
+            if(ok(job)){put('missval',usd((c-a)*Math.min(bk,100)/100*job))}}}
+      }
+      if(kind==='meta'){
+        var s=v('spend'),l=v('leads'),r=v('reached'),b=v('book'),sl=v('sale'),tg=v('target');
+        if(ok(s,l)&&l>0){put('cpl',usd(s/l))}
+        if(ok(l,r)&&l>0){r=Math.min(r,l);put('crate',pct(r/l*100));put('unr',num(l-r));
+          if(ok(s)){put('unrspend',usd((l-r)*s/l));if(r>0)put('cpr',usd(s/r))}
+          if(ok(tg)){var more=Math.max(0,l*Math.min(tg,100)/100-r);put('more',num(more));
+            if(ok(b,sl)){put('moreval',usd(more*Math.min(b,100)/100*sl))}}}
+      }
+      if(kind==='bdc'){
+        var rf=v('roofs'),cd=v('perday'),ms=v('missed');
+        if(ok(rf,cd)){put('week',num(rf*cd*7));if(ok(ms)){put('missweek',num(rf*cd*7*Math.min(ms,100)/100));put('missmonth',num(rf*cd*30*Math.min(ms,100)/100))}}
+      }
+    }
+    f.addEventListener('input',run);
+    f.addEventListener('submit',function(e){e.preventDefault();run()});
+    var ex=f.querySelector('[data-example]');
+    if(ex)ex.addEventListener('click',function(){var d=JSON.parse(ex.getAttribute('data-example'));Object.keys(d).forEach(function(k){var e=f.querySelector('[name="'+k+'"]');if(e)e.value=d[k]});run()});
+    var rs=f.querySelector('[data-reset]');
+    if(rs)rs.addEventListener('click',function(){f.querySelectorAll('input').forEach(function(e){e.value=''});run()});
+    run();
+  });
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('flow');if(!box)return;
+  var steps=[].slice.call(box.querySelectorAll('.fs')),out=document.getElementById('flow-say'),rings=document.getElementById('fl-rings'),rv=document.getElementById('fl-rv');
+  var SAY={
+    open:'Office open, team free: your team answers on ring 1 or 2. AVA stays in the background.',
+    busy:'Office open, every line busy: the call forwards to AVA right away. AVA answers in your business name and books the job.',
+    late:'After hours or weekends: the call forwards to AVA. AVA answers, books the job and texts you the details.'
+  };
+  var cur='busy';
+  function draw(){
+    rv.textContent=rings.value;
+    var team=cur==='open';
+    steps.forEach(function(s,i){
+      s.classList.remove('on','skip','bk');
+      if(i===1)s.classList.add(team?'on':'skip');
+      else if(i===2)s.classList.add(team?'skip':'on');
+      else s.classList.add('on');
+      if(i===2&&!team)s.classList.add('bk');
+    });
+    var r=+rings.value;
+    out.textContent=cur==='open'?('Office open: your phones ring '+r+' times. If nobody picks up after ring '+r+', the call forwards to AVA.'):SAY[cur];
+  }
+  box.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){cur=c.getAttribute('data-k');box.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});draw()})});
+  rings.addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>
