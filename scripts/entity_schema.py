@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =============================================================================
-# scripts/entity_schema.py  ·  v3 · 2026-12-13  (v2 2026-12-12 · v1 RECOVERY: 2026-10-28)
+# scripts/entity_schema.py  ·  v3.1 · 2026-12-14 AIC knowsAbout · v3 2026-12-13  (v2 2026-12-12 · v1 RECOVERY: 2026-10-28)
 # -----------------------------------------------------------------------------
 # ONE entity graph on every page a machine reads, on all three sites.
 #
@@ -153,6 +153,17 @@ GRAPH = [
             "the trip, and sends dispatch the trip sheet with the recording and transcript right "
             "after the call. Built in Wisconsin, set up for operators nationwide."
         ),
+        "knowsAbout": [
+            "AI phone agents for limousine and black car companies",
+            "Executive black car and corporate travel reservations",
+            "Charter bus and motor coach quotes",
+            "Trucking and freight dispatch calls for FMCSA-registered fleets with 5 to 50 trucks",
+            "Towing and roadside call intake",
+            "Courier and same-day delivery quotes",
+            "Mobile field service fleets",
+            "Google Maps mileage, tolls and drive time on the call",
+            "Live Transfer With a 10-Second Heads-Up",
+        ],
         "telephone": "+1-414-775-0019",
         "email": "dispatch@aichauffeur.ai",
         "address": ADDRESS,
