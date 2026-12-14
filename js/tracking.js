@@ -83,7 +83,7 @@
 
   /* --------------------------------------------------------- META PIXEL -- */
   try {
-    if (!NOTRACK && !isPlaceholder(META_PIXEL_ID) && !window.fbq) {
+    if (!NOTRACK && !isPlaceholder(META_PIXEL_ID) && !window.fbq && !/(^|\.)ai100x\.ai$/.test(location.hostname)) { /* GA4 only on ai100x.ai */
       !function (f, b, e, v, n, t, s) {
         if (f.fbq) return; n = f.fbq = function () {
           n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
