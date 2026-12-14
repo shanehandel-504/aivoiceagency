@@ -1,4 +1,5 @@
-// tools/google-pro-suite-weather-test.js · local test for the weather primary + $0 backup in api/google-pro-suite.js.
+// tools/google-pro-suite-weather-test.js · local test for the weather primary + $0 backup in api/google-pro-suite.js,
+// plus the Box #2 pill aliases, the GET status (browserMaps / browserKey) and CORS.
 // Plain Node 18+, no packages, no network: global fetch is mocked. Run: node tools/google-pro-suite-weather-test.js
 'use strict';
 const assert = require('assert');
@@ -132,6 +133,70 @@ test('Cache hit within 20 min -> no new fetches, cached: true', async () => {
   Date.now = () => realNow() + 21 * 60000; // past 20 minutes: weather refetches
   try { await call(h, { action: 'weather', metro: 'madison' }, 'https://aivoiceagency.ai'); assert.ok(calls.length > n, 'expired cache must refetch'); }
   finally { Date.now = realNow; }
+});
+
+// ---- Box #2 pill aliases, GET status, CORS (added Dec 14 2026, Lane 1)
+function get(handler, url, origin, method) {
+  return new Promise(resolve => {
+    const req = { method: method || 'GET', url, headers: Object.assign({ 'x-forwarded-for': '10.1.0.' + Math.floor(Math.random() * 200) }, origin ? { origin } : {}) };
+    const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(s) { resolve({ status: this.statusCode, headers: this.headers, json: s ? JSON.parse(s) : null }); } };
+    handler(req, res);
+  });
+}
+
+test('Pill aliases map to the canonical actions (no key -> instant presets)', async () => {
+  delete process.env.GOOGLE_MAPS_SERVER_KEY;
+  const h = fresh(); const calls = mockFetch({ google: 'ok', nws: 'down' });
+  const a = await call(h, { action: 'aerial_drone_view', address: 'Brookfield, WI' }, 'https://aivoiceagency.ai');
+  assert.strictEqual(a.json.action, 'aerial'); assert.strictEqual(a.json.pill, 'aerial_drone_view'); assert.strictEqual(a.json.example, true);
+  assert.strictEqual(a.json.caption, 'Photorealistic aerial view of Brookfield, WI provided by Google Maps.');
+  const t = await call(h, { action: 'tolls_and_deadhead', garage: 'A', pickup: 'B', drop: 'C' }, 'https://aichauffeur.ai');
+  assert.strictEqual(t.json.action, 'routes'); assert.strictEqual(t.json.pill, 'tolls_and_deadhead'); assert.ok(t.json.deadheadMiles > 0);
+  const w = await call(h, { action: 'weather_surge', metro: 'milwaukee' }, 'https://aivoiceagency.ai');
+  assert.strictEqual(w.json.action, 'weather'); assert.strictEqual(w.json.pill, 'weather_surge'); assert.strictEqual(w.json.source, 'preset');
+  const s = await call(h, { action: 'shop_speed_leak', url: 'https://example.com' }, 'https://ai100x.ai');
+  assert.strictEqual(s.json.action, 'speed'); assert.strictEqual(s.json.pill, 'shop_speed_leak');
+  const old = await call(h, { action: 'aerial', address: 'Madison, WI' });
+  assert.strictEqual(old.json.action, 'aerial'); assert.ok(!('pill' in old.json), 'old names answer unchanged');
+  assert.ok(!calls.some(c => c.url.includes('googleapis')), 'no Google call without a key');
+  const bad = await call(h, { action: 'nope' }); assert.strictEqual(bad.status, 400);
+});
+
+test('GET status: browserMaps false and no browserKey without the env var', async () => {
+  delete process.env.GOOGLE_MAPS_BROWSER_KEY; process.env.GOOGLE_MAPS_SERVER_KEY = 'server-secret-not-real'; process.env.GEMINI_API_KEY = 'gemini-secret-not-real';
+  const h = fresh();
+  const r = await get(h, '/api/google-pro-suite', 'https://aichauffeur.ai');
+  assert.strictEqual(r.status, 200); assert.strictEqual(r.json.browserMaps, false); assert.ok(!('browserKey' in r.json));
+  assert.strictEqual(r.json.aliases.weather_surge, 'weather');
+  const raw = JSON.stringify(r.json); assert.ok(!raw.includes('server-secret') && !raw.includes('gemini-secret'), 'server keys never leave');
+  delete process.env.GEMINI_API_KEY;
+});
+
+test('GET status: browserMaps true carries the browser key only; GET pill action works', async () => {
+  process.env.GOOGLE_MAPS_BROWSER_KEY = 'browser-key-not-real'; process.env.GOOGLE_MAPS_SERVER_KEY = 'server-secret-not-real';
+  const h = fresh(); mockFetch({ google: 'ok', nws: 'down' });
+  const r = await get(h, '/api/google-pro-suite', 'https://aivoiceagency.ai');
+  assert.strictEqual(r.json.browserMaps, true); assert.strictEqual(r.json.browserKey, 'browser-key-not-real');
+  assert.ok(!JSON.stringify(r.json).includes('server-secret'));
+  delete process.env.GOOGLE_MAPS_SERVER_KEY;
+  const g = await get(h, '/api/google-pro-suite?action=aerial_drone_view&address=Waukesha%2C%20WI', 'https://ai100x.ai');
+  assert.strictEqual(g.json.action, 'aerial'); assert.strictEqual(g.json.place, 'Waukesha, WI');
+  delete process.env.GOOGLE_MAPS_BROWSER_KEY;
+});
+
+test('CORS: aichauffeur.ai gets its exact origin back, preflight 204, strangers 403', async () => {
+  delete process.env.GOOGLE_MAPS_SERVER_KEY;
+  const h = fresh(); mockFetch({ google: 'ok', nws: 'down' });
+  const pre = await get(h, '/api/google-pro-suite', 'https://aichauffeur.ai', 'OPTIONS');
+  assert.strictEqual(pre.status, 204);
+  assert.strictEqual(pre.headers['Access-Control-Allow-Origin'], 'https://aichauffeur.ai');
+  assert.ok(/GET/.test(pre.headers['Access-Control-Allow-Methods']) && /POST/.test(pre.headers['Access-Control-Allow-Methods']));
+  assert.ok(/Content-Type/.test(pre.headers['Access-Control-Allow-Headers']));
+  assert.strictEqual(pre.headers.Vary, 'Origin');
+  const g = await get(h, '/api/google-pro-suite?action=tolls_and_deadhead&preset=phoenix', 'https://www.aichauffeur.ai');
+  assert.strictEqual(g.status, 200); assert.strictEqual(g.headers['Access-Control-Allow-Origin'], 'https://www.aichauffeur.ai');
+  const no = await get(h, '/api/google-pro-suite', 'https://evil.example');
+  assert.strictEqual(no.status, 403); assert.ok(!no.headers['Access-Control-Allow-Origin']);
 });
 
 (async () => {

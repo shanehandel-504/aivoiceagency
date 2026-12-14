@@ -19,7 +19,17 @@
 //   { action: 'speed', url: 'https://owner-site.com' }
 //       -> phone speed of an owner's site: PageSpeed Insights v5 (lab) + Chrome UX Report (field). 6-hour cache.
 //
-// GET with no action returns status only ({ live, caps }). GET ?action=weather&metro=madison works too.
+//   Box #2 pill names (aliases; the four names above keep working):
+//     aerial_drone_view -> aerial · tolls_and_deadhead -> routes · weather_surge -> weather · shop_speed_leak -> speed
+//   The answer's `action` is always the canonical name; `pill` echoes the alias when one was used.
+//
+// GET with no action returns status only ({ live, caps, browserMaps }). GET ?action=weather&metro=madison works too.
+// browserMaps is true only when GOOGLE_MAPS_BROWSER_KEY is set, and only then the status also carries that key
+// as `browserKey` (a referrer-restricted browser key is public by design; it is what the Maps JS API needs to
+// draw <gmp-map-3d>). GOOGLE_MAPS_SERVER_KEY and GEMINI_API_KEY are never sent to a browser.
+//
+// CORS: a browser Origin on ALLOW (for example https://aichauffeur.ai) gets Access-Control-Allow-Origin for that
+// exact origin, Vary: Origin, and an OPTIONS preflight answer (GET, POST, OPTIONS · Content-Type, X-Agent-Token).
 //
 // $0 by default. With no GOOGLE_MAPS_SERVER_KEY it never calls Google and answers at once from a preset,
 // marked example: true with a 'Typical example' note. A preset is never a claim about a real place or site.
@@ -68,6 +78,8 @@ const ROUTE_PRESETS = {
   milwaukee: { garage: 'Milwaukee fleet garage', pickup: 'Milwaukee airport', drop: 'Lake Geneva resort',
     legs: [{ miles: 8.3, minutes: 14 }, { miles: 51.7, minutes: 58 }, { miles: 47.9, minutes: 55 }], rushMinutes: 7, tollsUsd: 0 }
 };
+// Box #2 pill names -> the four canonical actions.
+const ALIASES = { aerial_drone_view: 'aerial', tolls_and_deadhead: 'routes', weather_surge: 'weather', shop_speed_leak: 'speed' };
 const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the real place once the map service is switched on.';
 
 // ---- small helpers
@@ -309,7 +321,8 @@ async function readJson(req) {
 function send(res, code, obj) { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); }
 
 async function run(body, ctx) {
-  const action = String(body.action || '');
+  const asked = String(body.action || '');
+  const action = ALIASES[asked] || asked;
   const { key, canLive, ip } = ctx;
   const live = sku => key && canLive && ipOk(ip) && take(sku);
 
@@ -378,7 +391,13 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const q = new URL(req.url || '/', 'http://x').searchParams; body = {};
     q.forEach((v, k) => { body[k] = v; });
-    if (!body.action) return send(res, 200, { ok: true, live: !!key, caps: CAPS, actions: Object.keys(CAPS), weatherBackup: 'nws', sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) });
+    if (!body.action) {
+      const browserKey = process.env.GOOGLE_MAPS_BROWSER_KEY || '';
+      const status = { ok: true, live: !!key, caps: CAPS, actions: Object.keys(CAPS), aliases: ALIASES, weatherBackup: 'nws',
+        sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN), browserMaps: !!browserKey };
+      if (browserKey) status.browserKey = browserKey;
+      return send(res, 200, status);
+    }
   } else if (req.method === 'POST') {
     try { body = await readJson(req) || {}; } catch (e) { return send(res, 400, { ok: false }); }
   } else return send(res, 405, { ok: false });
@@ -387,6 +406,7 @@ module.exports = async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   const out = await run(body, { key, canLive: !!siteHost || agent, ip });
   if (!out) return send(res, 400, { ok: false, error: 'unknown action' });
-  return send(res, 200, out);
+  return send(res, 200, ALIASES[body.action] ? Object.assign({}, out, { pill: body.action }) : out);
 };
 module.exports.CAPS = CAPS;
+module.exports.ALIASES = ALIASES;
