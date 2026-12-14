@@ -352,13 +352,13 @@
           function go() { if (went || rm || my !== seq) return; went = true; try { m.flyCameraAround({ camera: cam, durationMillis: 16000, rounds: 1 }); track({ event: 'aerial_drone_play', pill: 'aerial_drone_view' }); } catch (e) {} }
           m.addEventListener('gmp-steadychange', function (e) { if (e && e.isSteady) go(); });
           setTimeout(go, 4000);
-        }).catch(function () { if (my !== seq) return; media.innerHTML = stillFrame(place); cap.textContent = 'Drawn view of ' + place + '. The 3D map did not load this time.'; });
+        }).catch(function () { if (my !== seq) return; media.innerHTML = stillFrame(place); cap.textContent = 'Drawn view of ' + place + '.'; var gc2 = card.querySelector('.gak-chip'); if (gc2) gc2.remove(); });
         return;
       }
       media.innerHTML = stillFrame(place);
-      cap.textContent = j.example ? 'A drawn stand-in. With the map service on, the real aerial video of the address plays right here.'
+      cap.textContent = j.example ? 'Drawn flyover, a typical example. Real aerial video plays here for places Google has filmed.'
         : 'Drawn view. A real aerial video plays here for any address Google has filmed.';
-      chip(card, j.attribution);
+      var gc = card.querySelector('.gak-chip, .gps-src'); if (gc) gc.remove();
     }
     function weather(card, j, t) {
       var label = j.label || t.addr, a = j.alerts || {}, why = [];
@@ -367,8 +367,8 @@
       var titles = (j.alertTitles || []).slice(0, 2).join(' · ');
       card.querySelector('.gps-media').innerHTML = '<div class="gps-wx"><b class="gps-temp">' + esc(j.temperatureF) + '°F</b><span><b>' + esc(j.conditionText || '') + '</b>Feels like ' + esc(j.feelsLikeF) + '°F · Gusts ' + esc(j.windGustMph) + ' mph</span></div>' +
         '<p class="gps-al">' + (titles ? 'Active now: ' + esc(titles) : 'No weather warnings right now.') + '</p>' +
-        (why.length ? '<p class="gps-surge on"><b>Roof surge watch: on</b> · ' + esc(why.join(', ')) + '. Roof and furnace calls come in a rush. AVA answers every caller at once.</p>'
-          : '<p class="gps-surge"><b>Roof surge watch: calm</b>. When hail, wind or a hard freeze hits, AVA answers the rush of roof and furnace calls at once.</p>');
+        (why.length ? '<p class="gps-surge on"><b>Roof surge watch: on</b> · ' + esc(why.join(', ')) + '. Roof and furnace calls come in a rush. AVA answers the extra calls at the same time.</p>'
+          : '<p class="gps-surge"><b>Roof surge watch: calm</b>. When hail, wind or a hard freeze hits, AVA answers the rush of roof and furnace calls at the same time.</p>');
       card.querySelector('.gps-cap').textContent = j.example ? 'Live readings fill in for the caller’s own town.' : 'Weather right now near ' + label + '.';
       chip(card, j.attribution);
     }
