@@ -70,6 +70,25 @@
 
   @media(min-width:768px){ .shell,.shell iframe{ min-height:920px; } }
 
+  /* BOOK:FOLD (Dec 13 2026) · compact head + pill row, calendar on screen 1 at 390x844 */
+  main{ padding-top:14px; }
+  .bk-head{ margin:0 0 10px; }
+  .bk-h{ display:flex; align-items:center; gap:10px; font-size:clamp(20px,5.2vw,28px); font-weight:700; letter-spacing:-.02em; line-height:1.15; color:#0A0A0F; }
+  .bk-orb{ flex:none; width:28px; height:28px; display:inline-block; border-radius:50%; background:radial-gradient(circle at 35% 30%,#F4F5F7,#A9AEB8 55%,#4B505A); }
+  .bk-orb .sg-orb{ display:block; width:28px; height:28px; }
+  .bk-meta{ display:flex; flex-wrap:wrap; gap:4px 8px; margin:6px 0 0 38px; font-size:15px; font-weight:600; color:#3A4150; }
+  .bk-meta i{ font-style:normal; color:#E63926; }
+  .scale-panel .scale-set{ padding:9px 10px 10px; }
+  .scale-panel .scale-set legend{ font-size:14px; margin-bottom:8px; }
+  .scale-panel .scale-set legend span{ font-weight:400; color:var(--ink-mute); }
+  .scale-panel .scale-opts{ grid-template-columns:repeat(3,1fr); gap:6px; clear:both; }
+  .scale-panel .scale-opt span{ min-height:44px; padding:5px 6px; font-size:13.5px; border-radius:999px; }
+  @media(min-width:700px){ .scale-panel .scale-opts{ grid-template-columns:repeat(3,1fr); } .scale-panel .scale-opt span{ font-size:15px; } }
+  .bk-after{ max-width:760px; margin:14px auto 0; }
+  .bk-after .scale-site{ margin-top:0; }
+  .bk-after .alt{ margin-top:12px; }
+  @media(max-width:820px){ body.focus .bprice{ display:none; } }
+
   /* ======================================================================
      RUN 3 · FOCUS MODE. /book has exactly one job. Every competing exit is
      stripped back until the visitor has actually engaged the calendar.
@@ -292,37 +311,25 @@
 <!-- /BRIDGE:CRUMB -->
 
 <main>
-  <a class="home-back" href="/" data-back data-event="home_back_book"><span aria-hidden="true">&larr;</span> Back</a>
-  <div class="lead">
-    <h1>Book the AVA Discovery Call</h1>
-    <p><strong>20 minutes on the phone.</strong> We go over your calls, how you want jobs booked, and your full price.</p>
-  </div>
-
-  <p class="alt hatch">Hear AVA live — <a href="tel:+14142408930">414-240-8930</a> &nbsp;·&nbsp;
-    Calendar not loading? <a href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava" target="_blank" rel="noopener">Open it full screen →</a></p>
-
-  <!-- RUN 3 · proof rail — what the slot actually is, stated before they pick one -->
-  <p class="proof-rail"><b>20 minutes</b> · On the phone · No deck</p>
+  <!-- BOOK:FOLD (Dec 13 2026 · Shane IMG_2560). One compact header, one row of size pills, then the live
+       calendar on screen 1 at 390x844. Back link, lead paragraph, alt line and proof rail moved off the top;
+       website, fleet note, live line and full-screen link now sit right under the calendar. -->
+  <header class="bk-head">
+    <h1 class="bk-h"><span class="bk-orb" data-orb="28" data-orb-brand="ava" aria-hidden="true"></span><span>Book Your 20-Minute Discovery Call</span></h1>
+    <p class="bk-meta"><span>1:00 PM – 7:00 PM CT</span><i aria-hidden="true">·</i><span>We call you</span></p>
+  </header>
+  <script>(function(){var m=/[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search),o=document.querySelector('.bk-orb');if(m&&o)o.setAttribute('data-orb-brand',m[1]);})();</script>
 
   <!-- WHALE:FILTER (Dec 13 2026). Pick happens before the slot; see the script under the calendar. -->
   <section class="scale-panel" aria-label="Your phone operation">
     <fieldset class="scale-set" data-scale>
-      <legend id="scale-q">How big is your phone operation?</legend>
-      <p class="scale-help" id="scale-help">Pick one first, then choose your time.</p>
-      <div class="scale-opts" role="radiogroup" aria-labelledby="scale-q" aria-describedby="scale-help">
+      <legend id="scale-q">How big is your operation? <span id="scale-help">Tap one, then pick a time.</span></legend>
+      <div class="scale-opts" role="radiogroup" aria-labelledby="scale-q">
         <label class="scale-opt"><input type="radio" name="scale" value="one" data-event="book_scale_1"><span>1 Location</span></label>
-        <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span>2–4 Locations / Fleet</span></label>
-        <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span>5+ Locations / Phone Room / Dealership / Agency</span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span>2–4 Locations</span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span>5+ Locations / Fleet</span></label>
       </div>
-      <label class="scale-site" for="book-site">Company website <i>(optional)</i>
-        <input id="book-site" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourcompany.com"></label>
     </fieldset>
-    <div class="priority" data-priority>
-      <p class="priority-h" data-priority-h>Running more than one location?</p>
-      <p>Multi-location, phone-room, fleet and dealership teams can start with the <b>$250 Pro AI Setup Consultation</b>: one working session to plan AI for every phone line you run.</p>
-      <p>Standard Job Packs are <b>$497/month + talk time</b>. Month to month. Keep your existing phone number.</p>
-      <p class="priority-hot">Thanks. We look over your setup before the call.</p>
-    </div>
   </section>
 
   <div class="shell" data-cal-shell>
@@ -361,6 +368,19 @@
 })();
 </script>
 <!-- /BOOK:BRAND -->
+  </div>
+  <div class="bk-after">
+    <label class="scale-site" for="book-site">Company website <i>(optional, helps us prep)</i>
+      <input id="book-site" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourcompany.com"></label>
+    <div class="priority" data-priority>
+      <p class="priority-h" data-priority-h>Running more than one location?</p>
+      <p>Multi-location, phone-room, fleet and dealership teams can start with the <b>$250 Pro AI Setup Consultation</b>: one working session to plan AI for every phone line you run.</p>
+      <p>Standard Job Packs are <b>$497/month + talk time</b>. Month to month. Keep your existing phone number.</p>
+      <p class="priority-hot">Thanks. We look over your setup before the call.</p>
+    </div>
+    <p class="alt">Hear AVA live — <a href="tel:+14142408930">414-240-8930</a> &nbsp;·&nbsp;
+      Calendar not loading? <a data-bk-full href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava" target="_blank" rel="noopener">Open it full screen →</a></p>
+    <script>(function(){var m=/[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search),a=document.querySelector('[data-bk-full]');if(m&&a)a.href=a.href.replace('brand=ava','brand='+m[1]).replace('utm_content=ava','utm_content='+m[1]);})();</script>
   </div>
 <!-- WHALE:FILTER (Dec 13 2026). Runs after BOOK:BRAND, so the brand swap is already in the URLs.
      A tap (or a website change, on change or blur only, skipping keystrokes) rebuilds the booking URL with every
@@ -622,5 +642,6 @@
 <script src="/js/desktop-call.js?v=77854dd" defer></script>
 <!-- /BRIDGE:CALLBAR -->
 <script src="/js/back-pill.js?v=77854dd" defer></script>
+<script src="/assets/js/brand-orb.js?v=1213d" defer></script>
 </body>
 </html>
