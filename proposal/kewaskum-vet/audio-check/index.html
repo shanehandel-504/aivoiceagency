@@ -37,7 +37,7 @@ audio{display:block;width:100%;margin-top:16px}
       <button type="button" id="play-btn" class="btn" aria-pressed="false">Play the call</button>
       <span id="audio-time" class="time">0:00</span>
     </div>
-    <audio id="calm-audio" controls preload="metadata" playsinline>
+    <audio id="calm-audio" preload="metadata" playsinline>
       <source src="/assets/audio/kewaskum-vet-call-calm.m4a?v=20261214calm" type="audio/mp4">
       <source src="/assets/audio/kewaskum-vet-call-calm.mp3?v=20261214calm" type="audio/mpeg">
     </audio>
@@ -62,7 +62,8 @@ audio{display:block;width:100%;margin-top:16px}
   audio.addEventListener("pause", function(){ btn.textContent = "Play the call"; btn.setAttribute("aria-pressed", "false"); });
   audio.addEventListener("ended", function(){ btn.textContent = "Play the call"; btn.setAttribute("aria-pressed", "false"); });
   audio.addEventListener("timeupdate", tick);
-  audio.addEventListener("loadedmetadata", tick);
+  audio.addEventListener("loadedmetadata", function(){ audio.controls = true; tick(); });
+  if (audio.readyState >= 1) audio.controls = true;
 })();
 </script>
 </body>
