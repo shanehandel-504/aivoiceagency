@@ -9,7 +9,9 @@
 //
 // Saving: when the Vercel env var PORTAL_LEAD_URL (https) is set, the cleaned record is passed to it (the automation
 // that writes the CRM contact, keyed on the call code, so the phone number never travels through the page).
-// When it is not set, the answer says mode "staged" and nothing is stored anywhere. It never texts, emails or calls.
+// When PORTAL_LEAD_SECRET is set too, it rides along in the X-AVA-Portal-Secret header; the automation refuses
+// any record without the matching secret.
+// When PORTAL_LEAD_URL is not set, the answer says mode "staged" and nothing is stored anywhere. It never texts, emails or calls.
 'use strict';
 
 const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://ai100x.ai', 'https://www.ai100x.ai',
@@ -87,7 +89,7 @@ module.exports = async function handler(req, res) {
   if (target && /^https:\/\//.test(target)) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec), signal: ctl.signal });
+      const r = await fetch(target, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, process.env.PORTAL_LEAD_SECRET ? { 'X-AVA-Portal-Secret': process.env.PORTAL_LEAD_SECRET } : {}), body: JSON.stringify(rec), signal: ctl.signal });
       clearTimeout(t); if (r.ok) mode = 'saved';
     } catch (e) { mode = 'staged'; }
   }
