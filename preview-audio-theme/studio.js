@@ -41,6 +41,9 @@
   var chips = document.querySelectorAll('.trk');
   var cur = 0, lastCue = -1, barEls = [];
 
+  /* iPhone plays AAC (.m4a) best; anything without AAC falls back to MP3. Plain <audio>, no AudioContext. */
+  var AAC = !!(aud.canPlayType && aud.canPlayType('audio/mp4; codecs="mp4a.40.2"'));
+  function srcOf(c) { return (AAC && c.src_m4a) ? c.src_m4a : c.src; }
   function mmss(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function dur() { return (isFinite(aud.duration) && aud.duration > 0) ? aud.duration : calls[cur].duration; }
 
@@ -91,8 +94,8 @@
     deckT.textContent = c.biz;
     tAll.textContent = mmss(c.duration);
     wave.setAttribute('aria-valuemax', String(Math.round(c.duration)));
-    if (aud.getAttribute('src') !== c.src) aud.setAttribute('src', c.src);
-    aud.currentTime = 0;
+    if (aud.getAttribute('src') !== srcOf(c)) { aud.setAttribute('src', srcOf(c)); aud.load(); }
+    else { try { aud.currentTime = 0; } catch (_) {} }
     buildCues(); bars(); tick();
     if (autoplay) aud.play().catch(function () {});
   }
@@ -126,5 +129,6 @@
     tick();
   });
 
+  if (aud.getAttribute('src') !== srcOf(calls[0])) aud.setAttribute('src', srcOf(calls[0]));
   buildCues(); bars(); tick();
 })();

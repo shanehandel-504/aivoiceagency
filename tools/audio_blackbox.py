@@ -40,7 +40,11 @@ def tags(path):
         return None
     out = subprocess.run(['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', path],
                          capture_output=True, text=True).stdout or '{}'
-    return (json.loads(out).get('format') or {}).get('tags') or {}
+    tg = (json.loads(out).get('format') or {}).get('tags') or {}
+    # MP4 file-type box fields are container structure, not metadata: no free text can live there.
+    return {k: v for k, v in tg.items() if k not in STRUCTURAL}
+
+STRUCTURAL = {'major_brand', 'minor_version', 'compatible_brands'}
 
 def scan(path):
     hits = []
