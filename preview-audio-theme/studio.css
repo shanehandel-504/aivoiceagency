@@ -1,0 +1,67 @@
+/* studio.css · synced call studio (one DOM, phone and desktop layouts) */
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+.hero h1{font-size:clamp(28px,7vw,52px);line-height:1.08;letter-spacing:-.025em;margin:8px 0 12px;font-weight:700;text-wrap:balance}
+.lede{font-size:18px;color:var(--ink-2);margin:0 0 6px;max-width:60ch;text-wrap:pretty}
+.note{font-size:14px;color:var(--ink-3);margin:0 0 24px;max-width:70ch}
+
+.studio{display:block}
+.tracks{list-style:none;margin:0 -16px 12px;padding:0 16px 4px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tracks::-webkit-scrollbar{display:none}
+.tracks li{flex:0 0 auto;scroll-snap-align:start}
+.trk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;max-width:220px;padding:8px 14px;border:1px solid var(--hairline);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.trk[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.trk-v{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.trk[aria-pressed=true] .trk-v{color:var(--accent)}
+.trk-t{font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.trk-d{display:none;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.deck{background:var(--card);border:1px solid var(--hairline);border-radius:16px;padding:16px}
+.deck-top{display:flex;align-items:center;gap:12px}
+.play{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;background:var(--cta-bg);color:var(--cta-ink);display:grid;place-items:center;cursor:pointer}
+.play svg{fill:currentColor}
+.play .i-pause{display:none}
+.play.on .i-play{display:none}
+.play.on .i-pause{display:inline}
+.deck-meta{min-width:0;flex:1}
+.deck-v{margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.deck-t{margin:2px 0 0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{margin:0;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.wave{display:flex;align-items:center;gap:2px;height:56px;margin:14px 0 10px;cursor:pointer;touch-action:none}
+.wave i{flex:1 1 0;min-width:2px;border-radius:2px;background:var(--wave-idle);height:calc(var(--h) * 100%)}
+.wave i.on{background:var(--wave-on)}
+
+.pills{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pills li{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--verified-bg,#ECFDF5);color:var(--verified,#047857);border:1px solid var(--hairline)}
+
+.cues{list-style:none;margin:0;padding:0;max-height:7.6em;overflow-y:auto;scroll-behavior:smooth;border-top:1px solid var(--hairline)}
+.cue{padding:8px 0 8px 10px;border-left:3px solid transparent;font-size:15px;line-height:1.5;color:var(--ink-3);max-width:75ch}
+.cue b{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.cue.on{color:var(--ink);border-left-color:var(--accent);background:var(--subtle)}
+.cue.on b{color:var(--accent)}
+.cue[data-who=a].on b{color:var(--accent)}
+
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none}
+.btn-main{background:var(--cta-bg);color:var(--cta-ink)}
+.btn-alt{border:1px solid var(--border-control);color:var(--ink)}
+.offer{margin-top:24px;padding:16px;border-top:1px solid var(--hairline);color:var(--ink-2);font-size:15px}
+.offer p{margin:0;max-width:75ch}
+
+@media (max-width:767px){
+  .acts .btn{flex:1 1 100%}
+}
+@media (min-width:1024px){
+  main{padding:40px 32px 72px}
+  .studio{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  .tracks{flex-direction:column;overflow:visible;margin:0;padding:0;gap:10px}
+  .trk{width:100%;max-width:none;min-height:72px;padding:12px 16px}
+  .trk-t{white-space:normal;max-width:none}
+  .trk-d{display:block}
+  .deck{padding:24px}
+  .play{width:56px;height:56px}
+  .deck-t{font-size:20px}
+  .wave{height:80px;gap:3px}
+  .cues{max-height:none;overflow:visible}
+  .cue{font-size:16px}
+}

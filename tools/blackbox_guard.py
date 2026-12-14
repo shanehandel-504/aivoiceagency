@@ -13,6 +13,7 @@ Same file in aivoiceagency and aichauffeur (only the KNOWN list differs per repo
     python3 tools/blackbox_guard.py              # every served page, exit 1 on a hit
     python3 tools/blackbox_guard.py --paths a b  # only these files
     python3 tools/blackbox_guard.py --report     # list hits, exit 0 (baseline)
+    python3 tools/blackbox_guard.py --no-audio   # skip the call-recording check (tools/audio_blackbox.py)
 """
 import html, json, os, re, sys
 from html.parser import HTMLParser
@@ -127,6 +128,13 @@ def main(argv):
             total += 1
             print(f'{rel}: [{label}] ...{ctx}...')
     print(f'BLACK-BOX GUARD: {total} new hit(s), {known} known live line(s), {len(paths)} file(s)')
+    if '--paths' not in argv and '--no-audio' not in argv:
+        # Worker 23 (Dec 14 2026): public call recordings + manifests, ffprobe tags and raw bytes.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import audio_blackbox
+        n, bad = audio_blackbox.run(audio_blackbox.GATED)
+        print(f'AUDIO BLACK-BOX: {bad} hit(s) in {n} file(s)')
+        total += bad
     return 0 if (report or total == 0) else 1
 
 if __name__ == '__main__':
