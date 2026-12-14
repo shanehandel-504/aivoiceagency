@@ -121,9 +121,9 @@ html[data-brand="ava"] .t27 .btn.pri:hover{background:#2A2D36;border-color:#2A2D
 .t27 .chip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .t27 select.chip{appearance:none;-webkit-appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23090A0D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center/12px no-repeat}
 .t27 .eb-label{display:block;margin:20px 0 10px;font-size:14px;font-weight:600;color:var(--muted)}
-.t27 .eb-pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px;scroll-snap-type:x proximity}
+.t27 .eb-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
 .t27 .eb-pills::-webkit-scrollbar{display:none}
-.t27 .eb-pills .chip{scroll-snap-align:start}
+.t27 .eb-pills .chip{max-width:100%;white-space:normal;text-align:left}
 @media (min-width:1024px){.t27 .eb-pills{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
 .t27 .eb fieldset{margin:20px 0 0;padding:0;border:0;min-width:0}
 .t27 .eb fieldset legend.eb-label{margin:0;padding:0 0 10px}
@@ -472,8 +472,10 @@ body.t27.motion-ok .rv.in{opacity:1;transform:none}
 .t27 .f360-card[href^="https://aichauffeur.ai"]{border-top-color:#C58B2B}
 .t27 .f360-card[href^="https://ai100x.ai"]{border-top-color:#0052FF}
 
-/* Tap to Hear Live Call pill (Dec 13 2026 · 1213d) */
-.xvw .xv-live{position:absolute;left:14px;bottom:14px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:#0A0A0F;color:#FFFFFF;font:600 15px/1.1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 12px rgba(10,10,15,.28);-webkit-tap-highlight-color:transparent}
+/* Tap to Hear Live Call pill (Dec 13 2026 · 1213d). Dec 14 2026: moved out of the video into a control bar
+   right under the frame, so it never covers the map card, the orb or the toggles while the film plays. */
+.xvw .xv-live{position:static;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;padding:0 16px;border:1px solid #0A0A0F;border-radius:999px;background:#0A0A0F;color:#FFFFFF;font:600 15px/1.1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .xvw .xv-live[aria-pressed="true"]{background:#FFFFFF;color:#0A0A0F}
 .xvw .xv-live:focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
-@media(max-width:480px){.xvw .xv-live{left:10px;bottom:10px;font-size:14px;padding:0 14px}}
+@media(min-width:768px){.xvw .xv-live{width:auto;display:inline-flex}}
+@media(max-width:480px){.xvw .xv-live{font-size:14px;padding:0 14px}}
