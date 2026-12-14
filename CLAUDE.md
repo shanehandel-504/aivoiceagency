@@ -701,3 +701,7 @@ From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoi
    3. "Demo dashboard with a demo company. Your calls land on a screen like this." becomes "Every call, quote, and transfer lands on one live screen like this."
    4. The offer reads the same on every page: `$497/month + talk time` · Month to month · Keep your existing phone number · One-time setup scoped on your call · Basic Dashboard ("Included free with $497/month + talk time") · Office & Department Dashboards and Pro Executive Command Dashboard ("Custom build · scoped on your call") · `$250 Pro AI Setup Consultation` · Level 1 · Instant Live Transfer, Level 2 · Live Transfer With a 10-Second Heads-Up, Level 3 · Smart AI Live Transfer. Rich SEO and AEO phrases live in `<meta>`, JSON-LD and `/llms-full.txt`.
 7. **Stage first.** New work publishes only to noindex live-domain previews (`/preview-unified/` on all 3 domains, `/preview-seo/` for tool pages). Live `/` roots swap only on Shane's typed words after he reviews on his phone. Lane merge order: 3, 1, 2, 4. Stamp-owned regions (footer, schema, CSS links) change through the stamp tool (`tools/stamp.py` here, `tools/stamp_chauffeur.py` in aichauffeur), one lane per region.
+
+## PORTAL SPLICE LAW (Shane, Dec 14 2026 hotfix, permanent)
+
+Never regex-splice or pass raw `$` replacement strings into HTML containing `<script>`; always syntax-check inline scripts and assert `!innerText.includes('function ')` + `left >= 16` at `390x844` on the real served URL.
