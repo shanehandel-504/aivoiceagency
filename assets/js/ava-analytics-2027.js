@@ -204,6 +204,32 @@
       heard.push(v);
       ev('orb_film_unmute', { video_id: String(v.currentSrc || v.src || '').split('/').pop().split(/[?#]/)[0].slice(0, 80) });
     }, true);
+    /* v3 (Dec 14 2026): click & exit drop-off radar for the CEO Live Pulse board.
+       scroll_depth at 25/50/75/90 % (once each), and one page_exit when the tab hides or closes, carrying the
+       deepest scroll, seconds on page and the last element tapped (its data-event, else a short label). No personal data. */
+    (function () {
+      var marks = [25, 50, 75, 90], hit = {}, deep = 0, t0 = +new Date(), lastEl = '', sent = false;
+      function label(el) {
+        for (var i = 0; el && i < 4; i++, el = el.parentElement) {
+          if (el.getAttribute && el.getAttribute('data-event')) return el.getAttribute('data-event').slice(0, 60);
+          if (/^(A|BUTTON|SUMMARY|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return (el.tagName.toLowerCase() + ':' + String(el.id || el.textContent || el.name || '').replace(/\s+/g, ' ').trim()).slice(0, 60);
+        }
+        return '';
+      }
+      function onScroll() {
+        var h = Math.max(1, d.documentElement.scrollHeight - w.innerHeight), pct = Math.min(100, Math.round((w.scrollY || 0) / h * 100));
+        if (pct > deep) deep = pct;
+        for (var i = 0; i < marks.length; i++) if (pct >= marks[i] && !hit[marks[i]]) { hit[marks[i]] = 1; ev('scroll_depth', { percent_scrolled: marks[i], page_path: path }); }
+      }
+      w.addEventListener('scroll', onScroll, { passive: true });
+      d.addEventListener('click', function (e) { var l = label(e.target); if (l) lastEl = l; }, true);
+      function exit() {
+        if (sent) return; sent = true;
+        ev('page_exit', { page_path: path, max_scroll: deep, seconds_on_page: Math.round((+new Date() - t0) / 1000), last_click: lastEl || 'none', transport_type: 'beacon' });
+      }
+      d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') exit(); });
+      w.addEventListener('pagehide', exit);
+    })();
     w.addEventListener('ava:track', function (e) {
       var o = (e && e.detail) || {}, n = String(o.event || ''), p = {};
       if (!/^[a-z][a-z0-9_]{1,39}$/.test(n)) return;

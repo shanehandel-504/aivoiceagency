@@ -99,3 +99,6 @@ module.exports = async function aiPulse(req, res) {
   }
   return send(res, 200, out);
 };
+// Shared with ./dropoff.js (same service account and GA4 read).
+module.exports.bearer = bearer;
+module.exports.ga4 = ga4;

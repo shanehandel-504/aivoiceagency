@@ -23,6 +23,9 @@
     { "source": "/reports/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/command-board", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/command-board/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/preview-portal/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/your-plan", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/your-plan/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/proposal", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/proposal/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/studio", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
@@ -184,6 +187,7 @@
   "rewrites": [
     { "source": "/api/_analytics/call-intent", "destination": "/api/analytics?fn=call-intent" },
     { "source": "/api/_analytics/ai-pulse", "destination": "/api/analytics?fn=ai-pulse" },
+    { "source": "/api/_analytics/dropoff", "destination": "/api/analytics?fn=dropoff" },
     { "source": "/overview", "destination": "/overview.html" },
     { "source": "/overview/", "destination": "/overview.html" },
     { "source": "/shane", "destination": "/shane/index.html" },

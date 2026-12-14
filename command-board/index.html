@@ -83,6 +83,14 @@ ol.lp-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
 .lp-btn:hover,.lp-btn:focus-visible{background:var(--ink);color:#fff}
 @media(min-width:1024px){.wrap{padding:32px} h1{font-size:2rem}}
 .ai-cfg{margin:8px 0 0;padding-left:20px;line-height:1.7}.ai-form{margin-top:16px}.ai-form label{display:block;font-weight:600;margin-bottom:6px}.ai-row{display:flex;gap:8px;flex-wrap:wrap}.ai-row input{flex:1 1 200px;min-width:0;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit}.ai-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}.ai-tbl th,.ai-tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.ai-wrap{overflow-x:auto;max-width:100%}.ai-go{flex:0 0 auto;min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tabs{flex-wrap:wrap}.tab{flex:1 1 30%}
+.pz-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:8px 0 16px}
+.pz-card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:14px;padding:14px}
+.pz-card b{display:block;font-size:.82rem;color:var(--mute);font-weight:600}
+.pz-num{font-size:2rem;font-weight:800;line-height:1.1;margin:4px 0}
+.pz-ok{border-left-color:var(--green)}.pz-warn{border-left-color:#b45309}.pz-bad{border-left-color:var(--red)}
+.pz-moves{margin:0;padding-left:22px;display:grid;gap:10px}.pz-moves li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pz-small{font-size:.88rem;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -91,12 +99,36 @@ ol.lp-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
 <p class="sub">Updated Dec 13 2026, 3:15 PM CT · 26-item to-do matrix, fastest cash and risk first · Neutral labels only. Full detail lives on the private board on Shane&#x27;s PC.</p>
 <p class="sum">25 open · 1 done in the 26-item matrix · plus 6 things shipped today (bottom of the list)</p>
 <div class="tabs" role="tablist">
-<button class="tab" role="tab" id="tab-launch" aria-selected="true" aria-controls="p-launch">🚀 Tonight</button>
+<button class="tab" role="tab" id="tab-pulse" aria-selected="true" aria-controls="p-pulse">⚡ CEO Pulse</button>
+<button class="tab" role="tab" id="tab-launch" aria-selected="false" aria-controls="p-launch">🚀 Tonight</button>
 <button class="tab" role="tab" id="tab-todo" aria-selected="false" aria-controls="p-todo">1 · To-Do</button>
 <button class="tab" role="tab" id="tab-proof" aria-selected="false" aria-controls="p-proof">2 · Proofs</button>
 <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="p-ai">3 · AI Telemetry</button>
 </div>
-<section class="panel" id="p-launch" role="tabpanel">
+<section class="panel" id="p-pulse" role="tabpanel">
+<h2>CEO Live Pulse · one screen, every morning</h2>
+<p class="note">Read only, $0. Numbers fill from the 3 sites and GA4 G-ZJZD091SMC with the board read token (same token as the AI Telemetry tab).</p>
+<h2 id="pz-pipe-h">Live calls, callback requests &amp; [WHALE] pipeline</h2>
+<div class="pz-grid" aria-labelledby="pz-pipe-h">
+<div class="pz-card"><b>Live calls today</b><div class="pz-num" id="pz-calls">—</div><span class="pz-small">Call Live taps on all 3 sites (call_live_tap)</span></div>
+<div class="pz-card"><b>Callback requests</b><div class="pz-num" id="pz-cb">—</div><span class="pz-small">After-call mini portal step 1 saves, last 7 days</span></div>
+<div class="pz-card pz-ok"><b>[WHALE] leads</b><div class="pz-num" id="pz-whale">—</div><span class="pz-small">Mini portal step 2 with 10+ trucks, cars or locations, last 7 days</span></div>
+</div>
+<p class="pz-small" id="pz-pipe-note">Fills from the radar pull below. Callback and [WHALE] saves start counting once PORTAL_LEAD_URL is set in hosting.</p>
+<h2 id="pz-radar-h">Click &amp; exit drop-off radar (last 7 days)</h2>
+<form id="pz-form" class="ai-form"><label for="pz-tok">Board read token (kept in this browser only)</label><div class="ai-row"><input id="pz-tok" type="password" autocomplete="off"><button type="submit" class="ai-go">Load radar</button></div></form>
+<div id="pz-out" aria-live="polite"><p class="pz-small">Shows the pages people leave from, the last thing they tapped before leaving, and how far down they scrolled.</p></div>
+<h2 id="pz-dog-h">Domain &amp; security certificate watchdog</h2>
+<div class="pz-grid" id="pz-dog" aria-labelledby="pz-dog-h"></div>
+<p class="pz-small">Checked Dec 14 2026 from the Dell (registrar record + live certificate). Certificates renew on their own about 30 days before the date; a card turns amber under 30 days and red under 14.</p>
+<h2>Top 3 next money moves</h2>
+<ol class="pz-moves">
+<li><b>Turn on lead saving for the after-call mini portals.</b> Paste PORTAL_LEAD_URL in hosting. Every caller who types a name and email on /your-call/, /trip/ or /your-plan/ lands in the CRM, and fleets of 10+ get tagged [WHALE].</li>
+<li><b>Call back the 40-vehicle limo and coach lead</b> with the new offer: $497/month + talk time, month to month, keep your existing phone number. Script is in project files (hot-lead-callback-2026-12-10).</li>
+<li><b>Say "words ok" on the SMS polish and the Page Portal v8 node</b> so every caller text and call page carries the 2027 look and the 2-step form.</li>
+</ol>
+</section>
+<section class="panel" id="p-launch" role="tabpanel" hidden>
 <h2 class="lp-h">🚀 TONIGHT &amp; MONDAY 7:50 AM CASH LAUNCHPAD (12 CLICKS)</h2>
 <p class="note">Every card is a Shane-only click. No assistant clicks any of these. Tick each box when it is done; ticks are saved in this browser.</p>
 <p class="lp-progress" id="lp-progress" aria-live="polite">0 of 12 done</p>
@@ -301,6 +333,33 @@ if(j.bots&&j.bots.ok)html+="<h3>AI crawler visits, last 7 days</h3>"+tbl(["Crawl
 out.innerHTML=html}).catch(function(){out.textContent="Could not reach the endpoint."})}
 f.addEventListener("submit",function(e){e.preventDefault();try{localStorage.setItem(K,inp.value.trim())}catch(x){}load()});
 var tab=document.getElementById("tab-ai");if(tab)tab.addEventListener("click",function(){if(!out.dataset.done){out.dataset.done=1;load()}});
+})();
+</script>
+<script>
+(function(){var B=location.protocol==="file:"?"https://aivoiceagency.ai":"";
+var D=[["aivoiceagency.ai","2027-01-30","2028-01-26"],["aichauffeur.ai","2027-01-28","2028-04-22"],["ai100x.ai","2027-03-14","2028-03-13"]];
+function days(d){return Math.round((new Date(d+"T00:00:00")-new Date())/864e5)}
+function cls(n){return n<14?"pz-bad":n<30?"pz-warn":"pz-ok"}
+var dog=document.getElementById("pz-dog");
+dog.innerHTML=D.map(function(x){var t=days(x[1]),r=days(x[2]),w=Math.min(t,r);return '<div class="pz-card '+cls(w)+'"><b translate="no">'+x[0]+'</b><div class="pz-num">'+t+' days</div><span class="pz-small">Certificate renews by '+x[1]+'<br>Domain paid through '+x[2]+' ('+r+' days)</span></div>'}).join("");
+var f=document.getElementById("pz-form"),inp=document.getElementById("pz-tok"),out=document.getElementById("pz-out"),K="cb-ai-token";
+try{inp.value=localStorage.getItem(K)||""}catch(e){}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tbl(h,rows){return '<div class="ai-wrap"><table class="ai-tbl"><thead><tr>'+h.map(function(x){return"<th>"+esc(x)+"</th>"}).join("")+"</tr></thead><tbody>"+(rows.length?rows.map(function(r){return"<tr>"+r.map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="'+h.length+'">No rows yet</td></tr>')+"</tbody></table></div>"}
+function sum(rows,key){var m={};rows.forEach(function(r){var k=key(r);m[k]=(m[k]||0)+r.count});return Object.keys(m).map(function(k){return[k,m[k]]}).sort(function(a,b){return b[1]-a[1]})}
+function load(){var t=inp.value.trim(),h={};if(t)h.Authorization="Bearer "+t;out.textContent="Loading\u2026";
+fetch(B+"/api/_analytics/dropoff",{headers:h,cache:"no-store"}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){var j=x.j||{};
+if(x.s===401){out.textContent="Token did not match.";return}if(!j.exits){out.textContent=j.note||"Turns on with the GA4 keys.";return}
+var P=j.pipeline||{};[["pz-calls","callsToday"],["pz-cb","callbacks"],["pz-whale","whales"]].forEach(function(x){if(P[x[1]]!=null)document.getElementById(x[0]).textContent=P[x[1]]});
+var html="";
+if(j.exits.ok){html+="<h3>Top exit pages</h3>"+tbl(["Page","Exits"],sum(j.exits.rows,function(r){return r.dims[0]}).slice(0,10));
+html+="<h3>Last tap before leaving</h3>"+tbl(["Page","Last tap","Times"],j.exits.rows.sort(function(a,b){return b.count-a.count}).slice(0,15).map(function(r){return[r.dims[0],r.dims[1],r.count]}));}
+else html+='<p class="pz-small">Exit report: register the event-scope custom dimension last_click in GA4 (Admin &gt; Custom definitions) to fill this.</p>';
+if(j.depth&&j.depth.ok)html+="<h3>How far people scroll</h3>"+tbl(["Page","Reached %","Visits"],j.depth.rows.sort(function(a,b){return b.count-a.count}).slice(0,15).map(function(r){return[r.dims[0],r.dims[1]+"%",r.count]}));
+else html+='<p class="pz-small">Scroll report: register the event-scope custom dimension percent_scrolled in GA4 to fill this.</p>';
+out.innerHTML=html}).catch(function(){out.textContent="Could not reach the endpoint."})}
+f.addEventListener("submit",function(e){e.preventDefault();try{localStorage.setItem(K,inp.value.trim())}catch(x){}load()});
+if(inp.value)load();
 })();
 </script>
 </body>

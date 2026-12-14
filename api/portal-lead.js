@@ -1,0 +1,89 @@
+// /api/portal-lead · the 2-step "Unlock Live Trick" form on the after-call Mini Client Portal
+// (aivoiceagency.ai/your-call/, aichauffeur.ai/trip/, ai100x.ai/your-plan/). Plain Node, no packages. Dec 14 2026.
+//
+// Step 1: { step: 1, brand, code, first, email, consent }            -> metro guess for the live weather card
+// Step 2: { step: 2, brand, code, website, address, fleet }          -> [WHALE] flag + booking link
+//
+// Saving: when the Vercel env var PORTAL_LEAD_URL (https) is set, the cleaned record is passed to it (the automation
+// that writes the CRM contact, keyed on the call code, so the phone number never travels through the page).
+// When it is not set, the answer says mode "staged" and nothing is stored anywhere. It never texts, emails or calls.
+'use strict';
+
+const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://ai100x.ai', 'https://www.ai100x.ai',
+  'https://aichauffeur.ai', 'https://www.aichauffeur.ai'];
+const AREA = { milwaukee: ['414', '262'], madison: ['608'], 'green-bay': ['920'], chicago: ['312', '773', '847', '630', '708', '872'],
+  phoenix: ['480', '602', '623', '520'], addison: ['214', '469', '972', '817'], 'san-diego': ['619', '858', '760'], denver: ['303', '720'] };
+const WORDS = { milwaukee: /milwaukee|waukesha|brookfield|wauwatosa|kenosha|racine/i, madison: /madison|middleton|sun prairie/i,
+  'green-bay': /green bay|appleton|oshkosh|de pere/i, chicago: /chicago|naperville|schaumburg|evanston|elk grove/i,
+  phoenix: /phoenix|scottsdale|tempe|mesa|chandler/i, addison: /dallas|addison|plano|fort worth|irving/i,
+  'san-diego': /san diego|la jolla|chula vista|carlsbad/i, denver: /denver|aurora|boulder|lakewood/i };
+const hits = new Map();
+
+function allowed(ip) {
+  const now = Date.now(); const rec = hits.get(ip) || { n: 0, t: now };
+  if (now - rec.t > 600000) { rec.n = 0; rec.t = now; }
+  rec.n += 1; hits.set(ip, rec); if (hits.size > 5000) hits.clear();
+  return rec.n <= 12;
+}
+async function readJson(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
+  const chunks = []; let len = 0;
+  for await (const c of req) { len += c.length; if (len > 6000) throw new Error('too big'); chunks.push(c); }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+const cut = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+function metroOf(text, area) {
+  for (const k of Object.keys(WORDS)) if (WORDS[k].test(text || '')) return k;
+  for (const k of Object.keys(AREA)) if (AREA[k].includes(area)) return k;
+  return 'milwaukee';
+}
+function send(res, code, obj) { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); }
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  const origin = String(req.headers.origin || '');
+  if (ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  if (req.method !== 'POST') return send(res, 405, { ok: false, msg: 'Use POST.' });
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  if (!allowed(ip)) return send(res, 429, { ok: false, msg: 'Too many tries. Give it a minute.' });
+
+  let b; try { b = await readJson(req); } catch (e) { return send(res, 400, { ok: false, msg: 'That did not come through. Try again.' }); }
+  const brand = ['ava', 'aic', 'ai100x'].includes(b.brand) ? b.brand : 'ava';
+  const step = Number(b.step) === 2 ? 2 : 1;
+  const code = cut(b.code, 40).replace(/[^A-Za-z0-9-]/g, '');
+  const area = String(b.area || '').replace(/\D/g, '').slice(0, 3);
+  const rec = { brand, step, code, at: new Date().toISOString(), source: 'mini-portal' };
+
+  if (step === 1) {
+    const first = cut(b.first, 40); const email = cut(b.email, 120).toLowerCase();
+    if (!first) return send(res, 400, { ok: false, field: 'first', msg: 'Add your first name.' });
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)) return send(res, 400, { ok: false, field: 'email', msg: 'Add an email like name@company.com.' });
+    if (b.consent !== true) return send(res, 400, { ok: false, field: 'consent', msg: 'Tick the box so we can send your results.' });
+    Object.assign(rec, { first, email, consent: true });
+    rec.metro = metroOf('', area);
+  } else {
+    const website = cut(b.website, 120); const address = cut(b.address, 160);
+    const fleet = Math.max(0, Math.min(5000, parseInt(String(b.fleet || '').replace(/\D/g, ''), 10) || 0));
+    Object.assign(rec, { website, address, fleet });
+    rec.metro = metroOf(address, area);
+    rec.whale = fleet >= 10;
+    rec.tag = rec.whale ? '[WHALE]' : '';
+  }
+
+  let mode = 'staged';
+  const target = process.env.PORTAL_LEAD_URL;
+  if (target && /^https:\/\//.test(target)) {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec), signal: ctl.signal });
+      clearTimeout(t); if (r.ok) mode = 'saved';
+    } catch (e) { mode = 'staged'; }
+  }
+  return send(res, 200, { ok: true, mode, step, metro: rec.metro, whale: !!rec.whale });
+};

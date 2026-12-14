@@ -1,0 +1,68 @@
+/* Mini Client Portal 2027 · Dec 14 2026 · one file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
+   Daylight canvas, sharp left accent bar, 3-second heartbeat on the status pill and header hairline. */
+.mp{--ac:#E63926;--ac2:#C82D1D;--acink:#fff;--ink:#0A0A0F;--body:#344054;--soft:#475467;--line:#E4E4DE;--paper:#F8F9FA;--card:#FFFFFF;--em:#16A34A;--emink:#0A5C2D;--embg:#EAF7EE;
+  margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Geist,'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.mp[data-brand="aic"]{--ac:#C9933B;--ac2:#A87628;--acink:#0D0C0A;--paper:#F7F5F0;--line:#DED7C9}
+.mp[data-brand="ai100x"]{--ac:#0052FF;--ac2:#003ECB;--acink:#fff;--paper:#F4F6FA;--line:#DCE3EE}
+.mp *{box-sizing:border-box}
+.mp a{color:inherit}
+.mp-shell{position:relative;max-width:760px;margin:0 auto;padding:0 20px 96px 26px;border-left:6px solid var(--ac);min-height:100vh;background:var(--paper)}
+@media (min-width:768px){.mp-shell{padding:0 40px 120px 46px}}
+.mp-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+.mp-top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac);transform-origin:left;transform:scaleX(.18)}
+.mp-brand{font-weight:700;font-size:16px;letter-spacing:-.01em;text-decoration:none}
+.mp-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--emink);background:var(--embg);color:var(--emink);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;white-space:normal;max-width:100%}
+.mp-pill i{width:8px;height:8px;border-radius:50%;background:var(--em)}
+@media (prefers-reduced-motion:no-preference){
+  .mp-pill i{animation:mpBeat 3s ease-in-out infinite}
+  .mp-top::after{animation:mpLine 3s ease-in-out infinite}
+  @keyframes mpBeat{0%,100%{transform:scale(1);opacity:1}8%{transform:scale(1.55);opacity:.7}16%{transform:scale(1)}24%{transform:scale(1.35);opacity:.8}36%{transform:scale(1);opacity:1}}
+  @keyframes mpLine{0%,100%{transform:scaleX(.18)}12%{transform:scaleX(.55)}24%{transform:scaleX(.3)}36%{transform:scaleX(.18)}}
+}
+.mp h1{margin:40px 0 8px;font-size:clamp(28px,6vw,40px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.mp .mp-sub{margin:0;max-width:60ch;color:var(--body);font-size:17px}
+.mp-sec{margin:40px 0 0;padding:28px 0 0;border-top:1px solid var(--line)}
+.mp-sec h2{margin:0 0 6px;font-size:20px;line-height:1.3}
+.mp-sec>p{margin:0 0 16px;color:var(--soft)}
+.mp audio{display:block;width:100%;margin-top:8px}
+.mp-sum{margin:16px 0 0;padding:16px 18px;background:var(--card);border:1px solid var(--line)}
+.mp-sum dt{font-size:13px;font-weight:600;color:var(--soft)}
+.mp-sum dd{margin:2px 0 12px;font-size:16px;color:var(--ink)}
+.mp-sum dd:last-child{margin-bottom:0}
+.mp-trick{margin:24px 0 0;padding:22px 20px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac)}
+.mp-dots{display:flex;gap:6px;margin:0 0 10px}
+.mp-dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mp-dots span.on{background:var(--ac)}
+.mp-dots span.opt{background:transparent;border:2px dashed var(--soft)}
+.mp-trick h3{margin:0;font-size:18px;line-height:1.35}
+.mp-trick .why{margin:6px 0 16px;color:var(--soft);font-size:15px}
+.mp-f{display:grid;gap:12px}
+@media (min-width:640px){.mp-f.two{grid-template-columns:1fr 1fr}}
+.mp-f label{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.mp-f input{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px 14px;border:1.5px solid #8A93A6;background:#fff;font:inherit;color:var(--ink)}
+.mp-f input:focus{outline:3px solid #2563EB;outline-offset:1px;border-color:#2563EB}
+.mp-f .ro{display:block;min-height:48px;margin-top:6px;padding:12px 14px;border:1.5px dashed var(--line);color:var(--soft)}
+.mp-chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--body)}
+.mp-chk input{width:22px;height:22px;margin:1px 0 0;flex:none}
+.mp-err{min-height:22px;margin:8px 0 0;font-size:14px;font-weight:600;color:#B42318}
+.mp-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:8px;padding:12px 22px;border:1px solid rgba(0,0,0,.18);border-radius:999px;background:linear-gradient(180deg,var(--ac),var(--ac2));color:var(--acink);font:700 16px/1.2 inherit;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 10px -4px rgba(16,24,40,.35)}
+.mp[data-brand="ava"] .mp-go{background:linear-gradient(180deg,#D0301C,#C82D1D)}
+.mp-go:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.mp-go[disabled]{opacity:.6;cursor:progress}
+.mp-out{display:grid;gap:12px;margin-top:16px}
+@media (min-width:640px){.mp-out{grid-template-columns:1fr 1fr}}
+.mp-card{padding:16px 18px;background:var(--paper);border:1px solid var(--line)}
+.mp-card b{display:block;font-size:13px;font-weight:600;color:var(--soft)}
+.mp-card .big{display:block;margin-top:4px;font-size:28px;font-weight:700;line-height:1.1}
+.mp-card p{margin:6px 0 0;font-size:15px;color:var(--body)}
+.mp-card .ex{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:var(--soft)}
+.mp-zone{display:block;width:100%;height:auto;margin-top:8px;border:1px solid var(--line);background:#fff}
+.mp-flow{display:block;width:100%;height:auto;margin-top:12px;border:1px solid var(--line);background:#fff}
+.mp-book{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.mp-book a{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;border:1.5px solid var(--ink);border-radius:999px;font-weight:700;text-decoration:none}
+.mp-book a.pri{background:linear-gradient(180deg,#10B981,#059669);border-color:rgba(0,0,0,.18);color:#000000}
+.mp-whale{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--emink);background:var(--embg);color:var(--emink);font-size:12px;font-weight:700;letter-spacing:.06em}
+.mp-foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.mp-foot a{font-weight:600}
+.mp [hidden]{display:none!important}
+.mp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
