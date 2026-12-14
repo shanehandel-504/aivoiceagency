@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BLACKBOX = require(path.join(ROOT, 'api', '_ask', 'blackbox.js'));
-const TARGET = 200;
+const TARGET = 210; // Dec 14 2026: +10 Maps, weather, solar, consultation and limo pairs on top of the 200
 
 const aicArg = process.argv[2] ? path.resolve(process.argv[2]) : null;
 const AIC = [aicArg, path.resolve(ROOT, '..', 'aichauffeur')].find(p => p && fs.existsSync(path.join(p, 'sitemap.xml'))) || null;

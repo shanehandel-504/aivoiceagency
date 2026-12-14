@@ -227,19 +227,52 @@
     }, true);
   }
 
-  /* ---- Call Me Back: explicit consent first ---- */
+  /* ---- Call Me Back: explicit consent first (Dec 14 2026 fix) ----
+     Any US format works: 4808009511, 14808009511, +1 480 800 9511, (480) 800-9511.
+     The tap always shows a live state at once, then posts to /api/callback. If the demo call is on its way the
+     note says so; if not (or the network fails) a 1-tap button rings the live AI phone agent. Never silent. */
+  function usDigits(v) { var d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1); return d; }
+  function usOk(d) { return /^[2-9]\d{2}[2-9]\d{6}$/.test(d); }
   var cbBtn = $('[data-callback]'), drawer = $('#eb-cb');
   if (cbBtn && drawer) {
     var box = $('#eb-consent', drawer), go = $('#eb-cb-go', drawer), tel = $('#eb-tel', drawer), note = $('#eb-cb-note', drawer);
+    var CB_API = root.getAttribute('data-callback-api') || '/api/callback';
+    var LINE = root.getAttribute('data-line') || '414-240-8930', LINE_TEL = '+1' + LINE.replace(/\D/g, '').slice(-10);
+    var ring = document.createElement('a'); ring.className = 'btn pri eb-ring'; ring.hidden = true;
+    if (!document.getElementById('eb-ring-css')) { var rcs = document.createElement('style'); rcs.id = 'eb-ring-css'; rcs.textContent = '.eb-ring{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;text-align:center;white-space:normal}.eb-ring[hidden]{display:none!important}'; document.head.appendChild(rcs); }
+    ring.setAttribute('data-event', 'tel_tap_callback'); ring.href = 'tel:' + LINE_TEL; ring.textContent = 'Tap to Ring Our AI Phone Agent · ' + LINE;
+    note.parentNode.insertBefore(ring, note.nextSibling);
     cbBtn.addEventListener('click', function () {
       var on = drawer.hidden; drawer.hidden = !on; cbBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
       if (on) tel.focus();
     });
-    function ready() { var ok = box.checked && tel.value.replace(/\D/g, '').length >= 10; go.setAttribute('aria-disabled', ok ? 'false' : 'true'); return ok; }
+    function ready() { var ok = box.checked && usOk(usDigits(tel.value)); go.setAttribute('aria-disabled', ok ? 'false' : 'true'); return ok; }
     box.addEventListener('change', ready); tel.addEventListener('input', ready);
+    var busy = false;
+    function done(msg, showRing, t) {
+      busy = false; go.removeAttribute('aria-busy'); go.textContent = 'Call Me Now';
+      note.textContent = msg; ring.hidden = !showRing;
+      if (t) { ring.href = 'tel:' + t; }
+    }
     go.addEventListener('click', function () {
-      if (!ready()) { note.textContent = box.checked ? 'Type a 10-digit US phone number.' : 'Tick the box first. We only call when you ask.'; return; }
-      note.textContent = D.callbackNote; /* preview: nothing is sent and nobody is called */
+      if (busy) return;
+      var d = usDigits(tel.value);
+      if (!box.checked) { note.textContent = 'Tick the box first. We only call when you ask.'; return; }
+      if (!usOk(d)) { note.textContent = 'Type a 10-digit US phone number, like 414-555-0123.'; return; }
+      busy = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Sending…'; ring.hidden = true;
+      note.textContent = 'Sending your request for (' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) + '…';
+      if (!window.fetch) { done('Tap below and our AI phone agent picks up right now.', true); return; }
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+      fetch(CB_API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ phone: d, consent: true, brand: BRAND, page: location.pathname }) })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (j) {
+          clearTimeout(timer);
+          if (!j) { done('Tap below and our AI phone agent picks up right now.', true); return; }
+          done(j.msg || 'Tap below and our AI phone agent picks up right now.', true, j.tel);
+        })
+        .catch(function () { clearTimeout(timer); done('Tap below and our AI phone agent picks up right now.', true); });
     });
     if (location.hash === '#callback') { cbBtn.click(); root.scrollIntoView({ block: 'start' }); }
   }
