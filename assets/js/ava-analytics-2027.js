@@ -2,7 +2,13 @@
    Loaded async by js/tracking.js (AVA, ai100x) and assets/aic-track.js (AIC). Never throws. Silent off-site,
    under webdriver, ava_internal/aic_internal=1 or ?notrack=1. GA4 id: window.GA4_MEASUREMENT_ID > data-ga4 >
    the spine's id. Adds the 3-site linker, an AI-referral engine (session) on events and on /book links,
-   and the 2027 key events. Test hook only: window.__AVA_ANALYTICS_TEST__ = {host, bot, noload}. */
+   and the 2027 key events. Test hook only: window.__AVA_ANALYTICS_TEST__ = {host, bot, noload}.
+   v2 (Dec 14 2026): the engine and the landing path persist 30 days (localStorage), gtag.js loads on browser
+   idle, an optional bridge id (window.GA4_BRIDGE_ID or <html data-ga4-bridge-id>) gets a piggyback config on
+   the same gtag.js, the /book calendar frame carries the engine + landing path, a 1-tap "How did you find us?"
+   row sits on /book, and a phone tap sends one anonymous beacon (engine, landing path, last 4 digits of the
+   line tapped, no personal data) to /api/_analytics/call-intent so a call in the next 180 seconds can be
+   credited to the AI engine that sent the visitor. */
 (function (w, d) {
   'use strict';
   try {
@@ -21,7 +27,8 @@
     /* ---- AI referral engine ---- */
     var ENG = [['chatgpt', /(^|\.)(chatgpt\.com|chat\.openai\.com)$/], ['claude', /(^|\.)claude\.ai$/],
       ['gemini', /(^|\.)gemini\.google\.com$/], ['perplexity', /(^|\.)perplexity\.ai$/], ['grok', /(^|\.)(grok\.com|x\.ai)$/],
-      ['copilot', /(^|\.)copilot\.microsoft\.com$/], ['deepseek', /(^|\.)deepseek\.com$/]];
+      ['copilot', /(^|\.)(copilot\.microsoft\.com|copilot\.com|edgeservices\.bing\.com)$/], ['deepseek', /(^|\.)deepseek\.com$/],
+      ['meta_ai', /(^|\.)meta\.ai$/], ['mistral', /(^|\.)mistral\.ai$/], ['you', /(^|\.)you\.com$/], ['poe', /(^|\.)poe\.com$/]];
     function classify(v) {
       v = String(v || '').toLowerCase().trim(); if (!v) return '';
       var h = v; try { if (/^[a-z]+:\/\//.test(v)) h = new URL(v).hostname; } catch (e) {}
@@ -29,10 +36,23 @@
       for (var i = 0; i < ENG.length; i++) if (v === ENG[i][0] || ENG[i][1].test(h)) return ENG[i][0];
       return '';
     }
-    var KEY = 'ava_ai_ref', eng = '', fresh = 0;
+    var KEY = 'ava_ai_ref', LKEY = 'ava_ai_ref_v2', TTL = 30 * 864e5, eng = '', land = '', tier = '', fresh = 0;
+    var path = String(L.pathname || '/').slice(0, 100);
     try { eng = sessionStorage.getItem(KEY) || ''; } catch (e) {}
-    var now = classify(q.get('ai_referral_engine')) || classify(q.get('utm_source')) || classify(d.referrer);
-    if (now && now !== eng) { eng = now; fresh = 1; try { sessionStorage.setItem(KEY, eng); } catch (e) {} }
+    try {
+      var st = JSON.parse(localStorage.getItem(LKEY) || 'null');
+      if (st && +new Date() - st.t < TTL) { eng = eng || st.e || ''; land = st.p || ''; tier = st.w || ''; }
+    } catch (e) {}
+    var gref = /(^|\.)google\.[a-z.]+$/.test((function () { try { return new URL(d.referrer).hostname; } catch (e) { return ''; } })());
+    var now = classify(q.get('ai_referral_engine')) || classify(q.get('utm_source')) || classify(d.referrer) ||
+      (gref && /^\/(research|tools)\//.test(path) ? 'google_search_geo_page' : '');
+    if (now && now !== eng) { eng = now; land = path; fresh = 1; }
+    if (/^(scale-1|whale-2-4|whale-5plus)$/.test(q.get('utm_term') || '')) tier = q.get('utm_term');
+    function save() {
+      try { sessionStorage.setItem(KEY, eng); } catch (e) {}
+      try { if (eng) localStorage.setItem(LKEY, JSON.stringify({ e: eng, p: land || path, w: tier, t: +new Date() })); } catch (e) {}
+    }
+    if (eng) save();
 
     /* ---- GA4 ---- */
     var me = d.currentScript;
@@ -49,12 +69,19 @@
       if (!done) {
         if (!had) {
           if (!T.noload && !d.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
-            var s = d.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; d.head.appendChild(s);
+            var loadTag = function () {
+              if (d.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+              var s = d.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; d.head.appendChild(s);
+            };
+            if (w.requestIdleCallback) w.requestIdleCallback(loadTag, { timeout: 1800 }); else w.addEventListener('load', loadTag);
           }
           gt('js', new Date());
         }
-        gt('config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+        gt('config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false,
+          brand_host: host === 'aichauffeur.ai' ? 'aic' : host === 'ai100x.ai' ? 'ai100x' : 'ava' });
       }
+      var BR = String(w.GA4_BRIDGE_ID || d.documentElement.getAttribute('data-ga4-bridge-id') || '');
+      if (/^G-[A-Z0-9]{4,}$/i.test(BR) && BR !== ID) gt('config', BR, { allow_google_signals: false, allow_ad_personalization_signals: false });
     }
     var last = {};
     function ev(n, p) {
@@ -62,11 +89,12 @@
         if (!ID) return;
         var k = n + '|' + (p && (p.tier || p.box || p.video_id) || ''), t = +new Date();
         if (last[k] && t - last[k] < 800) return; last[k] = t;
-        p = p || {}; p.send_to = ID; if (eng) p.ai_referral_engine = eng;
+        p = p || {}; p.send_to = ID; if (eng) { p.ai_referral_engine = eng; p.ai_landing_path = land || path; }
+        if (tier && !p.whale_tier) p.whale_tier = tier;
         gt('event', n, p);
       } catch (e) {}
     }
-    w.AVA_ANALYTICS = { event: ev, engine: function () { return eng; }, classify: classify };
+    w.AVA_ANALYTICS = { event: ev, engine: function () { return eng; }, landing: function () { return land; }, classify: classify };
     if (fresh) ev('ai_referral', { engine: eng });
 
     /* ---- /book links carry the engine ---- */
@@ -80,7 +108,7 @@
     function tag(a) {
       var u = eng && bookUrl(a); if (!u) return;
       var sp = u.searchParams, c = 0, own = sp.has('utm_source');
-      [['utm_source', eng], ['utm_medium', own ? '' : 'ai_referral'], ['ai_referral_engine', eng]].forEach(function (p) {
+      [['utm_source', eng], ['utm_medium', own ? '' : 'ai_referral'], ['ai_referral_engine', eng], ['ai_landing_path', land]].forEach(function (p) {
         if (p[1] && !sp.has(p[0])) { sp.set(p[0], p[1]); c = 1; }
       });
       if (c) a.setAttribute('href', u.origin === L.origin && a.getAttribute('href').charAt(0) === '/' ? u.pathname + u.search + u.hash : u.href);
@@ -89,17 +117,68 @@
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', tagAll); else tagAll();
     w.addEventListener('load', tagAll);
 
+    /* ---- 180-second phone bridge: one anonymous beacon per tap ---- */
+    function beacon(h) {
+      try {
+        if (T.noload) return;
+        var u = host === 'aivoiceagency.ai' ? '/api/_analytics/call-intent' : 'https://aivoiceagency.ai/api/_analytics/call-intent';
+        var body = JSON.stringify({ v: 2, host: host, line: String(h).replace(/\D/g, '').slice(-4), engine: eng || 'none',
+          landing: land || path, page: path, whale_tier: tier || '', t: +new Date() });
+        var b = new Blob([body], { type: 'text/plain' });
+        if (!(w.navigator.sendBeacon && w.navigator.sendBeacon(u, b))) fetch(u, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit' });
+      } catch (e) {}
+    }
+
+    /* ---- /book: the calendar frame carries the engine; 1-tap "How did you find us?" ---- */
+    if (BOOK.test(path)) {
+      var frameTag = function () {
+        try {
+          if (!eng) return;
+          [].forEach.call(d.querySelectorAll('iframe[src*="widget/booking"]'), function (f) {
+            var u = new URL(f.getAttribute('src'), L.href), sp = u.searchParams;
+            if (sp.has('ai_referral_engine')) return;
+            sp.set('ai_referral_engine', eng); if (land) sp.set('ai_landing_path', land);
+            if (!sp.has('utm_term') && tier) sp.set('utm_term', tier);
+            f.setAttribute('src', u.href);
+          });
+        } catch (e) {}
+      };
+      var pills = function () {
+        try {
+          var at = d.querySelector('.bk-after'); if (!at || d.querySelector('[data-found-us]')) return;
+          var box = d.createElement('div'); box.setAttribute('data-found-us', '');
+          box.style.cssText = 'margin:20px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+          var h = d.createElement('p'); h.id = 'found-us-h'; h.textContent = 'How did you find us? (optional, one tap)';
+          h.style.cssText = 'flex-basis:100%;margin:0 0 4px;font-size:15px;font-weight:600';
+          box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'found-us-h'); box.appendChild(h);
+          [['ai_chat', 'An AI chat app'], ['google', 'Google search'], ['maps', 'Google Maps or reviews'],
+            ['friend', 'A friend or partner'], ['social', 'Social media'], ['other', 'Something else']].forEach(function (o) {
+            var b = d.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.setAttribute('aria-pressed', 'false');
+            b.style.cssText = 'min-height:44px;padding:8px 14px;font:inherit;font-size:15px;border:1.5px solid currentColor;border-radius:0;background:transparent;color:inherit;cursor:pointer';
+            b.addEventListener('click', function () {
+              [].forEach.call(box.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); x.style.fontWeight = x === b ? '700' : '400'; });
+              ev('source_pill_select', { self_source: o[0], attribution_bridge: 'self_reported_pill' });
+              if (!eng || /^self_reported:/.test(eng)) { eng = 'self_reported:' + o[0]; land = land || path; save(); }
+            });
+            box.appendChild(b);
+          });
+          at.insertBefore(box, at.firstChild);
+        } catch (e) {}
+      };
+      if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { frameTag(); pills(); }); else { frameTag(); pills(); }
+    }
+
     /* ---- key events ---- */
     function up(t, sel) { return t && t.closest ? t.closest(sel) : null; }
     d.addEventListener('click', function (e) {
       try {
         var a = up(e.target, 'a[href]'); if (!a) return;
         var h = a.getAttribute('href') || '';
-        if (/^tel:/i.test(h)) return ev('call_live_tap', { phone_number: h.slice(4) });
+        if (/^tel:/i.test(h)) { beacon(h); return ev('call_live_tap', { target_line: h.replace(/\D/g, '').slice(-4), attribution_bridge: 'tap_window_180s' }); }
         tag(a);
         var u = bookUrl(a) || (/widget\/booking/.test(h) ? new URL(h, L.href) : null);
         var term = u && u.searchParams.get('utm_term') || '';
-        if (/^whale/i.test(term)) ev('book_whale_tier_click', { tier: term });
+        if (/^(whale|scale)/i.test(term)) { tier = term; save(); ev('book_whale_tier_click', { tier: term, whale_tier: term }); }
       } catch (err) {}
     }, true);
     d.addEventListener('submit', function (e) {

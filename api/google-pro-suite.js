@@ -68,7 +68,10 @@ const METROS = {
   madison: { label: 'Madison, WI', lat: 43.07, lng: -89.4, cold: true },
   'green-bay': { label: 'Green Bay, WI', lat: 44.51, lng: -88.01, cold: true },
   chicago: { label: 'Chicago, IL', lat: 41.88, lng: -87.63, cold: true },
-  phoenix: { label: 'Phoenix-Scottsdale, AZ', lat: 33.45, lng: -112.07, cold: false }
+  phoenix: { label: 'Phoenix-Scottsdale, AZ', lat: 33.45, lng: -112.07, cold: false },
+  addison: { label: 'Addison-Dallas, TX', lat: 32.96, lng: -96.83, cold: false },
+  'san-diego': { label: 'San Diego, CA', lat: 32.72, lng: -117.16, cold: false },
+  denver: { label: 'Denver, CO', lat: 39.74, lng: -104.99, cold: true }
 };
 const ROUTE_PRESETS = {
   phoenix: { garage: 'Scottsdale fleet garage', pickup: 'Phoenix airport, Terminal 4', drop: 'North Scottsdale resort',

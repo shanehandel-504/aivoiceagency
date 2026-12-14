@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar Phone Rooms · Call Every Solar Lead Back in 5 Seconds</title>
-<meta name="description" content="For solar phone rooms: AVA calls every new solar lead back in seconds when they asked for a call, asks your questions, checks the address and books the appointment. $497/month + talk time.">
+<meta name="description" content="For solar and storm-roofing phone rooms: AVA calls every new solar lead back in about 5 seconds when they asked for a call, checks roof size, pitch, sun hours and the weather at the address, and gives your closer a 10-second heads-up. $497/month + talk time.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://ai100x.ai/for/solar-phone-rooms/">
 <meta name="theme-color" content="#F4F6FA">
@@ -231,6 +231,58 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 @media (max-width:1023px){.rmap{grid-template-columns:minmax(0,1fr)}.rctl{border-right:0;border-bottom:1px solid var(--nrule)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.fs:nth-child(3){border-left:0}.fs:nth-child(n+3){border-top:1px solid var(--nrule)}}
 @media (max-width:767px){body{padding-bottom:76px}.sbar{display:grid}.tl li{grid-template-columns:64px minmax(0,1fr);gap:12px}.tl .t{font-size:22px}.rctl,.rout{padding:20px}.roofs{grid-template-columns:repeat(3,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)}.fs{border-left:0;border-top:1px solid var(--nrule);min-height:0}.fs:first-child{border-top:0}.tool-wrap{margin-top:36px}}
 @media (prefers-reduced-motion:reduce){.tl li{transition:none}}
+/* solar showroom (sr) */
+.sr .lede{color:#C9D1DE}
+.sr-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:40px}
+.sr-p{min-height:72px;padding:12px 14px;text-align:left;font:inherit;font-size:17px;font-weight:700;color:var(--snow);background:transparent;border:2px solid var(--nrule);border-radius:0;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.sr-p span{font-size:14px;font-weight:400;color:#B6BFCF}
+.sr-p[aria-pressed="true"]{border-color:var(--acc);background:#0F1A33}
+.sr-p:hover{border-color:#B6BFCF}
+.sr-p:focus-visible,.sr-t:focus-visible{outline:3px solid #F4F6FA;outline-offset:2px}
+.sr-own{margin-top:24px}
+.sr-own label{display:block;font-size:15px;font-weight:600;color:#E6EAF2;margin-bottom:8px}
+.sr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.sr-row input{min-height:56px;padding:12px 14px;font:inherit;font-size:17px;color:var(--ink);background:#FFFFFF;border:2px solid #B6BFCF;border-radius:0;min-width:0}
+.sr-hint{font-size:14px;color:#B6BFCF;margin-top:8px}
+.sr-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;margin-top:32px;border:1px solid var(--nrule)}
+.sr-view{margin:0;border-right:1px solid var(--nrule);background:#0F1420}
+.sr-stage{position:relative;aspect-ratio:16/10;overflow:hidden}
+.sr-stage svg,.sr-stage video,.sr-mount,.sr-mount>*{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.sr-cap{padding:10px 16px;font-size:13px;color:#B6BFCF;border-top:1px solid var(--nrule)}
+.sr-data{padding:24px}
+.sr-label{font-size:18px;font-weight:700;color:var(--snow)}
+.sr-dl{margin:16px 0 0}
+.sr-dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--nrule)}
+.sr-dl dt{color:#B6BFCF;font-size:16px}
+.sr-dl dd{margin:0;font-size:20px;font-weight:700;color:var(--snow);font-variant-numeric:tabular-nums}
+.sr-wx{margin-top:12px;font-size:16px;color:#E6EAF2}
+.sr-ex{margin-top:10px;font-size:13px;color:#B6BFCF}
+.sr-data .gak-chip{color:#E6EAF2}
+.sr-cap .gak-aerial,.sr-view .gak-aerial{color:#B6BFCF}
+.sr-track{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.sr-t{min-height:48px;padding:8px 18px;font:inherit;font-size:16px;font-weight:700;color:var(--snow);background:transparent;border:2px solid var(--nrule);border-radius:0;cursor:pointer}
+.sr-t[aria-pressed="true"]{background:var(--snow);color:var(--ink);border-color:var(--snow)}
+.sr-gates{list-style:none;counter-reset:g;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nrule)}
+.sr-gates li{counter-increment:g;padding:16px 16px 16px 0;border-bottom:1px solid var(--nrule);color:#E6EAF2;font-size:17px;display:grid;grid-template-columns:36px minmax(0,1fr)}
+.sr-gates li::before{content:counter(g);font-weight:700;color:var(--acc);font-size:20px;filter:brightness(1.6)}
+.sr-gates[hidden]{display:none}
+.sr-heads{margin-top:40px;padding:24px;border:1px solid var(--nrule);border-left:4px solid var(--sig);background:#0F1420}
+.sr-heads blockquote{margin:10px 0 0;font-size:20px;line-height:1.5;color:var(--snow)}
+.sr-small{font-size:15px;color:#B6BFCF;margin-top:10px}
+.sr-works{margin-top:24px;font-size:14px;color:#B6BFCF}
+.sr-geo{margin-top:56px;padding-top:40px;border-top:1px solid var(--nrule)}
+.sr-geo h3{font-size:26px;letter-spacing:-.02em;color:var(--snow)}
+.sr-tw{margin-top:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.sr-geo table{width:100%;min-width:640px;border-collapse:collapse;font-size:16px}
+.sr-geo th,.sr-geo td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--nrule);color:#E6EAF2}
+.sr-geo thead th{color:var(--snow);font-weight:700;border-bottom:2px solid var(--nrule)}
+.sr-geo tbody th{color:#B6BFCF;font-weight:600}
+.sr-geo td:last-child{color:var(--snow);font-weight:600}
+.sr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1023px){.sr-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-grid{grid-template-columns:minmax(0,1fr)}.sr-view{border-right:0;border-bottom:1px solid var(--nrule)}.sr-gates{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.sr-presets{grid-template-columns:minmax(0,1fr)}.sr-row{grid-template-columns:minmax(0,1fr)}.sr-data,.sr-heads{padding:20px}.sr-heads blockquote{font-size:18px}.sr-p{min-height:60px}}
+@media (max-width:767px){.sr-geo table{min-width:0}.sr-geo table,.sr-geo tbody,.sr-geo tr,.sr-geo th,.sr-geo td{display:block;width:auto}.sr-geo thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sr-geo tbody tr{border-top:1px solid var(--nrule);padding:8px 0}.sr-geo tbody th{border:0;padding:8px 0 4px;color:var(--snow);font-size:17px}.sr-geo td{border:0;padding:6px 0}.sr-geo td::before{content:attr(data-label);display:block;font-size:13px;font-weight:600;color:#B6BFCF;margin-bottom:2px}}
+@media (prefers-reduced-motion:no-preference){.sr-panels rect{transition:opacity .25s}.sr-sun{transition:transform .3s}}
 </style>
 <!-- ENTITY:GRAPH -->
 <!-- /ENTITY:GRAPH -->
@@ -251,6 +303,76 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 <div class="tool-out" aria-live="polite"><dl class="res"><div><dt>You pay per lead</dt><dd data-o="cpl">—</dd></div><div><dt>Leads you do not reach each month</dt><dd data-o="unreached">—</dd></div><div><dt>Ad dollars spent on leads you do not reach</dt><dd data-o="unspent">—</dd></div><div><dt>More leads reached at your guess</dt><dd data-o="gain">—</dd></div><div><dt>Sales those extra leads could be worth</dt><dd data-o="gainval">—</dd></div></dl><p class="note">Your numbers only. The page keeps nothing you type and sends it nowhere.</p></div>
 </form></div>
 </div></section>
+<section class="band b-obs sr" id="roof-check" aria-labelledby="sr-h"><div class="wrap">
+<p class="eyebrow">Roof check before the first ring</p>
+<h2 id="sr-h" class="mt">See the roof before AVA calls the homeowner back.</h2>
+<p class="lede mt">When a homeowner asks for a call, AVA looks up the roof, the sun and the weather at that address, calls back in about 5 seconds and gives your closer a 10-second heads-up. Pick an area to watch it work.</p>
+<div class="sr-presets" role="group" aria-label="Pick an area">
+<button type="button" class="sr-p" aria-pressed="true" data-k="scottsdale" data-metro="phoenix" data-lat="33.494" data-lng="-111.926" data-city="Scottsdale">Scottsdale, AZ<span>Tile roof · battery interest</span></button>
+<button type="button" class="sr-p" aria-pressed="false" data-k="addison" data-metro="addison" data-lat="32.961" data-lng="-96.829" data-city="Addison">Addison-Dallas, TX<span>Storm area · reroof plus solar</span></button>
+<button type="button" class="sr-p" aria-pressed="false" data-k="san-diego" data-metro="san-diego" data-lat="32.716" data-lng="-117.161" data-city="San Diego">San Diego, CA<span>High power bills · two batteries</span></button>
+<button type="button" class="sr-p" aria-pressed="false" data-k="denver" data-metro="denver" data-lat="39.739" data-lng="-104.990" data-city="Denver">Denver, CO<span>Hail area · reroof plus battery</span></button>
+<button type="button" class="sr-p" aria-pressed="false" data-k="milwaukee-ci" data-metro="milwaukee" data-lat="43.039" data-lng="-87.906" data-city="Milwaukee" data-biz="1">Milwaukee, WI<span>44,800 sq ft business roof</span></button>
+</div>
+<form class="sr-own" novalidate><label for="sr-addr">Or type a street address</label><div class="sr-row"><input id="sr-addr" name="addr" type="text" autocomplete="street-address" maxlength="140" placeholder="123 Main St, Phoenix, AZ"><button type="submit" class="btn pri">Check This Roof</button></div><p class="sr-hint">Live roof answers run once the map service is on. Until then you see a typical roof for the area.</p></form>
+<div class="sr-grid">
+<figure class="sr-view" aria-label="Roof view">
+<div class="sr-stage"><svg class="sr-draw" viewBox="0 0 480 300" role="img" aria-label="Drawn roof with solar panels and the sun path"><rect width="480" height="300" fill="#0F1420"/><path d="M40 252h400" stroke="#262C3A" stroke-width="2"/><path d="M60 92 Q240 -20 420 92" fill="none" stroke="#3A4460" stroke-dasharray="6 8"/><circle class="sr-sun" cx="150" cy="40" r="14" fill="#F4F6FA"/><polygon points="90,252 90,170 240,104 390,170 390,252" fill="#1B2232" stroke="#3B4763"/><polygon class="sr-roof" points="70,176 240,96 410,176" fill="#27324A" stroke="#0052FF" stroke-width="2"/><g class="sr-panels" fill="#0052FF" opacity=".9"><rect x="150" y="128" width="26" height="16"/><rect x="180" y="128" width="26" height="16"/><rect x="210" y="128" width="26" height="16"/><rect x="244" y="128" width="26" height="16"/><rect x="274" y="128" width="26" height="16"/><rect x="304" y="128" width="26" height="16"/><rect x="164" y="148" width="26" height="16"/><rect x="194" y="148" width="26" height="16"/><rect x="258" y="148" width="26" height="16"/><rect x="288" y="148" width="26" height="16"/></g><rect x="214" y="200" width="52" height="52" fill="#27324A"/></svg><div class="sr-mount" hidden></div></div>
+<figcaption class="sr-cap">Drawn roof · typical example for the area</figcaption>
+</figure>
+<div class="sr-data" aria-live="polite">
+<p class="sr-label">Tile-roof home · Scottsdale, AZ</p>
+<dl class="sr-dl"><div><dt>Roof size</dt><dd data-s="roofSqFt">3,420 sq ft</dd></div><div><dt>Roofing squares</dt><dd data-s="roofingSquares">34.2</dd></div><div><dt>Main pitch</dt><dd data-s="pitchLabel">4/12</dd></div><div><dt>Sun hours a year</dt><dd data-s="sunshineHours">1,960</dd></div><div><dt>Panels that fit</dt><dd data-s="maxPanels">46</dd></div></dl>
+<p class="sr-wx" data-s="wx">Weather at the address loads here.</p>
+<p class="sr-ex">Typical example for the area</p>
+</div>
+</div>
+<div class="sr-track" role="group" aria-label="Pick the kind of building"><button type="button" class="sr-t" aria-pressed="true" data-track="home">Homes · 6 questions</button><button type="button" class="sr-t" aria-pressed="false" data-track="biz">Business buildings · 5 questions</button></div>
+<ol class="sr-gates" data-track="home">
+<li>Owns the home, and who else decides on house projects</li>
+<li>Power company and the usual monthly bill</li>
+<li>Roof age and any wind or hail wear</li>
+<li>Interest in battery backup for outages and evenings</li>
+<li>Financing fit for the project</li>
+<li>Best time when every decision maker is home</li>
+</ol>
+<ol class="sr-gates" data-track="biz" hidden>
+<li>Owns the building or holds the roof lease</li>
+<li>Roof size, roof type and roof age</li>
+<li>Monthly power spend and peak demand charges</li>
+<li>Who signs: owner, finance lead or facilities lead</li>
+<li>Best time for the engineering call</li>
+</ol>
+<div class="sr-heads"><p class="eyebrow">The 10-second heads-up your closer hears</p><blockquote data-s="heads">New lead who asked for a call, in Scottsdale. Owns the home. Roof about 3,420 square feet, 34.2 squares, 4/12 pitch, about 1,960 sun hours a year, room for about 46 panels. Connecting now.</blockquote><p class="sr-small" data-s="headsnote">Level 2 · Live Transfer With a 10-Second Heads-Up. If nobody picks up, AVA comes back to the homeowner and books the time.</p></div>
+<p class="sr-works">Works with Google Solar API · Google Maps · Google Calendar · ServiceTitan · Jobber · HubSpot · Salesforce</p>
+<div class="sr-geo" id="solar-compare">
+<h3>Solar setter room, side by side</h3>
+<div class="sr-tw"><table>
+<caption class="sr-sr">How three ways to call back solar leads compare</caption>
+<thead><tr><th scope="col">What you get</th><th scope="col">In-house setter room</th><th scope="col">Outside call center</th><th scope="col">AI100X shared company brain</th></tr></thead>
+<tbody>
+<tr><th scope="row">How you pay</th><td data-label="In-house setter room">Hourly pay plus bonuses per appointment</td><td data-label="Outside call center">Monthly contract</td><td data-label="AI100X shared company brain">$497/month + talk time, month to month</td></tr>
+<tr><th scope="row">Callback speed</th><td data-label="In-house setter room">When a setter is free</td><td data-label="Outside call center">When an agent is free</td><td data-label="AI100X shared company brain">About 5 seconds, any hour</td></tr>
+<tr><th scope="row">Sees the roof first</td><td data-label="In-house setter room">Looks it up by hand</td><td data-label="Outside call center">Usually not</td><td data-label="AI100X shared company brain">Roof size, squares, pitch and sun hours before the first ring</td></tr>
+<tr><th scope="row">Nights and weekends</td><td data-label="In-house setter room">Extra shifts</td><td data-label="Outside call center">Extra cost</td><td data-label="AI100X shared company brain">Covered</td></tr>
+<tr><th scope="row">Getting your closer</td><td data-label="In-house setter room">Walk over or call back</td><td data-label="Outside call center">Message left</td><td data-label="AI100X shared company brain">Live Transfer With a 10-Second Heads-Up</td></tr>
+<tr><th scope="row">Your phone number</th><td data-label="In-house setter room">Yours</td><td data-label="Outside call center">Often theirs</td><td data-label="AI100X shared company brain">Keep your existing phone number</td></tr>
+<tr><th scope="row">Dashboards</th><td data-label="In-house setter room">Spreadsheets</td><td data-label="Outside call center">Their reports</td><td data-label="AI100X shared company brain">Basic Dashboard included free · Office &amp; Pro Executive Command Dashboards: Custom build · scoped on your call</td></tr>
+</tbody></table></div>
+<p class="sr-small">Want a plan for the whole office first? Start with the $250 Pro AI Setup Consultation.</p>
+</div>
+</div></section>
+<section class="band b-stone"><div class="wrap">
+<p class="eyebrow">How to set it up</p>
+<h2 class="mt">Five steps to call every new lead in seconds.</h2>
+<ol class="steps">
+<li><div><h3>Add a call consent box to every form</h3><p>One plain line: "Yes, call or text me about my request." The lead checks it before sending.</p></div></li>
+<li><div><h3>Send form leads straight to your callback line</h3><p>Web forms, ad forms and landing pages all point to one place, so no lead sits in an inbox.</p></div></li>
+<li><div><h3>Write down what a good first call sounds like</h3><p>Who you are, why you are calling, and the three questions you always ask. We build AVA around it.</p></div></li>
+<li><div><h3>Pick when your team takes over</h3><p>Big jobs, upset callers or VIPs can go to a person with Live Transfer With a 10-Second Heads-Up.</p></div></li>
+<li><div><h3>Read the summary after each call</h3><p>Check what was booked, what was asked and which ad the lead came from. Then spend more on the ads that book.</p></div></li>
+</ol>
+</div></section>
 <section class="band b-obs"><div class="wrap">
 <p class="eyebrow">Consented callback timeline</p>
 <h2 class="mt">From form sent to time booked, step by step.</h2>
@@ -263,17 +385,6 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 <li><span class="t">1m</span><div><h3>AVA asks your questions</h3><p>What the job is, where it is, and when they are free. AVA answers common questions from your hours, service area and prices.</p></div></li>
 <li class="done-booked"><span class="t">3m</span><div><h3>AVA books a time on your calendar</h3><p>The lead gets a text with the time. Want a person? AVA uses Live Transfer With a 10-Second Heads-Up to bring your team on the line.</p><span class="tag">Booked</span></div></li>
 <li><span class="t">3m+</span><div><h3>Your team gets the summary</h3><p>Name, number, the job, and the booked time land on your screen and in a text, right after the call.</p></div></li>
-</ol>
-</div></section>
-<section class="band b-stone"><div class="wrap">
-<p class="eyebrow">How to set it up</p>
-<h2 class="mt">Five steps to call every new lead in seconds.</h2>
-<ol class="steps">
-<li><div><h3>Add a call consent box to every form</h3><p>One plain line: "Yes, call or text me about my request." The lead checks it before sending.</p></div></li>
-<li><div><h3>Send form leads straight to your callback line</h3><p>Web forms, ad forms and landing pages all point to one place, so no lead sits in an inbox.</p></div></li>
-<li><div><h3>Write down what a good first call sounds like</h3><p>Who you are, why you are calling, and the three questions you always ask. We build AVA around it.</p></div></li>
-<li><div><h3>Pick when your team takes over</h3><p>Big jobs, upset callers or VIPs can go to a person with Live Transfer With a 10-Second Heads-Up.</p></div></li>
-<li><div><h3>Read the summary after each call</h3><p>Check what was booked, what was asked and which ad the lead came from. Then spend more on the ads that book.</p></div></li>
 </ol>
 </div></section>
 <section class="band b-white"><div class="wrap">
@@ -390,6 +501,91 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
     var i=0;show(0);b.textContent='Playing…';
     t=setInterval(function(){i++;if(i>=items.length){clearInterval(t);b.textContent='Play it again';return}show(i)},900);
   });
+})();
+</script>
+<script>
+(function(){
+  var S=document.getElementById('roof-check');if(!S)return;
+  var API='https://aivoiceagency.ai/api/',KIT='https://aivoiceagency.ai/assets/js/google-attribution-kit.js?v=20261214b';
+  var data=S.querySelector('.sr-data'),stage=S.querySelector('.sr-stage'),mount=S.querySelector('.sr-mount'),cap=S.querySelector('.sr-cap'),draw=S.querySelector('.sr-draw');
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,phone=window.matchMedia&&window.matchMedia('(max-width: 767px)').matches;
+  var status=null,map3d=null,lib=null,booting=false,seq=0,kitP=null,biz=false;
+  function el(s){return S.querySelector('[data-s="'+s+'"]')}
+  function n(x){return Number(x||0).toLocaleString('en-US')}
+  function post(path,body){return fetch(API+path,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return null})}
+  function kit(){if(window.GoogleAttributionKit)return Promise.resolve();if(kitP)return kitP;kitP=new Promise(function(ok){var s=document.createElement('script');s.src=KIT;s.async=true;s.onload=ok;s.onerror=ok;document.head.appendChild(s)});return kitP}
+  function track(t){biz=t==='biz';S.querySelectorAll('.sr-t').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-track')===t))});S.querySelectorAll('.sr-gates').forEach(function(o){o.hidden=o.getAttribute('data-track')!==t})}
+  function heads(r,city){
+    var who=biz?'Runs the business in '+city+'.':'Owns the home in '+city+'.';
+    el('heads').textContent='New lead who asked for a call, '+(biz?'for a business building':'for a home')+'. '+who+' Roof about '+n(r.roofSqFt)+' square feet, '+r.roofingSquares+' squares, '+(r.pitchLabel==='Flat'?'flat roof':r.pitchLabel+' pitch')+', about '+n(r.sunshineHours)+' sun hours a year, room for about '+n(r.maxPanels)+' panels. Connecting now.';
+    el('headsnote').textContent=biz?'Level 3 · Smart AI Live Transfer. The heads-up is built for that call before your team connects.':'Level 2 · Live Transfer With a 10-Second Heads-Up. If nobody picks up, AVA comes back to the homeowner and books the time.';
+  }
+  function show(r,city){
+    if(!r||!r.ok)return;
+    S.querySelector('.sr-label').textContent=r.label||city;
+    el('roofSqFt').textContent=n(r.roofSqFt)+' sq ft';el('roofingSquares').textContent=r.roofingSquares;el('pitchLabel').textContent=r.pitchLabel;el('sunshineHours').textContent=n(r.sunshineHours);el('maxPanels').textContent=n(r.maxPanels);
+    S.querySelector('.sr-ex').hidden=!r.example;
+    var on=Math.max(3,Math.min(10,Math.round((r.maxPanels||10)/5)));S.querySelectorAll('.sr-panels rect').forEach(function(x,i){x.style.opacity=i<on?'.95':'.15'});
+    if(!still){var sun=S.querySelector('.sr-sun');if(sun)sun.style.transform='translateX('+Math.round(Math.min(220,(r.sunshineHours||1500)/12-100))+'px)'}
+    heads(r,city);
+    if(!r.example)kit().then(function(){if(window.GoogleAttributionKit)window.GoogleAttributionKit.dataChip(data,{prefix:'Data:',brand:'Google Maps'})});
+    else{var c=data.querySelector('.gak-chip');if(c)c.remove()}
+  }
+  function wx(w){
+    if(!w||!w.ok){el('wx').textContent='';return}
+    var a=w.alerts||{},storm=a.hail||(w.windGustMph>=28);
+    el('wx').textContent=(storm?'Storm watch: ':'Weather now: ')+(w.say||((w.label||'')+' '+(w.temperatureF||'')+'°F'))+(storm?' AVA mentions the storm and asks about roof wear.':'');
+  }
+  function drawn(){if(mount){mount.hidden=true;mount.innerHTML=''}draw.style.visibility='visible';map3d=null;cap.textContent=''+'Drawn roof · typical example for the area'}
+  function video(v,place){
+    var src=phone?(v.portrait||v.landscape):(v.landscape||v.portrait);if(!src)return false;
+    mount.innerHTML='';var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.loop=true;vid.preload='metadata';vid.src=src;
+    var poster=phone?v.posterPortrait:v.posterLandscape;if(poster)vid.poster=poster;if(!still)vid.autoplay=true;else vid.controls=true;
+    mount.appendChild(vid);mount.hidden=false;draw.style.visibility='hidden';map3d=null;cap.textContent='';
+    cap.textContent='Photorealistic aerial view of '+place+' provided by ';var gb=document.createElement('strong');gb.setAttribute('translate','no');gb.textContent='Google Maps';cap.appendChild(gb);cap.appendChild(document.createTextNode('.'));
+    return true;
+  }
+  function orbit(lat,lng,label){
+    if(!status||!status.browserKey)return drawn();
+    function go(){
+      try{
+        var cam={center:{lat:lat,lng:lng,altitude:30},range:biz?900:420,tilt:62,heading:20};
+        map3d.center=cam.center;map3d.range=cam.range;map3d.tilt=cam.tilt;map3d.heading=cam.heading;
+        if(!still)map3d.flyCameraAround({camera:cam,durationMillis:4800,rounds:1});
+        draw.style.visibility='hidden';mount.hidden=false;
+        cap.textContent='3D view of '+label+' · ';var b=document.createElement('span');b.setAttribute('translate','no');b.style.fontWeight='600';b.textContent='Google Maps';cap.appendChild(b);
+      }catch(e){drawn()}
+    }
+    if(map3d&&lib)return go();
+    if(booting)return;booting=true;
+    var cb='__srmap'+Date.now();
+    window[cb]=function(){google.maps.importLibrary('maps3d').then(function(l){lib=l;mount.innerHTML='';
+      var m=new l.Map3DElement({center:{lat:lat,lng:lng,altitude:30},range:600,tilt:62,heading:20,mode:'HYBRID'});
+      m.setAttribute('gesture-handling','COOPERATIVE');m.setAttribute('max-memory-megabytes',phone?'256':'512');if(phone)m.setAttribute('quality-mode','PERFORMANCE');
+      mount.appendChild(m);map3d=m;booting=false;go()}).catch(function(){booting=false;drawn()})};
+    var s=document.createElement('script');s.async=true;s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(status.browserKey)+'&v=beta&libraries=maps3d&loading=async&callback='+cb;s.onerror=function(){booting=false;drawn()};document.head.appendChild(s);
+  }
+  function pick(b){
+    S.querySelectorAll('.sr-p').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    track(b.getAttribute('data-biz')?'biz':'home');
+    var my=++seq,city=b.getAttribute('data-city'),lat=+b.getAttribute('data-lat'),lng=+b.getAttribute('data-lng');
+    post('maps-twist',{action:'solar',preset:b.getAttribute('data-k')}).then(function(r){if(my===seq)show(r,city)});
+    post('google-pro-suite',{action:'weather_surge',metro:b.getAttribute('data-metro')}).then(function(w){if(my===seq)wx(w)});
+    if(status&&status.browserKey)orbit(lat,lng,city);else drawn();
+    try{window.dispatchEvent(new CustomEvent('ava:track',{detail:{event:'google_map_3d_twist',box:'solar_roof',choice:b.getAttribute('data-k')}}))}catch(e){}
+  }
+  S.querySelectorAll('.sr-p').forEach(function(b){b.addEventListener('click',function(){pick(b)})});
+  S.querySelectorAll('.sr-t').forEach(function(b){b.addEventListener('click',function(){track(b.getAttribute('data-track'));var p=S.querySelector('.sr-p[aria-pressed="true"]');if(p){var c=p.getAttribute('data-city');post('maps-twist',{action:'solar',preset:p.getAttribute('data-k')}).then(function(x){heads(x&&x.ok?x:{roofSqFt:0,roofingSquares:'0',pitchLabel:'',sunshineHours:0,maxPanels:0},c)})}})});
+  S.querySelector('.sr-own').addEventListener('submit',function(e){
+    e.preventDefault();var v=String(S.querySelector('#sr-addr').value||'').trim();if(v.length<6)return;
+    var my=++seq;S.querySelectorAll('.sr-p').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    post('maps-twist',{action:'solar',address:v}).then(function(r){
+      if(my!==seq||!r)return;var city=(r.label||v).split(',').slice(-3,-2)[0]||v;show(r,String(city).trim());
+      if(r.live&&isFinite(r.lat)){post('google-pro-suite',{action:'weather_surge',lat:r.lat,lng:r.lng,label:city}).then(function(w){if(my===seq)wx(w)})}else el('wx').textContent='';
+      if(r.live){post('google-pro-suite',{action:'aerial_drone_view',address:v}).then(function(a){if(my!==seq)return;if(a&&a.found&&a.video&&video(a.video,v)){try{window.dispatchEvent(new CustomEvent('ava:track',{detail:{event:'aerial_drone_play',box:'solar_roof'}}))}catch(e){}}else if(isFinite(r.lat))orbit(r.lat,r.lng,r.label||v);else drawn()})}else drawn();
+    });
+  });
+  fetch(API+'google-pro-suite',{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){status=j||{};var b=S.querySelector('.sr-p[aria-pressed="true"]');if(b)pick(b)}).catch(function(){status={};var b=S.querySelector('.sr-p[aria-pressed="true"]');if(b)pick(b)});
 })();
 </script>
 </body>
