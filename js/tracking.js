@@ -32,7 +32,7 @@
    *   - ?notrack=1 in the URL        one-shot opt-out; also PERSISTS the flag
    * When NOTRACK holds, no tag ever initializes and fb() / ga() are no-ops —
    * the page itself is untouched.                                           */
-  var PROD_HOSTS = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
+  var PROD_HOSTS = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'aichauffeur.ai', 'www.aichauffeur.ai', 'ai100x.ai', 'www.ai100x.ai'];
   var NOTRACK = (function () {
     if (PROD_HOSTS.indexOf(location.hostname) === -1) return true;
     try {
@@ -45,6 +45,12 @@
     } catch (e) { /* storage/URL blocked — fall through to the bot check */ }
     return navigator.webdriver === true;
   })();
+
+  /* ------------------------------------------ 2027 ANALYTICS ADD-ON ---- */
+  /* assets/js/ava-analytics-2027.js: AI-referral attribution, cross-domain linker,
+   * 2027 key events. Loaded from this file's own host (ai100x.ai pages load this
+   * spine from aivoiceagency.ai), async, skipped entirely under NOTRACK.        */
+  try { if (!NOTRACK || window.__AVA_ANALYTICS_TEST__) { var a27 = document.createElement('script'); a27.async = true; a27.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/assets/js/ava-analytics-2027.js?v=20261214'; document.head.appendChild(a27); } } catch (e) {}
 
   /* -------------------------------------------- /booked QUERY SCRUB ------ */
   /* The GHL post-booking redirect may carry query params. Strip them BEFORE
@@ -69,13 +75,15 @@
       window.dataLayer = window.dataLayer || [];
       window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
+      /* one GA4 session across the three sites (Dec 14 2026) */
+      window.gtag('set', 'linker', { domains: ['aivoiceagency.ai', 'ai100x.ai', 'aichauffeur.ai'], accept_incoming: true });
       window.gtag('config', GA4_ID);
     }
   } catch (e) { /* tracking must never break the page */ }
 
   /* --------------------------------------------------------- META PIXEL -- */
   try {
-    if (!NOTRACK && !isPlaceholder(META_PIXEL_ID) && !window.fbq) {
+    if (!NOTRACK && !isPlaceholder(META_PIXEL_ID) && !window.fbq && !/(^|\.)ai100x\.ai$/.test(location.hostname)) { /* GA4 only on ai100x.ai */
       !function (f, b, e, v, n, t, s) {
         if (f.fbq) return; n = f.fbq = function () {
           n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
@@ -97,7 +105,9 @@
    * script the aichauffeur.ai pages carry in their <head>; it rides here
    * because this is the ONE tracking file. No ID: the project serves it.   */
   try {
-    if (!NOTRACK) {
+    /* ai100x.ai pages load this file from aivoiceagency.ai; the page counter path is
+     * per-project, so it stays on the aivoiceagency.ai host only (no 404 on ai100x.ai). */
+    if (!NOTRACK && !/(^|\.)ai100x\.ai$/.test(location.hostname)) {
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
       if (!document.querySelector('script[src^="/_vercel/insights/script.js"]')) {
         var vs = document.createElement('script');

@@ -85,12 +85,24 @@ def book_page(text, host):
 BRAND_JS = """<!-- BOOK:BRAND -->
 <script>
 /* ONE FUNNEL (tools/book_brand.py). A visitor who lands with ?brand=ava|aic|ai100x
-   books under that brand; anyone else books under this site's own. Runs before
-   the calendar is fetched, so the widget is only ever requested once. */
+   books under that brand; anyone else books under this site's own. The page's own
+   utm_source, utm_medium, utm_term and ai_referral_engine (set by
+   assets/js/ava-analytics-2027.js) ride into the calendar so the booking form's
+   hidden fields record where the lead came from. */
 (function(){
-  var m = /[?&]brand=(ava|aic|ai100x)(?:&|$)/.exec(location.search);
-  if (!m || m[1] === '%(brand)s') return;
-  var swap = function(u){ return u.replace(/brand=%(brand)s/, 'brand=' + m[1]).replace(/utm_content=%(brand)s/, 'utm_content=' + m[1]); };
+  var q = new URLSearchParams(location.search);
+  var m = /^(ava|aic|ai100x)$/.exec(q.get('brand') || '');
+  var b = m && m[1] !== '%(brand)s' ? m[1] : null;
+  var keep = ['utm_source', 'utm_medium', 'utm_term', 'ai_referral_engine'].filter(function(k){ return q.get(k); });
+  if (!b && !keep.length) return;
+  var swap = function(u){
+    if (b) u = u.replace(/brand=%(brand)s/, 'brand=' + b).replace(/utm_content=%(brand)s/, 'utm_content=' + b);
+    keep.forEach(function(k){
+      var v = encodeURIComponent(q.get(k)), re = new RegExp('([?&])' + k + '=[^&]*');
+      u = re.test(u) ? u.replace(re, '$1' + k + '=' + v) : u + (u.indexOf('?') > -1 ? '&' : '?') + k + '=' + v;
+    });
+    return u;
+  };
   var nodes = document.querySelectorAll('iframe[src*="widget/booking"],iframe[data-src*="widget/booking"],a[href*="widget/booking"]');
   for (var i = 0; i < nodes.length; i++) {
     var n = nodes[i];

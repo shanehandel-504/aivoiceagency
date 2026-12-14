@@ -319,6 +319,9 @@ PAGES = [
     # SEO-RECOVERY v1 (2026-10-17) — the pricing page the engines can quote. Born
     # with every BRIDGE marker in place, so `kind` only names its family.
     dict(f='pricing/index.html',                           kind='circulant', trail=[('Pricing', None)], jsonld=True),
+    # Dec 14 2026 lane 2: free owner calculator. Kit chrome, no BRIDGE markers, so
+    # home2027 only stamps the cache token (and a FOOTER region if one is ever added).
+    dict(f='tools/storm-weather-call-surge-readiness/index.html', kind='home2027', trail=None),
 ]
 # RUN 3 TRADE PAGES (Oct 31): a city-trade page whose trade has a national page links its
 # trade crumb up to it. Dental and roofing have no national page and stay unlinked.
@@ -348,6 +351,7 @@ VERSION_ONLY = [
     # surfaces keep hand-authored chrome, but they consume shared first-party
     # assets and therefore must participate in cache armor.
     'ai100x/cockpit/index.html',
+    'ai100x/tools/shop-speed-and-missed-call-leak-audit/index.html',  # Dec 14 2026 lane 2: ai100x owner calculator, own chrome
     'chatgpt-example/index.html',
     'cockpit/index.html',
     'legacy/index-funnel-v2-2026-07-14.html',

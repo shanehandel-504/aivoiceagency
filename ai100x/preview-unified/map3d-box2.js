@@ -5,7 +5,9 @@
    the page) the Google 3D map loads lazily, only when the box is near the screen or tapped:
    <gmp-map-3d>, cooperative gestures so a thumb scroll never gets trapped, a 256 MB memory
    cap on phones, flyCameraTo on every pick and a short flyCameraAround settle.
-   Typed lookups go through /api/maps-quote (15 an hour per visitor, server side). */
+   Typed lookups go through /api/maps-quote (15 an hour per visitor, server side).
+   Dec 14 2026: the two Google map pills at the end of this file (.gps markup in the page) call
+   /api/google-pro-suite. Same file serves ai100x.ai from ai100x/preview-unified/map3d-box2.js; keep both identical. */
 (function () {
   'use strict';
   var box = document.getElementById('livecheck'), cfgEl = document.getElementById('lq-data');
@@ -69,6 +71,7 @@
     if (booting || !server.browserKey) return;
     booting = true;
     var cb = '__t27map' + Date.now();
+    var loaded = window.google && google.maps && google.maps.importLibrary; /* the map pills may have loaded it already */
     window[cb] = function () {
       google.maps.importLibrary('maps3d').then(function (l) {
         lib = l;
@@ -82,6 +85,7 @@
         map3d = el; booting = false; then();
       }).catch(function () { booting = false; });
     };
+    if (loaded) { window[cb](); return; }
     var s = document.createElement('script');
     s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(server.browserKey) + '&v=beta&libraries=maps3d&loading=async&callback=' + cb;
     s.async = true; s.onerror = function () { booting = false; };
@@ -231,5 +235,158 @@
       xOut.innerHTML = curbSvg(t.addr) + '<p>Drawn preview. The real 360° street photo turns on at launch.</p>';
     }
     btns.forEach(function (b) { b.addEventListener('click', function () { run(b.getAttribute('data-x')); }); });
+  })();
+  /* ---- Google map pills (Dec 14 2026): 3D Aerial Drone View · Live Weather & Roof Surge ----
+     Markup lives in the page (.gps, data-api = /api/google-pro-suite, data-kit = the attribution kit).
+     Nothing loads until a pill is tapped: then one status read and one lookup, the attribution kit,
+     and (only with a browser map key) the Maps JS 3D library. The card's full height is drawn on the
+     tap itself, and the answer fills it in place, so the layout never moves after the tap.
+     No map key: the endpoint answers from its preset, marked "Typical example". The aerial pill then
+     shows a drawn still frame, never Google imagery. Every card carries Source: Google Maps (or the
+     source the endpoint names) bottom-right, inside the card. Taps fire window 'ava:track' events. */
+  (function () {
+    var G = box.querySelector('.gps'); if (!G) return;
+    var API = G.getAttribute('data-api'), KIT = G.getAttribute('data-kit');
+    var pills = [].slice.call(G.querySelectorAll('[data-pill]')), out = G.querySelector('.gps-out');
+    var statusP = null, kitP = null, mapsP = null, seq = 0;
+    function track(d) { try { window.dispatchEvent(new CustomEvent('ava:track', { detail: d })); } catch (e) {} }
+    function getJ(url, ms) {
+      var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, ms || 7000) : 0;
+      return fetch(url, { credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('http'); return r.json(); });
+    }
+    function status() { if (!statusP) statusP = getJ(API, 4000).catch(function () { return { ok: false, live: false, browserMaps: false }; }); return statusP; }
+    function kit() {
+      if (window.GoogleAttributionKit) return Promise.resolve(window.GoogleAttributionKit);
+      if (!kitP) kitP = new Promise(function (ok) {
+        var s = document.createElement('script'); s.src = KIT; s.async = true;
+        s.onload = function () { ok(window.GoogleAttributionKit || null); }; s.onerror = function () { ok(null); };
+        document.head.appendChild(s);
+      });
+      return kitP;
+    }
+    function chip(card, brand) {
+      var K = window.GoogleAttributionKit;
+      if (K) return K.dataChip(card, { prefix: 'Source:', brand: brand || 'Google Maps' });
+      var old = card.querySelector('.gak-chip'); if (old) old.remove();
+      var el = document.createElement('div'); el.className = 'gak-chip';
+      el.innerHTML = '<span>Source:</span> <span translate="no" class="gak-brand">' + esc(brand || 'Google Maps') + '</span>';
+      card.appendChild(el); return el;
+    }
+    function maps(key) {
+      if (window.google && google.maps && google.maps.importLibrary) return google.maps.importLibrary('maps3d');
+      if (!mapsP) mapsP = new Promise(function (ok, no) {
+        var cb = '__gpsMaps' + Date.now(), t = setTimeout(no, 10000);
+        window[cb] = function () { clearTimeout(t); google.maps.importLibrary('maps3d').then(ok, no); };
+        var s = document.createElement('script');
+        s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=beta&libraries=maps3d&loading=async&callback=' + cb;
+        s.async = true; s.onerror = function () { clearTimeout(t); no(); }; document.head.appendChild(s);
+      });
+      mapsP.catch(function () { mapsP = null; });
+      return mapsP;
+    }
+    function isoBox(x, y, w, h, cls) { /* one iso block: left, right, top faces */
+      var d = w / 2, e = w / 4;
+      return '<polygon class="' + cls + ' l" points="' + [x - d, y, x, y + e, x, y + e - h, x - d, y - h].join(',') + '"/>' +
+        '<polygon class="' + cls + ' r" points="' + [x + d, y, x, y + e, x, y + e - h, x + d, y - h].join(',') + '"/>' +
+        '<polygon class="' + cls + ' t" points="' + [x, y - e - h, x + d, y - h, x, y + e - h, x - d, y - h].join(',') + '"/>';
+    }
+    function stillFrame(label) { /* a drawn flyover still: no photo, no Google imagery */
+      var b = '', blocks = [[120, 150, 34, 26], [158, 126, 30, 40], [242, 126, 30, 34], [280, 150, 34, 22], [158, 176, 30, 18], [242, 176, 30, 28], [120, 104, 26, 16], [280, 104, 26, 20], [200, 210, 30, 14]];
+      blocks.forEach(function (k) { b += isoBox(k[0], k[1], k[2], k[3], 'gb'); });
+      return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawn flyover of ' + esc(label) + ', a typical example">' +
+        '<rect width="400" height="300" class="gsky"/><polygon class="gground" points="200,62 384,154 200,246 16,154"/>' +
+        '<path class="gst" d="M108 98L292 190M108 210L292 118M154 75L338 167M62 167L246 75"/>' + b + isoBox(200, 150, 38, 64, 'gt') +
+        '<ellipse class="gorbit" cx="200" cy="140" rx="104" ry="48"/>' +
+        '<polygon class="gcone" points="290,116 206,104 214,136"/><g class="gdrone" transform="translate(292 116)"><rect x="-7" y="-4" width="14" height="8"/><path d="M-13 -8h8M5 -8h8M-9 -8v4M9 -8v4"/></g>' +
+        '<g class="gpin" transform="translate(200 72)"><circle r="5"/></g></svg>';
+    }
+    function where() { /* the caller the box shows right now */
+      var p = C.presets[first] || {};
+      return last && last.addr ? last : { addr: p.addr || C.shop.label, lat: p.lat != null ? p.lat : C.shop.lat, lng: p.lng != null ? p.lng : C.shop.lng };
+    }
+    function skeleton(kind, place) {
+      out.innerHTML = '<div class="gps-card" data-kind="' + kind + '"><div class="gps-top"><span class="gps-tag"><i></i>Checking…</span><span class="gps-place">' + esc(place) + '</span></div>' +
+        '<div class="gps-media' + (kind === 'aerial' ? '' : ' data') + '"><p class="gps-wait">Looking it up…</p></div><p class="gps-cap"></p></div>';
+      var card = out.firstChild; chip(card, 'Google Maps'); return card;
+    }
+    function top(card, j, place) {
+      card.querySelector('.gps-top').innerHTML = (j.example ? '<span class="gps-tag"><i></i>Typical example</span>' : '<span class="gps-tag live"><i></i>Live now</span>') +
+        '<span class="gps-place">' + esc(place) + '</span>';
+    }
+    /* the endpoint's own presets, used only if it cannot be reached */
+    function fallback(action, t) {
+      if (action === 'aerial') return { ok: true, action: 'aerial', example: true, found: false, place: t.addr, attribution: 'Google Maps' };
+      return { ok: true, action: 'weather', example: true, source: 'preset', attribution: 'Google Maps', label: t.addr, temperatureF: 24, feelsLikeF: 15,
+        conditionText: 'Light snow', snow: true, rain: false, wind: false, windGustMph: 21, alerts: { hail: false, freeze: true, heat: false }, alertTitles: ['Hard freeze warning'] };
+    }
+    function aerial(card, j, t, st, my) {
+      var media = card.querySelector('.gps-media'), cap = card.querySelector('.gps-cap'), place = j.place || t.addr;
+      top(card, j, place);
+      if (j.video && (j.video.landscape || j.video.portrait)) { /* Google's ready-made aerial video */
+        var src = phone ? (j.video.portrait || j.video.landscape) : (j.video.landscape || j.video.portrait);
+        var poster = phone ? (j.video.posterPortrait || j.video.posterLandscape) : (j.video.posterLandscape || j.video.posterPortrait);
+        var v = document.createElement('video');
+        v.className = 'gps-media'; v.muted = true; v.loop = true; v.controls = true; v.playsInline = true;
+        v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('preload', 'metadata');
+        if (poster) v.poster = poster; v.src = src;
+        v.addEventListener('playing', function once() { v.removeEventListener('playing', once); track({ event: 'aerial_drone_play', pill: 'aerial_drone_view' }); });
+        media.replaceWith(v); cap.remove();
+        var K = window.GoogleAttributionKit;
+        if (K) K.aerialCaption(v, place);
+        else { var p = document.createElement('p'); p.className = 'gak-aerial'; p.innerHTML = 'Photorealistic aerial view of ' + esc(place) + ' provided by <span translate="no">Google Maps</span>.'; v.insertAdjacentElement('afterend', p); }
+        chip(card, j.attribution);
+        if (!rm) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        return;
+      }
+      if (st.browserMaps && st.browserKey && t.lat != null) { /* no video: Google's 3D map, orbiting the place */
+        media.innerHTML = '<p class="gps-wait">Loading the 3D view…</p>';
+        cap.textContent = '3D view of ' + place + '. Drag to look around.';
+        chip(card, 'Google Maps');
+        maps(st.browserKey).then(function (L) {
+          if (my !== seq) return;
+          var cam = { center: { lat: t.lat, lng: t.lng, altitude: 0 }, range: 900, tilt: 67, heading: 0 };
+          var m = new L.Map3DElement(Object.assign({ mode: 'HYBRID' }, cam));
+          try { m.setAttribute('gesture-handling', 'COOPERATIVE'); m.setAttribute('max-memory-megabytes', phone ? '256' : '512'); if (phone) m.setAttribute('quality-mode', 'PERFORMANCE'); } catch (e) {}
+          media.innerHTML = ''; media.appendChild(m);
+          var went = false;
+          function go() { if (went || rm || my !== seq) return; went = true; try { m.flyCameraAround({ camera: cam, durationMillis: 16000, rounds: 1 }); track({ event: 'aerial_drone_play', pill: 'aerial_drone_view' }); } catch (e) {} }
+          m.addEventListener('gmp-steadychange', function (e) { if (e && e.isSteady) go(); });
+          setTimeout(go, 4000);
+        }).catch(function () { if (my !== seq) return; media.innerHTML = stillFrame(place); cap.textContent = 'Drawn view of ' + place + '.'; var gc2 = card.querySelector('.gak-chip'); if (gc2) gc2.remove(); });
+        return;
+      }
+      media.innerHTML = stillFrame(place);
+      cap.textContent = j.example ? 'Drawn flyover, a typical example. Real aerial video plays here for places Google has filmed.'
+        : 'Drawn view. A real aerial video plays here for any address Google has filmed.';
+      var gc = card.querySelector('.gak-chip, .gps-src'); if (gc) gc.remove();
+    }
+    function weather(card, j, t) {
+      var label = j.label || t.addr, a = j.alerts || {}, why = [];
+      if (a.hail) why.push('hail'); if (j.wind) why.push('high wind'); if (a.freeze) why.push('hard freeze'); if (j.snow) why.push('snow'); if (a.heat) why.push('heat');
+      top(card, j, label);
+      var titles = (j.alertTitles || []).slice(0, 2).join(' · ');
+      card.querySelector('.gps-media').innerHTML = '<div class="gps-wx"><b class="gps-temp">' + esc(j.temperatureF) + '°F</b><span><b>' + esc(j.conditionText || '') + '</b>Feels like ' + esc(j.feelsLikeF) + '°F · Gusts ' + esc(j.windGustMph) + ' mph</span></div>' +
+        '<p class="gps-al">' + (titles ? 'Active now: ' + esc(titles) : 'No weather warnings right now.') + '</p>' +
+        (why.length ? '<p class="gps-surge on"><b>Roof surge watch: on</b> · ' + esc(why.join(', ')) + '. Roof and furnace calls come in a rush. AVA answers the extra calls at the same time.</p>'
+          : '<p class="gps-surge"><b>Roof surge watch: calm</b>. When hail, wind or a hard freeze hits, AVA answers the rush of roof and furnace calls at the same time.</p>');
+      card.querySelector('.gps-cap').textContent = j.example ? 'Live readings fill in for the caller’s own town.' : 'Weather right now near ' + label + '.';
+      chip(card, j.attribution);
+    }
+    function tap(b) {
+      var name = b.getAttribute('data-pill'), action = name === 'weather_surge' ? 'weather' : 'aerial', my = ++seq, t = where();
+      var wx = t.lat != null ? t : { addr: C.shop.label, lat: C.shop.lat, lng: C.shop.lng }; /* a typed address has no point yet: use the shop's town */
+      track({ event: 'google_map_3d_twist', pill: name });
+      pills.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var q = action === 'aerial' ? '?action=aerial_drone_view&address=' + encodeURIComponent(t.addr)
+        : '?action=weather_surge&lat=' + wx.lat + '&lng=' + wx.lng + '&label=' + encodeURIComponent(wx.addr);
+      if (action === 'weather') t = wx;
+      var card = skeleton(action, t.addr);
+      Promise.all([status(), getJ(API + q, 8000).catch(function () { return fallback(action, t); }), kit()]).then(function (r) {
+        if (my !== seq) return;
+        var j = r[1] && r[1].ok ? r[1] : fallback(action, t);
+        if (action === 'aerial') aerial(card, j, t, r[0] || {}, my); else weather(card, j, t);
+      });
+    }
+    pills.forEach(function (b) { b.addEventListener('click', function () { tap(b); }); });
   })();
 })();
