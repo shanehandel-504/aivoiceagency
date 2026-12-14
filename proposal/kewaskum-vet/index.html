@@ -124,12 +124,16 @@ button,textarea{font:inherit;color:inherit}
 .answer:empty{display:none}
 .answer .src{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 
+.consult-band{border-top:1px solid var(--line);background:var(--tint);padding:32px 0 40px}
+.consult-band h2{font-size:20px;font-weight:700;margin:6px 0}
+.consult-band p{color:var(--body);max-width:62ch;font-size:15px}
+.maps-list li strong{color:var(--ink)}
 .foot{background:var(--obsidian);color:#C9CED6;font-size:14px}
 .foot .wrap{padding-top:20px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 18px}
 .foot a{color:#FFFFFF;text-underline-offset:3px}
 
 @media (min-width:768px){
-  .doors-grid{grid-template-columns:repeat(3,1fr)}
+  .doors-grid{grid-template-columns:repeat(2,1fr)}
   .wrap{padding:0 32px}
 }
 @media (min-width:1024px){
@@ -164,21 +168,16 @@ button,textarea{font:inherit;color:inherit}
   <section class="doors-band" aria-labelledby="page-title">
     <div class="wrap">
       <h1 id="page-title">An AI phone agent that backs up your clinic team after hours and on busy lines.</h1>
-      <p class="lede">Three ways to start. Each one is month to month, and you keep your existing phone number.</p>
+      <p class="lede">Two ways to start. Each one is month to month, and you keep your existing phone number.</p>
       <div class="doors-grid" role="tablist" aria-label="Choose your starting point">
-        <button type="button" role="tab" class="door-tab" id="tab-door_1" data-door="door_1" aria-selected="false" aria-controls="summary-card" tabindex="-1">
-          <span class="eyebrow">Option 1 · Plan it first</span>
-          <strong class="door-price">$250 Pro AI Setup Consultation</strong>
-          <span class="door-desc">A working session and a written plan for your clinic's calls.</span>
-        </button>
         <button type="button" role="tab" class="door-tab" id="tab-door_2" data-door="door_2" aria-selected="true" aria-controls="summary-card" tabindex="0">
-          <span class="eyebrow">Option 2 · Vet After-Hours &amp; Overflow</span>
+          <span class="eyebrow">Option 1 · Vet After-Hours &amp; Overflow</span>
           <strong class="door-price">$497/month + talk time</strong>
-          <span class="door-desc">Nights, weekends and busy lines · Refill requests taken as messages</span>
+          <span class="door-desc">Month to month · Keep your existing phone number · Basic Dashboard included free · One-time setup scoped on your call</span>
         </button>
         <button type="button" role="tab" class="door-tab" id="tab-door_3" data-door="door_3" aria-selected="false" aria-controls="summary-card" tabindex="-1">
-          <span class="eyebrow">Option 3 · Multi-Agent Clinic Brain</span>
-          <strong class="door-price">Up to 10 AI phone agents</strong>
+          <span class="eyebrow">Option 2 · Multi-Agent Clinic Brain</span>
+          <strong class="door-price">Up to 10 AI phone agents on one shared brain</strong>
           <span class="door-desc">Front desk, refills, boarding and more on one shared brain · Custom build · scoped on your call</span>
         </button>
       </div>
@@ -188,13 +187,13 @@ button,textarea{font:inherit;color:inherit}
   <div class="wrap">
     <div class="bento">
       <div class="col">
-        <section class="card dark" aria-labelledby="audio-title">
+        <section class="card dark" aria-labelledby="audio-title" id="audio-card" hidden>
           <div class="orb-audio">
             <div class="orb-wrap"><canvas id="brand-orb" width="224" height="224" aria-hidden="true"></canvas></div>
             <div class="audio-copy">
-              <span class="eyebrow">Answers in about half a ring</span>
-              <h2 id="audio-title">Hear what your phone can sound like</h2>
-              <p>It picks up after-hours calls, weekends and busy lines, so your team can focus on the pets and people in front of them.</p>
+              <span class="eyebrow">Thursday 12:35 PM · staff meeting</span>
+              <h2 id="audio-title">Hear a Kewaskum Vet call during your staff meeting</h2>
+              <p>A pet owner calls for Cooper's refills and a wellness check. The AI phone agent takes the refill request as a message for your doctors to approve, reads the callback number back, and explains the emergency drive-time help.</p>
             </div>
           </div>
           <div class="player-row">
@@ -202,8 +201,7 @@ button,textarea{font:inherit;color:inherit}
             <span id="audio-time" class="audio-time" aria-live="off">0:00</span>
           </div>
           <audio id="proof-audio" preload="none">
-            <source src="/audio/samples/v4/dental.m4a" type="audio/mp4">
-            <source src="/audio/samples/v4/dental.mp3" type="audio/mpeg">
+            <source src="/assets/audio/kewaskum-vet-demo-call.mp3?v=1214k" type="audio/mpeg">
           </audio>
         </section>
 
@@ -242,12 +240,23 @@ button,textarea{font:inherit;color:inherit}
           </ol>
           <div id="tweak-note" class="tweak-note" hidden></div>
         </section>
+
+        <section class="card" aria-labelledby="maps-title">
+          <span class="eyebrow">Built around how your clinic runs</span>
+          <h2 id="maps-title"><span translate="no">Google Maps</span> &amp; Clinic Schedule Sync</h2>
+          <ul class="scope-bullets maps-list">
+            <li><strong>Live drive times after hours.</strong> Live <span translate="no">Google Maps</span> drive times to your 5 listed emergency hospitals: WVRC Grafton and Waukesha, BluePearl Port Washington and Glendale, and VEG Brookfield. The caller hears which one is closest right then.</li>
+            <li><strong>Your schedule, switched for you.</strong> Your Thursday 12:00 PM to 2:00 PM staff meeting and your holiday hours switch on automatically from <span translate="no">Google Calendar</span>.</li>
+            <li><strong>Zero disruption to your software.</strong> IDEXX Cornerstone, My Pet Page and MyVetStore keep running exactly as they do today.</li>
+          </ul>
+        </section>
+
       </div>
 
       <div class="col">
         <section class="card" id="summary-card" role="tabpanel" aria-labelledby="tab-door_2" aria-live="polite">
           <div class="summary-top">
-            <span class="eyebrow" id="door-tag">Option 2 · Vet After-Hours &amp; Overflow</span>
+            <span class="eyebrow" id="door-tag">Option 1 · Vet After-Hours &amp; Overflow</span>
             <h2 id="door-title">$497/month + talk time</h2>
           </div>
           <ul class="scope-bullets" id="door-lines"></ul>
@@ -289,6 +298,7 @@ button,textarea{font:inherit;color:inherit}
           <div class="sign-row">
             <a class="btn btn-accent" id="scope-cta" href="/book?brand=ava" data-event="book_click_dealroom">Lock Scope On Your Discovery Call</a>
             <span class="why">Nothing is charged on this page. Your scope is set with you on your Discovery Call.</span>
+            <a class="btn btn-outline" href="/proposal/kewaskum-vet/kewaskum-vet-one-page-plan.pdf" download data-event="pdf_download_dealroom">Download / Print 1-Page Clinic Summary (PDF)</a>
           </div>
         </section>
 
@@ -323,6 +333,14 @@ button,textarea{font:inherit;color:inherit}
       </div>
     </div>
   </div>
+
+  <section class="consult-band" aria-labelledby="consult-title">
+    <div class="wrap">
+      <span class="eyebrow">For existing clients and multi-location teams</span>
+      <h2 id="consult-title">$250 Pro AI Setup Consultation</h2>
+      <p>Want a working architecture session first? We map how calls reach each location today and hand you a written plan for after-hours calls, refill messages, booking and your Live Transfer levels.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
@@ -339,16 +357,8 @@ button,textarea{font:inherit;color:inherit}
   "use strict";
   /* Deal room config. No phone numbers or emails of the business are stored here. */
   var DOORS = {
-  "door_1": {
-    "tag": "Option 1 · Plan it first",
-    "title": "$250 Pro AI Setup Consultation",
-    "lines": [
-      "A working session on how calls reach your clinic today.",
-      "A written plan for after-hours calls, refill messages, booking and your Live Transfer levels."
-    ]
-  },
   "door_2": {
-    "tag": "Option 2 · Vet After-Hours & Overflow",
+    "tag": "Option 1 · Vet After-Hours & Overflow",
     "title": "$497/month + talk time",
     "lines": [
       "Month to month. Keep your existing phone number.",
@@ -359,7 +369,7 @@ button,textarea{font:inherit;color:inherit}
     ]
   },
   "door_3": {
-    "tag": "Option 3 · Multi-Agent Clinic Brain",
+    "tag": "Option 2 · Multi-Agent Clinic Brain",
     "title": "Multi-Agent Clinic Brain",
     "lines": [
       "$497/month + talk time runs one shared company brain for up to 10 AI phone agents.",
@@ -390,7 +400,7 @@ button,textarea{font:inherit;color:inherit}
       "prescription"
     ],
     "answer": "Refill requests are message-only. The AI phone agent takes the pet's name, the medicine and the best callback number. Your team reviews every refill request.",
-    "src": "Option 2 · Vet After-Hours & Overflow"
+    "src": "Option 1 · Vet After-Hours & Overflow"
   },
   {
     "keys": [
