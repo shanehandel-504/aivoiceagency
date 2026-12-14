@@ -62,3 +62,9 @@ html .tb.tb-on .tb-live i{background:#fff}
 
 @media (max-width:430px){.ltb{grid-template-columns:48px 1fr;gap:11px;padding:12px}.ltb-ic{width:48px;height:48px;border-radius:12px}.ltb-ic svg{width:38px;height:38px}.ltb-flow span{font-size:11.5px;padding:4px 8px}}
 @media (prefers-reduced-motion:reduce){.tb-live i,.ltb *{animation:none!important}.ltb1 .zap{transform:translateX(13px);opacity:1}.ltb2 .chk{stroke-dashoffset:0}}
+
+/* video loop slot (Level 2): poster first, video loads when near view */
+.mloop .ml-vid{display:none}
+.mloop.has-vid:not(.vid-off){padding:0;width:100%;max-width:340px;aspect-ratio:1/1;background:#0A0A0F;overflow:hidden}
+.mloop.has-vid:not(.vid-off)>:not(.ml-vid){display:none}
+.mloop.has-vid:not(.vid-off)>.ml-vid{display:block;width:100%;height:100%;object-fit:cover}
