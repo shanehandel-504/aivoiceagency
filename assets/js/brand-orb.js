@@ -1,10 +1,7 @@
-/* brand-orb.js · 28px 3D conic-sheen brand orb next to the hero badge (canvas 2D, no libraries).
-   AVA = vermilion + titanium voice ring. AIC = forged gold + obsidian compass. AI100X = cobalt + chrome switchboard.
-   Breathes slowly; plays faster while a "Hear what your phone can sound like" recording plays.
-   Static under prefers-reduced-motion. Also tags shared-brain badges violet for signal-2027.css. */
+/* brand-orb.js v2 · 3D conic-sheen brand orb in the hero LIVE 24/7 badge (canvas 2D, no libraries). AVA vermilion wave, AIC forged gold compass, AI100X cobalt switchboard. Speeds up while call audio plays; static under reduced motion. */
 (function () {
   var B = { ava: { c: '#E63926', m: ['#F4F5F7', '#A9AEB8', '#4B505A'], k: 'wave' },
-            aic: { c: '#C58B2B', m: ['#5A5650', '#22201C', '#0A0A0B'], k: 'compass' },
+            aic: { c: '#C9933B', m: ['#5A5650', '#22201C', '#0A0A0B'], k: 'compass' },
             ai100x: { c: '#0052FF', m: ['#FFFFFF', '#C7CCD6', '#5D6472'], k: 'hubs' } };
   var brand = document.documentElement.getAttribute('data-brand') || 'ava';
   var S = B[brand] || B.ava;
@@ -26,18 +23,20 @@
     return false;
   }
 
-  function orb(host) {
+  function orb(host, px) {
+    px = px || 28; var badge = host.closest ? host.closest('.tb') : null;
     var cv = document.createElement('canvas');
     cv.className = 'sg-orb'; cv.setAttribute('aria-hidden', 'true');
     host.appendChild(cv);
-    var r = Math.min(window.devicePixelRatio || 1, 3), W = 28 * r;
+    var r = Math.min(window.devicePixelRatio || 1, 3), W = px * r;
     cv.width = W; cv.height = W;
     var g = cv.getContext('2d'); if (!g) return;
-    var cx = W / 2, R = W / 2 - r, a = 0, amp = 0, live = true, last = 0;
+    var cx = W / 2, R = W / 2 - r * 1.5, a = 0, amp = 0, live = true, last = 0;
 
     function draw(t) {
       var on = playing();
       amp += ((on ? 1 : 0) - amp) * 0.12;
+      if (badge) badge.classList.toggle('tb-on', amp > 0.5);
       a += (0.004 + amp * 0.035);
       var breathe = still ? 0 : Math.sin(t / 900) * 0.03 + amp * Math.abs(Math.sin(t / 110)) * 0.06;
       var rr = R * (0.94 + breathe);
@@ -125,11 +124,12 @@
   function init() {
     wires(); window.addEventListener('resize', wires); window.addEventListener('load', function () { setTimeout(wires, 0); });
     tagViolet();
-    var host = document.querySelector('.hero .eye, .hero .livepill, .hero-top .eye');
-    if (host && !host.querySelector('.sg-orb')) orb(host);
-    var slot = document.querySelector('.tw-slot');
-    if (slot && 'MutationObserver' in window) {
-      new MutationObserver(function () { slot.classList.toggle('sg-on', !!slot.querySelector('.tw-card')); }).observe(slot, { childList: true, subtree: true });
+    var slot = document.querySelector('.tb-orb');
+    if (slot) { if (!slot.querySelector('.sg-orb')) orb(slot, 36); }
+    else { var host = document.querySelector('.hero .eye, .hero .livepill, .hero-top .eye'); if (host && !host.querySelector('.sg-orb')) orb(host); }
+    var tw = document.querySelector('.tw-slot');
+    if (tw && 'MutationObserver' in window) {
+      new MutationObserver(function () { tw.classList.toggle('sg-on', !!tw.querySelector('.tw-card')); }).observe(tw, { childList: true, subtree: true });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

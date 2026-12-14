@@ -1,0 +1,64 @@
+/* lt-badges-1213c.css · hero LIVE 24/7 badge with brand orb + Live Transfer level badges (Level 1, 2, 3).
+   Shared by aivoiceagency.ai, ai100x.ai and aichauffeur.ai root homepages. Pure CSS + inline SVG.
+   Emerald = direct connect (Level 1). Amber = 10-second heads-up + zero-drop catch (Level 2). Violet = shared brain summary (Level 3).
+   Static under prefers-reduced-motion. */
+
+/* ---- Hero top badge: [orb] [LIVE 24/7] AI Phone Agents ---- */
+.tb{display:inline-flex!important;align-items:center;flex-wrap:wrap;gap:10px!important;row-gap:8px}
+.tb .live-dot,.tb>i{display:none!important}
+.tb-orb{display:inline-block;flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9aa0aa 60%,#3d424b);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+html[data-brand="aic"] .tb-orb{background:radial-gradient(circle at 35% 30%,#6a655d,#22201c 60%,#0a0a0b)}
+.tb-orb .sg-orb{width:36px;height:36px;margin:0!important;display:block}
+.tb-live{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:999px;background:#ECFDF5;border:1px solid rgba(16,185,129,.45);color:#047857;font-weight:800;letter-spacing:.08em;font-size:12px;line-height:1;white-space:nowrap}
+html .tb .tb-live i{width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:tbpulse 1.6s ease-out infinite}
+@keyframes tbpulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}80%,100%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+.tb-t{min-width:0;white-space:nowrap}
+@media (max-width:560px){.tb-x{display:none}.tb{flex-wrap:nowrap}}
+.tb.tb-on .tb-live{background:#10B981;color:#fff;border-color:#10B981}
+html .tb.tb-on .tb-live i{background:#fff}
+.tb.tb-on .tb-orb{box-shadow:0 0 0 3px color-mix(in srgb,var(--sg-brand,#E63926) 35%,transparent),0 2px 12px rgba(0,0,0,.2)}
+
+/* ---- Live Transfer level badges ---- */
+.ltb{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:center;margin:14px 0 16px;padding:14px;border-radius:16px;background:#0B0D12;color:#fff;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 28px rgba(10,12,20,.18);--lc:#10B981}
+.ltb2{--lc:#F59E0B}
+.ltb3{--lc:#A78BFA}
+.ltb-ic{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--lc) 35%,#1a1d26),#0f1118 70%);border:1px solid color-mix(in srgb,var(--lc) 55%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--lc) 30%,transparent)}
+.ltb-ic svg{width:48px;height:48px;overflow:visible;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ltb-tag{display:block;margin-bottom:7px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--lc)}
+.ltb-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.ltb-flow span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:600;line-height:1.15;color:#fff;white-space:nowrap}
+.ltb-flow span.hot{background:var(--lc);border-color:var(--lc);color:#0B0D12;font-weight:800}
+.ltb-flow span.f{background:#fff;color:#0B0D12;border-color:#fff}
+.ltb-flow span svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ltb-flow i{width:12px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--lc) 70%,#fff);flex:none}
+.ltb-flow em{display:inline-flex;gap:4px;font-style:normal}
+.ltb-flow em b{padding:3px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(167,139,250,.18);color:#DDD6FE;border:1px solid rgba(167,139,250,.45)}
+.lv .ltb+.hop,.lv .ltb+.path{display:none!important}
+
+/* Level 1 · Direct Lightning Bridge */
+.ltb1 .wire{stroke:rgba(255,255,255,.35);stroke-dasharray:3 4}
+.ltb1 .bolt{fill:#10B981;stroke:#10B981;stroke-width:1}
+.ltb1 .zap{fill:#10B981;stroke:none;animation:ltzap 1.4s linear infinite}
+@keyframes ltzap{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(26px);opacity:0}}
+.ltb1 .ring{stroke:#10B981;stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:ltring 1.4s ease-out infinite}
+@keyframes ltring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+
+/* Level 2 · 10-Sec Heads-Up Waveform + 20s Zero-Drop Shield */
+.ltb2 .wv{stroke:#F59E0B;stroke-width:2.6;transform-box:fill-box;transform-origin:center;animation:ltwave 1s ease-in-out infinite}
+.ltb2 .wv:nth-of-type(2){animation-delay:-.2s}.ltb2 .wv:nth-of-type(3){animation-delay:-.45s}.ltb2 .wv:nth-of-type(4){animation-delay:-.7s}
+@keyframes ltwave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.ltb2 .shield{fill:rgba(245,158,11,.16);stroke:#fff}
+.ltb2 .chk{stroke:#F59E0B;stroke-width:2.6;stroke-dasharray:14;stroke-dashoffset:14;animation:ltchk 2.4s ease-in-out infinite}
+@keyframes ltchk{0%,35%{stroke-dashoffset:14}60%,100%{stroke-dashoffset:0}}
+
+/* Level 3 · VIP & Priority Context Radar */
+.ltb3 .rg{stroke:rgba(167,139,250,.55);stroke-width:1.4}
+.ltb3 .sweep{fill:rgba(167,139,250,.38);stroke:none;transform-origin:24px 24px;animation:ltsweep 2.6s linear infinite}
+@keyframes ltsweep{to{transform:rotate(360deg)}}
+.ltb3 .blip{fill:#A78BFA;stroke:none;animation:ltblip 2.6s ease-in-out infinite}
+.ltb3 .blip.b2{animation-delay:-.9s}.ltb3 .blip.b3{animation-delay:-1.7s}
+.ltb3 .vip{fill:#F59E0B;stroke:none}
+@keyframes ltblip{0%,100%{opacity:.25}40%{opacity:1}}
+
+@media (max-width:430px){.ltb{grid-template-columns:48px 1fr;gap:11px;padding:12px}.ltb-ic{width:48px;height:48px;border-radius:12px}.ltb-ic svg{width:38px;height:38px}.ltb-flow span{font-size:11.5px;padding:4px 8px}}
+@media (prefers-reduced-motion:reduce){.tb-live i,.ltb *{animation:none!important}.ltb1 .zap{transform:translateX(13px);opacity:1}.ltb2 .chk{stroke-dashoffset:0}}
