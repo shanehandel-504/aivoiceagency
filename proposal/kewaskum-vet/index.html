@@ -200,8 +200,9 @@ button,textarea{font:inherit;color:inherit}
             <button type="button" id="play-btn" class="btn btn-light" data-event="proposal_audio_play" aria-pressed="false">Play a recorded call</button>
             <span id="audio-time" class="audio-time" aria-live="off">0:00</span>
           </div>
-          <audio id="proof-audio" preload="metadata">
-            <source src="/assets/audio/kewaskum-vet-demo-call.mp3?v=1214k" type="audio/mpeg">
+          <audio id="proof-audio" preload="metadata" playsinline>
+            <source src="/assets/audio/kewaskum-vet-demo-call.m4a?v=20261214fix" type="audio/mp4">
+            <source src="/assets/audio/kewaskum-vet-demo-call.mp3?v=20261214fix" type="audio/mpeg">
           </audio>
         </section>
 
@@ -580,32 +581,26 @@ button,textarea{font:inherit;color:inherit}
       var sum = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
       level = Math.min(1, Math.sqrt(sum / buf.length) * 4);
     }
+    if (!analyser && !audio.paused) level = 0.35 + 0.25 * Math.sin(Date.now() / 180);
     if (!reduce) spin += 0.004 + level * 0.03;
     drawOrb();
     timeEl.textContent = fmt(audio.currentTime) + (isFinite(audio.duration) ? " / " + fmt(audio.duration) : "");
     if (!audio.paused) raf = requestAnimationFrame(loop); else { level = 0; drawOrb(); raf = 0; }
   }
-  function hookAnalyser(){
-    if (analyser) return;
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      var ac = new AC();
-      var src = ac.createMediaElementSource(audio);
-      analyser = ac.createAnalyser(); analyser.fftSize = 256;
-      buf = new Uint8Array(analyser.fftSize);
-      src.connect(analyser); analyser.connect(ac.destination);
-      if (ac.state === "suspended") ac.resume();
-    } catch (e) { analyser = null; }
-  }
+  function showNative(){ audio.controls = true; audio.style.display = "block"; audio.style.width = "100%"; audio.style.marginTop = "12px"; }
   playBtn.addEventListener("click", function(){
     if (audio.paused) {
-      hookAnalyser();
-      audio.play().then(function(){
-        playBtn.textContent = "Pause"; playBtn.setAttribute("aria-pressed", "true");
-        if (!raf) raf = requestAnimationFrame(loop);
-      }).catch(function(){ playBtn.textContent = "Tap again to play"; });
+      var p;
+      try { p = audio.play(); } catch (e) { showNative(); return; }
+      playBtn.textContent = "Pause"; playBtn.setAttribute("aria-pressed", "true");
+      if (!raf) raf = requestAnimationFrame(loop);
+      var t0 = audio.currentTime;
+      if (p && p.catch) p.catch(function(){ playBtn.textContent = "Play a recorded call"; playBtn.setAttribute("aria-pressed", "false"); showNative(); });
+      setTimeout(function(){ if (audio.paused || audio.currentTime <= t0) showNative(); }, 1500);
     } else { audio.pause(); }
   });
+  audio.addEventListener("play", function(){ if (!raf) raf = requestAnimationFrame(loop); });
+  audio.addEventListener("error", showNative);
   audio.addEventListener("pause", function(){ playBtn.textContent = "Play a recorded call"; playBtn.setAttribute("aria-pressed", "false"); });
   audio.addEventListener("ended", function(){ playBtn.textContent = "Play a recorded call"; playBtn.setAttribute("aria-pressed", "false"); });
   drawOrb();
