@@ -1,8 +1,11 @@
 // /api/portal-lead · the 2-step "Unlock Live Trick" form on the after-call Mini Client Portal
 // (aivoiceagency.ai/your-call/, aichauffeur.ai/trip/, ai100x.ai/your-plan/). Plain Node, no packages. Dec 14 2026.
 //
-// Step 1: { step: 1, brand, code, first, email, consent }            -> metro guess for the live weather card
-// Step 2: { step: 2, brand, code, website, address, fleet }          -> [WHALE] flag + booking link
+// Step 1: { step: 1, brand, code, first, phone, email, sms }         -> metro guess for the live weather card
+//         (sms true = the caller ticked the optional text/callback consent box; false = email results only)
+// Step 2: { step: 2, brand, code, website, address, opsize }         -> [WHALE] flag + booking link
+//         opsize one | mid | big (1 Location, 2-4 Locations, 5+ Locations / Fleet / Phone Room). big = [WHALE].
+//         The older { fleet } count is still read: 10 or more is also [WHALE].
 //
 // Saving: when the Vercel env var PORTAL_LEAD_URL (https) is set, the cleaned record is passed to it (the automation
 // that writes the CRM contact, keyed on the call code, so the phone number never travels through the page).
@@ -62,17 +65,20 @@ module.exports = async function handler(req, res) {
 
   if (step === 1) {
     const first = cut(b.first, 40); const email = cut(b.email, 120).toLowerCase();
+    const phone = String(b.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
     if (!first) return send(res, 400, { ok: false, field: 'first', msg: 'Add your first name.' });
+    if (phone.length !== 10) return send(res, 400, { ok: false, field: 'phone', msg: 'Add a 10-digit mobile number.' });
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)) return send(res, 400, { ok: false, field: 'email', msg: 'Add an email like name@company.com.' });
-    if (b.consent !== true) return send(res, 400, { ok: false, field: 'consent', msg: 'Tick the box so we can send your results.' });
-    Object.assign(rec, { first, email, consent: true });
-    rec.metro = metroOf('', area);
+    const sms = b.sms === true;
+    Object.assign(rec, { first, phone, email, sms, smsConsentText: sms ? 'Yes, text me my results and call me back at this number. Message and data rates may apply. Reply STOP to opt out.' : '' });
+    rec.metro = metroOf('', area || phone.slice(0, 3));
   } else {
     const website = cut(b.website, 120); const address = cut(b.address, 160);
     const fleet = Math.max(0, Math.min(5000, parseInt(String(b.fleet || '').replace(/\D/g, ''), 10) || 0));
-    Object.assign(rec, { website, address, fleet });
+    const opsize = ['one', 'mid', 'big'].includes(b.opsize) ? b.opsize : '';
+    Object.assign(rec, { website, address, fleet, opsize });
     rec.metro = metroOf(address, area);
-    rec.whale = fleet >= 10;
+    rec.whale = opsize === 'big' || fleet >= 10;
     rec.tag = rec.whale ? '[WHALE]' : '';
   }
 
