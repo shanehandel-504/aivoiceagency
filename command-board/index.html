@@ -82,6 +82,7 @@ ol.lp-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
 .lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
 .lp-btn:hover,.lp-btn:focus-visible{background:var(--ink);color:#fff}
 @media(min-width:1024px){.wrap{padding:32px} h1{font-size:2rem}}
+.ai-cfg{margin:8px 0 0;padding-left:20px;line-height:1.7}.ai-form{margin-top:16px}.ai-form label{display:block;font-weight:600;margin-bottom:6px}.ai-row{display:flex;gap:8px;flex-wrap:wrap}.ai-row input{flex:1 1 200px;min-width:0;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit}.ai-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}.ai-tbl th,.ai-tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.ai-wrap{overflow-x:auto;max-width:100%}.ai-go{flex:0 0 auto;min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -93,6 +94,7 @@ ol.lp-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
 <button class="tab" role="tab" id="tab-launch" aria-selected="true" aria-controls="p-launch">🚀 Tonight</button>
 <button class="tab" role="tab" id="tab-todo" aria-selected="false" aria-controls="p-todo">1 · To-Do</button>
 <button class="tab" role="tab" id="tab-proof" aria-selected="false" aria-controls="p-proof">2 · Proofs</button>
+<button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="p-ai">3 · AI Telemetry</button>
 </div>
 <section class="panel" id="p-launch" role="tabpanel">
 <h2 class="lp-h">🚀 TONIGHT &amp; MONDAY 7:50 AM CASH LAUNCHPAD (12 CLICKS)</h2>
@@ -228,6 +230,28 @@ document.querySelectorAll("input[data-sid]").forEach(function(b){b.checked=!!s[b
 <article class="proof"><header><h3>Proof D · Builder-forum reply D · home-services agency buyer, two packages</h3></header><p class="note">Full word-for-word proof is on the private board on Shane&#x27;s PC.</p></article>
 <article class="proof"><header><h3>Proof E · Builder-forum reply E · home-services web agency, ongoing builder</h3></header><p class="note">Full word-for-word proof is on the private board on Shane&#x27;s PC.</p></article>
 </section>
+<section class="panel" id="p-ai" role="tabpanel" hidden>
+<h2 class="lp-h">3-Brand AI Referrals, GSC Generative AI &amp; Whale Attribution</h2>
+<p class="note">Reads /api/_analytics/ai-pulse (read only, $0). Search Console Generative AI numbers are part of each site's total, so they show as a share, never added on top. AI crawler counts come from the crawl-file logger (robots, sitemap, llms files only, so no human page is slowed).</p>
+<section class="sop" aria-labelledby="ai-cfg-h"><h2 id="ai-cfg-h">Turn-on status</h2>
+<ul class="ai-cfg" id="ai-cfg"><li>Loading…</li></ul>
+<form id="ai-form" class="ai-form"><label for="ai-tok">Board read token (kept in this browser only)</label><div class="ai-row"><input id="ai-tok" type="password" autocomplete="off"><button type="submit" class="ai-go">Load numbers</button></div></form>
+<div id="ai-out" aria-live="polite"></div>
+</section>
+<section class="sop" aria-labelledby="ga4-admin-h" id="ga4-admin-status"><h2 id="ga4-admin-h">GA4 + Search Console admin (Dell Chrome) — exact status</h2>
+<ul class="ai-cfg">
+<li><b>Status Dec 13 2026, 9:50 PM CT: STAGED, nothing clicked or saved in GA4 or Search Console.</b> Every step below is Shane-only, about 10 minutes on the PC.</li>
+<li>Checked by tool: GA4 property "AI Voice Agency" is reachable (one property, Measurement ID G-ZJZD091SMC). Search Console: aivoiceagency.ai and aichauffeur.ai verified (owner). ai100x.ai still reads NOT VERIFIED on the connected Search Console account: finish the DNS TXT check first.</li>
+<li>Step 1 · Admin &gt; Data streams &gt; the web stream &gt; Configure tag settings &gt; Configure your domains: add aivoiceagency.ai, aichauffeur.ai, ai100x.ai (condition "contains"). Save.</li>
+<li>Step 2 · Same screen &gt; Show more &gt; List unwanted referrals: aivoiceagency.ai, aichauffeur.ai, ai100x.ai, leadconnectorhq.com, msgsndr.com (referral domain contains). Save.</li>
+<li>Step 3 · Admin &gt; Data display &gt; Channel groups &gt; Create new channel group: "AVA 2027 Channels + Generative AI". Add channel "Generative AI &amp; Assistants": Medium exactly matches ai-assistant OR Source matches regex (Worker 19 regex, in the vault file). Drag it ABOVE Referral and Organic Search. Save.</li>
+<li>Step 4 · Admin &gt; Custom definitions &gt; Create custom dimension (Event scope) six times: brand_host, ai_referral_engine, ai_landing_path, whale_tier, tools_engaged, attribution_bridge.</li>
+<li>Step 5 · Admin &gt; Key events: mark ask_box_submit, shop_customizer_select, google_map_3d_twist, aerial_drone_play, orb_film_unmute, call_live_tap, book_whale_tier_click, discovery_call_booked (and phone_demo_completed once the server event is on). Events show up here only after they fire once.</li>
+<li>Step 6 · Admin &gt; Product links &gt; Search Console links &gt; Link: sc-domain:aivoiceagency.ai. Then Reports &gt; Library &gt; Search Console collection &gt; Publish. aichauffeur.ai and ai100x.ai: one link per property is allowed, so they stay staged until verified.</li>
+<li>Server side (hosting env, paste from the key vault): GA4_API_SECRET (Step 1 screen, Measurement Protocol API secrets), GA4_PROPERTY_ID, GOOGLE_CLOUD_SA_JSON (add the service account as Viewer in GA4 and as a user in Search Console), ANALYTICS_BRIDGE_TOKEN, optional KV store. Until then the board shows "not set" and spends $0.</li>
+</ul>
+</section>
+</section>
 <footer>House term: Live Transfer (Level 1 Instant Live Transfer · Level 2 Live Transfer With a 10-Second Heads-Up · Level 3 Smart AI Live Transfer). Checkboxes are saved in this browser only. Nothing on this board sends, posts or pays anything.</footer>
 </div>
 <script>
@@ -254,6 +278,24 @@ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t)
 function prog(){var d=0;boxes.forEach(function(b){if(b.checked)d++});out.textContent=d+" of "+boxes.length+" done";}
 boxes.forEach(function(b){var k=P+b.dataset.lp;if(b.dataset.done){b.checked=true;return;}try{b.checked=localStorage.getItem(k)==="1"}catch(e){}
 b.addEventListener("change",function(){try{localStorage.setItem(k,b.checked?"1":"0")}catch(e){}prog();});});prog();})();
+</script>
+<script>
+(function(){var cfg=document.getElementById("ai-cfg"),out=document.getElementById("ai-out"),f=document.getElementById("ai-form"),inp=document.getElementById("ai-tok"),K="cb-ai-token";
+try{inp.value=localStorage.getItem(K)||""}catch(e){}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function showCfg(c){if(!c)return;var L=[["boardToken","Board read token (ANALYTICS_BRIDGE_TOKEN)"],["serviceAccount","Service account with read access (GOOGLE_CLOUD_SA_JSON)"],["ga4Property","GA4 property id (GA4_PROPERTY_ID)"],["ga4Secret","GA4 API secret for server events (GA4_API_SECRET)"],["kv","Shared 180-second phone bridge store (KV_REST_API_URL + token)"]];
+cfg.innerHTML=L.map(function(x){return "<li>"+(c[x[0]]?"\u2705 ON":"\u2B1C not set")+" \u00b7 "+esc(x[1])+"</li>"}).join("")}
+function tbl(h,rows){return '<div class="ai-wrap"><table class="ai-tbl"><thead><tr>'+h.map(function(x){return"<th>"+esc(x)+"</th>"}).join("")+"</tr></thead><tbody>"+(rows.length?rows.map(function(r){return"<tr>"+r.map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="'+h.length+'">No rows yet</td></tr>')+"</tbody></table></div>"}
+function load(){var t=inp.value.trim(),h={};if(t)h.Authorization="Bearer "+t;out.textContent="Loading\u2026";
+fetch("/api/_analytics/ai-pulse",{headers:h,cache:"no-store"}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){var j=x.j||{};showCfg(j.configured);
+if(x.s===401){out.textContent="Token did not match.";return}if(!j.gsc){out.textContent=j.note||"Nothing to show yet.";return}
+var html="<h3>Search Console \u00b7 "+esc(j.start)+" to "+esc(j.end)+"</h3>"+tbl(["Site","Total clicks","Total impressions","Generative AI clicks","Generative AI impressions","Share of clicks"],j.gsc.map(function(g){return[g.siteUrl,g.total.ok?g.total.clicks:"error "+(g.total.status||""),g.total.ok?g.total.impressions:"",g.generativeAi.ok?g.generativeAi.clicks:"not returned",g.generativeAi.ok?g.generativeAi.impressions:"",g.generativeAiClickSharePct==null?"":g.generativeAiClickSharePct+"%"]}));
+if(j.ga4&&j.ga4.ok)html+="<h3>AI referrals by engine and site (GA4)</h3>"+tbl(["Engine","Site","Events"],j.ga4.rows.map(function(r){return[r.dims[0],r.dims[1],r.count]}));
+if(j.bots&&j.bots.ok)html+="<h3>AI crawler visits, last 7 days</h3>"+tbl(["Crawler","Site","Visits"],j.bots.rows.map(function(r){return[r.dims[0],r.dims[1],r.count]}));
+out.innerHTML=html}).catch(function(){out.textContent="Could not reach the endpoint."})}
+f.addEventListener("submit",function(e){e.preventDefault();try{localStorage.setItem(K,inp.value.trim())}catch(x){}load()});
+var tab=document.getElementById("tab-ai");if(tab)tab.addEventListener("click",function(){if(!out.dataset.done){out.dataset.done=1;load()}});
+})();
 </script>
 </body>
 </html>

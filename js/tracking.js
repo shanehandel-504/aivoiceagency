@@ -50,7 +50,7 @@
   /* assets/js/ava-analytics-2027.js: AI-referral attribution, cross-domain linker,
    * 2027 key events. Loaded from this file's own host (ai100x.ai pages load this
    * spine from aivoiceagency.ai), async, skipped entirely under NOTRACK.        */
-  try { if (!NOTRACK || window.__AVA_ANALYTICS_TEST__) { var a27 = document.createElement('script'); a27.async = true; a27.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/assets/js/ava-analytics-2027.js?v=20261214'; document.head.appendChild(a27); } } catch (e) {}
+  try { if (!NOTRACK || window.__AVA_ANALYTICS_TEST__) { var a27 = document.createElement('script'); a27.async = true; a27.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/assets/js/ava-analytics-2027.js?v=20261214b'; document.head.appendChild(a27); } } catch (e) {}
 
   /* -------------------------------------------- /booked QUERY SCRUB ------ */
   /* The GHL post-booking redirect may carry query params. Strip them BEFORE

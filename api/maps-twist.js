@@ -44,7 +44,13 @@ const SOLAR_PRESETS = {
   'wi-ranch': { label: 'Ranch home · Wisconsin', roofSqFt: 2840, roofingSquares: '28.4', pitchLabel: '6/12', sunshineHours: 1520, maxPanels: 38 },
   'wi-two-story': { label: 'Two-story home · Wisconsin', roofSqFt: 2210, roofingSquares: '22.1', pitchLabel: '8/12', sunshineHours: 1460, maxPanels: 30 },
   'az-tile': { label: 'Tile-roof home · Arizona', roofSqFt: 3120, roofingSquares: '31.2', pitchLabel: '4/12', sunshineHours: 2380, maxPanels: 44 },
-  'tx-hip': { label: 'Hip-roof home · Texas', roofSqFt: 2650, roofingSquares: '26.5', pitchLabel: '6/12', sunshineHours: 1990, maxPanels: 34 }
+  'tx-hip': { label: 'Hip-roof home · Texas', roofSqFt: 2650, roofingSquares: '26.5', pitchLabel: '6/12', sunshineHours: 1990, maxPanels: 34 },
+  // Solar showroom presets (ai100x.ai/for/solar-phone-rooms/). Typical examples per region, not real roofs.
+  'scottsdale': { label: 'Tile-roof home · Scottsdale, AZ', roofSqFt: 3420, roofingSquares: '34.2', pitchLabel: '4/12', sunshineHours: 1960, maxPanels: 46, kind: 'home' },
+  'addison': { label: 'Storm-area home · Addison, TX', roofSqFt: 2980, roofingSquares: '29.8', pitchLabel: '7/12', sunshineHours: 1780, maxPanels: 38, kind: 'home' },
+  'san-diego': { label: 'Coastal home · San Diego, CA', roofSqFt: 2640, roofingSquares: '26.4', pitchLabel: '5/12', sunshineHours: 1890, maxPanels: 34, kind: 'home' },
+  'denver': { label: 'Hail-area home · Denver, CO', roofSqFt: 3150, roofingSquares: '31.5', pitchLabel: '8/12', sunshineHours: 1720, maxPanels: 40, kind: 'home' },
+  'milwaukee-ci': { label: 'Flat-roof business building · Milwaukee, WI', roofSqFt: 44800, roofingSquares: '448.0', pitchLabel: 'Flat', sunshineHours: 1540, maxPanels: 620, kind: 'business' }
 };
 const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the real address once the map service is switched on.';
 
@@ -142,7 +148,7 @@ async function liveSolar(address, key) {
   const roofSqFt = Math.round((sp.wholeRoofStats.areaMeters2 || 0) * 10.7639);
   const seg = (sp.roofSegmentStats || []).slice().sort((a, b) => ((b.stats || {}).areaMeters2 || 0) - ((a.stats || {}).areaMeters2 || 0))[0] || {};
   const rise = Math.max(1, Math.round(Math.tan(((seg.pitchDegrees || 0) * Math.PI) / 180) * 12));
-  return { ok: true, mode: 'live', example: false, live: true, label: g.formatted, roofSqFt, roofingSquares: (roofSqFt / 100).toFixed(1),
+  return { ok: true, mode: 'live', example: false, live: true, label: g.formatted, lat: g.lat, lng: g.lng, roofSqFt, roofingSquares: (roofSqFt / 100).toFixed(1),
     pitchLabel: rise + '/12', sunshineHours: Math.round(sp.maxSunshineHoursPerYear || 0), maxPanels: sp.maxArrayPanelsCount || 0 };
 }
 
