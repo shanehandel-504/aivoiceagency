@@ -123,12 +123,15 @@ button,textarea{font:inherit;color:inherit}
 .answer:empty{display:none}
 .answer .src{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 
+.consult-band{border-top:1px solid var(--line);background:var(--tint);padding:32px 0 40px}
+.consult-band h2{font-size:20px;font-weight:700;margin:6px 0}
+.consult-band p{color:var(--body);max-width:62ch;font-size:15px}
 .foot{background:var(--obsidian);color:#C9CED6;font-size:14px}
 .foot .wrap{padding-top:20px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 18px}
 .foot a{color:#FFFFFF;text-underline-offset:3px}
 
 @media (min-width:768px){
-  .doors-grid{grid-template-columns:repeat(3,1fr)}
+  .doors-grid{grid-template-columns:repeat(2,1fr)}
   .wrap{padding:0 32px}
 }
 @media (min-width:1024px){
@@ -165,19 +168,14 @@ button,textarea{font:inherit;color:inherit}
       <h1 id="page-title">An AI phone agent that backs up your team.</h1>
       <p class="lede">Pick a starting point. Each one is month to month, and you keep your existing phone number.</p>
       <div class="doors-grid" role="tablist" aria-label="Choose your starting point">
-        <button type="button" role="tab" class="door-tab" id="tab-door_1" data-door="door_1" aria-selected="false" aria-controls="summary-card" tabindex="-1">
-          <span class="eyebrow">Option 1 · Plan it first</span>
-          <strong class="door-price">$250 Pro AI Setup Consultation</strong>
-          <span class="door-desc">A working session and a written plan for your calls.</span>
-        </button>
         <button type="button" role="tab" class="door-tab" id="tab-door_2" data-door="door_2" aria-selected="true" aria-controls="summary-card" tabindex="0">
-          <span class="eyebrow">Option 2 · One AI phone agent</span>
+          <span class="eyebrow">Option 1 · One AI phone agent</span>
           <strong class="door-price">$497/month + talk time</strong>
           <span class="door-desc">Month to month · Keep your existing phone number · Basic Dashboard included free</span>
         </button>
         <button type="button" role="tab" class="door-tab" id="tab-door_3" data-door="door_3" aria-selected="false" aria-controls="summary-card" tabindex="-1">
-          <span class="eyebrow">Option 3 · More locations</span>
-          <strong class="door-price">Up to 10 AI phone agents</strong>
+          <span class="eyebrow">Option 2 · More locations</span>
+          <strong class="door-price">Up to 10 AI phone agents on one shared brain</strong>
           <span class="door-desc">One shared company brain · Custom build · scoped on your call</span>
         </button>
       </div>
@@ -246,7 +244,7 @@ button,textarea{font:inherit;color:inherit}
       <div class="col">
         <section class="card" id="summary-card" role="tabpanel" aria-labelledby="tab-door_2" aria-live="polite">
           <div class="summary-top">
-            <span class="eyebrow" id="door-tag">Option 2 · One AI phone agent</span>
+            <span class="eyebrow" id="door-tag">Option 1 · One AI phone agent</span>
             <h2 id="door-title">$497/month + talk time</h2>
           </div>
           <ul class="scope-bullets" id="door-lines"></ul>
@@ -322,6 +320,14 @@ button,textarea{font:inherit;color:inherit}
       </div>
     </div>
   </div>
+
+  <section class="consult-band" aria-labelledby="consult-title">
+    <div class="wrap">
+      <span class="eyebrow">For existing clients and multi-location teams</span>
+      <h2 id="consult-title">$250 Pro AI Setup Consultation</h2>
+      <p>Want a working architecture session first? We map how your calls come in today and hand you a written plan for your call flow, Live Transfer levels and software.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
@@ -338,16 +344,8 @@ button,textarea{font:inherit;color:inherit}
   "use strict";
   /* Typical example config. Real proposals are never stored in this repo. */
   var DOORS = {
-    door_1: {
-      tag: "Option 1 · Plan it first",
-      title: "$250 Pro AI Setup Consultation",
-      lines: [
-        "A working session with Shane on how your calls come in today.",
-        "A written plan for your call flow, Live Transfer levels and software."
-      ]
-    },
     door_2: {
-      tag: "Option 2 · One AI phone agent",
+      tag: "Option 1 · One AI phone agent",
       title: "$497/month + talk time",
       lines: [
         "Month to month. Keep your existing phone number.",
@@ -357,7 +355,7 @@ button,textarea{font:inherit;color:inherit}
       ]
     },
     door_3: {
-      tag: "Option 3 · More locations",
+      tag: "Option 2 · More locations",
       title: "Up to 10 AI phone agents on one shared brain",
       lines: [
         "$497/month + talk time runs the shared company brain for up to 10 AI phone agents.",
