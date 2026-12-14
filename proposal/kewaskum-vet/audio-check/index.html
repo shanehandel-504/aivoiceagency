@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Ear Check · Kewaskum Veterinary Clinic Call | AI Voice Agency</title>
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{background:#F8F9FA;color:#090A0D;font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:48px 20px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#475467}
+h1{font-size:28px;line-height:1.2;margin:8px 0 12px;text-wrap:balance}
+p{color:#344054}
+.card{background:#090A0D;color:#FFFFFF;padding:24px;margin-top:24px}
+.card p{color:#D0D5DD}
+.row{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:48px;padding:12px 20px;border:0;background:#FFFFFF;color:#090A0D;font:inherit;font-weight:600;cursor:pointer}
+.btn:focus-visible{outline:3px solid #E63926;outline-offset:2px}
+.time{font-variant-numeric:tabular-nums;color:#D0D5DD}
+audio{display:block;width:100%;margin-top:16px}
+.back{display:inline-block;margin-top:24px;color:#090A0D;text-decoration:underline;min-height:44px;line-height:44px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="eyebrow">Private ear check · not on the deal room yet</span>
+  <h1>Kewaskum Veterinary Clinic call, calm pace</h1>
+  <p>A slower, unhurried take of the staff-meeting call. Listen first. It goes back on the deal room only after you say yes.</p>
+  <section class="card" aria-labelledby="call-title">
+    <span class="eyebrow" style="color:#D0D5DD">Thursday 12:35 PM · staff meeting</span>
+    <h2 id="call-title" style="font-size:20px;margin:6px 0 8px">Cooper's refill and an after-hours question</h2>
+    <p>The AI phone agent takes the refill as a message for your doctors to approve, reads the callback number back slowly, and offers Google Maps drive times to the emergency hospitals.</p>
+    <div class="row">
+      <button type="button" id="play-btn" class="btn" aria-pressed="false">Play the call</button>
+      <span id="audio-time" class="time">0:00</span>
+    </div>
+    <audio id="calm-audio" controls preload="metadata" playsinline>
+      <source src="/assets/audio/kewaskum-vet-call-calm.m4a?v=20261214calm" type="audio/mp4">
+      <source src="/assets/audio/kewaskum-vet-call-calm.mp3?v=20261214calm" type="audio/mpeg">
+    </audio>
+  </section>
+  <a class="back" href="/proposal/kewaskum-vet/">Back to the deal room</a>
+</main>
+<script>
+(function(){
+  var audio = document.getElementById("calm-audio");
+  var btn = document.getElementById("play-btn");
+  var timeEl = document.getElementById("audio-time");
+  function fmt(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function tick(){ timeEl.textContent = fmt(audio.currentTime) + (isFinite(audio.duration) ? " / " + fmt(audio.duration) : ""); }
+  btn.addEventListener("click", function(){
+    if (audio.paused) {
+      var p;
+      try { p = audio.play(); } catch (e) { return; }
+      if (p && p.catch) p.catch(function(){ btn.textContent = "Play the call"; btn.setAttribute("aria-pressed", "false"); });
+    } else { audio.pause(); }
+  });
+  audio.addEventListener("play", function(){ btn.textContent = "Pause"; btn.setAttribute("aria-pressed", "true"); });
+  audio.addEventListener("pause", function(){ btn.textContent = "Play the call"; btn.setAttribute("aria-pressed", "false"); });
+  audio.addEventListener("ended", function(){ btn.textContent = "Play the call"; btn.setAttribute("aria-pressed", "false"); });
+  audio.addEventListener("timeupdate", tick);
+  audio.addEventListener("loadedmetadata", tick);
+})();
+</script>
+</body>
+</html>
