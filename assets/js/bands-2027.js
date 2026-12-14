@@ -120,3 +120,25 @@
     if (on) { v.currentTime = v.ended ? 0 : v.currentTime; play(); }
   });
 })();
+
+/* TAP TO HEAR LIVE CALL (Dec 13 2026 · 1213d). Silent motion by default; one tap swaps in the 45-second
+   orb film with the real recorded call and plays it with sound. Ends or second tap = back to the silent loop. */
+(function () {
+  var f = document.querySelector('[data-xv]');
+  var b = f && f.querySelector('[data-xv-live]');
+  if (!b) return;
+  var v = f.querySelector('video'), s0 = v.querySelector('source'), src0 = s0 ? s0.getAttribute('src') : v.getAttribute('src'), html0 = b.innerHTML;
+  function back() {
+    delete v.dataset.live; v.muted = true; v.loop = true;
+    v.setAttribute('src', src0); v.load();
+    b.setAttribute('aria-pressed', 'false'); b.innerHTML = html0;
+  }
+  b.addEventListener('click', function () {
+    if (v.dataset.live) { back(); return; }
+    v.dataset.live = '1'; v.loop = false; v.setAttribute('src', b.getAttribute('data-src')); v.load();
+    v.muted = false; var p = v.play(); if (p && p.catch) p.catch(function () {});
+    b.setAttribute('aria-pressed', 'true'); b.innerHTML = '<span aria-hidden="true">\u{1F50A}</span> Playing live call · tap to stop';
+    if (window.va) window.va('event', { name: 'xv_live_call_play' });
+  });
+  v.addEventListener('ended', function () { if (v.dataset.live) back(); });
+})();
