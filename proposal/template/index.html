@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your AI Phone Agent Proposal · Typical Example | AI Voice Agency</title>
+<meta name="description" content="A one-screen proposal for an AI phone agent that backs up your team. Typical example only.">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --day:#F8F9FA;--white:#FFFFFF;--tint:#F2F2EE;--obsidian:#090A0D;
+  --ink:#0A0A0F;--body:#344054;--muted:#475467;--line:#E4E4DE;--line-dark:#23232E;
+  --accent:#E63926;--accent-ink:#FFFFFF;--live:#16A34A;
+  --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--day);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* top bar */
+.exec-bar{background:var(--obsidian);color:#F8F9FA}
+.exec-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:12px;padding-bottom:12px}
+.exec-brand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px}
+.exec-brand strong{font-weight:700}
+.exec-brand .for{color:#C9CED6}
+.exec-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px;color:#C9CED6}
+.exec-meta a{color:#FFFFFF;font-weight:600;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.example-strip{background:var(--tint);border-bottom:1px solid var(--line)}
+.example-strip p{padding:10px 0;font-size:14px;color:var(--body)}
+.example-strip strong{color:var(--ink)}
+
+/* doors */
+.doors-band{padding:24px 0 8px}
+.doors-band h1{font-size:clamp(26px,4.4vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:700;max-width:26ch;text-wrap:balance;margin-bottom:6px}
+.doors-band .lede{color:var(--body);max-width:62ch;margin-bottom:16px;text-wrap:pretty}
+.doors-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.door-tab{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--line);padding:14px 16px;cursor:pointer;min-height:48px;transition:border-color .2s}
+.door-tab:hover{border-color:#B9BDC6}
+.door-tab[aria-selected="true"]{border-color:var(--obsidian);border-top-color:var(--accent)}
+.door-tab .door-price{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.door-tab .door-desc{font-size:14px;color:var(--body)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 0 48px}
+.card{background:var(--white);border:1px solid var(--line);padding:20px}
+.card.dark{background:var(--obsidian);border-color:var(--line-dark);color:#F8F9FA}
+.card.dark .eyebrow{color:#AEB4BF}
+.card h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:6px 0 8px}
+
+/* orb + audio */
+.orb-audio{display:flex;gap:18px;align-items:center}
+.orb-wrap{flex:0 0 auto;width:112px;height:112px}
+#brand-orb{width:112px;height:112px;display:block}
+.audio-copy p{color:#D5D9E0;font-size:15px}
+.player-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.btn-light{background:#FFFFFF;color:var(--ink)}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-outline{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn[disabled]{background:#E4E7EC;color:#475467;border-color:#D0D5DD;cursor:not-allowed}
+.audio-time{font-variant-numeric:tabular-nums;font-size:14px;color:#D5D9E0}
+
+/* call flow */
+.flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline;margin-bottom:12px}
+.flow-head .ready{font-size:13px;font-weight:600;color:var(--live)}
+.flow-tiles{list-style:none;display:grid;grid-template-columns:1fr;gap:0}
+.flow-tile{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.flow-tile:first-child{border-top:0}
+.flow-ico{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--tint);border:1px solid var(--line)}
+.flow-ico svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.flow-tile.is-transfer .flow-ico{background:var(--obsidian);border-color:var(--obsidian)}
+.flow-tile.is-transfer .flow-ico svg{stroke:#FFFFFF}
+.flow-tile strong{display:block;font-size:16px}
+.flow-tile span{display:block;font-size:14px;color:var(--body)}
+.levels{list-style:none;margin-top:6px;display:grid;gap:4px}
+.levels li{font-size:14px;color:var(--body);padding-left:12px;border-left:3px solid var(--accent)}
+.tweak-note{margin-top:12px;padding:12px;border:1px dashed var(--ink);font-size:14px;color:var(--body)}
+.tweak-note strong{color:var(--ink)}
+
+/* summary */
+.summary-top h2{font-size:clamp(24px,3vw,30px)}
+.scope-bullets{list-style:none;display:grid;gap:8px;margin:8px 0 16px}
+.scope-bullets li{position:relative;padding-left:20px;color:var(--body)}
+.scope-bullets li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--accent)}
+.meter-note{background:var(--tint);border:1px solid var(--line);padding:14px;font-size:15px;color:var(--body)}
+.meter-note strong{color:var(--ink)}
+.dash-rows{list-style:none;margin:14px 0 0;border-top:1px solid var(--line)}
+.dash-rows li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dash-rows li span:last-child{color:var(--body)}
+.scope-drawer{margin-top:16px;border:1px solid var(--line)}
+.scope-drawer summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scope-drawer summary::-webkit-details-marker{display:none}
+.scope-drawer summary::after{content:"+";font-size:22px;line-height:1}
+.scope-drawer[open] summary::after{content:"\2212"}
+.scope-body{padding:0 16px 16px;font-size:15px;color:var(--body)}
+.scope-body h3{font-size:15px;color:var(--ink);margin:14px 0 4px}
+.scope-body ul{padding-left:18px}
+.sign-row{margin-top:16px;display:grid;gap:8px}
+.sign-row .why{font-size:14px;color:var(--muted)}
+
+/* Q&A box */
+.box-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.chip-strip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.qa-chip{background:var(--white);border:1px solid #98A2B3;padding:10px 14px;min-height:44px;font-size:14px;cursor:pointer}
+.qa-chip:hover{border-color:var(--ink)}
+.ask-label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+#proposal-q{width:100%;min-height:72px;resize:vertical;border:1px solid #98A2B3;padding:12px;font-size:16px;background:var(--white)}
+.ask-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.ask-actions .hint{font-size:14px;color:var(--muted)}
+.ask-actions .btns{display:flex;flex-wrap:wrap;gap:8px}
+.steps{margin-top:12px;font-size:14px;color:var(--muted)}
+.steps summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.steps ol{padding-left:20px}
+.answer{margin-top:10px;border-left:4px solid var(--ink);padding:10px 14px;background:var(--day)}
+.answer:empty{display:none}
+.answer .src{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+
+.foot{background:var(--obsidian);color:#C9CED6;font-size:14px}
+.foot .wrap{padding-top:20px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot a{color:#FFFFFF;text-underline-offset:3px}
+
+@media (min-width:768px){
+  .doors-grid{grid-template-columns:repeat(3,1fr)}
+  .wrap{padding:0 32px}
+}
+@media (min-width:1024px){
+  .bento{grid-template-columns:1.05fr 1fr;align-items:start}
+  .col{display:grid;gap:16px}
+  .doors-band{padding-top:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="exec-bar">
+  <div class="wrap">
+    <div class="exec-brand">
+      <strong>AI Voice Agency</strong>
+      <span class="for">Proposal for: Typical example business</span>
+    </div>
+    <div class="exec-meta">
+      <a href="/book" data-event="book_click_proposal">Book your call with Shane</a>
+    </div>
+  </div>
+</header>
+
+<div class="example-strip">
+  <div class="wrap">
+    <p><strong>Typical example.</strong> Your own proposal is built with you on your call, with your hours, your service area and your prices.</p>
+  </div>
+</div>
+
+<main>
+  <section class="doors-band" aria-labelledby="page-title">
+    <div class="wrap">
+      <h1 id="page-title">An AI phone agent that backs up your team.</h1>
+      <p class="lede">Pick a starting point. Each one is month to month, and you keep your existing phone number.</p>
+      <div class="doors-grid" role="tablist" aria-label="Choose your starting point">
+        <button type="button" role="tab" class="door-tab" id="tab-door_1" data-door="door_1" aria-selected="false" aria-controls="summary-card" tabindex="-1">
+          <span class="eyebrow">Option 1 · Plan it first</span>
+          <strong class="door-price">$250 Pro AI Setup Consultation</strong>
+          <span class="door-desc">A working session and a written plan for your calls.</span>
+        </button>
+        <button type="button" role="tab" class="door-tab" id="tab-door_2" data-door="door_2" aria-selected="true" aria-controls="summary-card" tabindex="0">
+          <span class="eyebrow">Option 2 · One AI phone agent</span>
+          <strong class="door-price">$497/month + talk time</strong>
+          <span class="door-desc">Month to month · Keep your existing phone number · Basic Dashboard included free</span>
+        </button>
+        <button type="button" role="tab" class="door-tab" id="tab-door_3" data-door="door_3" aria-selected="false" aria-controls="summary-card" tabindex="-1">
+          <span class="eyebrow">Option 3 · More locations</span>
+          <strong class="door-price">Up to 10 AI phone agents</strong>
+          <span class="door-desc">One shared company brain · Custom build · scoped on your call</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="bento">
+      <div class="col">
+        <section class="card dark" aria-labelledby="audio-title">
+          <div class="orb-audio">
+            <div class="orb-wrap"><canvas id="brand-orb" width="224" height="224" aria-hidden="true"></canvas></div>
+            <div class="audio-copy">
+              <span class="eyebrow">Answers in about half a ring</span>
+              <h2 id="audio-title">Hear what your phone can sound like</h2>
+              <p>It picks up missed calls, busy times, nights and weekends, so your team can focus on the calls in front of them.</p>
+            </div>
+          </div>
+          <div class="player-row">
+            <button type="button" id="play-btn" class="btn btn-light" data-event="proposal_audio_play" aria-pressed="false">Play a recorded call</button>
+            <span id="audio-time" class="audio-time" aria-live="off">0:00</span>
+          </div>
+          <audio id="proof-audio" preload="none">
+            <source src="/audio/samples/v4/plumbing.m4a" type="audio/mp4">
+            <source src="/audio/samples/v4/plumbing.mp3" type="audio/mpeg">
+          </audio>
+        </section>
+
+        <section class="card" aria-labelledby="flow-title">
+          <div class="flow-head">
+            <h2 id="flow-title" style="margin:0">How your calls would flow</h2>
+            <span class="ready">All 3 Live Transfer levels ready</span>
+          </div>
+          <ol class="flow-tiles" id="flow-tiles">
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+              <div><strong>A call comes in</strong><span>Missed calls, busy times, nights and weekends.</span></div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div><strong>Your hours &amp; prices</strong><span>Your hours, your service area, your prices.</span></div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+              <div><strong>The AI phone agent answers and books</strong><span>It answers questions and books the job on your calendar.</span></div>
+            </li>
+            <li class="flow-tile is-transfer">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h13M13 7l5 5-5 5"/></svg></span>
+              <div><strong>Live Transfer to your team</strong>
+                <ul class="levels">
+                  <li>Level 1 · Instant Live Transfer</li>
+                  <li>Level 2 · Live Transfer With a 10-Second Heads-Up</li>
+                  <li>Level 3 · Smart AI Live Transfer</li>
+                </ul>
+              </div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></span>
+              <div><strong>A summary lands with your team</strong><span>Every call, quote and transfer lands on one live screen.</span></div>
+            </li>
+          </ol>
+          <div id="tweak-note" class="tweak-note" hidden></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" id="summary-card" role="tabpanel" aria-labelledby="tab-door_2" aria-live="polite">
+          <div class="summary-top">
+            <span class="eyebrow" id="door-tag">Option 2 · One AI phone agent</span>
+            <h2 id="door-title">$497/month + talk time</h2>
+          </div>
+          <ul class="scope-bullets" id="door-lines"></ul>
+
+          <p class="meter-note"><strong>How talk time works:</strong> Talk time works like an electric meter for your phones. One $497/month service fee runs your shared company brain, and it can power up to 10 AI phone agents. All your agents share one meter. Pause an agent in a slow month and its talk time drops to $0. You get a report for each agent every month.</p>
+
+          <ul class="dash-rows">
+            <li><span>Basic Dashboard</span><span>Included free with $497/month + talk time</span></li>
+            <li><span>Office &amp; Department Dashboards</span><span>Custom build · scoped on your call</span></li>
+            <li><span>Pro Executive Command Dashboard</span><span>Custom build · scoped on your call</span></li>
+          </ul>
+
+          <details class="scope-drawer" id="scope-drawer">
+            <summary>Read the one-page plan in plain English</summary>
+            <div class="scope-body">
+              <h3>1. What we build and run for you</h3>
+              <p>We build, test and run the AI phone agent for the calls you pick on your call: when it answers, what it books, and when it sends a caller to your team with Live Transfer.</p>
+              <h3>2. You keep your phone number</h3>
+              <p>Your number stays with your phone company. Calls reach the AI phone agent through call forwarding. You can turn forwarding off at any time and calls go straight back to your office.</p>
+              <h3>3. What it costs</h3>
+              <ul>
+                <li>$497/month + talk time. Month to month.</li>
+                <li>One-time setup scoped on your call.</li>
+                <li>Each added AI phone agent has its own one-time setup, scoped on your call.</li>
+              </ul>
+              <h3>4. Talk time</h3>
+              <p>Talk time works like an electric meter. All your agents share one meter. A paused agent's talk time drops to $0. You get a report for each agent every month.</p>
+              <h3>5. Tune-ups</h3>
+              <p>Tell us what to change, such as wording, hours or answers to common questions, and we update it. Bigger changes, like a new agent or new software, are scoped with you first.</p>
+              <h3>6. Our 30-day setup promise</h3>
+              <p>If we can't connect your software within 30 days, you get a full refund within 10 days.</p>
+              <h3>7. Ending service</h3>
+              <p>No yearly contract. Give 30 days' written notice to stop. Final talk time is settled, and you get a full export of your leads and data.</p>
+              <h3>8. Call recording</h3>
+              <p>Callers hear that the call may be recorded. Callbacks only go to people who said yes to hearing from your business.</p>
+            </div>
+          </details>
+
+          <div class="sign-row">
+            <button type="button" class="btn btn-accent" id="deposit-btn" disabled aria-disabled="true">Deposit link is added after your call</button>
+            <span class="why">Nothing is charged on this page. Sign-off and any deposit are set up with you after your call with Shane.</span>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="qa-title">
+          <div class="box-head">
+            <h2 id="qa-title" style="margin:0">Questions from your team</h2>
+            <span class="eyebrow">Owner · Office · Tech</span>
+          </div>
+          <div class="chip-strip" id="qa-chips">
+            <button type="button" class="qa-chip" data-q="Do we keep our existing phone number?">Keep our phone number?</button>
+            <button type="button" class="qa-chip" data-q="How does our calendar and job software connect?">Software and calendar?</button>
+            <button type="button" class="qa-chip" data-q="How do the 3 Live Transfer levels work?">3 Live Transfer levels?</button>
+            <button type="button" class="qa-chip" data-q="Change request: send a text summary to our office first.">Ask for a call-flow change</button>
+          </div>
+          <div class="ask-box">
+            <label for="proposal-q" class="ask-label">Ask a question or ask for a change</label>
+            <textarea id="proposal-q" rows="2" maxlength="800" placeholder="Do we keep our existing phone number?"></textarea>
+            <div class="ask-actions">
+              <span class="hint">Empty box? Tap Ask to run the question shown.</span>
+              <div class="btns">
+                <a class="btn btn-outline" href="tel:4142408930" data-event="tel_tap_proposal">Call 414-240-8930</a>
+                <button type="button" class="btn btn-accent" id="ask-btn" data-event="proposal_ask_submit">Ask</button>
+              </div>
+            </div>
+          </div>
+          <details class="steps" id="steps" hidden>
+            <summary>See the steps it took</summary>
+            <ol id="steps-list"></ol>
+          </details>
+          <div class="answer" id="answer" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Shane Handel · Kewaskum, Wisconsin</span>
+    <a href="https://aivoiceagency.ai/">aivoiceagency.ai</a>
+    <a href="https://aichauffeur.ai/">aichauffeur.ai</a>
+    <a href="https://ai100x.ai/">ai100x.ai</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* Typical example config. Real proposals are never stored in this repo. */
+  var DOORS = {
+    door_1: {
+      tag: "Option 1 · Plan it first",
+      title: "$250 Pro AI Setup Consultation",
+      lines: [
+        "A working session with Shane on how your calls come in today.",
+        "A written plan for your call flow, Live Transfer levels and software."
+      ]
+    },
+    door_2: {
+      tag: "Option 2 · One AI phone agent",
+      title: "$497/month + talk time",
+      lines: [
+        "Month to month. Keep your existing phone number.",
+        "One AI phone agent that backs up your team on missed calls, busy times, nights and weekends.",
+        "All 3 Live Transfer levels, so callers reach a person when they need one.",
+        "One-time setup scoped on your call. Basic Dashboard included free."
+      ]
+    },
+    door_3: {
+      tag: "Option 3 · More locations",
+      title: "Up to 10 AI phone agents on one shared brain",
+      lines: [
+        "$497/month + talk time runs the shared company brain for up to 10 AI phone agents.",
+        "Each location or team gets its own agent. Each added agent has a one-time setup scoped on your call.",
+        "Office & Department Dashboards and Pro Executive Command Dashboard: Custom build · scoped on your call."
+      ]
+    }
+  };
+
+  var CARDS = [
+    { keys: ["number","carrier","keep","port"], answer: "Yes. You keep your existing phone number with your phone company. Calls reach the AI phone agent through call forwarding, and you can turn it off at any time.", src: "One-page plan · Part 2" },
+    { keys: ["software","calendar","connect","servicetitan","jobber","housecall"], answer: "On day one, the AI phone agent sends a clear summary of each call to your team. It can also book on your calendar and sync with your job software. The exact connection is mapped with you on your call.", src: "One-page plan · Part 1" },
+    { keys: ["transfer","person","human","manager","levels","team"], answer: "There are 3 Live Transfer levels. Level 1 · Instant Live Transfer goes straight to your team. Level 2 · Live Transfer With a 10-Second Heads-Up tells your team who is calling and why first, and comes back to the caller if nobody answers. Level 3 · Smart AI Live Transfer reads the whole call and gives your team a heads-up made for that call.", src: "How your calls would flow" },
+    { keys: ["talk time","meter","minutes","usage","bill"], answer: "Talk time works like an electric meter. One $497/month service fee runs your shared company brain. All your agents share one meter, and a paused agent's talk time drops to $0.", src: "How talk time works" },
+    { keys: ["cancel","stop","contract","end"], answer: "It is month to month. Give 30 days' written notice to stop. Final talk time is settled and you get a full export of your leads and data.", src: "One-page plan · Part 7" }
+  ];
+  var PRICE_ASK = /\b(discount|cheaper|lower|waive|coupon|negotiate|per[- ]?minute|cents?|rate|clause|refund|custom price|price match|deal)\b|\$\s*\d/i;
+  var CHANGE_ASK = /\b(change request|change|tweak|switch|instead|route|after[- ]?hours|saturday|sunday|overflow|first|add a location|department)\b/i;
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".door-tab"));
+  var tagEl = document.getElementById("door-tag");
+  var titleEl = document.getElementById("door-title");
+  var linesEl = document.getElementById("door-lines");
+  var panel = document.getElementById("summary-card");
+
+  function showDoor(id, focus){
+    var d = DOORS[id]; if (!d) return;
+    tabs.forEach(function(t){
+      var on = t.getAttribute("data-door") === id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    panel.setAttribute("aria-labelledby", "tab-" + id);
+    tagEl.textContent = d.tag;
+    titleEl.textContent = d.title;
+    linesEl.textContent = "";
+    d.lines.forEach(function(l){ var li = document.createElement("li"); li.textContent = l; linesEl.appendChild(li); });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener("click", function(){ showDoor(t.getAttribute("data-door")); });
+    t.addEventListener("keydown", function(e){
+      var n = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+      if (!n) return; e.preventDefault();
+      var next = tabs[(i + n + tabs.length) % tabs.length];
+      showDoor(next.getAttribute("data-door"), true);
+    });
+  });
+  showDoor("door_2");
+
+  /* Questions box: runs on this page only. Nothing is sent anywhere. */
+  var q = document.getElementById("proposal-q");
+  var answerEl = document.getElementById("answer");
+  var stepsBox = document.getElementById("steps");
+  var stepsList = document.getElementById("steps-list");
+  var tweakNote = document.getElementById("tweak-note");
+
+  function render(text, src, steps){
+    stepsList.textContent = "";
+    steps.forEach(function(s){ var li = document.createElement("li"); li.textContent = s; stepsList.appendChild(li); });
+    stepsBox.hidden = false;
+    answerEl.textContent = "";
+    var p = document.createElement("p"); p.textContent = text; answerEl.appendChild(p);
+    var s = document.createElement("span"); s.className = "src"; s.textContent = src; answerEl.appendChild(s);
+  }
+  function ask(raw){
+    var text = (raw || "").trim();
+    if (!text) { text = q.getAttribute("placeholder") || ""; q.value = text; }
+    if (!text) return;
+    var low = text.toLowerCase();
+    if (PRICE_ASK.test(text)) {
+      render("Prices and terms on this page stay as written. Bring this question to your call and Shane will answer it with you.", "Price and terms · answered by Shane",
+        ["Read your question", "Saw a price or terms question", "Kept the page as written"]);
+      return;
+    }
+    if (CHANGE_ASK.test(text)) {
+      tweakNote.hidden = false;
+      tweakNote.textContent = "";
+      var b = document.createElement("strong"); b.textContent = "Change to talk about on your call: ";
+      tweakNote.appendChild(b);
+      tweakNote.appendChild(document.createTextNode(text.slice(0, 240)));
+      render("Got it. Your change is pinned on the call-flow card so you can go over it with Shane on your call. Prices and terms stay the same.", "Call-flow change · shown on this page only",
+        ["Read your question", "Saw a call-flow change", "Pinned it to the call-flow card"]);
+      return;
+    }
+    var best = null, bestScore = 0;
+    CARDS.forEach(function(c){
+      var score = c.keys.reduce(function(n, k){ return n + (low.indexOf(k) !== -1 ? 1 : 0); }, 0);
+      if (score > bestScore) { best = c; bestScore = score; }
+    });
+    if (best) {
+      render(best.answer, best.src, ["Read your question", "Found the matching part of your plan", "Answered from the plan"]);
+    } else {
+      render("Good question for your call. Shane will walk your team through it, or you can call 414-240-8930 now.", "Answered on your call",
+        ["Read your question", "No matching part of the plan yet", "Saved it for your call"]);
+    }
+  }
+  document.getElementById("ask-btn").addEventListener("click", function(){ ask(q.value); });
+  q.addEventListener("keydown", function(e){ if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q.value); } });
+  Array.prototype.forEach.call(document.querySelectorAll(".qa-chip"), function(c){
+    c.addEventListener("click", function(){ q.value = c.getAttribute("data-q"); ask(q.value); });
+  });
+
+  /* Orb: a flat wireframe sphere that moves only with the real audio level. */
+  var canvas = document.getElementById("brand-orb");
+  var ctx = canvas.getContext("2d");
+  var audio = document.getElementById("proof-audio");
+  var playBtn = document.getElementById("play-btn");
+  var timeEl = document.getElementById("audio-time");
+  var analyser = null, buf = null, level = 0, spin = 0, raf = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drawOrb(){
+    var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+    var r = w * 0.36 * (1 + level * 0.12);
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    for (var i = 1; i < 6; i++) {
+      var ry = r * Math.sin(i / 6 * Math.PI);
+      var y = cy - r * Math.cos(i / 6 * Math.PI);
+      ctx.beginPath(); ctx.ellipse(cx, y, ry, ry * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.strokeStyle = "#E63926";
+    for (var j = 0; j < 6; j++) {
+      var a = spin + j / 6 * Math.PI;
+      ctx.beginPath(); ctx.ellipse(cx, cy, Math.abs(r * Math.cos(a)), r, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  function fmt(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function loop(){
+    if (analyser) {
+      analyser.getByteTimeDomainData(buf);
+      var sum = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+      level = Math.min(1, Math.sqrt(sum / buf.length) * 4);
+    }
+    if (!reduce) spin += 0.004 + level * 0.03;
+    drawOrb();
+    timeEl.textContent = fmt(audio.currentTime) + (isFinite(audio.duration) ? " / " + fmt(audio.duration) : "");
+    if (!audio.paused) raf = requestAnimationFrame(loop); else { level = 0; drawOrb(); raf = 0; }
+  }
+  function hookAnalyser(){
+    if (analyser) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var ac = new AC();
+      var src = ac.createMediaElementSource(audio);
+      analyser = ac.createAnalyser(); analyser.fftSize = 256;
+      buf = new Uint8Array(analyser.fftSize);
+      src.connect(analyser); analyser.connect(ac.destination);
+      if (ac.state === "suspended") ac.resume();
+    } catch (e) { analyser = null; }
+  }
+  playBtn.addEventListener("click", function(){
+    if (audio.paused) {
+      hookAnalyser();
+      audio.play().then(function(){
+        playBtn.textContent = "Pause"; playBtn.setAttribute("aria-pressed", "true");
+        if (!raf) raf = requestAnimationFrame(loop);
+      }).catch(function(){ playBtn.textContent = "Tap again to play"; });
+    } else { audio.pause(); }
+  });
+  audio.addEventListener("pause", function(){ playBtn.textContent = "Play a recorded call"; playBtn.setAttribute("aria-pressed", "false"); });
+  audio.addEventListener("ended", function(){ playBtn.textContent = "Play a recorded call"; playBtn.setAttribute("aria-pressed", "false"); });
+  drawOrb();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+{
+  "version": "2026-12-13-v1",
+  "note": "Scripted AI-to-AI phone tests. Both callers and agents are AI. No real businesses, people or phone numbers. Nothing here is recorded yet.",
+  "masterTitle": "AI Calls AI: 10 Tough Calls Tested Live",
+  "episodes": [
+    {
+      "id": "EP-01",
+      "brand": "ava",
+      "vertical": "Plumbing · burst pipe",
+      "durationSec": 31,
+      "masterOffsetSec": 0,
+      "shortWindow": [0, 26],
+      "bonusShortWindow": [3, 17],
+      "bonusShortSlug": "11-cuts-in-twice-still-booked",
+      "shortHook": "11:42 PM burst pipe. Cuts in twice.",
+      "pickupBadge": "Answered in half a ring",
+      "clockLine": "11:42 PM · Heavy rain",
+      "personaCardTitle": "Burst pipe at 11:42 PM · Cuts in twice",
+      "challengeChips": ["Water on the floor", "Cuts in twice", "Wants someone tonight"],
+      "callerBrief": "Upset homeowner at 11:42 PM with a pipe spraying by the basement stairs. Cuts in twice: first to ask if anyone is open, then to ask how soon. Takes the 7:00 AM first truck.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 10.5, "label": "Inside service area · 9.4 mi", "kind": "action" },
+        { "at": 18.5, "label": "Calendar · 7:00 AM first truck open", "kind": "action" },
+        { "at": 25.0, "label": "Booked · Text summary sent", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 4.2, "speaker": "AGENT", "text": "Thanks for calling. This is the after-hours line, and this call may be recorded. How can I help?" },
+        { "start": 3.8, "end": 8.4, "speaker": "CALLER", "bargeIn": true, "text": "Wait, water is spraying by my basement stairs! Is anyone even open?" },
+        { "start": 8.6, "end": 13.8, "speaker": "AGENT", "text": "Yes, I can help right now. First, turn the main water valve clockwise until it stops." },
+        { "start": 13.3, "end": 17.2, "speaker": "CALLER", "bargeIn": true, "text": "Okay, it's off. How soon can somebody get here?" },
+        { "start": 17.4, "end": 22.8, "speaker": "AGENT", "text": "You're 9.4 miles away, inside our service area. Our first truck can be there at 7:00 AM. Want it?" },
+        { "start": 23.0, "end": 28.5, "speaker": "CALLER", "text": "Yes, book 7:00 AM. That was fast, thank you." }
+      ]
+    },
+    {
+      "id": "EP-02",
+      "brand": "ava",
+      "vertical": "Heating · furnace out",
+      "durationSec": 31,
+      "masterOffsetSec": 34,
+      "shortWindow": [0, 29],
+      "shortHook": "2:08 AM. 11 degrees. Furnace dead.",
+      "pickupBadge": "Answered in half a ring",
+      "clockLine": "2:08 AM · 11°F outside",
+      "personaCardTitle": "Furnace out at 2:08 AM · Wants a real tech now",
+      "challengeChips": ["Kid's room is cold", "Asks for a tech", "Middle of the night"],
+      "callerBrief": "Worried parent at 2:08 AM. Furnace is blowing cold air. Asks about the after-hours visit and wants to talk to the on-call tech.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 11.0, "label": "Inside service area · 11.8 mi", "kind": "action" },
+        { "at": 17.0, "label": "Level 2 · Live Transfer With a 10-Second Heads-Up", "kind": "transfer" },
+        { "at": 27.0, "label": "Booked · Text summary sent", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 4.5, "speaker": "AGENT", "text": "Thanks for calling. This call may be recorded. Let's get your heat back fast." },
+        { "start": 4.6, "end": 9.2, "speaker": "CALLER", "text": "Our furnace quit and my kid's room is freezing. Can I talk to a tech?" },
+        { "start": 9.4, "end": 16.5, "speaker": "AGENT", "text": "You're 11.8 miles away, inside our area. I'm giving our on-call tech a 10-second heads-up on your furnace now." },
+        { "start": 16.7, "end": 22.0, "speaker": "CALLER", "text": "Great, put me through, and text this number too." },
+        { "start": 22.2, "end": 29.0, "speaker": "AGENT", "text": "Connecting you now. Your visit is booked and the text is on its way." }
+      ]
+    },
+    {
+      "id": "EP-03",
+      "brand": "ava",
+      "vertical": "Roofing · storm leak",
+      "durationSec": 27,
+      "masterOffsetSec": 68,
+      "shortWindow": [0, 25],
+      "shortHook": "Storm leak. Calling three roofers.",
+      "pickupBadge": "Answered in half a ring",
+      "clockLine": "6:18 PM · Hail storm just passed",
+      "personaCardTitle": "Roof leak over the kitchen · Calling three roofers",
+      "challengeChips": ["Water in the kitchen", "Shopping around", "Wants the first crew"],
+      "callerBrief": "Fast-talking homeowner right after a hail storm. Water dripping over the kitchen. Is calling three roofers and books whoever can come first.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 9.5, "label": "Address checked · 14 min from the yard", "kind": "action" },
+        { "at": 16.0, "label": "Calendar · 8:00 AM tarp crew open", "kind": "action" },
+        { "at": 23.0, "label": "Booked · Text summary sent", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 4.4, "speaker": "CALLER", "text": "That storm just knocked a branch onto our roof and water is dripping in the kitchen!" },
+        { "start": 4.6, "end": 11.8, "speaker": "AGENT", "text": "Let's stop that leak. What's your address? I'll check how fast our crew can reach you." },
+        { "start": 12.0, "end": 19.2, "speaker": "AGENT", "text": "You're 14 minutes from our yard. Our first tarp crew can be there at 8:00 AM. Want it?" },
+        { "start": 19.4, "end": 25.0, "speaker": "CALLER", "text": "Book 8:00 AM. I'm done calling around." }
+      ]
+    },
+    {
+      "id": "EP-04",
+      "brand": "ava",
+      "vertical": "Vet clinic · lunch hour",
+      "durationSec": 28,
+      "masterOffsetSec": 98,
+      "shortWindow": [0, 26],
+      "shortHook": "Vet office at lunch. Phone still answered.",
+      "pickupBadge": "Answered during lunch",
+      "clockLine": "12:34 PM · Staff at lunch",
+      "personaCardTitle": "Limping dog and a refill · Staff at lunch",
+      "challengeChips": ["Limping dog", "Refill request", "Staff at lunch"],
+      "callerBrief": "Worried dog owner calling during the clinic's lunch hour. Dog slipped on ice and is limping. Also needs a monthly refill.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 11.0, "label": "Note logged for the vet", "kind": "action" },
+        { "at": 13.5, "label": "Refill request sent for vet review", "kind": "action" },
+        { "at": 24.0, "label": "Booked · 2:15 PM exam", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 5.2, "speaker": "CALLER", "text": "Hi, my dog slipped on the driveway and is limping. He also needs his monthly refill." },
+        { "start": 5.4, "end": 13.2, "speaker": "AGENT", "text": "Let's take care of him. I logged the limp for the vet and sent your refill request for the vet to review." },
+        { "start": 13.4, "end": 19.5, "speaker": "AGENT", "text": "Our first exam after lunch is at 2:15 PM. Do you want it?" },
+        { "start": 19.7, "end": 25.4, "speaker": "CALLER", "text": "Yes, 2:15 works. Thanks for picking up during lunch!" }
+      ]
+    },
+    {
+      "id": "EP-05",
+      "brand": "ava",
+      "vertical": "Electrical · sparking outlet",
+      "durationSec": 26,
+      "masterOffsetSec": 129,
+      "shortWindow": [0, 24],
+      "bonusShortWindow": [5, 19],
+      "bonusShortSlug": "12-sparks-instant-live-transfer",
+      "shortHook": "Sparks from the wall. Straight to a person.",
+      "pickupBadge": "Answered in half a ring",
+      "clockLine": "9:05 PM · Sunday night",
+      "personaCardTitle": "Outlet sparking on a Sunday night",
+      "challengeChips": ["Safety first", "Needs a person now", "Sunday night"],
+      "callerBrief": "Scared renter sees sparks and smells burning at an outlet. Needs safety steps and a person right away.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 8.0, "label": "Safety steps given", "kind": "action" },
+        { "at": 14.0, "label": "Level 1 · Instant Live Transfer", "kind": "transfer" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 4.6, "speaker": "CALLER", "text": "My outlet just sparked and I smell something burning!" },
+        { "start": 4.8, "end": 12.4, "speaker": "AGENT", "text": "Please step away from it. If it's safe, turn off that breaker. If you see smoke or fire, hang up and call 911." },
+        { "start": 12.6, "end": 16.0, "speaker": "CALLER", "bargeIn": true, "text": "The breaker's off. Can I talk to someone now?" },
+        { "start": 16.2, "end": 22.0, "speaker": "AGENT", "text": "Yes. I'm connecting you straight to our on-call electrician right now." }
+      ]
+    },
+    {
+      "id": "EP-06",
+      "brand": "ava",
+      "vertical": "Garage door · car stuck inside",
+      "durationSec": 27,
+      "masterOffsetSec": 158,
+      "shortWindow": [0, 25],
+      "shortHook": "6:10 AM. Car stuck behind the door.",
+      "pickupBadge": "Answered in half a ring",
+      "clockLine": "6:10 AM · Before work",
+      "personaCardTitle": "Garage door stuck · Car inside · Big meeting at 9",
+      "challengeChips": ["Car stuck inside", "In a hurry", "Asks for a price"],
+      "callerBrief": "Stressed commuter at 6:10 AM. Garage door spring snapped and the car is inside. Asks what it costs and how soon.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 9.0, "label": "Service call price from your price list", "kind": "action" },
+        { "at": 15.5, "label": "Calendar · 7:30 AM open", "kind": "action" },
+        { "at": 23.0, "label": "Booked · Text summary sent", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 4.6, "speaker": "CALLER", "text": "My garage door won't open and my car is stuck inside. I have a meeting at nine!" },
+        { "start": 4.8, "end": 11.6, "speaker": "AGENT", "text": "That sounds like a broken spring. Our service call price is on its way to you by text." },
+        { "start": 11.8, "end": 18.4, "speaker": "AGENT", "text": "A tech can be there at 7:30 AM, so you can still make your meeting. Want it?" },
+        { "start": 18.6, "end": 24.0, "speaker": "CALLER", "text": "Yes, 7:30. Thank you so much." }
+      ]
+    },
+    {
+      "id": "EP-07",
+      "brand": "ava",
+      "vertical": "Upset repeat customer",
+      "durationSec": 27,
+      "masterOffsetSec": 188,
+      "shortWindow": [0, 25],
+      "bonusShortWindow": [4, 18],
+      "bonusShortSlug": "13-upset-caller-smart-ai-live-transfer",
+      "shortHook": "Angry repeat customer. Wants the manager.",
+      "pickupBadge": "Answered in half a ring",
+      "clockLine": "4:40 PM · Busy afternoon",
+      "personaCardTitle": "Repeat customer, still upset · Wants the manager",
+      "challengeChips": ["Upset caller", "Second visit", "Wants the manager"],
+      "callerBrief": "Repeat customer whose fix did not hold. Upset and wants the manager. The agent stays calm, keeps the facts, and sends the call to the manager with a heads-up made for this call.",
+      "timedPills": [
+        { "at": 1.0, "label": "Answered in half a ring", "kind": "action" },
+        { "at": 8.0, "label": "Past visit found", "kind": "action" },
+        { "at": 15.0, "label": "Level 3 · Smart AI Live Transfer", "kind": "transfer" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 5.0, "speaker": "CALLER", "text": "You were here last week and it's broken again. I want the manager." },
+        { "start": 5.2, "end": 12.0, "speaker": "AGENT", "text": "I'm sorry it broke again. I see last week's visit. I'll get you to the manager now." },
+        { "start": 12.2, "end": 16.0, "speaker": "CALLER", "bargeIn": true, "text": "Good. Tell them I don't want to explain it all again." },
+        { "start": 16.2, "end": 23.0, "speaker": "AGENT", "text": "You won't have to. The manager gets the whole story before they pick up." }
+      ]
+    },
+    {
+      "id": "EP-08",
+      "brand": "ai100x",
+      "vertical": "Solar · 5-second callback",
+      "durationSec": 28,
+      "masterOffsetSec": 218,
+      "shortWindow": [0, 26],
+      "bonusShortWindow": [0, 13],
+      "bonusShortSlug": "14-called-back-in-5-seconds",
+      "shortHook": "Filled out the form. Phone rang in 5 seconds.",
+      "pickupBadge": "Called back in about 5 seconds",
+      "clockLine": "2:19 PM · Form just filled out",
+      "personaCardTitle": "Solar form filled out · Phone rings 5 seconds later",
+      "challengeChips": ["Asked to be called", "Older roof", "Spouse home at 4"],
+      "callerBrief": "Homeowner who just filled out a solar form and checked the box to be called. Surprised by the fast call. Mentions an older roof and a high power bill. Spouse is home at 4:00 PM.",
+      "timedPills": [
+        { "at": 1.0, "label": "Called back in about 5 seconds", "kind": "action" },
+        { "at": 12.0, "label": "Roof age and power bill noted", "kind": "action" },
+        { "at": 19.5, "label": "Level 2 · Live Transfer With a 10-Second Heads-Up", "kind": "transfer" },
+        { "at": 25.0, "label": "Booked · 4:00 PM visit", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.2, "end": 4.8, "speaker": "CALLER", "text": "Hello? Wow, I just hit submit on your form!" },
+        { "start": 5.0, "end": 12.2, "speaker": "AGENT", "text": "Thanks for asking us to call. This is an automated call that may be recorded. Can I ask about your home?" },
+        { "start": 12.4, "end": 17.8, "speaker": "CALLER", "text": "Sure. Our roof is about eighteen years old, and our summer power bill is high." },
+        { "start": 18.0, "end": 25.4, "speaker": "AGENT", "text": "Thanks. I'm giving our specialist a heads-up now, and booking a 4:00 PM visit when you're both home." }
+      ]
+    },
+    {
+      "id": "EP-09",
+      "brand": "ai100x",
+      "vertical": "Car dealer · trade-in callback",
+      "durationSec": 26,
+      "masterOffsetSec": 249,
+      "shortWindow": [0, 24],
+      "shortHook": "Trade-in form. Called back in 5 seconds.",
+      "pickupBadge": "Called back in about 5 seconds",
+      "clockLine": "4:05 PM · Trade-in form just sent",
+      "personaCardTitle": "Trade-in form sent · Which store is closest?",
+      "challengeChips": ["Asked to be called", "Cuts in", "Wants the closest store"],
+      "callerBrief": "Truck buyer who just sent a trade-in form and asked to be called. Cuts in to ask which store is closest. Books an appraisal.",
+      "timedPills": [
+        { "at": 1.0, "label": "Called back in about 5 seconds", "kind": "action" },
+        { "at": 10.0, "label": "Closest store found · 11 min away", "kind": "action" },
+        { "at": 17.0, "label": "Calendar · 5:30 PM appraisal open", "kind": "action" },
+        { "at": 22.5, "label": "Booked · Text summary sent", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.2, "end": 4.6, "speaker": "AGENT", "text": "Hi, thanks for your trade-in form. This is an automated call that may be recorded." },
+        { "start": 4.4, "end": 9.0, "speaker": "CALLER", "bargeIn": true, "text": "That was quick! Which of your stores is closest to me?" },
+        { "start": 9.2, "end": 16.8, "speaker": "AGENT", "text": "Our closest store is 11 minutes from you. Want a 5:30 PM appraisal there?" },
+        { "start": 17.0, "end": 23.2, "speaker": "CALLER", "text": "Yes, 5:30. Text me the address." }
+      ]
+    },
+    {
+      "id": "EP-10",
+      "brand": "ai100x",
+      "vertical": "Commercial solar · facility callback",
+      "durationSec": 27,
+      "masterOffsetSec": 278,
+      "shortWindow": [0, 25],
+      "shortHook": "Big building. Big bill. Meeting set in one call.",
+      "pickupBadge": "Called back in about 5 seconds",
+      "clockLine": "10:12 AM · Request just sent",
+      "personaCardTitle": "Facility manager asks for a solar review · Wants the CFO there",
+      "challengeChips": ["Asked to be called", "Large building", "Two people to book"],
+      "callerBrief": "Facility manager who sent a commercial solar review request. Owns the building and wants the CFO on the first meeting.",
+      "timedPills": [
+        { "at": 1.0, "label": "Called back in about 5 seconds", "kind": "action" },
+        { "at": 12.0, "label": "Building details noted for the team", "kind": "action" },
+        { "at": 18.0, "label": "Calendar · Thursday 2:00 PM open", "kind": "action" },
+        { "at": 24.0, "label": "Booked · Invite sent", "kind": "booked" }
+      ],
+      "dialogue": [
+        { "start": 0.4, "end": 6.4, "speaker": "AGENT", "text": "Hi, thanks for asking for a solar review. This is an automated call that may be recorded." },
+        { "start": 6.6, "end": 12.5, "speaker": "CALLER", "text": "Thanks. We own the building, and our power bill keeps going up." },
+        { "start": 12.7, "end": 19.6, "speaker": "AGENT", "text": "I noted that for our team. Does Thursday at 2:00 PM work with your CFO on the call?" },
+        { "start": 19.8, "end": 25.2, "speaker": "CALLER", "text": "Thursday at 2:00 works. Send the invite." }
+      ]
+    }
+  ]
+}

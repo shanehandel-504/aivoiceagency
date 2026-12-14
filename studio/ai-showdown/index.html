@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>AI-to-AI Phone Test Stage | AI Voice Agency</title>
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Geist"; src: url("/fonts/geist-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --stage-bg: #F8F9FA;
+    --card-white: #FFFFFF;
+    --obsidian: #090A0D;
+    --obsidian-elev: #14161C;
+    --ink: #0A0A0F;
+    --body: #344054;
+    --muted: #475467;
+    --border-ctrl: #8A94A6;
+    --hairline: #E4E7EC;
+    --brand-accent: #E63926; /* AVA Vermilion; ai100x episodes swap to Cobalt #0052FF */
+    --live: #16A34A;
+    --live-bg: #ECFDF3;
+    --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #050608;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The viewport box is sized to the scaled stage, so the 1920px layout never causes sideways scroll. */
+  #stage-viewport { position: relative; overflow: hidden; margin: 0 auto; }
+  #stage-root {
+    position: absolute; left: 0; top: 0;
+    width: 1920px; height: 1080px;
+    background: var(--stage-bg);
+    overflow: hidden;
+    transform-origin: top left;
+  }
+  body[data-aspect="9x16"] #stage-root { width: 1080px; height: 1920px; }
+
+  /* TOP BAR (16:9 y 28..112 | 9:16 y 294..368) */
+  #top-bar {
+    position: absolute; left: 60px; right: 60px; top: 28px; height: 84px;
+    background: var(--obsidian); color: #FFFFFF;
+    padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    z-index: 20;
+  }
+  body[data-aspect="9x16"] #top-bar { left: 44px; right: 44px; top: 294px; height: 74px; padding: 0 22px; }
+  .live-badge-group { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
+    background: var(--brand-accent); color: #FFFFFF;
+    padding: 8px 16px;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .live-dot { width: 9px; height: 9px; background: #FFFFFF; }
+  .disclosure-tag { font-size: 18px; font-weight: 600; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body[data-aspect="9x16"] .disclosure-tag { font-size: 16px; }
+  .clock-and-domain { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 18px; font-weight: 600; flex-shrink: 0; }
+  .timer-chip { background: #1E2129; padding: 8px 14px; color: #4ADE80; }
+  .domain-chip { background: #FFFFFF; color: var(--ink); font-family: var(--font-sans); font-weight: 700; padding: 8px 16px; font-size: 16px; }
+  body[data-aspect="9x16"] .domain-chip { display: none; }
+
+  /* LEFT PANEL: THE CALLER (16:9 x 60..936, y 136..912) */
+  #caller-panel {
+    position: absolute; left: 60px; top: 136px; width: 876px; height: 776px;
+    background: var(--obsidian); color: #FFFFFF;
+    border: 1px solid #23232E;
+    padding: 36px 40px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  body[data-aspect="9x16"] #caller-panel { left: 44px; top: 382px; width: 992px; height: 408px; padding: 24px 28px; }
+  .panel-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .role-eyebrow {
+    font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 6px 14px; background: #1E2129; color: #CBD5E1;
+  }
+  .role-eyebrow.agent-eyebrow { background: #F1F5F9; color: var(--ink); border: 1px solid var(--border-ctrl); }
+  .barge-in-alert {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #DC2626; color: #FFFFFF;
+    padding: 7px 16px; font-size: 15px; font-weight: 700; letter-spacing: 0.04em;
+    opacity: 0; transform: scale(0.92);
+    transition: opacity 110ms ease, transform 160ms ease-out;
+  }
+  .barge-in-alert.active { opacity: 1; transform: scale(1); }
+  .persona-card-box { background: var(--obsidian-elev); border: 1px solid #2A2E38; padding: 26px 28px; margin-top: 14px; }
+  body[data-aspect="9x16"] .persona-card-box { padding: 14px 20px; margin-top: 8px; }
+  .persona-clock-line { font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: #93C5FD; margin-bottom: 10px; }
+  body[data-aspect="9x16"] .persona-clock-line { font-size: 15px; margin-bottom: 6px; }
+  .persona-headline { font-size: 34px; font-weight: 600; line-height: 1.18; letter-spacing: -0.02em; color: #FFFFFF; }
+  body[data-aspect="9x16"] .persona-headline { font-size: 26px; line-height: 1.16; }
+  #caller-wave-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    margin: 18px 0; background: #0F1116; border: 1px solid #1E2129;
+  }
+  body[data-aspect="9x16"] #caller-wave-wrap { margin: 10px 0; }
+  #caller-wave-canvas { width: 100%; height: 150px; display: block; }
+  body[data-aspect="9x16"] #caller-wave-canvas { height: 84px; }
+  .challenge-chips-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .challenge-chip { background: #1A1D24; border: 1px solid #333846; color: #F8FAFC; padding: 9px 16px; font-size: 16px; font-weight: 500; }
+  body[data-aspect="9x16"] .challenge-chip { font-size: 14px; padding: 6px 12px; }
+
+  /* RIGHT PANEL: OUR AI PHONE AGENT (16:9 x 984..1860, y 136..912) */
+  #agent-panel {
+    position: absolute; left: 984px; top: 136px; width: 876px; height: 776px;
+    background: var(--card-white); color: var(--ink);
+    border: 1px solid var(--border-ctrl);
+    padding: 36px 40px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  body[data-aspect="9x16"] #agent-panel { left: 44px; top: 916px; width: 992px; height: 516px; padding: 24px 28px; }
+  .pickup-status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--live-bg); color: #15803D; border: 1px solid #86EFAC;
+    padding: 7px 15px; font-size: 15px; font-weight: 700;
+  }
+  .live-square { width: 9px; height: 9px; background: var(--live); }
+  .orb-and-brand-stage { display: flex; align-items: center; gap: 28px; margin-top: 12px; }
+  body[data-aspect="9x16"] .orb-and-brand-stage { gap: 22px; margin-top: 6px; }
+  #hero-orb-shell { width: 224px; height: 224px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  body[data-aspect="9x16"] #hero-orb-shell { width: 168px; height: 168px; }
+  .agent-identity-block h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; }
+  body[data-aspect="9x16"] .agent-identity-block h2 { font-size: 28px; }
+  .agent-identity-block p { font-size: 19px; color: var(--body); line-height: 1.38; }
+  body[data-aspect="9x16"] .agent-identity-block p { font-size: 17px; }
+  #proof-pills-box {
+    flex: 1; margin-top: 18px;
+    background: #F8FAFC; border: 1px solid var(--hairline);
+    padding: 22px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  body[data-aspect="9x16"] #proof-pills-box { margin-top: 12px; padding: 16px 18px; }
+  .proof-pills-header {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  #proof-pills-list { display: flex; flex-wrap: wrap; gap: 12px; align-content: flex-start; min-height: 168px; }
+  body[data-aspect="9x16"] #proof-pills-list { min-height: 128px; gap: 10px; }
+  .proof-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 20px; font-size: 20px; font-weight: 600;
+    background: #FFFFFF; color: var(--ink); border: 1px solid var(--border-ctrl);
+    transform: translateY(10px); opacity: 0;
+  }
+  body[data-aspect="9x16"] .proof-pill { font-size: 18px; padding: 10px 16px; }
+  .proof-pill.visible { transform: translateY(0); opacity: 1; transition: transform 260ms ease-out, opacity 200ms ease; }
+  .proof-pill.pill-booked { background: var(--live-bg); color: #15803D; border-color: var(--live); }
+  .proof-pill.pill-transfer { background: var(--obsidian); color: #FFFFFF; border-color: var(--obsidian); }
+  .stage-foot-line {
+    font-size: 14px; color: var(--muted); font-weight: 500;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding-top: 10px; border-top: 1px solid var(--hairline);
+  }
+
+  /* CAPTION + OFFER RAIL. 16:9 y 932..1050, below both panels so the 9:16 crop never carries it. */
+  #caption-rail {
+    position: absolute; left: 60px; right: 60px; top: 932px; height: 118px;
+    background: var(--obsidian); color: #FFFFFF;
+    padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  body[data-aspect="9x16"] #caption-rail { left: 44px; right: 44px; top: 802px; height: 102px; padding: 0 22px; }
+  body[data-captions="off"] #caption-rail { display: none !important; }
+  .caption-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
+  #mini-orb-wrap { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .speaker-chip { font-family: var(--font-mono); font-size: 15px; font-weight: 700; padding: 6px 12px; background: #23262F; color: #F8FAFC; flex-shrink: 0; }
+  .speaker-chip.is-agent { background: var(--brand-accent); color: #FFFFFF; }
+  #live-caption-words { font-size: 29px; font-weight: 600; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body[data-aspect="9x16"] #live-caption-words { font-size: 24px; white-space: normal; line-height: 1.22; }
+  #live-caption-words .word-active { color: #FFFFFF; background: #2A2E38; padding: 2px 8px; }
+  #offer-pill { flex-shrink: 0; background: #FFFFFF; color: var(--ink); padding: 12px 22px; font-size: 18px; font-weight: 700; }
+  body[data-aspect="9x16"] #offer-pill, body[data-offer="0"] #offer-pill { display: none; }
+
+  /* Local operator bar. Hidden with ?capture=1. */
+  #operator-controls {
+    position: fixed; right: 12px; bottom: 12px; left: auto; z-index: 99;
+    max-width: calc(100vw - 24px);
+    background: #090A0D; color: #FFFFFF; border: 1px solid #333846;
+    padding: 8px 10px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px;
+  }
+  body[data-capture="1"] #operator-controls { display: none !important; }
+  #operator-controls select, #operator-controls button {
+    background: #1E2430; color: #FFFFFF; border: 1px solid #667085;
+    padding: 0 10px; min-height: 40px; font-size: 14px; cursor: pointer; max-width: 100%;
+  }
+  #operator-controls select:focus-visible, #operator-controls button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+  /* Frame-by-frame capture: every frame must show its final state, so no CSS transitions. */
+  body[data-capture="1"] .barge-in-alert, body[data-capture="1"] .proof-pill.visible { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .barge-in-alert, .proof-pill.visible { transition: none; } }
+</style>
+</head>
+<body>
+  <div id="stage-viewport">
+  <div id="stage-root">
+    <header id="top-bar">
+      <div class="live-badge-group">
+        <span class="live-pill"><span class="live-dot"></span>AI-to-AI phone test</span>
+        <span class="disclosure-tag" id="header-disclosure">Both sides are AI · A tough AI caller vs. our AI phone agent</span>
+      </div>
+      <div class="clock-and-domain">
+        <span class="timer-chip" id="call-timer">00:00.0</span>
+        <span class="domain-chip" id="brand-domain-chip">aivoiceagency.ai · 414-240-8930</span>
+      </div>
+    </header>
+
+    <section id="caller-panel" aria-label="The caller">
+      <div class="panel-header-row">
+        <span class="role-eyebrow">The caller · AI · tough call</span>
+        <span class="barge-in-alert" id="barge-in-badge">Cuts in mid-sentence</span>
+      </div>
+      <div class="persona-card-box">
+        <div class="persona-clock-line" id="persona-clock">11:42 PM · Heavy rain</div>
+        <h1 class="persona-headline" id="persona-title">Burst pipe at 11:42 PM · Cuts in twice</h1>
+      </div>
+      <div id="caller-wave-wrap">
+        <canvas id="caller-wave-canvas" width="796" height="150"></canvas>
+      </div>
+      <div class="challenge-chips-row" id="challenge-chips"></div>
+    </section>
+
+    <section id="agent-panel" aria-label="Our AI phone agent">
+      <div class="panel-header-row">
+        <span class="role-eyebrow agent-eyebrow" id="agent-role-badge">Our AI phone agent</span>
+        <span class="pickup-status-pill" id="pickup-pill"><span class="live-square"></span><span id="pickup-text">Answered in half a ring</span></span>
+      </div>
+      <div class="orb-and-brand-stage">
+        <div id="hero-orb-shell"><canvas id="agent-orb-canvas"></canvas></div>
+        <div class="agent-identity-block">
+          <h2 id="agent-brand-name">AI Voice Agency</h2>
+          <p id="agent-brand-sub">Answers, books the job and backs up your team.</p>
+        </div>
+      </div>
+      <div id="proof-pills-box">
+        <div>
+          <div class="proof-pills-header">
+            <span>What it did on this call</span>
+            <span id="active-check-status">Live</span>
+          </div>
+          <div id="proof-pills-list"></div>
+        </div>
+        <div class="stage-foot-line">
+          <span>Address and drive times via <span translate="no">Google Maps</span></span>
+          <span id="software-sync-label">Works with your calendar and job software</span>
+        </div>
+      </div>
+    </section>
+
+    <footer id="caption-rail">
+      <div class="caption-left">
+        <div id="mini-orb-wrap"><canvas id="mini-orb-canvas"></canvas></div>
+        <span class="speaker-chip is-agent" id="caption-speaker">AVA</span>
+        <div id="live-caption-words">Hear what your phone can sound like.</div>
+      </div>
+      <div id="offer-pill">$497/month + talk time · Month to month · Keep your existing phone number</div>
+    </footer>
+  </div>
+  </div>
+
+  <div id="operator-controls">
+    <label for="ep-picker" class="op-label">Episode</label>
+    <select id="ep-picker"></select>
+    <button id="btn-aspect" type="button">Switch 16:9 / 9:16</button>
+  </div>
+
+  <script type="module" src="./showdown-stage.js"></script>
+</body>
+</html>
