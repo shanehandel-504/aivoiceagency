@@ -1,6 +1,7 @@
 /* assets/js/google-attribution-kit.js · Google credit lines for any box that shows /api/google-pro-suite data.
    Vanilla JS, no packages, no build step. Load with <script src="/assets/js/google-attribution-kit.js" defer></script>
-   and call window.GoogleAttributionKit.*. Not wired into any home page; pages that show the endpoint's data use it.
+   and call window.GoogleAttributionKit.*. Box #2 on the three home pages loads it the first time a pill is tapped.
+   The same file ships in the aichauffeur repo (assets/js/google-attribution-kit.js); keep both copies identical.
 
    Rules it keeps (Google Maps Platform attribution):
    - "Google Maps" stays one line, exact capitals, translate="no", inside the SAME box as the data.
@@ -8,14 +9,14 @@
    - A grounded web answer's searchEntryPoint.renderedContent goes, untouched, into a Shadow DOM box.
    - "Works with" strips are plain text product names only. Never the Google "G" logo.
 
-   GoogleAttributionKit.dataChip(box, { prefix: 'Data:', brand: 'Google Maps' })  -> adds the chip inside box
+   GoogleAttributionKit.dataChip(box, { prefix: 'Source:', brand: 'Google Maps' }) -> adds the chip inside box, bottom-right
    GoogleAttributionKit.aerialCaption(videoEl, place)                            -> adds the caption under the video
    GoogleAttributionKit.groundedChip(box, renderedContent)                       -> Shadow DOM search chip
    GoogleAttributionKit.worksWithStrip(box)                                      -> plain-text strip
    GoogleAttributionKit.forResult(box, json)                                     -> picks the right one for an endpoint answer */
 (function () {
   'use strict';
-  var WORKS_WITH = 'Works with Google Calendar, Google Maps, Gmail, Google Drive, and Google Sheets';
+  var WORKS_WITH = 'Works with Google Calendar \u00b7 Google Maps \u00b7 Gmail \u00b7 Google Drive \u00b7 Google Sheets';
 
   function brandSpan(text) {
     var s = document.createElement('span');
@@ -35,7 +36,7 @@
     el.className = 'gak-chip';
     el.style.cssText = 'display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;line-height:1.4;opacity:.86;margin-top:8px;white-space:nowrap';
     var pre = document.createElement('span');
-    pre.textContent = opts.prefix == null ? 'Data:' : opts.prefix;
+    pre.textContent = opts.prefix == null ? 'Source:' : opts.prefix;
     el.appendChild(pre);
     el.appendChild(brandSpan(opts.brand || 'Google Maps'));
     box.appendChild(el);
