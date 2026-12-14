@@ -7,12 +7,17 @@
 //      Anything that is not a real 10-digit US number gets a plain message back, never a silent fail.
 //   3. If CALLBACK_WEBHOOK_URL is set in the Vercel project, the request is passed to it (the automation that
 //      places the one demo call), and the page says the call is on its way.
+//      When CALLBACK_WEBHOOK_SECRET is also set, it rides along in the X-AVA-Callback-Secret header; the automation
+//      refuses any hand-off without the matching secret. The visitor's IP is sent only as a short one-way hash
+//      (for the per-visitor limit), never as the IP itself.
 //      If it is not set, or the hand-off fails, the page gets mode "ring": it shows a 1-tap button that rings
 //      the live AI phone agent right away. Nothing is stored and nobody is called in that mode.
 // It never sends a text, never writes a contact, and never calls anyone by itself.
 //
 // Reply: { ok, mode: "queued" | "ring", phone: "(480) 800-9511", line: "414-240-8930", tel: "+14142408930", msg }
 'use strict';
+
+const crypto = require('crypto');
 
 const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://ai100x.ai', 'https://www.ai100x.ai',
   'https://aichauffeur.ai', 'https://www.aichauffeur.ai'];
@@ -60,11 +65,11 @@ function brandOf(body, req) {
   return /aichauffeur/.test(h) ? 'aic' : /ai100x/.test(h) ? 'ai100x' : 'ava';
 }
 
-async function handOff(url, payload, fetchImpl) {
+async function handOff(url, payload, fetchImpl, secret) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const t = ctl ? setTimeout(() => ctl.abort(), 5000) : null;
   try {
-    const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
+    const r = await fetchImpl(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, secret ? { 'X-AVA-Callback-Secret': secret } : {}), body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
     return r && r.ok;
   } catch (e) { return false; } finally { if (t) clearTimeout(t); }
 }
@@ -98,7 +103,12 @@ async function handler(req, res) {
 
   const url = process.env.CALLBACK_WEBHOOK_URL;
   if (url && /^https:\/\//.test(url)) {
-    const ok = await handOff(url, { phone: p.e164, consent: true, brand, page: String(body.page || '').slice(0, 120), at: new Date().toISOString() }, module.exports._fetch || fetch);
+    const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+    const visitor = crypto.createHash('sha256').update('cmn|' + ip).digest('hex').slice(0, 16);
+    const payload = { phone: p.e164, consent: true, brand, page: txt(body.page, 120), visitor, at: new Date().toISOString() };
+    if (body.first_name) payload.first_name = txt(body.first_name, 40);
+    if (body.question) payload.question = txt(body.question, 300);
+    const ok = await handOff(url, payload, module.exports._fetch || fetch, process.env.CALLBACK_WEBHOOK_SECRET || '');
     if (ok) return send(res, 200, Object.assign({ ok: true, mode: 'queued', phone: p.pretty, msg: 'Got it. ' + L.name.charAt(0).toUpperCase() + L.name.slice(1) + ' is calling ' + p.pretty + ' now. Keep your phone close.' }, base));
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');
