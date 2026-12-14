@@ -26,6 +26,7 @@ PAGES = [
     ("/ground-transportation", "ground-transportation/index.html"),
     ("/wisconsin-limo", "wisconsin-limo/index.html"),
     ("/blog/wisconsin-limo-crush", "blog/wisconsin-limo-crush/index.html"),
+    ("/tools/storm-weather-call-surge-readiness/", "tools/storm-weather-call-surge-readiness/index.html"),
 ]
 LIMIT = 200 * 1024
 
@@ -211,6 +212,7 @@ X_PAGES = [
     ("/dealership-bdc-ai-phone-room/", "ai100x/dealership-bdc-ai-phone-room/index.html"),
     ("/google-lsa-missed-call-ranking-fix/", "ai100x/google-lsa-missed-call-ranking-fix/index.html"),
     ("/facebook-lead-ads-instant-callback/", "ai100x/facebook-lead-ads-instant-callback/index.html"),
+    ("/tools/shop-speed-and-missed-call-leak-audit/", "ai100x/tools/shop-speed-and-missed-call-leak-audit/index.html"),
 ]
 # Lines retired by Shane's Dec 12 evening cleanups: never carried, even while a page still shows them.
 RETIRED = ("One prompt makes a demo.", "Testing makes an AI phone agent.", "Checks Your Rules", "Checks your rules",

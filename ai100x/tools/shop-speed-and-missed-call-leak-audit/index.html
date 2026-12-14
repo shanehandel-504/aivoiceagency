@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Mobile Speed, Google Maps & Phone-Leak Scorecard</title>
+<meta name="description" content="Free scorecard for owners: check your website’s phone speed (LCP and INP), tick a Google Maps checklist, and see your own missed-call and lead leak math.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/">
+<meta name="theme-color" content="#F4F6FA">
+<meta name="format-detection" content="telephone=no, address=no">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/">
+<meta property="og:site_name" content="AI100X">
+<meta property="og:title" content="Website Mobile Speed, Google Maps & Phone-Leak Scorecard">
+<meta property="og:description" content="Free scorecard for owners: check your website’s phone speed (LCP and INP), tick a Google Maps checklist, and see your own missed-call and lead leak math.">
+<link rel="preload" href="/preview-unified/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230052FF'/%3E%3C/svg%3E" type="image/svg+xml">
+<style id="theme-2027-local">
+@font-face{font-family:"Geist";src:url("/preview-unified/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* theme-2027 local copy: ai100x.ai = Wall Street Cobalt */
+:root{--day:#F4F6FA;--white:#FFFFFF;--stone:#E8EEF7;--obs:#0A0D14;--acc:#0052FF;--sig:#16A34A;--ink:#0A0D14;--body:#344054;--soft:#475467;--rule:#D3DAE6;--nrule:#262C3A;--snow:#F4F6FA;--haze:#B6BFCF}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:var(--ink);background:var(--day);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+/* bands: every one is 100vw, 0px blur, hard cut into the next */
+.band{width:100%;padding:112px 0}
+.b-day{background:var(--day)}
+.b-white{background:var(--white)}
+.b-stone{background:var(--stone)}
+.b-acc{background:var(--acc);color:#FFFFFF}
+.obs{width:100%;background:var(--obs);color:var(--snow);padding-top:104px}
+.obs-head{padding-bottom:48px}
+.obs .lq-wrap{max-width:1240px;padding:0 40px}
+.obs-head h2{margin-top:14px}
+.obs-head .lede{margin-top:18px;color:var(--haze)}
+.obs .eyebrow{color:var(--haze)}
+.split{margin-top:96px;padding-top:96px;border-top:1px solid var(--rule)}
+.nav{background:var(--day);border-bottom:1px solid var(--ink)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.brand::before{content:"";width:10px;height:10px;background:var(--acc)}
+.navr{display:flex;align-items:center;gap:8px}
+.navl{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:500;text-decoration:none;padding:0 14px;color:var(--body)}
+.navl:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:14px 26px;font:inherit;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.01em;text-decoration:none;text-align:center;border:2px solid transparent;border-radius:0;cursor:pointer;transition:background-color .18s,color .18s,border-color .18s}
+.btn.pri{background:var(--acc);color:#FFFFFF;border-color:var(--acc)}
+.btn.pri:hover{background:var(--ink);border-color:var(--ink)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.sec:hover{background:var(--ink);color:#FFFFFF}
+.btn.sm{min-height:48px;padding:8px 18px}
+.b-acc .btn.pri{background:#FFFFFF;color:var(--ink);border-color:#FFFFFF}
+.b-acc .btn.pri:hover{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}
+.b-acc .btn.sec{color:#FFFFFF;border-color:#FFFFFF}
+.b-acc .btn.sec:hover{background:#FFFFFF;color:var(--ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.b-acc a:focus-visible,.foot a:focus-visible{outline-color:#FFFFFF}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.eyebrow::before{content:"";flex:none;width:24px;height:2px;background:currentColor}
+.hero .eyebrow::before{background:var(--acc)}
+h1{font-size:clamp(40px,6.6vw,88px);line-height:.98;letter-spacing:-.045em;font-weight:680;text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(30px,4.2vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:660;text-wrap:balance;max-width:22ch}
+h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.lede{font-size:20px;line-height:1.5;color:var(--body);max-width:36em;text-wrap:pretty}
+.small{font-size:15px;line-height:1.5;color:var(--soft)}
+.hero{padding:88px 0 80px}
+.hero h1{margin-top:22px}
+.hero .lede{margin-top:26px}
+.offer{margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);background:var(--white)}
+.offer b{display:flex;align-items:center;padding:18px 24px;background:var(--ink);color:#FFFFFF;font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:700;white-space:nowrap}
+.offer span{display:flex;align-items:center;padding:16px 24px;font-size:16px;line-height:1.4;color:var(--body)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px;padding-top:32px;border-top:2px solid var(--ink)}
+.cols p{margin-top:10px;font-size:17px;color:var(--body)}
+.steps{counter-reset:s;list-style:none;margin:48px 0 0;padding:0;border-top:2px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:28px 0;border-bottom:1px solid var(--rule)}
+.steps li::before{counter-increment:s;content:counter(s);font-size:40px;font-weight:680;letter-spacing:-.04em;line-height:.9}
+.steps p{margin-top:6px;color:var(--body);max-width:62ch}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px;border:2px solid var(--ink);background:var(--white)}
+.lv{padding:28px 24px 32px;border-left:1px solid var(--rule)}
+.lv:first-child{border-left:0}
+.lv .n{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.lv h3{margin-top:10px;font-size:22px;line-height:1.18}
+.lv p{margin-top:10px;font-size:16px;color:var(--body)}
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}
+.two .lede{margin-top:20px}
+.calls{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.calls li{border-bottom:1px solid var(--rule)}
+.call{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:16px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.call .pb{width:56px;height:56px;display:grid;place-items:center;background:var(--ink);color:#FFFFFF;border:2px solid var(--ink);transition:background-color .18s,border-color .18s}
+.call:hover .pb,.call[aria-pressed=true] .pb{background:var(--acc);border-color:var(--acc)}
+.call .pb svg{width:16px;height:16px;fill:currentColor}
+.call .i2{display:none}
+.call[aria-pressed=true] .i1{display:none}
+.call[aria-pressed=true] .i2{display:block}
+.call .n{display:block;font-size:19px;font-weight:650}
+.call .d{display:block;font-size:15px;color:var(--soft)}
+.call.wait .pb{border-style:dashed}
+.calls audio{display:none}
+.call .tm{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{height:3px}
+.bar i{display:block;height:3px;width:0;background:var(--acc)}
+.tool{background:var(--white);border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.tool-in{padding:36px;border-right:1px solid var(--rule)}
+.tool-out{padding:36px;display:grid;gap:16px;align-content:start}
+.fld{margin-top:18px}
+.fld:first-child{margin-top:0}
+.fld label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.fld .hint{display:block;font-size:14px;color:var(--soft);margin-top:6px}
+.fld input,.fld select{width:100%;min-height:52px;padding:12px 14px;border:1px solid #B9B9B1;background:#FFFFFF;color:var(--ink);font:inherit;font-size:17px;border-radius:0}
+.big{font-size:clamp(40px,5vw,68px);font-weight:680;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.res{margin:0;border-top:2px solid var(--ink)}
+.res div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.res dt{color:var(--soft)}
+.res dd{margin:0;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.meter{display:grid;gap:10px;margin-top:4px}
+.meter .row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.meter .track{height:16px;background:var(--stone);border:1px solid var(--rule)}
+.meter .fill{height:100%;background:var(--ink);width:0}
+.meter .fill.a{background:var(--acc)}
+.note{font-size:14px;line-height:1.5;color:var(--soft)}
+.plan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:2px solid var(--ink);margin-top:48px}
+.plan-l{padding:40px 36px;background:var(--ink);color:#FFFFFF}
+.plan-l .eyebrow{color:var(--haze)}
+.plan-l .amt{margin-top:18px;font-size:clamp(34px,3.6vw,52px);font-weight:680;letter-spacing:-.04em;line-height:1}
+.plan-l ul{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--nrule)}
+.plan-l li{padding:14px 0;border-bottom:1px solid var(--nrule);font-size:17px;color:var(--snow)}
+.plan-r{padding:40px 36px;background:var(--white)}
+.dash{margin:16px 0 0;border-top:2px solid var(--ink)}
+.dash div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.dash dt{font-weight:650;font-size:17px}
+.dash dd{margin:0;color:var(--body);font-size:16px}
+.sub{margin-top:64px}
+.faq{margin-top:40px;border-top:2px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 48px 22px 0;min-height:56px;font-size:19px;font-weight:650;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:18px;font-size:26px;font-weight:400}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding:0 0 24px;color:var(--body);max-width:68ch}
+.close h2{max-width:18ch;font-size:clamp(34px,5.4vw,76px)}
+.close .line{margin-top:22px;font-size:21px;line-height:1.4;font-weight:700;max-width:34em}
+.consult .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.consult{padding:72px 0}
+.consult h2{font-size:clamp(26px,3vw,40px);margin-top:12px;max-width:none}
+.consult p.lede{margin-top:12px;font-size:18px}
+.foot{width:100%;background:var(--obs);color:var(--haze);padding:72px 0 48px;font-size:15px}
+.foot a{color:var(--snow);text-decoration:none}
+.foot a:hover{text-decoration:underline;text-underline-offset:4px}
+.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nrule);border-bottom:1px solid var(--nrule)}
+.brands a{display:block;padding:28px 24px 28px 0;border-left:1px solid var(--nrule);padding-left:24px;min-height:48px}
+.brands a:first-child{border-left:0;padding-left:0}
+.brands b{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--snow)}
+.brands b::before{content:"";width:10px;height:10px;background:var(--bc)}
+.brands span{display:block;margin-top:8px;color:var(--haze);font-size:15px}
+.footl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:28px}
+.footl a{display:inline-flex;align-items:center;min-height:48px}
+.mt{margin-top:24px}
+@media (max-width:1023px){.two,.tool,.plan{grid-template-columns:minmax(0,1fr)}.two{gap:40px}.tool-in{border-right:0;border-bottom:1px solid var(--rule)}.cols,.levels{grid-template-columns:minmax(0,1fr)}.cols{gap:28px}.lv{border-left:0;border-top:1px solid var(--rule)}.lv:first-child{border-top:0}.consult .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.wrap,.obs .lq-wrap{padding:0 20px}.band{padding:64px 0}.obs{padding-top:56px}.obs-head{padding-bottom:32px}.split{margin-top:56px;padding-top:56px}.hero{padding:44px 0 48px}.navl.hide{display:none}.tool-in,.tool-out,.plan-l,.plan-r{padding:24px 20px}.meter .row{grid-template-columns:92px minmax(0,1fr) auto}.btn{width:100%}.nav .btn{width:auto;font-size:16px}.offer{grid-template-columns:minmax(0,1fr)}.offer b{white-space:normal}.steps li{grid-template-columns:48px minmax(0,1fr)}.steps li::before{font-size:32px}.brands{grid-template-columns:minmax(0,1fr)}.brands a,.brands a:first-child{border-left:0;padding:20px 0;border-top:1px solid var(--nrule)}.brands a:first-child{border-top:0}.dash div{grid-template-columns:minmax(0,1fr);gap:4px}.consult{padding:56px 0}.sub{margin-top:48px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ai100x stage 4 additions */
+.b-obs{background:var(--obs);color:var(--snow)}
+.b-obs .eyebrow,.b-obs .lede,.b-obs .note{color:var(--haze)}
+.b-obs h2,.b-obs h3{color:var(--snow)}
+.b-obs .rule{border-color:var(--nrule)}
+.btn.inv{background:transparent;color:var(--snow);border-color:var(--snow)}
+.btn.inv:hover{background:var(--snow);color:var(--ink)}
+.b-obs a:focus-visible,.b-obs button:focus-visible,.b-obs input:focus-visible{outline-color:#FFFFFF}
+.tool .out-empty{color:var(--soft);font-size:16px}
+.tool-head h2{max-width:none;font-size:clamp(26px,3vw,38px)}
+.tool-head p{margin-top:10px;color:var(--body);max-width:60ch}
+.tool-wrap{margin-top:48px}
+.tool-wrap .tool{margin-top:24px}
+.fld input:focus{border-color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--rule);font-size:16px;min-height:48px;padding:8px 16px}
+.btn.ghost:hover{border-color:var(--ink)}
+.row2{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+/* timeline (band 2) */
+.tl{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--nrule)}
+.tl li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--nrule);opacity:.55;transition:opacity .25s}
+.tl li.on,.tl.idle li{opacity:1}
+.tl .t{font-size:28px;font-weight:680;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--snow)}
+.tl li.on .t{color:#FFFFFF}
+.tl li.on{box-shadow:inset 4px 0 0 var(--acc);padding-left:16px}
+.tl li.done-booked.on{box-shadow:inset 4px 0 0 var(--sig)}
+.tl h3{font-size:20px}
+.tl p{margin-top:6px;color:var(--haze);max-width:60ch}
+.tl .tag{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--sig)}
+/* router map (band 2, dealership) */
+.rmap{margin-top:40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;border:1px solid var(--nrule)}
+.rctl{padding:28px;border-right:1px solid var(--nrule)}
+.rctl label,.rctl .lbl{display:block;font-size:15px;font-weight:600;color:var(--snow);margin-bottom:8px}
+.rctl .grp{margin-top:24px}
+.rctl input[type=range]{width:100%;height:48px;accent-color:#0052FF;background:transparent}
+.rv{font-size:44px;font-weight:680;letter-spacing:-.04em;line-height:1;color:var(--snow);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:10px 14px;background:transparent;color:var(--snow);border:1px solid var(--haze);font:inherit;font-size:15px;font-weight:600;cursor:pointer;border-radius:0}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.rout{padding:28px}
+.roofs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.roof{border:1px solid var(--nrule);padding:8px 6px 10px;min-height:76px}
+.roof .rn{font-size:13px;font-weight:600;color:var(--haze)}
+.roof .dp{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:8px}
+.roof .dp i{display:block;height:14px;background:#1C2230}
+.roof.off{opacity:.18}
+.roof.hit{border-color:var(--acc)}
+.roof .dp i.hit{background:var(--acc)}
+.roof .dp i.hit.bk{background:var(--sig)}
+.rkey{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--haze)}
+.rpath{margin-top:20px;border-top:1px solid var(--nrule);padding-top:16px;font-size:17px;color:var(--snow)}
+.rpath ol{margin:8px 0 0;padding-left:22px}
+.rpath li{padding:4px 0;color:var(--haze)}
+.rpath li b{color:var(--snow)}
+/* overflow flow (band 2, LSA) */
+.flow{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--nrule)}
+.fs{padding:24px 20px;border-left:1px solid var(--nrule);min-height:170px}
+.fs:first-child{border-left:0}
+.fs .k{font-size:13px;font-weight:600;color:var(--haze)}
+.fs h3{margin-top:10px;font-size:19px}
+.fs p{margin-top:8px;font-size:15px;color:var(--haze)}
+.fs.on{box-shadow:inset 0 4px 0 var(--acc)}
+.fs.on.bk{box-shadow:inset 0 4px 0 var(--sig)}
+.fs.skip{opacity:.35}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--white);border-top:2px solid var(--ink)}
+.sbar .btn{min-height:52px;font-size:16px;padding:8px 10px;width:auto}
+@media (max-width:1023px){.rmap{grid-template-columns:minmax(0,1fr)}.rctl{border-right:0;border-bottom:1px solid var(--nrule)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.fs:nth-child(3){border-left:0}.fs:nth-child(n+3){border-top:1px solid var(--nrule)}}
+@media (max-width:767px){body{padding-bottom:76px}.sbar{display:grid}.tl li{grid-template-columns:64px minmax(0,1fr);gap:12px}.tl .t{font-size:22px}.rctl,.rout{padding:20px}.roofs{grid-template-columns:repeat(3,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)}.fs{border-left:0;border-top:1px solid var(--nrule);min-height:0}.fs:first-child{border-top:0}.tool-wrap{margin-top:36px}}
+@media (prefers-reduced-motion:reduce){.tl li{transition:none}}
+
+/* w11 calculators */
+.hero h1.w11h{font-size:clamp(34px,4.8vw,64px);max-width:22ch;line-height:1.02}
+.answer{margin-top:26px;max-width:44em;font-size:19px;line-height:1.6;color:var(--body);text-wrap:pretty}
+.w-tool{margin-top:48px;border:2px solid var(--ink);background:var(--white)}
+.w-tool > h2{font-size:clamp(26px,3vw,38px);max-width:none;padding:28px 28px 0}
+.w-tool > p.w-lede{padding:10px 28px 0;color:var(--body);max-width:62ch}
+.w-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-top:24px;border-top:1px solid var(--rule)}
+.w-in{padding:28px;border-right:1px solid var(--rule)}
+.w-out{padding:28px;display:grid;gap:16px;align-content:start;background:var(--day)}
+.w-presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.w-presets button{min-height:48px;padding:10px 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;border-radius:0}
+.w-presets button[aria-pressed="true"]{background:var(--ink);color:#FFFFFF}
+.w-row{display:flex;gap:8px;align-items:stretch}
+.w-row input{flex:1;min-width:0}
+.w-row .btn{min-height:52px;font-size:17px;padding:10px 18px;width:auto}
+.w-msg{min-height:1.4em;margin-top:8px;font-size:15px;color:var(--ink);font-weight:600}
+.w-card{background:var(--white);border:1px solid var(--ink);padding:20px;min-width:0}
+.w-card[aria-busy="true"]{opacity:.6}
+.w-k{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.w-big{margin-top:8px;font-size:clamp(34px,4vw,52px);font-weight:680;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.w-sub{margin-top:8px;font-size:16px;color:var(--body)}
+.w-ex{display:inline-block;margin-bottom:10px;padding:2px 8px;border:1px solid var(--ink);font-size:13px;font-weight:650;letter-spacing:.04em}
+.w-dl{margin:14px 0 0;border-top:1px solid var(--rule)}
+.w-dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.w-dl dt{color:var(--soft)}
+.w-dl dt{flex:1 1 auto;min-width:0}
+.w-dl dd{margin:0;flex:0 1 auto;max-width:62%;font-weight:650;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.w-note{margin-top:10px;font-size:14px;line-height:1.5;color:var(--soft)}
+.w-verdict{margin-top:12px;font-size:18px;font-weight:650;line-height:1.35}
+.w-meter{display:grid;gap:10px;margin-top:14px}
+.w-meter .row{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.w-meter .track{height:16px;background:var(--stone);border:1px solid var(--rule)}
+.w-meter .fill{height:100%;width:0;background:var(--ink);transition:width .25s}
+.w-meter .fill.a{background:var(--acc)}
+.w-checks{display:grid;gap:8px;margin-top:12px}
+.w-checks label{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 12px;border:1px solid var(--rule);background:var(--white);font-size:16px;line-height:1.4;cursor:pointer}
+.w-checks input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink)}
+.w-cmp{width:100%;margin-top:40px;border-collapse:collapse;background:var(--white);border:2px solid var(--ink);font-size:16px}
+.w-cmp th,.w-cmp td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}
+.w-cmp thead th{background:var(--ink);color:#FFFFFF;font-size:16px;line-height:1.3}
+.w-cmp thead th.us{background:var(--acc);color:#FFFFFF}
+.w-cmp tbody th{font-weight:650;color:var(--ink);width:22%}
+.w-cmp td{color:var(--body)}
+.w-cmp td.us{color:var(--ink);font-weight:600}
+.pb{position:relative}
+.pb .hr{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-dasharray:69 138;opacity:0;transform-origin:50% 50%}
+.call.wait .hr{opacity:1;animation:w11spin .4s linear infinite}
+@keyframes w11spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.call.wait .hr{animation:none}}
+@media (max-width:1023px){.w-grid{grid-template-columns:minmax(0,1fr)}.w-in{border-right:0;border-bottom:1px solid var(--rule)}}
+@media (max-width:767px){.w-tool > h2{padding:20px 20px 0}.w-tool > p.w-lede{padding:8px 20px 0}.w-in,.w-out{padding:20px}.answer{font-size:17px}
+ .w-meter .row{grid-template-columns:96px minmax(0,1fr) auto}
+ .w-cmp,.w-cmp thead,.w-cmp tbody,.w-cmp tr,.w-cmp th,.w-cmp td{display:block;width:100%}
+ .w-cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .w-cmp tr{border-bottom:2px solid var(--ink)}
+ .w-cmp tbody th{background:var(--ink);color:#FFFFFF;border-left:0;width:100%}
+ .w-cmp td{border-left:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+ .w-cmp td::before{content:attr(data-label);font-weight:650;color:var(--ink)}
+ .w-row{flex-direction:column}.w-row .btn{width:100%}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/#webpage", "url": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/", "name": "Website Mobile Speed, Google Maps & Phone-Leak Scorecard", "description": "Free scorecard for owners: check your website’s phone speed (LCP and INP), tick a Google Maps checklist, and see your own missed-call and lead leak math.", "inLanguage": "en-US", "isPartOf": {"@id": "https://ai100x.ai/#website"}, "about": {"@id": "https://ai100x.ai/#org"}, "breadcrumb": {"@id": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/#breadcrumb"}, "mainEntity": {"@id": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/#app"}}, {"@type": "BreadcrumbList", "@id": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "AI100X", "item": "https://ai100x.ai/"}, {"@type": "ListItem", "position": 2, "name": "Speed & Phone-Leak Scorecard", "item": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/"}]}, {"@type": "WebApplication", "@id": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/#app", "name": "Website Mobile Speed, Google Maps & Phone-Leak Scorecard", "description": "Free scorecard: phone speed of an owner’s website (LCP and INP), a Google Maps listing checklist, and the owner’s own missed-call and lead leak math.", "url": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "inLanguage": "en-US", "provider": {"@id": "https://ai100x.ai/#org"}, "publisher": {"@id": "https://ai100x.ai/#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "@id": "https://ai100x.ai/tools/shop-speed-and-missed-call-leak-audit/#faq", "mainEntity": [{"@type": "Question", "name": "What do LCP and INP mean?", "acceptedAnswer": {"@type": "Answer", "text": "LCP is how long the biggest picture or headline takes to show on a phone. INP is how fast the page reacts when someone taps. This scorecard marks an LCP of 2.5 seconds or less and an INP of 200 milliseconds or less as fast."}}, {"@type": "Question", "name": "Where do the speed numbers come from?", "acceptedAnswer": {"@type": "Answer", "text": "The speed box shows phone numbers for the site you type and names its source inside the box. When the box says Typical example, the numbers are an example and not your site."}}, {"@type": "Question", "name": "What is a 5-second callback?", "acceptedAnswer": {"@type": "Answer", "text": "A new form or ad lead gets a call in about 5 seconds, while they are still looking at your page. Only leads who ticked a box asking for the call. The agent says up front that it is an automated AI phone agent."}}, {"@type": "Question", "name": "Can a caller reach the right branch?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Callers say what they need and reach the right store and the right team with Live Transfer. With Level 2 · Live Transfer With a 10-Second Heads-Up, your team hears who is calling and why before the call connects."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call."}}]}]}</script>
+<!-- ENTITY:GRAPH -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://aivoiceagency.ai/#organization","name":"AI Voice Agency","url":"https://aivoiceagency.ai","logo":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.","telephone":"+1-414-240-8930","email":"shane@aivoiceagency.ai","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":{"@type":"Country","name":"United States"},"knowsAbout":["AI phone agents","24/7 call answering and overflow","missed call backup for nights and weekends","Live Transfer With a 10-Second Heads-Up","live calendar booking by phone","multi-location AI phone rooms","AI phone agents for limousine and black car companies","5-second callbacks for new ad leads"],"founder":{"@id":"https://aivoiceagency.ai/#founder"},"brand":[{"@type":"Brand","name":"AVA","url":"https://aivoiceagency.ai"},{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"}],"subOrganization":[{"@id":"https://aichauffeur.ai/#organization"},{"@id":"https://ai100x.ai/#org"}],"sameAs":["https://aichauffeur.ai","https://ai100x.ai","https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency"]},{"@type":"Organization","@id":"https://aichauffeur.ai/#organization","name":"AI Chauffeur","url":"https://aichauffeur.ai","logo":"https://aichauffeur.ai/assets/brand/lockup-short.svg","description":"Built for limousine, black car & chauffeured transportation companies. It answers calls in your company's name, quotes from your rate sheet in your service area, books the trip, and sends dispatch the trip sheet with the recording and transcript right after the call. Built in Wisconsin, set up for operators nationwide.","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"founder":{"@id":"https://aivoiceagency.ai/#founder"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://aivoiceagency.ai","https://ai100x.ai","https://www.instagram.com/aichauffeur","https://www.youtube.com/@aichauffeur","https://www.facebook.com/profile.php?id=61595146328236","https://www.tiktok.com/@shanehandel"]},{"@type":"Organization","@id":"https://ai100x.ai/#org","name":"AI100X","url":"https://ai100x.ai","description":"AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.","telephone":"+1-414-240-8930","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"founder":{"@id":"https://aivoiceagency.ai/#founder"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://aivoiceagency.ai","https://aichauffeur.ai"]},{"@type":"LocalBusiness","@id":"https://aivoiceagency.ai/#localbusiness","name":"AI Voice Agency","url":"https://aivoiceagency.ai/","telephone":"+1-414-240-8930","image":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your team on missed calls, overflow, nights and weekends.","priceRange":"$497/month + talk time","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Milwaukee"},{"@type":"City","name":"Waukesha"},{"@type":"City","name":"West Bend"},{"@type":"City","name":"Kewaskum"},{"@type":"City","name":"Madison"},{"@type":"City","name":"Green Bay"},{"@type":"City","name":"Wauwatosa"},{"@type":"City","name":"West Allis"},{"@type":"City","name":"Brookfield"},{"@type":"City","name":"Menomonee Falls"},{"@type":"City","name":"Germantown"},{"@type":"City","name":"Mequon"},{"@type":"City","name":"Racine"},{"@type":"City","name":"Kenosha"},{"@type":"City","name":"Sheboygan"},{"@type":"City","name":"Fond du Lac"},{"@type":"City","name":"Oshkosh"},{"@type":"City","name":"Appleton"}],"founder":{"@id":"https://aivoiceagency.ai/#founder"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency"]},{"@type":"Person","@id":"https://aivoiceagency.ai/#founder","name":"Shane Handel","jobTitle":"Founder","description":"Founder of AI Voice Agency, AI Chauffeur and AI100X, based in Wisconsin. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.","url":"https://aivoiceagency.ai/#founder","homeLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressRegion":"WI","addressCountry":"US"}},"worksFor":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://www.linkedin.com/in/shane-handel","https://www.facebook.com/shanehandel","https://x.com/HandelShane"]}]}</script>
+<!-- /ENTITY:GRAPH -->
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="https://ai100x.ai/">AI100X</a><nav class="navr" aria-label="Main"><a class="navl hide" href="https://ai100x.ai/#price">Pricing</a><a class="navl hide" href="https://aivoiceagency.ai/book?brand=ai100x&utm_term=whale-2-4" data-whale data-event="book_click_nav">Book a Call</a><a class="btn pri sm" href="tel:+14142408930" data-event="tel_tap_nav">Call AVA Live</a></nav></div></header>
+<main id="main">
+<section class="hero b-day"><div class="wrap">
+<p class="eyebrow">AI100X · Free tool · Speed and phone leaks</p>
+<h1 class="w11h">Website Mobile Speed, Google Maps &amp; Phone-Leak Scorecard</h1>
+<p class="answer">Most new customers find you on a phone. They tap your ad or your Google Maps listing, wait for your website to load, then call or fill out a form. Every slow page, missed call and slow callback leaks a customer you already paid to reach. This free scorecard checks three things. First, type your website to see how fast it loads on a phone, in plain words: how long until the main picture or headline shows (LCP) and how fast the page reacts to a tap (INP). Second, tick the Google Maps checklist for your listing. Third, type your own monthly ad leads, calls and the share you miss to see your leak each month and each year. AVA, your AI phone agent, calls web and ad leads who asked for a call back in about 5 seconds and sends each caller to the right branch with Live Transfer.</p>
+<div class="offer"><b>$497/month + talk time</b><span>Month to month · Keep your existing phone number · One-time setup scoped on your call</span></div>
+
+<div class="w-tool" id="tool">
+<h2>Score your speed, your listing and your phone leak.</h2>
+<p class="w-lede">Example numbers are filled in. Type your own. The leak math comes only from the boxes you fill in.</p>
+<div class="w-grid">
+<div class="w-in">
+<form id="w-site" novalidate><label for="w-site-in" style="display:block;font-size:15px;font-weight:600;margin-bottom:6px">Your company website</label>
+<div class="w-row fld" style="margin:0"><input id="w-site-in" type="text" inputmode="url" autocomplete="url" enterkeyhint="go" placeholder="yourshop.com"><button class="btn pri" type="submit" data-event="speed_check_ai100x_speed_leak">Check Speed</button></div>
+<p class="w-msg" id="w-site-msg" aria-live="polite"></p>
+<div class="w-presets" role="group" aria-label="Example"><button type="button" data-preset="example" aria-pressed="false">Show a typical example</button></div></form>
+<fieldset id="w-gmap" style="border:0;margin:28px 0 0;padding:0"><legend style="font-size:15px;font-weight:600;padding:0">Google Maps checklist: tick what is true today</legend><div class="w-checks"><label><input type="checkbox">Your Google Maps listing shows the phone number you answer</label><label><input type="checkbox">Your hours on Google Maps match your real hours</label><label><input type="checkbox">Calls from your listing ring a line someone answers every time</label><label><input type="checkbox">Your website link on the listing opens your fastest page</label><label><input type="checkbox">Your listing names the services and towns you cover</label></div></fieldset>
+<div id="w-leak" style="margin-top:28px">
+<div class="fld"><label for="l-leads">New ad and web leads a month</label><input id="l-leads" type="text" inputmode="decimal" autocomplete="off" value="120"></div><div class="fld"><label for="l-slow">% of leads not called back within 5 minutes</label><input id="l-slow" type="text" inputmode="decimal" autocomplete="off" value="50"><span class="hint">Your own guess.</span></div><div class="fld"><label for="l-calls">Phone calls a month</label><input id="l-calls" type="text" inputmode="decimal" autocomplete="off" value="400"></div><div class="fld"><label for="l-miss">% of calls nobody answers</label><input id="l-miss" type="text" inputmode="decimal" autocomplete="off" value="20"></div><div class="fld"><label for="l-buy">% of reached callers and leads who buy</label><input id="l-buy" type="text" inputmode="decimal" autocomplete="off" value="25"></div><div class="fld"><label for="l-sale">Average sale ($)</label><input id="l-sale" type="text" inputmode="decimal" autocomplete="off" value="600"></div><div class="fld"><label for="l-loc">Locations</label><input id="l-loc" type="text" inputmode="decimal" autocomplete="off" value="3"><span class="hint">Five or more? Your Discovery Call link is set for a bigger group.</span></div>
+</div>
+</div>
+<div class="w-out" aria-live="polite">
+<div class="w-card" id="w-speed" aria-busy="true"><p class="w-k">Phone speed</p><p class="w-sub">Loading…</p></div>
+<div class="w-card"><p class="w-k">Google Maps checklist</p><p class="w-big" data-o="g-score">—</p><p class="w-sub">boxes ticked. Every box you leave empty is a place a caller can slip away.</p></div>
+<div class="w-card" id="w-leakout">
+<p class="w-k">Your phone and lead leak</p>
+<p class="w-big" data-o="m-tot">—</p><p class="w-sub">calls and leads a month that do not reach a person fast</p>
+<dl class="w-dl"><div><dt>Missed calls a month</dt><dd data-o="m-calls">—</dd></div><div><dt>Leads not called back fast a month</dt><dd data-o="m-leads">—</dd></div>
+<div><dt>Leaks a year</dt><dd data-o="m-year">—</dd></div><div><dt>What those leaks could be worth a month, at your numbers</dt><dd data-o="m-val">—</dd></div></dl>
+<p class="w-note">From your numbers only. The page keeps nothing you type.</p>
+</div>
+</div>
+</div>
+</div>
+</div></section>
+<section class="band b-obs"><div class="wrap">
+<p class="eyebrow">What AVA does with your leads</p>
+<h2 class="mt">Every lead who asks for a call gets one in about 5 seconds.</h2>
+<div class="cols rule" style="border-top-color:var(--snow)">
+<div><h3>5-second callbacks</h3><p style="color:var(--haze)">A new form or ad lead gets a call in about 5 seconds, while they are still looking at your page. Only leads who ticked a box asking for the call.</p></div>
+<div><h3>The right branch</h3><p style="color:var(--haze)">Callers say what they need and reach the right store and the right team with Live Transfer. No phone menus.</p></div>
+<div><h3>Times on your calendar</h3><p style="color:var(--haze)">AVA books times on your calendar and passes ready callers to your team.</p></div>
+</div>
+<div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_ai100x_speed_leak_obs">Call AVA Live — 414-240-8930</a><a class="btn inv" href="https://aivoiceagency.ai/book?brand=ai100x&utm_term=whale-2-4" data-whale data-event="book_click_ai100x_speed_leak_obs">Book My Discovery Call</a></div>
+</div></section>
+<section class="band b-stone"><div class="wrap">
+<div class="two" id="hear"><div><p class="eyebrow">Listen</p><h2 class="mt">Hear what your phone can sound like.</h2><p class="lede">Recorded calls. Press play.</p><div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_ai100x_speed_leak_hear">Call AVA Live — 414-240-8930</a></div></div><ul class="calls"><li><button type="button" class="call" aria-pressed="false" data-src="https://aivoiceagency.ai/audio/samples/v4/plumbing.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg><svg class="hr" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22"/></svg></span><span><span class="n">Plumbing</span><span class="d">Urgent leak, visit booked</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li><li><button type="button" class="call" aria-pressed="false" data-src="https://aivoiceagency.ai/audio/samples/v4/heating.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg><svg class="hr" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22"/></svg></span><span><span class="n">Heating and cooling</span><span class="d">No-heat call, same-day slot</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li><li><button type="button" class="call" aria-pressed="false" data-src="https://aivoiceagency.ai/audio/samples/v4/dental.m4a"><span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg><svg class="hr" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22"/></svg></span><span><span class="n">Dental</span><span class="d">New patient, appointment booked</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li></ul></div>
+<div class="split">
+<p class="eyebrow">Compare</p>
+<h2 class="mt">Three ways to stop the leak.</h2>
+<p class="lede mt">What each one does with your calls and leads. No made-up prices: you know your own wages and your own time.</p>
+<table class="w-cmp"><thead><tr><th scope="col">What it does</th><th scope="col" class="us">AVA at $497/month + talk time</th><th scope="col">Hiring night staff</th><th scope="col">A basic do-it-yourself bot</th></tr></thead><tbody><tr><th scope="row">Calls back new web and ad leads</th><td data-label="AVA at $497/month + talk time" class="us">In about 5 seconds, for leads who asked for a call</td><td data-label="Hiring night staff">When someone is free to dial</td><td data-label="A basic do-it-yourself bot">Sends a text or email you wrote</td></tr><tr><th scope="row">Sends callers to the right branch</th><td data-label="AVA at $497/month + talk time" class="us">Live Transfer to the right store and the right team</td><td data-label="Hiring night staff">Transfers by hand from a list</td><td data-label="A basic do-it-yourself bot">Press-1, press-2 menus you set up</td></tr><tr><th scope="row">Answers every location’s line</th><td data-label="AVA at $497/month + talk time" class="us">One shared company brain answers every location</td><td data-label="Hiring night staff">One person per line per shift</td><td data-label="A basic do-it-yourself bot">One bot per line, set up one by one</td></tr><tr><th scope="row">Sets appointments</th><td data-label="AVA at $497/month + talk time" class="us">Books times on your calendar</td><td data-label="Hiring night staff">Yes, during their shift</td><td data-label="A basic do-it-yourself bot">Only if you connect a calendar yourself</td></tr><tr><th scope="row">Set up and tested</th><td data-label="AVA at $497/month + talk time" class="us">Stress-tested before launch and ready for call spikes</td><td data-label="Hiring night staff">Hiring and training on the job</td><td data-label="A basic do-it-yourself bot">You build it and test it yourself</td></tr><tr><th scope="row">What you pay</th><td data-label="AVA at $497/month + talk time" class="us">$497/month + talk time</td><td data-label="Hiring night staff">Wages for every shift you cover</td><td data-label="A basic do-it-yourself bot">Your time to build and fix it</td></tr></tbody></table>
+</div>
+</div></section>
+<section class="band b-white"><div class="wrap">
+<div class="fib" id="free-info" data-fib aria-labelledby="fib-h"><p class="fib-eye">Free business info &amp; calculators · no login</p><h2 id="fib-h">Free business answers and calculators.</h2><p class="fib-lede">Run the numbers on your own leads, calls and coverage. Plain answers, no login, nothing to buy.</p><form role="search" autocomplete="off"><label class="fib-sr" for="fib-q">Search free business answers</label><textarea id="fib-q" rows="2" maxlength="200" enterkeyhint="search" placeholder="Ask a business phone question"></textarea><div class="fib-act"><a class="fib-btn" href="tel:+14142408930" data-event="talk_ava_fib">Talk to AVA</a><a class="fib-btn" href="https://aivoiceagency.ai/#callback" data-event="callback_fib">Call Me Back</a><button type="submit" class="fib-go">Search Free</button></div></form><div class="fib-pills" role="group" aria-label="Popular topics"><button type="button" class="fib-pill" aria-pressed="false" data-card="speed">How fast should I call back a new lead?</button><button type="button" class="fib-pill" aria-pressed="false" data-card="script">What should my team say when calling back a web lead?</button><button type="button" class="fib-pill" aria-pressed="false" data-card="missed">What do missed calls cost me?</button><button type="button" class="fib-pill" aria-pressed="false" data-card="appt">What is one new lead worth to me?</button></div><div class="fib-out" aria-live="polite"></div></div><script type="application/json" id="fib-data">{"cards": [{"id": "missed", "t": "What do missed calls cost me?", "k": ["missed", "miss", "cost", "voicemail", "lose", "lost", "unanswered"], "calc": "missed", "a": "Put in your own numbers. The box works out missed calls a month and the jobs they could have booked."}, {"id": "speed", "t": "How fast should I call back a new lead?", "k": ["speed", "fast", "lead", "callback", "call back", "response", "web form", "ad"], "calc": "speed", "a": "As fast as you can, while they are still thinking about you. Use your own numbers below to see what reaching more leads is worth."}, {"id": "cover", "t": "How many hours a week is my phone covered?", "k": ["hours", "cover", "night", "weekend", "after hours", "staff", "coverage"], "calc": "cover", "a": "Count the people who answer and the hours each one is on the phone. The rest of the week, calls go to voicemail or nowhere."}, {"id": "appt", "t": "What is one new lead worth to me?", "k": ["worth", "value", "appointment", "set rate", "close rate", "contract", "roof", "solar"], "calc": "appt", "a": "Fill in your lead count, how many set an appointment and how many sign. You get what each lead is worth to your business."}, {"id": "forward", "t": "How do I forward my business number at night?", "k": ["forward", "forwarding", "number", "carrier", "keep my number", "port"], "a": "You keep your number. Most phone companies let you turn call forwarding on and off from your account, an app, or a short code on the phone.", "steps": ["Call your phone company or open its app and ask for \"call forwarding\" on your business line.", "Pick when it forwards: all the time, only when busy, or only when nobody picks up.", "Test it from a cell phone before you count on it.", "Write down how to turn it off, so anyone on your team can undo it."]}, {"id": "greeting", "t": "What should my after-hours greeting say?", "k": ["greeting", "voicemail", "message", "after hours", "closed"], "a": "Keep it short and useful. Callers want to know who they reached, when you open and what to do if it is urgent.", "steps": ["Say your business name first.", "Give your hours in one sentence.", "Tell urgent callers exactly what to do.", "Ask for name, number and the address of the job.", "Promise a callback time you will really keep."]}, {"id": "ticket", "t": "What should every job ticket capture?", "k": ["ticket", "job", "intake", "capture", "details", "what to ask", "questions"], "a": "Get it right on the first call and nobody has to call back to ask again.", "steps": ["Name and best callback number.", "Job address, spelled out.", "What is wrong, in the caller’s words.", "How urgent it is.", "When they are home.", "How they heard about you."]}, {"id": "area", "t": "How do I set my service area?", "k": ["service area", "area", "miles", "zip", "radius", "travel", "drive", "address"], "a": "Pick a center point, choose a limit in miles or drive minutes, and decide what happens at the edge: book, add a travel fee, or refer out. The address box on this page shows the check."}, {"id": "tree", "t": "Should I drop my \"press 1, press 2\" phone menu?", "k": ["menu", "press 1", "phone tree", "ivr", "options", "hang up"], "a": "Many callers hang up on long menus. If you keep one, give no more than three choices and put the most common reason first. Better yet, let callers just say what they need."}, {"id": "script", "t": "What should my team say when calling back a web lead?", "k": ["script", "call back", "web lead", "what to say", "first call"], "a": "Remind them they asked for the call, ask one easy question, then offer two times.", "steps": ["\"Hi, this is [name] with [company]. You asked us to call about [service].\"", "\"Is now still a good time?\"", "\"What is going on with [the job]?\"", "\"I can get someone out [day] at [time] or [time]. Which works better?\""]}], "calcs": {"missed": {"f": "missed", "note": "Every number above comes from the boxes you filled in. Change any box and the answer updates.", "fields": [{"id": "calls", "l": "Calls a week", "v": "60"}, {"id": "missed", "l": "% of calls nobody answers", "v": "20"}, {"id": "book", "l": "% of answered calls that book", "v": "40"}, {"id": "job", "l": "Average job ($)", "v": "350"}]}, "speed": {"f": "speed", "note": "Only your numbers. The second box is your own guess at how many leads you would reach if every lead who asked for a call got one in seconds.", "fields": [{"id": "leads", "l": "New leads a month", "v": "120"}, {"id": "now", "l": "% you reach today", "v": "45"}, {"id": "fast", "l": "% you would reach calling back in seconds", "v": "70"}, {"id": "close", "l": "% of reached leads that buy", "v": "20"}, {"id": "job", "l": "Average sale ($)", "v": "900"}]}, "cover": {"f": "cover", "note": "A week has 168 hours. This shows how many of them have a person ready to answer.", "fields": [{"id": "staff", "l": "People who answer the phone", "v": "2"}, {"id": "hours", "l": "Hours each one covers a week", "v": "40"}]}, "appt": {"f": "appt", "note": "Only your numbers. Use it to see what one more set appointment is worth before you spend on more leads.", "fields": [{"id": "leads", "l": "New leads a month", "v": "200"}, {"id": "set", "l": "% that set an appointment", "v": "25"}, {"id": "sign", "l": "% of appointments that sign", "v": "30"}, {"id": "job", "l": "Average contract ($)", "v": "14000"}]}}, "fallback": "That one is better on a real call. Try another question above, or tap one of the topics."}</script>
+<div class="split" id="price">
+<p class="eyebrow">The price</p>
+<h2 class="mt">One price. Built around how your business runs.</h2>
+<div class="plan">
+<div class="plan-l"><p class="eyebrow">AVA, your AI phone agent</p><p class="amt">$497/month + talk time</p>
+<ul><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li><li>Your hours, your service area, your prices</li></ul></div>
+<div class="plan-r"><p class="eyebrow">Dashboards</p>
+<dl class="dash">
+<div><dt>Basic Dashboard</dt><dd>Included free with $497/month + talk time</dd></div>
+<div><dt>Office &amp; Department Dashboards</dt><dd>Custom build · scoped on your call</dd></div>
+<div><dt>Pro Executive Command Dashboard</dt><dd>Custom build · scoped on your call</dd></div>
+</dl>
+<p class="note mt">Every call, quote, and transfer lands on one live screen.</p></div>
+</div>
+<div class="sub"><p class="eyebrow">Live Transfer</p><h3 class="mt" style="font-size:26px;letter-spacing:-.02em">Three ways to reach your team.</h3><div class="levels">
+<div class="lv"><div class="n">Level 1</div><h3>Instant Live Transfer</h3><p>The call goes straight to your team. No hold.</p></div>
+<div class="lv"><div class="n">Level 2</div><h3>Live Transfer With a 10-Second Heads-Up</h3><p>Short hold, no hold music. Your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody answers, AVA comes back to the caller.</p></div>
+<div class="lv"><div class="n">Level 3</div><h3>Smart AI Live Transfer</h3><p>AVA reads the whole conversation and works out what matters for upset callers, VIPs and tricky problems. Your team gets a heads-up made for that call before it connects.</p></div>
+</div></div>
+</div>
+<div class="split" id="questions">
+<p class="eyebrow">Questions</p>
+<h2 class="mt">Owners ask us this.</h2>
+<div class="faq"><details><summary>What do LCP and INP mean?</summary><p>LCP is how long the biggest picture or headline takes to show on a phone. INP is how fast the page reacts when someone taps. This scorecard marks an LCP of 2.5 seconds or less and an INP of 200 milliseconds or less as fast.</p></details><details><summary>Where do the speed numbers come from?</summary><p>The speed box shows phone numbers for the site you type and names its source inside the box. When the box says Typical example, the numbers are an example and not your site.</p></details><details><summary>What is a 5-second callback?</summary><p>A new form or ad lead gets a call in about 5 seconds, while they are still looking at your page. Only leads who ticked a box asking for the call. The agent says up front that it is an automated AI phone agent.</p></details><details><summary>Can a caller reach the right branch?</summary><p>Yes. Callers say what they need and reach the right store and the right team with Live Transfer. With Level 2 · Live Transfer With a 10-Second Heads-Up, your team hears who is calling and why before the call connects.</p></details><details><summary>What does it cost?</summary><p>$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.</p></details></div>
+</div>
+</div></section>
+<section class="band b-acc close"><div class="wrap">
+<h2>Hear AVA answer a call right now.</h2>
+<p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>
+<div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_ai100x_speed_leak_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="https://aivoiceagency.ai/book?brand=ai100x&utm_term=whale-2-4" data-whale data-event="book_click_ai100x_speed_leak_end">Book My Discovery Call</a></div>
+</div></section>
+<section class="b-white consult"><div class="wrap">
+<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, lead callbacks, follow-up and dashboards.</p></div>
+<a class="btn sec" href="https://aivoiceagency.ai/book?brand=ai100x&utm_term=whale-2-4" data-whale data-event="book_click_ai100x_speed_leak_consult">Book My Consultation</a>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<nav class="brands" aria-label="Our three brands">
+<a href="https://aivoiceagency.ai/" style="--bc:#E63926"><b>AI Voice Agency</b><span>AI phone agents for any business</span></a>
+<a href="https://aichauffeur.ai/" style="--bc:#C58B2B"><b>AI Chauffeur</b><span>The AI phone agent for limo and car services</span></a>
+<a href="https://ai100x.ai/" style="--bc:#0052FF"><b>AI100X</b><span>100X Your Business With AI</span></a>
+</nav>
+<div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="https://ai100x.ai/#price">Pricing</a> · <a href="https://aivoiceagency.ai/book?brand=ai100x&utm_term=whale-2-4" data-whale data-event="book_click_footer">Book My Discovery Call</a></span></div>
+</div></footer>
+<div class="sbar" role="navigation" aria-label="Quick actions"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_ai100x_speed_leak_bar">Call AVA Live</a><a class="btn sec" href="https://aivoiceagency.ai/book?brand=ai100x&utm_term=whale-2-4" data-whale data-event="book_click_ai100x_speed_leak_bar">Book a Call</a></div>
+<script>
+(function(){
+  var V='?v=20261213',cur=null;
+  function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  [].slice.call(document.querySelectorAll('.call')).forEach(function(b){
+    var src=b.getAttribute('data-src'),tm=b.querySelector('.tm'),bar=b.parentNode.querySelector('.bar i');
+    var a=document.createElement('audio'),fb=false,dog=0,last=-1;
+    a.preload='metadata';a.setAttribute('playsinline','');a.src=src+V;b.parentNode.appendChild(a);
+    function label(){tm.textContent=a.duration?(a.currentTime>0?fmt(a.currentTime)+' / ':'')+fmt(a.duration):''}
+    function idle(){b.setAttribute('aria-pressed','false');b.classList.remove('wait');clearInterval(dog)}
+    function swap(){if(fb)return false;fb=true;var t=a.currentTime||0;a.src=src.replace(/\.m4a$/,'.mp3')+V;a.load();
+      a.addEventListener('loadedmetadata',function f(){a.removeEventListener('loadedmetadata',f);try{a.currentTime=t}catch(e){}},false);return true}
+    function go(){b.setAttribute('aria-pressed','true');var p=a.play();
+      if(p&&p.catch)p.catch(function(){if(swap()){var p2=a.play();if(p2&&p2.catch)p2.catch(idle)}else idle()});
+      clearInterval(dog);last=-1;dog=setInterval(function(){if(a.paused){clearInterval(dog);return}
+        if(a.currentTime===last){if(swap())go()}last=a.currentTime},4000)}
+    b.addEventListener('click',function(){
+      if(cur===a){if(a.paused)go();else{a.pause();idle()}return}
+      if(cur){cur.pause();cur.dispatchEvent(new Event('stop'))}
+      cur=a;go()});
+    a.addEventListener('stop',function(){idle();a.currentTime=0;bar.style.width='0';label()});
+    a.addEventListener('loadedmetadata',label);
+    a.addEventListener('waiting',function(){if(!a.paused){b.classList.add('wait');tm.textContent='Loading'}});
+    a.addEventListener('playing',function(){b.classList.remove('wait');label()});
+    a.addEventListener('timeupdate',function(){if(!a.duration)return;bar.style.width=(a.currentTime/a.duration*100)+'%';if(!b.classList.contains('wait'))label()});
+    a.addEventListener('error',function(){if(cur===a&&swap())go()});
+    a.addEventListener('ended',function(){idle();a.currentTime=0;bar.style.width='0';label();if(cur===a)cur=null});
+  });
+})();
+</script>
+<script type="application/json" id="w11-cfg">{"kind": "leak", "api": "https://aivoiceagency.ai/api/google-pro-suite", "book": "https://aivoiceagency.ai/book?brand=ai100x"}</script>
+<script src="https://aivoiceagency.ai/assets/js/google-attribution-kit.js" defer></script>
+<script src="/preview-unified/free-info-box.js?v=20261213TAP" defer></script>
+<script>
+/* w11_calc.js · the shared page script for the three Worker 11 owner calculators (Dec 14 2026).
+   Inlined into each page by tools/seo_tools_w11.py (aivoiceagency + ai100x) and
+   tools/seo_tools_w11_aic.py (aichauffeur, same file copied there). Vanilla JS, no packages.
+   - Data comes from /api/google-pro-suite (weather, routes, aerial, speed). With no key the endpoint answers
+     from presets marked example:true. If the endpoint cannot be reached at all, the same presets below answer,
+     marked the same way, so the calculator always works at $0.
+   - The money and call math only multiplies the visitor's own numbers.
+   - Every box that shows endpoint data gets "Source: <brand>" bottom-right in the same box
+     (window.GoogleAttributionKit when loaded, the same markup inline when not).
+   - Lane 4 listens for: ava:track {event:'book_whale_tier_click', tier} and {event:'call_live_tap'}. */
+(function () {
+  'use strict';
+  var C = JSON.parse(document.getElementById('w11-cfg').textContent);
+  var $ = function (s, p) { return (p || document).querySelector(s); };
+  var $$ = function (s, p) { return [].slice.call((p || document).querySelectorAll(s)); };
+  function track(d) { try { window.dispatchEvent(new CustomEvent('ava:track', { detail: d })); } catch (e) {} }
+  function val(id) { var el = document.getElementById(id); if (!el) return NaN; var v = parseFloat(String(el.value).replace(/[^0-9.]/g, '')); return isFinite(v) ? v : NaN; }
+  function n0(v) { return isFinite(v) ? Math.round(v).toLocaleString('en-US') : '—'; }
+  function n1(v) { return isFinite(v) ? (Math.round(v * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—'; }
+  function usd(v) { return isFinite(v) ? '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function set(k, t) { $$('[data-o="' + k + '"]').forEach(function (el) { el.textContent = t; }); }
+
+  /* ---- big-buyer tag on every booking link that carries data-whale ---- */
+  var tier = 'whale-2-4';
+  function setTier(n) {
+    tier = isFinite(n) && n >= 5 ? 'whale-5plus' : 'whale-2-4';
+    $$('a[data-whale]').forEach(function (a) { a.setAttribute('href', C.book + '&utm_term=' + tier); });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null; if (!a) return;
+    if (a.hasAttribute('data-whale')) track({ event: 'book_whale_tier_click', tier: tier });
+    else if (/^tel:/.test(a.getAttribute('href') || '')) track({ event: 'call_live_tap' });
+  }, true);
+
+  /* ---- Source chip, bottom-right, inside the same box as the data ---- */
+  function chip(box, brand) {
+    if (!box) return;
+    var K = window.GoogleAttributionKit;
+    if (K && K.dataChip) { K.dataChip(box, { prefix: 'Source:', brand: brand || 'Google Maps' }); return; }
+    var old = box.querySelector(':scope > .gak-chip'); if (old) old.remove();
+    var el = document.createElement('div'); el.className = 'gak-chip';
+    el.style.cssText = 'display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;line-height:1.4;opacity:.86;margin-top:8px;white-space:nowrap';
+    var p = document.createElement('span'); p.textContent = 'Source:';
+    var b = document.createElement('span'); b.setAttribute('translate', 'no'); b.className = 'gak-brand'; b.style.cssText = 'font-weight:600;white-space:nowrap'; b.textContent = brand || 'Google Maps';
+    el.appendChild(p); el.appendChild(b); box.appendChild(el);
+  }
+  function aerialCaption(video, place) {
+    var K = window.GoogleAttributionKit;
+    if (K && K.aerialCaption) return K.aerialCaption(video, place);
+    var p = document.createElement('p'); p.className = 'gak-aerial'; p.style.cssText = 'font-size:12px;line-height:1.4;opacity:.86;margin:6px 0 0';
+    p.appendChild(document.createTextNode('Photorealistic aerial view of ' + place + ' provided by '));
+    var b = document.createElement('span'); b.setAttribute('translate', 'no'); b.style.cssText = 'font-weight:600;white-space:nowrap'; b.textContent = 'Google Maps';
+    p.appendChild(b); p.appendChild(document.createTextNode('.')); video.insertAdjacentElement('afterend', p); return p;
+  }
+
+  /* ---- presets: the same numbers /api/google-pro-suite answers with when it has no key ---- */
+  var METROS = { milwaukee: ['Milwaukee, WI', true], madison: ['Madison, WI', true], 'green-bay': ['Green Bay, WI', true], chicago: ['Chicago, IL', true], phoenix: ['Phoenix-Scottsdale, AZ', false] };
+  var ROUTES = {
+    phoenix: { garage: 'Scottsdale fleet garage', pickup: 'Phoenix airport, Terminal 4', drop: 'North Scottsdale resort', legs: [[17.4, 24], [31.2, 38], [11.8, 17]], rush: 9, tolls: 0 },
+    chicago: { garage: 'Elk Grove Village fleet garage', pickup: "O'Hare airport, Terminal 1", drop: 'Downtown Chicago hotel', legs: [[6.2, 13], [17.9, 41], [22.6, 37]], rush: 19, tolls: 4.1 },
+    milwaukee: { garage: 'Milwaukee fleet garage', pickup: 'Milwaukee airport', drop: 'Lake Geneva resort', legs: [[8.3, 14], [51.7, 58], [47.9, 55]], rush: 7, tolls: 0 }
+  };
+  function local(body) {
+    if (body.action === 'weather') {
+      var m = METROS[body.metro] || METROS.milwaukee, cold = m[1];
+      return { ok: true, action: 'weather', example: true, attribution: 'Google Maps', label: m[0], temperatureF: cold ? 24 : 71, feelsLikeF: cold ? 15 : 71,
+        conditionText: cold ? 'Light snow' : 'Clear', rain: false, snow: cold, wind: false, windGustMph: cold ? 21 : 6,
+        alerts: { hail: false, freeze: cold, heat: false }, alertTitles: cold ? ['Hard freeze warning'] : [] };
+    }
+    if (body.action === 'routes') {
+      var r = ROUTES[body.preset] || ROUTES.phoenix, L = r.legs.map(function (x) { return { miles: x[0], minutes: x[1] }; });
+      return { ok: true, action: 'routes', example: true, attribution: 'Google Maps', garage: r.garage, pickup: r.pickup, drop: r.drop,
+        legs: { outboundDeadhead: L[0], loadedTrip: L[1], returnDeadhead: L[2] }, rushBufferMinutes: r.rush, tollsUsd: r.tolls, tollsKnown: true };
+    }
+    if (body.action === 'aerial') return { ok: true, action: 'aerial', example: true, attribution: 'Google Maps', place: body.address || 'a downtown hotel', found: false, video: null };
+    if (body.action === 'speed') return { ok: true, action: 'speed', example: true, attribution: 'Google PageSpeed Insights', site: body.url || 'https://example-shop.com',
+      performanceScore: 54, seoScore: 83, labLcpMs: 5200, fieldLcpMs: 3900, fieldInpMs: 240, fieldCls: 0.08, verdict: 'needs work' };
+    return null;
+  }
+  function api(body) {
+    return new Promise(function (res) {
+      var done = false;
+      function fin(j) { if (done) return; done = true; res(j && j.ok ? j : local(body)); }
+      setTimeout(function () { fin(null); }, 9000);
+      try {
+        fetch(C.api, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(fin);
+      } catch (e) { fin(null); }
+    });
+  }
+  function busy(box, on) { if (box) box.setAttribute('aria-busy', on ? 'true' : 'false'); }
+  function press(group, btn) { $$('[data-preset]', group).forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); }); }
+  var EX = '<p class="w-ex">Typical example</p>';
+
+  /* ================= storm call-surge (aivoiceagency.ai) ================= */
+  function storm() {
+    var wx = $('#w-wx'), form = $('#w-city');
+    function key(t) {
+      t = String(t || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!t) return '';
+      if (/green ?bay/.test(t)) return 'green-bay';
+      if (/milwaukee|wauwatosa|west allis|brookfield/.test(t)) return 'milwaukee';
+      if (/madison/.test(t)) return 'madison';
+      if (/chicago/.test(t)) return 'chicago';
+      if (/phoenix|scottsdale|tempe|mesa/.test(t)) return 'phoenix';
+      return '';
+    }
+    function show(j) {
+      var a = j.alertTitles && j.alertTitles.length ? j.alertTitles : [];
+      wx.innerHTML = (j.example ? EX : '') +
+        '<p class="w-k">Weather right now · ' + esc(j.label) + '</p>' +
+        '<p class="w-big">' + esc(j.temperatureF) + '°F</p>' +
+        '<dl class="w-dl"><div><dt>Feels like</dt><dd>' + esc(j.feelsLikeF) + '°F</dd></div>' +
+        '<div><dt>Sky</dt><dd>' + esc(j.conditionText) + '</dd></div>' +
+        '<div><dt>Wind gusts</dt><dd>' + esc(j.windGustMph) + ' mph</dd></div>' +
+        '<div><dt>Rain</dt><dd>' + (j.rain ? 'Yes' : 'No') + '</dd></div>' +
+        '<div><dt>Snow</dt><dd>' + (j.snow ? 'Yes' : 'No') + '</dd></div>' +
+        '<div><dt>Active weather alerts</dt><dd>' + (a.length ? esc(a.join(' · ')) : 'None right now') + '</dd></div></dl>';
+      chip(wx, j.attribution || 'Google Maps');
+      busy(wx, false);
+    }
+    function go(k, btn) {
+      press(form, btn); busy(wx, true);
+      api({ action: 'weather', metro: k }).then(show);
+    }
+    $$('[data-preset]', form).forEach(function (b) { b.addEventListener('click', function () { $('#w-city-in').value = b.textContent; go(b.getAttribute('data-preset'), b); }); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); var k = key($('#w-city-in').value), msg = $('#w-city-msg');
+      if (!k) { msg.textContent = 'Tap the city nearest you below to see its weather.'; return; }
+      msg.textContent = ''; go(k, $('[data-preset="' + k + '"]', form));
+    });
+    function calc() {
+      var N = val('s-calls'), P = val('s-people'), M = val('s-surge'), L = val('s-mins'), loc = val('s-loc');
+      setTier(loc);
+      var ok = N > 0 && P >= 0 && M > 0 && L > 0;
+      var rush = ok ? N * M * 2 : NaN, once = ok ? Math.ceil(N * M * L / 60) : NaN;
+      var can = ok ? Math.floor(P * (60 / L) * 2) : NaN, miss = ok ? Math.max(0, rush - can) : NaN;
+      set('rush', n0(rush)); set('once', n0(once)); set('people', isFinite(P) ? n0(P) : '—'); set('can', n0(can)); set('miss', n0(miss));
+      var t = !ok ? 'Fill in every box to see your numbers.' : miss > 0 ? 'About ' + n0(miss) + ' calls in that 2-hour rush could go to voicemail or a busy signal.' : 'Your team can keep up with the rush you typed in.';
+      set('verdict', t);
+      var max = Math.max(once || 0, P || 0, 1);
+      var a = $('[data-bar="once"]'), b = $('[data-bar="people"]');
+      if (a) a.style.width = (ok ? Math.min(100, once / max * 100) : 0) + '%';
+      if (b) b.style.width = (ok ? Math.min(100, P / max * 100) : 0) + '%';
+    }
+    $$('#w-calc input').forEach(function (i) { i.addEventListener('input', calc); });
+    calc();
+    $('#w-city-in').value = 'Milwaukee'; go('milwaukee', $('[data-preset="milwaukee"]', form));
+  }
+
+  /* ================= limo toll + deadhead quote (aichauffeur.ai) ================= */
+  function limo() {
+    var form = $('#w-route'), out = $('#w-legs'), last = null;
+    function quote() {
+      setTier(val('q-loc'));
+      if (!last) return;
+      var lg = last.legs, out1 = lg.outboundDeadhead, ld = lg.loadedTrip, bk = lg.returnDeadhead;
+      var tollsOn = $('#q-tolls').checked, tolls = tollsOn ? Number(last.tollsUsd || 0) : 0;
+      var rush = Number(last.rushBufferMinutes || 0);
+      var tripMin = ld.minutes + rush, g2gMin = out1.minutes + ld.minutes + bk.minutes + rush;
+      var tripMi = ld.miles, g2gMi = out1.miles + ld.miles + bk.miles, dhMi = out1.miles + bk.miles, dhMin = out1.minutes + bk.minutes;
+      set('loaded', n1(tripMi) + ' mi'); set('drive', n0(tripMin) + ' min');
+      set('dh-out', n1(out1.miles) + ' mi · ' + n0(out1.minutes) + ' min'); set('dh-back', n1(bk.miles) + ' mi · ' + n0(bk.minutes) + ' min');
+      set('dh', n1(dhMi) + ' mi · ' + n0(dhMin) + ' min'); set('rushmin', '+' + n0(rush) + ' min');
+      set('tolls', tollsOn ? usd(Number(last.tollsUsd || 0)) : 'Left out');
+      var mode = ($('input[name="q-mode"]:checked') || {}).value || 'hour', rate = val('q-rate');
+      var lab = mode === 'hour' ? 'hourly' : 'per-mile';
+      $$('[data-rate-lab]').forEach(function (el) { el.textContent = mode === 'hour' ? 'Your hourly rate ($)' : 'Your per-mile rate ($)'; });
+      var a = NaN, b = NaN;
+      if (rate > 0) {
+        if (mode === 'hour') { a = rate * tripMin / 60; b = rate * g2gMin / 60; }
+        else { a = rate * tripMi; b = rate * g2gMi; }
+        a += tolls; b += tolls;
+      }
+      set('q-trip', usd(a)); set('q-g2g', usd(b)); set('q-gap', isFinite(a) ? usd(b - a) : '—');
+      set('q-how', rate > 0 ? 'Your ' + lab + ' rate × ' + (mode === 'hour' ? 'drive time' : 'miles') + (tollsOn ? ', plus tolls' : '') + '.' : 'Type your rate to see your quote.');
+    }
+    function show(j) {
+      last = j; var lg = j.legs;
+      out.innerHTML = (j.example ? EX : '') + '<p class="w-k">Route · garage to pickup to drop to garage</p>' +
+        '<ol class="w-route"><li><b>' + esc(j.garage) + '</b><span>Garage</span></li><li><b>' + esc(j.pickup) + '</b><span>Pickup</span></li><li><b>' + esc(j.drop) + '</b><span>Drop</span></li><li><b>' + esc(j.garage) + '</b><span>Back to the garage</span></li></ol>' +
+        '<dl class="w-dl"><div><dt>Loaded passenger miles</dt><dd data-o="loaded"></dd></div><div><dt>Drive time with the rush-hour buffer</dt><dd data-o="drive"></dd></div>' +
+        '<div><dt>Rush-hour buffer</dt><dd data-o="rushmin"></dd></div><div><dt>Unpaid outbound deadhead</dt><dd data-o="dh-out"></dd></div>' +
+        '<div><dt>Unpaid return deadhead</dt><dd data-o="dh-back"></dd></div><div><dt>Total garage-to-garage deadhead</dt><dd data-o="dh"></dd></div>' +
+        '<div><dt>Electronic bridge and turnpike tolls</dt><dd data-o="tolls"></dd></div></dl>';
+      chip(out, j.attribution || 'Google Maps');
+      busy(out, false); quote(); chip($('#w-quote'), j.attribution || 'Google Maps');
+      aerial(j.pickup);
+    }
+    function run(body, btn) { press(form, btn); busy(out, true); api(body).then(show); }
+    $$('[data-preset]', form).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = ROUTES[b.getAttribute('data-preset')];
+        $('#r-garage').value = r.garage; $('#r-pickup').value = r.pickup; $('#r-drop').value = r.drop;
+        run({ action: 'routes', preset: b.getAttribute('data-preset') }, b);
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var g = $('#r-garage').value.trim(), p = $('#r-pickup').value.trim(), d = $('#r-drop').value.trim(), msg = $('#w-route-msg');
+      if (!g || !p || !d) { msg.textContent = 'Fill in the garage, the pickup and the drop, or tap a city above.'; return; }
+      msg.textContent = ''; run({ action: 'routes', garage: g, pickup: p, drop: d }, null);
+    });
+    $$('#w-quote-in input').forEach(function (i) { i.addEventListener('input', quote); i.addEventListener('change', quote); });
+    var av = $('#w-aerial');
+    function aerial(place) {
+      busy(av, true);
+      api({ action: 'aerial', address: place }).then(function (j) {
+        var v = j.video;
+        if (j.found && v && (v.landscape || v.portrait)) {
+          var tall = window.matchMedia && matchMedia('(max-width:767px)').matches;
+          av.innerHTML = '<p class="w-k">3D aerial flyover · ' + esc(j.place) + '</p>';
+          var vid = document.createElement('video');
+          vid.muted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.controls = true; vid.preload = 'metadata';
+          vid.poster = (tall ? v.posterPortrait : v.posterLandscape) || '';
+          vid.src = (tall ? v.portrait : v.landscape) || v.landscape || v.portrait;
+          vid.className = 'w-vid'; av.appendChild(vid); aerialCaption(vid, j.place);
+          chip(av, 'Google Maps');
+        } else {
+          av.innerHTML = EX + '<p class="w-k">3D aerial flyover · ' + esc(j.place) + '</p>' +
+            '<div class="w-sky" role="img" aria-label="Drawing of a pickup seen from above"><svg viewBox="0 0 320 150" aria-hidden="true"><path d="M0 120 L320 70" /><path d="M0 140 L320 92" /><rect x="138" y="40" width="70" height="34" /><rect x="214" y="28" width="38" height="46" /><path d="M40 30 h60 M70 18 v24" /></svg></div>' +
+            '<p class="w-note">The aerial flyover of the pickup plays in this box when one is ready for the address.</p>';
+        }
+        busy(av, false);
+      });
+    }
+    run({ action: 'routes', preset: 'chicago' }, $('[data-preset="chicago"]', form));
+    $('#r-garage').value = ROUTES.chicago.garage; $('#r-pickup').value = ROUTES.chicago.pickup; $('#r-drop').value = ROUTES.chicago.drop;
+  }
+
+  /* ================= site speed + phone leak (ai100x.ai) ================= */
+  function leak() {
+    var form = $('#w-site'), box = $('#w-speed');
+    function sec(ms) { return isFinite(ms) && ms !== null ? (Math.round(ms / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' seconds' : 'Not enough visits to measure'; }
+    function word(ms, good, ok) { return !isFinite(ms) || ms === null ? '' : ms <= good ? 'Fast' : ms <= ok ? 'Needs work' : 'Slow'; }
+    function show(j) {
+      var lcp = j.fieldLcpMs != null ? j.fieldLcpMs : j.labLcpMs, inp = j.fieldInpMs;
+      box.innerHTML = (j.example ? EX : '') + '<p class="w-k">Phone speed · ' + esc(String(j.site || '').replace(/^https?:\/\//, '')) + '</p>' +
+        '<p class="w-big">' + esc(sec(lcp)) + '</p><p class="w-sub">until the biggest picture or headline shows on a phone (LCP) · ' + esc(word(lcp, 2500, 4000)) + '</p>' +
+        '<dl class="w-dl"><div><dt>Reacts to a tap in (INP)</dt><dd>' + (inp != null && isFinite(inp) ? n0(inp) + ' milliseconds · ' + word(inp, 200, 500) : 'Not enough visits to measure') + '</dd></div>' +
+        '<div><dt>Page jumps while loading (CLS)</dt><dd>' + (j.fieldCls != null ? esc(j.fieldCls) : '—') + '</dd></div>' +
+        '<div><dt>Phone speed score</dt><dd>' + (j.performanceScore != null ? esc(j.performanceScore) + ' of 100' : '—') + '</dd></div>' +
+        '<div><dt>Search basics score</dt><dd>' + (j.seoScore != null ? esc(j.seoScore) + ' of 100' : '—') + '</dd></div></dl>';
+      chip(box, j.attribution || 'Google PageSpeed Insights'); busy(box, false);
+    }
+    function go(url, btn) { press(form, btn); busy(box, true); api({ action: 'speed', url: url }).then(show); }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); var u = $('#w-site-in').value.trim(), msg = $('#w-site-msg');
+      if (!/\.[a-z]{2,}/i.test(u)) { msg.textContent = 'Type your website, like yourshop.com.'; return; }
+      msg.textContent = ''; go(u, null);
+    });
+    $$('[data-preset]', form).forEach(function (b) { b.addEventListener('click', function () { go('', b); }); });
+    function calc() {
+      setTier(val('l-loc'));
+      var leads = val('l-leads'), calls = val('l-calls'), mc = val('l-miss'), ml = val('l-slow'), buy = val('l-buy'), sale = val('l-sale');
+      var mCalls = calls >= 0 && mc >= 0 ? calls * mc / 100 : NaN, mLeads = leads >= 0 && ml >= 0 ? leads * ml / 100 : NaN;
+      var tot = (isFinite(mCalls) ? mCalls : 0) + (isFinite(mLeads) ? mLeads : 0);
+      var any = isFinite(mCalls) || isFinite(mLeads);
+      set('m-calls', n0(mCalls)); set('m-leads', n0(mLeads)); set('m-tot', any ? n0(tot) : '—'); set('m-year', any ? n0(tot * 12) : '—');
+      set('m-val', any && buy >= 0 && sale >= 0 ? '$' + n0(tot * buy / 100 * sale) : '—');
+      var g = $$('#w-gmap input[type=checkbox]'), on = g.filter(function (x) { return x.checked; }).length;
+      set('g-score', on + ' of ' + g.length);
+    }
+    $$('#w-leak input').forEach(function (i) { i.addEventListener('input', calc); i.addEventListener('change', calc); });
+    calc();
+    go('', $('[data-preset]', form));
+  }
+
+  function init() {
+    if (C.kind === 'storm') storm(); else if (C.kind === 'limo') limo(); else if (C.kind === 'leak') leak();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
