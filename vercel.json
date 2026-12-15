@@ -29,9 +29,17 @@
     { "source": "/proposal", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/proposal/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/studio", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/studio/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    { "source": "/studio/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/demo", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/demo/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/kewaskum-vet", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/kewaskum-vet/", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] }
   ],
   "redirects": [
+    { "source": "/pinnacle", "destination": "https://aichauffeur.ai/pinnacle", "permanent": false },
+    { "source": "/pinnacle/", "destination": "https://aichauffeur.ai/pinnacle", "permanent": false },
+    { "source": "/landjet", "destination": "https://aichauffeur.ai/landjet", "permanent": false },
+    { "source": "/landjet/", "destination": "https://aichauffeur.ai/landjet", "permanent": false },
     { "source": "/preview-seo/ai100x-5-second-lead-callback", "destination": "https://ai100x.ai/5-second-lead-callback/", "permanent": true },
     { "source": "/preview-seo/ai100x-5-second-lead-callback/", "destination": "https://ai100x.ai/5-second-lead-callback/", "permanent": true },
     { "source": "/preview-seo/ai100x-dealership-bdc-phone-room", "destination": "https://ai100x.ai/dealership-bdc-ai-phone-room/", "permanent": true },
@@ -204,6 +212,10 @@
     { "source": "/ground-transportation/", "destination": "/ground-transportation/index.html" },
     { "source": "/your-call/:code", "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code" },
     { "source": "/your-call/:code/", "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code" },
+    { "has": [{ "type": "host", "value": "aivoiceagency.ai" }], "source": "/demo", "destination": "/demo/index.html" },
+    { "has": [{ "type": "host", "value": "www.aivoiceagency.ai" }], "source": "/demo", "destination": "/demo/index.html" },
+    { "source": "/kewaskum-vet", "destination": "/proposal/kewaskum-vet/index.html" },
+    { "source": "/kewaskum-vet/", "destination": "/proposal/kewaskum-vet/index.html" },
     {
       "has": [{ "type": "host", "value": "aichauffeur.ai" }],
       "source": "/demo",

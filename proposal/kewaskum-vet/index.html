@@ -144,6 +144,8 @@ button,textarea{font:inherit;color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="/assets/css/talk-live.css?v=pwc1">
+<link rel="stylesheet" href="/assets/css/machined-rim-2027.css?v=rim1">
 </head>
 <body>
 
@@ -182,6 +184,19 @@ button,textarea{font:inherit;color:inherit}
           <span class="door-desc">Front desk, refills, boarding and more on one shared brain · Custom build · scoped on your call</span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <section class="pwc-band" id="talk-live" aria-labelledby="pwc-title" data-pwc-wrap>
+    <div class="wrap">
+      <h2 id="pwc-title">Hear it answer for Kewaskum Veterinary Clinic, right in your browser.</h2>
+      <p>One tap starts a short live call with the AI phone agent on this computer. Use your microphone and talk like a caller would.</p>
+      <div class="pwc-row">
+        <button type="button" class="pwc-btn" data-pwc data-slug="kewaskum-vet" data-brand="ava" data-label="&#127897;&#65039; Talk Live in Browser — Built for Kewaskum Veterinary Clinic" data-event="talk_live_dealroom"><span data-pwc-text>&#127897;&#65039; Talk Live in Browser — Built for Kewaskum Veterinary Clinic</span></button>
+        <a class="pwc-tel" href="tel:+14142408930" data-event="tel_tap_dealroom_band">Call 414-240-8930</a>
+      </div>
+      <p class="pwc-status" data-pwc-status aria-live="polite"></p>
+      <p class="pwc-note">Calls are recorded. Each call ends on its own after 5 minutes.</p>
     </div>
   </section>
 
@@ -532,5 +547,6 @@ button,textarea{font:inherit;color:inherit}
 
 })();
 </script>
+<script src="/assets/js/prospect-webcall.js?v=pwc1" data-api="/api/create-web-call" defer></script>
 </body>
 </html>
