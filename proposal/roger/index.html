@@ -25,6 +25,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16p
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--g-hi);outline-offset:2px}
+svg{display:block}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .band{background:var(--bg);color:var(--ink);transition:background-color .42s ease,color .42s ease;transition-delay:calc(var(--i,0) * 70ms)}
 .band.alt{background:var(--bg2)}
@@ -38,52 +39,51 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 .btn:active{transform:translateY(1px)}
 .btn-g{background:var(--g);color:#FFFFFF;border-color:#0A5C3B;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.25),0 2px 0 #06402A}
 .btn-g:hover{background:#0B6340}
-.btn-o{background:transparent;border-color:var(--ink);color:var(--ink)}
 
 /* top strip */
 .top{background:#0E1116;color:#F5F6F8}
-.top .wrap{display:flex;flex-direction:column;gap:8px;padding-top:10px;padding-bottom:10px}
-.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
-.top-brands{min-width:0;flex:1 1 auto}
-.top .finishes{flex:0 0 auto}
-.top-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#C9CED8}
-.brands{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.brands::-webkit-scrollbar{display:none}
-.bp{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 14px;background:#151A22;border:1px solid #2A313C;color:#F5F6F8;cursor:pointer;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-.bp b{font-size:14px;font-weight:600;white-space:nowrap}
-.bp small{font-size:12px;color:#7FE8AE;white-space:nowrap}
+.top .wrap{display:grid;gap:10px;padding-top:12px;padding-bottom:12px}
+.top-label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#D5D9E1;line-height:1.4;text-wrap:balance}
+.brands{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.bp{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:1px;min-height:52px;padding:7px 10px;background:#151A22;border:1px solid #2A313C;color:#F5F6F8;cursor:pointer;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);min-width:0}
+.bp b{font-size:14px;font-weight:600;line-height:1.25;min-width:0}
+.bp em{grid-column:1;font-style:normal;font-size:12.5px;color:#C9CED8;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.bp small{grid-column:2;grid-row:1 / span 2;align-self:center;display:inline-block;font-size:11px;font-weight:800;color:#06291A;background:#3BE38A;padding:4px 7px;letter-spacing:.04em;white-space:nowrap}
 .bp[aria-pressed="true"]{background:#F5F6F8;color:#0A0A0F;border-color:#F5F6F8}
-.bp[aria-pressed="true"] small{color:#0A5C3B}
+.bp[aria-pressed="true"] em{color:#3A3F4A}
+.bp[aria-pressed="true"] small{background:#0D6E47;color:#FFFFFF}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:10px;border-top:1px solid #2A313C}
+.frow .top-label{margin:0 4px 0 0}
 .finishes{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.fn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:transparent;border:1px solid #3A4356;color:#F5F6F8;font-size:13px;font-weight:600;cursor:pointer}
+.fn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;background:transparent;border:1px solid #3A4356;color:#F5F6F8;font-size:13px;font-weight:600;cursor:pointer}
 .fn i{width:14px;height:14px;border:1px solid rgba(255,255,255,.5)}
-.fn[aria-pressed="true"]{border-color:#7FE8AE;box-shadow:inset 0 0 0 1px #7FE8AE}
+.fn[aria-pressed="true"]{border-color:#3BE38A;box-shadow:inset 0 0 0 1px #3BE38A}
 .fn.light i{background:#EDE6D8}.fn.white i{background:#FFFFFF}.fn.slate i{background:#242B38}.fn.obsidian i{background:#0E1116}
-.band .fn{border-color:var(--line);color:var(--ink);background:var(--card)}
-.band .fn i{border-color:var(--mut)}
-.band .fn[aria-pressed="true"]{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
 
 /* header */
 .head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0;flex:1 1 0}
 .logo svg{width:34px;height:34px;flex:0 0 auto}
-.logo-txt{display:flex;flex-direction:column;line-height:1.15}
-.logo-txt b{font-size:18px;font-weight:700;letter-spacing:-.01em}
-.logo-txt small{font-size:12px;color:var(--mut)}
-.head .btn{min-height:48px;padding:0 16px;font-size:15px}
+.logo-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.logo-txt b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.logo-txt small{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.head .btn{min-height:48px;padding:0 14px;font-size:15px;flex:0 0 auto}
 .head-cta-long{display:none}
+.head .wrap{flex-wrap:wrap}
+.head-badge{order:3;flex:1 1 100%;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.head-badge .dot{width:8px;height:8px}
 
 /* hero */
 .hero{padding:28px 0 48px}
 .loc-line{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--acc-t)}
 .orb{position:relative;width:28px;height:28px;border-radius:50%;flex:0 0 auto;background:conic-gradient(from 0deg,#8A919C,#F2F4F7,#6B727D,#DDE1E6,#8A919C);animation:spin 6s linear infinite;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .orb::after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2BD583,#0D6E47 70%)}
-.dot{width:9px;height:9px;border-radius:50%;background:#16A34A;animation:pulse 1.8s ease-in-out infinite}
+.dot{width:9px;height:9px;border-radius:50%;background:#16A34A;flex:0 0 auto;animation:pulse 1.8s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}50%{box-shadow:0 0 0 7px rgba(22,163,74,0)}}
 .hero h1{font-size:clamp(32px,5.6vw,60px);line-height:1.05;font-weight:700;margin:14px 0 14px;max-width:20ch}
 .hero .sub{font-size:18px}
-.domain-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--acc-t);border:1px solid var(--line);background:var(--card)}
+.domain-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--acc-t);border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere}
 .trust{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}
 .trust li{padding:12px 14px;font-size:14px;font-weight:600;color:var(--ink)}
 .trust li span{display:block;font-size:13px;font-weight:400;color:var(--body)}
@@ -107,28 +107,56 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 .zip[aria-pressed="true"]{background:#F5F6F8;color:#0A0A0F;border-color:#F5F6F8}
 .addr-row{display:flex;flex-wrap:wrap;gap:8px}
 .addr-row label{flex:1 1 100%;font-size:14px;font-weight:600;color:var(--obs-body)}
-.addr-row input{flex:1 1 220px;min-height:52px;padding:10px 14px;background:#FFFFFF;color:#0A0A0F;border:1px solid var(--obs-line);font-size:16px}
-.stage{position:relative;height:360px;border:1px solid var(--obs-line);background-color:#0E1116;background-image:radial-gradient(120% 90% at 30% 0%,#2A3340 0%,#141920 60%,#0E1116 100%);overflow:hidden;perspective:1000px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-.scene{position:absolute;left:50%;top:50%;width:320px;height:230px;margin:-115px 0 0 -160px;transform-style:preserve-3d;transform:rotateX(0deg) rotateZ(0deg) scale(.55) translateZ(-200px);opacity:.3;will-change:transform}
-.stage.fly .scene{animation:flyin 1.6s cubic-bezier(.2,.8,.2,1) forwards,orbit 20s linear 1.6s infinite}
-@keyframes flyin{0%{transform:rotateX(0deg) rotateZ(0deg) scale(.55) translateZ(-200px);opacity:.3}100%{transform:rotateX(56deg) rotateZ(-30deg) scale(1);opacity:1}}
-@keyframes orbit{0%{transform:rotateX(56deg) rotateZ(-30deg) scale(1)}50%{transform:rotateX(50deg) rotateZ(150deg) scale(1.04)}100%{transform:rotateX(56deg) rotateZ(330deg) scale(1)}}
-.z{position:absolute;transition:opacity .4s}
+.addr-row input{flex:1 1 200px;min-width:0;min-height:52px;padding:10px 14px;background:#FFFFFF;color:#0A0A0F;border:1px solid var(--obs-line);font-size:16px}
+.stage{--k:1.12;--rz:-30deg;position:relative;height:clamp(420px,66vh,560px);margin-top:12px;border:1px solid var(--obs-line);background-color:#0E1116;background-image:radial-gradient(120% 90% at 30% 0%,#2A3340 0%,#141920 60%,#0E1116 100%);overflow:hidden;perspective:1100px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.scene{position:absolute;left:50%;top:54%;width:320px;height:240px;margin:-120px 0 0 -160px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(var(--rz)) scale(var(--k));will-change:transform}
+.stage.fly .scene{animation:flyin 1.6s cubic-bezier(.2,.8,.2,1) both,drift 16s ease-in-out 1.6s infinite alternate}
+@keyframes flyin{0%{transform:rotateX(12deg) rotateZ(calc(var(--rz) - 70deg)) scale(calc(var(--k) * .5)) translateZ(-220px);opacity:.25}100%{transform:rotateX(56deg) rotateZ(var(--rz)) scale(var(--k));opacity:1}}
+@keyframes drift{0%{transform:rotateX(56deg) rotateZ(var(--rz)) scale(var(--k))}100%{transform:rotateX(50deg) rotateZ(calc(var(--rz) + 40deg)) scale(calc(var(--k) * 1.05))}}
+.z{position:absolute;transition:opacity .4s,left .7s ease,top .7s ease,right .7s ease,width .7s ease;transform-style:preserve-3d}
 .z.off{opacity:0}
-.base{inset:-6px;background:repeating-linear-gradient(45deg,#8E8579 0 4px,#7A7166 4px 8px);transform:translateZ(-16px);border:2px solid #5E564C}
-.lot{inset:0;background:#B8A27F;border:2px dashed #E9DCC2}
-.house{left:0;top:0;width:100%;height:58px;background:#E8E2D6;transform:translateZ(18px);box-shadow:0 0 0 2px #CFC6B6}
-.turf{left:12px;top:72px;width:56%;height:146px;background:repeating-linear-gradient(90deg,#3E8E41 0 12px,#46994A 12px 24px)}
-.green{left:26px;top:96px;width:120px;height:78px;border-radius:52% 46% 50% 48%;background:repeating-radial-gradient(ellipse at 60% 45%,#1F7A3A 0 7px,#26884A 7px 9px);box-shadow:inset 0 0 0 5px #2E9447,0 0 0 3px #4FA65A}
-.green::after{content:"";position:absolute;left:66px;top:30px;width:8px;height:8px;border-radius:50%;background:#0A0A0F}
-.pavers{right:0;top:66px;width:46%;height:164px;background:repeating-linear-gradient(0deg,#D9C9AD 0 18px,#C6B391 18px 20px);border:6px solid #A8946F}
-.pool{right:24px;top:94px;width:30%;height:92px;background:linear-gradient(135deg,#6DD0EE,#1E8FC2);border:5px solid #EFE6D6}
-.fire{left:52px;top:186px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#F4A63B 0 32%,#6E5235 34% 100%)}
-.pet{right:8px;top:194px;width:76px;height:30px;background:#5FAE5B;border:2px solid #E9DCC2}
-.shade{top:58px;bottom:0;left:0;width:38%;background:linear-gradient(90deg,rgba(10,12,16,.42),rgba(10,12,16,0));transform:translateZ(1px);transition:left .8s ease,right .8s ease}
-.stage[data-sun="east"] .shade{left:auto;right:0;background:linear-gradient(270deg,rgba(10,12,16,.42),rgba(10,12,16,0))}
+.base{inset:-8px;background:repeating-linear-gradient(45deg,#8E8579 0 4px,#7A7166 4px 8px);transform:translateZ(-18px);border:2px solid #5E564C}
+.lot{inset:0;background:#C7AE84;background-image:radial-gradient(#B39B72 1px,transparent 1.5px);background-size:9px 9px;border:2px dashed #EADCC0}
+.house{left:0;top:0;width:100%;height:56px;background:linear-gradient(#E9E3D8,#D9D0C0);transform:translateZ(22px);box-shadow:0 0 0 2px #C6BBA7,inset 0 -6px 0 #C9BEA9}
+.house::after{content:"";position:absolute;left:8%;right:8%;top:10px;height:3px;background:#B7AB95}
+.turf{left:10px;top:66px;width:58%;height:166px;background:repeating-linear-gradient(90deg,#3E8E41 0 12px,#46994A 12px 24px)}
+.green{left:22px;top:86px;width:132px;height:86px;border-radius:52% 46% 50% 48%;background:repeating-radial-gradient(ellipse at 60% 45%,#1F7A3A 0 7px,#26884A 7px 9px);box-shadow:inset 0 0 0 5px #2E9447,0 0 0 4px #4FA65A}
+.cup{position:absolute;width:7px;height:7px;border-radius:50%;background:#0A0A0F;box-shadow:0 0 0 2px #E8F3EA}
+.flag{position:absolute;width:2px;height:34px;background:#F5F6F8;transform-origin:bottom center;transform:rotateX(-90deg);bottom:3px;left:2px}
+.flag::after{content:"";position:absolute;left:2px;top:0;border-left:12px solid #E63E2E;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.bunker{left:122px;top:162px;width:48px;height:24px;border-radius:50% 60% 45% 55%;background:#E8D7AE;box-shadow:inset 0 0 0 2px #D2BE8E}
+.pavers{right:0;top:62px;width:44%;height:178px;background-color:#E1D3B8;background-image:repeating-linear-gradient(0deg,transparent 0 18px,#C3B08C 18px 20px),repeating-linear-gradient(90deg,transparent 0 26px,#C3B08C 26px 28px);border:5px solid #A8946F}
+.pool{right:18px;top:84px;width:30%;height:98px;border:5px solid #F1E9DA;background:linear-gradient(115deg,#2FA9DA 0%,#6DD0EE 30%,#2FA9DA 55%,#1E8FC2 100%);background-size:220% 100%;animation:shimmer 3.2s ease-in-out infinite alternate;box-shadow:0 0 18px rgba(109,208,238,.55)}
+@keyframes shimmer{to{background-position:100% 0}}
+.fire{left:40px;top:186px;width:58px;height:44px;border-radius:50%;background:#9C8A6C;box-shadow:inset 0 0 0 4px #7C6A4E}
+.fire::after{content:"";position:absolute;left:19px;top:12px;width:20px;height:20px;border-radius:50%;background:radial-gradient(#FFD27A 0 25%,#F4A63B 45%,#B4581C 70%,transparent 72%);box-shadow:0 0 16px 4px rgba(244,166,59,.7);animation:flick 1.1s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(1.15);opacity:.85}}
+.pet{right:6px;top:206px;width:70px;height:26px;background:#5FAE5B;border:2px solid #E9DCC2}
+.palm{width:28px;height:28px;border-radius:50%;background:conic-gradient(#2F6B32 0 10%,transparent 10% 20%,#2F6B32 20% 30%,transparent 30% 40%,#2F6B32 40% 50%,transparent 50% 60%,#2F6B32 60% 70%,transparent 70% 80%,#2F6B32 80% 90%,transparent 90%);transform:translateZ(30px)}
+.palm::after{content:"";position:absolute;left:11px;top:11px;width:6px;height:6px;border-radius:50%;background:#6E5235}
+.p1{left:-14px;top:200px}.p2{right:-14px;top:-10px}.p3{left:170px;top:206px}
+.shade{top:56px;bottom:0;left:0;width:38%;background:linear-gradient(90deg,rgba(10,12,16,.4),rgba(10,12,16,0));transform:translateZ(1px)}
+.stage[data-sun="east"] .shade{left:auto;right:0;background:linear-gradient(270deg,rgba(10,12,16,.4),rgba(10,12,16,0))}
+.scene[data-layout="2"] .green{left:auto;right:16px;top:150px;width:110px}
+.scene[data-layout="2"] .pool{right:auto;left:30px;top:80px;width:34%}
+.scene[data-layout="2"] .bunker{left:150px;top:200px}
+.scene[data-layout="3"] .green{left:120px;top:110px;width:150px;height:92px}
+.scene[data-layout="3"] .pool{top:70px;width:24%}
+.scene[data-layout="3"] .bunker{left:60px;top:190px}
+.scene[data-layout="4"] .green{left:30px;top:76px;width:180px;height:80px}
+.scene[data-layout="4"] .pool{top:150px;width:36%;height:80px}
+.scene[data-layout="4"] .bunker{left:200px;top:110px}
+.scene[data-layout="5"] .green{left:16px;top:120px;width:120px;height:100px}
+.scene[data-layout="5"] .pool{right:12px;top:70px;width:26%;height:120px}
+.scene[data-layout="5"] .bunker{left:140px;top:84px}
+.compass{position:absolute;left:12px;top:12px;width:112px;height:86px;background:rgba(14,17,22,.88);border:1px solid var(--obs-line);padding:4px}
+.compass .sunpath{fill:none;stroke:#F4B63B;stroke-width:1.5;stroke-dasharray:3 3}
+.compass .sundot{fill:#F4B63B;filter:drop-shadow(0 0 4px #F4B63B);transition:cx .8s ease}
 .sun{position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--obs-text);background:rgba(14,17,22,.88);padding:6px 10px;border:1px solid var(--obs-line)}
-.sun i{width:14px;height:14px;border-radius:50%;background:#F4B63B;box-shadow:0 0 10px #F4B63B}
+.sun i{width:12px;height:12px;border-radius:50%;background:#F4B63B;box-shadow:0 0 10px #F4B63B}
+.pins{position:absolute;right:12px;bottom:48px;display:grid;gap:4px;list-style:none}
+.pins li{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#F5F6F8;background:rgba(14,17,22,.88);border:1px solid var(--obs-line);padding:3px 8px}
+.pins li::before{content:"";width:8px;height:8px;border-radius:50%;background:#5EE39A;box-shadow:0 0 0 3px rgba(94,227,154,.25)}
 .stage-tag{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:#FFFFFF;color:#0A0A0F;font-size:13px;font-weight:600;padding:6px 10px}
 .spec{border:1px solid var(--obs-line);padding:18px;background:var(--obs-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .spec dl{display:grid;gap:12px}
@@ -136,29 +164,36 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 .spec dd{color:var(--obs-body);font-size:15px}
 .spec .btn{width:100%;margin-top:16px}
 
-/* finish strips */
-.fstrip{padding:18px 0}
-.fstrip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-.fstrip p{font-weight:600;font-size:15px}
-
 /* showcase */
 .sec{padding:56px 0}
 .show{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
 .show-card{padding:0;overflow:hidden}
-.show-art{height:150px;position:relative;border-bottom:1px solid var(--line)}
-.art-golf{background:radial-gradient(ellipse 22% 24% at 30% 52%,#1F7A3A 0 98%,transparent 100%),radial-gradient(ellipse 15% 17% at 72% 40%,#1F7A3A 0 98%,transparent 100%),repeating-linear-gradient(90deg,#3E8E41 0 14px,#46994A 14px 28px)}
-.art-pool{background:linear-gradient(135deg,#6DD0EE,#1E8FC2) 52% 50%/48% 56% no-repeat,repeating-linear-gradient(0deg,#E6DBC6 0 22px,#D3C4A6 22px 24px)}
-.art-fire{background:radial-gradient(circle at 50% 56%,#F4A63B 0 9%,#6E5235 10% 20%,transparent 21%),linear-gradient(#3C3F45 0 0) 50% 18%/70% 14% no-repeat,repeating-linear-gradient(0deg,#C9B99C 0 20px,#B8A684 20px 22px)}
-.art-k9{background:repeating-linear-gradient(90deg,#5FAE5B 0 12px,#66B862 12px 24px),#5FAE5B}
-.art-k9::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(45deg,#8E8579 0 4px,#7A7166 4px 8px)}
+.show-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--line);background:#C7AE84}
 .show-body{padding:16px}
 .show-body h3{font-size:18px;margin-bottom:4px}
 .show-body p{color:var(--body);font-size:15px}
-.film{margin-top:16px;position:relative;aspect-ratio:16/9;background-color:#0E1116;background-image:linear-gradient(135deg,#141920,#0E1116);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#F5F6F8;text-align:center;padding:16px}
-.film .play{width:68px;height:68px;border-radius:50%;border:2px solid #F5F6F8;display:flex;align-items:center;justify-content:center}
-.film .play::after{content:"";margin-left:5px;border-left:18px solid #F5F6F8;border-top:11px solid transparent;border-bottom:11px solid transparent}
-.film b{font-size:18px}
-.film span{font-size:14px;color:#C9CED8}
+.closers{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+.closer{padding:16px}
+.closer h3{font-size:18px;margin-bottom:4px}
+.closer p{color:var(--body);font-size:15px;margin-bottom:12px}
+.ba{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;--p:50%;background:#C9AE82}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.ba .after{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.ba .handle{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.ba .knob{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#FFFFFF;border:2px solid #0D6E47;display:flex;align-items:center;justify-content:center;color:#0A5C3B;font-weight:700;font-size:16px}
+.ba .tagl,.ba .tagr{position:absolute;bottom:10px;font-size:12px;font-weight:700;background:#0E1116;color:#F5F6F8;padding:4px 8px}
+.ba .tagl{right:10px}.ba .tagr{left:10px}
+.bsteps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin-top:12px;counter-reset:b}
+.bsteps li{counter-increment:b;font-size:13px;font-weight:600;padding:6px 10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+.bsteps li::before{content:counter(b) " · ";color:var(--acc-t)}
+.tour{position:relative;display:block;background-color:#0E1116;color:#F5F6F8;overflow:hidden;min-height:420px}
+.tour-img{display:block;width:100%;height:clamp(420px,62vw,760px);object-fit:cover}
+.tour::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,17,22,0) 40%,rgba(14,17,22,.78) 100%);pointer-events:none}
+.tour-play{position:absolute;left:50%;top:42%;z-index:2;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.tour-play svg{width:34px;height:34px;margin-left:4px}
+.tour-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;max-width:1240px;margin:0 auto;padding:0 20px 24px}
+.tour-cap h2{color:#FFFFFF;text-shadow:0 2px 14px rgba(0,0,0,.6);font-size:clamp(22px,3.4vw,40px);margin:0 0 6px;max-width:24ch}
+.tour-cap p{display:inline-block;color:#F5F6F8;font-size:15px;line-height:1.45;max-width:62ch;background-color:#0E1116;padding:8px 12px}
 
 /* process */
 .steps{list-style:none;display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px;position:relative}
@@ -169,52 +204,73 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 .curve{display:none}
 
 /* faq + quote */
-.two{display:grid;grid-template-columns:1fr;gap:16px;margin-top:22px}
-.faq,.quote{padding:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}
+.two>*{min-width:0}
+.faq,.quote{padding:20px;scroll-margin-top:16px}
 .faq h3,.quote h3{font-size:20px;margin-bottom:6px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .pill{min-height:44px;padding:8px 14px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer}
 .pill[aria-pressed="true"]{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.ask{display:flex;gap:8px;margin-bottom:12px}
+.ask input{flex:1 1 auto;min-width:0;min-height:48px;padding:10px 12px;background:#FFFFFF;color:#0A0A0F;border:1px solid #8A919C;font-size:16px}
+.ask .btn{min-height:48px;padding:0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ans{border-left:4px solid var(--g);padding:12px 14px;background:var(--bg2);color:var(--body);font-size:15px;min-height:72px}
 .form{display:grid;gap:12px;margin-top:10px}
 .form label{display:block;font-size:14px;font-weight:600;margin-bottom:4px;color:var(--ink)}
 .form input,.form select{width:100%;min-height:52px;padding:10px 12px;background:#FFFFFF;color:#0A0A0F;border:1px solid #8A919C;font-size:16px}
 .form .btn{width:100%}
+.fields{display:grid;gap:12px}
 .form-note{font-size:14px;color:var(--body)}
-.form-ok{font-size:15px;font-weight:600;color:var(--acc-t)}
+.quote.flash{box-shadow:inset 0 1px 0 var(--rim-hi),0 0 0 3px var(--g)}
+.done{display:none;padding:18px;border:1px solid var(--g);background:var(--card)}
+.done b{display:block;font-size:20px;color:var(--ink);margin-bottom:4px}
+.done p{color:var(--body);font-size:15px}
+.quote.sent .done{display:block}
+.quote.sent .fields{display:none}
 
 /* footer */
 .foot{background:#0E1116;color:#C9CED8;padding:36px 0 40px;font-size:14px}
 .foot-grid{display:grid;grid-template-columns:1fr;gap:18px}
 .foot b{color:#F5F6F8;font-size:17px}
 .foot ul{list-style:none;display:grid;gap:4px}
+.foot a{color:#F5F6F8}
 
 @media (min-width:768px){
   .wrap{padding:0 32px}
+  .brands{grid-template-columns:repeat(3,1fr)}
   .trust{grid-template-columns:repeat(4,1fr)}
   .tiles{grid-template-columns:1fr 1fr}
   .show{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr 1fr}
   .head-cta-long{display:inline}
+  .head .wrap{flex-wrap:nowrap}
+  .head-badge{order:0;flex:0 1 auto;margin-left:auto;padding:8px 12px;border:1px solid var(--line);background:var(--card)}
   .head-cta-short{display:none}
   .foot-grid{grid-template-columns:2fr 1fr 1fr}
-  .top .wrap{flex-direction:row;align-items:center;justify-content:space-between}
+  .stage{--k:1.6;height:clamp(520px,60vh,680px)}
 }
 @media (min-width:1024px){
   .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
   .hero{padding:48px 0 72px}
   .spot{padding:80px 0}
   .spot-grid{grid-template-columns:1.5fr 1fr;align-items:stretch}
-  .stage{height:460px}
+  .stage{--k:1.45;height:clamp(520px,64vh,620px)}
   .sec{padding:88px 0}
   .show{grid-template-columns:repeat(4,1fr)}
+  .closers{grid-template-columns:1fr;max-width:980px;margin-left:auto;margin-right:auto}
   .steps{grid-template-columns:repeat(4,1fr);padding-top:18px}
   .curve{display:block;position:absolute;left:0;right:0;top:0;height:40px;width:100%;pointer-events:none}
   .curve path{fill:none;stroke:var(--g);stroke-width:1;stroke-dasharray:4 6;opacity:.7}
-  .two{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (min-width:1280px){
+  .brands{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .bp{grid-template-columns:1fr;padding:8px 10px}
+  .bp small{grid-column:1;grid-row:auto;justify-self:start;margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){
-  .stage.fly .scene{animation:none;transform:rotateX(56deg) rotateZ(-30deg);opacity:1}
+  .stage.fly .scene,.pool,.fire::after{animation:none}
   .orb,.dot{animation:none}
   .band,.band *{transition:none!important}
   html{scroll-behavior:auto}
@@ -223,17 +279,20 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 </head>
 <body>
 
-<div class="top" role="region" aria-label="Brand and finish preview">
+<div class="top" role="region" aria-label="Open .com domains and page finish">
   <div class="wrap">
-    <div class="top-brands">
-      <span class="top-label">Pick your brand name</span>
-      <div class="brands" id="brands" role="group" aria-label="Brand names"></div>
+    <div>
+      <span class="top-label" id="brands-label">5 open .com domains ready to claim — tap any name to preview this website:</span>
+      <div class="brands" id="brands" role="group" aria-labelledby="brands-label"></div>
     </div>
-    <div class="finishes" role="group" aria-label="Finish">
-      <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
-      <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
-      <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
-      <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
+    <div class="frow">
+      <span class="top-label" id="finish-label">Page Finish:</span>
+      <div class="finishes" role="group" aria-labelledby="finish-label">
+        <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
+        <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
+        <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
+        <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
+      </div>
     </div>
   </div>
 </div>
@@ -244,7 +303,8 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
       <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" fill="#0D6E47"/><path d="M5 24c6-5 18-5 24 0" stroke="#FFFFFF" stroke-width="2" fill="none"/><path d="M17 8v13" stroke="#FFFFFF" stroke-width="2"/><path d="M17 8l7 3-7 3z" fill="#FFFFFF"/></svg>
       <span class="logo-txt"><b data-b="name">Scottsdale Turf &amp; Greens</b><small data-b="domain">scottsdaleturfandgreens.com</small></span>
     </a>
-    <a class="btn btn-g" href="#quote" data-event="hero_quote_head"><span class="head-cta-long">Get My Free 3D Backyard Design</span><span class="head-cta-short">Free 3D Design</span></a>
+    <span class="head-badge"><span class="dot" aria-hidden="true"></span>24/7 Instant Phone &amp; Online Estimate Scheduling</span>
+    <a class="btn btn-g" href="#quote" data-book data-event="book_head"><span class="head-cta-long">Book Free On-Site Design</span><span class="head-cta-short">Book Design</span></a>
   </div>
 </header>
 
@@ -258,9 +318,9 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
         <span class="domain-badge"><span aria-hidden="true">&#10003;</span><span data-b="domain">scottsdaleturfandgreens.com</span></span>
         <ul class="trust">
           <li class="rim">24+ Years<span>Licensed Arizona craftsmanship</span></li>
-          <li class="rim">Cool-Touch Turf<span>115°F UV-rated blades</span></li>
+          <li class="rim">A+ Builder<span>Reputation across the Valley</span></li>
+          <li class="rim">Cool-Touch 115°F Turf<span>UV-rated blades for July</span></li>
           <li class="rim">15-Year Warranty<span>On every turf install</span></li>
-          <li class="rim">Installed in Days<span>Not weeks</span></li>
         </ul>
       </div>
       <div class="builder rim" id="build">
@@ -270,7 +330,7 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
           <button type="button" class="tile" data-zone="green" aria-pressed="true"><i aria-hidden="true"></i>Custom Golf Putting Green</button>
           <button type="button" class="tile" data-zone="turf" aria-pressed="true"><i aria-hidden="true"></i>Heat-Block Resort Lawn</button>
           <button type="button" class="tile" data-zone="pavers" aria-pressed="true"><i aria-hidden="true"></i>Travertine &amp; Porcelain Pavers</button>
-          <button type="button" class="tile" data-zone="pool fire" aria-pressed="false"><i aria-hidden="true"></i>Pool Deck, Firepit &amp; Outdoor Kitchen</button>
+          <button type="button" class="tile" data-zone="pool fire" aria-pressed="true"><i aria-hidden="true"></i>Pool Deck, Firepit &amp; Outdoor Kitchen</button>
           <button type="button" class="tile" data-zone="pet" aria-pressed="false"><i aria-hidden="true"></i>Antimicrobial Pet Turf</button>
         </div>
         <a class="btn btn-g" href="#lot" id="see-lot" data-event="hero_build_cta">Get My Free 3D Backyard Design</a>
@@ -282,79 +342,102 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
     <div class="wrap">
       <span class="eyebrow">3D Scottsdale lot visualizer</span>
       <h2 id="lot-title">Your backyard, from above, in 3D.</h2>
-      <p class="sub">Pick your area or type your address. Watch the putting green, pavers, sun and drainage base come together on your lot.</p>
+      <p class="sub">Tap your area or type your address. The camera flies to a lot laid out for that part of the Valley.</p>
       <div class="spot-grid">
-        <div>
+        <div id="lot-flyin">
           <div class="zips" role="group" aria-label="Neighborhoods">
-            <button type="button" class="zip" data-zip="Paradise Valley 85253" data-sun="west" data-note="Afternoon sun from the west. We set the green in morning light and shade the patio side." aria-pressed="false">Paradise Valley 85253</button>
-            <button type="button" class="zip" data-zip="North Scottsdale 85255" data-sun="west" data-note="Hot west sun and big views. Cool-touch turf and a light porcelain deck keep it comfortable." aria-pressed="false">North Scottsdale 85255</button>
-            <button type="button" class="zip" data-zip="Arcadia / Camelback 85251" data-sun="east" data-note="Mature trees and morning shade. We grade around roots and pick turf made for part shade." aria-pressed="false">Arcadia / Camelback 85251</button>
-            <button type="button" class="zip" data-zip="Troon / Pinnacle Peak 85262" data-sun="west" data-note="Rocky desert lots. We cut a level pad and blend the edges into the natural desert." aria-pressed="false">Troon / Pinnacle Peak 85262</button>
-            <button type="button" class="zip" data-zip="Carefree / Cave Creek 85377" data-sun="east" data-note="Big lots and wash runoff. We plan drainage first, then the turf, green and patio zones." aria-pressed="false">Carefree / Cave Creek 85377</button>
+            <button type="button" class="zip" data-zip="Paradise Valley 85253" data-layout="1" data-rz="-30" data-sun="west" data-note="Afternoon sun from the west. We set the green in morning light and shade the patio side." aria-pressed="true">Paradise Valley 85253</button>
+            <button type="button" class="zip" data-zip="North Scottsdale 85255" data-layout="2" data-rz="20" data-sun="west" data-note="Hot west sun and big views. Cool-touch turf and a light porcelain deck keep it comfortable." aria-pressed="false">North Scottsdale 85255</button>
+            <button type="button" class="zip" data-zip="Arcadia / Biltmore 85018" data-layout="3" data-rz="-70" data-sun="east" data-note="Mature trees and morning shade. We grade around roots and pick turf made for part shade." aria-pressed="false">Arcadia / Biltmore 85018</button>
+            <button type="button" class="zip" data-zip="Troon / Pinnacle Peak 85262" data-layout="4" data-rz="60" data-sun="west" data-note="Rocky desert lots. We cut a level pad and blend the edges into the natural desert." aria-pressed="false">Troon / Pinnacle Peak 85262</button>
+            <button type="button" class="zip" data-zip="Carefree / Cave Creek 85377" data-layout="5" data-rz="-110" data-sun="east" data-note="Big lots and wash runoff. We plan drainage first, then the turf, green and patio zones." aria-pressed="false">Carefree / Cave Creek 85377</button>
           </div>
           <div class="addr-row">
             <label for="addr">Or type your address</label>
             <input id="addr" type="text" maxlength="90" autocomplete="street-address" placeholder="Your street address">
             <button type="button" class="btn btn-g" id="fly-btn" data-event="yard_flyin">Fly Over My Yard</button>
           </div>
-          <div class="stage" id="stage" data-sun="west" role="img" aria-label="3D aerial view of a backyard lot with putting green, turf, pavers, sun and shade, and the drainage base underneath" style="margin-top:12px">
-            <div class="scene" id="scene">
+          <div class="stage fly" id="stage" data-sun="west" role="img" aria-label="3D aerial view of a desert estate backyard with a home, multi-cup putting green with bunker, travertine pool deck with a lit pool, sunken firepit lounge, palms, and the drainage base underneath">
+            <div class="scene" id="scene" data-layout="1">
               <div class="z base"></div>
               <div class="z lot"></div>
               <div class="z turf" data-z="turf"></div>
               <div class="z house"></div>
-              <div class="z green" data-z="green"></div>
               <div class="z pavers" data-z="pavers"></div>
-              <div class="z pool off" data-z="pool"></div>
-              <div class="z fire off" data-z="fire"></div>
+              <div class="z pool" data-z="pool"></div>
+              <div class="z green" data-z="green"><span class="cup" style="left:30%;top:36%"><span class="flag"></span></span><span class="cup" style="left:62%;top:28%"></span><span class="cup" style="left:52%;top:66%"></span></div>
+              <div class="z bunker" data-z="green"></div>
+              <div class="z fire" data-z="fire"></div>
               <div class="z pet off" data-z="pet"></div>
+              <div class="z palm p1"></div><div class="z palm p2"></div><div class="z palm p3"></div>
               <div class="z shade"></div>
             </div>
+            <svg class="compass" viewBox="0 0 112 86" aria-hidden="true"><text x="8" y="16" fill="#F5F6F8" font-size="11" font-weight="700" font-family="Geist,sans-serif">N</text><path d="M11 20v14" stroke="#F5F6F8" stroke-width="1.5"/><path d="M11 20l-3 5h6z" fill="#F5F6F8"/><path class="sunpath" d="M22 74 Q 60 6 104 74"/><circle class="sundot" id="sundot" r="5" cx="88" cy="46"/><text x="22" y="84" fill="#C9CED8" font-size="9" font-family="Geist,sans-serif">E</text><text x="98" y="84" fill="#C9CED8" font-size="9" font-family="Geist,sans-serif">W</text></svg>
             <div class="sun"><i aria-hidden="true"></i><span id="sun-label">Afternoon sun · West</span></div>
-            <span class="stage-tag" id="stage-tag">Pick an area or type your address</span>
+            <ul class="pins" aria-label="Drainage callouts"><li>Aggregate base</li><li>Slope away from house</li><li>Flush-through turf</li></ul>
+            <span class="stage-tag" id="stage-tag">3D lot · Paradise Valley 85253</span>
           </div>
         </div>
         <div class="spec">
           <dl>
-            <div><dt>Putting green</dt><dd>Custom contours rolled to a Stimp 10–11 tour speed, with a fringe collar and cups where you want them.</dd></div>
-            <div><dt>Sun &amp; shade</dt><dd id="spec-sun">We read your lot's exact sun path on the visit and set the green, lawn and patio around it.</dd></div>
-            <div><dt>Zones on your lot</dt><dd id="spec-zones">Putting green · Resort lawn · Pavers</dd></div>
+            <div><dt>Putting green</dt><dd>Custom contours rolled to a Stimp 10–11 tour speed, multiple cups, a fringe collar and a sand bunker.</dd></div>
+            <div><dt>Sun &amp; shade</dt><dd id="spec-sun">Afternoon sun from the west. We set the green in morning light and shade the patio side.</dd></div>
+            <div><dt>Zones on your lot</dt><dd id="spec-zones">Putting green · Resort lawn · Pavers · Pool deck · Firepit &amp; kitchen</dd></div>
             <div><dt>Monsoon drainage base</dt><dd>Laser-graded crushed aggregate, compacted and sloped away from the house so summer storms drain in minutes.</dd></div>
           </dl>
-          <a class="btn btn-g" href="#quote" data-event="lot_quote_cta">Book Free On-Site 3D Design &amp; Measure</a>
+          <a class="btn btn-g" href="#quote" data-book data-event="lot_quote_cta">Book Free On-Site Design</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="band alt fstrip" style="--i:2" aria-label="Finish preview">
-    <div class="wrap">
-      <p>Tap to preview finish:</p>
-      <div class="finishes" role="group" aria-label="Finish">
-        <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
-        <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
-        <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
-        <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
-      </div>
-    </div>
-  </section>
 
   <section class="band sec" id="work" style="--i:3" aria-labelledby="work-title">
     <div class="wrap">
       <span class="eyebrow">Signature work</span>
       <h2 id="work-title">Golf-course estates and outdoor living, built here.</h2>
-      <p class="sub">From multi-hole estate greens to cool-touch pool decks, every yard is designed for the way your family uses it.</p>
+      <p class="sub">From five-green estates to cool-touch pool decks, every yard is designed for the way your family uses it.</p>
       <div class="show">
-        <article class="show-card rim"><div class="show-art art-golf" aria-hidden="true"></div><div class="show-body"><h3>Multi-Hole Golf Estate Putting Greens</h3><p>Two to five holes, real fringe and chipping tees, rolled to tour speed.</p></div></article>
-        <article class="show-card rim"><div class="show-art art-pool" aria-hidden="true"></div><div class="show-body"><h3>Cool-Touch Pool Decks &amp; Porcelain Patios</h3><p>Travertine and porcelain that stay comfortable on bare feet in July.</p></div></article>
-        <article class="show-card rim"><div class="show-art art-fire" aria-hidden="true"></div><div class="show-body"><h3>Sunken Firepits, Pergolas &amp; Outdoor Grill Islands</h3><p>Evening spaces with seating, shade and a full outdoor kitchen.</p></div></article>
-        <article class="show-card rim"><div class="show-art art-k9" aria-hidden="true"></div><div class="show-body"><h3>Odor-Free K9 Drainage Turf</h3><p>Antimicrobial turf over a flush-through base. Rinse and done.</p></div></article>
+        <article class="show-card rim">
+          <img class="show-img" src="media/putting-green.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Multi-hole artificial putting green with white flags and a sand bunker in a Scottsdale desert backyard">
+          <div class="show-body"><h3>Multi-Hole Golf Estate Putting Greens</h3><p>Multi-cup contoured greens with a real fringe collar and sand bunker, rolled to a Stimp 10–11 tour speed.</p></div>
+        </article>
+        <article class="show-card rim">
+          <img class="show-img" src="media/pool-deck.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Ivory travertine pool deck with lounge chairs, water features and palm trees">
+          <div class="show-body"><h3>Cool-Touch Pool Decks &amp; Porcelain Patios</h3><p>Travertine and porcelain that stay comfortable on bare feet in July.</p></div>
+        </article>
+        <article class="show-card rim">
+          <img class="show-img" src="media/firepit-pergola.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Sunken stone firepit lounge with a lit pergola and an outdoor grill island at dusk">
+          <div class="show-body"><h3>Sunken Firepits, Pergolas &amp; Outdoor Grill Islands</h3><p>Evening spaces with built-in seating, a lit pergola and a full stone grill island.</p></div>
+        </article>
+        <article class="show-card rim">
+          <img class="show-img" src="media/k9-turf.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Golden retriever lying on clean green pet turf in a Scottsdale backyard">
+          <div class="show-body"><h3>Odor-Free K9 Drainage Turf</h3><p>Antimicrobial pet turf over a flush-through base. Rinse and done.</p></div>
+        </article>
       </div>
-      <div class="film" role="img" aria-label="Video showcase of a golf-course estate backyard">
-        <span class="play" aria-hidden="true"></span>
-        <b>Golf-Course Estate Backyard Tour</b>
-        <span>Fly through a finished five-green estate in Paradise Valley.</span>
+
+      <div class="closers">
+        <div class="closer rim">
+          <h3>Before &amp; After: Raw Scottsdale Lot → 5-Green Resort Backyard</h3>
+          <p>Drag the handle to see the change.</p>
+          <div class="ba" id="ba" role="slider" tabindex="0" aria-label="Before and after slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <img src="media/estate-before.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Raw Scottsdale lot before the build: bare dirt, survey stakes and a dug pool">
+            <img class="after" src="media/estate-after.jpg" width="960" height="540" loading="lazy" decoding="async" alt="The finished resort backyard: putting green, travertine pool deck and sunken firepit at sunset">
+            <div class="handle"><span class="knob" aria-hidden="true">&#8596;</span></div>
+            <span class="tagr">After</span><span class="tagl">Before</span>
+          </div>
+          <ol class="bsteps" aria-label="How we build it"><li>Laser-Graded Aggregate Base</li><li>Tour-Speed Stimp 11 Turf</li><li>Travertine Coping &amp; Fire Feature</li></ol>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <section class="tour" id="video-tour" aria-labelledby="tour-title">
+    <img class="tour-img" src="media/estate-sunset.jpg" srcset="media/estate-sunset-640.jpg 640w, media/estate-sunset.jpg 1280w" sizes="100vw" width="1280" height="720" loading="lazy" decoding="async" alt="Golf-course estate backyard at sunset: putting green with flags, travertine pool deck, lit pool, sunken firepit, palms and desert mountains">
+    <span class="tour-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></span>
+    <div class="tour-cap">
+      <h2 id="tour-title">Golf-Course Estate Putting Green &amp; Pool Deck Showcase</h2>
+      <p>This full-width banner spot can play your real 5-putting-green golf-course estate commercial video (or run as a high-converting ad landing banner).</p>
     </div>
   </section>
 
@@ -382,54 +465,52 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
             <button type="button" class="pill" data-a="warranty" aria-pressed="false">What's the warranty?</button>
             <button type="button" class="pill" data-a="time" aria-pressed="false">How long does it take?</button>
           </div>
+          <div class="ask">
+            <label for="ask-in" class="sr">Ask a question</label>
+            <input id="ask-in" type="text" maxlength="160" placeholder="Ask about turf, greens or pavers...">
+            <button type="button" class="btn btn-g" id="ask-btn">Ask</button>
+          </div>
           <div class="ans" id="ans" aria-live="polite"></div>
         </div>
 
-        <form class="quote rim form" id="quote" novalidate>
-          <h3>Request Your Free On-Site 3D Design &amp; Yard Quote</h3>
-          <div><label for="q-name">Your name</label><input id="q-name" name="name" type="text" autocomplete="name" required></div>
-          <div><label for="q-phone">Mobile number</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
-          <div><label for="q-addr">Home address or zip</label><input id="q-addr" name="address" type="text" autocomplete="street-address" required></div>
-          <div><label for="q-proj">What are you dreaming of?</label>
-            <select id="q-proj" name="project">
-              <option>Custom golf putting green</option>
-              <option>Resort artificial lawn</option>
-              <option>Travertine or porcelain pavers</option>
-              <option>Pool deck, firepit or outdoor kitchen</option>
-              <option>Pet turf</option>
-              <option>The whole backyard</option>
-            </select></div>
-          <button type="submit" class="btn btn-g" data-event="quote_submit">Book My Free On-Site Design</button>
-          <p class="form-note" id="form-note">A designer reaches out to set your free on-site measure.</p>
+        <form class="quote rim form" id="quote" novalidate aria-labelledby="quote-title">
+          <h3 id="quote-title">Schedule Free On-Site 3D Yard Design &amp; Measurement</h3>
+          <div class="fields">
+            <div><label for="q-name">Name</label><input id="q-name" name="name" type="text" autocomplete="name" required></div>
+            <div><label for="q-phone">Mobile</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+            <div><label for="q-addr">Scottsdale / Valley Street Address</label><input id="q-addr" name="address" type="text" autocomplete="street-address" required></div>
+            <div><label for="q-proj">Project Focus</label>
+              <select id="q-proj" name="project">
+                <option>Custom golf putting green</option>
+                <option>Resort artificial lawn</option>
+                <option>Travertine or porcelain pavers</option>
+                <option>Pool deck, firepit or outdoor kitchen</option>
+                <option>Pet turf</option>
+                <option>The whole backyard</option>
+              </select></div>
+            <button type="submit" class="btn btn-g" data-event="quote_submit">Book My Free On-Site Design</button>
+            <p class="form-note" id="form-note">Every call and estimate request is answered 24/7 and booked straight onto your calendar — zero missed backyard jobs.</p>
+          </div>
+          <div class="done" role="status" aria-live="polite"><b id="done-title">You're on the schedule list.</b><p id="done-text">A designer texts you to pick your on-site time.</p></div>
         </form>
       </div>
     </div>
   </section>
 
-  <section class="band fstrip" style="--i:5" aria-label="Finish preview">
-    <div class="wrap">
-      <p>Tap to preview finish:</p>
-      <div class="finishes" role="group" aria-label="Finish">
-        <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
-        <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
-        <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
-        <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><b data-b="name">Scottsdale Turf &amp; Greens</b><p style="margin-top:6px">Resort turf, putting greens and pavers for Scottsdale, Paradise Valley and the North Valley. Licensed, bonded and insured.</p><p style="margin-top:6px" data-b="domain">scottsdaleturfandgreens.com</p></div>
-    <div><ul><li><a href="#build">Build Your Backyard</a></li><li><a href="#lot">3D Lot Visualizer</a></li><li><a href="#work">Our Work</a></li><li><a href="#process">How We Build</a></li></ul></div>
-    <div><ul><li>Paradise Valley</li><li>North Scottsdale</li><li>Arcadia &amp; Camelback</li><li>Troon &amp; Pinnacle Peak</li><li>Carefree &amp; Cave Creek</li></ul></div>
+    <div><ul><li><a href="#build">Build Your Backyard</a></li><li><a href="#lot">3D Lot Visualizer</a></li><li><a href="#work">Our Work</a></li><li><a href="#quote" data-book>Book Free On-Site Design</a></li></ul></div>
+    <div><ul><li>Paradise Valley</li><li>North Scottsdale</li><li>Arcadia &amp; Biltmore</li><li>Troon &amp; Pinnacle Peak</li><li>Carefree &amp; Cave Creek</li></ul></div>
   </div>
 </footer>
 
 <script>
 (function(){
   "use strict";
+  var each = function(list, fn){ Array.prototype.forEach.call(list, fn); };
   /* Brand names: .com domains checked as unregistered on Dec 15 2026 (registry lookup returned not found). */
   var BRANDS = [
     ["Scottsdale Turf & Greens","scottsdaleturfandgreens.com"],
@@ -441,88 +522,120 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
   var html = document.documentElement, box = document.getElementById("brands");
   function paint(i){
     var b = BRANDS[i];
-    Array.prototype.forEach.call(document.querySelectorAll('[data-b="name"]'), function(el){ el.textContent = b[0]; });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-b="domain"]'), function(el){ el.textContent = b[1]; });
+    each(document.querySelectorAll('[data-b="name"]'), function(el){ el.textContent = b[0]; });
+    each(document.querySelectorAll('[data-b="domain"]'), function(el){ el.textContent = b[1]; });
     document.title = b[0] + " · Resort Turf, Putting Greens & Pavers";
-    Array.prototype.forEach.call(box.children, function(p, j){ p.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+    each(box.children, function(p, j){ p.setAttribute("aria-pressed", j === i ? "true" : "false"); });
   }
   BRANDS.forEach(function(b, i){
-    var p = document.createElement("button"); p.type = "button"; p.className = "bp";
+    var p = document.createElement("button"); p.type = "button"; p.className = "bp"; p.title = b[1];
     var n = document.createElement("b"); n.textContent = b[0];
-    var s = document.createElement("small"); s.textContent = "✓ " + b[1] + " available";
-    p.appendChild(n); p.appendChild(s);
+    var d = document.createElement("em"); d.textContent = b[1];
+    var s = document.createElement("small"); s.textContent = "OPEN .COM";
+    p.setAttribute("aria-label", b[0] + " · " + b[1] + ", open .com");
+    p.appendChild(n); p.appendChild(d); p.appendChild(s);
     p.addEventListener("click", function(){ paint(i); });
     box.appendChild(p);
   });
   paint(0);
 
-  /* 4 finishes */
   var fbtns = document.querySelectorAll("[data-finish-set]");
   function finish(f){
     html.setAttribute("data-finish", f);
-    Array.prototype.forEach.call(fbtns, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-finish-set") === f ? "true" : "false"); });
+    each(fbtns, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-finish-set") === f ? "true" : "false"); });
   }
-  Array.prototype.forEach.call(fbtns, function(b){ b.addEventListener("click", function(){ finish(b.getAttribute("data-finish-set")); }); });
+  each(fbtns, function(b){ b.addEventListener("click", function(){ finish(b.getAttribute("data-finish-set")); }); });
 
-  /* backyard builder + 3D lot */
   var stage = document.getElementById("stage"), scene = document.getElementById("scene"), tag = document.getElementById("stage-tag");
-  var specSun = document.getElementById("spec-sun"), specZones = document.getElementById("spec-zones"), sunLabel = document.getElementById("sun-label");
+  var specSun = document.getElementById("spec-sun"), specZones = document.getElementById("spec-zones"), sunLabel = document.getElementById("sun-label"), sundot = document.getElementById("sundot");
   var tiles = document.querySelectorAll(".tile"), NAMES = {green:"Putting green", turf:"Resort lawn", pavers:"Pavers", pool:"Pool deck", fire:"Firepit & kitchen", pet:"Pet turf"};
   function zones(){
     var on = {};
-    Array.prototype.forEach.call(tiles, function(t){ if (t.getAttribute("aria-pressed") === "true") t.getAttribute("data-zone").split(" ").forEach(function(z){ on[z] = 1; }); });
-    Array.prototype.forEach.call(scene.querySelectorAll("[data-z]"), function(el){ el.classList.toggle("off", !on[el.getAttribute("data-z")]); });
+    each(tiles, function(t){ if (t.getAttribute("aria-pressed") === "true") t.getAttribute("data-zone").split(" ").forEach(function(z){ on[z] = 1; }); });
+    each(scene.querySelectorAll("[data-z]"), function(el){ el.classList.toggle("off", !on[el.getAttribute("data-z")]); });
     var list = Object.keys(NAMES).filter(function(k){ return on[k]; }).map(function(k){ return NAMES[k]; });
     specZones.textContent = list.length ? list.join(" · ") : "Pick a project above";
   }
-  Array.prototype.forEach.call(tiles, function(t){ t.addEventListener("click", function(){ t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") === "true" ? "false" : "true"); zones(); }); });
-  function fly(label, sun, note){
+  each(tiles, function(t){ t.addEventListener("click", function(){ t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") === "true" ? "false" : "true"); zones(); }); });
+  function replay(){ stage.classList.remove("fly"); void stage.offsetWidth; stage.classList.add("fly"); }
+  function fly(label, sun, note, layout, rz){
     tag.textContent = "3D lot · " + label;
     stage.setAttribute("data-sun", sun);
     sunLabel.textContent = sun === "east" ? "Morning sun · East" : "Afternoon sun · West";
+    sundot.setAttribute("cx", sun === "east" ? "34" : "88");
     if (note) specSun.textContent = note;
-    stage.classList.remove("fly"); void stage.offsetWidth; stage.classList.add("fly");
+    if (layout) scene.setAttribute("data-layout", layout);
+    if (rz !== undefined && rz !== null) stage.style.setProperty("--rz", rz + "deg");
+    replay();
   }
   var zips = document.querySelectorAll(".zip");
-  Array.prototype.forEach.call(zips, function(z){
-    z.addEventListener("click", function(){
-      Array.prototype.forEach.call(zips, function(o){ o.setAttribute("aria-pressed", o === z ? "true" : "false"); });
-      fly(z.getAttribute("data-zip"), z.getAttribute("data-sun"), z.getAttribute("data-note"));
-    });
-  });
+  function pickZip(z){
+    each(zips, function(o){ o.setAttribute("aria-pressed", o === z ? "true" : "false"); });
+    fly(z.getAttribute("data-zip"), z.getAttribute("data-sun"), z.getAttribute("data-note"), z.getAttribute("data-layout"), z.getAttribute("data-rz"));
+  }
+  each(zips, function(z){ z.addEventListener("click", function(){ pickZip(z); }); });
   var addr = document.getElementById("addr");
-  function flyAddr(){ var v = (addr.value || "").trim().slice(0, 60); fly(v || "Your Scottsdale yard", "west", "We read your lot's exact sun path on the visit and set the green, lawn and patio around it."); }
+  function flyAddr(){ var v = (addr.value || "").trim().slice(0, 60); fly(v || "Your Scottsdale yard", "west", "We read your lot's exact sun path on the visit and set the green, lawn and patio around it.", "1", -30); }
   document.getElementById("fly-btn").addEventListener("click", flyAddr);
   addr.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); flyAddr(); } });
-  document.getElementById("see-lot").addEventListener("click", function(){ setTimeout(function(){ fly("Your Scottsdale yard", stage.getAttribute("data-sun") || "west"); }, 350); });
   zones();
+  pickZip(zips[0]);
   if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { fly("Your Scottsdale yard", "west"); io.disconnect(); } }); }, {threshold:.35});
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { replay(); io.disconnect(); } }); }, {threshold:.3});
     io.observe(stage);
-  } else { fly("Your Scottsdale yard", "west"); }
+  }
 
-  /* homeowner Q&A */
+  var ba = document.getElementById("ba"), dragging = false;
+  function setP(pct){ pct = Math.max(0, Math.min(100, pct)); ba.style.setProperty("--p", pct + "%"); ba.setAttribute("aria-valuenow", String(Math.round(pct))); }
+  function fromEvent(e){ var r = ba.getBoundingClientRect(); setP((e.clientX - r.left) / r.width * 100); }
+  ba.addEventListener("pointerdown", function(e){ dragging = true; try { ba.setPointerCapture(e.pointerId); } catch (x) {} fromEvent(e); });
+  ba.addEventListener("pointermove", function(e){ if (dragging) fromEvent(e); });
+  ba.addEventListener("pointerup", function(){ dragging = false; });
+  ba.addEventListener("pointercancel", function(){ dragging = false; });
+  ba.addEventListener("keydown", function(e){ var v = parseFloat(ba.getAttribute("aria-valuenow")); if (e.key === "ArrowLeft") { setP(v - 5); e.preventDefault(); } if (e.key === "ArrowRight") { setP(v + 5); e.preventDefault(); } });
+  setP(50);
+
+
   var ANS = {
     cool:"Our cool-touch turf uses heat-blocking blades rated for 115°F sun, so it runs noticeably cooler than standard turf. A quick rinse cools it down in seconds on the hottest days.",
-    speed:"Most homeowners pick a Stimp 10 to 11, close to a tour green. We can roll it slower for kids or faster for serious practice, and add a fringe collar and chipping tee.",
+    speed:"Most homeowners pick a Stimp 10 to 11, close to a tour green. We can roll it slower for kids or faster for serious practice, and add a fringe collar, bunker and chipping tee.",
     stone:"Porcelain stays cooler, resists stains and looks crisp and modern. Travertine has a classic resort look and natural texture. Both are cool-touch options. We bring samples to your visit.",
     base:"A laser-graded crushed aggregate base, compacted in layers and sloped away from your house. It keeps the green true and drains monsoon rain fast.",
     pet:"Yes. Our antimicrobial pet turf sits on a flush-through drainage base, so it rinses clean and stays odor-free.",
     warranty:"Every turf install carries our 15-Year Warranty. We are licensed, bonded and insured in Arizona.",
     time:"Most backyards are installed in days, not weeks. Your designer gives you the exact schedule after the on-site measure."
   };
-  var ans = document.getElementById("ans"), pills = document.querySelectorAll(".pill");
-  function show(k){ ans.textContent = ANS[k]; Array.prototype.forEach.call(pills, function(p){ p.setAttribute("aria-pressed", p.getAttribute("data-a") === k ? "true" : "false"); }); }
-  Array.prototype.forEach.call(pills, function(p){ p.addEventListener("click", function(){ show(p.getAttribute("data-a")); }); });
+  var KEYS = [["cool",["hot","heat","cool","temperature","burn"]],["speed",["fast","speed","stimp","green","putt","golf"]],["stone",["porcelain","travertine","paver","stone","patio","deck"]],["base",["base","drain","monsoon","rain","under","gravel"]],["pet",["dog","pet","k9","odor","smell"]],["warranty",["warranty","guarantee","licensed","insured"]],["time",["long","days","weeks","schedule","when","time"]]];
+  var ans = document.getElementById("ans"), pills = document.querySelectorAll(".pill"), askIn = document.getElementById("ask-in");
+  function show(k){ ans.textContent = ANS[k]; each(pills, function(p){ p.setAttribute("aria-pressed", p.getAttribute("data-a") === k ? "true" : "false"); }); }
+  each(pills, function(p){ p.addEventListener("click", function(){ show(p.getAttribute("data-a")); }); });
+  function askIt(){
+    var t = (askIn.value || "").toLowerCase(), best = null, score = 0;
+    KEYS.forEach(function(k){ var s = k[1].reduce(function(n, w){ return n + (t.indexOf(w) !== -1 ? 1 : 0); }, 0); if (s > score) { score = s; best = k[0]; } });
+    if (best) show(best); else { ans.textContent = "Great question for your free on-site design visit. Book it below and your designer walks through it with you."; each(pills, function(p){ p.setAttribute("aria-pressed", "false"); }); }
+  }
+  document.getElementById("ask-btn").addEventListener("click", askIt);
+  askIn.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); askIt(); } });
   show("cool");
 
-  /* quote form: stays on this page */
   var form = document.getElementById("quote"), note = document.getElementById("form-note");
+  each(document.querySelectorAll("[data-book]"), function(a){
+    a.addEventListener("click", function(e){
+      e.preventDefault();
+      form.scrollIntoView({behavior:"smooth", block:"start"});
+      form.classList.add("flash"); setTimeout(function(){ form.classList.remove("flash"); }, 1400);
+      setTimeout(function(){ var f = document.getElementById("q-name"); if (f && !form.classList.contains("sent")) f.focus({preventScroll:true}); }, 700);
+    });
+  });
+  document.getElementById("see-lot").addEventListener("click", function(){ setTimeout(replay, 400); });
   form.addEventListener("submit", function(e){
     e.preventDefault();
     var miss = Array.prototype.filter.call(form.querySelectorAll("input[required]"), function(i){ return !i.value.trim(); });
-    if (miss.length) { note.className = "form-note"; note.textContent = "Please fill in your name, mobile number and address."; miss[0].focus(); return; }
-    note.className = "form-ok"; note.textContent = "Thanks. Your request is ready. Online booking opens when this site launches.";
+    if (miss.length) { note.textContent = "Please fill in your name, mobile and street address."; miss[0].focus(); return; }
+    var first = document.getElementById("q-name").value.trim().split(/\s+/)[0].slice(0, 30);
+    document.getElementById("done-title").textContent = "✓ You're on the schedule list, " + first + ".";
+    document.getElementById("done-text").textContent = "Your free on-site 3D yard design and measurement request is in. A designer texts you to pick your on-site time.";
+    form.classList.add("sent");
   });
 })();
 </script>
