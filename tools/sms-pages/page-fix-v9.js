@@ -47,11 +47,11 @@ if (KIND === 'trip') {
 
 // Slim one-line header so the recording and summary sit on screen 1, edge-safe layout, 3-brand footer.
 const css = '<style data-portal-css="v9">'
-  + 'html,body{overflow-x:hidden;max-width:100vw}*,*::before,*::after{box-sizing:border-box}'
+  + 'html,body{overflow-x:hidden;max-width:100vw}main *{box-sizing:border-box}'
   + 'main{padding-left:20px!important;padding-right:20px!important;padding-top:14px!important}'
-  + 'body>table,body>table>tbody>tr>td{max-width:100vw}'
+  + 'body>table[data-polish]{table-layout:fixed;width:100%!important;max-width:100vw}'
   + 'img,video,audio,iframe,table{max-width:100%}'
-  + 'p,h1,h2,h3,li,dd,td,a,span{overflow-wrap:anywhere}'
+  + 'main p,main h1,main h2,main h3,main li,main dd,main td,main a{overflow-wrap:break-word;word-break:normal}'
   + '.p81-bar{margin:0 0 10px!important;padding:7px 12px!important;font-size:11px!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
   + 'main h1{margin-top:10px!important;margin-bottom:6px!important}'
   + '@media (max-width:600px){main h1{font-size:24px!important;line-height:30px!important}}'
