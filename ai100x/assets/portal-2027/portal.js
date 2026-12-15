@@ -69,6 +69,85 @@
   var strip = '<section class="mp-g12" aria-labelledby="g12-h"><h3 id="g12-h">12 map, route &amp; calendar tools we can connect for your agent</h3><ul>' +
     TOOLS.map(function (t) { return '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>'; }).join('') + '</ul></section>';
 
+  /* 3b · "Reveal Your Custom 3-Move Call Blueprint" drawer (Dec 15 2026), right below the recording + transcript.
+     Tap 1 reveals Move #1 free. Optional work email and/or company website -> /api/portal-lead (step "blueprint")
+     unlocks Moves #2 and #3, the 12-tool fit list and a 1-page summary (print or save as PDF, or copy). */
+  var FIT = { ava: [0, 1, 3, 4, 7, 10, 11], aic: [0, 1, 2, 7, 8, 9, 11], ai100x: [0, 3, 5, 6, 8, 11] }[brand];
+  var MOVES = {
+    ava: ['Catch every call in your business name', 'Answers 24/7, quotes your prices and visit fee, and books the job on your calendar while the caller is still on the phone. The customer gets a text before the call ends.'],
+    aic: ['Catch every trip call in your company name', 'Takes trip and load details 24/7, checks miles, tolls and deadhead on ' + GM + ', quotes your approved rate sheet and sends the trip sheet to your dispatcher.'],
+    ai100x: ['Call every new lead back in about 5 seconds', 'With the lead’s consent, your AI phone agent calls new ad leads back right away, routes each caller to the right branch and books on that branch’s calendar.']
+  }[brand];
+  var bpWrap = document.createElement('section'); bpWrap.className = 'mp-bpx'; bpWrap.setAttribute('aria-labelledby', 'bpx-h');
+  bpWrap.innerHTML =
+    '<h2 id="bpx-h" class="sr">Your custom call blueprint</h2>' +
+    '<button type="button" class="mp-bpx-open" aria-expanded="false" aria-controls="bpx-body" data-event="portal_blueprint_open">' +
+      '<span aria-hidden="true">🔓</span> Reveal Your Custom 3-Move Call Blueprint &amp; 12-Google-API Fit</button>' +
+    '<div class="mp-bpx-body" id="bpx-body" hidden>' +
+      '<ol class="mp-moves">' +
+        '<li class="on"><span class="n">Move #1 · Free</span><b>' + MOVES[0] + '</b><p>' + MOVES[1] + '</p></li>' +
+        '<li class="lock" id="bpx-m2"><span class="n">Move #2</span><b>Pick your Live Transfer level</b><p class="mp-lockline">Unlocks with your work email or company website.</p></li>' +
+        '<li class="lock" id="bpx-m3"><span class="n">Move #3</span><b>Connect the ' + GM + ' and calendar tools that fit you</b><p class="mp-lockline">Unlocks with your work email or company website.</p></li>' +
+      '</ol>' +
+      '<form class="mp-trick mp-bpx-form" id="bpx-f" novalidate>' +
+        '<h3>Unlock Moves #2 and #3 + your 1-page summary</h3>' +
+        '<p class="why">Add one or both. We use it only to send your blueprint.</p>' +
+        '<div class="mp-f two">' +
+          '<label>Work email (optional)<input id="bpx-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com"></label>' +
+          '<label>Company website (optional)<input id="bpx-site" name="website" inputmode="url" autocomplete="url" placeholder="yourcompany.com"></label>' +
+        '</div>' +
+        '<p class="mp-err" id="bpx-e" role="alert"></p>' +
+        '<button class="mp-go" type="submit" data-event="portal_blueprint_unlock">Unlock Moves #2 and #3</button>' +
+      '</form>' +
+      '<div id="bpx-out" hidden aria-live="polite"></div>' +
+    '</div>';
+  var bpAnchor = document.querySelector('.mp-tx') || audio;
+  if (bpAnchor && bpAnchor.parentNode) bpAnchor.parentNode.insertBefore(bpWrap, bpAnchor.nextSibling);
+  else root.parentNode.insertBefore(bpWrap, root);
+  (function () {
+    var open = bpWrap.querySelector('.mp-bpx-open'), body = bpWrap.querySelector('.mp-bpx-body'), f = bpWrap.querySelector('#bpx-f');
+    open.addEventListener('click', function () {
+      var on = body.hidden; body.hidden = !on; open.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) beacon('portal_blueprint_move1');
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = f.querySelector('#bpx-email').value.trim(), site = f.querySelector('#bpx-site').value.trim(), err = f.querySelector('#bpx-e'), go = f.querySelector('.mp-go');
+      err.textContent = '';
+      if (!em && !site) { err.textContent = 'Add your work email or your company website.'; return; }
+      if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(em)) { err.textContent = 'Check the email. It should look like you@company.com.'; return; }
+      go.disabled = true; go.textContent = 'Working…';
+      var finish = function () {
+        var m2 = document.getElementById('bpx-m2'), m3 = document.getElementById('bpx-m3');
+        m2.className = 'on'; m2.innerHTML = '<span class="n">Move #2</span><b>Pick your Live Transfer level</b><ul>' + B.transfer.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+        m3.className = 'on'; m3.innerHTML = '<span class="n">Move #3</span><b>Connect the ' + GM + ' and calendar tools that fit you</b><ul class="mp-fit">' +
+          TOOLS.map(function (t, k) { var y = FIT.indexOf(k) >= 0; return '<li class="' + (y ? 'y' : 'nf') + '"><b>' + t[0] + '</b><span>' + (y ? 'Strong fit for you' : 'Add when you need it') + '</span></li>'; }).join('') + '</ul>';
+        var q = '&call_id=' + encodeURIComponent(D.code || '') + (em ? '&email=' + encodeURIComponent(em) : '') + '&utm_source=mini-portal&utm_medium=sms&utm_campaign=' + brand + '&utm_term=blueprint';
+        var sum = document.getElementById('bpx-out');
+        sum.innerHTML = '<div class="mp-bpx-sum" id="bpx-sum"><b>Your 1-page call blueprint</b>' +
+          '<p><strong>Move #1:</strong> ' + MOVES[0] + '. ' + MOVES[1] + '</p>' +
+          '<p><strong>Move #2:</strong> Pick your Live Transfer level. ' + B.transfer.join('. ') + '.</p>' +
+          '<p><strong>Move #3:</strong> Strong-fit tools: ' + FIT.map(function (k) { return TOOLS[k][0]; }).join(', ') + '.</p>' +
+          '<p><strong>Price:</strong> $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call.</p>' +
+          (site ? '<p><strong>Website:</strong> ' + esc(site) + '</p>' : '') + '</div>' +
+          '<div class="mp-book"><button type="button" class="pri" id="bpx-print" data-event="portal_blueprint_print">Save My 1-Page Summary</button>' +
+          '<a href="' + B.bookHost + B.book + '&mode=phone' + q + '" data-event="portal_blueprint_book">Book My Discovery Call</a></div>';
+        sum.hidden = false; f.hidden = true;
+        document.getElementById('bpx-print').addEventListener('click', function () {
+          var w = window.open('', '_blank');
+          if (!w) { window.print(); return; }
+          w.document.write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Your 1-page call blueprint</title>' +
+            '<style>body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#0A0A0F;max-width:680px;margin:32px auto;padding:0 20px}b{display:block;font-size:22px;margin-bottom:12px}p{margin:0 0 12px}</style>' +
+            document.getElementById('bpx-sum').outerHTML);
+          w.document.close(); w.focus(); try { w.print(); } catch (x) {}
+        });
+        beacon('portal_blueprint_unlocked', { email: !!em, website: !!site });
+      };
+      post('/api/portal-lead', { step: 'blueprint', brand: brand, code: D.code || '', email: em, website: site })
+        .then(finish, finish);
+    });
+  })();
+
   var dot = function (req) { return '<i class="mp-d ' + (req ? 'req' : 'opt') + '" aria-hidden="true"></i>'; };
   root.innerHTML = strip +
     '<form class="mp-trick" id="mp-s1" novalidate>' +
