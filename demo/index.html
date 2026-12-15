@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Talk Live in Browser | AI Voice Agency</title>
+<meta name="description" content="Talk live with an AI phone agent in your browser. $497/month + talk time, month to month, keep your existing phone number.">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--day:#F8F9FA;--white:#FFFFFF;--obsidian:#090A0D;--ink:#0A0A0F;--body:#344054;--line:#E4E4DE;
+  --accent:#E63926;--accent-ink:#FFFFFF;--font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--day);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.exec-bar{background:var(--obsidian);color:#F8F9FA}
+.exec-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:12px;padding-bottom:12px}
+.exec-bar strong{font-weight:700}
+.exec-bar a{color:#FFFFFF;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:clamp(28px,4.6vw,44px);line-height:1.1;letter-spacing:-.02em;max-width:24ch;text-wrap:balance}
+.hero p{color:var(--body);max-width:60ch;margin-top:10px;text-wrap:pretty}
+.offer{padding:32px 0 48px}
+.offer .card{background:var(--white);border:1px solid var(--line);padding:24px;display:grid;gap:10px;max-width:720px}
+.offer h2{font-size:24px;line-height:1.2}
+.offer ul{list-style:none;display:grid;gap:6px;color:var(--body)}
+.offer .cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;background:var(--obsidian);color:#FFFFFF;font-weight:600;text-decoration:none;justify-self:start}
+.foot{border-top:1px solid var(--line);padding:20px 0;font-size:14px;color:var(--body)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 20px}
+</style>
+<link rel="stylesheet" href="/assets/css/talk-live.css?v=pwc1">
+<link rel="stylesheet" href="/assets/css/machined-rim-2027.css?v=rim1">
+</head>
+<body>
+<header class="exec-bar">
+  <div class="wrap">
+    <strong>AI Voice Agency</strong>
+    <a href="/book?brand=ava" data-event="book_click_demo_top">Book Your Discovery Call</a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1 id="demo-title">Talk live with an AI phone agent, right in your browser.</h1>
+      <p>Tap the button, allow your microphone, and talk like a caller would. It answers, asks the right questions and books the job.</p>
+    </div>
+  </section>
+  <section class="pwc-band" id="talk-live" aria-labelledby="pwc-title" data-pwc-wrap>
+    <div class="wrap">
+      <h2 id="pwc-title">Start a live call now.</h2>
+      <p>Works on a computer or phone with a microphone. Short calls only.</p>
+      <div class="pwc-row">
+        <button type="button" class="pwc-btn" id="pwc-btn" data-pwc data-brand="ava" data-label="&#127897;&#65039; Talk Live in Browser" data-event="talk_live_demo"><span data-pwc-text>&#127897;&#65039; Talk Live in Browser</span></button>
+        <a class="pwc-tel" href="tel:+14142408930" data-event="tel_tap_demo">Call 414-240-8930</a>
+      </div>
+      <p class="pwc-status" data-pwc-status aria-live="polite"></p>
+      <p class="pwc-note">Calls are recorded. Each call ends on its own after 5 minutes.</p>
+    </div>
+  </section>
+  <section class="offer">
+    <div class="wrap">
+      <div class="card">
+        <h2>$497/month + talk time</h2>
+        <ul>
+          <li>Month to month</li>
+          <li>Keep your existing phone number</li>
+          <li>One-time setup scoped on your call</li>
+          <li>Level 2 · Live Transfer With a 10-Second Heads-Up to your team</li>
+        </ul>
+        <a class="cta" href="/book?brand=ava" data-event="book_click_demo">Book Your Discovery Call</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <a href="https://aivoiceagency.ai/">aivoiceagency.ai</a>
+    <a href="https://aichauffeur.ai/">aichauffeur.ai</a>
+    <a href="https://ai100x.ai/">ai100x.ai</a>
+  </div>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var b = document.getElementById('pwc-btn');
+  var q = new URLSearchParams(location.search).get('p') || (location.pathname.split('/').filter(Boolean)[0] || '');
+  q = String(q).toLowerCase();
+  if (q === 'demo' || !/^[a-z0-9][a-z0-9-]{1,59}$/.test(q)) { q = 'guest'; }
+  b.setAttribute('data-slug', q);
+  if (q === 'guest') { return; }
+  fetch('/api/prospect-context?slug=' + encodeURIComponent(q), { cache: 'no-store', credentials: 'omit' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.known || !j.business_name) { return; }
+      var name = String(j.business_name).slice(0, 80);
+      var lbl = '🎙️ Talk Live in Browser — Built for ' + name;
+      b.setAttribute('data-label', lbl);
+      if (b.getAttribute('aria-pressed') !== 'true' && !b.hasAttribute('aria-busy')) { b.querySelector('[data-pwc-text]').textContent = lbl; }
+      document.getElementById('pwc-title').textContent = 'Hear it answer for ' + name + '.';
+    })
+    .catch(function () {});
+})();
+</script>
+<script src="/assets/js/prospect-webcall.js?v=pwc1" defer></script>
+</body>
+</html>

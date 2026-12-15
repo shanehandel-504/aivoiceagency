@@ -1,0 +1,92 @@
+// /api/create-web-call · the "Talk Live in Browser" button on deal rooms and /demo pages.
+// Plain Node, no packages. Dec 14 2026.
+//
+// Takes { slug, brand } from the page. Nothing else from the browser is trusted or passed on.
+// Hands { slug, brand, vh } to the automation named by PROSPECT_WEBCALL_URL (Vercel env). The automation looks the
+// prospect up in its own private table, starts one browser call on the demo agent and returns a short-lived
+// access token. vh is a one-way hash of the visitor's IP, used only for the per-visitor limit.
+// No keys live here or in the page. No names, numbers or notes come back to the browser: only the token,
+// the call id, the connection details the browser client needs and a small check of the call's setup ({ is_known_prospect, call_channel, var_count, empty_or_bad }).
+// Limits: 4 starts per IP per hour here, plus daily and per-visitor caps inside the automation.
+'use strict';
+
+const crypto = require('crypto');
+
+const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://aichauffeur.ai', 'https://www.aichauffeur.ai',
+  'https://ai100x.ai', 'https://www.ai100x.ai'];
+const hits = new Map();
+
+function allowed(ip) {
+  const now = Date.now();
+  const rec = hits.get(ip) || { n: 0, t: now };
+  if (now - rec.t > 3600000) { rec.n = 0; rec.t = now; }
+  rec.n += 1; hits.set(ip, rec);
+  if (hits.size > 5000) hits.clear();
+  return rec.n <= 4;
+}
+
+async function readJson(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
+  const chunks = []; let len = 0;
+  for await (const c of req) { len += c.length; if (len > 2000) throw new Error('too big'); chunks.push(c); }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
+function send(res, code, obj) {
+  res.statusCode = code;
+  res.setHeader('Content-Type', 'application/json');
+  res.end(JSON.stringify(obj));
+}
+
+async function handler(req, res) {
+  const origin = req.headers.origin;
+  const okOrigin = origin && ORIGINS.includes(origin);
+  if (okOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  const url = process.env.PROSPECT_WEBCALL_URL || '';
+  if (req.method === 'GET') return send(res, 200, { ok: true, live: /^https:\/\//.test(url) });
+  if (req.method !== 'POST') return send(res, 405, { ok: false });
+  if (!okOrigin) return send(res, 403, { ok: false, error: 'origin' });
+
+  let body;
+  try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false, error: 'body' }); }
+  const slug = String((body && body.slug) || '').toLowerCase().trim();
+  if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) return send(res, 400, { ok: false, error: 'bad_slug' });
+  const brand = body.brand === 'aic' || /aichauffeur/.test(origin) ? 'aic' : 'ava';
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (!allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });
+  if (!/^https:\/\//.test(url)) return send(res, 503, { ok: false, error: 'off' });
+
+  const vh = crypto.createHash('sha256').update('pwc|' + ip).digest('hex').slice(0, 16);
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
+  try {
+    const f = module.exports._fetch || fetch;
+    const r = await f(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, brand, vh }), signal: ctl ? ctl.signal : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j && j.access_token) {
+      const c = j.vars_check || {};
+      const ice = Array.isArray(j.ice_servers) ? j.ice_servers.slice(0, 8) : undefined;
+      return send(res, 200, { ok: true, access_token: String(j.access_token), call_id: String(j.call_id || ''),
+        transport: j.transport ? String(j.transport) : undefined, ice_servers: ice, url: j.url ? String(j.url) : undefined,
+        vars_check: { is_known_prospect: String(c.is_known_prospect || ''), call_channel: String(c.call_channel || ''),
+          var_count: Number(c.var_count) || 0, empty_or_bad: Number(c.empty_or_bad) || 0 } });
+    }
+    return send(res, r.status === 429 ? 429 : 502, { ok: false, error: r.status === 429 ? 'limit' : 'upstream' });
+  } catch (e) {
+    return send(res, 504, { ok: false, error: 'timeout' });
+  } finally { if (t) clearTimeout(t); }
+}
+
+module.exports = handler;
+module.exports._fetch = null; // tests swap in a mock; never a real call in a test
