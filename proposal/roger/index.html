@@ -297,27 +297,23 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
   .band,.band *{transition:none!important}
   html{scroll-behavior:auto}
 }
+
+/* Dec 15 2:21 PM: switcher studio at the bottom, bottom-tap confirmation, 3-beat showcase preview */
+#brand-color-switcher{border-top:1px solid #2A313C}
+.head .logo{min-height:44px;align-items:center}
+#brand-color-switcher .wrap{padding-top:28px;padding-bottom:28px;gap:14px}
+.sw-toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,24px);opacity:0;max-width:calc(100vw - 32px);min-height:48px;padding:12px 18px;background:#0E1116;color:#F5F6F8;border:1px solid #3BE38A;font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;text-align:center;cursor:pointer;transition:transform .28s ease,opacity .28s ease}
+.sw-toast.on{transform:translate(-50%,0);opacity:1}
+button.tour-play{cursor:pointer;padding:0;color:#FFFFFF;font:inherit}
+button.tour-play:focus-visible{outline:3px solid #3BE38A;outline-offset:4px}
+.tour-play[aria-pressed="true"]{background:rgba(13,110,71,.55);border-color:#3BE38A}
+.tour-beat{position:absolute;left:50%;top:calc(42% + 58px);z-index:3;transform:translate(-50%,8px);margin:0;max-width:calc(100% - 32px);width:max-content;padding:10px 16px;background:#0E1116;color:#FFFFFF;border-left:4px solid #3BE38A;font-size:clamp(15px,2.2vw,20px);font-weight:700;line-height:1.35;text-align:left;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.tour-beat.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:767px){.tour-beat{white-space:normal;width:auto;left:16px;right:16px;top:16px;transform:translateY(8px);max-width:none}.tour-beat.on{transform:none}}
+@media (prefers-reduced-motion:reduce){.sw-toast,.tour-beat{transition:none}}
 </style>
 </head>
 <body>
-
-<div class="top" role="region" aria-label="Open .com domains and page finish">
-  <div class="wrap">
-    <div>
-      <span class="top-label" id="brands-label">5 OPEN .COM WEBSITE NAMES (NOBODY OWNS THESE YET) — TAP ANY NAME TO SEE IT LIVE:</span>
-      <div class="brands" id="brands" role="group" aria-labelledby="brands-label"></div>
-    </div>
-    <div class="frow">
-      <span class="top-label" id="finish-label">TAP A COLOR TO SWITCH THE WHOLE WEBSITE:</span>
-      <div class="finishes" role="group" aria-labelledby="finish-label">
-        <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
-        <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
-        <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
-        <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <header class="band head" style="--i:0">
   <div class="wrap">
@@ -325,8 +321,8 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
       <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" fill="#0D6E47"/><path d="M5 24c6-5 18-5 24 0" stroke="#FFFFFF" stroke-width="2" fill="none"/><path d="M17 8v13" stroke="#FFFFFF" stroke-width="2"/><path d="M17 8l7 3-7 3z" fill="#FFFFFF"/></svg>
       <span class="logo-txt"><b data-b="name">Scottsdale Turf &amp; Greens</b><small data-b="domain">scottsdaleturfandgreens.com</small></span>
     </a>
-    <span class="head-badge"><span class="dot" aria-hidden="true"></span>24/7 Instant Phone &amp; Online Estimate Scheduling</span>
-    <a class="btn btn-g" href="#quote" data-book data-event="book_head"><span class="head-cta-long">Book Free On-Site Design</span><span class="head-cta-short">Book Design</span></a>
+    <span class="head-badge"><span class="dot" aria-hidden="true"></span>24/7 Instant Estimate Scheduling</span>
+    <a class="btn btn-g" href="#quote" data-book data-event="book_head"><span class="head-cta-long">Get Free 3D Design</span><span class="head-cta-short">Free 3D Design</span></a>
   </div>
 </header>
 
@@ -457,7 +453,8 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 
   <section class="tour" id="video-tour" aria-labelledby="tour-title">
     <img class="tour-img" src="/proposal/roger/media/estate-sunset.jpg?v=164" width="1280" height="720" loading="eager" decoding="async" alt="Golf-course estate backyard at sunset: putting green with flags, travertine pool deck, lit pool, sunken firepit, palms and desert mountains">
-    <span class="tour-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></span>
+    <button type="button" class="tour-play" id="tour-play" aria-label="Play the 3-part showcase preview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></button>
+    <p class="tour-beat" id="tour-beat" aria-live="polite"></p>
     <div class="tour-cap">
       <h2 id="tour-title">Golf-Course Estate Putting Green &amp; Pool Deck Showcase</h2>
       <p>Your real golf-course putting-green commercial video drops right into this banner spot.</p>
@@ -522,6 +519,26 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 
 </main>
 
+<section class="top" id="brand-color-switcher" aria-label="5 open .com names and 4 page colors">
+  <div class="wrap">
+    <div>
+      <span class="top-label" id="brands-label">5 OPEN .COM WEBSITE NAMES (NOBODY OWNS THESE YET) — TAP ANY NAME TO SWITCH THIS WEBSITE:</span>
+      <div class="brands" id="brands" role="group" aria-labelledby="brands-label"></div>
+    </div>
+    <div class="frow">
+      <span class="top-label" id="finish-label">TAP A COLOR TO SWITCH THE WHOLE WEBSITE:</span>
+      <div class="finishes" role="group" aria-labelledby="finish-label">
+        <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
+        <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
+        <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
+        <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button type="button" class="sw-toast" id="sw-toast" hidden></button>
+
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><b data-b="name">Scottsdale Turf &amp; Greens</b><p style="margin-top:6px">Resort turf, putting greens and pavers for Scottsdale, Paradise Valley and the North Valley. Licensed, bonded and insured.</p><p style="margin-top:6px" data-b="domain">scottsdaleturfandgreens.com</p></div>
@@ -543,6 +560,25 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
     ["Pinnacle Turf & Paver","pinnacleturfandpaver.com"]
   ];
   var html = document.documentElement, box = document.getElementById("brands");
+  var tEl = document.getElementById("sw-toast"), tT = null;
+  function toast(msg){
+    tEl.textContent = msg; tEl.hidden = false; void tEl.offsetWidth; tEl.classList.add("on");
+    clearTimeout(tT); tT = setTimeout(function(){ tEl.classList.remove("on"); setTimeout(function(){ if (!tEl.classList.contains("on")) tEl.hidden = true; }, 320); }, 3500);
+  }
+  tEl.addEventListener("click", function(){
+    tEl.classList.remove("on"); tEl.hidden = true;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+  });
+  var tp = document.getElementById("tour-play"), beat = document.getElementById("tour-beat"), bT = null;
+  var BEATS = ["01 \u00b7 5-Hole Golf Course Putting Greens", "02 \u00b7 Cool-Touch Travertine & Porcelain Pool Decks", "03 \u00b7 Sunken Firepits & Night Lighting \u00b7 Ready for Your Real 13th-Hole Video"];
+  function stopBeats(){ clearTimeout(bT); beat.classList.remove("on"); tp.setAttribute("aria-pressed", "false"); }
+  function runBeat(k){
+    if (k >= BEATS.length) { bT = setTimeout(stopBeats, 400); return; }
+    beat.classList.remove("on"); beat.textContent = BEATS[k]; void beat.offsetWidth; beat.classList.add("on");
+    bT = setTimeout(function(){ runBeat(k + 1); }, 2400);
+  }
+  tp.addEventListener("click", function(){ if (tp.getAttribute("aria-pressed") === "true") { stopBeats(); return; } tp.setAttribute("aria-pressed", "true"); clearTimeout(bT); runBeat(0); });
   function paint(i){
     var b = BRANDS[i];
     each(document.querySelectorAll('[data-b="name"]'), function(el){ el.textContent = b[0]; });
@@ -557,7 +593,7 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
     var s = document.createElement("small"); s.textContent = "OPEN .COM";
     p.setAttribute("aria-label", b[0] + " · " + b[1] + ", open .com");
     p.appendChild(n); p.appendChild(d); p.appendChild(s);
-    p.addEventListener("click", function(){ paint(i); });
+    p.addEventListener("click", function(){ paint(i); toast("\u2713 Switched to " + b[0] + " (" + b[1] + ") \u2014 Tap \u2191 to see top"); });
     box.appendChild(p);
   });
   paint(0);
@@ -567,7 +603,7 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
     html.setAttribute("data-finish", f);
     each(fbtns, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-finish-set") === f ? "true" : "false"); });
   }
-  each(fbtns, function(b){ b.addEventListener("click", function(){ finish(b.getAttribute("data-finish-set")); }); });
+  each(fbtns, function(b){ b.addEventListener("click", function(){ finish(b.getAttribute("data-finish-set")); toast("\u2713 Switched to " + b.textContent.trim() + " colors \u2014 Tap \u2191 to see top"); }); });
 
   var stage = document.getElementById("stage"), scene = document.getElementById("scene"), tag = document.getElementById("stage-tag");
   var specSun = document.getElementById("spec-sun"), specZones = document.getElementById("spec-zones"), sunLabel = document.getElementById("sun-label"), sundot = document.getElementById("sundot");
