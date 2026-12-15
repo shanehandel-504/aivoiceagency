@@ -128,3 +128,24 @@
 .mp-bpx-sum p{margin:0 0 10px;color:var(--body)}
 .mp-bpx-sum strong{color:var(--ink)}
 .mp-book button.pri{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;border:1px solid rgba(0,0,0,.18);border-radius:999px;background:linear-gradient(180deg,#10B981,#059669);color:#000;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
+/* Live Google Maps showcase (Dec 15 2026) */
+.mp-show{margin:20px 0 0}
+.mp-map{position:relative;overflow:hidden;height:240px;border:1px solid var(--line);background:#0B0E14}
+@media (min-width:640px){.mp-map{height:320px}}
+.mp-map iframe{display:block;width:100%;height:100%;border:0}
+.mp-ring{position:absolute;left:50%;top:50%;width:62%;max-width:240px;aspect-ratio:1;transform:translate(-50%,-50%);border:2px dashed var(--ac);border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.mp-ring[hidden]{display:none}
+.mp-mapbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.mp-mapbar button{min-height:44px;padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px/1.2 inherit;cursor:pointer}
+.mp-mapbar button[aria-pressed="true"]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.mp-mapbar button:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.mp-read{display:grid;gap:8px;margin:12px 0 0}
+@media (min-width:640px){.mp-read{grid-template-columns:1fr 1fr}}
+.mp-read div{padding:10px 12px;background:var(--card);border:1px solid var(--line)}
+.mp-read dt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.mp-read dd{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.mp-showf{margin-top:16px}
+.mp-plan{margin:16px 0 0}
+.mp-plan-h{display:block;margin:0 0 12px;font-size:18px;line-height:1.35;color:var(--ink)}
+.mp-foot3{margin:32px 0 0;padding:18px 0 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--soft)}
+.mp-foot3 a{color:inherit;text-decoration:underline}

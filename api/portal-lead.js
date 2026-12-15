@@ -62,12 +62,24 @@ module.exports = async function handler(req, res) {
   let b; try { b = await readJson(req); } catch (e) { return send(res, 400, { ok: false, msg: 'That did not come through. Try again.' }); }
   const brand = ['ava', 'aic', 'ai100x'].includes(b.brand) ? b.brand : 'ava';
   const blueprint = b.step === 'blueprint';
-  const step = blueprint || Number(b.step) === 2 ? 2 : 1;
+  const showcase = b.step === 'showcase';
+  const step = showcase ? 'showcase' : (blueprint || Number(b.step) === 2 ? 2 : 1);
   const code = cut(b.code, 40).replace(/[^A-Za-z0-9-]/g, '');
   const area = String(b.area || '').replace(/\D/g, '').slice(0, 3);
   const rec = { brand, step, code, at: new Date().toISOString(), source: 'mini-portal' };
 
-  if (step === 1) {
+  if (showcase) {
+    // Live Google Maps showcase on the text-message pages (Dec 15 2026): company + city + work email, mobile optional.
+    // The automation upserts the contact with the tags sms-portal-hot-lead + do-not-drip.
+    const company = cut(b.company, 80); const city = cut(b.city, 80); const email = cut(b.email, 120).toLowerCase();
+    const phone = String(b.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    if (!company) return send(res, 400, { ok: false, field: 'company', msg: 'Add your company name.' });
+    if (!city) return send(res, 400, { ok: false, field: 'city', msg: 'Add your city.' });
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)) return send(res, 400, { ok: false, field: 'email', msg: 'Add an email like name@company.com.' });
+    if (phone && phone.length !== 10) return send(res, 400, { ok: false, field: 'phone', msg: 'Add a 10-digit mobile number, or leave it blank.' });
+    Object.assign(rec, { source: 'sms-portal-maps-showcase', company, city, email, phone, tags: ['sms-portal-hot-lead', 'do-not-drip'] });
+    rec.metro = metroOf(city, phone.slice(0, 3) || area);
+  } else if (step === 1) {
     const first = cut(b.first, 40); const email = cut(b.email, 120).toLowerCase();
     const phone = String(b.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
     if (!first) return send(res, 400, { ok: false, field: 'first', msg: 'Add your first name.' });
