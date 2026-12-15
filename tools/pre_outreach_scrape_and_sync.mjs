@@ -63,6 +63,7 @@ export function findNumbers(html) {
   for (const m of text.matchAll(/href=["']tel:([^"']+)["']/gi)) { const e = toE164(m[1]); if (e) out.add(e); }
   const plain = text.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
   for (const m of plain.matchAll(/(?:\+?1[\s.-]?)?\(?([2-9]\d{2})\)?[\s.-]?([2-9]\d{2})[\s.-]?(\d{4})(?!\d)/g)) {
+    if (/fax/i.test(plain.slice(Math.max(0, m.index - 25), m.index))) continue; // a fax line never answers a call
     const e = toE164(m[1] + m[2] + m[3]); if (e) out.add(e);
   }
   return [...out];
@@ -154,8 +155,9 @@ const s = (v) => (v == null ? '' : String(v)).trim();
 function addNum(list, e164, source, label) {
   if (!e164) return;
   const hit = list.find((x) => x.e164 === e164);
-  if (hit) { if (!hit.sources.includes(source)) hit.sources.push(source); return; }
+  if (hit) { if (!hit.sources.includes(source)) hit.sources.push(source); hit.indexed = indexable(hit); return; }
   list.push({ e164, source, sources: [source], label: s(label) });
+  list[list.length - 1].indexed = indexable(list[list.length - 1]);
 }
 
 async function enrich(p) {
@@ -163,8 +165,14 @@ async function enrich(p) {
   for (const n of p.known_numbers || []) addNum(nums, toE164(n.number || n), 'brief', n.label || 'number in the brief');
   const base = p.domain ? 'https://' + p.domain.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
   const pages = base ? [base + '/', base + '/contact', base + '/contact-us', base + '/about', base + '/about-us', base + '/locations'] : [];
-  for (const u of [...pages, ...(p.extra_urls || [])]) for (const e of findNumbers(await get(u))) addNum(nums, e, 'site', u);
-  for (const u of p.job_urls || []) for (const e of findNumbers(await get(u))) addNum(nums, e, 'jobs', u);
+  // The home page and footer are the business's own lines. Inner pages (contact, about, locations) often list
+  // other businesses too (an emergency clinic, a partner), so their numbers are kept as candidates and are NOT
+  // put in the phone index until a person promotes them (move them to known_numbers or notes_numbers).
+  for (const u of [...pages, ...(p.extra_urls || [])]) {
+    const home = u === base + '/';
+    for (const e of findNumbers(await get(u))) addNum(nums, e, home ? 'site' : 'site_inner', u);
+  }
+  for (const u of p.job_urls || []) for (const e of findNumbers(await get(u))) addNum(nums, e, 'jobs_candidate', u);
   for (const x of await places(p)) addNum(nums, x.e164, 'places', x.label);
   for (const x of await fmcsa(p.usdot)) addNum(nums, x.e164, 'fmcsa', x.label);
   for (const n of p.notes_numbers || []) addNum(nums, toE164(n.number), 'crm_notes', n.label || 'on file');
@@ -183,6 +191,10 @@ async function enrich(p) {
   }
   return prof;
 }
+
+// A number goes in the Ring-1 index only when at least one trusted source holds it.
+const TRUSTED = ['brief', 'site', 'places', 'fmcsa', 'crm', 'crm_notes'];
+export function indexable(n) { return (n.sources || [n.source]).some((x) => TRUSTED.includes(x)); }
 
 // Dynamic variables are strings only, never null or "undefined".
 export function toVars(prof) {
@@ -211,7 +223,7 @@ async function main() {
   for (const prof of profiles) {
     const { _ghl, ...clean } = prof;
     items.push({ operation: 'upsert', key: 'p_' + prof.prospect_slug.replace(/[^\w-]/g, ''), value: { ...clean, vars: toVars(prof) } });
-    for (const n of prof.phone_numbers_all) index[n.e164] = prof.prospect_slug;
+    for (const n of prof.phone_numbers_all) if (indexable(n)) index[n.e164] = prof.prospect_slug;
   }
   items.push({ operation: 'upsert', key: 'phone_index', value: index });
   const rows = profiles.map((p) => ({ slug: p.prospect_slug, brand: p.brand_context, vars_json: JSON.stringify(toVars(p)), active: true }));
