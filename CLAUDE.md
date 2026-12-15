@@ -705,3 +705,11 @@ From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoi
 ## PORTAL SPLICE LAW (Shane, Dec 14 2026 hotfix, permanent)
 
 Never regex-splice or pass raw `$` replacement strings into HTML containing `<script>`; always syntax-check inline scripts and assert `!innerText.includes('function ')` + `left >= 16` at `390x844` on the real served URL.
+
+## ALWAYS PUSH LIVE LAW (Shane, Dec 14 2026 6:40 PM CT, permanent)
+
+When Shane asks for a website, page, visual or tool update, and the automated gates pass, squash-merge to `main` and deploy live right away. Do not leave the work in a draft PR waiting for a second "yes". This replaces the "merging waits on Shane's typed go" lines above for site work.
+
+- **Gates (all must pass first):** `blackbox_guard` 0/0 · `llms-verify` GREEN · body text contrast >= 5.2:1 · Playwright at 390x844 and 1440x900 with 0 console errors and 0 sideways scroll (plus `words-guard` on aichauffeur.ai).
+- **Rollback:** log the squash SHA, the `main` SHA before it and the one-line `git revert <sha>` at the top of 00-SHARED-NOTES and in the Gemini drop.
+- **Hard safety exceptions, unchanged:** never auto-send emails, texts or DMs to prospects or anyone else, and never spend paid ad or API money above the cap. Live phone agents and n8n workflows keep their own rules (AVA BUILD / Conductor).
