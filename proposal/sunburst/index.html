@@ -11,7 +11,7 @@
 <style>
 @font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --day:#F8F9FA;--white:#FFFFFF;--tint:#F2F2EE;--obsidian:#090A0D;
+  --day:#ECEEF2;--white:#FFFFFF;--tint:#E2E6ED;--obsidian:#090A0D;
   --ink:#0A0A0F;--body:#344054;--muted:#475467;--line:#E4E4DE;--line-dark:#23232E;
   --accent:#E63926;--accent-ink:#FFFFFF;--live:#16A34A;
   --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -64,14 +64,14 @@ button,textarea{font:inherit;color:inherit}
 .player-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
 .btn-light{background:#FFFFFF;color:var(--ink)}
-.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-accent{background:#C42B1A;color:#FFFFFF}
 .btn-outline{background:transparent;border-color:var(--ink);color:var(--ink)}
 .btn[disabled]{background:#E4E7EC;color:#475467;border-color:#D0D5DD;cursor:not-allowed}
 .audio-time{font-variant-numeric:tabular-nums;font-size:14px;color:#D5D9E0}
 
 /* call flow */
 .flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline;margin-bottom:12px}
-.flow-head .ready{font-size:13px;font-weight:600;color:var(--live)}
+.flow-head .ready{font-size:13px;font-weight:600;color:#166534}
 .flow-tiles{list-style:none;display:grid;grid-template-columns:1fr;gap:0}
 .flow-tile{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .flow-tile:first-child{border-top:0}
@@ -219,7 +219,7 @@ button,textarea{font:inherit;color:inherit}
             </li>
             <li class="flow-tile">
               <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><path d="M9 17h6"/></svg></span>
-              <div><strong>A text with your ticket link, while they are still on the phone</strong><span>Lift tickets, tubing, lessons and waivers go to your own online shop. The caller buys there, the way they do today.</span></div>
+              <div><strong>Texts callers a direct link to your existing online ticket &amp; tubing webpage on skisunburst.com</strong><span>The caller buys on your own page, the way they do today.</span></div>
             </li>
             <li class="flow-tile">
               <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
@@ -367,7 +367,7 @@ button,textarea{font:inherit;color:inherit}
       "Month to month. Keep (262) 626-8404 with your phone company.",
       "Answers on Ring 1, with 20 or more callers at the same time on a snow day.",
       "Gives today's hours, holiday hours, weather and the conditions your team posts.",
-      "Texts your online ticket, tubing, lesson and waiver links while the caller is still on the phone.",
+      "Texts callers a direct link to your existing online ticket & tubing webpage on skisunburst.com.",
       "Writes up chalet weddings, parties and group outings for up to 200 guests and sends them to your team.",
       "Level 2 · Live Transfer With a 10-Second Heads-Up for anything a person should take. All 3 levels are ready.",
       "One-time setup scoped on your call. Basic Dashboard included free."
@@ -396,7 +396,7 @@ button,textarea{font:inherit;color:inherit}
    "answer":"The AI phone agent writes up chalet weddings, parties and group outings for up to 200 guests: the date, the head count and the best contact. Your team gets it right away, and with Level 2 a person can take the call live.",
    "src":"How your calls would flow"},
   {"keys":["ticket","tickets","tubing","lesson","lessons","waiver","text","link"],
-   "answer":"It texts the caller your own online ticket, tubing, lesson or waiver link while they are still on the phone. They buy in your shop, exactly like today.",
+   "answer":"It texts callers a direct link to your existing online ticket & tubing webpage on skisunburst.com. They buy there, exactly like today.",
    "src":"How your calls would flow"},
   {"keys":["weather","conditions","open","hours","holiday","drive","directions"],
    "answer":"It gives today's ski and tubing hours, holiday hours and the weather for Kewaskum, reads the trail and tubing conditions your team posts, and can text directions with the live drive time.",

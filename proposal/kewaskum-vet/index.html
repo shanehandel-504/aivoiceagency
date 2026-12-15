@@ -11,7 +11,7 @@
 <style>
 @font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --day:#F8F9FA;--white:#FFFFFF;--tint:#F2F2EE;--obsidian:#090A0D;
+  --day:#ECEEF2;--white:#FFFFFF;--tint:#E2E6ED;--obsidian:#090A0D;
   --ink:#0A0A0F;--body:#344054;--muted:#475467;--line:#E4E4DE;--line-dark:#23232E;
   --accent:#E63926;--accent-ink:#FFFFFF;--live:#16A34A;
   --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -64,14 +64,14 @@ button,textarea{font:inherit;color:inherit}
 .player-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
 .btn-light{background:#FFFFFF;color:var(--ink)}
-.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-accent{background:#C42B1A;color:#FFFFFF}
 .btn-outline{background:transparent;border-color:var(--ink);color:var(--ink)}
 .btn[disabled]{background:#E4E7EC;color:#475467;border-color:#D0D5DD;cursor:not-allowed}
 .audio-time{font-variant-numeric:tabular-nums;font-size:14px;color:#D5D9E0}
 
 /* call flow */
 .flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline;margin-bottom:12px}
-.flow-head .ready{font-size:13px;font-weight:600;color:var(--live)}
+.flow-head .ready{font-size:13px;font-weight:600;color:#166534}
 .flow-tiles{list-style:none;display:grid;grid-template-columns:1fr;gap:0}
 .flow-tile{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .flow-tile:first-child{border-top:0}
