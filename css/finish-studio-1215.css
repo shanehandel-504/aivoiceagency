@@ -1,25 +1,26 @@
-/* Finish Studio · Dec 15 2026 · 4 one-tap page finishes on the 3 roots.
-   Daylight (default, every screen) · Platinum · Slate · Obsidian.
+/* Finish Studio v2 · Dec 15 2026 · 4 one-tap page finishes on the 3 roots.
+   Signature Light (default, every screen; storage key ava_theme_v2) · Pure White · Layered Slate · Obsidian.
+   Signature Light = AVA Titanium Light #ECEEF2 · AIC Champagne Light #EDE6D8 · ai100x Cobalt Mist #E2EAF6,
+   framing #FFFFFF 1px cards and #0A0A0F headlines.
    html[data-finish] picks the finish; html[data-theme] keeps the light/dark family
-   (daylight for Daylight + Platinum, obsidian for Slate + Obsidian) so every
+   (daylight for Signature Light + Pure White, obsidian for Slate + Obsidian) so every
    Worker 23 dark-mode contrast fix in theme-split-live.css still applies.
    Loads after theme-split-live.css. Same file in aivoiceagency (css/ + ai100x/preview-unified/)
    and aichauffeur (assets/). */
 
-/* ── 1 · DAYLIGHT: crisp non-glare editorial white canvas ─────────────── */
-html[data-finish="daylight"][data-brand="ava"]{--day:#F7F8FA;--tint:#EEF0F3;--rule:#D3D8E0;--bg-canvas:#F7F8FA}
-html[data-finish="daylight"][data-brand="ai100x"]{--day:#F4F7FC;--tint:#E8EEF7;--rule:#CCD6E6;--bg-canvas:#F4F7FC}
-html[data-finish="daylight"][data-brand="aic"]{--t-day:#F7F5F0;--t-champ:#EDE8DF;--t-line:#D3C9B6;--bg-canvas:#F7F5F0}
+/* ── 1 · SIGNATURE LIGHT (default): each brand's own light canvas ─────── */
+html[data-finish="daylight"][data-brand="ava"]{--day:#ECEEF2;--tint:#E2E6ED;--rule:#C9CFD9;--card:#FFFFFF;--ink:#0A0A0F;--bg-canvas:#ECEEF2}
+html[data-finish="daylight"][data-brand="ai100x"]{--day:#E2EAF6;--tint:#D6E2F2;--rule:#BCCBE0;--card:#FFFFFF;--ink:#0A0A0F;--bg-canvas:#E2EAF6}
+html[data-finish="daylight"][data-brand="aic"]{--t-day:#EDE6D8;--t-champ:#E4DBC9;--t-line:#CFC2A8;--t-white:#FFFFFF;--t-ink:#0A0A0F;--bg-canvas:#EDE6D8}
 
-/* ── 2 · PLATINUM: brushed titanium / champagne sand / steel cobalt ───── */
-html[data-finish="platinum"][data-brand="ava"]{--day:#E5E7EC;--tint:#EDEEF1;--rule:#C4C9D3;--bg-canvas:#E5E7EC}
-html[data-finish="platinum"][data-brand="ai100x"]{--day:#DCE4F0;--tint:#E9EEF6;--rule:#BFCADC;--bg-canvas:#DCE4F0}
-html[data-finish="platinum"][data-brand="aic"]{--t-day:#E4DDD0;--t-champ:#EFEAE1;--t-line:#C6BBA6;--bg-canvas:#E4DDD0}
+/* ── 2 · PURE WHITE: plain #FFFFFF canvas, soft gray bands ─────────────── */
+html[data-finish="white"][data-brand="ava"],
+html[data-finish="white"][data-brand="ai100x"]{--day:#FFFFFF;--tint:#F3F5F8;--rule:#D6DBE3;--card:#FFFFFF;--ink:#0A0A0F;--bg-canvas:#FFFFFF}
+html[data-finish="white"][data-brand="aic"]{--t-day:#FFFFFF;--t-champ:#F5F2EC;--t-line:#D9D0BF;--t-white:#FFFFFF;--t-ink:#0A0A0F;--bg-canvas:#FFFFFF}
 
-/* Daylight + Platinum: white 1px specular cards, recessed wells on Platinum */
+/* Signature Light + Pure White: crisp white cards with a 1px machined edge */
 html[data-finish="daylight"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb,.cfd-pill),
-html[data-finish="platinum"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb,.cfd-pill){box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px rgba(10,12,16,.04)}
-html[data-finish="platinum"] body.t27 :is(.eb-row textarea,.eb2 textarea,.ebx-in,.lqf input){box-shadow:inset 0 1px 2px rgba(10,12,16,.10)}
+html[data-finish="white"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb,.cfd-pill){box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px rgba(10,12,16,.08)}
 
 /* ── 3 · SLATE: layered gunmetal / graphite / charcoal bands ──────────── */
 html[data-finish="slate"][data-brand="ava"],
@@ -49,15 +50,13 @@ html[data-finish="obsidian"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb)
 .fin-sw button[aria-pressed="true"]{background:var(--ink,var(--t-ink,#0A0C10));color:var(--day,var(--t-day,#F7F8FA))}
 .fin-sw button:focus-visible{outline:2px solid var(--focus,#2563EB);outline-offset:2px}
 .fin-sw .fin-dot{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid rgba(127,135,150,.7)}
-.fin-sw [data-finish-set="daylight"] .fin-dot{background:#F7F8FA}
-.fin-sw [data-finish-set="platinum"] .fin-dot{background:linear-gradient(135deg,#F2F3F6,#B9BEC8)}
+.fin-sw [data-finish-set="daylight"] .fin-dot{background:#ECEEF2}
+.fin-sw [data-finish-set="white"] .fin-dot{background:#FFFFFF}
 .fin-sw [data-finish-set="slate"] .fin-dot{background:linear-gradient(135deg,#3A4458,#151922)}
 .fin-sw [data-finish-set="obsidian"] .fin-dot{background:#0B0D12}
-html[data-brand="aic"] .fin-sw [data-finish-set="daylight"] .fin-dot{background:#F7F5F0}
-html[data-brand="aic"] .fin-sw [data-finish-set="platinum"] .fin-dot{background:linear-gradient(135deg,#F1ECE3,#CDBFA6)}
+html[data-brand="aic"] .fin-sw [data-finish-set="daylight"] .fin-dot{background:#EDE6D8}
 html[data-brand="aic"] .fin-sw [data-finish-set="obsidian"] .fin-dot{background:#11100E}
-html[data-brand="ai100x"] .fin-sw [data-finish-set="daylight"] .fin-dot{background:#F4F7FC}
-html[data-brand="ai100x"] .fin-sw [data-finish-set="platinum"] .fin-dot{background:linear-gradient(135deg,#EEF2F9,#AFC0DB)}
+html[data-brand="ai100x"] .fin-sw [data-finish-set="daylight"] .fin-dot{background:#E2EAF6}
 html[data-brand="ai100x"] .fin-sw [data-finish-set="obsidian"] .fin-dot{background:#0B101B}
 /* top nav: compact. Phones show all four names in their own row; desktops show the four
    swatches and the name of the finish that is on (every button keeps its name for screen readers) */
@@ -73,8 +72,7 @@ html[data-brand="ai100x"] .fin-sw [data-finish-set="obsidian"] .fin-dot{backgrou
 .fin-strip .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
 .fin-strip p{margin:0;font-weight:600;font-size:16px;line-height:1.4;color:var(--ink,var(--t-ink,#0A0C10))}
 .fin-strip .fin-sw button{min-height:44px;padding:0 14px;font-size:14px}
-@media (max-width:767px){.fin-strip .fin-sw{width:100%;justify-content:space-between}.fin-strip .fin-sw button{flex:1 1 0;justify-content:center;padding:0 6px;gap:5px;font-size:12.5px;min-height:48px}}
-@media (max-width:360px){.fin-strip .fin-sw button .fin-dot{display:none}}
+@media (max-width:767px){.fin-strip .fin-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;border-radius:26px;padding:4px}.fin-strip .fin-sw button{justify-content:center;padding:0 8px;gap:6px;font-size:13.5px;min-height:48px;min-width:0}}
 .fin-strip.fin-mid{background:var(--tint,var(--t-champ))}
 .fin-strip.fin-pre{background:var(--day,var(--t-day))}
 

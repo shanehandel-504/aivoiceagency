@@ -1,18 +1,20 @@
-/* Finish Studio v2 (Dec 15 2026). Four one-tap page finishes: Daylight (default on phone AND
-   desktop) · Platinum · Slate · Obsidian. The pick is saved as localStorage "ava_theme_mode".
+/* Finish Studio v3 (Dec 15 2026). Four one-tap page finishes: Signature Light (each site's own
+   light canvas, the default on phone AND desktop) · Pure White · Layered Slate · Obsidian.
+   The pick is saved as localStorage "ava_theme_v2" (v3 dropped the old "ava_theme_mode" key, so
+   anyone who picked a dark finish earlier opens on Signature Light again).
    html[data-finish] = the finish; html[data-theme] = its family (daylight | obsidian), so the
    Worker 23 dark-mode fixes keep working. Switchers: any [data-finish-set] button (top nav,
    mid-page strip, pre-footer strip). The old [data-theme-pill] still works (steps to the next
    finish). Switching runs a 420ms color bleed that rolls down the page band by band.
    No layout change, no network, no AudioContext. Same file on all 3 roots. */
 (function () {
-  var KEY = 'ava_theme_mode', html = document.documentElement;
-  var FIN = ['daylight', 'platinum', 'slate', 'obsidian'];
+  var KEY = 'ava_theme_v2', html = document.documentElement;
+  var FIN = ['daylight', 'white', 'slate', 'obsidian'];
   var DARK = { slate: 1, obsidian: 1 };
   var META = {
-    ava: { daylight: '#F7F8FA', platinum: '#E5E7EC', slate: '#1B202B', obsidian: '#0F1218' },
-    ai100x: { daylight: '#F4F7FC', platinum: '#DCE4F0', slate: '#1B202B', obsidian: '#0B101B' },
-    aic: { daylight: '#F7F5F0', platinum: '#E4DDD0', slate: '#1B202B', obsidian: '#11100E' }
+    ava: { daylight: '#ECEEF2', white: '#FFFFFF', slate: '#1B202B', obsidian: '#0F1218' },
+    ai100x: { daylight: '#E2EAF6', white: '#FFFFFF', slate: '#1B202B', obsidian: '#0B101B' },
+    aic: { daylight: '#EDE6D8', white: '#FFFFFF', slate: '#1B202B', obsidian: '#11100E' }
   };
   function saved() {
     try { var m = localStorage.getItem(KEY); return FIN.indexOf(m) > -1 ? m : null; } catch (e) { return null; }
@@ -53,6 +55,7 @@
     paint(f);
     if (window.gtag) { try { window.gtag('event', 'finish_pick', { finish: f }); } catch (e) {} }
   }
+  try { localStorage.removeItem('ava_theme_mode'); } catch (e) {}
   paint(saved() || 'daylight');
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
