@@ -242,9 +242,14 @@
     if (!document.getElementById('eb-ring-css')) { var rcs = document.createElement('style'); rcs.id = 'eb-ring-css'; rcs.textContent = '.eb-ring{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;text-align:center;white-space:normal}.eb-ring[hidden]{display:none!important}'; document.head.appendChild(rcs); }
     ring.setAttribute('data-event', 'tel_tap_callback'); ring.href = 'tel:' + LINE_TEL; ring.textContent = 'Tap to Ring Our AI Phone Agent · ' + LINE;
     note.parentNode.insertBefore(ring, note.nextSibling);
+    /* anti-spam shield (Dec 15 2026): a hidden honeypot field people never see, plus the time the box was open */
+    var hp = document.createElement('input'); hp.type = 'text'; hp.name = 'company_site'; hp.tabIndex = -1; hp.autocomplete = 'off';
+    hp.setAttribute('aria-hidden', 'true'); hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    drawer.appendChild(hp);
+    var openedAt = 0, tick = null;
     cbBtn.addEventListener('click', function () {
       var on = drawer.hidden; drawer.hidden = !on; cbBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
-      if (on) tel.focus();
+      if (on) { tel.focus(); if (!openedAt) openedAt = Date.now(); }
     });
     function ready() { var ok = box.checked && usOk(usDigits(tel.value)); go.setAttribute('aria-disabled', ok ? 'false' : 'true'); return ok; }
     box.addEventListener('change', ready); tel.addEventListener('input', ready);
@@ -265,11 +270,27 @@
       var ctl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
       fetch(CB_API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
-        body: JSON.stringify({ phone: d, consent: true, brand: BRAND, page: location.pathname }) })
+        body: JSON.stringify({ phone: d, consent: true, brand: BRAND, page: location.pathname, hp: hp.value, ms: openedAt ? Date.now() - openedAt : 0 }) })
         .then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           clearTimeout(timer);
           if (!j) { done('Tap below and our AI phone agent picks up right now.', true); return; }
+          if (j.mode === 'queued') {
+            /* live 5-second countdown while the demo call is placed; the tap-to-ring button waits as a backup */
+            done('', false, j.tel); busy = true; go.setAttribute('aria-disabled', 'true');
+            var n = j.ring_in || 5, from = j.from || LINE;
+            if (tick) clearInterval(tick);
+            note.textContent = 'Ringing your phone now from ' + from + ' · ' + n;
+            tick = setInterval(function () {
+              n -= 1;
+              if (n > 0) { note.textContent = 'Ringing your phone now from ' + from + ' · ' + n; return; }
+              clearInterval(tick); tick = null; busy = false; ready();
+              note.textContent = 'Ringing your phone now from ' + from + '. Pick up to hear it work. No ring? Tap below.';
+              ring.hidden = false;
+            }, 1000);
+            if (window.gtag) try { window.gtag('event', 'callback_ring_queued', { brand: BRAND }); } catch (e) {}
+            return;
+          }
           done(j.msg || 'Tap below and our AI phone agent picks up right now.', true, j.tel);
         })
         .catch(function () { clearTimeout(timer); done('Tap below and our AI phone agent picks up right now.', true); });

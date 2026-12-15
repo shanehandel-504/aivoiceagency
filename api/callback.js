@@ -1,20 +1,24 @@
-// /api/callback · the "Call Me Now" button behind the Ask boxes on aivoiceagency.ai, ai100x.ai and aichauffeur.ai.
-// Plain Node, no packages. Dec 14 2026.
+// /api/callback · the "Call Me Back" demo ring on aivoiceagency.ai, ai100x.ai and aichauffeur.ai.
+// Plain Node, no packages. Dec 14 2026, anti-spam shield Dec 15 2026.
 //
 // What it does:
-//   1. Takes { phone, consent: true, brand, page } from the page.
-//   2. Cleans the number: 4808009511, 14808009511, +1 480 800 9511 and (480) 800-9511 all become +14808009511.
-//      Anything that is not a real 10-digit US number gets a plain message back, never a silent fail.
+//   1. Takes { phone, consent: true, brand, page, hp, ms } from the page.
+//   2. Shield, in this order (a bot never learns which check stopped it):
+//      - origin check: a POST must come from one of our 3 sites (browsers always send Origin on POST).
+//      - honeypot: the hidden "hp" field must be empty, and the form must have been open at least 1.2 s ("ms").
+//        A trap hit gets a calm "queued" answer and nothing is passed on.
+//      - number check: a real US / Canada +1 number. No 911-style N11 codes, no toll-free (800 833 844 855 866
+//        877 888), no 900 / 976 premium, no 555-01xx, no non-geographic codes.
+//      - limits: 2 demo calls per number and 2 per visitor (IP) per 24 hours here, and again in the automation,
+//        which also holds a 20-a-day cap for all three sites together.
 //   3. If CALLBACK_WEBHOOK_URL is set in the Vercel project, the request is passed to it (the automation that
-//      places the one demo call), and the page says the call is on its way.
-//      When CALLBACK_WEBHOOK_SECRET is also set, it rides along in the X-AVA-Callback-Secret header; the automation
-//      refuses any hand-off without the matching secret. The visitor's IP is sent only as a short one-way hash
-//      (for the per-visitor limit), never as the IP itself.
-//      If it is not set, or the hand-off fails, the page gets mode "ring": it shows a 1-tap button that rings
-//      the live AI phone agent right away. Nothing is stored and nobody is called in that mode.
-// It never sends a text, never writes a contact, and never calls anyone by itself.
+//      places the one demo call, max 3 minutes, call_channel "web_callback") with the X-AVA-Callback-Secret header.
+//      The visitor's IP is sent only as a short one-way hash, never as the IP itself.
+//      If it is not set, or the hand-off fails, the page gets mode "ring": a 1-tap button that rings the live AI
+//      phone agent. Nothing is stored and nobody is called in that mode.
+// It never sends a text or email and never calls anyone but the number the visitor typed and ticked consent for.
 //
-// Reply: { ok, mode: "queued" | "ring", phone: "(480) 800-9511", line: "414-240-8930", tel: "+14142408930", msg }
+// Reply: { ok, mode: "queued" | "ring", phone: "(480) 800-9511", line, tel, ring_in: 5, msg }
 'use strict';
 
 const crypto = require('crypto');
@@ -26,23 +30,28 @@ const LINES = {
   ai100x: { line: '414-240-8930', tel: '+14142408930', name: 'our AI phone agent' },
   aic: { line: '(414) 775-0019', tel: '+14147750019', name: 'AI Chauffeur' }
 };
-const hits = new Map(); // soft limit: 3 call requests per IP per hour, per instance
+const DAY = 86400000;
+const hits = new Map(); // soft limit: 2 demo calls per IP and 2 per number per 24 hours, per instance (the automation holds the hard one)
+const BLOCKED_AREA = /^(?:[2-9]11|800|833|844|855|866|877|888|822|880|881|882|883|884|885|886|887|889|900|456|500|521|522|523|524|525|526|527|528|529|530|531|532|533|544|566|577|588|600|622|700|710)$/;
 
 function clean(raw) {
   let d = String(raw == null ? '' : raw).replace(/\D/g, '');
   if (d.length === 11 && d[0] === '1') d = d.slice(1);
   if (d.length !== 10) return null;
   if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d)) return null; // US area code and exchange never start with 0 or 1
+  if (BLOCKED_AREA.test(d.slice(0, 3))) return null;    // 911-style, toll-free, premium and non-geographic codes
+  const ex = d.slice(3, 6);
+  if (/^[2-9]11$/.test(ex) || ex === '976' || (ex === '555' && /^01/.test(d.slice(6)))) return null;
   return { e164: '+1' + d, pretty: '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) };
 }
 
-function allowed(ip) {
+function allowed(key) {
   const now = Date.now();
-  const rec = hits.get(ip) || { n: 0, t: now };
-  if (now - rec.t > 3600000) { rec.n = 0; rec.t = now; }
-  rec.n += 1; hits.set(ip, rec);
+  const kept = (hits.get(key) || []).filter(t => now - t < DAY);
+  if (kept.length >= 2) { hits.set(key, kept); return false; }
+  kept.push(now); hits.set(key, kept);
   if (hits.size > 5000) hits.clear();
-  return rec.n <= 3;
+  return true;
 }
 
 async function readJson(req) {
@@ -88,6 +97,7 @@ async function handler(req, res) {
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
   if (req.method === 'GET') return send(res, 200, { ok: true, live: !!process.env.CALLBACK_WEBHOOK_URL });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
+  if (!origin || !ORIGINS.includes(origin)) return send(res, 403, { ok: false, msg: 'Please use the Call Me Back box on our website.' });
 
   let body;
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false, msg: 'Something went wrong. Please try again.' }); }
@@ -95,21 +105,29 @@ async function handler(req, res) {
   const base = { line: L.line, tel: L.tel };
   if (!body || body.consent !== true) return send(res, 400, Object.assign({ ok: false, msg: 'Tick the box first. We only call when you ask.' }, base));
   const p = clean(body.phone);
-  if (!p) return send(res, 400, Object.assign({ ok: false, msg: 'Type a 10-digit US phone number, like 414-555-0123.' }, base));
+  if (!p) return send(res, 400, Object.assign({ ok: false, msg: 'Type a 10-digit US or Canada mobile number, like 414-555-0123.' }, base));
+
+  const dial = '(' + L.tel.slice(2, 5) + ') ' + L.tel.slice(5, 8) + '-' + L.tel.slice(8);
+  const queued = () => send(res, 200, Object.assign({ ok: true, mode: 'queued', phone: p.pretty, ring_in: 5, from: dial,
+    msg: 'Ringing your phone now from ' + dial + '. Keep your phone close.' }, base));
+  // honeypot + speed trap: a calm answer, nothing passed on
+  const ms = Number(body.ms);
+  if ((body.hp != null && String(body.hp).trim() !== '') || (Number.isFinite(ms) && ms < 1200)) return queued();
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   const ring = msg => send(res, 200, Object.assign({ ok: true, mode: 'ring', phone: p.pretty, msg }, base));
-  if (!allowed(ip)) return ring('You asked a few times already. Tap below and ' + L.name + ' picks up right now.');
+  if (!allowed('ip|' + ip) || !allowed('ph|' + p.e164)) return ring('This number already had its demo calls today. Tap below and ' + L.name + ' picks up right now.');
 
   const url = process.env.CALLBACK_WEBHOOK_URL;
   if (url && /^https:\/\//.test(url)) {
     const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
     const visitor = crypto.createHash('sha256').update('cmn|' + ip).digest('hex').slice(0, 16);
-    const payload = { phone: p.e164, consent: true, brand, page: txt(body.page, 120), visitor, at: new Date().toISOString() };
+    const payload = { phone: p.e164, consent: true, brand, page: txt(body.page, 120), source_domain: origin.replace(/^https:\/\/(www\.)?/, ''),
+      call_channel: 'web_callback', visitor, at: new Date().toISOString() };
     if (body.first_name) payload.first_name = txt(body.first_name, 40);
     if (body.question) payload.question = txt(body.question, 300);
     const ok = await handOff(url, payload, module.exports._fetch || fetch, process.env.CALLBACK_WEBHOOK_SECRET || '');
-    if (ok) return send(res, 200, Object.assign({ ok: true, mode: 'queued', phone: p.pretty, msg: 'Got it. ' + L.name.charAt(0).toUpperCase() + L.name.slice(1) + ' is calling ' + p.pretty + ' now. Keep your phone close.' }, base));
+    if (ok) return queued();
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');
 }

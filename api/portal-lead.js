@@ -3,6 +3,7 @@
 //
 // Step 1: { step: 1, brand, code, first, phone, email, sms }         -> metro guess for the live weather card
 //         (sms true = the caller ticked the optional text/callback consent box; false = email results only)
+// Blueprint: { step: 'blueprint', brand, code, email?, website? } (at least one) -> sent on the step-2 rail
 // Step 2: { step: 2, brand, code, website, address, opsize }         -> [WHALE] flag + booking link
 //         opsize one | mid | big (1 Location, 2-4 Locations, 5+ Locations / Fleet / Phone Room). big = [WHALE].
 //         The older { fleet } count is still read: 10 or more is also [WHALE].
@@ -60,7 +61,8 @@ module.exports = async function handler(req, res) {
 
   let b; try { b = await readJson(req); } catch (e) { return send(res, 400, { ok: false, msg: 'That did not come through. Try again.' }); }
   const brand = ['ava', 'aic', 'ai100x'].includes(b.brand) ? b.brand : 'ava';
-  const step = Number(b.step) === 2 ? 2 : 1;
+  const blueprint = b.step === 'blueprint';
+  const step = blueprint || Number(b.step) === 2 ? 2 : 1;
   const code = cut(b.code, 40).replace(/[^A-Za-z0-9-]/g, '');
   const area = String(b.area || '').replace(/\D/g, '').slice(0, 3);
   const rec = { brand, step, code, at: new Date().toISOString(), source: 'mini-portal' };
@@ -74,6 +76,14 @@ module.exports = async function handler(req, res) {
     const sms = b.sms === true;
     Object.assign(rec, { first, phone, email, sms, smsConsentText: sms ? 'Yes, text me my results and call me back at this number. Message and data rates may apply. Reply STOP to opt out.' : '' });
     rec.metro = metroOf('', area || phone.slice(0, 3));
+  } else if (blueprint) {
+    // "Reveal Your Custom 3-Move Call Blueprint" drawer: optional work email and/or company website, at least one.
+    // Sent on the step-2 rail so the CRM note (keyed on the call code) picks it up with no automation change.
+    const email = cut(b.email, 120).toLowerCase(); const website = cut(b.website, 120);
+    if (!email && !website) return send(res, 400, { ok: false, field: 'email', msg: 'Add your work email or your company website.' });
+    if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)) return send(res, 400, { ok: false, field: 'email', msg: 'Add an email like name@company.com.' });
+    Object.assign(rec, { source: 'mini-portal-blueprint', website, email, address: email ? 'Blueprint unlock · work email ' + email : 'Blueprint unlock', opsize: '', fleet: 0 });
+    rec.metro = metroOf('', area); rec.whale = false; rec.tag = '';
   } else {
     const website = cut(b.website, 120); const address = cut(b.address, 160);
     const fleet = Math.max(0, Math.min(5000, parseInt(String(b.fleet || '').replace(/\D/g, ''), 10) || 0));
