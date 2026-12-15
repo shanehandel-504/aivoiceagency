@@ -194,6 +194,14 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
 .tour-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;max-width:1240px;margin:0 auto;padding:0 20px 24px}
 .tour-cap h2{color:#FFFFFF;text-shadow:0 2px 14px rgba(0,0,0,.6);font-size:clamp(22px,3.4vw,40px);margin:0 0 6px;max-width:24ch}
 .tour-cap p{display:inline-block;color:#F5F6F8;font-size:15px;line-height:1.45;max-width:62ch;background-color:#0E1116;padding:8px 12px}
+.hero-photo{margin:28px 0 0;padding:0;border-radius:1px;overflow:hidden;aspect-ratio:16/9;background-color:#0E1116}
+.hero-photo img{display:block;width:100%;height:100%;object-fit:cover;color:transparent;font-size:0}
+.tour-img{color:transparent;font-size:0;transform-origin:60% 55%;animation:kb163 12s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb163{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+.show-img,#ba img{color:transparent;font-size:0}
+.logo-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+@media (max-width:767px){.logo-txt small{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.tour-img{animation:none}}
 
 /* process */
 .steps{list-style:none;display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px;position:relative}
@@ -336,6 +344,7 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
         <a class="btn btn-g" href="#lot" id="see-lot" data-event="hero_build_cta">Get My Free 3D Backyard Design</a>
       </div>
     </div>
+    <div class="wrap"><figure class="hero-photo rim"><img src="/proposal/roger/media/hero-backyard.jpg?v=163" width="1280" height="720" fetchpriority="high" decoding="async" alt="Scottsdale luxury backyard with a multi-hole putting green, travertine pool deck and desert mountains at golden hour"></figure></div>
   </section>
 
   <section class="spot" id="lot" aria-labelledby="lot-title">
@@ -399,19 +408,19 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
       <p class="sub">From five-green estates to cool-touch pool decks, every yard is designed for the way your family uses it.</p>
       <div class="show">
         <article class="show-card rim">
-          <img class="show-img" src="media/putting-green.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Multi-hole artificial putting green with white flags and a sand bunker in a Scottsdale desert backyard">
+          <img class="show-img" src="/proposal/roger/media/putting-green.jpg?v=163" width="1200" height="750" loading="lazy" decoding="async" alt="Multi-hole artificial putting green with white flags and a sand bunker in a Scottsdale desert backyard">
           <div class="show-body"><h3>Multi-Hole Golf Estate Putting Greens</h3><p>Multi-cup contoured greens with a real fringe collar and sand bunker, rolled to a Stimp 10–11 tour speed.</p></div>
         </article>
         <article class="show-card rim">
-          <img class="show-img" src="media/pool-deck.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Ivory travertine pool deck with lounge chairs, water features and palm trees">
+          <img class="show-img" src="/proposal/roger/media/pool-deck.jpg?v=163" width="1200" height="750" loading="lazy" decoding="async" alt="Ivory travertine pool deck with lounge chairs, water features and palm trees">
           <div class="show-body"><h3>Cool-Touch Pool Decks &amp; Porcelain Patios</h3><p>Travertine and porcelain that stay comfortable on bare feet in July.</p></div>
         </article>
         <article class="show-card rim">
-          <img class="show-img" src="media/firepit-pergola.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Sunken stone firepit lounge with a lit pergola and an outdoor grill island at dusk">
+          <img class="show-img" src="/proposal/roger/media/firepit-pergola.jpg?v=163" width="1200" height="750" loading="lazy" decoding="async" alt="Sunken stone firepit lounge with a lit pergola and an outdoor grill island at dusk">
           <div class="show-body"><h3>Sunken Firepits, Pergolas &amp; Outdoor Grill Islands</h3><p>Evening spaces with built-in seating, a lit pergola and a full stone grill island.</p></div>
         </article>
         <article class="show-card rim">
-          <img class="show-img" src="media/k9-turf.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Golden retriever lying on clean green pet turf in a Scottsdale backyard">
+          <img class="show-img" src="/proposal/roger/media/k9-turf.jpg?v=163" width="1200" height="750" loading="lazy" decoding="async" alt="Golden retriever lying on clean green pet turf in a Scottsdale backyard">
           <div class="show-body"><h3>Odor-Free K9 Drainage Turf</h3><p>Antimicrobial pet turf over a flush-through base. Rinse and done.</p></div>
         </article>
       </div>
@@ -421,8 +430,8 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
           <h3>Before &amp; After: Raw Scottsdale Lot → 5-Green Resort Backyard</h3>
           <p>Drag the handle to see the change.</p>
           <div class="ba" id="ba" role="slider" tabindex="0" aria-label="Before and after slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-            <img src="media/estate-before.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Raw Scottsdale lot before the build: bare dirt, survey stakes and a dug pool">
-            <img class="after" src="media/estate-after.jpg" width="960" height="540" loading="lazy" decoding="async" alt="The finished resort backyard: putting green, travertine pool deck and sunken firepit at sunset">
+            <img src="/proposal/roger/media/estate-before.jpg?v=163" width="1280" height="720" loading="lazy" decoding="async" alt="Raw Scottsdale lot before the build: bare dirt, survey stakes and a dug pool">
+            <img class="after" src="/proposal/roger/media/estate-after.jpg?v=163" width="1280" height="720" loading="lazy" decoding="async" alt="The finished resort backyard: putting green, travertine pool deck and sunken firepit at sunset">
             <div class="handle"><span class="knob" aria-hidden="true">&#8596;</span></div>
             <span class="tagr">After</span><span class="tagl">Before</span>
           </div>
@@ -433,7 +442,7 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;font-weight:700;margin:8px 
   </section>
 
   <section class="tour" id="video-tour" aria-labelledby="tour-title">
-    <img class="tour-img" src="media/estate-sunset.jpg" srcset="media/estate-sunset-640.jpg 640w, media/estate-sunset.jpg 1280w" sizes="100vw" width="1280" height="720" loading="lazy" decoding="async" alt="Golf-course estate backyard at sunset: putting green with flags, travertine pool deck, lit pool, sunken firepit, palms and desert mountains">
+    <img class="tour-img" src="/proposal/roger/media/estate-sunset.jpg?v=163" srcset="/proposal/roger/media/estate-sunset-640.jpg?v=163 640w, /proposal/roger/media/estate-sunset.jpg?v=163 1280w" sizes="100vw" width="1280" height="720" loading="eager" decoding="async" alt="Golf-course estate backyard at sunset: putting green with flags, travertine pool deck, lit pool, sunken firepit, palms and desert mountains">
     <span class="tour-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></span>
     <div class="tour-cap">
       <h2 id="tour-title">Golf-Course Estate Putting Green &amp; Pool Deck Showcase</h2>
