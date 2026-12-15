@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Private Deal Room · Ski Area &amp; Snow Tubing | AI Voice Agency</title>
+<meta name="description" content="Private deal room: an AI phone agent for snow-day call rushes, tubing tickets and chalet events at a ski area, $497/month + talk time.">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --day:#F8F9FA;--white:#FFFFFF;--tint:#F2F2EE;--obsidian:#090A0D;
+  --ink:#0A0A0F;--body:#344054;--muted:#475467;--line:#E4E4DE;--line-dark:#23232E;
+  --accent:#E63926;--accent-ink:#FFFFFF;--live:#16A34A;
+  --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--day);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* top bar */
+.exec-bar{background:var(--obsidian);color:#F8F9FA}
+.exec-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:12px;padding-bottom:12px}
+.exec-brand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px}
+.exec-brand strong{font-weight:700}
+.exec-brand .for{color:#C9CED6}
+.exec-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px;color:#C9CED6}
+.exec-meta a{color:#FFFFFF;font-weight:600;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.example-strip{background:var(--tint);border-bottom:1px solid var(--line)}
+.example-strip p{padding:10px 0;font-size:14px;color:var(--body)}
+.example-strip strong{color:var(--ink)}
+
+/* doors */
+.doors-band{padding:24px 0 8px}
+.doors-band h1{font-size:clamp(26px,4.4vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:700;max-width:26ch;text-wrap:balance;margin-bottom:6px}
+.doors-band .lede{color:var(--body);max-width:62ch;margin-bottom:16px;text-wrap:pretty}
+.doors-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.door-tab{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--line);padding:14px 16px;cursor:pointer;min-height:48px;transition:border-color .2s}
+.door-tab:hover{border-color:#B9BDC6}
+.door-tab[aria-selected="true"]{border-color:var(--obsidian);border-top-color:var(--accent)}
+.door-tab .door-price{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.door-tab .door-desc{font-size:14px;color:var(--body)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 0 48px}
+.card{background:var(--white);border:1px solid var(--line);padding:20px}
+.card.dark{background:var(--obsidian);border-color:var(--line-dark);color:#F8F9FA}
+.card.dark .eyebrow{color:#AEB4BF}
+.card h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:6px 0 8px}
+
+/* orb + audio */
+.orb-audio{display:flex;gap:18px;align-items:center}
+.orb-wrap{flex:0 0 auto;width:112px;height:112px}
+#brand-orb{width:112px;height:112px;display:block}
+.audio-copy p{color:#D5D9E0;font-size:15px}
+.player-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.btn-light{background:#FFFFFF;color:var(--ink)}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-outline{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn[disabled]{background:#E4E7EC;color:#475467;border-color:#D0D5DD;cursor:not-allowed}
+.audio-time{font-variant-numeric:tabular-nums;font-size:14px;color:#D5D9E0}
+
+/* call flow */
+.flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline;margin-bottom:12px}
+.flow-head .ready{font-size:13px;font-weight:600;color:var(--live)}
+.flow-tiles{list-style:none;display:grid;grid-template-columns:1fr;gap:0}
+.flow-tile{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.flow-tile:first-child{border-top:0}
+.flow-ico{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--tint);border:1px solid var(--line)}
+.flow-ico svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.flow-tile.is-transfer .flow-ico{background:var(--obsidian);border-color:var(--obsidian)}
+.flow-tile.is-transfer .flow-ico svg{stroke:#FFFFFF}
+.flow-tile strong{display:block;font-size:16px}
+.flow-tile span{display:block;font-size:14px;color:var(--body)}
+.levels{list-style:none;margin-top:6px;display:grid;gap:4px}
+.levels li{font-size:14px;color:var(--body);padding-left:12px;border-left:3px solid var(--accent)}
+.tweak-note{margin-top:12px;padding:12px;border:1px dashed var(--ink);font-size:14px;color:var(--body)}
+.tweak-note strong{color:var(--ink)}
+
+/* summary */
+.summary-top h2{font-size:clamp(24px,3vw,30px)}
+.scope-bullets{list-style:none;display:grid;gap:8px;margin:8px 0 16px}
+.scope-bullets li{position:relative;padding-left:20px;color:var(--body)}
+.scope-bullets li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--accent)}
+.meter-note{background:var(--tint);border:1px solid var(--line);padding:14px;font-size:15px;color:var(--body)}
+.meter-note strong{color:var(--ink)}
+.dash-rows{list-style:none;margin:14px 0 0;border-top:1px solid var(--line)}
+.dash-rows li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dash-rows li span:last-child{color:var(--body)}
+.scope-drawer{margin-top:16px;border:1px solid var(--line)}
+.scope-drawer summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scope-drawer summary::-webkit-details-marker{display:none}
+.scope-drawer summary::after{content:"+";font-size:22px;line-height:1}
+.scope-drawer[open] summary::after{content:"\2212"}
+.scope-body{padding:0 16px 16px;font-size:15px;color:var(--body)}
+.scope-body h3{font-size:15px;color:var(--ink);margin:14px 0 4px}
+.scope-body ul{padding-left:18px}
+.sign-row{margin-top:16px;display:grid;gap:8px}
+.sign-row .why{font-size:14px;color:var(--muted)}
+
+/* Q&A box */
+.box-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.chip-strip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.qa-chip{background:var(--white);border:1px solid #98A2B3;padding:10px 14px;min-height:44px;font-size:14px;cursor:pointer}
+.qa-chip:hover{border-color:var(--ink)}
+.ask-label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+#proposal-q{width:100%;min-height:72px;resize:vertical;border:1px solid #98A2B3;padding:12px;font-size:16px;background:var(--white)}
+.ask-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.ask-actions .hint{font-size:14px;color:var(--muted)}
+.ask-actions .btns{display:flex;flex-wrap:wrap;gap:8px}
+.steps{margin-top:12px;font-size:14px;color:var(--muted)}
+.steps summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.steps ol{padding-left:20px}
+.answer{margin-top:10px;border-left:4px solid var(--ink);padding:10px 14px;background:var(--day)}
+.answer:empty{display:none}
+.answer .src{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+
+.consult-band{border-top:1px solid var(--line);background:var(--tint);padding:32px 0 40px}
+.consult-band h2{font-size:20px;font-weight:700;margin:6px 0}
+.consult-band p{color:var(--body);max-width:62ch;font-size:15px}
+.maps-list li strong{color:var(--ink)}
+.maps-lede{color:var(--body);font-size:15px;margin:4px 0 8px}
+.foot{background:var(--obsidian);color:#C9CED6;font-size:14px}
+.foot .wrap{padding-top:20px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot a{color:#FFFFFF;text-underline-offset:3px}
+
+@media (min-width:768px){
+  .doors-grid{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:0 32px}
+}
+@media (min-width:1024px){
+  .bento{grid-template-columns:1.05fr 1fr;align-items:start}
+  .col{display:grid;gap:16px}
+  .doors-band{padding-top:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="/assets/css/talk-live.css?v=pwc1">
+<link rel="stylesheet" href="/assets/css/machined-rim-2027.css?v=rim1">
+</head>
+<body>
+
+<header class="exec-bar">
+  <div class="wrap">
+    <div class="exec-brand">
+      <strong>AI Voice Agency</strong>
+      <span class="for">Private deal room for: Sunburst Winter Sports Park</span>
+    </div>
+    <div class="exec-meta">
+      <a href="/book?brand=ava" data-event="book_click_dealroom_top">Lock Scope On Your Discovery Call</a>
+    </div>
+  </div>
+</header>
+
+<div class="example-strip">
+  <div class="wrap">
+    <p><strong>Private deal room.</strong> Built for Sunburst Winter Sports Park, from one Kewaskum business to another. Your final scope is set with you on your Discovery Call, with your hours, your prices and your team.</p>
+  </div>
+</div>
+
+<main>
+  <section class="doors-band" aria-labelledby="page-title">
+    <div class="wrap">
+      <h1 id="page-title">Every snow-day caller answered on Ring 1. You keep (262) 626-8404.</h1>
+      <p class="lede">When fresh snow hits, 20 or more people can call at once. Each one gets an answer on the first ring: hours, conditions, tubing tickets, lessons and group outings. Two ways to start, both month to month.</p>
+      <div class="doors-grid" role="tablist" aria-label="Choose your starting point">
+        <button type="button" role="tab" class="door-tab" id="tab-door_2" data-door="door_2" aria-selected="true" aria-controls="summary-card" tabindex="0">
+          <span class="eyebrow">Option 1 · Snow-Day Rush &amp; Guest Services</span>
+          <strong class="door-price">$497/month + talk time</strong>
+          <span class="door-desc">Month to month · Keep your existing phone number · Basic Dashboard included free · One-time setup scoped on your call</span>
+        </button>
+        <button type="button" role="tab" class="door-tab" id="tab-door_3" data-door="door_3" aria-selected="false" aria-controls="summary-card" tabindex="-1">
+          <span class="eyebrow">Option 2 · Multi-Agent Resort Brain</span>
+          <strong class="door-price">Up to 10 AI phone agents on one shared brain</strong>
+          <span class="door-desc">Guest services, tubing, lessons, groups and chalet events on one shared brain · Custom build · scoped on your call</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pwc-band" id="talk-live" aria-labelledby="pwc-title" data-pwc-wrap>
+    <div class="wrap">
+      <h2 id="pwc-title">Hear it answer for Sunburst, right in your browser.</h2>
+      <p>One tap starts a short live call with the AI phone agent on this computer. Use your microphone and talk like a caller would.</p>
+      <div class="pwc-row">
+        <button type="button" class="pwc-btn" data-pwc data-slug="sunburst" data-brand="ava" data-label="&#127897;&#65039; Talk Live in Browser — Built for Sunburst" data-event="talk_live_dealroom"><span data-pwc-text>&#127897;&#65039; Talk Live in Browser — Built for Sunburst</span></button>
+        <a class="pwc-tel" href="tel:+14142408930" data-event="tel_tap_dealroom_band">Call 414-240-8930</a>
+      </div>
+      <p class="pwc-status" data-pwc-status aria-live="polite"></p>
+      <p class="pwc-note">Calls are recorded. Each call ends on its own after 5 minutes.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="bento">
+      <div class="col">
+        <section class="card" aria-labelledby="flow-title">
+          <div class="flow-head">
+            <h2 id="flow-title" style="margin:0">How your calls would flow</h2>
+            <span class="ready">All 3 Live Transfer levels ready</span>
+          </div>
+          <ol class="flow-tiles" id="flow-tiles">
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+              <div><strong>A call comes in on (262) 626-8404</strong><span>Fresh snow, opening weekend, a holiday break, or every line already busy. 20 or more callers can be answered at the same time.</span></div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div><strong>Your hours, conditions &amp; prices</strong><span>Ski and tubing hours for today, holiday hours, and the trail and tubing conditions your team posts.</span></div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><path d="M9 17h6"/></svg></span>
+              <div><strong>A text with your ticket link, while they are still on the phone</strong><span>Lift tickets, tubing, lessons and waivers go to your own online shop. The caller buys there, the way they do today.</span></div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+              <div><strong>Group outings and chalet events, written up</strong><span>Weddings and parties for up to 200 guests, school groups and birthday tubing parties: date, head count and contact, sent to your team.</span></div>
+            </li>
+            <li class="flow-tile is-transfer">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h13M13 7l5 5-5 5"/></svg></span>
+              <div><strong>Live Transfer when a person should take it</strong>
+                <ul class="levels">
+                  <li>Level 1 · Instant Live Transfer</li>
+                  <li>Level 2 · Live Transfer With a 10-Second Heads-Up</li>
+                  <li>Level 3 · Smart AI Live Transfer</li>
+                </ul>
+              </div>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></span>
+              <div><strong>A summary lands with your team</strong><span>Every call, event request and transfer lands on one live screen.</span></div>
+            </li>
+          </ol>
+          <div id="tweak-note" class="tweak-note" hidden></div>
+        </section>
+
+        <section class="card" aria-labelledby="maps-title">
+          <span class="eyebrow">Built around how your hill runs</span>
+          <h2 id="maps-title"><span translate="no">Google Weather</span> &amp; <span translate="no">Google Maps</span> on every snow-day call</h2>
+          <p class="maps-lede">Three <span translate="no">Google</span> tools, set up around Sunburst.</p>
+          <ul class="scope-bullets maps-list">
+            <li><strong><span translate="no">Google Weather</span>: today on the hill.</strong> The AI phone agent reads the current temperature, wind and snowfall for Kewaskum, then the trail and tubing conditions your team posts. Callers get one clear answer before they load the car.</li>
+            <li><strong><span translate="no">Google Maps</span> &amp; <span translate="no">Routes</span>: how long the drive is right now.</strong> A caller in Milwaukee, West Bend or Fond du Lac hears the live-traffic drive time to 8355 Prospect Dr, and gets the directions link by text.</li>
+            <li><strong><span translate="no">Google Calendar</span>: your hours, switched for you.</strong> Ski and tubing hours by day, the Dec 19 to Jan 2 holiday run, Christmas Eve, the closed Christmas Day and the New Year's Eve fireworks night switch on automatically.</li>
+            <li><strong>Zero disruption to your checkout.</strong> Tickets, tubing, lessons and waivers stay in your own online shop. Chalet and group requests still reach your team the way they do now.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" id="summary-card" role="tabpanel" aria-labelledby="tab-door_2" aria-live="polite">
+          <div class="summary-top">
+            <span class="eyebrow" id="door-tag">Option 1 · Snow-Day Rush &amp; Guest Services</span>
+            <h2 id="door-title">$497/month + talk time</h2>
+          </div>
+          <ul class="scope-bullets" id="door-lines"></ul>
+
+          <p class="meter-note"><strong>How talk time works:</strong> Talk time works like an electric meter for your phones. One $497/month service fee runs your shared company brain, and it can power up to 10 AI phone agents. All your agents share one meter. Pause an agent in a slow month and its talk time drops to $0. You get a report for each agent every month.</p>
+
+          <ul class="dash-rows">
+            <li><span>Basic Dashboard</span><span>Included free with $497/month + talk time</span></li>
+            <li><span>Office &amp; Department Dashboards</span><span>Custom build · scoped on your call</span></li>
+            <li><span>Pro Executive Command Dashboard</span><span>Custom build · scoped on your call</span></li>
+          </ul>
+
+          <details class="scope-drawer" id="scope-drawer">
+            <summary>Read the one-page plan in plain English</summary>
+            <div class="scope-body">
+              <h3>1. What we build and run for you</h3>
+              <p>We build, test and run the AI phone agent for the calls you pick on your call: when it answers, which links it texts, how it writes up group and chalet requests, and when it sends a caller to your team with Live Transfer.</p>
+              <h3>2. You keep your phone number</h3>
+              <p>Your number stays with your phone company. Calls reach the AI phone agent through call forwarding. You can turn forwarding off at any time and calls go straight back to your office.</p>
+              <h3>3. What it costs</h3>
+              <ul>
+                <li>$497/month + talk time. Month to month.</li>
+                <li>One-time setup scoped on your call.</li>
+                <li>Each added agent has its own one-time setup, scoped on your call.</li>
+              </ul>
+              <h3>4. Talk time</h3>
+              <p>Talk time works like an electric meter. All your agents share one meter. A paused agent's talk time drops to $0. You get a report for each agent every month.</p>
+              <h3>5. Tune-ups</h3>
+              <p>Tell us what to change, such as wording, hours or answers to common questions, and we update it. Bigger changes, like a new agent or new software, are scoped with you first.</p>
+              <h3>6. Our 30-day setup promise</h3>
+              <p>If we can't connect your software within 30 days, you get a full refund within 10 days.</p>
+              <h3>7. Ending service</h3>
+              <p>No yearly contract. Give 30 days' written notice to stop. Final talk time is settled, and you get a full export of your leads and data.</p>
+              <h3>8. Call recording</h3>
+              <p>Callers hear that the call may be recorded. Callbacks only go to people who said yes to hearing from your business.</p>
+            </div>
+          </details>
+
+          <div class="sign-row">
+            <a class="btn btn-accent" id="scope-cta" href="/book?brand=ava" data-event="book_click_dealroom">Lock Scope On Your Discovery Call</a>
+            <span class="why">Nothing is charged on this page. Your scope is set with you on your Discovery Call.</span>
+            <a class="btn btn-outline" href="/proposal/sunburst/sunburst-one-page-plan.pdf" target="_blank" rel="noopener" type="application/pdf" data-event="pdf_open_dealroom">Open / Print 1-Page Sunburst Plan (PDF)</a>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="qa-title">
+          <div class="box-head">
+            <h2 id="qa-title" style="margin:0">Questions from your team</h2>
+            <span class="eyebrow">Owner · Manager · Guest Services</span>
+          </div>
+          <div class="chip-strip" id="qa-chips">
+            <button type="button" class="qa-chip" data-q="Do we keep our existing phone number?">Keep our phone number?</button>
+            <button type="button" class="qa-chip" data-q="How many callers can it answer at once on a snow day?">Callers at once?</button>
+            <button type="button" class="qa-chip" data-q="How does it handle chalet weddings and group outings?">Chalet &amp; groups?</button>
+            <button type="button" class="qa-chip" data-q="Change request: send all wedding calls to our office first.">Ask for a call-flow change</button>
+          </div>
+          <div class="ask-box">
+            <label for="proposal-q" class="ask-label">Ask a question or ask for a change</label>
+            <textarea id="proposal-q" rows="2" maxlength="800" placeholder="Do we keep our existing phone number?"></textarea>
+            <div class="ask-actions">
+              <span class="hint">Empty box? Tap Ask to run the question shown.</span>
+              <div class="btns">
+                <a class="btn btn-outline" href="tel:4142408930" data-event="tel_tap_dealroom">Call 414-240-8930</a>
+                <button type="button" class="btn btn-accent" id="ask-btn" data-event="proposal_ask_submit">Ask</button>
+              </div>
+            </div>
+          </div>
+          <details class="steps" id="steps" hidden>
+            <summary>See the steps it took</summary>
+            <ol id="steps-list"></ol>
+          </details>
+          <div class="answer" id="answer" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="consult-band" aria-labelledby="consult-title">
+    <div class="wrap">
+      <span class="eyebrow">For existing clients and multi-location teams</span>
+      <h2 id="consult-title">$250 Pro AI Setup Consultation</h2>
+      <p>Want a working architecture session first? We map how calls reach your hill today and hand you a written plan for snow-day rushes, ticket links, group and chalet requests and your Live Transfer levels.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Shane Handel · Kewaskum, Wisconsin · 30 years in business · 25 years running high-volume phone rooms</span>
+    <a href="https://aivoiceagency.ai/">aivoiceagency.ai</a>
+    <a href="https://aichauffeur.ai/">aichauffeur.ai</a>
+    <a href="https://ai100x.ai/">ai100x.ai</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* Deal room config. No phone numbers or emails of the business are stored here. */
+  var DOORS = {
+  "door_2": {
+    "tag": "Option 1 · Snow-Day Rush & Guest Services",
+    "title": "$497/month + talk time",
+    "lines": [
+      "Month to month. Keep (262) 626-8404 with your phone company.",
+      "Answers on Ring 1, with 20 or more callers at the same time on a snow day.",
+      "Gives today's hours, holiday hours, weather and the conditions your team posts.",
+      "Texts your online ticket, tubing, lesson and waiver links while the caller is still on the phone.",
+      "Writes up chalet weddings, parties and group outings for up to 200 guests and sends them to your team.",
+      "Level 2 · Live Transfer With a 10-Second Heads-Up for anything a person should take. All 3 levels are ready.",
+      "One-time setup scoped on your call. Basic Dashboard included free."
+    ]
+  },
+  "door_3": {
+    "tag": "Option 2 · Multi-Agent Resort Brain",
+    "title": "Multi-Agent Resort Brain",
+    "lines": [
+      "$497/month + talk time runs one shared company brain for up to 10 AI phone agents.",
+      "Give each job its own agent: guest services, tubing tickets, lessons, group outings and chalet events.",
+      "Each added agent has a one-time setup scoped on your call.",
+      "Office & Department Dashboards and Pro Executive Command Dashboard: Custom build · scoped on your call."
+    ]
+  }
+};
+
+  var CARDS = [
+  {"keys":["number","carrier","keep","port","626"],
+   "answer":"Yes. You keep (262) 626-8404 with your phone company. Calls reach the AI phone agent through call forwarding, and you can turn it off at any time.",
+   "src":"One-page plan · Part 2"},
+  {"keys":["at once","same time","how many","rush","busy","snow day","snow"],
+   "answer":"On a snow day, 20 or more callers can be answered at the same time, each on the first ring. Nobody waits on hold to ask if you are open.",
+   "src":"Option 1 · Snow-Day Rush & Guest Services"},
+  {"keys":["chalet","wedding","party","parties","group","groups","event","school"],
+   "answer":"The AI phone agent writes up chalet weddings, parties and group outings for up to 200 guests: the date, the head count and the best contact. Your team gets it right away, and with Level 2 a person can take the call live.",
+   "src":"How your calls would flow"},
+  {"keys":["ticket","tickets","tubing","lesson","lessons","waiver","text","link"],
+   "answer":"It texts the caller your own online ticket, tubing, lesson or waiver link while they are still on the phone. They buy in your shop, exactly like today.",
+   "src":"How your calls would flow"},
+  {"keys":["weather","conditions","open","hours","holiday","drive","directions"],
+   "answer":"It gives today's ski and tubing hours, holiday hours and the weather for Kewaskum, reads the trail and tubing conditions your team posts, and can text directions with the live drive time.",
+   "src":"Google Weather & Google Maps"},
+  {"keys":["transfer","person","human","manager","levels","team"],
+   "answer":"There are 3 Live Transfer levels. Level 1 · Instant Live Transfer goes straight to your team. Level 2 · Live Transfer With a 10-Second Heads-Up tells your team who is calling and why first, and comes back to the caller if nobody answers. Level 3 · Smart AI Live Transfer reads the whole call and gives your team a heads-up made for that call.",
+   "src":"How your calls would flow"},
+  {"keys":["talk time","meter","minutes","usage","bill","summer","season"],
+   "answer":"Talk time works like an electric meter. One $497/month service fee runs your shared company brain. All your agents share one meter, and a paused agent's talk time drops to $0, so slow months cost less.",
+   "src":"How talk time works"},
+  {"keys":["cancel","stop","contract","end"],
+   "answer":"It is month to month. Give 30 days' written notice to stop. Final talk time is settled and you get a full export of your leads and data.",
+   "src":"One-page plan · Part 7"}
+];
+  var PRICE_ASK = /\b(discount|cheaper|lower|waive|coupon|negotiate|per[- ]?minute|cents?|clause|refund|custom price|price match|deal|wholesale|buy[- ]?rate|margin|markup|resale price)\b|\$\s*\d/i;
+  var CHANGE_ASK = /\b(change request|change|tweak|switch|instead|add a location|department)\b/i;
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".door-tab"));
+  var tagEl = document.getElementById("door-tag");
+  var titleEl = document.getElementById("door-title");
+  var linesEl = document.getElementById("door-lines");
+  var panel = document.getElementById("summary-card");
+
+  function showDoor(id, focus){
+    var d = DOORS[id]; if (!d) return;
+    tabs.forEach(function(t){
+      var on = t.getAttribute("data-door") === id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    panel.setAttribute("aria-labelledby", "tab-" + id);
+    tagEl.textContent = d.tag;
+    titleEl.textContent = d.title;
+    linesEl.textContent = "";
+    d.lines.forEach(function(l){ var li = document.createElement("li"); li.textContent = l; linesEl.appendChild(li); });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener("click", function(){ showDoor(t.getAttribute("data-door")); });
+    t.addEventListener("keydown", function(e){
+      var n = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+      if (!n) return; e.preventDefault();
+      var next = tabs[(i + n + tabs.length) % tabs.length];
+      showDoor(next.getAttribute("data-door"), true);
+    });
+  });
+  showDoor("door_2");
+
+  /* Questions box: runs on this page only. Nothing is sent anywhere. */
+  var q = document.getElementById("proposal-q");
+  var answerEl = document.getElementById("answer");
+  var stepsBox = document.getElementById("steps");
+  var stepsList = document.getElementById("steps-list");
+  var tweakNote = document.getElementById("tweak-note");
+
+  function render(text, src, steps){
+    stepsList.textContent = "";
+    steps.forEach(function(s){ var li = document.createElement("li"); li.textContent = s; stepsList.appendChild(li); });
+    stepsBox.hidden = false;
+    answerEl.textContent = "";
+    var p = document.createElement("p"); p.textContent = text; answerEl.appendChild(p);
+    var s = document.createElement("span"); s.className = "src"; s.textContent = src; answerEl.appendChild(s);
+  }
+  function ask(raw){
+    var text = (raw || "").trim();
+    if (!text) { text = q.getAttribute("placeholder") || ""; q.value = text; }
+    if (!text) return;
+    var low = text.toLowerCase();
+    if (PRICE_ASK.test(text)) {
+      render("Prices and terms on this page stay as written. Bring this question to your Discovery Call and we will answer it with you.", "Price and terms · answered on your call",
+        ["Read your question", "Saw a price or terms question", "Kept the page as written"]);
+      return;
+    }
+    if (CHANGE_ASK.test(text)) {
+      tweakNote.hidden = false;
+      tweakNote.textContent = "";
+      var b = document.createElement("strong"); b.textContent = "Change to talk about on your call: ";
+      tweakNote.appendChild(b);
+      tweakNote.appendChild(document.createTextNode(text.slice(0, 240)));
+      render("Got it. Your change is pinned on the call-flow card so you can go over it on your Discovery Call. Prices and terms stay the same.", "Call-flow change · shown on this page only",
+        ["Read your question", "Saw a call-flow change", "Pinned it to the call-flow card"]);
+      return;
+    }
+    var best = null, bestScore = 0;
+    CARDS.forEach(function(c){
+      var score = c.keys.reduce(function(n, k){ return n + (low.indexOf(k) !== -1 ? 1 : 0); }, 0);
+      if (score > bestScore) { best = c; bestScore = score; }
+    });
+    if (best) {
+      render(best.answer, best.src, ["Read your question", "Found the matching part of your plan", "Answered from the plan"]);
+    } else {
+      render("Good question for your Discovery Call. We will walk your team through it, or you can call 414-240-8930 now.", "Answered on your call",
+        ["Read your question", "No matching part of the plan yet", "Saved it for your call"]);
+    }
+  }
+  document.getElementById("ask-btn").addEventListener("click", function(){ ask(q.value); });
+  q.addEventListener("keydown", function(e){ if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q.value); } });
+  Array.prototype.forEach.call(document.querySelectorAll(".qa-chip"), function(c){
+    c.addEventListener("click", function(){ q.value = c.getAttribute("data-q"); ask(q.value); });
+  });
+
+})();
+</script>
+<script src="/assets/js/prospect-webcall.js?v=pwc1" data-api="/api/create-web-call" defer></script>
+</body>
+</html>
