@@ -1,0 +1,20 @@
+/* Living Call Pulse (Dec 15 2026) · speech-reactive rim + timed steps. Glow is a pseudo-element whose
+   opacity follows --cp-amp (compositor-only, no layout). Accent = the site's own --acc. */
+.calls>li{position:relative}
+.calls>li::after{content:"";position:absolute;inset:-1px;border:1px solid var(--acc);box-shadow:0 0 22px 0 var(--acc);opacity:0;pointer-events:none;transition:opacity .4s ease}
+.calls>li.cp-live::after{opacity:calc(.18 + var(--cp-amp,0) * .72);transition:opacity 60ms linear}
+.cpulse{margin-top:28px;border-top:1px solid var(--rule,rgba(128,128,128,.35));padding-top:22px}
+.cpulse .cp-h{font-size:15px;font-weight:600;margin:0 0 14px}
+.cpulse .cp-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:768px){.cpulse .cp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cpulse .cp-list li{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px dashed currentColor;border-radius:var(--r-tile,0);font-size:15px;font-weight:600;line-height:1.3;transition:border-color .3s ease,background-color .3s ease}
+.cpulse .cp-ck{flex:0 0 auto;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;position:relative}
+.cpulse .cp-t{font-variant-numeric:tabular-nums;font-weight:700}
+.cpulse .cp-sep{opacity:.9}
+.cpulse .cp-list li.on{border-style:solid;border-color:#16A34A}
+.cpulse .cp-list li.on .cp-ck{background:#16A34A;border-color:#16A34A}
+.cpulse .cp-list li.on .cp-ck::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cpulse .cp-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.cpulse .cp-cta.cp-go .btn{animation:cpgo 1.05s ease-in-out 4}
+@keyframes cpgo{0%,100%{outline:2px solid transparent;outline-offset:2px}50%{outline:2px solid var(--acc);outline-offset:5px}}
+@media (prefers-reduced-motion:reduce){.calls>li::after{transition:none}.cpulse .cp-cta.cp-go .btn{animation:none;outline:2px solid var(--acc);outline-offset:4px}}
