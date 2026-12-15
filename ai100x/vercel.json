@@ -1,6 +1,24 @@
 {
   "rewrites": [
-    { "source": "/your-plan/:code", "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code?brand=ai100x" },
-    { "source": "/your-plan/:code/", "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code?brand=ai100x" }
+    {
+      "source": "/your-plan/:code",
+      "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code?brand=ai100x"
+    },
+    {
+      "source": "/your-plan/:code/",
+      "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code?brand=ai100x"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/book",
+      "destination": "https://aivoiceagency.ai/book?brand=ai100x",
+      "permanent": false
+    },
+    {
+      "source": "/book/",
+      "destination": "https://aivoiceagency.ai/book?brand=ai100x",
+      "permanent": false
+    }
   ]
 }
