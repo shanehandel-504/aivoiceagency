@@ -24,6 +24,9 @@ const WORDS = { milwaukee: /milwaukee|waukesha|brookfield|wauwatosa|kenosha|raci
   phoenix: /phoenix|scottsdale|tempe|mesa|chandler/i, addison: /dallas|addison|plano|fort worth|irving/i,
   'san-diego': /san diego|la jolla|chula vista|carlsbad/i, denver: /denver|aurora|boulder|lakewood/i };
 const hits = new Map();
+// Dec 15 2026 wave 2: with no PORTAL_LEAD_URL in the project, records go to the live automation's public site lane
+// (X-AVA-Lane + one of our 3 site Origins, no secret; the automation caps it at 2 per email / mobile per 24 h and 20 a day).
+const DEFAULT_LEAD_URL = 'https://circulant.app.n8n.cloud/webhook/ava-portal-lead-ingest-v1';
 
 function allowed(ip) {
   const now = Date.now(); const rec = hits.get(ip) || { n: 0, t: now };
@@ -107,11 +110,11 @@ module.exports = async function handler(req, res) {
   }
 
   let mode = 'staged';
-  const target = process.env.PORTAL_LEAD_URL;
+  const target = process.env.PORTAL_LEAD_URL || DEFAULT_LEAD_URL;
   if (target && /^https:\/\//.test(target)) {
     try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch(target, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, process.env.PORTAL_LEAD_SECRET ? { 'X-AVA-Portal-Secret': process.env.PORTAL_LEAD_SECRET } : {}), body: JSON.stringify(rec), signal: ctl.signal });
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(target, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, process.env.PORTAL_LEAD_SECRET ? { 'X-AVA-Portal-Secret': process.env.PORTAL_LEAD_SECRET } : { 'X-AVA-Lane': 'site-api-v1', 'X-AVA-Site-Origin': ORIGINS.includes(origin) ? origin : '' }), body: JSON.stringify(rec), signal: ctl.signal });
       clearTimeout(t); if (r.ok) mode = 'saved';
     } catch (e) { mode = 'staged'; }
   }

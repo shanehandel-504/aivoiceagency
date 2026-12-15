@@ -31,6 +31,11 @@ const LINES = {
   aic: { line: '(414) 775-0019', tel: '+14147750019', name: 'AI Chauffeur' }
 };
 const DAY = 86400000;
+// Dec 15 2026 wave 2: with no CALLBACK_WEBHOOK_URL in the project, the ring goes to the live automation's public site lane.
+// No secret travels: the automation accepts that lane only with X-AVA-Lane + one of our 3 site Origins, and holds its own
+// hard caps (2 per number and 2 per visitor per 24 h, 20 a day for all 3 sites).
+const DEFAULT_RING_URL = 'https://circulant.app.n8n.cloud/webhook/ava-instant-callback-ring-v1';
+const ringUrl = () => process.env.CALLBACK_WEBHOOK_URL || DEFAULT_RING_URL;
 const hits = new Map(); // soft limit: 2 demo calls per IP and 2 per number per 24 hours, per instance (the automation holds the hard one)
 const BLOCKED_AREA = /^(?:[2-9]11|800|833|844|855|866|877|888|822|880|881|882|883|884|885|886|887|889|900|456|500|521|522|523|524|525|526|527|528|529|530|531|532|533|544|566|577|588|600|622|700|710)$/;
 
@@ -74,11 +79,11 @@ function brandOf(body, req) {
   return /aichauffeur/.test(h) ? 'aic' : /ai100x/.test(h) ? 'ai100x' : 'ava';
 }
 
-async function handOff(url, payload, fetchImpl, secret) {
+async function handOff(url, payload, fetchImpl, secret, site) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-  const t = ctl ? setTimeout(() => ctl.abort(), 5000) : null;
+  const t = ctl ? setTimeout(() => ctl.abort(), 9000) : null;
   try {
-    const r = await fetchImpl(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, secret ? { 'X-AVA-Callback-Secret': secret } : {}), body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
+    const r = await fetchImpl(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, secret ? { 'X-AVA-Callback-Secret': secret } : { 'X-AVA-Lane': 'site-api-v1', 'X-AVA-Site-Origin': site || '' }), body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
     return r && r.ok;
   } catch (e) { return false; } finally { if (t) clearTimeout(t); }
 }
@@ -95,7 +100,7 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, live: !!process.env.CALLBACK_WEBHOOK_URL });
+  if (req.method === 'GET') return send(res, 200, { ok: true, live: /^https:\/\//.test(ringUrl()) });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
   if (!origin || !ORIGINS.includes(origin)) return send(res, 403, { ok: false, msg: 'Please use the Call Me Back box on our website.' });
 
@@ -118,7 +123,7 @@ async function handler(req, res) {
   const ring = msg => send(res, 200, Object.assign({ ok: true, mode: 'ring', phone: p.pretty, msg }, base));
   if (!allowed('ip|' + ip) || !allowed('ph|' + p.e164)) return ring('This number already had its demo calls today. Tap below and ' + L.name + ' picks up right now.');
 
-  const url = process.env.CALLBACK_WEBHOOK_URL;
+  const url = ringUrl();
   if (url && /^https:\/\//.test(url)) {
     const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
     const visitor = crypto.createHash('sha256').update('cmn|' + ip).digest('hex').slice(0, 16);
@@ -126,7 +131,7 @@ async function handler(req, res) {
       call_channel: 'web_callback', visitor, at: new Date().toISOString() };
     if (body.first_name) payload.first_name = txt(body.first_name, 40);
     if (body.question) payload.question = txt(body.question, 300);
-    const ok = await handOff(url, payload, module.exports._fetch || fetch, process.env.CALLBACK_WEBHOOK_SECRET || '');
+    const ok = await handOff(url, payload, module.exports._fetch || fetch, process.env.CALLBACK_WEBHOOK_SECRET || '', origin);
     if (ok) return queued();
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');
