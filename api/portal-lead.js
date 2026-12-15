@@ -110,7 +110,8 @@ module.exports = async function handler(req, res) {
   }
 
   let mode = 'staged';
-  const target = process.env.PORTAL_LEAD_URL || DEFAULT_LEAD_URL;
+  const envLead = String(process.env.PORTAL_LEAD_URL || '').trim();
+  const target = /^https:\/\//.test(envLead) ? envLead : DEFAULT_LEAD_URL;
   if (target && /^https:\/\//.test(target)) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);

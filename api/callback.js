@@ -35,7 +35,7 @@ const DAY = 86400000;
 // No secret travels: the automation accepts that lane only with X-AVA-Lane + one of our 3 site Origins, and holds its own
 // hard caps (2 per number and 2 per visitor per 24 h, 20 a day for all 3 sites).
 const DEFAULT_RING_URL = 'https://circulant.app.n8n.cloud/webhook/ava-instant-callback-ring-v1';
-const ringUrl = () => process.env.CALLBACK_WEBHOOK_URL || DEFAULT_RING_URL;
+const ringUrl = () => { const e = String(process.env.CALLBACK_WEBHOOK_URL || '').trim(); return /^https:\/\//.test(e) ? e : DEFAULT_RING_URL; };
 const hits = new Map(); // soft limit: 2 demo calls per IP and 2 per number per 24 hours, per instance (the automation holds the hard one)
 const BLOCKED_AREA = /^(?:[2-9]11|800|833|844|855|866|877|888|822|880|881|882|883|884|885|886|887|889|900|456|500|521|522|523|524|525|526|527|528|529|530|531|532|533|544|566|577|588|600|622|700|710)$/;
 
