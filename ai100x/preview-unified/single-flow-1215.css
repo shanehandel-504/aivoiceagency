@@ -1,0 +1,17 @@
+/* Single-column flagship flow (Dec 15 2026, Shane: no split-screen columns). Every major block on the
+   root stacks into one centered 1020px column. Card rows of 3 or 4 stay as rows. Loads last. */
+@media (min-width:768px){
+  .t27 section.band>.wrap,.t27 section.fin-strip>.wrap{max-width:calc(1020px + 2 * var(--pad,24px))}
+  .t27 .split,.t27 .pgrid,.t27 .faq,.t27 .box2,.t27 .hero-top{grid-template-columns:minmax(0,1fr)!important}
+  .t27 .box2{grid-template-areas:"a" "s" "b"!important}
+  .t27 .box2 .b2-s{position:static}
+  .t27 .auth{grid-template-columns:minmax(0,1fr)!important;align-items:start}
+  .t27 .auth h2,.t27 .auth p{grid-column:1/-1;max-width:30ch}
+  .t27 .auth p{max-width:62ch}
+  .t27 .faq{column-gap:0}
+  .t27 .faq h2{padding:0 0 16px}
+  .t27 .closer .wrap{display:block;text-align:center}
+  .t27 .closer .side{max-width:620px;margin:32px auto 0}
+  .t27 .closer .cta{flex-direction:row;justify-content:center;flex-wrap:wrap}
+  .t27 .closer .cta .btn{width:auto}
+}
