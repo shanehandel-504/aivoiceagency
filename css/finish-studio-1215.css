@@ -1,0 +1,90 @@
+/* Finish Studio · Dec 15 2026 · 4 one-tap page finishes on the 3 roots.
+   Daylight (default, every screen) · Platinum · Slate · Obsidian.
+   html[data-finish] picks the finish; html[data-theme] keeps the light/dark family
+   (daylight for Daylight + Platinum, obsidian for Slate + Obsidian) so every
+   Worker 23 dark-mode contrast fix in theme-split-live.css still applies.
+   Loads after theme-split-live.css. Same file in aivoiceagency (css/ + ai100x/preview-unified/)
+   and aichauffeur (assets/). */
+
+/* ── 1 · DAYLIGHT: crisp non-glare editorial white canvas ─────────────── */
+html[data-finish="daylight"][data-brand="ava"]{--day:#F7F8FA;--tint:#EEF0F3;--rule:#D3D8E0;--bg-canvas:#F7F8FA}
+html[data-finish="daylight"][data-brand="ai100x"]{--day:#F4F7FC;--tint:#E8EEF7;--rule:#CCD6E6;--bg-canvas:#F4F7FC}
+html[data-finish="daylight"][data-brand="aic"]{--t-day:#F7F5F0;--t-champ:#EDE8DF;--t-line:#D3C9B6;--bg-canvas:#F7F5F0}
+
+/* ── 2 · PLATINUM: brushed titanium / champagne sand / steel cobalt ───── */
+html[data-finish="platinum"][data-brand="ava"]{--day:#E5E7EC;--tint:#EDEEF1;--rule:#C4C9D3;--bg-canvas:#E5E7EC}
+html[data-finish="platinum"][data-brand="ai100x"]{--day:#DCE4F0;--tint:#E9EEF6;--rule:#BFCADC;--bg-canvas:#DCE4F0}
+html[data-finish="platinum"][data-brand="aic"]{--t-day:#E4DDD0;--t-champ:#EFEAE1;--t-line:#C6BBA6;--bg-canvas:#E4DDD0}
+
+/* Daylight + Platinum: white 1px specular cards, recessed wells on Platinum */
+html[data-finish="daylight"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb,.cfd-pill),
+html[data-finish="platinum"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb,.cfd-pill){box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px rgba(10,12,16,.04)}
+html[data-finish="platinum"] body.t27 :is(.eb-row textarea,.eb2 textarea,.ebx-in,.lqf input){box-shadow:inset 0 1px 2px rgba(10,12,16,.10)}
+
+/* ── 3 · SLATE: layered gunmetal / graphite / charcoal bands ──────────── */
+html[data-finish="slate"][data-brand="ava"],
+html[data-finish="slate"][data-brand="ai100x"]{--day:#1B202B;--tint:#242B38;--obs:#151922;--obs-2:#1D222D;--obs-rule:#363F51;--card:#2A3140;--rule:#3A4458;--ctl:#8C96AA;--ink:#F5F7FA;--body:#D8DEE8;--muted:#B7C0CE;--bg-canvas:#1B202B}
+html[data-finish="slate"][data-brand="aic"]{--t-day:#1B202B;--t-champ:#242B38;--t-white:#2A3140;--t-obs:#151922;--t-obs2:#1D222D;--t-obsline:#363F51;--t-line:#3A4458;--t-ctl:#8C96AA;--t-ink:#F5F7FA;--t-body:#D8DEE8;--t-soft:#C3CAD6;--bg-canvas:#1B202B}
+/* metallic seam where one gray band meets the next, so dark mode reads in layers */
+html[data-finish="slate"] body.t27 :is(section.band,footer.band,footer.f360)+:is(section.band,footer.band,footer.f360,.fin-strip){border-top:1px solid #3A4458}
+html[data-finish="slate"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb){box-shadow:inset 0 1px 0 rgba(214,222,236,.10)}
+
+/* ── 4 · OBSIDIAN: deep night-command with rim-lit specular bevels ────── */
+html[data-finish="obsidian"][data-brand="ava"]{--day:#0F1218;--bg-canvas:#0F1218}
+html[data-finish="obsidian"][data-brand="ai100x"]{--day:#0B101B;--bg-canvas:#0B101B}
+html[data-finish="obsidian"][data-brand="aic"]{--t-day:#11100E;--bg-canvas:#11100E}
+html[data-finish="obsidian"] body.t27 :is(.eb,.ebx,.tier,.meter,.fl-card,.thumb){box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.03)}
+
+/* ── COLOR BLEED: 420ms cross-fade that rolls down the page band by band ─ */
+@media (prefers-reduced-motion:no-preference){
+  html.fin-bleed body,html.fin-bleed body *,html.fin-bleed body *::before,html.fin-bleed body *::after{
+    transition:background-color 420ms cubic-bezier(0.22,1,0.36,1),color 300ms ease,border-color 300ms ease,box-shadow 350ms ease,fill 300ms ease,stroke 300ms ease!important;
+    transition-delay:var(--fin-d,0ms)!important}
+}
+
+/* ── THE SWITCHER (top nav pill, mid-page strip, pre-footer strip) ─────── */
+.fin-sw{display:inline-flex;align-items:stretch;gap:2px;padding:3px;border:1.5px solid var(--ctl,var(--t-ctl,#6B7385));border-radius:999px;background:transparent;max-width:100%}
+.fin-sw button{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;margin:0;border:0;border-radius:999px;background:transparent;color:var(--ink,var(--t-ink,#0A0C10));font:600 13px/1 var(--sans,system-ui,sans-serif);letter-spacing:0;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.fin-sw button:hover{background:color-mix(in srgb,var(--ink,var(--t-ink,#0A0C10)) 8%,transparent)}
+.fin-sw button[aria-pressed="true"]{background:var(--ink,var(--t-ink,#0A0C10));color:var(--day,var(--t-day,#F7F8FA))}
+.fin-sw button:focus-visible{outline:2px solid var(--focus,#2563EB);outline-offset:2px}
+.fin-sw .fin-dot{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid rgba(127,135,150,.7)}
+.fin-sw [data-finish-set="daylight"] .fin-dot{background:#F7F8FA}
+.fin-sw [data-finish-set="platinum"] .fin-dot{background:linear-gradient(135deg,#F2F3F6,#B9BEC8)}
+.fin-sw [data-finish-set="slate"] .fin-dot{background:linear-gradient(135deg,#3A4458,#151922)}
+.fin-sw [data-finish-set="obsidian"] .fin-dot{background:#0B0D12}
+html[data-brand="aic"] .fin-sw [data-finish-set="daylight"] .fin-dot{background:#F7F5F0}
+html[data-brand="aic"] .fin-sw [data-finish-set="platinum"] .fin-dot{background:linear-gradient(135deg,#F1ECE3,#CDBFA6)}
+html[data-brand="aic"] .fin-sw [data-finish-set="obsidian"] .fin-dot{background:#11100E}
+html[data-brand="ai100x"] .fin-sw [data-finish-set="daylight"] .fin-dot{background:#F4F7FC}
+html[data-brand="ai100x"] .fin-sw [data-finish-set="platinum"] .fin-dot{background:linear-gradient(135deg,#EEF2F9,#AFC0DB)}
+html[data-brand="ai100x"] .fin-sw [data-finish-set="obsidian"] .fin-dot{background:#0B101B}
+/* top nav: compact. Phones show all four names in their own row; desktops show the four
+   swatches and the name of the finish that is on (every button keeps its name for screen readers) */
+.tm-row .fin-sw button{padding:0 9px;font-size:12.5px}
+@media (min-width:768px){
+  .tm-row .fin-sw button{min-width:40px;justify-content:center;padding:0 10px}
+  .tm-row .fin-sw button:not([aria-pressed="true"]) .fin-lbl{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .tm-row .fin-sw .fin-dot{width:14px;height:14px}
+}
+@media (max-width:400px){.tm-row .fin-sw button{gap:5px;padding:0 7px;font-size:12px}}
+/* the two strips */
+.fin-strip{padding:28px 0}
+.fin-strip .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.fin-strip p{margin:0;font-weight:600;font-size:16px;line-height:1.4;color:var(--ink,var(--t-ink,#0A0C10))}
+.fin-strip .fin-sw button{min-height:44px;padding:0 14px;font-size:14px}
+@media (max-width:767px){.fin-strip .fin-sw{width:100%;justify-content:space-between}.fin-strip .fin-sw button{flex:1 1 0;justify-content:center;padding:0 6px;gap:5px;font-size:12.5px;min-height:48px}}
+@media (max-width:360px){.fin-strip .fin-sw button .fin-dot{display:none}}
+.fin-strip.fin-mid{background:var(--tint,var(--t-champ))}
+.fin-strip.fin-pre{background:var(--day,var(--t-day))}
+
+/* ── LAYOUT FIXES (Dec 15) ───────────────────────────────────────────────
+   ai100x.ai at 1440px (Shane's Video 2, 0:34): the enterprise band's 50px heading ran at 1.08
+   line height and the Box #2 map's caller labels sat on top of the store labels as the map
+   zoomed under "See how one shared brain routes callers…". Looser heading, its own layer, and
+   caller labels lifted clear of the store labels. */
+body.t27 #livecheck .auth{position:relative;z-index:1}
+body.t27 #livecheck .auth h2{line-height:1.14;padding-bottom:.06em}
+body.t27 .iso .pin:not(.home) text{transform:translateY(-14px)}
+body.t27 .iso .pin.home text{transition:transform .3s ease}
+body.t27 .iso:has(.pin.on:not(.home)) .pin.home text{transform:translate(-12px,44px)}
