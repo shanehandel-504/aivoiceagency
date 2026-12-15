@@ -33,6 +33,8 @@
   if (oldH1 && !TRIP) { var t0 = txt(oldH1); if (t0 && t0.length < 90) h1 = t0; }
   var pl = document.getElementById('pl');
   var aud = pl ? null : $('audio');
+  // Safari's built-in audio controls throw on a NaN duration while preload is none; load the length up front.
+  if (aud) { try { aud.preload = 'metadata'; } catch (e) {} }
   var trDet = document.getElementById('transcript');
   if (trDet && trDet.tagName !== 'DETAILS') trDet = null;
   var moves = $$('.p81-sec[data-moves] .move-card').map(function (c) { return { t: txt($('.p81-t', c)), s: txt($('.p81-s', c)) }; }).filter(function (m) { return m.t; });
