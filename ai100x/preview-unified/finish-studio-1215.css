@@ -86,3 +86,16 @@ body.t27 #livecheck .auth h2{line-height:1.14;padding-bottom:.06em}
 body.t27 .iso .pin:not(.home) text{transform:translateY(-14px)}
 body.t27 .iso .pin.home text{transition:transform .3s ease}
 body.t27 .iso:has(.pin.on:not(.home)) .pin.home text{transform:translate(-12px,44px)}
+/* 1215c CONTRAST LAW (Shane, Dec 14 7:35 PM CT): dark islands always carry #F8FAFC text in every finish;
+   AIC hero H1 is jet #0A0A0F on every light finish; Slate labels and eyebrows read >= 7:1 (#E2E8F0). */
+html body :is(.b-obs,.on-dark,.band.obs) :is(h1,h2,h3,h4){color:#F8FAFC}
+html body :is(.b-obs,.on-dark,.band.obs) :is(h1,h2,h3,h4) :is(span,b,strong):not([class*="acc"]):not([class*="gold"]){color:inherit}
+html[data-brand="aic"]:is([data-finish="daylight"],[data-finish="white"]) body :is(.hero,.band.day.hero) h1{color:#0A0A0F;-webkit-text-fill-color:#0A0A0F;opacity:1}
+html[data-finish="slate"][data-brand="ava"],html[data-finish="slate"][data-brand="ai100x"]{--muted:#E2E8F0}
+html[data-finish="slate"][data-brand="aic"]{--t-soft:#E2E8F0}
+html[data-finish="slate"] body :is(.eyebrow,.eb-label,.mb-label,.f360-label,.cmpx-lbl,.kicker,.lbl,.four h3){color:#E2E8F0}
+html[data-finish] body .tb-live{color:#065F46}
+html[data-finish] body .tb.tb-on .tb-live{color:#FFFFFF;background:#047857;border-color:#047857}
+html[data-finish] body .cfd[data-on="0"] .cfd-out b{color:#065F46!important}
+html[data-finish] body .cfd[data-on="1"] .cfd-out b{color:#78350F!important}
+html[data-finish] body .cfd[data-on="2"] .cfd-out b{color:#4C1D95!important}
