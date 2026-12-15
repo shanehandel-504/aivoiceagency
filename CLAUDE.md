@@ -713,3 +713,10 @@ When Shane asks for a website, page, visual or tool update, and the automated ga
 - **Gates (all must pass first):** `blackbox_guard` 0/0 · `llms-verify` GREEN · body text contrast >= 5.2:1 · Playwright at 390x844 and 1440x900 with 0 console errors and 0 sideways scroll (plus `words-guard` on aichauffeur.ai).
 - **Rollback:** log the squash SHA, the `main` SHA before it and the one-line `git revert <sha>` at the top of 00-SHARED-NOTES and in the Gemini drop.
 - **Hard safety exceptions, unchanged:** never auto-send emails, texts or DMs to prospects or anyone else, and never spend paid ad or API money above the cap. Live phone agents and n8n workflows keep their own rules (AVA BUILD / Conductor).
+
+## VIDEO LAW (Shane, Dec 14 2026 8:48 PM CT, permanent)
+
+- Public pages on aivoiceagency.ai, aichauffeur.ai and ai100x.ai carry **business setup explainer video only**, in the clean light motion-UI style (ElevenLabs-style): how the service is set up and what the owner gets.
+- **Never** a pretend phone-call skit, an incoming-call dialer screen, or a fake caller acting out a call on a public page. Real recorded calls stay in the audio players (Recorded Calls Studio) where they are labeled.
+- The 35-second "See it in 35 seconds" card was taken off the aivoiceagency.ai and ai100x.ai homepages on Dec 15 2026 (aichauffeur.ai never carried it). Homepage order: Everything Box and the `$497/month + talk time` offer → 3D Google Maps → call flow / Recorded Calls Studio → price.
+- All 15 existing video files stay archived on the noindex `/command-board/#videos` tab for internal reference. Do not re-embed them on public pages.
