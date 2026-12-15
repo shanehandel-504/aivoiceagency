@@ -290,14 +290,27 @@
         '<polygon class="' + cls + ' r" points="' + [x + d, y, x, y + e, x, y + e - h, x + d, y - h].join(',') + '"/>' +
         '<polygon class="' + cls + ' t" points="' + [x, y - e - h, x + d, y - h, x, y + e - h, x - d, y - h].join(',') + '"/>';
     }
+
+    /* Dec 15 2026: the drone pill flies at once, $0 and keyless. Transform-only CSS (60fps on the compositor) tilts,
+       zooms and orbits the drawn city; the drone circles on SMIL. Reduced motion keeps the still frame. */
+    (function () {
+      if (document.getElementById('gfly-css')) return;
+      var st = document.createElement('style'); st.id = 'gfly-css';
+      st.textContent = '.gps-media{overflow:hidden}.gps-media svg.gfly{display:block;width:100%;height:100%;transform-origin:50% 55%;will-change:transform;animation:gfly 12s cubic-bezier(.45,0,.25,1) infinite}' +
+        '@keyframes gfly{0%{transform:perspective(900px) rotateX(0deg) rotateZ(0deg) scale(1)}22%{transform:perspective(900px) rotateX(34deg) rotateZ(-10deg) scale(1.28)}50%{transform:perspective(900px) rotateX(46deg) rotateZ(14deg) scale(1.5)}78%{transform:perspective(900px) rotateX(30deg) rotateZ(-6deg) scale(1.22)}100%{transform:perspective(900px) rotateX(0deg) rotateZ(0deg) scale(1)}}' +
+        '.gps-media svg.gfly .gpin circle{animation:gpin 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes gpin{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}' +
+        '@media (prefers-reduced-motion:reduce){.gps-media svg.gfly,.gps-media svg.gfly .gpin circle{animation:none}}';
+      document.head.appendChild(st);
+    })();
     function stillFrame(label) { /* a drawn flyover still: no photo, no Google imagery */
       var b = '', blocks = [[120, 150, 34, 26], [158, 126, 30, 40], [242, 126, 30, 34], [280, 150, 34, 22], [158, 176, 30, 18], [242, 176, 30, 28], [120, 104, 26, 16], [280, 104, 26, 20], [200, 210, 30, 14]];
       blocks.forEach(function (k) { b += isoBox(k[0], k[1], k[2], k[3], 'gb'); });
-      return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawn flyover of ' + esc(label) + ', a typical example">' +
+      return '<svg class="gfly" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawn 3D drone flyover of ' + esc(label) + ', a typical example">' +
         '<rect width="400" height="300" class="gsky"/><polygon class="gground" points="200,62 384,154 200,246 16,154"/>' +
         '<path class="gst" d="M108 98L292 190M108 210L292 118M154 75L338 167M62 167L246 75"/>' + b + isoBox(200, 150, 38, 64, 'gt') +
         '<ellipse class="gorbit" cx="200" cy="140" rx="104" ry="48"/>' +
-        '<polygon class="gcone" points="290,116 206,104 214,136"/><g class="gdrone" transform="translate(292 116)"><rect x="-7" y="-4" width="14" height="8"/><path d="M-13 -8h8M5 -8h8M-9 -8v4M9 -8v4"/></g>' +
+        '<g class="gdrone"><rect x="-7" y="-4" width="14" height="8"/><path d="M-13 -8h8M5 -8h8M-9 -8v4M9 -8v4"/>' +
+        (rm ? '<animateMotion dur="1s" fill="freeze" path="M304 140"/>' : '<animateMotion dur="6s" repeatCount="indefinite" path="M304 140a104 48 0 1 1 -208 0a104 48 0 1 1 208 0"/>') + '</g>' +
         '<g class="gpin" transform="translate(200 72)"><circle r="5"/></g></svg>';
     }
     function where() { /* the caller the box shows right now */
@@ -306,7 +319,7 @@
     }
     function skeleton(kind, place) {
       out.innerHTML = '<div class="gps-card" data-kind="' + kind + '"><div class="gps-top"><span class="gps-tag"><i></i>Checking…</span><span class="gps-place">' + esc(place) + '</span></div>' +
-        '<div class="gps-media' + (kind === 'aerial' ? '' : ' data') + '"><p class="gps-wait">Looking it up…</p></div><p class="gps-cap"></p></div>';
+        '<div class="gps-media' + (kind === 'aerial' ? '' : ' data') + '">' + (kind === 'aerial' ? stillFrame(place) : '<p class="gps-wait">Looking it up…</p>') + '</div><p class="gps-cap">' + (kind === 'aerial' ? '3D drone flyover: tilt, zoom and orbit.' : '') + '</p></div>';
       var card = out.firstChild; chip(card, 'Google Maps'); return card;
     }
     function top(card, j, place) {
@@ -355,7 +368,7 @@
         }).catch(function () { if (my !== seq) return; media.innerHTML = stillFrame(place); cap.textContent = 'Drawn view of ' + place + '.'; var gc2 = card.querySelector('.gak-chip'); if (gc2) gc2.remove(); });
         return;
       }
-      media.innerHTML = stillFrame(place);
+      if (!media.querySelector('svg.gfly')) media.innerHTML = stillFrame(place);
       cap.textContent = j.example ? 'Drawn flyover, a typical example. Real aerial video plays here for places Google has filmed.'
         : 'Drawn view. A real aerial video plays here for any address Google has filmed.';
       var gc = card.querySelector('.gak-chip, .gps-src'); if (gc) gc.remove();

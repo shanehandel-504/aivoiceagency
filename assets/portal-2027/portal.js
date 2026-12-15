@@ -1,4 +1,4 @@
-/* Mini Client Portal 2027 · v2 Dec 14 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
+/* Mini Client Portal 2027 · v10 Dec 15 2026 (one progressive card). One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
    Reads <script type="application/json" id="mp-data">{brand, code, first, area, phone, agent, transcript:[[who,text]]}</script>.
    Adds: a 3-second heartbeat status strip under the header, a collapsed "View Transcript" tab under the audio player,
    a 12-tile strip of Google map, route and calendar tools, and the live Google Maps showcase in <div id="mp-tricks">:
@@ -81,75 +81,22 @@
     aic: ['Catch every trip call in your company name', 'Takes trip and load details 24/7, checks miles, tolls and deadhead on ' + GM + ', quotes your approved rate sheet and sends the trip sheet to your dispatcher.'],
     ai100x: ['Call every new lead back in about 5 seconds', 'With the lead’s consent, your AI phone agent calls new ad leads back right away, routes each caller to the right branch and books on that branch’s calendar.']
   }[brand];
-  var bpWrap = document.createElement('section'); bpWrap.className = 'mp-bpx'; bpWrap.setAttribute('aria-labelledby', 'bpx-h');
-  bpWrap.innerHTML =
-    '<h2 id="bpx-h" class="sr">Your custom call blueprint</h2>' +
-    '<button type="button" class="mp-bpx-open" aria-expanded="false" aria-controls="bpx-body" data-event="portal_blueprint_open">' +
-      '<span aria-hidden="true">🔓</span> Reveal Your Custom 3-Move Call Blueprint &amp; 12-Google-API Fit</button>' +
-    '<div class="mp-bpx-body" id="bpx-body" hidden>' +
-      '<ol class="mp-moves">' +
-        '<li class="on"><span class="n">Move #1 · Free</span><b>' + MOVES[0] + '</b><p>' + MOVES[1] + '</p></li>' +
-        '<li class="lock" id="bpx-m2"><span class="n">Move #2</span><b>Pick your Live Transfer level</b><p class="mp-lockline">Unlocks with your work email or company website.</p></li>' +
-        '<li class="lock" id="bpx-m3"><span class="n">Move #3</span><b>Connect the ' + GM + ' and calendar tools that fit you</b><p class="mp-lockline">Unlocks with your work email or company website.</p></li>' +
-      '</ol>' +
-      '<form class="mp-trick mp-bpx-form" id="bpx-f" novalidate>' +
-        '<h3>Unlock Moves #2 and #3 + your 1-page summary</h3>' +
-        '<p class="why">Add one or both. We use it only to send your blueprint.</p>' +
-        '<div class="mp-f two">' +
-          '<label>Work email (optional)<input id="bpx-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com"></label>' +
-          '<label>Company website (optional)<input id="bpx-site" name="website" inputmode="url" autocomplete="url" placeholder="yourcompany.com"></label>' +
-        '</div>' +
-        '<p class="mp-err" id="bpx-e" role="alert"></p>' +
-        '<button class="mp-go" type="submit" data-event="portal_blueprint_unlock">Unlock Moves #2 and #3</button>' +
-      '</form>' +
-      '<div id="bpx-out" hidden aria-live="polite"></div>' +
-    '</div>';
-  var bpAnchor = document.querySelector('.mp-tx') || audio;
-  if (bpAnchor && bpAnchor.parentNode) bpAnchor.parentNode.insertBefore(bpWrap, bpAnchor.nextSibling);
-  else root.parentNode.insertBefore(bpWrap, root);
-  (function () {
-    var open = bpWrap.querySelector('.mp-bpx-open'), body = bpWrap.querySelector('.mp-bpx-body'), f = bpWrap.querySelector('#bpx-f');
-    open.addEventListener('click', function () {
-      var on = body.hidden; body.hidden = !on; open.setAttribute('aria-expanded', on ? 'true' : 'false');
-      if (on) beacon('portal_blueprint_move1');
-    });
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var em = f.querySelector('#bpx-email').value.trim(), site = f.querySelector('#bpx-site').value.trim(), err = f.querySelector('#bpx-e'), go = f.querySelector('.mp-go');
-      err.textContent = '';
-      if (!em && !site) { err.textContent = 'Add your work email or your company website.'; return; }
-      if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(em)) { err.textContent = 'Check the email. It should look like you@company.com.'; return; }
-      go.disabled = true; go.textContent = 'Opening your blueprint…';
-      var finish = function () {
-        var m2 = document.getElementById('bpx-m2'), m3 = document.getElementById('bpx-m3');
-        m2.className = 'on'; m2.innerHTML = '<span class="n">Move #2</span><b>Pick your Live Transfer level</b><ul>' + B.transfer.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
-        m3.className = 'on'; m3.innerHTML = '<span class="n">Move #3</span><b>Connect the ' + GM + ' and calendar tools that fit you</b><ul class="mp-fit">' +
-          TOOLS.map(function (t, k) { var y = FIT.indexOf(k) >= 0; return '<li class="' + (y ? 'y' : 'nf') + '"><b>' + t[0] + '</b><span>' + (y ? 'Strong fit for you' : 'Add when you need it') + '</span></li>'; }).join('') + '</ul>';
-        var q = '&call_id=' + encodeURIComponent(D.code || '') + (em ? '&email=' + encodeURIComponent(em) : '') + '&utm_source=mini-portal&utm_medium=sms&utm_campaign=' + brand + '&utm_term=blueprint';
-        var sum = document.getElementById('bpx-out');
-        sum.innerHTML = '<div class="mp-bpx-sum" id="bpx-sum"><b>Your 1-page call blueprint</b>' +
-          '<p><strong>Move #1:</strong> ' + MOVES[0] + '. ' + MOVES[1] + '</p>' +
-          '<p><strong>Move #2:</strong> Pick your Live Transfer level. ' + B.transfer.join('. ') + '.</p>' +
-          '<p><strong>Move #3:</strong> Strong-fit tools: ' + FIT.map(function (k) { return TOOLS[k][0]; }).join(', ') + '.</p>' +
-          '<p><strong>Price:</strong> $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call.</p>' +
-          (site ? '<p><strong>Website:</strong> ' + esc(site) + '</p>' : '') + '</div>' +
-          '<div class="mp-book"><button type="button" class="pri" id="bpx-print" data-event="portal_blueprint_print">Save My 1-Page Summary</button>' +
-          '<a href="' + B.bookHost + B.book + '&mode=phone' + q + '" data-event="portal_blueprint_book">Book My Discovery Call</a></div>';
-        sum.hidden = false; f.hidden = true;
-        document.getElementById('bpx-print').addEventListener('click', function () {
-          var w = window.open('', '_blank');
-          if (!w) { window.print(); return; }
-          w.document.write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Your 1-page call blueprint</title>' +
-            '<style>body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#0A0A0F;max-width:680px;margin:32px auto;padding:0 20px}b{display:block;font-size:22px;margin-bottom:12px}p{margin:0 0 12px}</style>' +
-            document.getElementById('bpx-sum').outerHTML);
-          w.document.close(); w.focus(); try { w.print(); } catch (x) {}
-        });
-        beacon('portal_blueprint_unlocked', { email: !!em, website: !!site });
-      };
-      post('/api/portal-lead', { step: 'blueprint', brand: brand, code: D.code || '', email: em, website: site })
-        .then(finish, finish);
-    });
-  })();
+  var bpWrap = null; // v10 (Dec 15 2026): the Blueprint drawer folded into the one progressive card below.
+
+  /* 3c · one card only: hide the page's static "3 Next Best Moves" + static 12-tool list (the card carries both),
+     drop the CRM line, and point the page's book button at the phone-first Discovery Call. */
+  [].forEach.call(document.querySelectorAll('.p81-sec[data-moves],.p81-sec[data-g12]'), function (el) { el.hidden = true; el.style.display = 'none'; });
+  [].forEach.call(document.querySelectorAll('p.how'), function (el) {
+    var h = el.innerHTML, n = h.split(' and puts it in your CRM').join('').split(', books the job.').join(' and books the job.');
+    if (n !== h) el.innerHTML = n.replace('answers, quotes your prices and books the job', 'answers, quotes your prices and books the job');
+  });
+  var BOOKTXT = 'Book My Discovery Call · 1–7 PM CT';
+  var pageBook = [].filter.call(document.querySelectorAll('a[href*="/book"]'), function (a) { return !root.contains(a) && !a.closest('.mp-foot3'); });
+  pageBook.forEach(function (a, k) {
+    if (k > 0) { a.hidden = true; a.style.display = 'none'; return; }
+    a.textContent = BOOKTXT; a.setAttribute('href', B.bookHost + B.book + '&mode=phone&call_id=' + encodeURIComponent(D.code || '') + '&utm_source=mini-portal&utm_medium=sms&utm_campaign=' + brand);
+  });
+  [].forEach.call(document.querySelectorAll('a[data-event="portal_book_meet"]'), function (a) { a.remove(); });
 
   /* 4 · Live Google Maps showcase, right below the audio player (Dec 15 2026; replaces the old 2-step form).
      The map shows right away: the trip route on /trip/, a service-radius view on /your-call/ and /your-plan/.
@@ -173,25 +120,25 @@
       ['Route every caller to the right branch', 'Each location around {city} gets its own routing, hours and calendar on one shared brain.'],
       ['Watch it all on one screen', 'Basic Dashboard included free with $497/month + talk time. Office & Executive Dashboards: Custom build · scoped on your call.']]
   }[brand];
-  var showHead = 'See Live 3D Google Maps Routing &amp; Custom Call Plan for Your Company'.replace('Google Maps', GM);
-  root.innerHTML = strip +
+  var showHead = 'Unlock Your Live 3D Google Maps View, 3 Custom Moves &amp; 12-Google-API Fit'.replace('Google Maps', GM);
+  root.innerHTML = '' +
     '<section class="mp-show" aria-labelledby="mp-show-h">' +
       '<div class="mp-map"><iframe id="mp-map-f" title="' + esc(isTrip ? 'Route map: ' + D.from + ' to ' + D.to : 'Map of ' + HOME) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' +
-        esc(isTrip ? ROUTEQ(D.from, D.to) : MAPQ(HOME, 'k', 10)) + '"></iframe>' +
+        esc(isTrip ? ROUTEQ(D.from, D.to) : MAPQ(HOME, 'k', 11)) + '"></iframe>' +
         (isTrip ? '' : '<i class="mp-ring" aria-hidden="true"></i>') + '</div>' +
       '<div class="mp-mapbar" role="group" aria-label="Map view">' +
         (isTrip ? '<button type="button" data-mv="route" aria-pressed="true">Route</button>' : '') +
         '<button type="button" data-mv="sat" aria-pressed="' + (isTrip ? 'false' : 'true') + '">3D Satellite</button>' +
         '<button type="button" data-mv="map" aria-pressed="false">Street map</button>' +
-        '<button type="button" data-mv="radius" aria-pressed="false">Route radius</button>' +
+        '<button type="button" data-mv="radius" aria-pressed="false">' + (brand === 'aic' ? 'Route corridor' : 'Service radius') + '</button>' +
       '</div>' +
       '<dl class="mp-read" id="mp-read">' +
-        '<div><dt>Mileage</dt><dd id="mp-mi">' + (isTrip && D.miles ? esc(D.miles) + ' miles · ' + esc(D.from) + ' to ' + esc(D.to) : RADIUS + '-mile service radius') + '</dd></div>' +
+        '<div><dt>Mileage</dt><dd id="mp-mi">' + (isTrip ? 'Route corridor · ' + (D.miles ? esc(D.miles) + ' miles · ' : '') + esc(D.from) + ' to ' + esc(D.to) : brand === 'aic' ? 'Route corridor around ' + esc(HOME) : RADIUS + '-mile service radius') + '</dd></div>' +
         '<div><dt>Live weather</dt><dd id="mp-wx">Checking ' + esc(HOME) + '…</dd></div>' +
       '</dl>' +
       '<form class="mp-trick mp-showf" id="mp-sf" novalidate>' +
         '<h3 id="mp-show-h">' + showHead + '</h3>' +
-        '<p class="why">Your map moves to your city right here, with your 3-move rollout.</p>' +
+        '<p class="why">Enter it once. Your map flies to your city and all 3 moves and your tool fit open right here.</p>' +
         '<div class="mp-f two">' +
           '<label>Company name<input id="mp-co" name="company" autocomplete="organization" required placeholder="Your company"></label>' +
           '<label>City<input id="mp-city" name="city" autocomplete="address-level2" required placeholder="Milwaukee, WI"></label>' +
@@ -199,7 +146,7 @@
           (D.phone ? '' : '<label>Mobile (optional)<input id="mp-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="414-555-0100"></label>') +
         '</div>' +
         '<p class="mp-err" id="mp-se" role="alert"></p>' +
-        '<button class="mp-go" type="submit" data-event="portal_showcase_submit">Show My Map &amp; Call Plan</button>' +
+        '<button class="mp-go" type="submit" data-event="portal_showcase_submit">Unlock My Map, Moves &amp; Fit</button>' +
       '</form>' +
       '<div id="mp-so" hidden aria-live="polite"></div>' +
     '</section>';
@@ -207,7 +154,7 @@
   var mf = document.getElementById('mp-map-f'), ring = root.querySelector('.mp-ring'), bar = root.querySelector('.mp-mapbar');
   function setView(mode) {
     view.mode = mode;
-    var src = mode === 'route' && isTrip ? ROUTEQ(D.from, D.to) : MAPQ(view.q, mode === 'map' ? 'm' : 'k', mode === 'radius' ? 9 : (mode === 'sat' && view.who ? 12 : 10));
+    var src = mode === 'route' && isTrip ? ROUTEQ(D.from, D.to) : MAPQ(view.q, mode === 'map' ? 'm' : 'k', mode === 'radius' ? 9 : (mode === 'sat' && view.who ? 12 : 11));
     if (mf.getAttribute('src') !== src) mf.setAttribute('src', src);
     if (ring) ring.hidden = mode === 'route';
     [].forEach.call(bar.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mv') === mode ? 'true' : 'false'); });
@@ -249,19 +196,21 @@
     var go = sf.querySelector('.mp-go'); go.disabled = true; go.textContent = 'Centering your map…';
     view.q = city; view.who = co; if (ring) ring.hidden = false;
     setView(isTrip ? 'sat' : 'sat');
-    document.getElementById('mp-mi').textContent = RADIUS + '-mile service radius around ' + city + (isTrip && D.miles ? ' · this trip: ' + D.miles + ' miles' : '');
+    document.getElementById('mp-mi').textContent = (brand === 'aic' ? 'Route corridor around ' + city : RADIUS + '-mile service radius around ' + city) + (isTrip && D.miles ? ' · this trip: ' + D.miles + ' miles' : '');
     document.getElementById('mp-wx').textContent = 'Checking ' + city + '…';
     weather(city).then(function (x) { paintWx(x, city); });
     var fill = function (s) { return s.replace(/\{co\}/g, esc(co)).replace(/\{city\}/g, esc(city)).replace(/\{r\}/g, RADIUS); };
     var q = '&call_id=' + encodeURIComponent(D.code || '') + '&company=' + encodeURIComponent(co) + '&email=' + encodeURIComponent(email) +
       '&utm_source=mini-portal&utm_medium=sms&utm_campaign=' + brand + '&utm_term=maps-showcase';
     var out = document.getElementById('mp-so');
-    out.innerHTML = '<div class="mp-plan"><b class="mp-plan-h">Your 3-move rollout · ' + esc(co) + '</b><ol class="mp-moves">' +
+    var fitList = '<b class="mp-plan-h">Your 12-Google-API fit</b><ul class="mp-fit">' + TOOLS.map(function (t, k) { var y = FIT.indexOf(k) >= 0; return '<li class="' + (y ? 'y' : 'nf') + '"><b>' + t[0] + '</b><span>' + (y ? 'Strong fit for you' : 'Add when you need it') + '</span></li>'; }).join('') + '</ul>';
+    var bookHref = B.bookHost + B.book + '&mode=phone' + q;
+    pageBook.forEach(function (a) { if (!a.hidden) a.setAttribute('href', bookHref); });
+    out.innerHTML = '<div class="mp-plan"><b class="mp-plan-h">Your 3 custom moves · ' + esc(co) + '</b><ol class="mp-moves">' +
       PLAN.map(function (m, i) { return '<li class="on"><span class="n">Move #' + (i + 1) + '</span><b>' + fill(m[0]) + '</b><p>' + fill(m[1]) + '</p></li>'; }).join('') + '</ol>' +
-      '<div class="mp-book"><a class="pri" href="' + B.bookHost + B.book + '&mode=phone' + q + '" data-event="portal_book_phone">Book My Discovery Call</a>' +
-      '<a href="' + B.bookHost + B.book + '&mode=meet' + q + '" data-event="portal_book_meet">Book on Google Meet</a></div></div>';
+      fitList + (pageBook.length ? '' : '<div class="mp-book"><a class="pri" href="' + bookHref + '" data-event="portal_book_phone">' + BOOKTXT + '</a></div>') + '</div>';
     out.hidden = false;
-    setTimeout(function () { go.textContent = 'Your map & call plan are ready'; }, 350);
+    go.textContent = 'Your map, moves & fit are open';
     if (bpWrap) bpWrap.hidden = true;
     post('/api/portal-lead', { step: 'showcase', brand: brand, code: D.code || '', company: co, city: city, email: email, phone: phone }).then(function () {}, function () {});
     beacon('portal_showcase_done', { phone: !!phone });
