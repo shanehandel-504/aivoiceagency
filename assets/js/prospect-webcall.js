@@ -80,7 +80,7 @@
       client.on('call_ended', function () { log('call_ended'); if (mine === run) reset(b, 'Call ended. Tap to talk again.'); });
       client.on('agent_start_talking', function () { log('agent_talking'); });
       client.on('error', function (e) { err(e); if (mine !== run) return; reset(b, 'The line dropped. Tap to try again, or tap the phone number.'); });
-      await client.startCall({ accessToken: j.access_token, emitRawAudioSamples: false });
+      await client.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine === run) live(b);
     } catch (e) {
       err(e);

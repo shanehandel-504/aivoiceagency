@@ -6,7 +6,7 @@
 // prospect up in its own private table, starts one browser call on the demo agent and returns a short-lived
 // access token. vh is a one-way hash of the visitor's IP, used only for the per-visitor limit.
 // No keys live here or in the page. No names, numbers or notes come back to the browser: only the token,
-// the call id and a small check of the call's setup ({ is_known_prospect, call_channel, var_count, empty_or_bad }).
+// the call id, the connection details the browser client needs and a small check of the call's setup ({ is_known_prospect, call_channel, var_count, empty_or_bad }).
 // Limits: 4 starts per IP per hour here, plus daily and per-visitor caps inside the automation.
 'use strict';
 
@@ -76,7 +76,9 @@ async function handler(req, res) {
     const j = await r.json().catch(() => ({}));
     if (r.ok && j && j.access_token) {
       const c = j.vars_check || {};
+      const ice = Array.isArray(j.ice_servers) ? j.ice_servers.slice(0, 8) : undefined;
       return send(res, 200, { ok: true, access_token: String(j.access_token), call_id: String(j.call_id || ''),
+        transport: j.transport ? String(j.transport) : undefined, ice_servers: ice, url: j.url ? String(j.url) : undefined,
         vars_check: { is_known_prospect: String(c.is_known_prospect || ''), call_channel: String(c.call_channel || ''),
           var_count: Number(c.var_count) || 0, empty_or_bad: Number(c.empty_or_bad) || 0 } });
     }
