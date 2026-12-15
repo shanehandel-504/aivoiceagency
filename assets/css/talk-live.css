@@ -1,0 +1,15 @@
+/* Talk Live in Browser band · deal rooms and /demo pages. Dec 14 2026. Flat, sharp corners, no blur. */
+.pwc-band{background:var(--obsidian,#090A0D);color:#F8F9FA;padding:32px 0;border-top:1px solid #23232E;border-bottom:1px solid #23232E}
+.pwc-band .wrap{display:grid;gap:12px}
+.pwc-band h2{margin:0;font-size:clamp(22px,3.2vw,30px);line-height:1.2;color:#FFFFFF;text-wrap:balance}
+.pwc-band p{margin:0;color:#D0D5DD;font-size:16px;line-height:1.5;max-width:60ch}
+.pwc-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pwc-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px;border:1px solid transparent;border-radius:0;
+  background:#FFFFFF;color:#0A0A0F;border-left:6px solid var(--accent,#E63926);font:600 17px/1.2 var(--font,inherit);cursor:pointer;text-align:left;max-width:100%}
+.pwc-btn:focus-visible,.pwc-tel:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.pwc-btn[aria-busy="true"]{opacity:.85;cursor:progress}
+.pwc-btn.is-live{background:#16A34A;color:#FFFFFF}
+.pwc-tel{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 20px;border:1px solid #FFFFFF;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px}
+.pwc-status{min-height:1.5em;color:#E4E7EC;font-size:15px}
+.pwc-note{font-size:14px;color:#D0D5DD}
+@media (max-width:767px){.pwc-btn,.pwc-tel{width:100%}}
