@@ -113,6 +113,7 @@ ul.vlinks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px;grid-te
 .vlink{width:100%;justify-content:flex-start;padding:10px 16px;text-align:left}
 .vlink span{display:flex;flex-direction:column}.vlink small{font-weight:500;color:var(--mute)}
 .vlink:hover small,.vlink:focus-visible small{color:#e5e7eb}
+.lb-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}.lb-card label,.lb-lbl{display:block;font-weight:700;margin:0 0 6px}.lb-card textarea,.lb-card input{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit;box-sizing:border-box}.lb-row{display:flex;flex-wrap:wrap;gap:8px}.lb-go,.lb-mic,.lb-open{min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}.lb-mic,.lb-open{background:#fff;color:var(--ink)}.lb-packs{display:flex;flex-wrap:wrap;gap:6px}.lb-pk{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}.lb-pk[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}.lb-fields{display:grid;gap:10px}@media(min-width:640px){.lb-fields{grid-template-columns:1fr 1fr}}.lb-out a#lb-link{display:block;overflow-wrap:anywhere;color:#1d4ed8;font-weight:600}.lb-dom{margin:0;font-size:.95rem;color:#3f4452}
 .oq-list{display:grid;gap:14px}.oq-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.oq-card header{display:flex;gap:10px;align-items:center}.oq-card h3{margin:0;font-size:1.1rem}.oq-n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700}.oq-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.oq-badge{background:#0a0a0f;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:.85rem}.oq-row{margin:6px 0;overflow-wrap:anywhere}.oq-row b{display:inline-block;min-width:68px;color:#3f4452}.oq-more{margin:8px 0}.oq-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}.oq-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f7f5;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}.oq-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.oq-copy{min-height:48px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;touch-action:manipulation}.oq-copy.ok{background:#166534;border-color:#166534;color:#fff}.oq-link{margin:4px 0 0;font-size:.95rem;overflow-wrap:anywhere}.oq-link a{color:#1d4ed8}@media(max-width:480px){.oq-btns{grid-template-columns:1fr}}
 </style>
 </head>
@@ -123,6 +124,7 @@ ul.vlinks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px;grid-te
 <p class="sum">25 open · 1 done in the 26-item matrix · plus 6 things shipped today (bottom of the list)</p>
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" id="tab-pulse" aria-selected="true" aria-controls="p-pulse">⚡ CEO Pulse</button>
+<button class="tab" role="tab" id="tab-live-builder" aria-selected="false" aria-controls="p-live-builder"><strong>⚡ Live Call Site Builder</strong></button>
 <button class="tab" role="tab" id="tab-outreach" aria-selected="false" aria-controls="p-outreach"><strong>📧 Outreach Queue (Tue Morning Schedule Sends)</strong></button>
 <button class="tab" role="tab" id="tab-deals" aria-selected="false" aria-controls="p-deals"><strong>🎯 Active Deals &amp; Video Swipe Links</strong></button>
 <button class="tab" role="tab" id="tab-videos" aria-selected="false" aria-controls="p-videos"><strong>🎬 Videos &amp; All Links</strong></button>
@@ -153,6 +155,26 @@ ul.vlinks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px;grid-te
 <li><b>Call back the 40-vehicle limo and coach lead</b> with the new offer: $497/month + talk time, month to month, keep your existing phone number. Script is in project files (hot-lead-callback-2026-12-10).</li>
 <li><b>Say "words ok" on the SMS polish and the Page Portal v8 node</b> so every caller text and call page carries the 2027 look and the 2-step form.</li>
 </ol>
+</section>
+<section class="panel" id="p-live-builder" role="tabpanel" aria-labelledby="tab-live-builder" hidden>
+<h2 id="live-builder">⚡ Live Call Site Builder</h2>
+<p class="note">Say one sentence while you are on the call, for example "Apex Roofing in Phoenix". A private, noindex website link is ready right away. Nothing is sent to anyone; you copy and share the link yourself.</p>
+<div class="lb-card">
+<label for="lb-say">Say or type one sentence</label>
+<textarea id="lb-say" rows="2" maxlength="200" placeholder="Apex Roofing in Phoenix"></textarea>
+<div class="lb-row"><button type="button" class="lb-go" id="lb-go">Build My Link</button><button type="button" class="lb-mic" id="lb-mic" hidden>🎙 Talk</button></div>
+<div class="lb-packs" role="group" aria-label="Industry pack" id="lb-packs"></div>
+<div class="lb-fields">
+<div><label for="lb-co">Company</label><input id="lb-co" type="text" maxlength="60" autocomplete="off"></div>
+<div><label for="lb-city">City</label><input id="lb-city" type="text" maxlength="40" autocomplete="off"></div>
+</div>
+<div class="lb-out" id="lb-out" hidden>
+<p class="lb-lbl">Live link</p>
+<a id="lb-link" href="#" target="_blank" rel="noopener"></a>
+<div class="lb-row"><button type="button" class="lb-go" id="lb-copy">Copy Link</button><a class="lb-open" id="lb-open" href="#" target="_blank" rel="noopener">Open</a></div>
+<p class="lb-dom" id="lb-dom" aria-live="polite"></p>
+</div>
+</div>
 </section>
 <section class="panel" id="p-outreach" role="tabpanel" aria-labelledby="tab-outreach" hidden>
 <h2>📧 Outreach Queue · Tuesday morning Schedule Sends</h2>
@@ -582,5 +604,20 @@ document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click"
 if(location.hash==="#videos"){var b=document.getElementById("tab-videos");if(b)b.click();}if(location.hash==="#deals"){var d=document.getElementById("tab-deals");if(d)d.click();}})();
 </script>
 <script>(function(){document.querySelectorAll(".oq-copy").forEach(function(b){var lbl=b.textContent;b.addEventListener("click",function(){var el=document.getElementById(b.getAttribute("data-oq"));if(!el)return;var t=el.textContent;function ok(){b.textContent="Copied ✓";b.classList.add("ok");setTimeout(function(){b.textContent=lbl;b.classList.remove("ok")},1600)}function fb(){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}})});if(location.hash==="#outreach"){var o=document.getElementById("tab-outreach");if(o)o.click();}})();</script>
+<script src="/site/packs.js?v=1215b"></script>
+<script>(function(){var SP=window.SITE_PACKS;if(!SP)return;var $=function(i){return document.getElementById(i)};var pack="turf",chk=0,doms=[];
+var pk=$("lb-packs");SP.ORDER.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="lb-pk";b.textContent=SP.PACKS[k].label;b.setAttribute("data-pk",k);b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){pack=k;doms=[];mark();out();});pk.appendChild(b);});
+function mark(){Array.prototype.forEach.call(pk.children,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-pk")===pack?"true":"false")});}
+function url(){return location.origin+SP.buildUrl({company:$("lb-co").value.trim(),city:$("lb-city").value.trim(),pack:pack,domains:doms});}
+function out(){var u=url();$("lb-out").hidden=false;$("lb-link").href=u;$("lb-link").textContent=u;$("lb-open").href=u;}
+function check(){var n=++chk;doms=[];out();var c=SP.candidates($("lb-co").value.trim(),$("lb-city").value.trim(),pack);$("lb-dom").textContent="Checking "+c.length+" .com names…";
+fetch("/api/domain-check?names="+encodeURIComponent(c.map(function(x){return x[1]}).join(","))).then(function(r){return r.json()}).then(function(j){if(n!==chk)return;var st={};(j.results||[]).forEach(function(r){st[r.name]=r.status});var open=c.filter(function(x){return st[x[1]]==="open"}).slice(0,5);doms=open.map(function(x){return x[1]});out();$("lb-dom").textContent=open.length?("Open .com names: "+doms.join(", ")):"No open .com names found in this batch. The page still shows name ideas.";}).catch(function(){if(n===chk)$("lb-dom").textContent="Name check is offline right now. The link still works.";});}
+function build(){var p=SP.parseSentence($("lb-say").value);if(p.company)$("lb-co").value=p.company;if(p.city)$("lb-city").value=p.city;pack=p.pack;mark();out();check();}
+$("lb-go").addEventListener("click",build);$("lb-say").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();build();}});
+["lb-co","lb-city"].forEach(function(i){$(i).addEventListener("change",function(){out();check();});});
+pk.addEventListener("click",function(){if($("lb-co").value||$("lb-city").value)check();});
+$("lb-copy").addEventListener("click",function(){var t=$("lb-link").textContent,b=$("lb-copy");function ok(){b.textContent="Copied ✓";setTimeout(function(){b.textContent="Copy Link"},1600)}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){})}});
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){var m=$("lb-mic");m.hidden=false;m.addEventListener("click",function(){try{var r=new SR();r.lang="en-US";r.interimResults=false;r.onresult=function(e){$("lb-say").value=e.results[0][0].transcript;build();};r.start();m.textContent="🎙 Listening…";r.onend=function(){m.textContent="🎙 Talk"};}catch(x){}});}
+mark();if(location.hash==="#live-builder"){var t=$("tab-live-builder");if(t)t.click();}})();</script>
 </body>
 </html>
