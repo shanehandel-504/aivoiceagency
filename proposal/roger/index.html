@@ -146,6 +146,14 @@ button,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* roger additions */
+.promo-row{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 16px}
+.promo-slot{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);padding:12px 14px}
+.promo-slot strong{font-size:18px}
+.promo-slot span:last-child{font-size:14px;color:var(--body)}
+.promo-badge{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--obsidian);color:#F8F9FA;padding:12px 14px}
+.promo-badge strong{font-size:26px;letter-spacing:-.02em}
+.promo-badge span{font-size:15px;font-weight:600;color:#E4E7EC}
+@media (min-width:768px){.promo-row{grid-template-columns:1.3fr .7fr 1.3fr}}
 .doors-grid.four{grid-template-columns:1fr}
 .door-tab .door-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0A0A0F;background:#E6F9F0;border:1px solid #0A7A50;padding:2px 8px;margin-top:4px;align-self:flex-start}
 .yard-card h2{margin-top:6px}
@@ -160,6 +168,7 @@ button,textarea{font:inherit;color:inherit}
 .yard-stage.on .yard-scene{animation:yardorbit 14s linear infinite}
 @keyframes yardorbit{0%{transform:rotateX(58deg) rotateZ(-28deg) scale(.96)}50%{transform:rotateX(52deg) rotateZ(152deg) scale(1.06)}100%{transform:rotateX(58deg) rotateZ(332deg) scale(.96)}}
 .yd{position:absolute;transition:opacity .5s,transform .5s}
+.yd-dirt{inset:0;background:#B49A74;border:3px solid #6B4F2A;z-index:-1}
 .yd-lawn{inset:0;background:repeating-linear-gradient(90deg,#3E8E41 0 14px,#46994A 14px 28px);border:3px solid #6B4F2A}
 .yd-green{left:22px;top:24px;width:150px;height:92px;border-radius:50% 46% 52% 48%;background:#2F7D34;box-shadow:inset 0 0 0 6px #3C9A43}
 .yd-cup{position:absolute;left:96px;top:44px;width:10px;height:10px;border-radius:50%;background:#0A0A0F}
@@ -167,6 +176,7 @@ button,textarea{font:inherit;color:inherit}
 .yd-pavers{left:196px;top:0;width:144px;height:220px;background:repeating-linear-gradient(0deg,#C9B79C 0 20px,#B9A486 20px 22px),#C9B79C;background-blend-mode:multiply;border-left:3px solid #8C7556}
 .yd-pool{left:214px;top:36px;width:104px;height:130px;background:linear-gradient(135deg,#5EC4E8,#1C8FC4);border:6px solid #E8DFCE}
 .yd-fire{left:40px;top:150px;width:46px;height:46px;border-radius:50%;background:radial-gradient(#F2A33A 0 30%,#7A5C3A 32% 100%)}
+.yd-kitchen{left:100px;top:168px;width:84px;height:28px;background:#5B5F66;border-top:6px solid #D9D2C3}
 .yd.off{opacity:0;transform:translateZ(-12px)}
 .yard-tag{position:absolute;left:12px;bottom:12px;background:#0A0A0F;color:#F8F9FA;font-size:13px;font-weight:600;padding:6px 10px}
 .yard-steps{list-style:none;display:grid;gap:8px;margin-top:14px;counter-reset:ys}
@@ -213,6 +223,11 @@ button,textarea{font:inherit;color:inherit}
     <div class="wrap">
       <h1 id="page-title">Every backyard caller answered on Ring 1. Every estimate on your iPhone calendar.</h1>
       <p class="lede">Turf, putting greens and pavers across Scottsdale, Paradise Valley, Cave Creek, Carefree and Phoenix. Homeowners call, the AI phone agent answers day and night, books the free estimate and texts them a 3D look at their new yard. Pick what you want from the menu below.</p>
+      <div class="promo-row" aria-label="What your new showcase site leads with">
+        <div class="promo-slot"><span class="eyebrow">Seasonal promo slot</span><strong>Winter Backyard Special</strong><span>Your offer of the month goes here, plus low monthly payment options.</span></div>
+        <div class="promo-badge"><strong>15-Year</strong><span>Turf Warranty</span></div>
+        <div class="promo-slot"><span class="eyebrow">5 new brand names inside</span><strong>Turf · Putting Greens · Pavers</strong><span>Scottsdale · Paradise Valley · Cave Creek · Carefree · Phoenix</span></div>
+      </div>
       <div class="doors-grid four" role="tablist" aria-label="Choose what to build">
         <button type="button" role="tab" class="door-tab" id="tab-door_1" data-door="door_1" aria-selected="true" aria-controls="summary-card" tabindex="0">
           <span class="eyebrow">Option 1 · 24/7 AI Sales &amp; Estimate Phone Agent</span>
@@ -257,32 +272,32 @@ button,textarea{font:inherit;color:inherit}
       <div class="col">
         <section class="card yard-card" aria-labelledby="yard-title">
           <span class="eyebrow">Funnel preview · what a homeowner sees</span>
-          <h2 id="yard-title">See Your Backyard in 3D + Free Estimate</h2>
+          <h2 id="yard-title">See Your Backyard in 3D + Instant Free Estimate</h2>
           <p class="maps-lede">A homeowner taps your ad, types an address or a yard idea, and watches their backyard come to life. Try it.</p>
           <form class="yard-form" id="yard-form" onsubmit="return false">
             <label for="yard-in">Address or yard idea</label>
             <input id="yard-in" type="text" maxlength="120" autocomplete="off" placeholder="Putting green and pavers by the pool in Scottsdale">
             <div class="yard-picks" role="group" aria-label="What goes in the yard">
-              <button type="button" class="yard-pick" data-part="green" aria-pressed="true">Putting green</button>
-              <button type="button" class="yard-pick" data-part="pavers" aria-pressed="true">Pavers</button>
-              <button type="button" class="yard-pick" data-part="pool" aria-pressed="true">Pool deck</button>
-              <button type="button" class="yard-pick" data-part="fire" aria-pressed="false">Fire pit</button>
+              <button type="button" class="yard-pick" data-part="turf" aria-pressed="true">Turf</button>
+              <button type="button" class="yard-pick" data-part="green" aria-pressed="true">Custom Golf Putting Green</button>
+              <button type="button" class="yard-pick" data-part="pavers" aria-pressed="true">Porcelain / Travertine Pavers</button>
+              <button type="button" class="yard-pick" data-part="fire" aria-pressed="false">Firepit / Outdoor Kitchen</button>
             </div>
-            <button type="button" class="btn btn-accent" id="yard-go" data-event="yard3d_preview">Show My Backyard in 3D</button>
+            <button type="button" class="btn btn-accent" id="yard-go" data-event="yard3d_preview">Show My Backyard in 3D + Free Estimate</button>
           </form>
-          <div class="yard-stage" id="yard-stage" role="img" aria-label="3D backyard with turf, a putting green, pavers and a pool deck">
+          <div class="yard-stage" id="yard-stage" role="img" aria-label="3D backyard with turf, a custom golf putting green, pavers, a pool deck and a firepit with outdoor kitchen">
             <div class="yard-scene">
-              <div class="yd yd-lawn"></div>
+              <div class="yd yd-lawn" data-yd="turf"></div><div class="yd yd-dirt"></div>
               <div class="yd yd-green" data-yd="green"><span class="yd-cup"></span><span class="yd-flag"></span></div>
               <div class="yd yd-pavers" data-yd="pavers"></div>
               <div class="yd yd-pool" data-yd="pool"></div>
-              <div class="yd yd-fire off" data-yd="fire"></div>
+              <div class="yd yd-fire off" data-yd="fire"></div><div class="yd yd-kitchen off" data-yd="fire"></div>
             </div>
             <span class="yard-tag" id="yard-tag">Your backyard · 3D preview</span>
           </div>
           <ol class="yard-steps" id="yard-steps">
-            <li><strong>Sees the 3D yard.</strong> Turf, putting green, pavers and pool deck in their own backyard.</li>
-            <li><strong>Taps "Get My Free Estimate".</strong> Your AI phone agent calls or answers on Ring 1.</li>
+            <li><strong>Sees the 3D yard.</strong> Turf, a custom golf putting green, porcelain or travertine pavers and a firepit or outdoor kitchen in their own backyard.</li>
+            <li><strong>Taps "Get My Instant Free Estimate".</strong> Your AI phone agent calls or answers on Ring 1.</li>
             <li><strong>Books the estimate.</strong> The time lands on your iPhone calendar, with the address and the yard idea.</li>
             <li><strong>Gets a text.</strong> The homeowner gets a text with the estimate time and a link to their 3D yard.</li>
           </ol>
@@ -359,7 +374,7 @@ button,textarea{font:inherit;color:inherit}
 
         <section class="card dark ad-card" aria-labelledby="ad-title">
           <span class="eyebrow">Ad engine</span>
-          <h2 id="ad-title">Your Phoenician 13th-hole video, re-cut and running</h2>
+          <h2 id="ad-title">Your Phoenician 13th-hole trophy video, re-cut and running</h2>
           <p>You already have great footage. We turn it into ads that bring in calls.</p>
           <ul>
             <li>We use your 5 putting greens and the pool deck footage.</li>
@@ -426,7 +441,7 @@ button,textarea{font:inherit;color:inherit}
   var DOORS = {
     "door_1": {"tag":"Option 1 · 24/7 AI Sales & Estimate Phone Agent","title":"$497/month + talk time","lines":[
       "Month to month. Keep your existing phone number. Basic Dashboard included free.",
-      "Answers every homeowner on Ring 1, day and night, weekends too.",
+      "24/7 AI Estimate Agent: answers every homeowner on Ring 1, day and night, weekends too.",
       "Knows your work: turf, putting greens, pavers and pool decks, and your service area.",
       "Books free estimates straight onto your iPhone calendar.",
       "Texts the homeowner the estimate time and a link to their 3D yard.",
@@ -438,7 +453,7 @@ button,textarea{font:inherit;color:inherit}
       "A 3D backyard ad landing page: address or yard idea in, 3D yard out, free estimate booked.",
       "Every page sends calls to your AI phone agent."]},
     "door_3": {"tag":"Option 3 · Commercial Re-Cut + Ad Launch","title":"Homie 50% Off Setup · Scoped on our call","lines":[
-      "Your Phoenician 13th-hole video re-cut with your new brand name.",
+      "Your Phoenician 13th-hole trophy video re-cut with your new brand name.",
       "10 or more ads for Instagram, Facebook and YouTube.",
       "Meta and Instagram ad account launched. Ad money billed on your own card.",
       "Google Maps pin set up, plus a 1-tap 5-star review builder for happy customers."]},
@@ -450,7 +465,7 @@ button,textarea{font:inherit;color:inherit}
     {"keys":["number","carrier","keep","port"],"answer":"Yes. You keep your existing phone number with your phone company. Calls reach the AI phone agent through call forwarding, and you can turn it off at any time.","src":"Option 1"},
     {"keys":["calendar","iphone","book","estimate","appointment"],"answer":"The AI phone agent books the free estimate into the calendar on your iPhone, with the homeowner's name, address and yard idea in the note. The homeowner gets a text with the time and a link to their 3D yard.","src":"How your calls would flow"},
     {"keys":["ad","ads","meta","facebook","instagram","youtube","google","spend","card"],"answer":"Ad money is billed on your own Meta and Google card, and you own the ad accounts. We make the ads and point them at your 3D backyard page and your AI phone agent.","src":"Ad engine"},
-    {"keys":["3d","backyard","yard","preview"],"answer":"A homeowner types an address or a yard idea and sees a 3D backyard with turf, a putting green, pavers and a pool deck. Then they tap to get a free estimate, and the AI phone agent books it.","src":"See Your Backyard in 3D + Free Estimate"},
+    {"keys":["3d","backyard","yard","preview"],"answer":"A homeowner types an address or a yard idea and sees a 3D backyard with turf, a custom golf putting green, porcelain or travertine pavers and a firepit or outdoor kitchen. Then they tap to get a free estimate, and the AI phone agent books it.","src":"See Your Backyard in 3D + Free Estimate"},
     {"keys":["transfer","person","live","builder","me"],"answer":"Level 2 · Live Transfer With a 10-Second Heads-Up sends a caller to you live, and you hear who is calling and why first. If you can't pick up in 20 seconds, the AI phone agent comes back to the caller and books the estimate.","src":"How your calls would flow"},
     {"keys":["talk time","meter","minutes","usage","bill"],"answer":"Talk time works like an electric meter. One $497/month service fee runs your shared company brain. All your agents share one meter, and a paused agent's talk time drops to $0.","src":"How talk time works"},
     {"keys":["cancel","stop","contract","end"],"answer":"It is month to month. Give 30 days' written notice to stop. Final talk time is settled and you get a full export of your leads and data.","src":"Option 1"}
@@ -480,7 +495,7 @@ button,textarea{font:inherit;color:inherit}
   Array.prototype.forEach.call(document.querySelectorAll(".yard-pick"), function(b){
     b.addEventListener("click", function(){
       var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on ? "true" : "false");
-      var el = stage.querySelector('[data-yd="' + b.getAttribute("data-part") + '"]'); if (el) el.classList.toggle("off", !on);
+      Array.prototype.forEach.call(stage.querySelectorAll('[data-yd="' + b.getAttribute("data-part") + '"]'), function(el){ el.classList.toggle("off", !on); });
     });
   });
   var timers = [];
