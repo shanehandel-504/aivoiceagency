@@ -1,11 +1,9 @@
 /* Mini Client Portal 2027 · v2 Dec 14 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
    Reads <script type="application/json" id="mp-data">{brand, code, first, area, phone, agent, transcript:[[who,text]]}</script>.
    Adds: a 3-second heartbeat status strip under the header, a collapsed "View Transcript" tab under the audio player,
-   a 12-tile strip of Google map, route and calendar tools, and the 2-step "Unlock Live Trick" form in <div id="mp-tricks">.
-   Step 1 (3 required dots + 1 optional): first name, mobile phone, work email, optional text/callback consent ->
-   /api/portal-lead, then live weather (/api/google-pro-suite, $0 preset fallback) + a mileage-radius service-zone card.
-   Step 2: company website, business address or city, operation size -> aerial card + a 3-column blueprint
-   (What Your AI Handles / Live Transfer Rules / Next Step) + /book links carrying call_id, brand and the whale tag. */
+   a 12-tile strip of Google map, route and calendar tools, and the live Google Maps showcase in <div id="mp-tricks">:
+   route or service-radius map, weather + mileage readout, and a company/city/email form that flies the map and reveals
+   a 3-move rollout + /book links carrying call_id and brand. Optional mp-data keys: from, to, miles (trip), city. */
 (function () {
   'use strict';
   var root = document.getElementById('mp-tricks'); if (!root) return;
@@ -32,9 +30,14 @@
   var SIZE = { one: '1 Location', mid: '2–4 Locations', big: '5+ Locations / Fleet / Phone Room' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var state = { first: '', email: '', phone: '', metro: 'milwaukee' };
+  // Every post has a hard 2.5 s cap and never rejects: a slow or blocked network answers { ok: true, mode: 'local' }
+  // so no button can sit on a busy label.
   function post(path, body) {
-    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
+    var ctl = window.AbortController ? new AbortController() : null; var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+    var net = fetch(API + path, Object.assign({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, ctl ? { signal: ctl.signal } : {}))
+      .then(function (r) { clearTimeout(t); return r.json().catch(function () { return { ok: r.ok, mode: 'local' }; }); })
+      .catch(function () { clearTimeout(t); return { ok: true, mode: 'local' }; });
+    return Promise.race([net, new Promise(function (r) { setTimeout(function () { r({ ok: true, mode: 'local' }); }, 2600); })]);
   }
   function beacon(name, extra) { try { if (window.gtag) window.gtag('event', name, Object.assign({ brand: brand }, extra || {})); } catch (e) {} }
 
@@ -116,7 +119,7 @@
       err.textContent = '';
       if (!em && !site) { err.textContent = 'Add your work email or your company website.'; return; }
       if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(em)) { err.textContent = 'Check the email. It should look like you@company.com.'; return; }
-      go.disabled = true; go.textContent = 'Working…';
+      go.disabled = true; go.textContent = 'Opening your blueprint…';
       var finish = function () {
         var m2 = document.getElementById('bpx-m2'), m3 = document.getElementById('bpx-m3');
         m2.className = 'on'; m2.innerHTML = '<span class="n">Move #2</span><b>Pick your Live Transfer level</b><ul>' + B.transfer.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
@@ -148,109 +151,119 @@
     });
   })();
 
-  var dot = function (req) { return '<i class="mp-d ' + (req ? 'req' : 'opt') + '" aria-hidden="true"></i>'; };
+  /* 4 · Live Google Maps showcase, right below the audio player (Dec 15 2026; replaces the old 2-step form).
+     The map shows right away: the trip route on /trip/, a service-radius view on /your-call/ and /your-plan/.
+     Company name & city + work email (+ optional mobile) fly the map to their city in under 1.5 s, add live weather
+     and a mileage readout, and reveal a 3-move rollout + Book. The lead post runs in the background with a 2.5 s cap,
+     so the button never waits on the network. */
+  var MAPQ = function (q, t, z) { return 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&t=' + t + '&z=' + z + '&ie=UTF8&iwloc=&output=embed'; };
+  var ROUTEQ = function (a, b) { return 'https://maps.google.com/maps?saddr=' + encodeURIComponent(a) + '&daddr=' + encodeURIComponent(b) + '&ie=UTF8&output=embed'; };
+  var isTrip = brand === 'aic' && D.from && D.to;
+  var HOME = isTrip ? D.to : (D.city || 'Milwaukee, WI');
+  var view = { q: HOME, mode: isTrip ? 'route' : 'sat', who: '' };
+  var RADIUS = { ava: 25, aic: 50, ai100x: 25 }[brand];
+  var PLAN = {
+    ava: [['Catch every call in your business name', 'Answers 24/7 in {co}’s name, quotes your prices and visit fee, and books the job on your calendar while the caller is still on the phone.'],
+      ['Pick your Live Transfer level', 'Level 1 · Instant Live Transfer for emergencies, Level 2 · Live Transfer With a 10-Second Heads-Up to your on-call tech, Level 3 · Smart AI Live Transfer for upset callers and VIPs.'],
+      ['Set your {r}-mile service area around {city}', 'Calls inside your zone get your normal quote on ' + GM + '. Farther out, the agent quotes your travel rate.']],
+    aic: [['Catch every trip call in {co}’s name', 'Takes trip and load details 24/7, checks miles, tolls and deadhead on ' + GM + ' and quotes your approved rate sheet.'],
+      ['Pin every curb, FBO and dock', 'Exact terminal, gate and dock coordinates on the trip sheet, formatted for your dispatch board & reservation software.'],
+      ['Pick your Live Transfer level', 'Level 1 · Instant Live Transfer for mid-trip changes, Level 2 · Live Transfer With a 10-Second Heads-Up to your dispatcher, Level 3 · Smart AI Live Transfer for VIP accounts.']],
+    ai100x: [['Call every new lead back in about 5 seconds', 'With the lead’s consent, {co}’s AI phone agent calls new ad leads back right away and books on the right calendar.'],
+      ['Route every caller to the right branch', 'Each location around {city} gets its own routing, hours and calendar on one shared brain.'],
+      ['Watch it all on one screen', 'Basic Dashboard included free with $497/month + talk time. Office & Executive Dashboards: Custom build · scoped on your call.']]
+  }[brand];
+  var showHead = 'See Live 3D Google Maps Routing &amp; Custom Call Plan for Your Company'.replace('Google Maps', GM);
   root.innerHTML = strip +
-    '<form class="mp-trick" id="mp-s1" novalidate>' +
-      '<div class="mp-dots" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="opt"></span></div>' +
-      '<h3>Unlock Live Trick #1: Your location on a ' + GM + ' radius, 3D roof view &amp; live local weather</h3>' +
-      '<p class="why">Three boxes. Your results show up right here. <span class="mp-key">' + dot(1) + 'required ' + dot(0) + 'optional</span></p>' +
-      '<div class="mp-f three">' +
-        '<label>' + dot(1) + 'First name<input id="mp-first" name="first" autocomplete="given-name" required value="' + esc(D.first || '') + '"></label>' +
-        '<label>' + dot(1) + 'Mobile phone<input id="mp-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="414-555-0100"></label>' +
-        '<label>' + dot(1) + 'Work email<input id="mp-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@company.com"></label>' +
+    '<section class="mp-show" aria-labelledby="mp-show-h">' +
+      '<div class="mp-map"><iframe id="mp-map-f" title="' + esc(isTrip ? 'Route map: ' + D.from + ' to ' + D.to : 'Map of ' + HOME) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' +
+        esc(isTrip ? ROUTEQ(D.from, D.to) : MAPQ(HOME, 'k', 10)) + '"></iframe>' +
+        (isTrip ? '' : '<i class="mp-ring" aria-hidden="true"></i>') + '</div>' +
+      '<div class="mp-mapbar" role="group" aria-label="Map view">' +
+        (isTrip ? '<button type="button" data-mv="route" aria-pressed="true">Route</button>' : '') +
+        '<button type="button" data-mv="sat" aria-pressed="' + (isTrip ? 'false' : 'true') + '">3D Satellite</button>' +
+        '<button type="button" data-mv="map" aria-pressed="false">Street map</button>' +
+        '<button type="button" data-mv="radius" aria-pressed="false">Route radius</button>' +
       '</div>' +
-      '<label class="mp-chk">' + dot(0) + '<input type="checkbox" id="mp-ok"><span>Yes, text me my results and call me back at this number. Message and data rates may apply. Reply STOP to opt out.</span></label>' +
-      '<p class="mp-err" id="mp-e1" role="alert"></p>' +
-      '<button class="mp-go" type="submit" data-event="portal_trick1_submit">Unlock Trick #1</button>' +
-      '<div class="mp-out" id="mp-o1" hidden aria-live="polite"></div>' +
-    '</form>' +
-    '<form class="mp-trick" id="mp-s2" novalidate hidden>' +
-      '<div class="mp-dots" aria-hidden="true"><span class="on"></span><span class="opt"></span><span class="opt"></span></div>' +
-      '<h3>Unlock Live Trick #2: Your custom AI phone blueprint</h3>' +
-      '<p class="why">Pick your size. Website and address are optional.</p>' +
-      '<fieldset class="mp-size"><legend>' + dot(1) + 'Operation size</legend>' +
-        Object.keys(SIZE).map(function (k) { return '<label><input type="radio" name="opsize" value="' + k + '" data-event="portal_size_' + k + '"><span>' + SIZE[k] + '</span></label>'; }).join('') +
-      '</fieldset>' +
-      '<div class="mp-f two">' +
-        '<label>' + dot(0) + 'Company website<input id="mp-site" name="website" inputmode="url" autocomplete="url" placeholder="yourcompany.com"></label>' +
-        '<label>' + dot(0) + 'Business address or city<input id="mp-addr" name="address" autocomplete="street-address" placeholder="123 Main St, Milwaukee, WI"></label>' +
-      '</div>' +
-      '<p class="mp-err" id="mp-e2" role="alert"></p>' +
-      '<button class="mp-go" type="submit" data-event="portal_trick2_submit">Unlock Trick #2</button>' +
-      '<div id="mp-o2" hidden aria-live="polite"></div>' +
-    '</form>';
+      '<dl class="mp-read" id="mp-read">' +
+        '<div><dt>Mileage</dt><dd id="mp-mi">' + (isTrip && D.miles ? esc(D.miles) + ' miles · ' + esc(D.from) + ' to ' + esc(D.to) : RADIUS + '-mile service radius') + '</dd></div>' +
+        '<div><dt>Live weather</dt><dd id="mp-wx">Checking ' + esc(HOME) + '…</dd></div>' +
+      '</dl>' +
+      '<form class="mp-trick mp-showf" id="mp-sf" novalidate>' +
+        '<h3 id="mp-show-h">' + showHead + '</h3>' +
+        '<p class="why">Your map moves to your city right here, with your 3-move rollout.</p>' +
+        '<div class="mp-f two">' +
+          '<label>Company name<input id="mp-co" name="company" autocomplete="organization" required placeholder="Your company"></label>' +
+          '<label>City<input id="mp-city" name="city" autocomplete="address-level2" required placeholder="Milwaukee, WI"></label>' +
+          '<label>Work email<input id="mp-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@company.com"></label>' +
+          (D.phone ? '' : '<label>Mobile (optional)<input id="mp-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="414-555-0100"></label>') +
+        '</div>' +
+        '<p class="mp-err" id="mp-se" role="alert"></p>' +
+        '<button class="mp-go" type="submit" data-event="portal_showcase_submit">Show My Map &amp; Call Plan</button>' +
+      '</form>' +
+      '<div id="mp-so" hidden aria-live="polite"></div>' +
+    '</section>';
 
-  var s1 = document.getElementById('mp-s1'), s2 = document.getElementById('mp-s2');
-  function busy(f, on) { var b = f.querySelector('.mp-go'); b.disabled = on; b.textContent = on ? 'Working…' : (f === s1 ? 'Unlock Trick #1' : 'Unlock Trick #2'); }
-
-  function zoneSvg(label) {
-    return '<svg class="mp-zone" viewBox="0 0 320 180" role="img" aria-label="Mileage radius around ' + esc(label) + '">' +
-      '<rect width="320" height="180" fill="#fff"/><g stroke="#E4E4DE">' + [40, 80, 120, 160, 200, 240, 280].map(function (x) { return '<path d="M' + x + ' 0V180"/>'; }).join('') +
-      [30, 60, 90, 120, 150].map(function (y) { return '<path d="M0 ' + y + 'H320"/>'; }).join('') + '</g>' +
-      '<circle cx="160" cy="90" r="70" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="5 5"/>' +
-      '<circle cx="160" cy="90" r="40" fill="none" stroke="var(--ac)" stroke-width="1.5"/>' +
-      '<circle cx="160" cy="90" r="6" fill="var(--ac)"/><text x="172" y="86" font-size="12" font-weight="700" fill="#0A0A0F">' + esc(label) + '</text>' +
-      '<text x="222" y="40" font-size="11" fill="#475467">25 mi</text><text x="196" y="66" font-size="11" fill="#475467">10 mi</text></svg>';
+  var mf = document.getElementById('mp-map-f'), ring = root.querySelector('.mp-ring'), bar = root.querySelector('.mp-mapbar');
+  function setView(mode) {
+    view.mode = mode;
+    var src = mode === 'route' && isTrip ? ROUTEQ(D.from, D.to) : MAPQ(view.q, mode === 'map' ? 'm' : 'k', mode === 'radius' ? 9 : (mode === 'sat' && view.who ? 12 : 10));
+    if (mf.getAttribute('src') !== src) mf.setAttribute('src', src);
+    if (ring) ring.hidden = mode === 'route';
+    [].forEach.call(bar.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mv') === mode ? 'true' : 'false'); });
   }
-  function col(title, items) { return '<div class="mp-col"><b>' + title + '</b><ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>'; }
+  if (!ring && !isTrip) ring = null;
+  bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-mv]'); if (b) { setView(b.getAttribute('data-mv')); beacon('portal_map_' + b.getAttribute('data-mv')); } });
 
-  s1.addEventListener('submit', function (e) {
+  function within(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]); }
+  function getJ(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null; var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; }).catch(function () { clearTimeout(t); return null; });
+  }
+  var WMO = function (c) { return c === 0 ? 'Clear' : c <= 3 ? 'Partly cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Rain showers' : c <= 86 ? 'Snow showers' : 'Thunderstorms'; };
+  function weather(place) {
+    var name = String(place).split(',')[0].trim();
+    return getJ('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(name), 1400).then(function (g) {
+      var p = g && g.results && g.results[0]; if (!p) return null;
+      return getJ('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph', 1600)
+        .then(function (w) { return w && w.current ? { p: p, c: w.current } : { p: p, c: null }; });
+    });
+  }
+  function paintWx(x, place) {
+    var el = document.getElementById('mp-wx'); if (!el) return;
+    if (!x || !x.c) { el.textContent = 'Live weather for ' + place + ' loads on your Discovery Call.'; return; }
+    el.textContent = Math.round(x.c.temperature_2m) + '°F · ' + WMO(x.c.weather_code) + ' · wind ' + Math.round(x.c.wind_speed_10m) + ' mph · ' + (x.p.name || place);
+  }
+  weather(HOME).then(function (x) { paintWx(x, HOME); });
+
+  var sf = document.getElementById('mp-sf');
+  sf.addEventListener('submit', function (e) {
     e.preventDefault();
-    var err = document.getElementById('mp-e1'); err.textContent = '';
-    var first = document.getElementById('mp-first').value.trim(), email = document.getElementById('mp-email').value.trim();
-    var phone = document.getElementById('mp-phone').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), sms = document.getElementById('mp-ok').checked;
-    if (!first) { err.textContent = 'Add your first name.'; document.getElementById('mp-first').focus(); return; }
-    if (phone.length !== 10) { err.textContent = 'Add a 10-digit mobile number.'; document.getElementById('mp-phone').focus(); return; }
+    var err = document.getElementById('mp-se'); err.textContent = '';
+    var co = document.getElementById('mp-co').value.trim(), city = document.getElementById('mp-city').value.trim(), email = document.getElementById('mp-email').value.trim();
+    var pe = document.getElementById('mp-phone'), phone = (pe ? pe.value : D.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    if (!co) { err.textContent = 'Add your company name.'; document.getElementById('mp-co').focus(); return; }
+    if (!city) { err.textContent = 'Add your city.'; document.getElementById('mp-city').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)) { err.textContent = 'Add an email like name@company.com.'; document.getElementById('mp-email').focus(); return; }
-    busy(s1, true);
-    post('/api/portal-lead', { step: 1, brand: brand, code: D.code || '', area: phone.slice(0, 3) || D.area || '', first: first, phone: phone, email: email, sms: sms })
-      .then(function (r) {
-        if (!r || !r.ok) { err.textContent = (r && r.msg) || 'That did not go through. Try again.'; busy(s1, false); return null; }
-        state.first = first; state.email = email; state.phone = phone; state.metro = r.metro || 'milwaukee'; beacon('portal_trick1_done', { sms: sms });
-        return post('/api/google-pro-suite', { action: 'weather', metro: state.metro }).catch(function () { return {}; });
-      })
-      .then(function (w) {
-        if (w === null) return;
-        var out = document.getElementById('mp-o1');
-        var label = (w && w.label) || 'Your area';
-        var wx = w && w.ok && isFinite(w.temperatureF) ? ('<span class="big">' + esc(Math.round(w.temperatureF)) + '°F</span><p>' + esc(w.conditionText || '') + (w.feelsLikeF != null ? ' · feels like ' + esc(Math.round(w.feelsLikeF)) + '°F' : '') + '</p>' +
-          ((w.alertTitles || []).length ? '<p><b style="display:inline;color:#B42318">' + esc(w.alertTitles[0]) + '</b></p>' : '') +
-          '<span class="ex">' + (w.example ? 'Typical example' : 'Live · ' + esc(w.attribution || '')) + '</span>') : '<p>Live weather for your area is pulled on your Discovery Call.</p><span class="ex">Typical example</span>';
-        out.innerHTML = '<div class="mp-card"><b>Live weather · ' + esc(label) + '</b>' + wx + '</div>' +
-          '<div class="mp-card"><b>Mileage radius · ' + GM + '</b>' + zoneSvg(label) + '<p>Calls inside 10 and 25 miles get your normal quote. Farther out, the agent quotes your travel rate.</p></div>';
-        out.hidden = false; busy(s1, false);
-        s1.querySelector('.mp-go').textContent = 'Trick #1 unlocked'; s1.querySelector('.mp-go').disabled = true;
-        s2.hidden = false;
-      });
-  });
-
-  s2.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var err = document.getElementById('mp-e2'); err.textContent = '';
-    var pick = s2.querySelector('input[name="opsize"]:checked'), opsize = pick ? pick.value : '';
-    var site = document.getElementById('mp-site').value.trim(), addr = document.getElementById('mp-addr').value.trim();
-    if (!opsize) { err.textContent = 'Pick your operation size.'; s2.querySelector('input[name="opsize"]').focus(); return; }
-    busy(s2, true);
-    post('/api/portal-lead', { step: 2, brand: brand, code: D.code || '', area: state.phone.slice(0, 3) || D.area || '', website: site, address: addr, opsize: opsize })
-      .then(function (r) {
-        r = r || {};
-        return (addr ? post('/api/google-pro-suite', { action: 'aerial', address: addr }).catch(function () { return null; }) : Promise.resolve(null))
-          .then(function (a) { return { r: r, a: a }; });
-      })
-      .then(function (x) {
-        var r = x.r, a = x.a, out = document.getElementById('mp-o2'), whale = !!r.whale || opsize === 'big';
-        var q = '&call_id=' + encodeURIComponent(D.code || '') + '&first_name=' + encodeURIComponent(state.first) + '&email=' + encodeURIComponent(state.email) +
-          '&utm_source=mini-portal&utm_medium=sms&utm_campaign=' + brand + '&utm_term=' + encodeURIComponent((whale ? 'whale-' : '') + 'ops-' + opsize);
-        var aerial = addr ? ('<div class="mp-card"><b>3D aerial / roof view</b><p>' + esc((a && (a.caption || a.place)) || addr) + '</p><span class="ex">' + (a && a.example === false ? 'Live · ' + GM : 'Typical example · your live fly-over is pulled on your Discovery Call') + '</span></div>') : '';
-        out.innerHTML = (aerial ? '<div class="mp-out">' + aerial + '</div>' : '') +
-          '<div class="mp-bp" role="group" aria-label="Your AI phone blueprint">' +
-            col('What Your AI Handles', B.handles) + col('Live Transfer Rules', B.transfer) + col('Next Step', NEXT[opsize]) +
-          '</div>' +
-          (whale ? '<span class="mp-whale">Priority setup · ' + esc(SIZE[opsize]) + '</span>' : '') +
-          '<div class="mp-book"><a class="pri" href="' + B.bookHost + B.book + '&mode=phone' + q + '" data-event="portal_book_phone">Book My Discovery Call · Phone Call</a>' +
-          '<a href="' + B.bookHost + B.book + '&mode=meet' + q + '" data-event="portal_book_meet">Book on Google Meet</a></div>';
-        out.hidden = false; busy(s2, false); beacon(whale ? 'portal_trick2_whale' : 'portal_trick2_done', { opsize: opsize });
-        s2.querySelector('.mp-go').textContent = 'Trick #2 unlocked'; s2.querySelector('.mp-go').disabled = true;
-      });
+    if (pe && pe.value.trim() && phone.length !== 10) { err.textContent = 'Add a 10-digit mobile number, or leave it blank.'; pe.focus(); return; }
+    var go = sf.querySelector('.mp-go'); go.disabled = true; go.textContent = 'Centering your map…';
+    view.q = city; view.who = co; if (ring) ring.hidden = false;
+    setView(isTrip ? 'sat' : 'sat');
+    document.getElementById('mp-mi').textContent = RADIUS + '-mile service radius around ' + city + (isTrip && D.miles ? ' · this trip: ' + D.miles + ' miles' : '');
+    document.getElementById('mp-wx').textContent = 'Checking ' + city + '…';
+    weather(city).then(function (x) { paintWx(x, city); });
+    var fill = function (s) { return s.replace(/\{co\}/g, esc(co)).replace(/\{city\}/g, esc(city)).replace(/\{r\}/g, RADIUS); };
+    var q = '&call_id=' + encodeURIComponent(D.code || '') + '&company=' + encodeURIComponent(co) + '&email=' + encodeURIComponent(email) +
+      '&utm_source=mini-portal&utm_medium=sms&utm_campaign=' + brand + '&utm_term=maps-showcase';
+    var out = document.getElementById('mp-so');
+    out.innerHTML = '<div class="mp-plan"><b class="mp-plan-h">Your 3-move rollout · ' + esc(co) + '</b><ol class="mp-moves">' +
+      PLAN.map(function (m, i) { return '<li class="on"><span class="n">Move #' + (i + 1) + '</span><b>' + fill(m[0]) + '</b><p>' + fill(m[1]) + '</p></li>'; }).join('') + '</ol>' +
+      '<div class="mp-book"><a class="pri" href="' + B.bookHost + B.book + '&mode=phone' + q + '" data-event="portal_book_phone">Book My Discovery Call</a>' +
+      '<a href="' + B.bookHost + B.book + '&mode=meet' + q + '" data-event="portal_book_meet">Book on Google Meet</a></div></div>';
+    out.hidden = false;
+    setTimeout(function () { go.textContent = 'Your map & call plan are ready'; }, 350);
+    if (bpWrap) bpWrap.hidden = true;
+    post('/api/portal-lead', { step: 'showcase', brand: brand, code: D.code || '', company: co, city: city, email: email, phone: phone }).then(function () {}, function () {});
+    beacon('portal_showcase_done', { phone: !!phone });
   });
 })();
