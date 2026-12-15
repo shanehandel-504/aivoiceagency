@@ -149,3 +149,10 @@
 .mp-plan-h{display:block;margin:0 0 12px;font-size:18px;line-height:1.35;color:var(--ink)}
 .mp-foot3{margin:32px 0 0;padding:18px 0 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--soft)}
 .mp-foot3 a{color:inherit;text-decoration:underline}
+
+/* Dec 15 2026 contrast + edge law (fresh-eyes 360). The text pages run a dark card theme (--ink light, --card dark),
+   so the Blueprint button text follows --card, readouts use --body, and the summary bar label may wrap. */
+.mp-bpx-open{color:var(--card,#FFFFFF)}
+.mp-read dt,.mp-showf .why{color:var(--body)}
+.p81-bar span{white-space:normal;min-width:0;text-wrap:balance}
+.p81-card .p81-k,.p81-g .tool-row>b{color:#60A5FA}
