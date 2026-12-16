@@ -192,7 +192,7 @@ def soft_faqs(soft):
     return [
         ('Does AVA work with %s?' % soft, 'AVA takes down every job the same way and gets it to your office right away. On your Discovery Call we look at how your %s account is set up and show you exactly where each call lands.' % soft),
         ('What happens to an emergency call at night?', 'AVA uses Level 2 Live Transfer to reach your on-call tech, with a 10-second heads-up on who is calling and why. If nobody answers, AVA comes back to the caller, takes the details and texts your on-call phone.'),
-        ('Do I keep my phone number?', 'Yes. You keep your number and forward it to us. There is no contract. It is month to month.'),
+        ('Do I keep my phone number?', 'Yes. You keep your number and forward it to us. It is month to month.'),
         ('Can AVA take payments on the call?', 'No. AVA takes a message about billing questions and your office calls back. No card numbers are taken.'),
         ('What does AVA cost?', '$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.'),
     ]

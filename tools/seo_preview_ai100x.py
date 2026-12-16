@@ -10,7 +10,7 @@ a thumb bar under 768px, the 3-brand footer, one schema graph (the shared entity
 scripts/entity_schema.py + WebPage + Service + FAQPage) and every booking button to /book?brand=ai100x.
 Calculators only do arithmetic on numbers the visitor types in. Boxes start empty; nothing on the page
 states a result, saving or stat of ours.
-Visible copy follows the Dec 13 word laws: "AI phone agent", "Live Handoff With a 10-Second Heads-Up",
+Visible copy follows the Dec 13 word laws: "AI phone agent", "Live Transfer With a 10-Second Heads-Up",
 AVA backs up staff, only say what we can do. tools/blackbox_guard.py must read 0/0 on the output.
 Not in sitemap.xml, llms files or tools/stamp.py until Shane says "words ok" + go.
 Usage: python3 tools/seo_preview_ai100x.py
@@ -121,7 +121,7 @@ OFFER = """<div class="split" id="price">
 </dl>
 <p class="note mt">Every call, quote, and transfer lands on one live screen.</p></div>
 </div>
-<div class="sub"><h3 style="font-size:26px;letter-spacing:-.02em">Live Handoff With a 10-Second Heads-Up</h3>
+<div class="sub"><h3 style="font-size:26px;letter-spacing:-.02em">Live Transfer With a 10-Second Heads-Up</h3>
 <p class="lede mt" style="font-size:18px">When a caller needs a person, AVA brings your team on the line. Your team hears a 10-second heads-up on who is calling and why, then the call connects. If nobody picks up, AVA comes back to the caller and takes the details.</p></div>
 </div>"""
 
@@ -210,7 +210,7 @@ def graph(url, title, desc, service_name, service_desc, faqs, crumb):
     nodes = json.loads(json.dumps(E.graph_for('aivoiceagency.ai')))
     for n in nodes:  # Dec 13 word law: the handoff is named "Live Handoff" everywhere
         if 'knowsAbout' in n:
-            n['knowsAbout'] = ['Live Handoff With a 10-Second Heads-Up' if '10-Second Heads-Up' in k else k for k in n['knowsAbout']]
+            n['knowsAbout'] = ['Live Transfer With a 10-Second Heads-Up' if '10-Second Heads-Up' in k else k for k in n['knowsAbout']]
     nodes += [
         {'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': title, 'description': desc, 'inLanguage': 'en-US',
          'isPartOf': {'@id': BASE + '/#website'}, 'about': {'@id': E.X_ID}, 'publisher': {'@id': E.AVA_ID},
@@ -350,7 +350,7 @@ def pa():
 <li><span class="t">1s</span><div><h3>AVA gets the lead</h3><p>The form details reach AVA, your AI phone agent, the moment the lead taps send.</p></div></li>
 <li><span class="t">5s</span><div><h3>AVA calls the lead back</h3><p>"Hi, this is AVA with your company. You just asked us to call about your project." The lead is still holding the phone.</p></div></li>
 <li><span class="t">1m</span><div><h3>AVA asks your questions</h3><p>What the job is, where it is, and when they are free. AVA answers common questions from your hours, service area and prices.</p></div></li>
-<li class="done-booked"><span class="t">3m</span><div><h3>AVA books a time on your calendar</h3><p>The lead gets a text with the time. Want a person? AVA uses Live Handoff With a 10-Second Heads-Up to bring your team on the line.</p><span class="tag">Booked</span></div></li>
+<li class="done-booked"><span class="t">3m</span><div><h3>AVA books a time on your calendar</h3><p>The lead gets a text with the time. Want a person? AVA uses Live Transfer With a 10-Second Heads-Up to bring your team on the line.</p><span class="tag">Booked</span></div></li>
 <li><span class="t">3m+</span><div><h3>Your team gets the summary</h3><p>Name, number, the job, and the booked time land on your screen and in a text, right after the call.</p></div></li>
 </ol>"""
     tint = """<p class="eyebrow">How to set it up</p>
@@ -359,7 +359,7 @@ def pa():
 <li><div><h3>Add a call consent box to every form</h3><p>One plain line: "Yes, call or text me about my request." The lead checks it before sending.</p></div></li>
 <li><div><h3>Send form leads straight to your callback line</h3><p>Web forms, ad forms and landing pages all point to one place, so no lead sits in an inbox.</p></div></li>
 <li><div><h3>Write down what a good first call sounds like</h3><p>Who you are, why you are calling, and the three questions you always ask. We build AVA around it.</p></div></li>
-<li><div><h3>Pick when your team takes over</h3><p>Big jobs, upset callers or VIPs can go to a person with Live Handoff With a 10-Second Heads-Up.</p></div></li>
+<li><div><h3>Pick when your team takes over</h3><p>Big jobs, upset callers or VIPs can go to a person with Live Transfer With a 10-Second Heads-Up.</p></div></li>
 <li><div><h3>Read the summary after each call</h3><p>Check what was booked, what was asked and which ad the lead came from. Then spend more on the ads that book.</p></div></li>
 </ol>"""
     white = """<p class="eyebrow">What AVA does</p>
@@ -374,7 +374,7 @@ def pa():
         ('What is a 5-second lead callback?', 'When a lead fills out your form and asks for a call, AVA calls them back within seconds, while they are still on their phone. AVA asks your questions and books a time on your calendar.'),
         ('Who does AVA call?', 'AVA calls leads who checked the box on your form saying they want a call or text about their request.'),
         ('How does the Ad-Leak Calculator work?', 'You type in your ad spend, your lead count and how many leads you reach today. It divides and multiplies those numbers for you. It keeps nothing and sends nothing.'),
-        ('Can a lead talk to a real person?', 'Yes. AVA uses Live Handoff With a 10-Second Heads-Up. Your team hears who is calling and why, then the call connects.'),
+        ('Can a lead talk to a real person?', 'Yes. AVA uses Live Transfer With a 10-Second Heads-Up. Your team hears who is calling and why, then the call connects.'),
         PRICE_FAQ,
     ]
     return slug, page(slug,
@@ -395,10 +395,10 @@ ROUTER_JS = r"""<script>
   var store=box.querySelector('#r-store'),sv=box.querySelector('[data-store]');
   var DEPTS=['Sales','Service','Parts','Finance'];
   var ASK={
-    sales:{d:0,t:'"Is the white pickup on your lot still for sale?"',s:['AVA asks which store, the vehicle and the best time to come in.','AVA books a test drive on that store’s sales calendar.','Want a person now? Live Handoff With a 10-Second Heads-Up to that store’s sales desk.'],bk:true},
+    sales:{d:0,t:'"Is the white pickup on your lot still for sale?"',s:['AVA asks which store, the vehicle and the best time to come in.','AVA books a test drive on that store’s sales calendar.','Want a person now? Live Transfer With a 10-Second Heads-Up to that store’s sales desk.'],bk:true},
     service:{d:1,t:'"I need an oil change this week."',s:['AVA asks which store, the year, make and model, and the mileage.','AVA books a service time on that store’s service calendar.','The service desk gets the details in a text right after the call.'],bk:true},
-    parts:{d:2,t:'"Do you have brake pads for my truck?"',s:['AVA asks which store, the vehicle and the part.','AVA takes the order details for that store’s parts counter.','Want a person now? Live Handoff With a 10-Second Heads-Up to the parts counter.'],bk:false},
-    finance:{d:3,t:'"What do I need to bring to sign?"',s:['AVA asks which store and the name on the deal.','AVA answers from your own checklist of what to bring.','Your finance team gets a text, or a Live Handoff With a 10-Second Heads-Up.'],bk:false}
+    parts:{d:2,t:'"Do you have brake pads for my truck?"',s:['AVA asks which store, the vehicle and the part.','AVA takes the order details for that store’s parts counter.','Want a person now? Live Transfer With a 10-Second Heads-Up to the parts counter.'],bk:false},
+    finance:{d:3,t:'"What do I need to bring to sign?"',s:['AVA asks which store and the name on the deal.','AVA answers from your own checklist of what to bring.','Your finance team gets a text, or a Live Transfer With a 10-Second Heads-Up.'],bk:false}
   };
   var cur='service';
   function draw(){
@@ -557,7 +557,7 @@ def pc():
         ('How do I see my LSA answer rate?', 'Your Local Services Ads account lists each lead call. Count the calls and the ones your team answered, then use the check on this page to get your answer rate.'),
         ('Do I have to change the number on my ad?', 'No. You keep your number. Your phones ring first, and calls forward to AVA only when your team is busy, does not pick up, or is closed.'),
         ('What does AVA say when it answers?', 'AVA answers in your business name, asks the questions you choose, and books the job on your calendar. You get the details in a text right after the call.'),
-        ('Can urgent calls still reach my team?', 'Yes. AVA uses Live Handoff With a 10-Second Heads-Up, so your team hears who is calling and why before the call connects.'),
+        ('Can urgent calls still reach my team?', 'Yes. AVA uses Live Transfer With a 10-Second Heads-Up, so your team hears who is calling and why before the call connects.'),
         PRICE_FAQ,
     ]
     return slug, page(slug,
@@ -592,7 +592,7 @@ def pd():
 <li><span class="t">1s</span><div><h3>The lead reaches AVA</h3><p>Your lead form sends each new lead to AVA, your AI phone agent.</p></div></li>
 <li><span class="t">5s</span><div><h3>AVA calls the lead</h3><p>"Hi, this is AVA with your company. You just asked about our offer on Facebook." The ad is still on their screen.</p></div></li>
 <li><span class="t">1m</span><div><h3>AVA asks your questions</h3><p>The same questions your best salesperson asks, in plain words.</p></div></li>
-<li class="done-booked"><span class="t">3m</span><div><h3>AVA books the time</h3><p>The lead gets a text. Want a person? Live Handoff With a 10-Second Heads-Up brings in your team.</p><span class="tag">Booked</span></div></li>
+<li class="done-booked"><span class="t">3m</span><div><h3>AVA books the time</h3><p>The lead gets a text. Want a person? Live Transfer With a 10-Second Heads-Up brings in your team.</p><span class="tag">Booked</span></div></li>
 <li><span class="t">3m+</span><div><h3>Your team sees which ad it came from</h3><p>Every call summary shows the ad and the form, so you can spend more on what books.</p></div></li>
 </ol>"""
     tint = """<p class="eyebrow">How to set up your lead form</p>
@@ -616,7 +616,7 @@ def pd():
         ('What is a lead-form contact rate?', 'It is the share of lead-form leads you actually talk to by phone. Divide the leads you reached by all the leads you got. The calculator on this page does it for you.'),
         ('How fast does AVA call a Facebook lead?', 'Within seconds of the lead tapping submit, when they checked the box asking for a call. The ad is often still on their screen.'),
         ('Does this work with Instagram lead forms too?', 'Yes. Facebook and Instagram lead forms work the same way. Each lead who asks for a call gets one.'),
-        ('Can a lead talk to a person instead?', 'Yes. AVA uses Live Handoff With a 10-Second Heads-Up, so your team hears who is calling and why before the call connects.'),
+        ('Can a lead talk to a person instead?', 'Yes. AVA uses Live Transfer With a 10-Second Heads-Up, so your team hears who is calling and why before the call connects.'),
         PRICE_FAQ,
     ]
     return slug, page(slug,
