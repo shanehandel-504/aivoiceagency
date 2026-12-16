@@ -192,7 +192,7 @@ def storm():
         ('How does the call-surge calculator work?', 'Type your normal calls per hour, how many people answer, how many minutes a call takes and the surge you expect. The calculator multiplies only your numbers to show the calls in a 2-hour rush, how many ring at the same time and how many your team can pick up.'),
         ('Where does the weather come from?', 'Tap a city or type one of the cities shown. The weather box shows the temperature, wind, rain or snow and any active weather alerts, and it names its source inside the box.'),
         ('What does AVA do when a storm hits?', 'AVA answers many storm callers at the same time, checks that each address is inside your service area, and sends urgent jobs to your team with Level 2 · Live Transfer With a 10-Second Heads-Up. If nobody answers, AVA comes back to the caller.'),
-        ('Do I keep my phone number?', 'Yes. You keep your number and forward it to us. There is no contract. It is month to month.'),
+        ('Do I keep my phone number?', 'Yes. You keep your number and forward it to us. It is month to month.'),
         ('What does AVA cost?', '$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.'),
     ]
     presets = ''.join('<button type="button" data-preset="%s" aria-pressed="false">%s</button>' % (k, n) for k, n in
