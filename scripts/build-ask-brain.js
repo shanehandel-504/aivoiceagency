@@ -63,7 +63,7 @@ function add(brand, q, a, src, extra) {
 // ---- CORE: sitewide lines, quoted from the live price strip, Live Transfer rule, booking page and tools.
 const PRICE = '$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call and put in writing before you start.';
 const LT = 'Three Live Transfer options. Level 1 · Instant Live Transfer: the call goes straight to your team, no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: a short hold, and your team gets a 10-second heads-up on who is calling and why before the call connects. If nobody is free, the agent comes back to the caller. Level 3 · Smart AI Live Transfer: the agent reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives your team a heads-up made for that call before it connects.';
-const HOURS = 'Discovery Calls: 1:00 PM – 7:00 PM CT. Pick a time with the team for a 20-minute Discovery Call. We scope your setup on the call and put the full price in writing before you start.';
+const HOURS = 'Pick any open time with the team for a 20-minute Discovery Call. We scope your setup on the call and put the full price in writing before you start.';
 const IDS = { ava: { cost: 'cost', number: 'number', lt: 'levels', dash: 'office' }, aic: { cost: 'price', number: 'number', lt: 'lt', dash: 'dash', consult: 'consult' } };
 for (const b of ['ava', 'aic']) {
   const id = IDS[b];

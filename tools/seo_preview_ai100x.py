@@ -132,7 +132,7 @@ FOOT = """<footer class="foot"><div class="wrap">
 <a href="https://ai100x.ai/" style="--bc:#0052FF"><b>AI100X</b><span>100X Your Business With AI</span></a>
 </nav>
 <div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="%(tel)s" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="%(book)s" data-event="book_click_footer">Book My Discovery Call</a></span></div>
-<p class="small" style="margin-top:12px;color:var(--haze)">Discovery Calls: 1:00 PM – 7:00 PM CT.</p>
+<p class="small" style="margin-top:12px;color:var(--haze)">Pick any open time on the calendar. We call you.</p>
 </div></footer>""" % dict(tel=TEL, book=BOOK)
 
 # shared calculator engine: reads data-in boxes, writes data-out cells. Empty box = empty answer.
@@ -287,7 +287,7 @@ def page(slug, title, desc, h1, eyebrow, lede, top, obs, tint, white, faqs, serv
 <div class="cta"><a class="btn pri" href="%(tel)s" data-event="tel_tap_%(ev)s_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_end">Book My Discovery Call</a></div>
 </div></section>
 <section class="b-white consult"><div class="wrap">
-<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, lead callbacks, follow-up and dashboards. Calls run 1:00 PM – 7:00 PM CT.</p></div>
+<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, lead callbacks, follow-up and dashboards.</p></div>
 <a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_consult">Book My Consultation</a>
 </div></section>
 </main>
@@ -308,7 +308,7 @@ def cta(ev):
 
 
 PRICE_FAQ = ('What does AVA cost?', '$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.')
-HOURS_FAQ = ('When can I talk to someone about setup?', 'Book a Discovery Call any day between 1:00 PM and 7:00 PM CT. If you want a plan for your whole office, pick the $250 Pro AI Setup Consultation.')
+HOURS_FAQ = ('When can I talk to someone about setup?', 'Book a Discovery Call any day. If you want a plan for your whole office, pick the $250 Pro AI Setup Consultation.')
 
 # timeline player (band 2 on page a): steps light up one by one when the visitor presses play
 TL_JS = r"""<script>
