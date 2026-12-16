@@ -55,6 +55,7 @@
     var a = e.target.closest && e.target.closest('[data-cb-jump]');
     if (!a || !cb) return;
     e.preventDefault();
+    var dd = $('#cbd'); if (dd) dd.open = true;
     cb.scrollIntoView({ behavior: 'smooth', block: 'center' });
     var f = $('#cb-name') || $('#cb-tel');
     if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } }, 350);

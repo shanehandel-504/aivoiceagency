@@ -595,7 +595,7 @@ def p3():
 <li><div><h3>Pick when calls should forward</h3><p>Every call, only when nobody answers or the line is busy, or only nights and weekends.</p></div></li>
 <li><div><h3>Turn on forwarding with your phone company</h3><p>Most phone companies let you do it in your account settings or with a short dial code. We walk you through yours on the call.</p></div></li>
 <li><div><h3>Make a test call</h3><p>Call your own number from a cell phone and hear AVA pick up.</p></div></li>
-<li><div><h3>Turn it off any time</h3><p>Switch forwarding off and your phones ring like before. Month to month. No contract.</p></div></li>
+<li><div><h3>Turn it off any time</h3><p>Switch forwarding off and your phones ring like before. Month to month.</p></div></li>
 </ol>
 <div class="split">%(audio)s</div>
 """ % dict(audio=audio_band('p3_hear', [AUDIO_ROWS[4], AUDIO_ROWS[0], AUDIO_ROWS[1]]))
