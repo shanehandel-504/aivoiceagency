@@ -165,13 +165,14 @@
 
   /* ---------- 5. Service-area check: presets, typed address, drawn map ---------- */
   var Z = {
-    brookfield: { addr: 'Brookfield, WI', miles: 15, minutes: 21, x: 253, y: 117 },
-    waukesha: { addr: 'Waukesha, WI', miles: 19, minutes: 25, x: 245, y: 130 },
-    racine: { addr: 'Racine, WI', miles: 29, minutes: 35, x: 297, y: 189 },
-    madison: { addr: 'Madison, WI', miles: 79, minutes: 80, x: 96, y: 124 }
+    brookfield: { addr: 'Brookfield, WI', miles: 15, minutes: 21, x: 255, y: 122 },
+    waukesha: { addr: 'Waukesha, WI', miles: 19, minutes: 25, x: 247, y: 134 },
+    racine: { addr: 'Racine, WI', miles: 29, minutes: 35, x: 299, y: 193 },
+    madison: { addr: 'Madison, WI', miles: 79, minutes: 80, x: 98, y: 128 }
   };
   var RADIUS = 25;
-  var zbig = $('#zbig'), zsay = $('#zsay'), zex = $('#zex'), zline = $('#zline'), zpin = $('#zpin');
+  var zbig = $('#zbig'), zsay = $('#zsay'), zex = $('#zex'), zline = $('#zline'), zcase = $('#zcase'), zpin = $('#zpin');
+  function mapShow(on) { [zpin, zline, zcase].forEach(function (n) { if (!n) return; if (on) n.removeAttribute('display'); else n.setAttribute('display', 'none'); }); }
   var chips = $$('.chip[data-z]');
   function showZone(o, live) {
     if (!zbig) return;
@@ -182,9 +183,11 @@
       : 'Past the 25-mile line. Starts a Live Transfer so your team can quote the trip.';
     zex.hidden = !!live;
     if (o.x && zpin) {
-      zpin.setAttribute('cx', o.x); zpin.setAttribute('cy', o.y); zpin.removeAttribute('display');
-      zline.setAttribute('d', 'M290 118L' + o.x + ' ' + o.y); zline.removeAttribute('display');
-    } else if (zpin) { zpin.setAttribute('display', 'none'); zline.setAttribute('display', 'none'); }
+      var d = 'M292 122H' + o.x + 'V' + o.y;
+      zpin.setAttribute('transform', 'translate(' + o.x + ' ' + o.y + ')');
+      zline.setAttribute('d', d); if (zcase) zcase.setAttribute('d', d);
+      mapShow(true);
+    } else { mapShow(false); }
   }
   function press(key) { chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-z') === key ? 'true' : 'false'); }); }
   chips.forEach(function (c) {
@@ -207,7 +210,7 @@
       zbig.textContent = a;
       zsay.textContent = 'Call ' + LINE + ' and say this address. You will hear it checked on the call.';
       zex.hidden = true;
-      if (zpin) { zpin.setAttribute('display', 'none'); zline.setAttribute('display', 'none'); }
+      mapShow(false);
     });
   });
 
