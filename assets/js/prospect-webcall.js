@@ -1,5 +1,5 @@
 /* Talk Live in Browser · one button, one short browser call with the AI phone agent. Dec 14 2026.
- * Markup:  <div data-pwc-wrap> <button data-pwc data-slug="x" data-brand="ava|aic" data-label="..."> ... </button>
+ * Markup:  <div data-pwc-wrap> <button data-pwc data-slug="x" data-brand="ava|aic|ai100x" data-label="..."> ... </button>
  *          <p data-pwc-status aria-live="polite"></p> </div>
  * The slug comes from data-slug, else ?p=<slug>, else the page path (/<slug>).
  * Microphone: asks once with echo cancellation, noise suppression and auto gain on, then hands the browser's own
@@ -28,6 +28,7 @@
     s = String(s || '').toLowerCase();
     return /^[a-z0-9][a-z0-9-]{1,59}$/.test(s) ? s : 'guest';
   }
+  function brandOf(b) { var v = b.getAttribute('data-brand'); return v === 'aic' ? 'aic' : (v === 'ai100x' ? 'ai100x' : 'ava'); }
   function statusOf(b) { var w = b.closest('[data-pwc-wrap]'); return w ? w.querySelector('[data-pwc-status]') : null; }
   function say(b, msg) { var s = statusOf(b); if (s) s.textContent = msg; }
   function label(b, txt) { var l = b.querySelector('[data-pwc-text]') || b; l.textContent = txt; }
@@ -68,7 +69,7 @@
     } catch (e) { err(e); if (mine === run) reset(b, 'Your microphone is off for this site. Turn it on, or tap the phone number to call instead.'); return; }
     try {
       var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: slugOf(b), brand: b.getAttribute('data-brand') === 'aic' ? 'aic' : 'ava' }) }), 15000);
+        body: JSON.stringify({ slug: slugOf(b), brand: brandOf(b) }) }), 15000);
       var j = await r.json().catch(function () { return {}; });
       T.last = { status: r.status, ok: !!j.ok, call_id: j.call_id || '', vars_check: j.vars_check || null };
       if (mine !== run) return;

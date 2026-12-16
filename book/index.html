@@ -92,7 +92,32 @@
   .scale-panel .scale-opt span{ min-height:44px; padding:5px 6px; font-size:13.5px; border-radius:999px; }
   @media(min-width:700px){ .scale-panel .scale-opts{ grid-template-columns:repeat(3,1fr); } .scale-panel .scale-opt span{ font-size:15px; } }
   .bk-after{ max-width:760px; margin:14px auto 0; }
-  .bk-after .scale-site{ margin-top:0; }
+  .bk-after .priority{ margin-top:0; }
+  /* BOOK:PRECAL (Dec 16 2026) · one strip above the calendar: size, website, how you found us, saved line */
+  .pre-cal{ display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:10px; border:1px solid var(--gx-line,rgba(0,212,255,.22)); border-radius:14px; background:var(--e1); }
+  .pre-cal .scale-set{ border:0; padding:0; background:none; margin:0; }
+  .pre-cal .scale-set legend{ margin-bottom:6px; }
+  .pre-cal .scale-opt span{ min-height:48px; }
+  .pre-cal .scale-site{ margin-top:0; font-size:14px; }
+  .pre-cal .scale-site input{ margin-top:4px; }
+  .found-h{ margin:0 0 6px; font-size:14px; font-weight:700; color:var(--ink); line-height:1.25; }
+  .found-h i,.pre-cal .scale-site i{ font-style:normal; font-weight:400; color:#3A4150; }
+  .found-opts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .found-opt{ min-height:48px; padding:5px 6px; border-radius:999px; border:2px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0);
+    color:var(--ink); font:inherit; font-size:13.5px; font-weight:600; line-height:1.2; cursor:pointer; transition:border-color .15s, background-color .15s; }
+  .found-opt:hover{ border-color:var(--cyan); }
+  .found-opt:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+  .found-opt[aria-pressed="true"],.pre-cal .scale-opt input:checked + span{ border-color:#A3190E; background:#A3190E; color:#FFFFFF; }
+  .pre-saved{ margin:0; min-height:20px; font-size:14px; font-weight:600; line-height:20px; color:#3A4150; text-align:center; }
+  .pre-saved.is-on{ color:#065F46; font-weight:700; }
+  @media(min-width:700px){
+    .pre-cal{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px 14px; padding:12px 14px; }
+    .pre-cal .found-us,.pre-cal .pre-saved{ grid-column:1 / -1; }
+    .found-opts{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .found-opt{ font-size:15px; }
+    .pre-cal .scale-site{ align-self:end; }
+  }
+  @media(prefers-reduced-motion:reduce){ .found-opt{ transition:none; } }
   .bk-after .alt{ margin-top:12px; }
   @media(max-width:820px){ body.focus .bprice{ display:none; } }
 
@@ -334,15 +359,31 @@
   <script>(function(){var m=/[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search),o=document.querySelector('.bk-orb');if(m&&o)o.setAttribute('data-orb-brand',m[1]);})();</script>
 
   <!-- WHALE:FILTER (Dec 13 2026). Pick happens before the slot; see the script under the calendar. -->
-  <section class="scale-panel" aria-label="Your phone operation">
+  <!-- BOOK:PRECAL (Dec 16 2026). Size, website and "How did you find us?" sit in ONE strip above the
+       calendar. A tap or a typed website shows the green saved line at once. -->
+  <section class="scale-panel pre-cal" aria-label="Three quick taps before you pick a time">
     <fieldset class="scale-set" data-scale>
-      <legend id="scale-q">How big is your operation? <span id="scale-help">Tap one, then pick a time.</span></legend>
+      <legend id="scale-q">How big is your operation?</legend>
       <div class="scale-opts" role="radiogroup" aria-labelledby="scale-q">
         <label class="scale-opt"><input type="radio" name="scale" value="one" data-event="book_scale_1"><span>1 Location</span></label>
         <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span>2–4 Locations</span></label>
         <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span>5+ Locations / Fleet</span></label>
       </div>
     </fieldset>
+    <label class="scale-site" for="book-site">Company website <i>(optional)</i>
+      <input id="book-site" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourcompany.com"></label>
+    <div class="found-us" data-found-us role="group" aria-labelledby="found-us-h">
+      <p class="found-h" id="found-us-h">How did you find us? <i>(optional)</i></p>
+      <div class="found-opts">
+        <button type="button" class="found-opt" data-found="google" aria-pressed="false">Google</button>
+        <button type="button" class="found-opt" data-found="maps" aria-pressed="false">Maps</button>
+        <button type="button" class="found-opt" data-found="ai_chat" aria-pressed="false">AI Chat</button>
+        <button type="button" class="found-opt" data-found="friend" aria-pressed="false">Referral</button>
+        <button type="button" class="found-opt" data-found="social" aria-pressed="false">Social</button>
+        <button type="button" class="found-opt" data-found="other" aria-pressed="false">Other</button>
+      </div>
+    </div>
+    <p class="pre-saved" data-pre-saved role="status" aria-live="polite">Then tap your day &amp; time below.</p>
   </section>
 
   <div class="shell" data-cal-shell>
@@ -395,8 +436,6 @@
 <!-- /BOOK:BRAND -->
   </div>
   <div class="bk-after">
-    <label class="scale-site" for="book-site">Company website <i>(optional, helps us prep)</i>
-      <input id="book-site" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourcompany.com"></label>
     <div class="priority" data-priority>
       <p class="priority-h" data-priority-h>Running more than one location?</p>
       <p>Multi-location, phone-room, fleet and dealership teams can start with the <b>$250 Pro AI Setup Consultation</b>: one working session to plan AI for every phone line you run.</p>
@@ -408,8 +447,9 @@
     <script>(function(){var m=/[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search),a=document.querySelector('[data-bk-full]');if(m&&a)a.href=a.href.replace('brand=ava','brand='+m[1]).replace('utm_content=ava','utm_content='+m[1]);})();</script>
   </div>
 <!-- WHALE:FILTER (Dec 13 2026). Runs after BOOK:BRAND, so the brand swap is already in the URLs.
-     A tap (or a website change, on change or blur only, skipping keystrokes) rebuilds the booking URL with every
-     existing param kept, plus utm_term (scale-1 | whale-2-4 | whale-5plus) and website=. The frame is
+     A tap (or a website change, a beat after the last key) rebuilds the booking URL with every
+     existing param kept, plus utm_term (scale-1 | whale-2-4 | whale-5plus), website= and the visitor's own
+     "how did you find us" answer. The frame is
      reloaded only when its src actually changes, under the same skeleton. Nothing picked = untouched. -->
 <script>
 (function(){
@@ -420,6 +460,9 @@
   var TERMS = { one: 'scale-1', mid: 'whale-2-4', big: 'whale-5plus' };
   var KS = 'book-scale', KW = 'book-site';
   var site = document.getElementById('book-site');
+  var foundBox = document.querySelector('[data-found-us]'), foundId = '';
+  var savedLine = document.querySelector('[data-pre-saved]'), typeT = 0;
+  function saved(){ if (savedLine) { savedLine.textContent = '\u2713 Saved \u2014 now tap your day & time below'; savedLine.classList.add('is-on'); } }
   var call = document.querySelector('[data-priority]');
   var skel = document.querySelector('[data-cal-skel]');
   /* ai100x.ai books here too (?brand=ai100x): same panel, office wording on the heading. */
@@ -440,9 +483,11 @@
   function build(v){
     var u; try { u = new URL(v, location.href); } catch (e) { return v; }
     var p = picked(), w = norm(site && site.value);
-    if (!p && !w && !u.searchParams.has('website')) return v;
+    if (!p && !w && !foundId && !u.searchParams.has('website')) return v;
     if (p) u.searchParams.set('utm_term', TERMS[p]);
     if (w) u.searchParams.set('website', w); else u.searchParams.delete('website');
+    /* The visitor's own answer rides along only when no measured source is already on the link. */
+    if (foundId) { var cur = u.searchParams.get('ai_referral_engine') || ''; if (!cur || /^self_reported:/.test(cur)) u.searchParams.set('ai_referral_engine', 'self_reported:' + foundId); }
     var out = u.toString();
     return out === v ? v : out;
   }
@@ -468,12 +513,29 @@
   if (s0 && TERMS[s0]) { var r0 = box.querySelector('input[name="scale"][value="' + s0 + '"]'); if (r0) r0.checked = true; } else s0 = '';
   if (w0 && site) site.value = w0;
   if (s0 || w0) apply();
-  box.addEventListener('change', function(e){ if (e.target && e.target.name === 'scale') apply(); });
+  if (s0 || w0) saved();
+  box.addEventListener('change', function(e){ if (e.target && e.target.name === 'scale') { apply(); saved(); } });
   if (site) {
     site.addEventListener('change', apply);
     site.addEventListener('blur', apply);
-    site.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+    site.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); apply(); site.blur(); } });
+    /* Typing shows the saved line at once; the calendar picks the website up a beat after the last key. */
+    site.addEventListener('input', function(){
+      if (site.value.trim()) saved();
+      clearTimeout(typeT);
+      typeT = setTimeout(function(){ if (norm(site.value)) apply(); }, 900);
+    });
   }
+  if (foundBox) foundBox.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-found]') : null;
+    if (!b) return;
+    foundId = b.getAttribute('data-found');
+    var all = foundBox.querySelectorAll('button[data-found]');
+    for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', String(all[i] === b));
+    saved();
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'source_pill_select', { self_source: foundId, attribution_bridge: 'self_reported_pill' }); } catch (err) {}
+    apply();
+  });
 })();
 </script>
 <!-- /WHALE:FILTER -->

@@ -31,7 +31,7 @@
       e.preventDefault();
       if (busy) return;
       var d = digits(tel.value);
-      if (!name.value.trim()) { say('Type your first name.', true); name.focus(); return; }
+      if (name && !name.value.trim()) { say('Type your first name.', true); name.focus(); return; }
       if (d.length !== 10) { say('Type a 10-digit mobile number, like 414-555-0123.', true); tel.focus(); return; }
       if (!ok.checked) { say('Tick the box first. We only call when you ask.', true); ok.focus(); return; }
 
@@ -59,7 +59,7 @@
         finish();
       }, 1000);
 
-      var body = { phone: d, consent: true, brand: BRAND, page: location.pathname, hp: hp.value, ms: Date.now() - OPENED, first_name: name.value.trim().slice(0, 40) };
+      var body = { phone: d, consent: true, brand: BRAND, page: location.pathname, hp: hp.value, ms: Date.now() - OPENED, first_name: name ? name.value.trim().slice(0, 40) : '' };
       fetch(form.getAttribute('data-api'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) j.bad = true; return j; }); })
         .then(function (j) { result = j || {}; finish(); })
@@ -72,7 +72,7 @@
       if (!a) return;
       e.preventDefault();
       form.scrollIntoView({ block: 'center' });
-      setTimeout(function () { try { (name.value ? tel : name).focus({ preventScroll: true }); } catch (x) {} }, 350);
+      setTimeout(function () { try { (name && !name.value ? name : tel).focus({ preventScroll: true }); } catch (x) {} }, 350);
     });
   })();
 

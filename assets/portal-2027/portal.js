@@ -163,7 +163,7 @@
     var b3 = el('section', 'band b3'); var w3 = el('div', 'w');
     add(w3, el('p', 'eyebrow', 'Three steps'), el('h2', '', 'How Fast You Go Live'));
     var steps = el('ol', 'steps');
-    ['1. Keep Your Existing Phone Number', '2. Built & Tested Around Your Exact Rules', '3. Month-to-Month, Zero Lock-In'].forEach(function (s) { steps.appendChild(el('li', '', s)); });
+    ['1. Keep Your Existing Phone Number', '2. Dialed In & Tested on 90 Days of Your Call Recordings', '3. Month-to-Month, Zero Lock-In'].forEach(function (s) { steps.appendChild(el('li', '', s)); });
     var lead = el('div', 'lead'); lead.appendChild(el('h3', '', 'Want your custom setup checklist sent over before our call?'));
     var form = el('form'); form.noValidate = true;
     var mk = function (label, name, type, ac) { var l = el('label', '', label); var i = el('input'); i.name = name; i.type = type; i.autocomplete = ac; i.maxLength = 120; if (type === 'email') i.inputMode = 'email'; l.appendChild(i); return l; };
@@ -177,12 +177,12 @@
       if (!co) { msg.className = 'msg bad'; msg.textContent = 'Add your company name.'; lc.lastChild.focus(); return; }
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(em)) { msg.className = 'msg bad'; msg.textContent = 'Add an email like name@company.com.'; le.lastChild.focus(); return; }
       go.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending...';
-      var done = function (ok) { go.disabled = false; msg.className = ok ? 'msg ok' : 'msg bad'; msg.textContent = ok ? 'Got it. Your setup checklist will be sent before our call.' : 'That did not go through. Please try again.'; if (ok) form.reset(); };
+      var done = function (ok) { go.disabled = false; msg.className = ok ? 'msg ok' : 'msg bad'; msg.textContent = ok ? 'Got it. Your setup checklist is on its way to your inbox.' : 'That did not go through. Please try again.'; if (ok) form.reset(); };
       try {
-        fetch(API + '/api/portal-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'blueprint', brand: brand, code: code, email: em, website: 'Setup checklist request · ' + co }) })
+        fetch(API + '/api/portal-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'checklist', brand: brand, code: code, company: co, email: em }) })
           .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).then(function (j) { done(!!(j && j.ok)); }, function () {
             // The page can run in a sandbox where a cross-site answer cannot be read. Send it as a plain post instead.
-            fetch((API || 'https://' + host) + '/api/portal-lead', { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step: 'blueprint', brand: brand, code: code, email: em, website: 'Setup checklist request · ' + co }) })
+            fetch((API || 'https://' + host) + '/api/portal-lead', { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step: 'checklist', brand: brand, code: code, company: co, email: em }) })
               .then(function () { done(true); }, function () { done(false); });
           });
       } catch (e) { done(false); }

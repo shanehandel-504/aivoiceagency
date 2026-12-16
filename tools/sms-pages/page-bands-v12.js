@@ -3,7 +3,7 @@
 // This step only trims the first draft: new asset token, no built-in audio controls (Safari logged a
 // Temporal.Duration error from them), the 12-tool list removed, and three wording swaps.
 // Text edits by split/join and index slices only: no regex replacement on HTML, no $ replacement strings.
-const V_OLD = '?v=1215m', V_NEW = '?v=1216a';
+const V_OLD = '?v=1215m', V_NEW = '?v=1216c';
 let page = String(($input.first().json || {}).page || '');
 const swap = (from, to) => { if (from && page.indexOf(from) >= 0) page = page.split(from).join(to); };
 

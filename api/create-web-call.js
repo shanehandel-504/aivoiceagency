@@ -61,7 +61,7 @@ async function handler(req, res) {
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false, error: 'body' }); }
   const slug = String((body && body.slug) || '').toLowerCase().trim();
   if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) return send(res, 400, { ok: false, error: 'bad_slug' });
-  const brand = body.brand === 'aic' || /aichauffeur/.test(origin) ? 'aic' : 'ava';
+  const brand = body.brand === 'aic' || /aichauffeur/.test(origin) ? 'aic' : (body.brand === 'ai100x' || /ai100x/.test(origin) ? 'ai100x' : 'ava');
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (!allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });
