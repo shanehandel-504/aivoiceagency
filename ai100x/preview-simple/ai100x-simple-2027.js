@@ -1,4 +1,4 @@
-/* ai100x.ai /preview-simple/ (Dec 15 2026). Plain browser JavaScript, no libraries.
+/* ai100x.ai live root + /preview-simple/ (Dec 15 2026). Plain browser JavaScript, no libraries.
    1. 5-second callback card  2. recorded-call players  3. question box  4. power tabs  5. tab tools */
 (function () {
   'use strict';
@@ -165,29 +165,29 @@
     var root = $('#nb'); if (!root) return;
     var STORES = ['Milwaukee', 'Waukesha', 'West Bend', 'Madison', 'Green Bay'];
     var CALLERS = {
-      brookfield: { name: 'Brookfield', min: [18, 13, 38, 68, 115], closed: '' },
-      kewaskum: { name: 'Kewaskum', min: [45, 50, 12, 85, 80], closed: '' },
-      sunprairie: { name: 'Sun Prairie', min: [75, 62, 80, 19, 125], closed: '' },
-      wauwatosa: { name: 'Wauwatosa', min: [13, 20, 40, 75, 110], closed: 'Milwaukee' }
+      brookfield: { name: 'Brookfield', min: [18, 13, 38, 68, 115], mi: [12, 8, 32, 68, 122], closed: '' },
+      kewaskum: { name: 'Kewaskum', min: [45, 50, 12, 85, 80], mi: [42, 46, 8, 78, 82], closed: '' },
+      sunprairie: { name: 'Sun Prairie', min: [75, 62, 80, 19, 125], mi: [72, 60, 70, 12, 125], closed: '' },
+      wauwatosa: { name: 'Wauwatosa', min: [13, 20, 40, 75, 110], mi: [7, 14, 34, 73, 115], closed: 'Milwaukee' }
     };
     var mode = '5', who = 'brookfield', rows = $('#nb-rows'), out = $('#nb-out'), clock = $('#nb-clock');
 
     function draw() {
-      var c = CALLERS[who], list = STORES.map(function (s, i) { return { s: s, m: c.min[i], open: s !== c.closed }; });
-      if (mode === '1') list = [{ s: 'Milwaukee', m: c.min[0], open: true }];
+      var c = CALLERS[who], list = STORES.map(function (s, i) { return { s: s, m: c.min[i], d: c.mi[i], open: s !== c.closed }; });
+      if (mode === '1') list = [{ s: 'Milwaukee', m: c.min[0], d: c.mi[0], open: true }];
       list.sort(function (a, b) { return a.m - b.m; });
       var first = list.filter(function (x) { return x.open; })[0];
       rows.textContent = '';
       list.forEach(function (x) {
         var tr = document.createElement('tr'), th = document.createElement('th'), a = document.createElement('td'), b = document.createElement('td');
-        th.scope = 'row'; th.textContent = x.s + ' store'; a.textContent = x.m + ' min';
+        th.scope = 'row'; th.textContent = x.s + ' store'; a.textContent = x.d + ' mi · ' + x.m + ' min';
         b.textContent = !x.open ? 'Closed today' : x === first ? 'Open · offered first' : 'Open';
         if (x === first) tr.className = 'pick';
         tr.appendChild(th); tr.appendChild(a); tr.appendChild(b); rows.appendChild(tr);
       });
       out.textContent = mode === '1'
-        ? 'A ' + c.name + ' caller hears the drive time to your store: ' + first.m + ' minutes.'
-        : 'A ' + c.name + ' caller is offered the ' + first.s + ' store first: ' + first.m + ' minutes away and open.';
+        ? 'A ' + c.name + ' caller hears the drive to your store: ' + first.d + ' miles, ' + first.m + ' minutes.'
+        : 'A ' + c.name + ' caller is offered the ' + first.s + ' store first: ' + first.d + ' miles, ' + first.m + ' minutes away and open.';
     }
     function tick() {
       try { clock.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }) + ' Central Time'; } catch (e) {}
