@@ -27,7 +27,8 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Always **"Live Transfer"**: Level 1 · Instant Live Transfer · Level 2 · Live Transfer With a 10-Second Heads-Up · Level 3 · Smart AI Live Transfer. Never "whisper", a bare "warm transfer" or "handoff".
 - Never in our copy: "AI receptionist", "sample call" (say "recorded call"), "speed-to-lead", "simple", "standard jobs", "API", "locked in", "guaranteed". AVA is "AVA" or "it", never "she" or "her".
 - **Only say what we can do.** Never print what the product does not do. Every claim stays true: no made-up stats, testimonials, ROI or proof.
-- Founder line (AVA + AI100X): 30 years in business · 25 years running high-volume phone rooms.
+- Bio line (AVA + AI100X), word for word: "Built by U.S. Phone-Room Operators — 30 years in business, 25 years running high-volume phone rooms."
+- **PRIVACY RULE (Shane, Dec 16 2026, permanent):** ZERO "Shane Handel" personal full name on public pages, schema, or llms files. No `Person` node and no `founder` name field in JSON-LD. `/shane` stays noindex and shows "Shane · Founder" only. Copyright reads "© 2026 AI Voice Agency". Footers say "Serving All 50 U.S. States"; the Wisconsin city links sit in the closed "Regional Service Hubs +" details; LocalBusiness `areaServed` lists United States first.
 - Phone: 414-240-8930 is the only voice number in public copy. Private numbers never enter the repo.
 
 ## 3 · 0/0 Black-Box Law

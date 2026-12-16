@@ -47,7 +47,7 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - $250 Pro AI Setup Consultation: want a plan first? We show you how to go to the next level.
 - Three Live Transfer options. Level 1 · Instant Live Transfer: AVA connects the caller straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: the caller goes on a short hold with no hold music, your team gets a 10-second heads-up on who is calling and why, then the call connects. If nobody answers, AVA comes back to the caller. The caller is not dropped. Level 3 · Smart AI Live Transfer: AVA reads the whole conversation, works out what matters most for an upset caller, a VIP or a tricky problem, and gives your team a heads-up made for that call before it connects.
 - One company, three sites: AI Voice Agency (https://aivoiceagency.ai) builds AI phone agents for local service businesses. AI Chauffeur (https://aichauffeur.ai) is built for limousine, black car and chauffeured transportation companies. AI100X (https://ai100x.ai) shows owners how to 100X a business with AI: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems and executive command dashboards.
-- Founder: Shane Handel. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
+- Built by U.S. Phone-Room Operators. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
 - One booking page for all three: the 20-minute AVA Discovery Call, https://aivoiceagency.ai/book
 - What owners ask for: an AI phone agent that answers 24/7, an after-hours and overflow answering service, missed call backup for nights and weekends, live calendar booking on the call, a Live Transfer to the team with a 10-second heads-up, and the job in the CRM when the call ends.
 - Our limo and black car product is AI Chauffeur: https://aichauffeur.ai
@@ -186,7 +186,7 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 - Name: AI100X
 - Site: https://ai100x.ai
 - Part of: AI Voice Agency (https://aivoiceagency.ai), Kewaskum, Wisconsin. Sister site: AI Chauffeur (https://aichauffeur.ai), built for limousine, black car and chauffeured transportation companies.
-- Founder: Shane Handel. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
+- Built by U.S. Phone-Room Operators. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
 - Phone: 414-240-8930
 - What we teach and build: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems, and executive command dashboards.
 - Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call.

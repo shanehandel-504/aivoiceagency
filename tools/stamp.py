@@ -148,7 +148,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
       <div class="bfoot-brand">
         <span class="bmark"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</span>
         <p class="bfoot-tag">Any voice. Any business. Answers every call. Books the job.</p>
-        <span class="bfoot-built">Built in Wisconsin</span>
+        <span class="bfoot-built">100% Done-For-You · Serving All 50 U.S. States</span>
       </div>
       <details class="bfoot-col" open>
         <summary>Verticals</summary>
@@ -161,7 +161,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
         </div>
       </details>
       <details class="bfoot-col" open>
-        <summary>Wisconsin</summary>
+        <summary>Regional Service Hubs</summary>
         <div class="bfoot-items">
           <a href="/milwaukee">Milwaukee</a>
           <a href="/madison">Madison</a>
@@ -227,14 +227,16 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
         </div>
       </details>
     </div>
-    <nav class="bfoot-areas" aria-label="Areas we serve">
-      <span class="bfoot-areas-h">Areas we serve</span>
+    <details class="bfoot-hubs" style="text-align:center;margin:0 0 24px">
+      <summary style="display:inline-flex;align-items:center;min-height:48px;cursor:pointer;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:inherit">Regional Service Hubs +</summary>
+      <nav class="bfoot-areas" aria-label="Regional service hubs">
       <a href="/milwaukee">Milwaukee</a>
       <a href="/madison">Madison</a>
       <a href="/green-bay">Green Bay</a>
       <a href="/waukesha">Waukesha</a>
       <a href="/west-bend">West Bend</a>
-    </nav>
+      </nav>
+    </details>
     <div class="bfoot-action">
       <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
       <a class="bf-book" href="/book?brand=ava" data-event="book_click_footer">Book My AVA Discovery Call</a>
@@ -251,7 +253,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
 # WAVE1 pages get it directly above the shared link footer, inside BRIDGE:FOOTER.
 BRAND3 = '''<div class="t27 t27f">
 <section class="band b-obs on-dark f360" aria-label="AI Voice Agency 3-brand footer"><div class="wrap">
-<div class="f360-label">One Wisconsin Operator · Three Focused AI Phone Platforms</div><nav class="f360-brands" aria-label="Our platforms"><a class="f360-card" href="https://aivoiceagency.ai/" aria-current="page"><strong>AI Voice Agency</strong><span>Local Single &amp; Multi-Trade Shops → Hear a 0.4s half-ring emergency call + live <span translate="no">Google Maps</span> service-zone check.</span></a><a class="f360-card" href="https://aichauffeur.ai/"><strong>AI Chauffeur</strong><span>Limo, Charter, Towing &amp; 5–50 Truck Freight Fleets → Test live <span translate="no">Google Maps</span> mileage, tolls, deadhead &amp; 24/7 rate-sheet intake.</span></a><a class="f360-card" href="https://ai100x.ai/"><strong>AI100X</strong><span>Multi-Location Rooms, Solar 48E/TPO &amp; Battery, High Ad Spend → Watch a 5-second ad-lead callback + satellite roof &amp; 15-branch router.</span></a></nav>
+<div class="f360-label">SERVING ALL 50 U.S. STATES · THREE DONE-FOR-YOU AI PHONE PLATFORMS</div><nav class="f360-brands" aria-label="Our platforms"><a class="f360-card" href="https://aivoiceagency.ai/" aria-current="page"><strong>AI Voice Agency</strong><span>Service Businesses, Trades &amp; Offices Nationwide → 100% Done-For-You 24/7 AI phone system that answers missed calls, sets appointments &amp; closes deals.</span></a><a class="f360-card" href="https://aichauffeur.ai/"><strong>AI Chauffeur</strong><span>Limo, Black Car, Charter, Towing &amp; Trucking Fleets Nationwide → Live <span translate="no" style="display:inline">Google Maps</span> mileage, tolls &amp; 24/7 rate-sheet reservations.</span></a><a class="f360-card" href="https://ai100x.ai/"><strong>AI100X</strong><span>For Larger Businesses, Multi-Location Franchises &amp; Call Centers → Appointment-Setting Phone Rooms, AI Auto-Dialers, AI Auto-Attendant &amp; 5-Second Lead Callbacks.</span></a></nav>
 </div></section>
 </div>'''
 FOOTER27 = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + BRAND3 + '\n', 1)

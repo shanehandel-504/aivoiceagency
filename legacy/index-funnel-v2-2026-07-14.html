@@ -32,48 +32,278 @@
 
 <script type="application/ld+json">
 {
-  "@context":"https://schema.org",
-  "@graph":[
-    {"@type":"Organization","@id":"https://aivoiceagency.ai/#org","name":"AI Voice Agency","url":"https://aivoiceagency.ai/","email":"shane@aivoiceagency.ai",
-     "contactPoint":{"@type":"ContactPoint","telephone":"+1-414-240-8930","contactType":"sales","areaServed":"US","availableLanguage":"English"},
-     "sameAs":["https://aichauffeur.ai/","https://ai100x.ai/"]},
-    {"@type":"LocalBusiness","@id":"https://aivoiceagency.ai/#business","name":"AI Voice Agency","url":"https://aivoiceagency.ai/","telephone":"+1-414-240-8930",
-     "description":"Done-for-you AI receptionist for local service businesses. Answers your phone in one ring, 24/7, books appointments, and texts customers.",
-     "address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},
-     "areaServed":[{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Milwaukee"},{"@type":"City","name":"Madison"},{"@type":"City","name":"Green Bay"}],
-     "priceRange":"$497",
-     "makesOffer":[
-      {"@type":"Offer","price":"497","priceCurrency":"USD","description":"One inbound line answered 24/7, after-hours answering, missed-call recovery, booking into your calendar."}
-      ]},
-    {"@type":"WebPage","@id":"https://aivoiceagency.ai/#webpage","url":"https://aivoiceagency.ai/","name":"AI Receptionist for Local Service Businesses | AVA",
-     "isPartOf":{"@id":"https://aivoiceagency.ai/#org"},"primaryImageOfPage":"https://aivoiceagency.ai/assets/og-home.png",
-     "speakable":{"@type":"SpeakableSpecification","cssSelector":["#answer-block"]},"datePublished":"2026-07-07","dateModified":"2026-07-07"},
-    {"@type":"Service","name":"AI Receptionist / Voice Operations","provider":{"@id":"https://aivoiceagency.ai/#org"},
-     "serviceType":"AI phone answering, appointment booking and missed-call recovery for local service businesses",
-     "areaServed":"US","description":"AVA answers inbound calls in one ring, qualifies the caller, books the appointment into your calendar, and texts the customer a confirmation — 24/7."},
-    {"@type":"SoftwareApplication","name":"AVA — AI Receptionist","applicationCategory":"BusinessApplication","operatingSystem":"Cloud",
-     "offers":{"@type":"Offer","price":"497","priceCurrency":"USD","priceValidUntil":"2026-12-31","availability":"https://schema.org/InStock","url":"https://aivoiceagency.ai/"},
-     "description":"Done-for-you AI receptionist for local service businesses. Answers calls, books jobs, texts customers, 24/7. From $497/month."},
-    {"@type":"BreadcrumbList","itemListElement":[
-      {"@type":"ListItem","position":1,"name":"AI Voice Agency","item":"https://aivoiceagency.ai/"},
-      {"@type":"ListItem","position":2,"name":"AI Receptionist","item":"https://aivoiceagency.ai/"}]},
-    {"@type":"FAQPage","mainEntity":[
-      {"@type":"Question","name":"Will it sound like a robot?","acceptedAnswer":{"@type":"Answer","text":"No. Tap play on the demo — that is AVA's real voice, on real sample calls. Decide with your ears. Any voice, any tone, any language is available, including your own cloned voice."}},
-      {"@type":"Question","name":"What happens after hours?","acceptedAnswer":{"@type":"Answer","text":"AVA answers. Nights, weekends and holidays, AVA picks up in one ring, books the appointment into your calendar, texts the customer a confirmation, and flags emergencies to your cell — while your competitor's line goes to voicemail."}},
-      {"@type":"Question","name":"Do I keep my number?","acceptedAnswer":{"@type":"Answer","text":"Yes. AVA answers your existing line — nothing changes for your customers. They call the same number they always have; AVA just makes sure it gets answered."}},
-      {"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"$497 per month, done-for-you. Voice minutes are billed by usage. No contracts, cancel anytime."}},
-      {"@type":"Question","name":"How fast is setup?","acceptedAnswer":{"@type":"Answer","text":"Days, not months. We build AVA around your call flow and handoff rules, you test AVA on a real call, then AVA goes live on your line. You don't touch anything technical."}},
-      {"@type":"Question","name":"What if AVA can't handle a call?","acceptedAnswer":{"@type":"Answer","text":"The Ripcord. A VIP caller, an emergency, or certain trigger words, and AVA hands the call straight to your cell. You can pause AVA or take over any call at any time."}}
-    ]},
-    {"@type":"HowTo","name":"How AVA goes live on your phone line","step":[
-      {"@type":"HowToStep","position":1,"name":"We build AVA around your calls","text":"We map your call flow, handoff rules, and where each request should route."},
-      {"@type":"HowToStep","position":2,"name":"You test AVA on a real call","text":"You call AVA yourself and hear exactly how it will answer your phones."},
-      {"@type":"HowToStep","position":3,"name":"AVA goes live on your line","text":"AVA answers your existing number. You don't touch anything."}]},
-    {"@type":"AudioObject","name":"AVA demo call — HVAC (sample)","description":"Sample inbound call answered by AVA, an AI receptionist, for an HVAC company. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/hvac/full.mp3","encodingFormat":"audio/mpeg","duration":"PT50S","inLanguage":"en-US","transcript":"AVA: Thanks for calling — this is AVA. What's going on with your system? Caller: Yeah, my AC died about an hour ago. It's ninety-one degrees in my house right now. AVA: Ninety-one — that's miserable. Let's get you cooled down fast. Is the unit doing anything at all, or completely dead? Caller: Completely dead. Breaker looks fine, I already checked the— AVA: Got it — dead unit, breaker's good. That's exactly what the tech needs to know. Caller: How much is this gonna run me? AVA: The diagnostic visit is eighty-nine dollars, and it's waived if you go ahead with the repair. First opening is tomorrow at nine A-M — want it? Caller: Yeah. Take it. AVA: Nine A-M — you're booked. I'm texting your confirmation right now — reply to that text if anything changes. AVA: Stay near a fan tonight, Mike. We've got you."},
-    {"@type":"AudioObject","name":"AVA demo call — Plumbing (sample)","description":"Sample inbound call answered by AVA for a plumbing business. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/plumbing/full.mp3","encodingFormat":"audio/mpeg","duration":"PT47S","inLanguage":"en-US","transcript":"AVA: Thanks for calling — this is AVA. How can I help? Caller: My water heater is leaking all over the garage floor. Like, right now. AVA: Okay — you called the right place. Quick check: is it spraying, or seeping from the bottom? Caller: Seeping. I already shut the water off at the— AVA: Perfect — you're ahead of me. That was the exact right move, Sarah. Caller: Can someone come tonight? What's that cost? AVA: Tonight's emergency visit is one-forty-nine. Or seven A-M tomorrow is our standard fifty-nine dollar trip fee. Which works? Caller: Seven's fine. It's contained. AVA: Seven A-M tomorrow, booked. Confirmation text is on its way to you right now. AVA: Keep a couple towels on it tonight — you handled this exactly right."},
-    {"@type":"AudioObject","name":"AVA demo call — Electrical (sample)","description":"Sample inbound call answered by AVA for an electrical business. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/electrical/full.mp3","encodingFormat":"audio/mpeg","duration":"PT47S","inLanguage":"en-US","transcript":"AVA: Thanks for calling — this is AVA. What's the electrical doing? Caller: Breaker in the kitchen keeps tripping. Third time today. AVA: Third time — okay, it's telling on itself. Any burning smell, or warm outlets anywhere? Caller: No, nothing like that. It just— AVA: Good — no smell means no emergency. If that ever changes, that's a nine-one-one first, then us. Caller: So what do you charge to look at it? AVA: Panel-and-circuit inspection is seventy-five, and it's applied to any work we do. I've got Thursday at two P-M open. Caller: Thursday works. AVA: Thursday, two P-M — you're on the schedule. Texting your confirmation now. AVA: Leave that breaker off till we're out, Dave. Better safe."},
-    {"@type":"AudioObject","name":"AVA demo call — Dental (sample)","description":"Sample inbound call answered by AVA for a dental office. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/dental/full.mp3","encodingFormat":"audio/mpeg","duration":"PT42S","inLanguage":"en-US","transcript":"AVA: Thanks for calling the office — this is AVA. How can I help you today? Caller: I've had a toothache since Saturday and it's getting worse. AVA: Ouch — three days is long enough. On a one-to-ten, where's the pain right now? Caller: Like a seven. Does the exam include— AVA: I was just getting there — new-patient exam with X-rays is ninety-five, everything included. Caller: Okay. How soon can I come in? AVA: Tomorrow at eleven-forty. The doctor holds morning slots for pain cases exactly like this. Caller: I'll take it. AVA: Eleven-forty tomorrow — you're booked. Your confirmation text is on its way. AVA: Cold compress tonight, Jess — you're in good hands tomorrow."},
-    {"@type":"AudioObject","name":"AVA demo call — Roofing (sample)","description":"Sample inbound call answered by AVA for a roofing business. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/roofing/full.mp3","encodingFormat":"audio/mpeg","duration":"PT43S","inLanguage":"en-US","transcript":"AVA: Thanks for calling — this is AVA. How can I help? Caller: That storm last night — I've got a water stain on my ceiling that wasn't there yesterday. AVA: Then it found a way in. Is it actively dripping, or just the stain so far? Caller: Just the stain. But rain's coming back Thursday, so— AVA: So we beat Thursday. Smart call. Caller: What's this gonna cost me? AVA: Tarp-out today is two-fifty, credited toward the repair — and the full inspection is free. Crew can be there by four. Caller: Do it. AVA: Tarp crew today by four, inspection Thursday morning — both booked. Texting your confirmation now. AVA: Slide anything valuable out from under that spot, Tom. We're on the way."},{"@type":"AudioObject","name":"AVA demo call — Corporate Car (sample)","description":"Sample inbound call answered by AVA, an AI receptionist, for a corporate car business. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/corporate-car/full.mp3","encodingFormat":"audio/mpeg","duration":"PT49S","inLanguage":"en-US","transcript":"AVA: Thanks for calling — this is AVA. Where can we take you? Caller: I need a car to O'Hare tomorrow, early. My flight's at six A-M. AVA: Early flight — we'll get you there with room to spare. What's the pickup address, and how many riders? Caller: Just me. Downtown, the Prudential building. I already checked and— AVA: Got it — one passenger, Prudential to O'Hare. For a six A-M flight I'd stage the car at three forty-five. Caller: What's that gonna run me? AVA: A sedan to O'Hare is one-ninety, all in — no surge, no surprises. Want me to hold the car? Caller: Yeah, book it. AVA: Three forty-five A-M pickup, booked. Your confirmation and driver details are texting to you now. AVA: Your driver will text when he's out front, Mr. Reyes. Safe travels."},{"@type":"AudioObject","name":"AVA demo call — Med-Spa (sample)","description":"Sample inbound call answered by AVA, an AI receptionist, for a med-spa business. AVA's real voice, sample data.","contentUrl":"https://aivoiceagency.ai/audio/v2/medspa/full.mp3","encodingFormat":"audio/mpeg","duration":"PT49S","inLanguage":"en-US","transcript":"AVA: Thanks for calling — this is AVA. What are you looking to come in for? Caller: Do you do lip filler? I've got a wedding in three weeks and I want to look good. AVA: We do — and three weeks is the perfect runway for filler to settle. Have you had filler with us before? Caller: No, this would be my first time. Is there a consult, or— AVA: There is — your first visit includes a complimentary consult, then treatment the same day if you're comfortable. Caller: Okay. How much is the filler? AVA: Lip filler starts at six-fifty a syringe, and the consult itself is free. I've got Thursday at two P-M open. Caller: Thursday's good. AVA: Thursday, two P-M — you're booked. Your confirmation and prep instructions are on their way by text. AVA: Skip the wine and any blood thinners the day before, Mia — see you Thursday."}
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://aivoiceagency.ai/#org",
+      "name": "AI Voice Agency",
+      "url": "https://aivoiceagency.ai/",
+      "email": "shane@aivoiceagency.ai",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+1-414-240-8930",
+        "contactType": "sales",
+        "areaServed": "US",
+        "availableLanguage": "English"
+      },
+      "sameAs": [
+        "https://aichauffeur.ai/",
+        "https://ai100x.ai/"
+      ]
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://aivoiceagency.ai/#business",
+      "name": "AI Voice Agency",
+      "url": "https://aivoiceagency.ai/",
+      "telephone": "+1-414-240-8930",
+      "description": "Done-for-you AI receptionist for local service businesses. Answers your phone in one ring, 24/7, books appointments, and texts customers.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Kewaskum",
+        "addressRegion": "WI",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "State",
+          "name": "Wisconsin"
+        },
+        {
+          "@type": "City",
+          "name": "Milwaukee"
+        },
+        {
+          "@type": "City",
+          "name": "Madison"
+        },
+        {
+          "@type": "City",
+          "name": "Green Bay"
+        }
+      ],
+      "priceRange": "$497",
+      "makesOffer": [
+        {
+          "@type": "Offer",
+          "price": "497",
+          "priceCurrency": "USD",
+          "description": "One inbound line answered 24/7, after-hours answering, missed-call recovery, booking into your calendar."
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://aivoiceagency.ai/#webpage",
+      "url": "https://aivoiceagency.ai/",
+      "name": "AI Receptionist for Local Service Businesses | AVA",
+      "isPartOf": {
+        "@id": "https://aivoiceagency.ai/#org"
+      },
+      "primaryImageOfPage": "https://aivoiceagency.ai/assets/og-home.png",
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          "#answer-block"
+        ]
+      },
+      "datePublished": "2026-07-07",
+      "dateModified": "2026-07-07"
+    },
+    {
+      "@type": "Service",
+      "name": "AI Receptionist / Voice Operations",
+      "provider": {
+        "@id": "https://aivoiceagency.ai/#org"
+      },
+      "serviceType": "AI phone answering, appointment booking and missed-call recovery for local service businesses",
+      "areaServed": "US",
+      "description": "AVA answers inbound calls in one ring, qualifies the caller, books the appointment into your calendar, and texts the customer a confirmation — 24/7."
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AVA — AI Receptionist",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Cloud",
+      "offers": {
+        "@type": "Offer",
+        "price": "497",
+        "priceCurrency": "USD",
+        "priceValidUntil": "2026-12-31",
+        "availability": "https://schema.org/InStock",
+        "url": "https://aivoiceagency.ai/"
+      },
+      "description": "Done-for-you AI receptionist for local service businesses. Answers calls, books jobs, texts customers, 24/7. From $497/month."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AI Voice Agency",
+          "item": "https://aivoiceagency.ai/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "AI Receptionist",
+          "item": "https://aivoiceagency.ai/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Will it sound like a robot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Tap play on the demo — that is AVA's real voice, on real sample calls. Decide with your ears. Any voice, any tone, any language is available, including your own cloned voice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens after hours?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AVA answers. Nights, weekends and holidays, AVA picks up in one ring, books the appointment into your calendar, texts the customer a confirmation, and flags emergencies to your cell — while your competitor's line goes to voicemail."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I keep my number?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. AVA answers your existing line — nothing changes for your customers. They call the same number they always have; AVA just makes sure it gets answered."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does it cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "$497 per month, done-for-you. Voice minutes are billed by usage. No contracts, cancel anytime."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How fast is setup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Days, not months. We build AVA around your call flow and handoff rules, you test AVA on a real call, then AVA goes live on your line. You don't touch anything technical."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if AVA can't handle a call?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Ripcord. A VIP caller, an emergency, or certain trigger words, and AVA hands the call straight to your cell. You can pause AVA or take over any call at any time."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How AVA goes live on your phone line",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "We build AVA around your calls",
+          "text": "We map your call flow, handoff rules, and where each request should route."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "You test AVA on a real call",
+          "text": "You call AVA yourself and hear exactly how it will answer your phones."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "AVA goes live on your line",
+          "text": "AVA answers your existing number. You don't touch anything."
+        }
+      ]
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — HVAC (sample)",
+      "description": "Sample inbound call answered by AVA, an AI receptionist, for an HVAC company. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/hvac/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT50S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling — this is AVA. What's going on with your system? Caller: Yeah, my AC died about an hour ago. It's ninety-one degrees in my house right now. AVA: Ninety-one — that's miserable. Let's get you cooled down fast. Is the unit doing anything at all, or completely dead? Caller: Completely dead. Breaker looks fine, I already checked the— AVA: Got it — dead unit, breaker's good. That's exactly what the tech needs to know. Caller: How much is this gonna run me? AVA: The diagnostic visit is eighty-nine dollars, and it's waived if you go ahead with the repair. First opening is tomorrow at nine A-M — want it? Caller: Yeah. Take it. AVA: Nine A-M — you're booked. I'm texting your confirmation right now — reply to that text if anything changes. AVA: Stay near a fan tonight, Mike. We've got you."
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — Plumbing (sample)",
+      "description": "Sample inbound call answered by AVA for a plumbing business. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/plumbing/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT47S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling — this is AVA. How can I help? Caller: My water heater is leaking all over the garage floor. Like, right now. AVA: Okay — you called the right place. Quick check: is it spraying, or seeping from the bottom? Caller: Seeping. I already shut the water off at the— AVA: Perfect — you're ahead of me. That was the exact right move, Sarah. Caller: Can someone come tonight? What's that cost? AVA: Tonight's emergency visit is one-forty-nine. Or seven A-M tomorrow is our standard fifty-nine dollar trip fee. Which works? Caller: Seven's fine. It's contained. AVA: Seven A-M tomorrow, booked. Confirmation text is on its way to you right now. AVA: Keep a couple towels on it tonight — you handled this exactly right."
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — Electrical (sample)",
+      "description": "Sample inbound call answered by AVA for an electrical business. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/electrical/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT47S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling — this is AVA. What's the electrical doing? Caller: Breaker in the kitchen keeps tripping. Third time today. AVA: Third time — okay, it's telling on itself. Any burning smell, or warm outlets anywhere? Caller: No, nothing like that. It just— AVA: Good — no smell means no emergency. If that ever changes, that's a nine-one-one first, then us. Caller: So what do you charge to look at it? AVA: Panel-and-circuit inspection is seventy-five, and it's applied to any work we do. I've got Thursday at two P-M open. Caller: Thursday works. AVA: Thursday, two P-M — you're on the schedule. Texting your confirmation now. AVA: Leave that breaker off till we're out, Dave. Better safe."
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — Dental (sample)",
+      "description": "Sample inbound call answered by AVA for a dental office. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/dental/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT42S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling the office — this is AVA. How can I help you today? Caller: I've had a toothache since Saturday and it's getting worse. AVA: Ouch — three days is long enough. On a one-to-ten, where's the pain right now? Caller: Like a seven. Does the exam include— AVA: I was just getting there — new-patient exam with X-rays is ninety-five, everything included. Caller: Okay. How soon can I come in? AVA: Tomorrow at eleven-forty. The doctor holds morning slots for pain cases exactly like this. Caller: I'll take it. AVA: Eleven-forty tomorrow — you're booked. Your confirmation text is on its way. AVA: Cold compress tonight, Jess — you're in good hands tomorrow."
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — Roofing (sample)",
+      "description": "Sample inbound call answered by AVA for a roofing business. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/roofing/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT43S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling — this is AVA. How can I help? Caller: That storm last night — I've got a water stain on my ceiling that wasn't there yesterday. AVA: Then it found a way in. Is it actively dripping, or just the stain so far? Caller: Just the stain. But rain's coming back Thursday, so— AVA: So we beat Thursday. Smart call. Caller: What's this gonna cost me? AVA: Tarp-out today is two-fifty, credited toward the repair — and the full inspection is free. Crew can be there by four. Caller: Do it. AVA: Tarp crew today by four, inspection Thursday morning — both booked. Texting your confirmation now. AVA: Slide anything valuable out from under that spot, Tom. We're on the way."
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — Corporate Car (sample)",
+      "description": "Sample inbound call answered by AVA, an AI receptionist, for a corporate car business. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/corporate-car/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT49S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling — this is AVA. Where can we take you? Caller: I need a car to O'Hare tomorrow, early. My flight's at six A-M. AVA: Early flight — we'll get you there with room to spare. What's the pickup address, and how many riders? Caller: Just me. Downtown, the Prudential building. I already checked and— AVA: Got it — one passenger, Prudential to O'Hare. For a six A-M flight I'd stage the car at three forty-five. Caller: What's that gonna run me? AVA: A sedan to O'Hare is one-ninety, all in — no surge, no surprises. Want me to hold the car? Caller: Yeah, book it. AVA: Three forty-five A-M pickup, booked. Your confirmation and driver details are texting to you now. AVA: Your driver will text when he's out front, Mr. Reyes. Safe travels."
+    },
+    {
+      "@type": "AudioObject",
+      "name": "AVA demo call — Med-Spa (sample)",
+      "description": "Sample inbound call answered by AVA, an AI receptionist, for a med-spa business. AVA's real voice, sample data.",
+      "contentUrl": "https://aivoiceagency.ai/audio/v2/medspa/full.mp3",
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT49S",
+      "inLanguage": "en-US",
+      "transcript": "AVA: Thanks for calling — this is AVA. What are you looking to come in for? Caller: Do you do lip filler? I've got a wedding in three weeks and I want to look good. AVA: We do — and three weeks is the perfect runway for filler to settle. Have you had filler with us before? Caller: No, this would be my first time. Is there a consult, or— AVA: There is — your first visit includes a complimentary consult, then treatment the same day if you're comfortable. Caller: Okay. How much is the filler? AVA: Lip filler starts at six-fifty a syringe, and the consult itself is free. I've got Thursday at two P-M open. Caller: Thursday's good. AVA: Thursday, two P-M — you're booked. Your confirmation and prep instructions are on their way by text. AVA: Skip the wine and any blood thinners the day before, Mia — see you Thursday."
+    }
   ]
 }
 </script>
