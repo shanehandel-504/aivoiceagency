@@ -319,3 +319,17 @@ html.js .s27 .panel:not(.is-on){display:none}
 @media (min-width:640px){.s27 .hero .pbar{font-size:14px}}
 @media (min-width:900px){.s27 .hd .tel{font-size:16px;padding:0 10px}.s27 .hero{padding:72px 0 88px}.s27 .hero .eye{font-size:13px}.s27 .hero .pbar{display:inline-block;margin-top:22px;padding:12px 22px;font-size:15px}.s27 .hero .pbar b{font-size:22px}.s27 .hero-b{align-self:center;gap:12px}.s27 .hero-b .btn.full{min-height:54px;font-size:17px}.s27 .cbd>summary{font-size:16px}.s27 .cbx .ck{font-size:13px;margin-top:10px}.s27 .jobs+.price{margin-top:18px;padding:22px}.s27 .jobs+.price ul{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.s27 .hd{transition:none}}
+
+/* Dec 16 2026: price-card shine (matches the after-call page price card) */
+.s27 #price,.s27 #start .card.close{--w:#090B0F;--k:#FFFFFF;--body:#DDE1E8;background:#090B0F;color:#FFFFFF;border:1px solid #F0281D;box-shadow:0 0 24px rgba(240,40,29,.5)}
+.s27 #start .card.close{border-color:#FF8F82;box-shadow:0 0 0 1px #F0281D,0 0 24px rgba(255,214,208,.6),inset 0 0 24px rgba(240,40,29,.2)}
+.s27 #price li::before{background:#F0281D}
+.s27 #price .shine-cta,.s27 #start .close .btn.line{background:#FFFFFF;border-color:#FFFFFF;color:#090B0F;font-weight:800;box-shadow:0 0 0 1px #FF8F82,0 0 24px rgba(240,40,29,.6)}
+.s27 #price .shine-cta:hover,.s27 #start .close .btn.line:hover{background:#FFE9E6;border-color:#FFE9E6;color:#090B0F}
+.s27 #price .shine-cta{margin-top:12px;width:100%}
+.s27 #start .close .btn:not(.crim):not(.line){background:#A3190E;border-color:#A3190E;color:#FFFFFF}
+.s27 #start .close .btn:not(.crim):not(.line):hover{background:#FFFFFF;border-color:#FFFFFF;color:#090B0F}
+.s27 #start .close .btn.crim{background:transparent;border-color:#FFFFFF;color:#FFFFFF}
+.s27 #start .close .btn.crim:hover{background:#FFFFFF;color:#090B0F}
+.s27 #start .close .bio{border-top-color:rgba(255,255,255,.28)}
+@media (min-width:900px){.s27 #price .shine-cta{width:auto}}

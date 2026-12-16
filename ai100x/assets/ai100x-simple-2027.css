@@ -332,3 +332,16 @@ main .band,.ft{margin:0;border:0}
 @media (min-width:768px){.pbar{display:inline-block;font-size:15px;padding:12px 22px}.pbar b{font-size:22px}.navy .price .ticks{grid-template-columns:1fr 1fr 1fr;gap:12px 24px}.hero.cmd .cb-h{font-size:20px}.hero.cmd .consent{font-size:13px}.hd-tel{font-size:16px;padding:0 6px}}
 @media (min-width:1024px){.hero.cmd{padding:72px 0 88px}.hero.cmd .hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);align-items:center}.navy .price{margin-top:24px}}
 @media (prefers-reduced-motion:reduce){.hd{transition:none}}
+
+/* Dec 16 2026: price-card shine (matches the after-call page price card) */
+#price.card,#start .card.closer{--white:#071122;--ink:#FFFFFF;--ink-2:#C9D6EA;background:#071122;color:#FFFFFF;border:1px solid #0052FF;box-shadow:0 0 24px rgba(0,82,255,.6)}
+#start .card.closer{border-color:#A9C4FF;box-shadow:0 0 0 1px #0052FF,0 0 24px rgba(214,227,255,.65),inset 0 0 24px rgba(0,82,255,.25)}
+#price .ticks li::before{border-color:#A9C4FF}
+#price .shine-cta,#start .closer .shine-cta{background:#FFFFFF;border-color:#FFFFFF;color:#071122;font-weight:800;box-shadow:0 0 0 1px #A9C4FF,0 0 24px rgba(0,82,255,.7)}
+#price .shine-cta:hover,#start .closer .shine-cta:hover{background:#E6EEFF;border-color:#E6EEFF;color:#071122}
+#price .shine-cta{margin-top:16px;width:100%}
+#start .closer .btn-cobalt{background:#0043D1;border-color:#0043D1;color:#FFFFFF}
+#start .closer .btn-navy,#start .closer .btn-line{background:transparent;border-color:#A9C4FF;color:#FFFFFF}
+#start .closer .bio{border-top-color:rgba(255,255,255,.28)}
+#start .closer .badge{background:#071122;color:#FFFFFF}
+@media (min-width:900px){#price .shine-cta{width:auto}}

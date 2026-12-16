@@ -194,7 +194,7 @@
     var price = el('div', 'price');
     add(price, el('p', 'big', '$497/month + talk time'), el('p', 'terms', 'Month to month · Keep your existing phone number · Basic Dashboard included free · One-time setup scoped on your call'));
     var acts = el('div', 'acts');
-    var cta = el('a', 'cta', 'Book Your Discovery Call · 1:00 PM – 7:00 PM CT'); cta.href = bookUrl; cta.setAttribute('data-event', 'book_click_textpage');
+    var cta = el('a', 'cta', 'Book Your Discovery Call'); cta.href = bookUrl; cta.setAttribute('data-event', 'book_click_textpage');
     var call = el('a', 'call', 'Tap to call ' + B.phone); call.href = 'tel:' + B.tel; call.setAttribute('data-event', 'tel_tap_textpage');
     add(acts, cta, call); add(price, acts, el('p', 'consult', '$250 Pro AI Setup Consultation'));
     var foot = el('footer', 'foot'); var nav = el('nav'); nav.setAttribute('aria-label', 'Our three brands');

@@ -126,7 +126,7 @@
   (function () {
     var form = $('#askf'); if (!form) return;
     var box = $('#askq'), out = $('#ask-out'), tpl = $('#ask-tpl'), busy = false;
-    var BACKUP = 'Our live line can answer that right now. Call ' + LINE + ', or book a Discovery Call between 1:00 PM and 7:00 PM CT.';
+    var BACKUP = 'Our live line can answer that right now. Call ' + LINE + ', or book a Discovery Call.';
 
     function card(q, text) {
       var node = tpl.content.cloneNode(true);
