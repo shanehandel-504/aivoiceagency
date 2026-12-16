@@ -7,6 +7,23 @@
   var BRAND = 'ai100x', TEL = '+14142408930', LINE = '(414) 240-8930';
   var OPENED = Date.now();
 
+  /* ---------- 0. Header: hides on scroll down, comes back on scroll up ---------- */
+  (function () {
+    var hd = $('#hd'); if (!hd) return;
+    var lastY = Math.max(0, window.pageYOffset || 0), queued = false;
+    function paint() {
+      queued = false;
+      var y = Math.max(0, window.pageYOffset || 0), dy = y - lastY;
+      if (y <= 16) { hd.classList.remove('is-hid', 'is-line'); lastY = y; return; }
+      if (Math.abs(dy) < 8) return;
+      if (dy > 0 && y > 64) { hd.classList.add('is-hid'); hd.classList.remove('is-line'); }
+      else if (dy < 0) { hd.classList.remove('is-hid'); hd.classList.add('is-line'); }
+      lastY = y;
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+    hd.addEventListener('focusin', function () { hd.classList.remove('is-hid'); });
+  })();
+
   /* ---------- 1. Callback card ---------- */
   (function () {
     var form = $('#callback'); if (!form) return;

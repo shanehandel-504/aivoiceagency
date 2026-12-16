@@ -59,14 +59,13 @@ body.s27{margin:0;background:var(--w);color:var(--k);font-family:var(--sans);fon
 
 /* header */
 .s27 .hd{position:sticky;top:0;z-index:40;background:var(--w);border-bottom:1px solid var(--k)}
-.s27 .hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;height:53px;padding:0 12px}
+.s27 .hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;height:54px;padding:0 12px}
 .s27 .hd-l{min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;text-decoration:none}
 .s27 .mark{font-size:12px;line-height:1.15;font-weight:800;letter-spacing:.04em;white-space:nowrap;color:var(--k)}
 .s27 .live{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:1.15;font-weight:700;letter-spacing:.02em;color:var(--k);white-space:nowrap}
 .s27 .dot{width:8px;height:8px;border-radius:50%;background:var(--em);flex:none}
 .s27 .hd-r{display:flex;align-items:center;gap:6px;flex:none}
 .s27 .hd .btn{min-height:44px;padding:8px 10px;font-size:13px;white-space:nowrap}
-.s27 .hd .cw{display:none}
 
 /* band 1 */
 .s27 .hero{padding:10px 0 36px}
@@ -231,8 +230,8 @@ html.js .s27 .panel:not(.is-on){display:none}
   .s27 .dot{animation:s27p 1.8s ease-in-out infinite}
   @keyframes s27p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 }
-@media (max-width:639px){.s27 .cb .btn{font-size:clamp(13px,3.9vw,15px);white-space:nowrap;padding-left:6px;padding-right:6px}.s27 h1{font-size:clamp(22px,6.3vw,60px)}.s27 .sub{font-size:14px;line-height:1.35;margin-top:6px}.s27 .hero{padding-top:8px}.s27 .hero-g{gap:8px}.s27 .price{padding:10px 16px}.s27 .price ul{margin-top:6px;gap:3px 12px}.s27 .cb{padding:10px 16px}.s27 .hero-a .btn.line{font-size:14px;white-space:nowrap;padding-left:8px;padding-right:8px}}
-@media (min-width:420px){.s27 .hd .cw{display:inline}.s27 .hd .btn{padding:8px 14px}}
+@media (max-width:639px){.s27 .cb .btn{font-size:clamp(13px,3.9vw,15px);white-space:nowrap;padding-left:6px;padding-right:6px}.s27 h1{font-size:clamp(22px,6.3vw,60px)}.s27 .sub{font-size:14px;line-height:1.35;margin-top:6px}.s27 .hero{padding-top:18px}.s27 .hero-g{gap:14px}.s27 .price{padding:10px 16px}.s27 .price ul{margin-top:6px;gap:3px 12px}.s27 .cb{padding:10px 16px}.s27 .hero-a .btn.line{font-size:14px;white-space:nowrap;padding-left:8px;padding-right:8px}}
+@media (min-width:420px){.s27 .hd .btn{padding:8px 14px}}
 @media (min-width:640px){
   .s27 .pills{grid-template-columns:repeat(3,1fr)}
   .s27 .acts.row{grid-template-columns:repeat(3,1fr)}
@@ -247,7 +246,7 @@ html.js .s27 .panel:not(.is-on){display:none}
 @media (min-width:900px){
   :root{--pad:32px}
   .s27 .band{padding:88px 0}
-  .s27 .hd .wrap{height:63px;padding:0 var(--pad)}
+  .s27 .hd .wrap{height:64px;padding:0 var(--pad)}
   .s27 .hd-l{flex-direction:row;align-items:center;gap:14px}
   .s27 .mark{font-size:15px}
   .s27 .hd .btn{font-size:15px;padding:10px 18px}
@@ -282,49 +281,41 @@ html.js .s27 .panel:not(.is-on){display:none}
   .s27 .ft{padding:56px 0 36px}
 }
 
-/* Dec 16 2026 · Band 1: one price bar + compact 5-second callback bar. Full price card sits in Band 2. */
-.s27 .hero p.pbar{margin-top:10px;padding:10px 14px;background:var(--k);color:var(--w);border-left:5px solid var(--v);border-radius:10px;font-size:12px;line-height:1.35;font-weight:700}
-.s27 .hero p.pbar b{display:block;font-size:20px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:var(--w)}
-.s27 .hero p.pbar span{color:var(--w)}
-.s27 .hero p.pbar .pi{white-space:nowrap}
-.s27 .hero p.pbar .sp{display:none}
-.s27 .cb-l{display:block;font-size:16px;line-height:1.2;font-weight:800;color:var(--k);cursor:pointer}
-.s27 .cb-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
-.s27 .cb .cb-r .btn{margin-top:0;white-space:nowrap;padding:10px 16px;font-size:15px}
-.s27 .cbx .ck{margin-top:6px;min-height:0;font-size:12px;line-height:1.3}
-.s27 .jobs+.price{margin-top:14px;padding:16px}
-@media (min-width:640px){.s27 .hero p.pbar{font-size:14px}}
-@media (min-width:900px){.s27 .hero p.pbar{margin-top:22px;padding:14px 18px;font-size:15px}.s27 .hero p.pbar b{font-size:28px}.s27 .hero-b{align-self:center}.s27 .cb-l{font-size:19px}.s27 .cbx .ck{font-size:13px;margin-top:10px}.s27 .hero-b .btn.full{min-height:54px;font-size:17px}.s27 .jobs+.price{margin-top:18px;padding:22px}.s27 .jobs+.price ul{grid-template-columns:repeat(3,1fr)}}
-
-/* Dec 16 2026 · CEO cleanup wave: Warm Stone Daylight tops, light bands, one dark spotlight card (Hear block). */
-.s27{--v:#C81E14}
-.s27 .hd{background:#F7F7F4}
-.s27 .b-w{background:#F7F7F4}
-.s27 main .band{border-top:1px solid #E2E0D8}
-.s27 main .band.hero{border-top:0}
-.s27 .b-v{background:#FFFFFF}
-.s27 .card.c-w{background:#FFFFFF}
-.s27 main .band.b-k{--w:#090B0F;--k:#EEEDE7;--k2:#FFFFFF;--soft:#2B3340;--kline:#D6D3CA;background:#EEEDE7;color:#090B0F}
-.s27 main .band.b-k .card.c-w,.s27 main .band.b-k .in{background:#FFFFFF;color:#090B0F}
-.s27 main .band.b-k .price b.amt,.s27 main .band.b-k .card.c-w li{color:#090B0F}
-.s27 main .band.b-k .card.c-w li{color:#2B3340}
-.s27 main .band.b-k .btn.crim,.s27 main .band.b-k .btn.crim:hover{color:#FFFFFF}
-.s27 main .band.b-k .btn.crim:hover{background:#090B0F;border-color:#090B0F}
-.s27 main .band.b-k .btn:not(.crim):not(.line){color:#FFFFFF}
-.s27 main .band.b-k .chip[aria-pressed="true"],.s27 main .band.b-k .links a:hover,.s27 main .band.b-k .btn.line:hover{color:#FFFFFF}
-.s27 main .band.b-k .map,.s27 main .band.b-k .map-top,.s27 main .band.b-k .map figcaption{background:#FFFFFF;color:#090B0F}
-.s27 main .band.b-k .zone-tag{color:#090B0F}
-.s27 main .band.b-k .tab{background:#FFFFFF;color:#2B3340}
-.s27 main .band.b-k .tab[aria-selected="true"]{background:#090B0F;color:#FFFFFF}
-.s27 .hero p.pbar{background:#FFFFFF;color:#090B0F;border:1.5px solid #090B0F;border-left:5px solid var(--v);border-radius:999px;padding:8px 16px}
-.s27 .hero p.pbar b{display:inline;font-size:17px;color:#090B0F}
-.s27 .hero p.pbar span{color:#2B3340}
-.s27 .hero p.pbar .sp{display:inline}
+/* Dec 16 2026 PM · Six hard-split full-bleed bands: white / jet / vermilion / white / jet / vermilion, then the jet footer.
+   Band 1 is the light airy top. The header is borderless at the top, hides on scroll down and returns on scroll up. */
+.s27 main .band,.s27 .ft{margin:0;border:0}
+.s27 .hd{border-bottom:0;box-shadow:none;transform:translateY(0);transition:transform 220ms cubic-bezier(0.22,1,0.36,1);will-change:transform}
+.s27 .hd.is-hid{transform:translateY(-100%)}
+.s27 .hd.is-line{box-shadow:0 1px 0 var(--line)}
+.s27 .mark{font-variant-numeric:tabular-nums}
+.s27 .hd .tel{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;line-height:1.2;font-weight:700;color:var(--k);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.s27 .hd .tel:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.s27 .hd .btn.bk{white-space:nowrap}
+.s27 .hero .eye{display:block;padding:0;border:0;border-radius:0;background:none;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ph)}
+.s27 .hero .pbar{display:block;margin-top:12px;padding:10px 16px;background:var(--w);color:var(--k);border:1.5px solid var(--k);border-left:5px solid var(--v);border-radius:16px;font-size:12px;line-height:1.4;font-weight:700;text-decoration:none}
+.s27 .hero .pbar b{font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--k)}
+.s27 .hero .pbar span{color:var(--body)}
+.s27 .hero .pbar .pi{white-space:nowrap}
+.s27 .hero .pbar:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.s27 .hero-b .btn.full{white-space:nowrap}
 .s27 .cbd{margin-top:2px}
-.s27 .cbd>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;font-size:15px;line-height:1.3;font-weight:700;color:#090B0F;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.s27 .cbd>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;font-size:15px;line-height:1.3;font-weight:700;color:var(--k);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .s27 .cbd>summary::-webkit-details-marker{display:none}
 .s27 .cbd .cbd-i{display:inline-block;transition:transform .16s;text-decoration:none}
 .s27 .cbd[open] .cbd-i{transform:rotate(90deg)}
 .s27 .cbd .cb{margin-top:6px}
-.s27 .cb-l{font-size:14px}
-@media (min-width:900px){.s27 .hero p.pbar{border-radius:999px;padding:12px 22px}.s27 .hero p.pbar b{font-size:22px}.s27 .hero{padding:72px 0 88px}.s27 .hero-b{gap:12px}.s27 .cbd>summary{font-size:16px}}
+.s27 .cb-l{display:block;font-size:14px;line-height:1.2;font-weight:800;color:var(--k);cursor:pointer}
+.s27 .cb-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.s27 .cb .cb-r .btn{margin-top:0;white-space:nowrap;padding:10px 16px;font-size:15px}
+.s27 .cbx .ck{margin-top:6px;min-height:0;font-size:12px;line-height:1.3}
+.s27 .jobs+.price{margin-top:14px;padding:16px}
+.s27 .whale{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.s27 .whale b{flex-basis:100%;font-size:15px;line-height:1.3;color:var(--k)}
+.s27 .whale a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 16px;border:1.5px solid var(--k);border-radius:999px;background:var(--w);color:var(--k);font-size:15px;line-height:1.2;font-weight:700;text-decoration:none}
+.s27 .whale a:hover{background:var(--k);color:var(--w)}
+.s27 .hub{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:15px}
+.s27 .hub b{flex-basis:100%;color:var(--k)}
+.s27 .hub a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--k);text-underline-offset:4px}
+@media (min-width:640px){.s27 .hero .pbar{font-size:14px}}
+@media (min-width:900px){.s27 .hd .tel{font-size:16px;padding:0 10px}.s27 .hero{padding:72px 0 88px}.s27 .hero .eye{font-size:13px}.s27 .hero .pbar{display:inline-block;margin-top:22px;padding:12px 22px;font-size:15px}.s27 .hero .pbar b{font-size:22px}.s27 .hero-b{align-self:center;gap:12px}.s27 .hero-b .btn.full{min-height:54px;font-size:17px}.s27 .cbd>summary{font-size:16px}.s27 .cbx .ck{font-size:13px;margin-top:10px}.s27 .jobs+.price{margin-top:18px;padding:22px}.s27 .jobs+.price ul{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.s27 .hd{transition:none}}
