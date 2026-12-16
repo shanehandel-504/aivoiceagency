@@ -5,9 +5,9 @@
 @font-face{font-family:"Geist";src:url("/preview-unified/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --ice:#F0F5FC; --navy:#071122; --cobalt:#0052FF; --cobalt-btn:#0047D6; --white:#FFFFFF;
+  --ice:#F0F5FC; --navy:#071122; --cobalt:#0052FF; --cobalt-btn:#0043D1; --white:#FFFFFF;
   --ink:#071122; --ink-2:#2B3A55; --on-navy:#F0F5FC; --on-navy-2:#C9D6EA; --sky:#A9C4FF;
-  --emerald:#16A34A; --err:#A3001B;
+  --emerald:#16A34A; --emerald-deep:#047857; --crimson:#E62E3D; --err:#A3001B;
   --r:2px; --pad:16px;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -67,7 +67,16 @@ h4{font-size:17px;line-height:1.3;font-weight:700}
 .hd{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--cobalt);height:54px}
 .hd-in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px}
 .hd-brand{display:flex;flex-direction:column;justify-content:center;min-height:44px;min-width:44px;text-decoration:none;color:var(--ink);line-height:1.05}
-.wm{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.wm{display:inline-flex;align-items:baseline;font-size:20px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 0;white-space:nowrap}
+.wm-a{color:var(--navy)}
+.wm-b{color:var(--cobalt-btn);margin-left:2px}
+.badge{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 12px;border:2px solid var(--navy);border-radius:var(--r);background:var(--white);color:var(--ink);font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1.3}
+.badge i{flex:none;width:10px;height:10px;border-radius:50%}
+.badge.crimson{border-color:var(--crimson)}
+.badge.crimson i{background:var(--crimson)}
+.badge.emerald{border-color:var(--emerald-deep)}
+.badge.emerald i{background:var(--emerald-deep)}
+@media (prefers-reduced-motion:no-preference){.badge i{animation:pulse 1.8s ease-in-out infinite}}
 .live{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--emerald)}
 @media (prefers-reduced-motion:no-preference){.live i{animation:pulse 1.8s ease-in-out infinite}}
