@@ -71,6 +71,7 @@
       var a = e.target.closest ? e.target.closest('[data-cb-jump]') : null;
       if (!a) return;
       e.preventDefault();
+      var dd = document.getElementById('cbd'); if (dd) dd.open = true;
       form.scrollIntoView({ block: 'center' });
       setTimeout(function () { try { (name && !name.value ? name : tel).focus({ preventScroll: true }); } catch (x) {} }, 350);
     });
