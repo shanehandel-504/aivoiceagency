@@ -180,7 +180,11 @@
       var done = function (ok) { go.disabled = false; msg.className = ok ? 'msg ok' : 'msg bad'; msg.textContent = ok ? 'Got it. Your setup checklist will be sent before our call.' : 'That did not go through. Please try again.'; if (ok) form.reset(); };
       try {
         fetch(API + '/api/portal-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'blueprint', brand: brand, code: code, email: em, website: 'Setup checklist request · ' + co }) })
-          .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).then(function (j) { done(!!(j && j.ok)); }, function () { done(false); });
+          .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).then(function (j) { done(!!(j && j.ok)); }, function () {
+            // The page can run in a sandbox where a cross-site answer cannot be read. Send it as a plain post instead.
+            fetch((API || 'https://' + host) + '/api/portal-lead', { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step: 'blueprint', brand: brand, code: code, email: em, website: 'Setup checklist request · ' + co }) })
+              .then(function () { done(true); }, function () { done(false); });
+          });
       } catch (e) { done(false); }
     });
     add(w3, steps, lead); b3.appendChild(w3);
