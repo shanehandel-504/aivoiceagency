@@ -45,7 +45,6 @@ CANONICAL_ORG = {
     "url": "https://aivoiceagency.ai/",
     "telephone": "+1-414-240-8930",
     "description": "AI receptionist for local service businesses. Answers every call 24/7 and books the job.",
-    "founder": {"@type": "Person", "name": "Shane Handel"},
     "address": {
         "@type": "PostalAddress",
         "addressLocality": "Kewaskum",

@@ -10,7 +10,7 @@
 #   <script type="application/ld+json">{"@context":...,"@graph":[...]}</script>
 #   <!-- /ENTITY:GRAPH -->
 #
-# The graph inside is THE GRAPH below, the same five nodes on every page of
+# The graph inside is THE GRAPH below, the same four nodes on every page of
 # aivoiceagency.ai, aichauffeur.ai and ai100x.ai. One difference by host: a page
 # prints only its own brand's phone and email (never cross phone numbers), so
 # the AVA line never appears on aichauffeur.ai and the limo line never on the
@@ -21,9 +21,9 @@
 #   Organization   AI100X            (parentOrganization = AI Voice Agency)
 #   LocalBusiness  AI Voice Agency, Kewaskum WI, service-area form: city and
 #                  state only, no street and no box (Shane, Dec 11 2026)
-#   Person         Shane Handel, founder
+#   (Dec 16 2026, Shane: no Person node and no founder field. Zero personal full name in schema.)
 #
-# The region is the ONLY place these five nodes live. Any older copy of one of
+# The region is the ONLY place these four nodes live. Any older copy of one of
 # them elsewhere on the page (an Organization node inside a page @graph, the
 # Dec 11 LocalBusiness node on the homepage and the five city hubs, a
 # standalone Organization block) is cut out; every other node on the page
@@ -69,7 +69,6 @@ GBP_SHARE_LINK = "GBP_SHARE_LINK_TOKEN"      # 5.0-star Google Business Profile 
 WIKIDATA_QID_1 = "WIKIDATA_QID_1_TOKEN"      # AI Voice Agency
 WIKIDATA_QID_2 = "WIKIDATA_QID_2_TOKEN"      # AI Chauffeur
 WIKIDATA_QID_3 = "WIKIDATA_QID_3_TOKEN"      # AI100X
-WIKIDATA_QID_4 = "WIKIDATA_QID_4_TOKEN"      # Shane Handel
 
 
 def gbp():
@@ -132,7 +131,6 @@ GRAPH = [
             "AI phone agents for limousine and black car companies",
             "5-second callbacks for new ad leads",
         ],
-        "founder": {"@id": FOUNDER_ID},
         "brand": [
             {"@type": "Brand", "name": "AVA", "url": "https://aivoiceagency.ai"},
             {"@type": "Brand", "name": "AI Chauffeur", "url": "https://aichauffeur.ai"},
@@ -167,7 +165,6 @@ GRAPH = [
         "telephone": "+1-414-775-0019",
         "email": "dispatch@aichauffeur.ai",
         "address": ADDRESS,
-        "founder": {"@id": FOUNDER_ID},
         "parentOrganization": {"@id": AVA_ID},
         "sameAs": [
             "https://aivoiceagency.ai",
@@ -175,7 +172,6 @@ GRAPH = [
             "https://www.instagram.com/aichauffeur",
             "https://www.youtube.com/@aichauffeur",
             "https://www.facebook.com/profile.php?id=61595146328236",
-            "https://www.tiktok.com/@shanehandel",
         ] + wikidata(WIKIDATA_QID_2),
     },
     {
@@ -189,7 +185,6 @@ GRAPH = [
         ),
         "telephone": "+1-414-240-8930",
         "address": ADDRESS,
-        "founder": {"@id": FOUNDER_ID},
         "parentOrganization": {"@id": AVA_ID},
         "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3),
     },
@@ -206,33 +201,11 @@ GRAPH = [
         ),
         "priceRange": "$497/month + talk time",
         "address": ADDRESS,
-        "areaServed": [{"@type": "State", "name": "Wisconsin"}]
+        "areaServed": [{"@type": "Country", "name": "United States"}, {"@type": "State", "name": "Wisconsin"}]
         + [{"@type": "City", "name": c} for c in WI_CITIES],
-        "founder": {"@id": FOUNDER_ID},
         "parentOrganization": {"@id": AVA_ID},
         "sameAs": AVA_SOCIAL + gbp(),
         **({"hasMap": GBP_SHARE_LINK} if gbp() else {}),
-    },
-    {
-        "@type": "Person",
-        "@id": FOUNDER_ID,
-        "name": "Shane Handel",
-        "jobTitle": "Founder",
-        "description": (
-            "Founder of AI Voice Agency, AI Chauffeur and AI100X, based in Wisconsin. 30 years "
-            "in business, about 25 running phone rooms, and 14 years with a 25-car limo company."
-        ),
-        "url": FOUNDER_ID,
-        "homeLocation": {
-            "@type": "Place",
-            "address": {"@type": "PostalAddress", "addressRegion": "WI", "addressCountry": "US"},
-        },
-        "worksFor": {"@id": AVA_ID},
-        "sameAs": [
-            "https://www.linkedin.com/in/shane-handel",
-            "https://www.facebook.com/shanehandel",
-            "https://x.com/HandelShane",
-        ] + wikidata(WIKIDATA_QID_4),
     },
 ]
 

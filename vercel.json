@@ -25,7 +25,7 @@
     { "source": "/js/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/css/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
-    { "source": "/assets/shane-handel.vcf", "headers": [{ "key": "Content-Type", "value": "text/vcard; charset=utf-8" }, { "key": "Cache-Control", "value": "public, max-age=300" }] },
+    { "source": "/assets/shane.vcf", "headers": [{ "key": "Content-Type", "value": "text/vcard; charset=utf-8" }, { "key": "Cache-Control", "value": "public, max-age=300" }] },
     { "source": "/preview-orb-video", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/preview-orb-video/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/tanya-boruch", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
@@ -57,6 +57,7 @@
     { "source": "/sunburst/", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] }
   ],
   "redirects": [
+    { "source": "/assets/shane-handel.vcf", "destination": "/assets/shane.vcf", "permanent": true },
     { "source": "/pinnacle", "destination": "https://aichauffeur.ai/pinnacle", "permanent": false },
     { "source": "/pinnacle/", "destination": "https://aichauffeur.ai/pinnacle", "permanent": false },
     { "source": "/landjet", "destination": "https://aichauffeur.ai/landjet", "permanent": false },

@@ -284,7 +284,7 @@ def graph(url, title, desc, service_name, service_desc, faqs, crumb):
         '@context': 'https://schema.org',
         '@graph': [
             {'@type': 'Organization', '@id': ORG, 'name': 'AI Voice Agency', 'url': BASE, 'telephone': '+1-414-240-8930',
-             'logo': BASE + '/og-image.png', 'founder': {'@id': BASE + '/#founder'},
+             'logo': BASE + '/og-image.png',
              'sameAs': ['https://aichauffeur.ai/', 'https://ai100x.ai/', 'https://www.facebook.com/AIVoiceAgency',
                         'https://www.instagram.com/aivoiceagency.ai', 'https://www.tiktok.com/@aivoiceagency.ai',
                         'https://www.youtube.com/@aivoiceagency', 'https://www.linkedin.com/company/aivoiceagency',
@@ -293,9 +293,6 @@ def graph(url, title, desc, service_name, service_desc, faqs, crumb):
              'telephone': '+1-414-240-8930', 'image': BASE + '/og-image.png', 'priceRange': '$497/month + talk time',
              'address': {'@type': 'PostalAddress', 'addressLocality': 'Kewaskum', 'addressRegion': 'WI', 'addressCountry': 'US'},
              'parentOrganization': {'@id': ORG}},
-            {'@type': 'Person', '@id': BASE + '/#founder', 'name': 'Shane Handel', 'jobTitle': 'Founder',
-             'worksFor': {'@id': ORG},
-             'sameAs': ['https://www.linkedin.com/in/shane-handel', 'https://www.facebook.com/shanehandel', 'https://x.com/HandelShane']},
             {'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': title, 'description': desc, 'inLanguage': 'en-US',
              'isPartOf': {'@id': BASE + '/#website'}, 'about': {'@id': ORG}, 'breadcrumb': {'@id': url + '#breadcrumb'}},
             {'@type': 'BreadcrumbList', '@id': url + '#breadcrumb', 'itemListElement': [
