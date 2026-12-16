@@ -4,6 +4,8 @@
 // Step 1: { step: 1, brand, code, first, phone, email, sms }         -> metro guess for the live weather card
 //         (sms true = the caller ticked the optional text/callback consent box; false = email results only)
 // Blueprint: { step: 'blueprint', brand, code, email?, website? } (at least one) -> sent on the step-2 rail
+// Checklist: { step: 'checklist', brand, code, company, email }  -> "Send My Checklist" on the text-message pages (Dec 16 2026).
+//         The automation saves the contact, emails the 1-page setup checklist to that address and emails the owner.
 // Step 2: { step: 2, brand, code, website, address, opsize }         -> [WHALE] flag + booking link
 //         opsize one | mid | big (1 Location, 2-4 Locations, 5+ Locations / Fleet / Phone Room). big = [WHALE].
 //         The older { fleet } count is still read: 10 or more is also [WHALE].
@@ -12,7 +14,8 @@
 // that writes the CRM contact, keyed on the call code, so the phone number never travels through the page).
 // When PORTAL_LEAD_SECRET is set too, it rides along in the X-AVA-Portal-Secret header; the automation refuses
 // any record without the matching secret.
-// When PORTAL_LEAD_URL is not set, the answer says mode "staged" and nothing is stored anywhere. It never texts, emails or calls.
+// With neither set, the record rides the automation's public site lane (see DEFAULT_LEAD_URL below). This file never texts or calls.
+// The only email is the setup checklist a visitor asks for with their own address (step 'checklist'), sent by the automation.
 'use strict';
 
 const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://ai100x.ai', 'https://www.ai100x.ai',
@@ -27,6 +30,9 @@ const hits = new Map();
 // Dec 15 2026 wave 2: with no PORTAL_LEAD_URL in the project, records go to the live automation's public site lane
 // (X-AVA-Lane + one of our 3 site Origins, no secret; the automation caps it at 2 per email / mobile per 24 h and 20 a day).
 const DEFAULT_LEAD_URL = 'https://circulant.app.n8n.cloud/webhook/ava-portal-lead-ingest-v1';
+// Dec 16 2026: the text-message pages run sandboxed, so the browser sends Origin "null" (or none). Those posts ride the
+// public lane under the brand's own site, so "Send My Checklist" and the Maps showcase reach the automation.
+const HOME = { ava: 'https://aivoiceagency.ai', aic: 'https://aichauffeur.ai', ai100x: 'https://ai100x.ai' };
 
 function allowed(ip) {
   const now = Date.now(); const rec = hits.get(ip) || { n: 0, t: now };
@@ -66,7 +72,8 @@ module.exports = async function handler(req, res) {
   const brand = ['ava', 'aic', 'ai100x'].includes(b.brand) ? b.brand : 'ava';
   const blueprint = b.step === 'blueprint';
   const showcase = b.step === 'showcase';
-  const step = showcase ? 'showcase' : (blueprint || Number(b.step) === 2 ? 2 : 1);
+  const checklist = b.step === 'checklist';
+  const step = showcase ? 'showcase' : checklist ? 'checklist' : (blueprint || Number(b.step) === 2 ? 2 : 1);
   const code = cut(b.code, 40).replace(/[^A-Za-z0-9-]/g, '');
   const area = String(b.area || '').replace(/\D/g, '').slice(0, 3);
   const rec = { brand, step, code, at: new Date().toISOString(), source: 'mini-portal' };
@@ -82,6 +89,14 @@ module.exports = async function handler(req, res) {
     if (phone && phone.length !== 10) return send(res, 400, { ok: false, field: 'phone', msg: 'Add a 10-digit mobile number, or leave it blank.' });
     Object.assign(rec, { source: 'sms-portal-maps-showcase', company, city, email, phone, tags: ['sms-portal-hot-lead', 'do-not-drip'] });
     rec.metro = metroOf(city, phone.slice(0, 3) || area);
+  } else if (checklist) {
+    // "Send My Checklist" on the text-message pages: company name + best email. The automation upserts the contact with
+    // sms-portal-hot-lead + do-not-drip + the brand tag, emails the checklist to that address and emails the owner.
+    const company = cut(b.company, 80); const email = cut(b.email, 120).toLowerCase();
+    if (!company) return send(res, 400, { ok: false, field: 'company', msg: 'Add your company name.' });
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)) return send(res, 400, { ok: false, field: 'email', msg: 'Add an email like name@company.com.' });
+    Object.assign(rec, { source: 'sms-portal-setup-checklist', company, email, tags: ['sms-portal-hot-lead', 'do-not-drip'] });
+    rec.metro = metroOf('', area);
   } else if (step === 1) {
     const first = cut(b.first, 40); const email = cut(b.email, 120).toLowerCase();
     const phone = String(b.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
@@ -115,7 +130,7 @@ module.exports = async function handler(req, res) {
   if (target && /^https:\/\//.test(target)) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-      const r = await fetch(target, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, process.env.PORTAL_LEAD_SECRET ? { 'X-AVA-Portal-Secret': process.env.PORTAL_LEAD_SECRET } : { 'X-AVA-Lane': 'site-api-v1', 'X-AVA-Site-Origin': ORIGINS.includes(origin) ? origin : '' }), body: JSON.stringify(rec), signal: ctl.signal });
+      const r = await fetch(target, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, process.env.PORTAL_LEAD_SECRET ? { 'X-AVA-Portal-Secret': process.env.PORTAL_LEAD_SECRET } : { 'X-AVA-Lane': 'site-api-v1', 'X-AVA-Site-Origin': ORIGINS.includes(origin) ? origin : ((!origin || origin === 'null') ? HOME[brand] : '') }), body: JSON.stringify(rec), signal: ctl.signal });
       clearTimeout(t); if (r.ok) mode = 'saved';
     } catch (e) { mode = 'staged'; }
   }

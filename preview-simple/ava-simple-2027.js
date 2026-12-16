@@ -13,7 +13,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }); });
   }
 
-  /* ---------- 1. Callback card: 3 fields, 5-second ring ---------- */
+  /* ---------- 1. Callback bar: phone + consent, 5-second ring ---------- */
   var cb = $('#callback');
   if (cb) {
     var cbName = $('#cb-name'), cbTel = $('#cb-tel'), cbOk = $('#cb-ok'), cbGo = $('#cb-go');
@@ -28,14 +28,14 @@
       if (cbBusy) return;
       var digits = (cbTel.value || '').replace(/\D/g, '');
       if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
-      if (!(cbName.value || '').trim()) { say('Add your first name.', true); cbName.focus(); return; }
+      if (cbName && !(cbName.value || '').trim()) { say('Add your first name.', true); cbName.focus(); return; }
       if (digits.length !== 10) { say('Add a 10-digit mobile number.', true); cbTel.focus(); return; }
       if (!cbOk.checked) { say('Check the box so we can call and text you.', true); cbOk.focus(); return; }
       cbBusy = true; cbGo.disabled = true; cbRing.hidden = true;
       say('Starting your call…');
       post('/api/callback', {
         phone: digits, consent: true, brand: 'ava', page: location.pathname,
-        hp: cbHp ? cbHp.value : '', ms: Date.now() - T0, first_name: cbName.value.trim().slice(0, 40)
+        hp: cbHp ? cbHp.value : '', ms: Date.now() - T0, first_name: cbName ? cbName.value.trim().slice(0, 40) : ''
       }).then(function (j) {
         if (!j || !j.ok) { fallback(); return; }
         var n = Number(j.ring_in) > 0 ? Number(j.ring_in) : 5;
@@ -56,7 +56,7 @@
     if (!a || !cb) return;
     e.preventDefault();
     cb.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    var f = $('#cb-name');
+    var f = $('#cb-name') || $('#cb-tel');
     if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } }, 350);
   });
 
