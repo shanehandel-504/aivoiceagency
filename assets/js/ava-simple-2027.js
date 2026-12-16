@@ -13,6 +13,23 @@
       .then(function (r) { return r.json().catch(function () { return {}; }); });
   }
 
+  /* ---------- 0. Header: hides on scroll down, comes back on scroll up ---------- */
+  var hd = $('#hd');
+  if (hd) {
+    var lastY = Math.max(0, window.pageYOffset || 0), queued = false;
+    var paintHd = function () {
+      queued = false;
+      var y = Math.max(0, window.pageYOffset || 0), dy = y - lastY;
+      if (y <= 16) { hd.classList.remove('is-hid', 'is-line'); lastY = y; return; }
+      if (Math.abs(dy) < 8) return;
+      if (dy > 0 && y > 64) { hd.classList.add('is-hid'); hd.classList.remove('is-line'); }
+      else if (dy < 0) { hd.classList.remove('is-hid'); hd.classList.add('is-line'); }
+      lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(paintHd); } }, { passive: true });
+    hd.addEventListener('focusin', function () { hd.classList.remove('is-hid'); });
+  }
+
   /* ---------- 1. Callback bar: phone + consent, 5-second ring ---------- */
   var cb = $('#callback');
   if (cb) {
