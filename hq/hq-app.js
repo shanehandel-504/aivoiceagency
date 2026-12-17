@@ -337,18 +337,14 @@
         if (!srcs.length && a.getAttribute("src")) srcs = [[pathOf(a.getAttribute("src")), ""]];
         if (!srcs.length) return;
         var title = txt(f.querySelector("figcaption b")) || "Recorded call";
-        var au = h("audio", { controls: true, preload: "none", "aria-label": title }, srcs.map(function (s) { return h("source", { src: s[0], type: s[1] || null }); }));
-        au.addEventListener("play", function () { Array.prototype.forEach.call(audBox.querySelectorAll("audio"), function (o) { if (o !== au) o.pause(); }); });
-        audBox.appendChild(h("div", { class: "card aud" }, [h("h3", { text: title }), h("p", { class: "sub", text: txt(f.querySelector("figcaption span")) }), au])); n++;
+        audBox.appendChild(h("div", { class: "card aud" }, [h("h3", { text: title }), h("p", { class: "sub", text: txt(f.querySelector("figcaption span")) }), player(srcs, title, audBox)])); n++;
       });
       if (!n) boardDown(audBox);
       earCard();
     }).catch(function () { audBox.textContent = ""; boardDown(audBox); earCard(); });
     function earCard() {
       var e = CFG.earCheck; if (!e || !e.audio || !e.audio.length) return;
-      var au = h("audio", { controls: true, preload: "none", "aria-label": e.title }, e.audio.map(function (s) { return h("source", { src: s[0], type: s[1] }); }));
-      au.addEventListener("play", function () { Array.prototype.forEach.call(audBox.querySelectorAll("audio"), function (o) { if (o !== au) o.pause(); }); });
-      audBox.appendChild(h("div", { class: "card aud" }, [h("h3", { text: e.title }), h("p", { class: "sub", text: e.sub }), au]));
+      audBox.appendChild(h("div", { class: "card aud" }, [h("h3", { text: e.title }), h("p", { class: "sub", text: e.sub }), player(e.audio, e.title, audBox)]));
     }
   };
 
@@ -412,6 +408,27 @@
       if (SR) { mic.hidden = false; mic.addEventListener("click", function () { try { var r = new SR(); r.lang = "en-US"; r.interimResults = false; r.onresult = function (e) { say.value = e.results[0][0].transcript; build(); }; r.onend = function () { mic.textContent = "Talk"; }; r.start(); mic.textContent = "Listening…"; } catch (x) {} }); }
     }).catch(function () { go.disabled = true; out.hidden = false; url.textContent = ""; doms.textContent = "The builder did not load. Open it on the Command Board."; });
   };
+
+  /* One audio player with our own controls (no built-in browser control bar). */
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+  function player(srcs, title, group) {
+    var au = h("audio", { preload: "none" }, srcs.map(function (s) { return h("source", { src: s[0], type: s[1] || null }); }));
+    var btn = h("button", { type: "button", class: "btn btn-pri pl-btn", "aria-label": "Play " + title, text: "Play" });
+    var bar = h("input", { type: "range", class: "pl-bar", min: "0", max: "1000", step: "1", value: "0", "aria-label": "Position in " + title });
+    var tm = h("span", { class: "pl-time", text: "0:00" });
+    function known() { return isFinite(au.duration) && au.duration > 0; }
+    function paint() { if (known()) bar.value = String(Math.round(au.currentTime / au.duration * 1000)); tm.textContent = clock(au.currentTime) + (known() ? " / " + clock(au.duration) : ""); }
+    btn.addEventListener("click", function () { if (au.paused) { var p = au.play(); if (p && p.catch) p.catch(function () { toast("Could not play that one"); }); } else au.pause(); });
+    au.addEventListener("play", function () {
+      btn.textContent = "Pause"; btn.setAttribute("aria-label", "Pause " + title);
+      Array.prototype.forEach.call(group.querySelectorAll("audio"), function (o) { if (o !== au) o.pause(); });
+    });
+    au.addEventListener("pause", function () { btn.textContent = "Play"; btn.setAttribute("aria-label", "Play " + title); });
+    au.addEventListener("ended", function () { au.currentTime = 0; paint(); });
+    au.addEventListener("timeupdate", paint); au.addEventListener("loadedmetadata", paint);
+    bar.addEventListener("input", function () { if (known()) { au.currentTime = Number(bar.value) / 1000 * au.duration; paint(); } });
+    return h("div", { class: "player" }, [au, btn, bar, tm]);
+  }
 
   /* ---------- 5 · Closer ---------- */
   function cardFrom(doc, art) {

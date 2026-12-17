@@ -136,7 +136,15 @@ h1,h2,h3,p{margin:0}
 .dial{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .dial .line{font-size:24px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .dial .btn{min-width:96px}
-.aud audio{width:100%;min-height:44px;margin-top:4px}
+.player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:6px}
+.player audio{display:none}
+.pl-btn{min-width:92px;min-height:48px}
+.pl-bar{width:100%;min-width:0;height:48px;margin:0;background:transparent;accent-color:var(--accent);-webkit-appearance:none;appearance:none}
+.pl-bar::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.pl-bar::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#FFFFFF;margin-top:-8px;border:0}
+.pl-bar::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.pl-bar::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#FFFFFF;border:0}
+.pl-time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* ---- builder ---- */
 .field{display:grid;gap:6px}
