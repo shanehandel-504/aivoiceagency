@@ -117,26 +117,31 @@ ul.vlinks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px;grid-te
 .lb-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}.lb-card label,.lb-lbl{display:block;font-weight:700;margin:0 0 6px}.lb-card textarea,.lb-card input{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit;box-sizing:border-box}.lb-row{display:flex;flex-wrap:wrap;gap:8px}.lb-go,.lb-mic,.lb-open{min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}.lb-mic,.lb-open{background:#fff;color:var(--ink)}.lb-packs{display:flex;flex-wrap:wrap;gap:6px}.lb-pk{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}.lb-pk[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}.lb-fields{display:grid;gap:10px}@media(min-width:640px){.lb-fields{grid-template-columns:1fr 1fr}}.lb-out a#lb-link{display:block;overflow-wrap:anywhere;color:#1d4ed8;font-weight:600}.lb-dom{margin:0;font-size:.95rem;color:#3f4452}
 .oq-list{display:grid;gap:14px}.oq-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.oq-card header{display:flex;gap:10px;align-items:center}.oq-card h3{margin:0;font-size:1.1rem}.oq-n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700}.oq-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.oq-badge{background:#0a0a0f;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:.85rem}.oq-row{margin:6px 0;overflow-wrap:anywhere}.oq-row b{display:inline-block;min-width:68px;color:#3f4452}.oq-more{margin:8px 0}.oq-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}.oq-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f7f5;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}.oq-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.oq-copy{min-height:48px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;touch-action:manipulation}.oq-copy.ok{background:#166534;border-color:#166534;color:#fff}.oq-link{margin:4px 0 0;font-size:.95rem;overflow-wrap:anywhere}.oq-link a{color:#1d4ed8}@media(max-width:480px){.oq-btns{grid-template-columns:1fr}}
 </style>
+<style>
+/* Dec 17 2026 · iPhone full-page fix: one sticky swipe row under 768px, page scrolls on the full screen, /hq/ chip at the top */
+.tabbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;transition:transform .2s ease}
+.tabbar .tabs{position:static;padding:0;flex:1 1 100%;background:transparent}
+.hq-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;background:#0A0A0F;color:#FFFFFF;border:2px solid #E63926;font-weight:800;font-size:.95rem;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.hq-chip:focus-visible,.tab:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+@media(max-width:767.98px){
+.tabbar{flex-wrap:nowrap;height:48px;padding:2px 16px;margin:0 -16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar .tabs{display:flex;flex-wrap:nowrap;flex:0 0 auto;gap:8px}
+.tabbar .tab{flex:0 0 auto;white-space:nowrap;min-height:44px;height:44px;padding:0 14px;font-size:.9rem;border-radius:999px}
+.tabbar .tab strong{font-weight:700}
+.hq-chip{flex:0 0 auto;height:44px;font-size:.9rem}
+.tabbar.tb-hide{transform:translateY(-110%)}
+.vid.tall video{max-height:calc(100svh - 72px)}
+}
+@media(min-width:768px){.tabbar .tab{flex:0 1 auto;padding:0 16px;font-size:.95rem}}
+@media(prefers-reduced-motion:reduce){.tabbar{transition:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
 <h1>Command Board · Live HQ &amp; Video Studio (Updated Dec 16, 2026)</h1>
-<p class="sub">Updated Dec 16 2026, 2:00 PM CT · 3 after-call text page previews now sit right under this line · 3 new Dec 16 proof cuts with the live homepage words in the 🎬 Videos &amp; All Links tab · 🎯 Active Deals &amp; Video Swipe Links tab · Every video and live link now sits in the 🎬 Videos &amp; All Links tab · 26-item to-do matrix, fastest cash and risk first · Neutral labels only. Full detail lives on the private board on Shane&#x27;s PC.</p>
-<p class="sum">25 open · 1 done in the 26-item matrix · plus 6 things shipped today (bottom of the list)</p>
-<!-- Dec 16 2026 · one-tap live previews of the 3 after-call text pages (our own test codes, no caller data) -->
-<h2 class="vh3" id="sms-previews">📱 After-call text pages · 1-tap live preview</h2>
-<ul class="vlinks" aria-labelledby="sms-previews"><li><a class="lp-btn vlink" href="https://aivoiceagency.ai/your-call/8CR6JWSC9P" target="_blank" rel="noopener"><span><b>AI Voice Agency · Your Call</b><small>aivoiceagency.ai/your-call/…</small></span></a></li><li><a class="lp-btn vlink" href="https://aichauffeur.ai/trip/AIC3-5246A2FE-9511" target="_blank" rel="noopener"><span><b>AI Chauffeur · Trip Sheet</b><small>aichauffeur.ai/trip/…</small></span></a></li><li><a class="lp-btn vlink" href="https://ai100x.ai/your-plan/8CR6JWSC9P" target="_blank" rel="noopener"><span><b>AI100X · Your Plan</b><small>ai100x.ai/your-plan/…</small></span></a></li></ul>
-<a class="lb-pin" href="/command-board/#live-builder" onclick="var t=document.getElementById('tab-live-builder');if(t){t.click();t.scrollIntoView({block:'start'});}" style="display:flex;align-items:center;justify-content:center;min-height:56px;margin:12px 0;padding:12px 16px;border-radius:14px;background:#090B0F;color:#FFFFFF;font-weight:800;font-size:1.05rem;text-decoration:none;text-align:center;box-shadow:0 0 0 1px #F0281D,0 0 24px rgba(240,40,29,.45)">🚀 Open Live Call Site Builder</a>
-<a class="hq-pin" href="/hq/" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 12px;padding:10px 16px;border-radius:999px;border:1px solid #C9CCD3;background:#FFFFFF;color:#0A0A0F;font-weight:700;font-size:.95rem;text-decoration:none;text-align:center">📱 Open AVA HQ iPhone App (/hq/)</a>
-<section class="pdf-top" aria-label="One-page overview PDFs" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff">
-<h2 style="margin:0 0 4px;font-size:1.05rem">📄 One-Page Brand Overviews · open or copy the link</h2>
-<p class="oq-row" style="margin:8px 0 0"><b>AI Voice Agency</b> <span id="pdf-ava" style="overflow-wrap:anywhere">https://aivoiceagency.ai/ava-one-page-overview.pdf</span></p>
-<div class="oq-btns" style="grid-template-columns:1fr 1fr"><a class="oq-copy" href="https://aivoiceagency.ai/ava-one-page-overview.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open PDF</a><button type="button" class="oq-copy" data-oq="pdf-ava">Copy Link</button></div>
-<p class="oq-row" style="margin:8px 0 0"><b>AI Chauffeur</b> <span id="pdf-aic" style="overflow-wrap:anywhere">https://aichauffeur.ai/ai-chauffeur-one-page-overview.pdf</span></p>
-<div class="oq-btns" style="grid-template-columns:1fr 1fr"><a class="oq-copy" href="https://aichauffeur.ai/ai-chauffeur-one-page-overview.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open PDF</a><button type="button" class="oq-copy" data-oq="pdf-aic">Copy Link</button></div>
-<p class="oq-row" style="margin:8px 0 0"><b>AI100X</b> <span id="pdf-x" style="overflow-wrap:anywhere">https://ai100x.ai/ai100x-one-page-overview.pdf</span></p>
-<div class="oq-btns" style="grid-template-columns:1fr 1fr"><a class="oq-copy" href="https://ai100x.ai/ai100x-one-page-overview.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open PDF</a><button type="button" class="oq-copy" data-oq="pdf-x">Copy Link</button></div>
-</section>
+<div class="tabbar" id="cb-tabbar">
+<a class="hq-chip" href="/hq/" data-event="open_hq_tabbar">Open Full-Screen AVA HQ App (/hq/)</a>
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" id="tab-pulse" aria-selected="true" aria-controls="p-pulse">⚡ CEO Pulse</button>
 <button class="tab" role="tab" id="tab-live-builder" aria-selected="false" aria-controls="p-live-builder"><strong>⚡ Live Call Site Builder</strong></button>
@@ -150,6 +155,22 @@ ul.vlinks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px;grid-te
 <button class="tab" role="tab" id="tab-proof" aria-selected="false" aria-controls="p-proof">2 · Proofs</button>
 <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="p-ai">3 · AI Telemetry</button>
 </div>
+</div>
+<p class="sub">Updated Dec 16 2026, 2:00 PM CT · 3 after-call text page previews now sit right under this line · 3 new Dec 16 proof cuts with the live homepage words in the 🎬 Videos &amp; All Links tab · 🎯 Active Deals &amp; Video Swipe Links tab · Every video and live link now sits in the 🎬 Videos &amp; All Links tab · 26-item to-do matrix, fastest cash and risk first · Neutral labels only. Full detail lives on the private board on Shane&#x27;s PC.</p>
+<p class="sum">25 open · 1 done in the 26-item matrix · plus 6 things shipped today (bottom of the list)</p>
+<!-- Dec 16 2026 · one-tap live previews of the 3 after-call text pages (our own test codes, no caller data) -->
+<h2 class="vh3" id="sms-previews">📱 After-call text pages · 1-tap live preview</h2>
+<ul class="vlinks" aria-labelledby="sms-previews"><li><a class="lp-btn vlink" href="https://aivoiceagency.ai/your-call/8CR6JWSC9P" target="_blank" rel="noopener"><span><b>AI Voice Agency · Your Call</b><small>aivoiceagency.ai/your-call/…</small></span></a></li><li><a class="lp-btn vlink" href="https://aichauffeur.ai/trip/AIC3-5246A2FE-9511" target="_blank" rel="noopener"><span><b>AI Chauffeur · Trip Sheet</b><small>aichauffeur.ai/trip/…</small></span></a></li><li><a class="lp-btn vlink" href="https://ai100x.ai/your-plan/8CR6JWSC9P" target="_blank" rel="noopener"><span><b>AI100X · Your Plan</b><small>ai100x.ai/your-plan/…</small></span></a></li></ul>
+<a class="lb-pin" href="/command-board/#live-builder" onclick="var t=document.getElementById('tab-live-builder');if(t){t.click();t.scrollIntoView({block:'start'});}" style="display:flex;align-items:center;justify-content:center;min-height:56px;margin:12px 0;padding:12px 16px;border-radius:14px;background:#090B0F;color:#FFFFFF;font-weight:800;font-size:1.05rem;text-decoration:none;text-align:center;box-shadow:0 0 0 1px #F0281D,0 0 24px rgba(240,40,29,.45)">🚀 Open Live Call Site Builder</a>
+<section class="pdf-top" aria-label="One-page overview PDFs" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff">
+<h2 style="margin:0 0 4px;font-size:1.05rem">📄 One-Page Brand Overviews · open or copy the link</h2>
+<p class="oq-row" style="margin:8px 0 0"><b>AI Voice Agency</b> <span id="pdf-ava" style="overflow-wrap:anywhere">https://aivoiceagency.ai/ava-one-page-overview.pdf</span></p>
+<div class="oq-btns" style="grid-template-columns:1fr 1fr"><a class="oq-copy" href="https://aivoiceagency.ai/ava-one-page-overview.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open PDF</a><button type="button" class="oq-copy" data-oq="pdf-ava">Copy Link</button></div>
+<p class="oq-row" style="margin:8px 0 0"><b>AI Chauffeur</b> <span id="pdf-aic" style="overflow-wrap:anywhere">https://aichauffeur.ai/ai-chauffeur-one-page-overview.pdf</span></p>
+<div class="oq-btns" style="grid-template-columns:1fr 1fr"><a class="oq-copy" href="https://aichauffeur.ai/ai-chauffeur-one-page-overview.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open PDF</a><button type="button" class="oq-copy" data-oq="pdf-aic">Copy Link</button></div>
+<p class="oq-row" style="margin:8px 0 0"><b>AI100X</b> <span id="pdf-x" style="overflow-wrap:anywhere">https://ai100x.ai/ai100x-one-page-overview.pdf</span></p>
+<div class="oq-btns" style="grid-template-columns:1fr 1fr"><a class="oq-copy" href="https://ai100x.ai/ai100x-one-page-overview.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open PDF</a><button type="button" class="oq-copy" data-oq="pdf-x">Copy Link</button></div>
+</section>
 <section class="panel" id="p-pulse" role="tabpanel">
 <h2>CEO Live Pulse · one screen, every morning</h2>
 <p class="note">Read only, $0. Numbers fill from the 3 sites and GA4 G-ZJZD091SMC with the board read token (same token as the AI Telemetry tab).</p>
@@ -844,5 +865,14 @@ $("lb-copy").addEventListener("click",function(){var t=$("lb-link").textContent,
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){var m=$("lb-mic");m.hidden=false;m.addEventListener("click",function(){try{var r=new SR();r.lang="en-US";r.interimResults=false;r.onresult=function(e){$("lb-say").value=e.results[0][0].transcript;build();};r.start();m.textContent="🎙 Listening…";r.onend=function(){m.textContent="🎙 Talk"};}catch(x){}});}
 mark();if(location.hash==="#live-builder"){var t=$("tab-live-builder");if(t)t.click();}})();</script>
 <script>/* Safari logs a Temporal.Duration error when built-in media controls draw before the length is known: show controls once it is. */(function(){var m=document.querySelectorAll("audio[data-ctl],video[data-ctl]");Array.prototype.forEach.call(m,function(e){var on=function(){e.controls=true};if(e.readyState>=1&&isFinite(e.duration))on();else{e.addEventListener("loadedmetadata",on,{once:true});setTimeout(on,4000)}})})();</script>
+<script>
+/* Dec 17 2026 · swipe row: hide on scroll down, show on scroll up (phones only); keep the picked tab in view */
+(function(){var bar=document.getElementById("cb-tabbar");if(!bar)return;var mq=window.matchMedia("(max-width:767.98px)"),last=window.scrollY,busy=0;
+window.addEventListener("scroll",function(){if(busy)return;busy=1;requestAnimationFrame(function(){busy=0;var y=window.scrollY;if(!mq.matches||y<120){bar.classList.remove("tb-hide")}else if(y>last+6){bar.classList.add("tb-hide")}else if(y<last-6){bar.classList.remove("tb-hide")}last=y;})},{passive:true});
+function center(t){if(!mq.matches||!t)return;var b=bar.getBoundingClientRect(),r=t.getBoundingClientRect();bar.scrollLeft+=r.left-b.left-(b.width-r.width)/2;}
+bar.addEventListener("click",function(e){var t=e.target.closest(".tab");if(t)center(t);});
+bar.addEventListener("click",function(e){var t=e.target.closest(".tab");if(!t)return;var pn=document.getElementById(t.getAttribute("aria-controls"));if(!pn)return;setTimeout(function(){var y=pn.getBoundingClientRect().top+window.scrollY-bar.offsetHeight-8;if(Math.abs(window.scrollY-y)>40)window.scrollTo(0,Math.max(0,y));},0);});
+})();
+</script>
 </body>
 </html>
