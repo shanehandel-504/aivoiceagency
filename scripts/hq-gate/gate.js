@@ -50,6 +50,9 @@ for(const [name,vp,mob] of [['390',{width:390,height:844},true],['1440',{width:1
     await p.locator('#v-videos .vcell').nth(3).click();await p.waitForTimeout(900);await p.screenshot({path:`${OUT}/hq-${name}-videos-slide4.png`});
     await p.locator('#v-videos .slide-btns .btn-pri').nth(3).click().catch(()=>{});}
   await p.locator('#tabbar [data-tab="calls"]').click();await p.waitForTimeout(600);
+  await p.locator('#v-calls .pl-btn').first().scrollIntoViewIfNeeded();await p.locator('#v-calls .pl-btn').first().click();await p.waitForTimeout(1500);
+  r.player=await p.evaluate(()=>{const a=document.querySelector('#v-calls audio');const pl=a.closest('.player');return{paused:a.paused,t:+a.currentTime.toFixed(2),btn:pl.querySelector('.pl-btn').textContent,time:pl.querySelector('.pl-time').textContent,native:document.querySelectorAll('#v-calls audio[controls]').length}});
+  await p.screenshot({path:`${OUT}/hq-${name}-calls-player.png`});await p.locator('#v-calls .pl-btn').first().click();
   r.calls=await p.evaluate(()=>({audios:document.querySelectorAll('#v-calls audio').length,tels:[...document.querySelectorAll('#v-calls a[href^="tel:"]')].map(a=>a.getAttribute('href'))}));
   // reload -> remembered
   await p.reload({waitUntil:'networkidle'});await p.waitForTimeout(1200);r.remembered=await p.locator('#app').isVisible();
