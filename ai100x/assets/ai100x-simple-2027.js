@@ -253,3 +253,6 @@
     root.addEventListener('input', run); run();
   })();
 })();
+
+/* Dec 17 2026: on widescreen (>=1024px) the 5-second callback form stays open inside the hero dock card */
+(function(){var c=document.getElementById('cbd');if(!c||!window.matchMedia)return;var m=window.matchMedia('(min-width:1024px)');function s(){if(m.matches)c.open=true}s();if(m.addEventListener)m.addEventListener('change',s);c.addEventListener('toggle',function(){if(m.matches&&!c.open)c.open=true})})();

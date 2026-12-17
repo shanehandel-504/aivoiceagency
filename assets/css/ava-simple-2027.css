@@ -333,3 +333,29 @@ html.js .s27 .panel:not(.is-on){display:none}
 .s27 #start .close .btn.crim:hover{background:#FFFFFF;color:#090B0F}
 .s27 #start .close .bio{border-top-color:rgba(255,255,255,.28)}
 @media (min-width:900px){.s27 #price .shine-cta{width:auto}}
+
+/* Dec 17 2026: phone header fit at 360-419px + widescreen executive grid (>=1024px only) */
+@media (max-width:419px){.s27 .hd .wrap{gap:6px;padding:0 10px}.s27 .mark{font-size:11.5px;letter-spacing:.03em}.s27 .live{font-size:11.5px}.s27 .hd-r{gap:4px}.s27 .hd .tel{font-size:13.5px;padding:0 3px}.s27 .hd .btn{font-size:12.5px;padding:8px 9px}}
+@media (min-width:1024px){
+  :root{--max:1220px}
+  .s27 .hero-g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}
+  .s27 h1{font-size:clamp(42px,3.5vw,54px)}
+  .s27 .hero-b{align-self:center;padding:24px;border:1px solid var(--k);border-radius:var(--r);background:var(--w);gap:12px}
+  .s27 .hero-b .cbd{margin-top:4px}
+  .s27 .hero-b .cbd>summary{pointer-events:none;text-decoration:none;min-height:36px}
+  .s27 .hero-b .cbd .cbd-i{display:none}
+  .s27 .hero-b .cbd .cb{margin-top:4px;padding:16px}
+  .s27 .jobs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:18px}
+  .s27 .jobs>.c3{display:contents}
+  .s27 .jobs>.c3>.c3h{grid-column:3;grid-row:1;border-radius:var(--r);padding:20px;background:var(--k2);color:var(--w);border:1px solid var(--v);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .s27 .jobs>.c3>.c3h p{color:var(--soft)}
+  .s27 .jobs>.c3>.opt{grid-row:2;margin-top:0;padding:18px 20px;border-radius:var(--r)}
+  .s27 #price{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;column-gap:40px;align-items:start;padding:32px}
+  .s27 #price b.amt{grid-column:1;grid-row:1;font-size:clamp(30px,2.6vw,38px);white-space:nowrap}
+  .s27 #price .shine-cta{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin-top:18px;width:auto;min-width:280px}
+  .s27 .jobs+#price ul{grid-column:2;grid-row:1/3;margin-top:0;grid-template-columns:1fr 1fr;gap:10px 28px}
+  .s27 #start .close{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:48px;padding:36px}
+  .s27 #start .close>*{grid-column:1}
+  .s27 #start .close>.acts{grid-column:2;grid-row:1/4;grid-template-columns:1fr;align-self:start;margin-top:0}
+  .s27 #start .close>.whale{grid-column:2;grid-row:4/8;align-self:start}
+}
