@@ -5,6 +5,7 @@
 const callIntent = require('./_analytics/call-intent.js');
 const aiPulse = require('./_analytics/ai-pulse.js');
 const dropoff = require('./_analytics/dropoff.js');
+const hq = require('./_hq/index.js'); // AVA HQ owner app (/hq/), served at /api/hq
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
 module.exports = async function handler(req, res) {
   let o = ''; try { o = new URL(req.headers.origin || '').hostname; } catch (e) {}
@@ -18,5 +19,6 @@ module.exports = async function handler(req, res) {
   if (fn === 'call-intent') return callIntent(req, res);
   if (fn === 'ai-pulse') return aiPulse(req, res);
   if (fn === 'dropoff') return dropoff(req, res);
+  if (fn === 'hq') return hq(req, res);
   res.statusCode = 404; res.end();
 };
