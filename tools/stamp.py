@@ -64,6 +64,9 @@ WAVE1 = {
     'milwaukee-hvac/index.html', 'milwaukee-plumbing/index.html', 'milwaukee-electrical/index.html',
     'milwaukee-dental/index.html', 'milwaukee-roofing/index.html',
     'answers/index.html', 'wisconsin-limo/index.html',
+    # Dec 17 2026 Stage 2 lane 2: the last old-look BRIDGE pages joined the 2027 skin.
+    'sms-policy.html', 'methodology.html', 'terms.html', 'backstage/index.html',
+    'guides/furnace-short-cycling.html', 'guides/ac-running-but-not-cooling.html',
 }
 HTML_TAG_RE = re.compile(r'<html\b[^>]*>')
 
@@ -147,7 +150,6 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
     <div class="bfoot-grid">
       <div class="bfoot-brand">
         <span class="bmark"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</span>
-        <p class="bfoot-tag">Any voice. Any business. Answers every call. Books the job.</p>
         <span class="bfoot-built">100% Done-For-You · Serving All 50 U.S. States</span>
       </div>
       <details class="bfoot-col" open>
@@ -166,6 +168,8 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/milwaukee">Milwaukee</a>
           <a href="/madison">Madison</a>
           <a href="/green-bay">Green Bay</a>
+          <a href="/waukesha">Waukesha</a>
+          <a href="/west-bend">West Bend</a>
           <a href="/wisconsin-limo">Wisconsin Limo</a>
         </div>
       </details>
@@ -227,16 +231,6 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
         </div>
       </details>
     </div>
-    <details class="bfoot-hubs" style="text-align:center;margin:0 0 24px">
-      <summary style="display:inline-flex;align-items:center;min-height:48px;cursor:pointer;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:inherit">Regional Service Hubs +</summary>
-      <nav class="bfoot-areas" aria-label="Regional service hubs">
-      <a href="/milwaukee">Milwaukee</a>
-      <a href="/madison">Madison</a>
-      <a href="/green-bay">Green Bay</a>
-      <a href="/waukesha">Waukesha</a>
-      <a href="/west-bend">West Bend</a>
-      </nav>
-    </details>
     <div class="bfoot-action">
       <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
       <a class="bf-book" href="/book?brand=ava" data-event="book_click_footer">Book My AVA Discovery Call</a>
