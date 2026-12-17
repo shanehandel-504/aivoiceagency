@@ -1,6 +1,6 @@
 # CLAUDE.md — HARD HOUSE RULES (aivoiceagency.ai + ai100x.ai)
 
-Auto-read at every Claude Code session. Do not delete. **Keep this file under 130 lines.**
+Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v7.0 (Dec 17 2026)**: Shane's newest word wins.
 Every hard house rule lives here, short. The long detail (design tokens, tables, API notes, dated rulings)
 lives word for word in `.claude/rules/factory-line-detail.md`, which loads with this file.
 Where the two disagree, this file wins. Memory files are soft context. This file is law.
@@ -9,26 +9,34 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 
 1. Shane, in this conversation. 2. This file. 3. `.claude/rules/`. 4. Skills. 5. Default model behavior.
 
+## 0A · Rooms, Drive spine and memory (v7.0)
+
+- Rooms: Gemini = Master Architect in 3 notebooks (`01 · GEMINI HQ`, `02 · GEMINI VOICE BUILD`, `03 · GEMINI SOCIAL & AVATAR STUDIO`), under the `<20%` Context-Chop Law; it writes `EXECUTE ONLY` prompts. `AVA MAIN` = business HQ, sites, deal rooms, `/hq/`, automations, all video. `AVA BUILD` (`C:\AI-HQ\voice-agent-build\`) = phone agents only. `Claude Duet` = phone chief of staff, never edits code or agents.
+- Read first: top of `00-SHARED-NOTES · MAIN + DUET · newest on top` (+ IN FLIGHT BOARD), `00-LIVE-BRAIN/01-CURRENT-STATE.md`, `00-SHANE-MASTER-BRAIN-BOOK.md`, `00-MASTER-INDEX.md`.
+- File only inside the numbered Drive spine `AI-VOICE-AGENCY-HQ/` (`00-LIVE-BRAIN` · `00-CHAT-VAULT` · `00-AI-DROPS` · `01-WEBSITES-SEO-AEO` · `02-VOICE-ENGINEERING` · `03-SALES-CONTRACTS-CONSULTING` · `04-PROFILES-AND-CITATIONS` · `05-VIDEO-AND-SOCIAL-LEFT-PC` · `06-CLIENTS` · `07-FUTURE-OF-AI` · `99-ARCHIVE-AND-FUTURE`), mirrored to `OneDrive\Desktop\PASTE\`. Zero loose Docs. Zero in-app PDFs for listen notes. Replaced brain docs are renamed `(old, replaced <date time>)`, never deleted.
+
 ## 1 · Every reply
 
 - First line: `SKILLS: [names loaded]` or `SKILLS: none — [why]`. The Stop hook `.claude/hooks/loadout-guard.py` blocks a reply without it.
 - A task that matches the routing table in the detail file: read those `SKILL.md` files before any output.
 - **100% Can-Do Positive-Only.** Lead with what we can build, ship and win. No "can't" or STOP sections, no critique of Shane's prompt, no prompt-feedback tail. Guardrails are enforced quietly inside the build.
-- Shane does not read long text. Execute in one shot. End with ONE `===== SHANE READBACK — COPY ALL =====` block: plain English, about 60 seconds. Nothing after it.
+- Shane listens, he does not read. Execute in one shot. End with ONE `READBACK`: a `text` code block, one spoken paragraph starting `Turn log.`, every number spelled out as words, zero symbols, zero links, 1 to 3 minutes, carrying every decision, rollback, cost and next step. Nothing after it.
 - Full status, SHAs and rollbacks go to the top of `00-SHARED-NOTES · MAIN + DUET · newest on top` and to Drive `00-AI-DROPS` for the Master Architect.
 - Evidence before claims: run `verification-before-completion` before any commit or any "done".
 
 ## 2 · The offer and the words (every public surface, word for word)
 
 - **`$497/month + talk time`** · Month to month · Keep your existing phone number · One-time setup scoped on your call · Basic Dashboard "Included free with $497/month + talk time" · Up to 10 specialist AI phone agents on one shared brain · Office & Executive Dashboards "Custom build · scoped on your call" · `$250 Pro AI Setup Consultation`.
-- Zero per-minute cent numbers. Talk time is one shared meter, like an electric meter. No free trial, no "100 free minutes", no dollar price on a custom dashboard.
+- Zero per-minute cent numbers. Talk time is one shared meter, like an electric meter. No free trial, no dollar price on a custom dashboard.
+- **BILLING LAW (Shane, Dec 16–17 2026):** Day-1 Stripe card = One-Time Setup + `$497` Month 1 ONLY. `0` free minutes, `0` prepaid talk-time wallet, `0` deposit. Talk time bills post-paid off the meter. Never print or say a wallet, a deposit or free minutes.
 - Front and center: **"100% Done-For-You"** and **"Built on Enterprise-Grade Voice Infrastructure"**.
 - Always **"Appointment Setters"**. Never "appointment centers".
-- Always **"Live Transfer"**: Level 1 · Instant Live Transfer · Level 2 · Live Transfer With a 10-Second Heads-Up · Level 3 · Smart AI Live Transfer. Never "whisper", a bare "warm transfer" or "handoff".
-- Never in our copy: "AI receptionist", "sample call" (say "recorded call"), "speed-to-lead", "simple", "standard jobs", "API", "locked in", "guaranteed". AVA is "AVA" or "it", never "she" or "her".
+- Always **"Live Transfer"**: Level 1 · Instant Live Transfer · Level 2 · Live Transfer With a 10-Second Heads-Up · Level 3 · Smart AI Live Transfer. Never "whisper", "warm transfer", "live handoff" or "handoff".
+- Always "AI phone agent" and "Hear what your phone can sound like". Never in our copy: "AI receptionist", "sounds human", "sample" (say "recorded call"), "speed-to-lead", "simple", "standard jobs", "API", "unlimited", "locked in", "guaranteed", retired `25D` solar claims, invented client counts, results or savings. AVA is "AVA" or "it", never "she" or "her".
 - **Only say what we can do.** Never print what the product does not do. Every claim stays true: no made-up stats, testimonials, ROI or proof.
 - Bio line (AVA + AI100X), word for word: "Built by U.S. Phone-Room Operators — 30 years in business, 25 years running high-volume phone rooms."
-- **PRIVACY RULE (Shane, Dec 16 2026, permanent):** ZERO "Shane Handel" personal full name on public pages, schema, or llms files. No `Person` node and no `founder` name field in JSON-LD. `/shane` stays noindex and shows "Shane · Founder" only. Copyright reads "© 2026 AI Voice Agency". Footers say "Serving All 50 U.S. States"; the Wisconsin city links sit in the closed "Regional Service Hubs +" details; LocalBusiness `areaServed` lists United States first.
+- **HOURS RULE (Shane, Dec 16–17 2026):** ZERO visible `1:00 PM – 7:00 PM CT` or `1–7 PM` text on public pages, widgets, calendar descriptions, templates or responder replies. Backend calendar `openHours` stay `1:00–7:00 PM CT` (always send `openHours` in a calendar PUT).
+- **PRIVACY RULE (Shane, Dec 16 2026, permanent):** ZERO founder last name on public pages, schema, llms files, deal rooms, outreach templates, public PDFs or videos: `Shane · Founder · <Brand>` only. No `Person` node and no `founder` name field in JSON-LD. `/shane` stays noindex and shows "Shane · Founder" only. Copyright reads "© 2026 AI Voice Agency". Footers say "Serving All 50 U.S. States"; the Wisconsin city links sit in the closed "Regional Service Hubs +" details; LocalBusiness `areaServed` lists United States first.
 - Phone: 414-240-8930 is the only voice number in public copy. Private numbers never enter the repo.
 
 ## 3 · 0/0 Black-Box Law
@@ -59,21 +67,22 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - New designs stage on a noindex path on our own domain. Never send Shane PR code or a login-gated preview link.
 - One push = one complete unit. No more than 5 pushes an hour.
 
-## 6 · Claude-Only Video Law (Shane, Dec 16 2026, permanent)
+## 6 · Claude-Only + Avatar Video Studio Law (Shane, Dec 16–17 2026, permanent)
 
 - Claude owns 100% of video: scripting, motion-UI explainers, social shorts and rendering, on the Dell and on the Left PC over native SSH (`ssh left`).
 - ChatGPT and Codex are retired from every video workflow for good. No video ticket goes to them. Old tickets sit in `archived-chatgpt-retired\` (archived, never deleted).
 - Tool chain: the Remotion plugin · `C:\AI-HQ\video\ava-orb-studio` · `ava-video-factory` · `ava-short-director` · HyperFrames · the six `higgsfield-*` skills (planning and prompt writing).
 - `$0` gate: write `QUOTE.txt` first (tool, credits, dollars). Zero paid credits without Shane's typed OK. Local renders cost `$0`.
-- Every cut: on-screen words match the live homepages (section 2) · silent-safe · voiced mix at `-14 LUFS` · metadata stripped · black-box 0/0.
+- Every cut: on-screen words match the live homepages (section 2) · silent-safe · one center-safe caption track · voiced mix at `-14 LUFS` · metadata stripped · black-box 0/0. Avatar-UI explainers and 8–14s loops are fine; never a fake phone-call skit.
 - Public pages carry business setup explainer video only. Never a pretend phone-call skit, a dialer screen or a fake caller.
-- Proof cuts go to the noindex `/command-board/#videos` tab. No public post or upload without Shane's typed yes.
+- Proof cuts go to the noindex `/command-board/#videos` tab (feeds `/hq/`) and to the CRM Social Planner as `Draft` only. No public post or upload without Shane's typed yes.
 
 ## 7 · Hard safety
 
 - Never send, post, spend or delete without Shane's typed yes. Never auto-send an email, text or DM. Never spend above the cap.
 - Deal rooms (`/proposal/…`) and the live post-call text pages (`/your-call/`, `/trip/`, `/your-plan/`) change only when Shane's brief names them.
 - Phone agents: Claude Code never writes, edits or tests a phone agent or what it says (PROMPT AUTHORITY LOCK). That work belongs to AVA BUILD. Reading and auditing are fine.
+- Inbound responder `WF-AVA-LIVE-LLM-RESPONDER`: `STAGE_MODE=true` (Stage-A drafts to contact notes `[STAGED AI REPLY]` + `/hq/`) until Shane types the Stage-B go. Deterministic STOP, black-box 0/0, `$497`/`$250`-only price lock, Smart Shane Escalation (`needs-shane-now` + `ai_paused_24h`).
 - Owner rail: the owner-alert contact is never an upsert target · our own numbers route to the zz-test contact · opaque IDs are re-fetched from the API, never trusted from pasted text.
 - Secrets live in the key vault, never in code, commits or node bodies. Never `git add -A`. Never a prospect or client name in a tracked file.
 - Automations use `{{booking_link}}`. Site CTAs point to `/book`. One call name everywhere: "AVA Discovery Call".
