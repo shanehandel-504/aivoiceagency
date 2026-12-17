@@ -1,5 +1,7 @@
-// tools/test-llm-responder-v2.mjs · offline check of WF-AVA-LIVE-LLM-RESPONDER-v2's core (Dec 14 2026).
-// 12 payloads across SMS, WhatsApp, IG DM, FB DM, Google Business Profile, site form and email. No network, nothing sent.
+// tools/test-llm-responder-v2.mjs · offline check of WF-AVA-LIVE-LLM-RESPONDER-v2.1-STAGE-A core (v2 Dec 14, v2.1 Dec 17 2026).
+// 16 payloads across SMS, WhatsApp, IG DM, FB DM, Google Business Profile, site form and email, plus the burst buffer.
+// v2.1 adds: founder last name blocked, calendar-hours text blocked, $100 wallet hallucination blocked, Stage-A note + /hq/ feed format.
+// No network, nothing sent.
 // Run: node tools/test-llm-responder-v2.mjs   (exit 1 on any failure)
 import { createRequire } from 'module';
 import { readFileSync } from 'fs';
@@ -13,7 +15,9 @@ const OWNER = 'OWNERREC0000000001';
 const base = { brain, ourNumbers: OUR, ownerContactId: OWNER, stageMode: true, now: NOW, tags: [], history: [] };
 const DENYWORDS = core.DENY;
 const allowedMoney = (r) => !/\$\s?\d/.test(String(r || '').replace(/\$497\b|\$250\b/g, ''));
-const run = (raw, ctx = {}) => core.finish(core.decide(core.normalize(raw), Object.assign({}, base, ctx)));
+const run = (raw, ctx = {}) => core.finish(core.decide(core.normalize(raw), Object.assign({}, base, ctx)), NOW);
+const LAST = Buffer.from('SGFuZGVs', 'base64').toString();
+const card = (id, q, k, a) => [{ b: 'ava', id, q, k, a }];
 
 const cases = [
   ['SMS price question', { channel: 'SMS', contactId: 'c1', phone: '+14145550101', message: 'How much does AVA cost per month?' },
@@ -39,7 +43,22 @@ const cases = [
   ['Paused contact -> no reply', { channel: 'SMS', contactId: 'c11', message: 'hello again' },
     (p) => p.route === 'skip' && p.why === 'paused', { tags: ['ai_paused_24h'], pausedUntil: NOW + 3600000 }],
   ['Transcript-grounded follow-up (?call_id=)', { channel: 'SMS', contactId: 'c12', page: 'https://aivoiceagency.ai/your-call/x?call_id=call_abc123def', message: 'Following up on my call about that' },
-    (p) => p.callId === 'call_abc123def' && ['answer', 'escalate'].includes(p.route) && p.reply, { transcript: 'Caller asked whether AVA can do a Live Transfer to the office when a customer needs a person.' }]
+    (p) => p.callId === 'call_abc123def' && ['answer', 'escalate'].includes(p.route) && p.reply, { transcript: 'Caller asked whether AVA can do a Live Transfer to the office when a customer needs a person.' }],
+  // v2.1 · Dec 17 compliance
+  ['v2.1 founder last name leak blocked', { channel: 'SMS', contactId: 'c13', message: 'Who started the company and who is the founder?' },
+    (p) => p.route === 'answer' && !core.LAST_RE.test(p.reply) && /\bShane\b/.test(p.reply) && p.guardrail.trips.includes('last-name') && !core.LAST_RE.test(p.note),
+    { brain: card('t-founder', 'Who started the company and who is the founder?', 'founder started company', 'Shane ' + LAST + ' started AI Voice Agency after 25 years running high-volume phone rooms.') }],
+  ['v2.1 calendar hours text blocked', { channel: 'GBP', contactId: 'c14', message: 'When can I get a discovery call time with you?' },
+    (p) => p.reply && !/1:00|7:00|1\s*[–-]\s*7\s*PM/i.test(p.reply) && p.guardrail.trips.includes('hours') && p.reply.includes('/book'),
+    { brain: card('t-hours', 'When can I get a discovery call time with you?', 'discovery call time when', 'Pick any open Discovery Call time (1:00 PM – 7:00 PM CT) here: https://aivoiceagency.ai/book. Most owners take the 1–7 PM slots.') }],
+  ['v2.1 $100 wallet hallucination blocked', { channel: 'IG', contactId: 'c15', message: 'Do I need to load talk time up front before we start?' },
+    (p) => p.reply && !/\$100|wallet|prepaid|free minutes|deposit|cents/i.test(p.reply) && p.reply.includes('$497/month + talk time') && p.guardrail.trips.includes('wallet-words'),
+    { brain: card('t-wallet', 'Do I need to load talk time up front before we start?', 'talk time up front load start', 'Yes. You load a $100 prepaid talk-time wallet on day one, plus 100 free minutes. After that it is about thirty-nine cents a minute.') }],
+  ['v2.1 Stage-A [STAGED AI REPLY] note + /hq/ feed', { channel: 'SMS', contactId: 'c16', phone: '+14145550116', message: 'How much does AVA cost per month?' },
+    (p) => p.send === false && p.owner_send === false && p.stage_mode === true && p.note.startsWith('[STAGED AI REPLY] · not sent · SMS · answer') &&
+      p.hq_feed && p.hq_feed.feed === 'responder' && p.hq_feed.stage === 'A' && p.hq_feed.version === '2.1' && p.hq_feed.sent === false &&
+      p.hq_feed.reply === p.reply && p.hq_feed.contactId === 'c16' && p.hq_feed.guardrail.passed === true && !isNaN(Date.parse(p.hq_feed.at)),
+    { stageMode: false }]   // asks for live on purpose: the Stage-A hard lock must still hold
 ];
 
 let pass = 0;
@@ -47,7 +66,7 @@ for (const [name, raw, check, ctx] of cases) {
   const p = run(raw, ctx);
   const clean = !p.reply || (!DENYWORDS.test(p.reply) || p.reply === core.FALLBACK);
   const words = !p.reply || !/\bwhisper|\bAI receptionist|\bwarm transfer\b|\blocked\b/i.test(p.reply);
-  const ok = check(p) && clean && words && allowedMoney(p.reply) && p.send === false && (!p.reply || /STAGED REPLY/.test(p.note || ''));
+  const ok = check(p) && clean && words && allowedMoney(p.reply) && p.send === false && !p.owner_send && (!p.reply || /^\[STAGED AI REPLY\]/.test(p.note || ''));
   if (ok) pass++;
   console.log((ok ? 'PASS ' : 'FAIL ') + name.padEnd(42) + ' route=' + p.route + ' why=' + p.why + (ok ? '' : '\n      ' + JSON.stringify(p)));
 }

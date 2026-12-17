@@ -5,6 +5,15 @@ This is the full text of the old CLAUDE.md, word for word below this note. It is
 record of dated rulings. **Where it disagrees with the short `CLAUDE.md`, the short file wins** (it is newer).
 A reference to "CLAUDE.md § N" in a tool, hook or report means the section of that number in this file.
 
+**v7.0 SYNC (Dec 17 2026).** The short `CLAUDE.md` now carries v7.0: the 3-notebook Gemini rooms and `<20%` Context-Chop Law,
+the numbered Drive spine mirrored to `OneDrive\Desktop\PASTE\`, the BILLING LAW (Day-1 Stripe = One-Time Setup + `$497` Month 1 only;
+`0` free minutes, `0` prepaid wallet, talk time post-paid off the meter), the HOURS RULE (no visible `1:00 PM – 7:00 PM CT` / `1–7 PM`
+text anywhere public; backend `openHours` stay), the PRIVACY RULE (no founder last name anywhere public), the words law
+("Live Transfer" Levels 1–3, "AI phone agent", "Appointment Setters", "Hear what your phone can sound like"), and the Claude-Only +
+Avatar Video Studio Law. Below, read these old lines as history, not law: any "Live Handoff" wording (replaced by Live Transfer on
+Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sample call" wording (say "recorded call"), the
+`===== SHANE READBACK =====` block format (now a `READBACK` text block starting `Turn log.`), and any wallet, deposit or free-minute idea.
+
 ---
 
 ## § SKILL ROUTER (ratified 2026-08-06, RUN S1)
