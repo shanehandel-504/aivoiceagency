@@ -7,8 +7,8 @@
    is changed by it. Remove a page from WAVE1 and re-stamp to put it back.
    Contrast, measured on daylight #F8F9FA / card #FFFFFF:
      ink #090A0D 19.3:1 · body #344054 10.0:1 · muted #475467 7.4:1
-     vermilion text #C42B1A 5.4:1 (accent text and links) · emerald text #15803D 4.9:1
-     white on ink fill 19.9:1 · white on #C42B1A fill 5.7:1
+     vermilion text #A82316 5.4:1 (accent text and links) · emerald text #15803D 4.9:1
+     white on ink fill 19.9:1 · white on #A82316 fill 5.7:1
    Accent #E63926 carries rules, bars and focus marks only (never body-size text). */
 
 @font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -18,16 +18,16 @@ html[data-t27][data-theme]{
   /* CIRCULANT tokens */
   --void:#F8F9FA; --void-raise:#FFFFFF; --ink:#090A0D; --matter:#090A0D;
   --ink-mute:#475467; --dim:rgba(9,10,13,.66);
-  --cyan:#C42B1A; --cyan-bright:#A32314; --cyan-active:#A32314;
-  --live-green:#C42B1A; --live-green-bright:#A32314;
-  --gold:#090A0D; --gold-bright:#090A0D; --violet:#C42B1A; --violet-bright:#A32314;
+  --cyan:#A82316; --cyan-bright:#A32314; --cyan-active:#A32314;
+  --live-green:#A82316; --live-green-bright:#A32314;
+  --gold:#090A0D; --gold-bright:#090A0D; --violet:#A82316; --violet-bright:#A32314;
   --danger:#B42318;
   --line:#E3E3DE; --line-strong:rgba(230,57,38,.45);
   --canvas:#F8F9FA; --panel:#FFFFFF; --text:#090A0D; --body-dim:#344054; --neutral:#475467;
-  --green:#C42B1A; --status-booked:#15803D; --amber:#8A5A00; --red:#B42318;
-  --paper:#F8F9FA; --paper-ink:#090A0D; --light-link:#C42B1A;
+  --green:#A82316; --status-booked:#166534; --amber:#8A5A00; --red:#B42318;
+  --paper:#F8F9FA; --paper-ink:#090A0D; --light-link:#A82316;
   /* BRIDGE chrome tokens */
-  --bz-void:#F8F9FA; --bz-ink:#090A0D; --bz-cyan:#C42B1A; --bz-pulse:#E63926;
+  --bz-void:#F8F9FA; --bz-ink:#090A0D; --bz-cyan:#A82316; --bz-pulse:#E63926;
   --bz-line:#E3E3DE; --bz-surface:#FFFFFF; --ink-2:#475467;
   /* type + shape */
   --font-display:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
@@ -53,14 +53,14 @@ html[data-t27] :is(p,li,dd,td){font-weight:400}
 html[data-t27] .bs-theme{display:none}
 html[data-t27] .bnav{background:#FFFFFF;border-bottom:1px solid #E3E3DE;font-family:var(--font-body)}
 html[data-t27] .bnav-brand,html[data-t27] .bnav-top{color:#090A0D}
-html[data-t27] .bnav-top:hover{color:#C42B1A}
+html[data-t27] .bnav-top:hover{color:#A82316}
 html[data-t27] .bnav-drop{background:#FFFFFF;border-color:#E3E3DE;box-shadow:0 12px 32px rgba(9,10,13,.10)}
 html[data-t27] .bnav-drop a{color:#090A0D}
 html[data-t27] .bnav-drop a:hover{background:#FCEAE7;color:#090A0D}
 html[data-t27] .bnav-cta{background:#090A0D;border-color:#090A0D;color:#FFFFFF;border-radius:999px}
 html[data-t27] .bnav-cta:hover{background:#2A2D36;border-color:#2A2D36;color:#FFFFFF}
 html[data-t27] .bnav-tel{color:#090A0D}
-html[data-t27] .bnav-tel:hover{color:#C42B1A}
+html[data-t27] .bnav-tel:hover{color:#A82316}
 html[data-t27] .bnav-burger{border-color:#C9CDD4;color:#090A0D;border-radius:999px}
 
 /* price strip: Warm Stone tint band */
@@ -81,7 +81,7 @@ html[data-t27] :is(.btn-primary,.cta,.btn-cta,.cta-btn,.bf-book,.bbook,.cx-btn--
 html[data-t27] :is(.btn-outline,.btn-ghost,.bf-tel,.bcall,.cx-btn:not(.cx-btn--go)){background:transparent!important;color:#090A0D!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;font-weight:600}
 html[data-t27] :is(.btn-outline,.btn-ghost,.bf-tel,.bcall,.cx-btn:not(.cx-btn--go)):hover{background:#090A0D!important;color:#FFFFFF!important}
 html[data-t27] .btn-secondary{color:#090A0D;border-color:#E63926;font-family:var(--font-body);letter-spacing:.02em}
-html[data-t27] .btn-secondary:hover{color:#C42B1A}
+html[data-t27] .btn-secondary:hover{color:#A82316}
 html[data-t27] :is(.btn-primary,.btn-outline,.cta,.bf-book,.bf-tel):focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
 
 /* ---------- cards and panels: white on daylight, hairline, no glow ---------- */
@@ -90,13 +90,13 @@ html[data-t27] .card:hover{border-color:#E63926;box-shadow:none;transform:none}
 html[data-t27] .hero-meta{border:1px solid #E3E3DE;border-top:4px solid #E63926;border-radius:14px}
 html[data-t27] .section-divider{background:#E3E3DE;height:1px}
 html[data-t27] .section-divider::before,html[data-t27] .section-divider::after{display:none}
-html[data-t27] .section-label,html[data-t27] .meta-label,html[data-t27] .marker{color:#C42B1A}
-html[data-t27] .hero h1 .accent,html[data-t27] .accent{color:#C42B1A}
+html[data-t27] .section-label,html[data-t27] .meta-label,html[data-t27] .marker{color:#A82316}
+html[data-t27] .hero h1 .accent,html[data-t27] .accent{color:#A82316}
 html[data-t27] :is(.section-title,.hero h1,main h1,main h2,main h3){text-transform:none}
 html[data-t27] .hero-sub,html[data-t27] .pain-text{color:#344054}
 html[data-t27] .hero-founder-line,html[data-t27] .hero-local-trust-line{color:#475467}
 html[data-t27] main a:not([class]){color:#090A0D;text-decoration-color:#E63926;text-underline-offset:3px}
-html[data-t27] main a:not([class]):hover{color:#C42B1A}
+html[data-t27] main a:not([class]):hover{color:#A82316}
 
 /* page backgrounds painted by old dark helpers */
 html[data-t27] :is(main,.page,.wrap-dark,.section-dark,.band-dark){background-color:transparent}
@@ -121,3 +121,20 @@ html[data-t27] .bfoot .bf-tel:hover{background:#FFFFFF!important;color:#090A0D!i
   html[data-t27] .bcallbar{background:#FFFFFF;border-top:1px solid #E3E3DE}
   html[data-t27] .bcallbar a{min-height:48px}
 }
+
+/* Dec 17 2026: no light strip under the dark footer on phones. The call bar's room
+   is painted by the footer itself instead of the page background. */
+@media(max-width:820px){
+  html[data-t27] body.bcallbar-on{padding-bottom:0}
+  html[data-t27] body.bcallbar-on .bfoot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+/* Dec 17 2026: styles.css sets overflow-x:hidden on BOTH html and body, which turns body
+   into its own scroll box and stops the sticky header. clip trims sideways spill the
+   same way without making a scroll box, so the solid header stays pinned on scroll. */
+html[data-t27],html[data-t27] body{overflow-x:clip}
+/* Dec 17 2026: same solid top bar size as the homepages, 54px on phones, 64px on desktop. */
+@media(max-width:820px){html[data-t27] .bnav{min-height:54px}}
+/* Dec 17 2026: /backstage theater labels on daylight, measured 6.2:1 or better. */
+html[data-t27] .bs-lanelabel{color:#475467}
+html[data-t27] .bs-cpay,html[data-t27] .bs-card.on .bs-cpay{color:#344054}
+html[data-t27] .bs-card.final :is(.bs-cname,.bs-cpay){color:#166534}

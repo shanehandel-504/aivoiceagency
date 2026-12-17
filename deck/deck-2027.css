@@ -1,0 +1,46 @@
+/* deck-2027.css · Dec 17 2026 · /deck on the 2027 daylight skin (AVA Porsche GT3 Vermilion).
+   Loads after deck/styles.css. Same slides, words and script. Measured on #F8F9FA / #FFFFFF:
+   ink #090A0D 19.3:1 · body #344054 10.0:1 · muted #475467 7.4:1 · accent text #A82316 6.8:1. */
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+html[data-t27="deck"]{
+  --void:#F8F9FA;--panel:#FFFFFF;--panel-2:#FFFFFF;--panel-3:#F2F2EE;
+  --matter:#090A0D;--muted:#344054;--faint:#475467;
+  --cyan:#A82316;--cyan-active:#8F1D12;--cyan-soft:#FCEAE7;--cyan-glow:rgba(230,57,38,.25);
+  --line:#E3E3DE;--line-2:#ECECE7;--line-cyan:rgba(168,35,22,.35);
+  --bad:#B42318;--bad-soft:#FEF3F2;--good:#166534;--good-soft:#ECFDF3;
+  color-scheme:light}
+html[data-t27="deck"] body{background:#F8F9FA;color:#090A0D;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-t27="deck"] *,html[data-t27="deck"] *::before,html[data-t27="deck"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+html[data-t27="deck"] .ambient{display:none}
+html[data-t27="deck"] .progress{background:#E3E3DE}
+html[data-t27="deck"] .progress-fill{background:#E63926}
+html[data-t27="deck"] ::selection{background:#090A0D;color:#FFFFFF}
+html[data-t27="deck"] .tag--warn{color:#912018;border-color:#F4B9B0;background:#FEF3F2}
+html[data-t27="deck"] .wave-stage{background:#FFFFFF}
+html[data-t27="deck"] .phone{background:#FFFFFF;border-color:#E3E3DE;box-shadow:0 24px 60px -32px rgba(9,10,13,.25)}
+html[data-t27="deck"] .phone-notch{background:#090A0D;opacity:.2}
+html[data-t27="deck"] .msg.ava{background:#FCEAE7;border-color:#F4B9B0;color:#090A0D}
+html[data-t27="deck"] .bub-b{background:#FCEAE7}
+html[data-t27="deck"] .lit .cal-slot{background:#FCEAE7}
+html[data-t27="deck"] input[type=range]{background:#E3E3DE}
+html[data-t27="deck"] input[type=range]::-webkit-slider-thumb{border-color:#FFFFFF}
+html[data-t27="deck"] .rc--hero{background:#FFFFFF}
+html[data-t27="deck"] .ba-after{background:#F0FDF4}
+html[data-t27="deck"] .ba-before{background:#FEF3F2}
+html[data-t27="deck"] .chip-bad{color:#B42318;border-color:#F4B9B0;background:#FFFFFF;animation:none}
+html[data-t27="deck"] .ba-grip{box-shadow:0 0 0 4px rgba(168,35,22,.18)}
+html[data-t27="deck"] .ba-grip svg{stroke:#FFFFFF}
+html[data-t27="deck"] .tier--feature{background:#FFFFFF}
+html[data-t27="deck"] .tier{background:#090B0F;border:1px solid #F0281D;border-radius:14px;box-shadow:0 0 24px rgba(240,40,29,.35);color:#E5E7EB}
+html[data-t27="deck"] .tier :is(.tier-amt,.tier-per,li){color:#FFFFFF}
+html[data-t27="deck"] .tier-list li::before{color:#FFFFFF}
+html[data-t27="deck"] .btn,html[data-t27="deck"] .btn:hover{background:#090A0D;color:#FFFFFF;box-shadow:none}
+html[data-t27="deck"] .btn svg{stroke:#FFFFFF}
+html[data-t27="deck"] .qr-frame{background:#FFFFFF;border:1px solid #E3E3DE}
+html[data-t27="deck"] :is(.notes,.notes-panel,.hud,.deck-nav,.nav-bar){background:#FFFFFF;border-color:#E3E3DE;color:#090A0D}
+html[data-t27="deck"] .modal-scrim,html[data-t27="deck"] [class*="scrim"]{background:rgba(9,10,13,.45)}
+html[data-t27="deck"] .chrome{background:#FFFFFF;border-color:#E3E3DE}
+html[data-t27="deck"] .nav-btn{background:#FFFFFF;width:48px;height:48px}
+html[data-t27="deck"] .notes{background:rgba(9,10,13,.45)}
+html[data-t27="deck"] .notes-card{background:#FFFFFF;box-shadow:0 24px 60px -24px rgba(9,10,13,.35)}
+html[data-t27="deck"] .wordmark .dot{background:#E63926;box-shadow:none}
