@@ -40,10 +40,38 @@ td a{display:inline-flex;align-items:center;min-height:44px}
   .vt td:nth-child(3),.vt td:nth-child(4){font-size:13px;color:var(--mut)}
   .vt audio{max-width:100%}
 }
+.fp{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.fp h2{margin:0 0 6px}.fp-sub{margin:0 0 10px;color:#2b2f38}
+.fp-row,.fp-v{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.fp-c{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;text-align:left;background:#f6f4ef;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;flex-wrap:wrap}
+.fp-c b{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;flex:none}
+.fp-c span{display:flex;flex-direction:column;font-weight:700;font-size:16px}.fp-c small{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.fp-c em{font-style:normal;font-size:13px;color:#2b2f38;flex-basis:100%}
+.fp-c[aria-pressed="true"]{border-color:var(--ok);background:#eef8f2}.fp-s b{background:var(--acc)}
+.fp-p audio{max-width:100%}.fp-out{margin:4px 0 0;font-weight:700}
+@media (max-width:1180px){.fp-row,.fp-v{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:767px){.fp-row,.fp-v{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>AVA Spokesperson & Voice Casting Board · v2</h1>
 <p><span class="pill g">$0.00 spent</span><span class="pill">Internal · noindex</span>v2 · Dec 17 2026 · AVA SOCIAL · read-only audition sheet · zero renders, zero credits, zero posts</p></header>
 <main>
+<section class="fp" id="final-pick" aria-labelledby="fp-h">
+<h2 id="fp-h">10-Second Final Pick: Tap Your #1 Female Face &amp; Voice</h2>
+<p class="fp-sub">Top 3 live faces, all watermark-free on a paid plan, plus the full-body studio pick for 35-second explainers. Tap one face and one voice. Your pick shows below; read it back to Claude in one line.</p>
+<div class="fp-row" role="group" aria-label="Face pick">
+<button type="button" class="fp-c" data-pick="Beyond Presence · Nelly" data-card="Nelly"><b>1</b><span><small>Beyond Presence</small>Nelly</span><em>Live face · watermark-free</em></button>
+<button type="button" class="fp-c" data-pick="Beyond Presence · Laura" data-card="Laura"><b>2</b><span><small>Beyond Presence</small>Laura</span><em>Live face · watermark-free</em></button>
+<button type="button" class="fp-c" data-pick="Anam · Cara-4.1 Stock Female" data-card="Anne"><b>3</b><span><small>Anam · Cara-4.1</small>Stock Female</span><em>Live face · no watermark from Explorer up</em></button>
+<button type="button" class="fp-c fp-s" data-pick="HeyGen · Judith (35-s full-body studio explainers)" data-card="Judith (Ava stand-in)"><b>+</b><span><small>HeyGen · studio</small>Judith</span><em>35-second full-body explainers</em></button>
+</div>
+<div class="fp-v" role="group" aria-label="Voice pick">
+<div class="fp-p"><button type="button" class="fp-c fp-vb" data-vpick="Kiora"><span><small>Voice · closest #1</small>Kiora</span></button><audio class="ap" preload="none" src="https://storage.googleapis.com/eleven-public-prod/database/workspace/01e4a6b26a87458498460365e451b9c0/voices/hGQkZQUA5RiOXIw7P9iO/ozTIlXGukiT3f9DDMG4v.mp3"></audio></div>
+<div class="fp-p"><button type="button" class="fp-c fp-vb" data-vpick="Sarah"><span><small>Voice · closest #2</small>Sarah</span></button><audio class="ap" preload="none" src="https://storage.googleapis.com/eleven-public-prod/premade/voices/EXAVITQu4vr4xnSDxMaL/01a3e33c-6e99-4ee7-8543-ff2216a32186.mp3"></audio></div>
+<div class="fp-p"><button type="button" class="fp-c fp-vb" data-vpick="Cimo (demo line today)"><span><small>Phone today · 8930</small>Cimo</span></button><audio class="ap" preload="none" src="https://retell-utils-public.s3.us-west-2.amazonaws.com/minimax_cimo.mp3"></audio></div>
+<div class="fp-p"><button type="button" class="fp-c fp-vb" data-vpick="Kate (AI Chauffeur line today)"><span><small>Phone today · 0019</small>Kate</span></button><audio class="ap" preload="none" src="https://retell-utils-public.s3.us-west-2.amazonaws.com/voice-previews/cartesia-sonic-3.6-2026-09-08T00-43-06-121Z/cartesia-Kate.mp3"></audio></div>
+</div>
+<p class="fp-out" id="fp-out" aria-live="polite">Your pick: tap one face and one voice.</p>
+</section>
 <div class="note"><b>v2 · 4 platforms on one screen.</b> Anam (Sophie, Anne) and Tavus (Phoenix-4.5) added. Beyond Presence (Nelly, Laura) and HeyGen (Judith, Maya, Priya) kept. Every ▶ button opens a free page; no live session was started and no credit was spent making this board. HeyGen has <b>no stock actor named Ava</b>, so Judith holds the Ava slot. Higgsfield presets moved to a footnote: all 23 female presets are casual fashion stills, not live faces.</div>
 
 <h2>Free demo links · 1 tap each</h2>
@@ -134,5 +162,13 @@ td a{display:inline-flex;align-items:center;min-height:44px}
     a.addEventListener('timeupdate',function(){ t.textContent=fmt(a.currentTime)+(isFinite(a.duration)?' / '+fmt(a.duration):''); });
   });
 })();
+</script>
+<script>
+(function(){var f='',v='',o=document.getElementById('fp-out');
+function show(){o.textContent='Your pick: '+(f||'tap a face')+' + '+(v||'tap a voice')+'.';try{localStorage.setItem('ava_final_pick',o.textContent)}catch(e){}}
+document.getElementById('final-pick').addEventListener('click',function(e){var b=e.target.closest('.fp-c');if(!b)return;
+var face=b.hasAttribute('data-pick');[].forEach.call(document.querySelectorAll(face?'[data-pick]':'[data-vpick]'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+if(face){f=b.getAttribute('data-pick');var n=b.getAttribute('data-card'),h=[].filter.call(document.querySelectorAll('.card h3'),function(x){return x.textContent===n})[0];if(h)h.closest('.card').style.outline='3px solid #1f8a4c'}else{v=b.getAttribute('data-vpick')}show()});
+[].forEach.call(document.querySelectorAll('.fp-c'),function(x){x.setAttribute('aria-pressed','false')});})();
 </script>
 </body></html>

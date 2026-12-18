@@ -656,6 +656,8 @@ Answer customer questions generously on **what** our AI phone agents and systems
 
 ## AUTO-VISUAL PROOF RULE (Shane, Dec 11 2026, permanent)
 
+**Dec 17 2026:** upgraded to the AUTO-DEMO CONTACT-SHEET ATLAS FOR GEMINI in the short `CLAUDE.md` § 5 (two stitched, labeled 390 and 1440 contact sheets after every visual, homepage, SMS-page or `/for/` build). The lines below are the history.
+
 - Every website change that goes live gets visual proof, made by the builder without being asked.
 - Run the 390px and 1440px checks first (status 200, no sideways scroll, no console errors).
 - Capture a 390px PNG and a 1440px PNG of each changed page, plus one clean 15-second mobile scroll `.mp4` that shows the change and any animation.

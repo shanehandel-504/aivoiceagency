@@ -63,7 +63,7 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Gates, all green first: `blackbox_guard` 0/0 · `llms-verify` GREEN · body contrast 5.2:1 or better, measured · Playwright at 390x844 and 1440x900 with 0 console errors and 0 sideways scroll.
 - Then squash-merge to `main` and deploy. No draft PR waiting on a second yes.
 - Log the squash SHA, the `main` SHA before it and the one-line `git revert <sha>` at the top of 00-SHARED-NOTES and in the Gemini drop.
-- Auto-Visual Proof: 390px and 1440px PNGs saved to Drive `AI-VOICE-AGENCY-HQ > 01-WEBSITES-SEO-AEO`.
+- **AUTO-DEMO CONTACT-SHEET ATLAS FOR GEMINI (Shane, Dec 17 2026; replaces Auto-Visual Proof):** after every visual, homepage, SMS-page or `/for/` build, run a headless Playwright click-through and stitch two labeled contact sheets, `<date> – CONTACT-SHEET-390-MOBILE.png` and `<date> – CONTACT-SHEET-1440-DESKTOP.png` (3x3 or 2x4 grid, dark title bar per tile: the 3 roots with laser-glaze buttons, `/your-call/` continuity card, `/for/roger/`, `/for/kewaskum-vet/`, `/for/pinnacle/`, `/preview-casting/` top pick bar). Save both to Drive `AI-VOICE-AGENCY-HQ > 01-WEBSITES-SEO-AEO`.
 - New designs stage on a noindex path on our own domain. Never send Shane PR code or a login-gated preview link.
 - One push = one complete unit. No more than 5 pushes an hour.
 

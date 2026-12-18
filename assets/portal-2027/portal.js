@@ -225,8 +225,8 @@
     // polaris pulse: 10-second bezel pulse + diagonal glaze on money buttons (served beside this file's folder)
     if (ME && !window.PP27) {
       var base = ME.replace(/portal-2027\/portal\.js[^#]*/, '');
-      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = base + 'css/polaris-pulse-2027.css?v=1218p'; pl.setAttribute('data-pp', '1'); document.head.appendChild(pl);
-      var ps = document.createElement('script'); ps.src = base + 'js/polaris-pulse-2027.js?v=1218p';
+      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = base + 'css/polaris-pulse-2027.css?v=1218h'; pl.setAttribute('data-pp', '1'); document.head.appendChild(pl);
+      var ps = document.createElement('script'); ps.src = base + 'js/polaris-pulse-2027.js?v=1218h';
       ps.setAttribute('data-brand', brand); ps.defer = true; document.body.appendChild(ps);
     } else if (window.PP27) window.PP27();
   } catch (err) {
