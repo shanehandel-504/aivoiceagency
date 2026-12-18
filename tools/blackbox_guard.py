@@ -49,7 +49,7 @@ KNOWN = []  # Dec 12 night: every legacy line reworded (draft PR, waits on Shane
 
 SKIP_DIRS = {'.git', 'node_modules', 'reports', 'tools', 'scripts', 'docs', 'automation', 'retell-backups',
              '.claude', 'infra', 'archive', 'ops', 'config-snapshots', 'audits', 'bricks', 'hq',
-             'cockpit', 'legacy', 'voice-stack', '.ava_build_tmp', 'runs', 'work', 'scenarios'}
+             'cockpit', 'preview-casting', 'legacy', 'voice-stack', '.ava_build_tmp', 'runs', 'work', 'scenarios'}
 ATTRS = {'alt', 'title', 'aria-label', 'placeholder'}
 META = {'description', 'og:title', 'og:description', 'twitter:title', 'twitter:description', 'keywords'}
 
