@@ -257,15 +257,15 @@ button,input{font:inherit;color:inherit}
           <div class="rec">
             <figure>
               <figcaption><span class="ok" aria-hidden="true"></span><strong>Limousine</strong> · Airport trip taken, trip sheet sent</figcaption>
-              <audio controls preload="metadata"><source src="/audio/samples/v3/limousine.m4a" type="audio/mp4"><source src="/audio/samples/v3/limousine.mp3" type="audio/mpeg"></audio>
+              <audio class="ap" preload="none"><source src="/audio/samples/v3/limousine.m4a" type="audio/mp4"><source src="/audio/samples/v3/limousine.mp3" type="audio/mpeg"></audio>
             </figure>
             <figure>
               <figcaption><span class="ok" aria-hidden="true"></span><strong>Plumbing</strong> · Urgent leak, visit booked</figcaption>
-              <audio controls preload="metadata"><source src="/audio/samples/v3/plumbing.m4a" type="audio/mp4"><source src="/audio/samples/v3/plumbing.mp3" type="audio/mpeg"></audio>
+              <audio class="ap" preload="none"><source src="/audio/samples/v3/plumbing.m4a" type="audio/mp4"><source src="/audio/samples/v3/plumbing.mp3" type="audio/mpeg"></audio>
             </figure>
             <figure>
               <figcaption><span class="ok" aria-hidden="true"></span><strong>A caller who needs a person</strong> · Live Transfer With a 10-Second Heads-Up</figcaption>
-              <audio controls preload="metadata"><source src="/audio/samples/v3/transfer.m4a" type="audio/mp4"><source src="/audio/samples/v3/transfer.mp3" type="audio/mpeg"></audio>
+              <audio class="ap" preload="none"><source src="/audio/samples/v3/transfer.m4a" type="audio/mp4"><source src="/audio/samples/v3/transfer.mp3" type="audio/mpeg"></audio>
             </figure>
           </div>
         </div>
@@ -682,6 +682,26 @@ button,input{font:inherit;color:inherit}
       .catch(function () { geoOut.textContent = 'Weather check is resting right now. AVA still plans around busy days.'; });
   });
   showLeft();
+})();
+</script>
+<style>.apw{display:flex;align-items:center;gap:12px;margin-top:8px}.apb{min-height:48px;min-width:96px;padding:0 18px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;border-radius:0}.apb:focus-visible{outline:3px solid currentColor;outline-offset:2px}.apt{font-variant-numeric:tabular-nums}</style>
+<script>
+(function(){
+  function fmt(s){ if(!isFinite(s)||s<0) s=0; s=Math.floor(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  var all=[].slice.call(document.querySelectorAll('audio.ap'));
+  all.forEach(function(a){
+    var w=document.createElement('span'); w.className='apw';
+    var b=document.createElement('button'); b.type='button'; b.className='apb'; b.textContent='\u25B6 Play'; b.setAttribute('aria-label','Play this recorded call');
+    var t=document.createElement('span'); t.className='apt'; t.textContent='0:00';
+    w.appendChild(b); w.appendChild(t); a.parentNode.insertBefore(w,a.nextSibling);
+    b.addEventListener('click',function(){
+      if(a.paused){ all.forEach(function(o){ if(o!==a) o.pause(); }); var p=a.play(); if(p&&p.catch) p.catch(function(){}); }
+      else a.pause();
+    });
+    a.addEventListener('play',function(){ b.textContent='\u275A\u275A Pause'; b.setAttribute('aria-label','Pause this recorded call'); });
+    a.addEventListener('pause',function(){ b.textContent='\u25B6 Play'; b.setAttribute('aria-label','Play this recorded call'); });
+    a.addEventListener('timeupdate',function(){ t.textContent=fmt(a.currentTime)+(isFinite(a.duration)?' / '+fmt(a.duration):''); });
+  });
 })();
 </script>
 </body>
