@@ -44,3 +44,5 @@ pp-eq i{width:3px;height:100%;background:currentColor;transform:scaleY(.45);tran
 @keyframes pp-tap{from{transform:translate3d(-140%,0,0) skewX(-22deg)}to{transform:translate3d(240%,0,0) skewX(-22deg)}}
 @media (prefers-reduced-motion:reduce){#ava-bezel-pulse{display:none}pp-g::after{animation:none;display:none}pp-g::before{animation:none;transform:none;width:100%;opacity:.55}pp-eq i,pp-eq b{animation:none}.pp-m{transition:none}}
 @media print{#ava-bezel-pulse,pp-g,pp-eq{display:none}}
+/* Dec 18 2026 (Shane): screen-edge bezel ring off. One-line switch: delete this line to bring it back. */
+#ava-bezel-pulse{display:none !important}

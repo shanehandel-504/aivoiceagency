@@ -134,15 +134,15 @@
       });
       add(acc, ab, tx); card.appendChild(acc);
     }
-    // Face-to-face: the same company brain in the private /for/ room, picking up from this call (?c=)
+    // Talk live: the same company brain in the private /for/ room, picking up from this call (?c=)
     var slug = String(D.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
     if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) slug = TRIP ? 'your-trip' : 'your-call';
     var ffUrl = (TRIP ? 'https://aichauffeur.ai/for/' : 'https://aivoiceagency.ai/for/') + slug + '/' +
       (code ? '?c=' + encodeURIComponent(code) + '&b=' + (TRIP ? 'aic' : 'ava') + '&utm_source=sms&utm_medium=post_call&utm_campaign=face_to_face' : '?utm_source=sms&utm_medium=post_call&utm_campaign=face_to_face');
     var ff = el('div', 'ff');
-    var ffh = el('h2', 'ff-h', 'Talk Face-to-Face With ' + B.agent + ' \u2014 Pick Up Right Where Your Call Ended');
+    var ffh = el('h2', 'ff-h', 'Hear It. Then Talk Live Right Here.');
     var ffp = el('p', 'ff-p', TRIP ? 'Your private room already knows this trip. Ask anything, live.' : 'Your private room already knows this call. Ask anything, live.');
-    var ffa = el('a', 'ff-go', 'Talk Face-to-Face With ' + B.agent); ffa.href = ffUrl; ffa.setAttribute('data-event', 'face_to_face_textpage');
+    var ffa = el('a', 'ff-go', 'Talk Live With ' + B.agent + ' \u2014 Pick Up Right Where Your Call Ended'); ffa.href = ffUrl; ffa.setAttribute('data-event', 'face_to_face_textpage');
     add(ff, ffh, ffp, ffa);
     var col = el('div', 'col'); add(col, card, ff);
     var g1 = el('div', 'g1'); add(g1, intro, col);
@@ -164,7 +164,7 @@
       var facts = [['Pickup', from], ['Drop-off', to], ['Miles', miles], ['Rate quoted', R['Trip total'] || ''], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Date', given(R.Date)], ['Time', given(R.Time)]].filter(function (x) { return x[1]; });
       if (facts.length) { var dl = el('dl', 'facts'); facts.forEach(function (x) { var d = el('div'); add(d, el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(d); }); tc.appendChild(dl); }
       else tc.appendChild(el('p', 'fine', 'Pickup, drop-off, miles and rate show here after each call.'));
-      if (R['Trip total']) tc.appendChild(el('p', 'fine', 'This quote used a sample rate sheet. Set up for your company, it quotes your rates.'));
+      if (R['Trip total']) tc.appendChild(el('p', 'fine', 'Quoted from our demo fleet rate sheet. Built around your company, it quotes your approved rates.'));
       w2.appendChild(tc);
     }
     var cards = el('ol', 'cards');
@@ -225,11 +225,22 @@
     // polaris pulse: 10-second bezel pulse + diagonal glaze on money buttons (served beside this file's folder)
     if (ME && !window.PP27) {
       var base = ME.replace(/portal-2027\/portal\.js[^#]*/, '');
-      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = base + 'css/polaris-pulse-2027.css?v=1218h'; pl.setAttribute('data-pp', '1'); document.head.appendChild(pl);
+      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = base + 'css/polaris-pulse-2027.css?v=1218i'; pl.setAttribute('data-pp', '1'); document.head.appendChild(pl);
       var ps = document.createElement('script'); ps.src = base + 'js/polaris-pulse-2027.js?v=1218h';
       ps.setAttribute('data-brand', brand); ps.defer = true; document.body.appendChild(ps);
     } else if (window.PP27) window.PP27();
   } catch (err) {
     document.body.classList.add('p12-off');
   }
+  // words law (Dec 18 2026): any older rate-sheet line still in the page reads the approved words
+  try {
+    var NEW_RS = 'Quoted from our demo fleet rate sheet. Built around your company, it quotes your approved rates.';
+    var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), tn, fix = [];
+    while ((tn = tw.nextNode())) { if (/\bsample\b/i.test(tn.nodeValue) && !/^(SCRIPT|STYLE)$/.test(tn.parentNode.nodeName)) fix.push(tn); }
+    fix.forEach(function (n) {
+      n.nodeValue = /rate sheet/i.test(n.nodeValue)
+        ? n.nodeValue.replace(/This quote used a sample rate sheet\.?\s*(Set up for your company, it quotes your rates\.?)?/i, NEW_RS).replace(/\bsample rate sheet\b/ig, 'demo fleet rate sheet')
+        : n.nodeValue.replace(/\bsample call\b/ig, 'recorded call').replace(/\bsample\b/ig, 'demo');
+    });
+  } catch (e) {}
 })();
