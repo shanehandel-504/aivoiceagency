@@ -133,10 +133,35 @@ async function callContext(f, code, brand) {
 // ---- record helpers -----------------------------------------------------------------------------------------------
 function money(n) { const x = Math.round(Number(n) || 0); return x > 0 ? '$' + x.toLocaleString('en-US') : ''; }
 function httpsOk(u) { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href.slice(0, 500) : ''; } catch (e) { return ''; } }
+// Seed notes (Shane, Dec 17 2026 7:25 PM go-to-print order): one private key "closer_seed" ({ <slug>: notes }) in the
+// existing prospect lookup store (PROSPECT_EDGE_CONFIG, never in this repo). Used only until the owner saves notes in /hq/.
+async function seedNotes(f, slug) {
+  const hit = cache.get('seed');
+  let all = hit && Date.now() - hit.t < 60000 ? hit.v : undefined;
+  if (all === undefined) {
+    all = null;
+    try {
+      const u = new URL(String(process.env.PROSPECT_EDGE_CONFIG || ''));
+      const tk = u.searchParams.get('token'); const id = u.pathname.replace(/^\/+|\/+$/g, '');
+      if (tk && /^ecfg_[a-z0-9]+$/i.test(id)) {
+        const c = ctl(2500);
+        try { const r = await f(u.origin + '/' + id + '/item/closer_seed?token=' + encodeURIComponent(tk), { signal: c.signal }); all = r.ok ? await r.json() : null; }
+        finally { c.done(); }
+      }
+    } catch (e) { all = null; }
+    cache.set('seed', { t: Date.now(), v: all });
+  }
+  const n = all && typeof all === 'object' ? all[slug] : '';
+  return typeof n === 'string' ? n : '';
+}
 async function rec(f, slug, fresh) {
   const hit = cache.get('r:' + slug);
   if (!fresh && hit && Date.now() - hit.t < 30000) return hit.v;
-  const v = await blobGet(f, 'closer/' + slug + '.json');
+  let v = await blobGet(f, 'closer/' + slug + '.json');
+  if (!v) {
+    const n = await seedNotes(f, slug);
+    if (n) v = { slug, notes: n, lines: linesOf(n), setup: 0, unlock: false, checkout: '', seeded: true, updated: '' };
+  }
   if (v !== undefined) { cache.set('r:' + slug, { t: Date.now(), v }); if (cache.size > 300) cache.clear(); }
   return v;
 }
@@ -193,7 +218,7 @@ async function ask(f, body) {
   const got = best(qx, pool, 2);
   if (!got.length) return { ok: true, hit: false };
   const fromNotes = r && r.lines && got.some(g => r.lines.indexOf(g) >= 0);
-  return { ok: true, hit: true, mode: 'notes', reply: (fromNotes ? 'From your talk with Shane: ' : '') + BLACKBOX.guard(got.join(' ')) };
+  return { ok: true, hit: true, mode: 'notes', reply: (fromNotes ? (r.seeded ? 'For your business: ' : 'From your talk with Shane: ') : '') + BLACKBOX.guard(got.join(' ')) };
 }
 
 module.exports = { list, get, save, room, ask, linesOf, best, callContext, _cache: cache, SEED };
