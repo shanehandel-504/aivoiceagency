@@ -257,15 +257,15 @@ button,input{font:inherit;color:inherit}
           <div class="rec">
             <figure>
               <figcaption><span class="ok" aria-hidden="true"></span><strong>Limousine</strong> · Airport trip taken, trip sheet sent</figcaption>
-              <audio controls preload="none"><source src="/audio/samples/v3/limousine.m4a" type="audio/mp4"><source src="/audio/samples/v3/limousine.mp3" type="audio/mpeg"></audio>
+              <audio controls preload="metadata"><source src="/audio/samples/v3/limousine.m4a" type="audio/mp4"><source src="/audio/samples/v3/limousine.mp3" type="audio/mpeg"></audio>
             </figure>
             <figure>
               <figcaption><span class="ok" aria-hidden="true"></span><strong>Plumbing</strong> · Urgent leak, visit booked</figcaption>
-              <audio controls preload="none"><source src="/audio/samples/v3/plumbing.m4a" type="audio/mp4"><source src="/audio/samples/v3/plumbing.mp3" type="audio/mpeg"></audio>
+              <audio controls preload="metadata"><source src="/audio/samples/v3/plumbing.m4a" type="audio/mp4"><source src="/audio/samples/v3/plumbing.mp3" type="audio/mpeg"></audio>
             </figure>
             <figure>
               <figcaption><span class="ok" aria-hidden="true"></span><strong>A caller who needs a person</strong> · Live Transfer With a 10-Second Heads-Up</figcaption>
-              <audio controls preload="none"><source src="/audio/samples/v3/transfer.m4a" type="audio/mp4"><source src="/audio/samples/v3/transfer.mp3" type="audio/mpeg"></audio>
+              <audio controls preload="metadata"><source src="/audio/samples/v3/transfer.m4a" type="audio/mp4"><source src="/audio/samples/v3/transfer.mp3" type="audio/mpeg"></audio>
             </figure>
           </div>
         </div>
@@ -444,7 +444,8 @@ button,input{font:inherit;color:inherit}
 (function () {
   'use strict';
   var params = new URLSearchParams(location.search);
-  var slug = String(params.get('p') || '').toLowerCase();
+  var pathSlug = (location.pathname.match(/^\/for\/([a-z0-9][a-z0-9-]{1,59})\/?$/i) || [])[1] || '';
+  var slug = String(params.get('p') || pathSlug).toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) slug = '';
   var bizName = 'your business';
 
