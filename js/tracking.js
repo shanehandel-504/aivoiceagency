@@ -52,6 +52,12 @@
    * spine from aivoiceagency.ai), async, skipped entirely under NOTRACK.        */
   try { if (!NOTRACK || window.__AVA_ANALYTICS_TEST__) { var a27 = document.createElement('script'); a27.async = true; a27.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/assets/js/ava-analytics-2027.js?v=20261214c'; document.head.appendChild(a27); } } catch (e) {}
 
+  /* ------------------------------------------------ VISIT PULSE (HQ) -- */
+  /* /js/visit-pulse.js feeds the owner app's LIVE VISITOR & ROOM OPENS list.
+   * High-intent pages only (/for/, /your-call, /trip, /your-plan, /pricing,
+   * /book); it carries its own off-switches and keeps no IP or names.       */
+  try { if (!NOTRACK && /^\/(for|your-call|trip|your-plan|pricing|book)(\/|$|\.html)/i.test(location.pathname)) { var vp = document.createElement('script'); vp.async = true; vp.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/js/visit-pulse.js?v=20261218a'; document.head.appendChild(vp); } } catch (e) {}
+
   /* -------------------------------------------- /booked QUERY SCRUB ------ */
   /* The GHL post-booking redirect may carry query params. Strip them BEFORE
    * either tracker initializes so nothing beyond the path ever reaches
