@@ -370,3 +370,50 @@ html[data-theme="light"] .bprice-line b,html[data-theme="light"] .bprice-cards b
 html[data-theme="light"] .bprice-cards li{background:#FFFFFF;color:#3A4050}
 html[data-theme="light"] .bprice-more summary,html[data-theme="light"] .bprice-body a{color:#14161C}
 @media(max-width:520px){.bprice-line{font-size:13px}.bprice-line b{flex-basis:100%}.bprice-line b+i{display:none}}
+
+/* ============================================================
+   Dec 18 2026 · 2027 subpage header (h27) + one offer band (o27).
+   Replaces the old MENU pill, the $497 top drawer and the sticky
+   twin-button phone bar on every stamped subpage. Same header as
+   the 2027 homepages: borderless white bar, brand + LIVE 24/7 on
+   the left, phone and an ink Book Call pill on the right. It slides
+   away on scroll down and back on scroll up (bridge.js).
+   Contrast on #FFFFFF: ink #090A0D 19.9:1 · muted #475467 7.4:1.
+   ============================================================ */
+.h27{position:sticky;top:0;z-index:950;background:#FFFFFF;border:0;box-shadow:none;transform:translateY(0);transition:transform 220ms cubic-bezier(0.22,1,0.36,1);font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.h27.is-hid{transform:translateY(-100%)}
+.h27.is-line{box-shadow:0 1px 0 #E3E3DE}
+.h27-w{max-width:1280px;margin:0 auto;height:54px;padding:0 max(12px,env(safe-area-inset-left)) 0 max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h27 a{text-decoration:none}
+.h27-l{min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;color:#090A0D}
+.h27-mark{font-weight:700;font-size:12.5px;letter-spacing:.05em;color:#090A0D;white-space:nowrap}
+.h27-live{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#475467;white-space:nowrap}
+.h27-dot{width:8px;height:8px;border-radius:50%;background:#E63926;flex:none}
+.h27-r{display:flex;align-items:center;gap:6px;flex:none}
+.h27-tel{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;font-weight:700;color:#090A0D;white-space:nowrap;font-variant-numeric:tabular-nums}
+.h27-tel:hover{text-decoration:underline;text-underline-offset:4px}
+.h27-bk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:#090A0D;color:#FFFFFF;font-weight:700;font-size:13.5px;white-space:nowrap}
+.h27-bk:hover{background:#2A2D36;color:#FFFFFF}
+.h27 a:focus-visible{outline:2px solid #1D4ED8;outline-offset:3px;border-radius:8px}
+@media (max-width:374px){.h27-w{gap:4px;padding:0 8px}.h27-mark{font-size:11px;letter-spacing:.03em}.h27-live{font-size:10.5px}.h27-tel{font-size:12.5px;padding:0 2px}.h27-bk{padding:0 10px;font-size:12px}}
+@media (min-width:821px){.h27-w{height:64px;padding:0 32px}.h27-l{flex-direction:row;align-items:center;gap:14px}.h27-mark{font-size:14px}.h27-live{font-size:12.5px}.h27-tel{font-size:16px;padding:0 10px}.h27-bk{font-size:15px;padding:0 20px;min-height:46px}}
+@media (prefers-reduced-motion:reduce){.h27{transition:none}}
+html[data-t27] .bcrumb{margin-top:0}
+
+/* one offer band, just above the 3-brand footer */
+.o27{background:#F2F2EE;border-top:1px solid #E3E3DE;padding:48px 16px;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.o27-c{max-width:760px;margin:0 auto;padding:32px 22px;background:#090B0F;border:1px solid #F0281D;border-radius:14px;color:#E5E7EB;text-align:center}
+.o27 .o27-c .o27-k{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#CBD5E1}
+.o27 .o27-c .o27-h{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.03em;color:#FFFFFF}
+.o27 .o27-c .o27-p{margin:14px auto 0;max-width:34em;font-size:16px;line-height:1.55;color:#E5E7EB}
+.o27-l{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.o27-l li{padding:7px 12px;border:1px solid #3A3F4B;border-radius:999px;font-size:14px;color:#F8FAFC}
+.o27-b{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.o27-b a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none}
+.o27-b .o27-go{background:#FFFFFF;color:#090A0D}
+.o27-b .o27-go:hover{background:#E5E7EB}
+.o27-b .o27-tel{border:1.5px solid #6B7385;color:#FFFFFF}
+.o27-b .o27-tel:hover{background:#FFFFFF;color:#090A0D}
+.o27 a:focus-visible{outline:2px solid #93C5FD;outline-offset:3px}
+.o27 .o27-c .o27-s{margin:16px 0 0;font-size:14px;color:#CBD5E1}
+@media (min-width:821px){.o27{padding:72px 32px}.o27-c{padding:44px 40px}}
