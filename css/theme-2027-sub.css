@@ -138,3 +138,15 @@ html[data-t27],html[data-t27] body{overflow-x:clip}
 html[data-t27] .bs-lanelabel{color:#475467}
 html[data-t27] .bs-cpay,html[data-t27] .bs-card.on .bs-cpay{color:#344054}
 html[data-t27] .bs-card.final :is(.bs-cname,.bs-cpay){color:#166534}
+/* Dec 18 2026 sweep: the contact card buttons (.contact-cta-btn / .cta-primary) join the ink pill set
+   (white on ink 19.9:1), and the demo-pill kicker reads at 7.4:1 on daylight. */
+html[data-t27] :is(.contact-cta-btn,.cta-primary){background:#090A0D!important;color:#FFFFFF!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;min-height:48px}
+html[data-t27] :is(.contact-cta-btn,.cta-primary):hover{background:#2A2D36!important;border-color:#2A2D36!important;color:#FFFFFF!important}
+html[data-t27] .dp-kicker{color:#475467}
+html[data-t27] .dp-kicker b{color:#090A0D}
+html[data-t27] .phone-cta-module .phone-arrow{color:inherit}
+html[data-t27] .workflow-proof-card-body{color:#344054}
+html[data-t27] .workflow-proof-card-body{color:#1F2937}
+html[data-t27] .cx-tab[aria-selected="true"]{color:#FFFFFF;background:#090A0D;border-color:#090A0D}
+html[data-t27] :is(.btn-secondary,.tier-cta){display:inline-flex;align-items:center;min-height:44px}
+html[data-t27] body.backstage:not(:has(.bs-callbar)){padding-bottom:0}
