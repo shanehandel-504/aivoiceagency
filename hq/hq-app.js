@@ -446,9 +446,64 @@
     var badge = art.querySelector(".oq-badge"), row = art.querySelector("p.oq-row");
     return h("details", { class: "acc" }, [h("summary", null, [h("span", null, [txt(art.querySelector("h3")), h("small", { text: badge ? txt(badge) : (row && !row.querySelector("span") ? txt(row) : "") })])]), h("div", { class: "acc-body" }, kids)]);
   }
+  /* ---------- Prospect Avatar Brain & Closer (v1.2) ----------
+     The notes go to /api/hq?op=closer-save and stay on the server. The deal room only ever gets short cleaned lines
+     that answer a prospect's question, plus the Day-1 strip when the toggle is on. Nothing here sends or charges. */
+  function brainCard() {
+    var sel = h("select", { id: "cb-slug", "aria-label": "Prospect room" }), custom = h("input", { id: "cb-custom", type: "text", placeholder: "or type a new room name, like smith-dental", autocomplete: "off", autocapitalize: "none" });
+    var notes = h("textarea", { id: "cb-notes", rows: "8", placeholder: "Paste or dictate your call notes, texts and recap. Messy is fine." });
+    var setup = h("input", { id: "cb-setup", type: "number", inputmode: "numeric", min: "0", step: "1", placeholder: "Scoped on the call, for example 1500" });
+    var unlock = h("input", { id: "cb-unlock", type: "checkbox" });
+    var link = h("input", { id: "cb-link", type: "url", inputmode: "url", placeholder: "https:// checkout link (optional; blank = booking page)" });
+    var status = h("p", { class: "note", id: "cb-status", role: "status" });
+    var lines = h("ul", { class: "cb-lines" }), open = h("a", { class: "btn", href: "#", text: "Open the room", target: "_blank", rel: "noopener" });
+    function slug() { return (custom.value || sel.value || "").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, ""); }
+    function paint(r) {
+      notes.value = r.notes || ""; setup.value = r.setup ? String(r.setup) : ""; unlock.checked = !!r.unlock; link.value = r.checkout || "";
+      lines.textContent = "";
+      (r.lines || []).slice(0, 12).forEach(function (l) { lines.appendChild(h("li", { text: l })); });
+      if (!(r.lines || []).length) lines.appendChild(h("li", { class: "muted", text: "No lines yet. Save notes to see what AVA can say." }));
+      open.href = "/preview-avatar-portal/?p=" + encodeURIComponent(slug());
+    }
+    function load() {
+      var s = slug(); if (!s) return;
+      status.textContent = "Loading " + s + "…";
+      api("closer-get&slug=" + encodeURIComponent(s)).then(function (x) {
+        if (x.j.ok) { paint(x.j.record); status.textContent = x.j.ready ? (x.j.record.updated ? "Saved " + new Date(x.j.record.updated).toLocaleString() : "New room. Nothing saved yet.") : "The notes store is not connected yet."; }
+        else status.textContent = "Could not load. Try again.";
+      }).catch(function () { status.textContent = "No connection. Try again."; });
+    }
+    function save() {
+      var s = slug(); if (!s) { status.textContent = "Pick or type a room name first."; return; }
+      if (unlock.checked && !(Number(setup.value) > 0)) { status.textContent = "Add the scoped one-time setup before you unlock Day 1."; return; }
+      status.textContent = "Saving…";
+      api("closer-save", { slug: s, notes: notes.value, setup: Number(setup.value) || 0, unlock: unlock.checked, checkout: link.value.trim() }).then(function (x) {
+        if (x.j.ok) { paint(x.j.record); status.textContent = "Saved. " + (x.j.record.lines || []).length + " lines ready. Day 1 " + (x.j.record.unlock ? "ON." : "OFF."); toast("Saved"); }
+        else status.textContent = x.j.msg || "Could not save. Try again.";
+      }).catch(function () { status.textContent = "No connection. Try again."; });
+    }
+    sel.addEventListener("change", function () { custom.value = ""; load(); });
+    custom.addEventListener("change", load);
+    api("closer-list").then(function (x) {
+      (x.j.items || []).forEach(function (it) { sel.appendChild(h("option", { value: it.slug, text: it.slug + (it.unlock ? " · Day 1 ON" : "") })); });
+      if (x.j.ok && !x.j.ready) status.textContent = "The notes store is not connected yet.";
+      load();
+    });
+    return sec("Prospect Avatar Brain & Closer", [h("div", { class: "card cb" }, [
+      h("div", { class: "field" }, [h("label", { for: "cb-slug", text: "Prospect room" }), sel, custom]),
+      h("div", { class: "field" }, [h("label", { for: "cb-notes", text: "Your notes (stay private)" }), notes]),
+      h("div", { class: "field" }, [h("label", { for: "cb-setup", text: "Scoped One-Time Setup ($)" }), setup]),
+      h("label", { class: "cb-toggle", for: "cb-unlock" }, [unlock, h("span", { text: "Unlock Day-1 Checkout Link in Room" })]),
+      h("div", { class: "field" }, [h("label", { for: "cb-link", text: "Checkout link" }), link]),
+      h("div", { class: "btns" }, [h("button", { type: "button", class: "btn btn-pri", text: "Save to the room", onclick: save }), open]),
+      status,
+      h("h3", { text: "What AVA can say in the room" }), lines
+    ])], "Notes stay on the server. The room only shows short plain lines that answer the prospect's question.");
+  }
   RENDER.closer = function (v) {
     var outBox = h("div", { class: "grid" }, [h("p", { class: "skel", text: "Loading…" })]), flowBox = h("div", { class: "grid" });
     var stripe = (CFG.quick || []).filter(function (q) { return q.key === "stripe"; })[0];
+    v.appendChild(brainCard());
     v.appendChild(h("div", { class: "wrap" }, [
       h("div", { class: "split" }, [
         h("div", { class: "wrap" }, [
