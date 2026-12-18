@@ -1,0 +1,79 @@
+/* ============================================================================
+ * AVA VISIT PULSE · Dec 17 2026 · feeds "LIVE VISITOR & ROOM OPENS" on /hq/
+ * ----------------------------------------------------------------------------
+ * Runs only on the high-intent pages: /for/<slug>, /your-call, /trip,
+ * /your-plan, /pricing, /book. It sends three tiny beacons to /api/hq:
+ *   enter (page open) · beat (still here, visible time) · exit (page hidden).
+ * It sends the page path, the referrer's host, utm_source / medium / campaign
+ * and the seconds the page was visible. Nothing else: no IP, no cookies,
+ * no names, no form fields. A random id per page view ties the three together.
+ * Our own devices and test robots are skipped (same off-switches as
+ * /js/tracking.js: ?notrack=1, localStorage ava_internal, webdriver, non-prod).
+ * Optional session replay: when the hosting env has CLARITY_PROJECT_ID, the
+ * server hands the id back on enter and this file loads that one tag. $0.
+ * Any page on the 3 sites can carry it with one line:
+ *   <script src="https://aivoiceagency.ai/js/visit-pulse.js" async></script>
+ * ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__avaVisitPulse) return; window.__avaVisitPulse = 1;
+  var PROD = /^(www\.)?(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)$/;
+  var HOT = /^\/(for|your-call|trip|your-plan|pricing|book)(\/|$|\.html)/i;
+  try {
+    if (!PROD.test(location.hostname) || navigator.webdriver === true || !HOT.test(location.pathname)) return;
+    var q = new URLSearchParams(location.search);
+    if (q.get('notrack') === '1') { try { localStorage.setItem('ava_internal', '1'); } catch (e) {} return; }
+    try { if (localStorage.getItem('ava_internal') === '1') return; } catch (e) {}
+  } catch (e) { return; }
+
+  var URL_ = (/aivoiceagency\.ai$/.test(location.hostname) ? '' : 'https://aivoiceagency.ai') + '/api/hq?op=visit';
+  var id = (Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-z0-9]/g, '').slice(0, 24);
+  var shown = document.visibilityState === 'hidden' ? 0 : Date.now(), total = 0, beats = 0, timer = 0, gone = false;
+  function secs() { return Math.round((total + (shown ? Date.now() - shown : 0)) / 1000); }
+  function payload(e) {
+    var b = { e: e, id: id, p: location.pathname, h: location.hostname, s: secs() };
+    if (e === 'enter') {
+      b.r = document.referrer || '';
+      b.u = { s: q.get('utm_source') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' };
+    }
+    return JSON.stringify(b);
+  }
+  function beacon(e) {
+    var body = payload(e);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain' }))) return; } catch (x) {}
+    try { fetch(URL_, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(function () {}); } catch (x) {}
+  }
+  function clarity(cid) {
+    if (!/^[a-z0-9]{6,16}$/i.test(cid || '') || window.clarity) return;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', cid);
+  }
+  function enter() {
+    try {
+      fetch(URL_, { method: 'POST', body: payload('enter'), keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } })
+        .then(function (r) { return r.json(); }).then(function (j) { if (j && j.clarity) clarity(j.clarity); }).catch(function () {});
+    } catch (x) { beacon('enter'); }
+  }
+  // Beats at 15 s and 45 s, then every minute while the page is open, up to 30 minutes.
+  function plan() {
+    clearTimeout(timer);
+    if (beats > 31) return;
+    timer = setTimeout(function () { if (document.visibilityState !== 'hidden') { beats++; beacon('beat'); } plan(); }, beats === 0 ? 15000 : beats === 1 ? 30000 : 60000);
+  }
+  function hide() {
+    if (gone) return; gone = true;
+    if (shown) { total += Date.now() - shown; shown = 0; }
+    clearTimeout(timer); beacon('exit');
+  }
+  function back() {
+    if (!gone) return; gone = false; shown = Date.now();
+    beacon('beat'); plan();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hide(); else back(); });
+  window.addEventListener('pagehide', hide);
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) back(); });
+  enter(); plan();
+})();

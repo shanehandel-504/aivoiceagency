@@ -9,6 +9,14 @@ hq._fetch=async(url,opt)=>{calls.push((opt&&opt.method||'GET')+' '+url);
   if(/api\/callback/.test(url))return{ok:true,status:200,json:async()=>({ok:true,live:true})};
   return{ok:true,status:200,json:async()=>({})};};
 hq._cert=async h=>({days:h.includes('100x')?12:71,until:'2027-02-26',trusted:true});
+// Seed the LIVE VISITOR feed (memory only, no store token here).
+const V=require(ROOT+'/api/_hq/visits.js');
+const fakeReq=(ua,city)=>({headers:{'user-agent':ua,'x-vercel-ip-city':city,'x-vercel-ip-country-region':'AZ'}});
+const IP='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile',PC='Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+(async()=>{await V.record(null,fakeReq(IP,'Scottsdale'),{e:'enter',id:'seed0000pinn',p:'/for/pinnacle',h:'aivoiceagency.ai',r:'https://www.linkedin.com/',u:{s:'linkedin',m:'dm',c:'friday'}},'a');
+  await V.record(null,fakeReq(PC,'Milwaukee'),{e:'enter',id:'seed0000land',p:'/for/landjet',h:'aivoiceagency.ai'},'b');
+  await V.record(null,fakeReq(PC,'Milwaukee'),{e:'exit',id:'seed0000land',p:'/for/landjet',s:142},'b');
+  await V.record(null,fakeReq(IP,'West Bend'),{e:'enter',id:'seed0000pric',p:'/pricing',h:'aivoiceagency.ai',r:'https://www.google.com/'},'c');})();
 const analytics=require(ROOT+'/api/analytics.js');
 const T={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.svg':'image/svg+xml','.pdf':'application/pdf','.jpg':'image/jpeg','.webp':'image/webp'};
 http.createServer((req,res)=>{

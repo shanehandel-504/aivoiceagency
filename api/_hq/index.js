@@ -6,6 +6,8 @@
 //   POST /api/hq?op=unlock { passcode, remember } -> { ok, token, exp, config }    (checks the passcode on the server; a wrong try is 200 { ok:false })
 //   GET  /api/hq?op=boot    Authorization: Bearer <token> -> { ok, config }
 //   GET  /api/hq?op=pulse   Authorization: Bearer <token> -> { ok, sites, callback, counters, n8n, at }
+//   POST /api/hq?op=visit   text/plain JSON beacon from the high-intent pages (public, no PII kept) -> { ok, clarity }
+//   GET  /api/hq?op=visits  Authorization: Bearer <token> -> { ok, items, today, stored, clarity }  (LIVE VISITOR & ROOM OPENS)
 //
 // Passcode: the hosting env holds HQ_PASSCODE_HASH = "pbkdf2$<rounds>$<salt hex>$<hash hex>" (PBKDF2-SHA256).
 // The passcode itself is never in the repo, the env or the page. If that key is missing, the existing board
@@ -18,6 +20,7 @@ const crypto = require('crypto');
 const tls = require('tls');
 const cfg = require('./config.js');
 const closer = require('./closer.js');
+const visits = require('./visits.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
 const LONG = 90 * 86400000;   // "remember this device"
@@ -214,6 +217,18 @@ async function handler(req, res, fetchImpl) {
     let body; try { body = await readJson(req, 4000); } catch (e) { return send(res, 400, { ok: false }); }
     return send(res, 200, await closer.ask(f, body || {}));
   }
+  // Public visit beacon (enter / beat / exit) from /for/<slug>, /your-call, /trip, /your-plan, /pricing, /book.
+  if (op === 'visit') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    let body; try { body = await readJson(req, 2000); } catch (e) { return send(res, 200, { ok: false }); }
+    return send(res, 200, await visits.record(f, req, body, ipOf(req)));
+  }
+  if (op === 'visits') {
+    if (req.method !== 'GET') return send(res, 405, { ok: false });
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    return send(res, 200, await visits.feed(f));
+  }
   if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
@@ -236,7 +251,7 @@ async function handler(req, res, fetchImpl) {
 
 module.exports = (req, res) => handler(req, res);
 module.exports.handler = handler;
-module.exports._reset = () => { fails.clear(); allFails = []; pulseCache = { t: 0, v: null }; };
+module.exports._reset = () => { visits._reset(); fails.clear(); allFails = []; pulseCache = { t: 0, v: null }; };
 // Make the env value for a new passcode (run on a private machine, never commit the output):
 //   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" 123456
 module.exports.hashFor = pass => {

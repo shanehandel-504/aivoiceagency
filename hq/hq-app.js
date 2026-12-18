@@ -157,8 +157,63 @@
   function sec(title, kids, noteText) { return h("section", { class: "sec" }, [h("h2", { text: title }), noteText ? h("p", { class: "note", text: noteText }) : null].concat(kids || [])); }
 
   /* ---------- 1 · Pulse ---------- */
-  function stopPulse() { clearInterval(pulseTimer); pulseTimer = 0; }
-  function startPulse() { stopPulse(); loadPulse(); pulseTimer = setInterval(function () { if (!document.hidden) loadPulse(); }, 60000); }
+  var visitTimer = 0, seenRooms = null;
+  function stopPulse() { clearInterval(pulseTimer); pulseTimer = 0; clearInterval(visitTimer); visitTimer = 0; }
+  function startPulse() {
+    stopPulse(); loadPulse(); loadVisits();
+    pulseTimer = setInterval(function () { if (!document.hidden) loadPulse(); }, 60000);
+    visitTimer = setInterval(function () { if (!document.hidden) loadVisits(); }, 20000);
+  }
+  /* ---------- Pulse · LIVE VISITOR & ROOM OPENS (first-party, /api/hq?op=visits) ---------- */
+  var HOT_NAMES = { pricing: "Pricing page", book: "Booking page" };
+  function titleCase(slug) { return String(slug || "").split("-").map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ""; }).join(" "); }
+  function whoOf(r) {
+    if (r.hot === "room") return r.room ? titleCase(r.room) + " deal room" : "A deal room";
+    if (r.hot === "caller") return /trip/.test(r.path) ? "A caller's trip page" : /your-plan/.test(r.path) ? "A caller's plan page" : "A caller's call page";
+    return HOT_NAMES[r.hot] || r.path;
+  }
+  function dur(sec) { sec = Math.max(0, Math.round(sec || 0)); if (sec < 60) return sec + "s"; var m = Math.floor(sec / 60); return m + "m " + (sec % 60) + "s"; }
+  function vclock(ms) {
+    var d = new Date(ms), now = new Date(), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return d.toDateString() === now.toDateString() ? t : "Yesterday " + t;
+  }
+  function fromOf(r) {
+    var u = r.utm || {}, bits = [];
+    if (u.source || u.medium || u.campaign) bits.push([u.source, u.medium, u.campaign].filter(Boolean).join(" · "));
+    else bits.push(r.ref ? "From " + r.ref : "Direct or text link");
+    return bits.join("");
+  }
+  function loadVisits() {
+    if (!CFG || !$("pz-visits")) return;
+    api("visits").then(function (x) {
+      if (x.status === 401) return lockNow();
+      var box = $("pz-visits"); if (!box || !x.j.ok) return;
+      var j = x.j, items = j.items || [], t = j.today || {};
+      var lp = $("pz-vlive"); lp.className = "pill " + (t.live ? "ok" : ""); lp.textContent = ""; lp.appendChild(h("i")); lp.appendChild(document.createTextNode(t.live ? t.live + " on a page now" : "Nobody on now"));
+      var st = $("pz-vstats"); st.textContent = "";
+      [["Visits", t.visits, "today"], ["Room opens", t.rooms, "deal rooms today"], ["Pricing + book", (t.pricing || 0) + (t.book || 0), "today"]].forEach(function (r) {
+        st.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
+      });
+      // A new deal-room open since the last read gets a toast (not on the first read).
+      var rooms = items.filter(function (r) { return r.hot === "room"; }).map(function (r) { return r.id; });
+      if (seenRooms) { var fresh = items.filter(function (r) { return r.hot === "room" && seenRooms.indexOf(r.id) < 0; })[0]; if (fresh) toast("Room open: " + whoOf(fresh)); }
+      seenRooms = rooms;
+      box.textContent = "";
+      if (!items.length) box.appendChild(h("p", { class: "skel", text: "No visits yet today. Room opens show here within seconds." }));
+      items.slice(0, 60).forEach(function (r) {
+        var stay = r.live ? "On the page now · " + dur(r.s) : r.left ? "Left after " + dur(r.s) : "Stayed " + dur(r.s);
+        box.appendChild(h("div", { class: "vrow" + (r.hot === "room" ? " room" : "") + (r.live ? " live" : "") }, [
+          h("div", { class: "rowhead" }, [h("h3", { text: whoOf(r), translate: "no" }), r.live ? pill("ok", "LIVE") : r.hot === "room" ? pill("warn", "Deal room") : null]),
+          h("p", { class: "sub", text: "Opened " + vclock(r.at) + " · " + stay + (r.left && !r.live ? " · left " + vclock(r.last) : "") }),
+          h("p", { class: "sub", text: [fromOf(r), r.dev === "phone" ? "Phone" : r.dev === "tablet" ? "Tablet" : "Computer", [r.city, r.region].filter(Boolean).join(", "), r.site].filter(Boolean).join(" · ") })
+        ]));
+      });
+      var notes = ["Updates every 20 seconds. Your own devices are skipped. No IP addresses or names are kept."];
+      if (!j.stored) notes.push("Saved store not connected, so this shows recent visits only.");
+      notes.push(j.clarity ? "Session replays are on." : "Session replays are off until a free replay ID is added in hosting.");
+      $("pz-vnote").textContent = notes.join(" ");
+    }).catch(function () { var b = $("pz-visits"); if (b && !b.querySelector(".vrow")) { b.textContent = ""; b.appendChild(h("p", { class: "skel", text: "No connection. It tries again in 20 seconds." })); } });
+  }
   function pill(kind, text) { return h("span", { class: "pill " + (kind || "") }, [h("i"), text]); }
   var ALL_LINKS = [["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["Live /for/ Avatar Deal Rooms", "Private \u00b7 hidden from search", [["Roger \u00b7 avatar closer room", "aivoiceagency.ai/for/roger/", "https://aivoiceagency.ai/for/roger/"], ["Kewaskum Vet", "aivoiceagency.ai/for/kewaskum-vet/", "https://aivoiceagency.ai/for/kewaskum-vet/"], ["Sunburst Ski Area", "aivoiceagency.ai/for/sunburst/", "https://aivoiceagency.ai/for/sunburst/"], ["Max Limousine", "aivoiceagency.ai/for/max-limousine/", "https://aivoiceagency.ai/for/max-limousine/"], ["Pinnacle Car Services", "aichauffeur.ai/for/pinnacle/", "https://aichauffeur.ai/for/pinnacle/"], ["LandJet", "aichauffeur.ai/for/landjet/", "https://aichauffeur.ai/for/landjet/"]]], ["Roger Paver Mockup", "Kept as is", [["Roger paver mockup", "aivoiceagency.ai/proposal/roger/", "https://aivoiceagency.ai/proposal/roger/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
   function allLinksCard() {
@@ -190,6 +245,12 @@
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
+      h("section", { class: "sec", id: "pz-visits-sec" }, [
+        h("div", { class: "rowhead" }, [h("h2", { text: "Live visitor & room opens" }), h("span", { class: "pill", id: "pz-vlive" }, [h("i"), "Checking"])]),
+        h("div", { class: "stats", id: "pz-vstats" }),
+        h("div", { class: "vlist", id: "pz-visits" }, [h("p", { class: "skel", text: "Reading who is on your pages…" })]),
+        h("p", { class: "note", id: "pz-vnote", text: "" })
+      ]),
       airpodsCard(),
       allLinksCard(),
       h("section", { class: "sec" }, [
