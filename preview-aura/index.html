@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color-Shift Preview | AI Voice Agency</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Private color-shift preview for the AI Voice Agency homepage. Three modes, one tap each.">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var m=(location.hash.match(/mode-([123])/)||[])[1]||localStorage.getItem('ava_aura_mode');if(m==='1'||m==='2'||m==='3')document.documentElement.setAttribute('data-mode',m)}catch(e){}})();</script>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@property --aura{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --glow{syntax:"<number>";inherits:false;initial-value:0}
+:root{
+  --day:#F8F9FA;--white:#FFFFFF;--ink:#090A0D;--body:#344054;--soft:#475467;--line:#DCDCD5;
+  --verm:#E63926;--gold:#C58B2B;--cobalt:#0052FF;--rose:#D6336C;
+  --spectrum:var(--verm),var(--rose),var(--cobalt),var(--gold),var(--verm);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--day);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ---------- Mode pill (sticky, 1 tap) ---------- */
+.modebar{position:sticky;top:0;z-index:50;background:var(--ink);color:var(--white);padding:8px 12px}
+.modebar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.modebar .tag{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#D0D5DD;margin-right:auto}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+@media (min-width:768px){.modes{width:auto;grid-template-columns:repeat(3,auto)}}
+.modes button{appearance:none;min-height:48px;padding:6px 12px;border:1.5px solid #475467;border-radius:12px;background:transparent;color:var(--white);font:inherit;font-size:14px;font-weight:600;line-height:1.15;cursor:pointer;text-align:center}
+.modes button small{display:block;font-size:12px;font-weight:400;color:#D0D5DD}
+.modes button[aria-pressed="true"]{background:var(--white);color:var(--ink);border-color:var(--white)}
+.modes button[aria-pressed="true"] small{color:var(--body)}
+.modes button:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+
+/* ---------- Site header (2027 borderless) ---------- */
+.site{position:relative;background:var(--white)}
+.site-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.brand{display:flex;align-items:center;min-height:48px;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
+.brand i{display:block;width:14px;height:14px;background:var(--verm)}
+.site nav{display:none;gap:22px;font-size:16px;color:var(--body)}
+.site nav a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
+@media (min-width:900px){.site nav{display:flex}}
+.tel{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1.5px solid var(--ink);border-radius:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+
+/* Mode 1 · Top aura edge: 3px breathing spectrum strip (transform only, composited) */
+.edge{position:absolute;left:0;right:0;bottom:0;height:3px;overflow:hidden;opacity:0;transition:opacity .4s}
+.edge::before{content:"";position:absolute;inset:0 auto 0 0;width:200%;background:linear-gradient(90deg,var(--spectrum),var(--rose),var(--cobalt),var(--gold),var(--verm));will-change:transform;animation:slide 9s linear infinite}
+.edge::after{content:"";position:absolute;inset:0;background:var(--white);opacity:0;animation:breathe 5s ease-in-out infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes breathe{0%,100%{opacity:0}50%{opacity:.35}}
+html[data-mode="1"] .edge,html[data-mode="3"] .edge{opacity:1}
+
+/* Live badge shimmer (Mode 1 + 3) */
+.live{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 12px;border:1.5px solid var(--ink);border-radius:999px;font-size:14px;font-weight:600;overflow:hidden;background:var(--white)}
+.live b{width:8px;height:8px;border-radius:50%;background:#16A34A}
+.live::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(230,57,38,.16),rgba(0,82,255,.16),transparent);transform:translateX(-120%);opacity:0}
+html[data-mode="1"] .live::after,html[data-mode="3"] .live::after{opacity:1;animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,35%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+
+/* ---------- Hero ---------- */
+.hero{max-width:1120px;margin:0 auto;padding:40px 20px 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media (min-width:1024px){.hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;padding:72px 20px 88px;gap:56px}}
+h1{font-size:clamp(36px,7vw,60px);line-height:1.02;letter-spacing:-.025em;margin:16px 0 14px;text-wrap:balance}
+.sub{font-size:19px;color:var(--body);margin:0 0 22px;max-width:34ch;text-wrap:pretty}
+.offer{display:grid;gap:4px;margin:0 0 26px;font-size:16px;color:var(--body)}
+.offer strong{font-size:20px;color:var(--ink)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Primary CTA + slow breathing rim (Mode 3) */
+.cta{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border-radius:14px;background:var(--ink);color:var(--white);font-weight:700;font-size:18px;text-decoration:none;isolation:isolate}
+.cta::before{content:"";position:absolute;inset:-3px;border-radius:17px;padding:3px;background:conic-gradient(from var(--aura),var(--spectrum));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;z-index:-1;transition:opacity .4s}
+html[data-mode="3"] .cta::before{opacity:1;animation:spin 7s linear infinite,rim 6s ease-in-out infinite}
+@keyframes rim{0%,100%{filter:saturate(.8) brightness(1)}50%{filter:saturate(1.15) brightness(1.08)}}
+.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border:1.5px solid var(--ink);border-radius:14px;font-weight:600;font-size:17px;text-decoration:none;background:var(--white)}
+
+/* ---------- Ask & Call box + living halo (Mode 2 + 3) ---------- */
+.boxwrap{position:relative;border-radius:22px;padding:3px;isolation:isolate}
+.boxwrap::before{content:"";position:absolute;inset:0;border-radius:22px;padding:3px;background:conic-gradient(from var(--aura),var(--spectrum));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .6s}
+.boxwrap::after{content:"";position:absolute;inset:6% 4%;border-radius:28px;background:conic-gradient(from var(--aura),var(--spectrum));filter:blur(28px);opacity:0;z-index:-1;transition:opacity .8s}
+html[data-mode="2"] .boxwrap::before,html[data-mode="3"] .boxwrap::before{opacity:1;animation:spin 8s linear infinite}
+html[data-mode="2"] .boxwrap::after,html[data-mode="3"] .boxwrap::after{opacity:.22;animation:spin 8s linear infinite,halo 6s ease-in-out infinite}
+@keyframes spin{to{--aura:360deg}}
+@keyframes halo{0%,100%{opacity:.14}50%{opacity:.28}}
+.box{position:relative;background:var(--white);border:1.5px solid var(--line);border-radius:20px;padding:22px}
+html[data-mode="2"] .box,html[data-mode="3"] .box{border-color:transparent}
+.box h2{margin:0 0 4px;font-size:22px;line-height:1.2}
+.box p{margin:0 0 16px;color:var(--body);font-size:16px}
+.box label{display:block;font-size:15px;font-weight:600;margin:0 0 6px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:17px;color:var(--ink);background:var(--day)}
+.ask input:focus{outline:3px solid var(--ink);outline-offset:1px}
+.ask button{min-height:52px;min-width:72px;padding:0 16px;border:0;border-radius:12px;background:var(--ink);color:var(--white);font:inherit;font-weight:700;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--white);font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.answer{min-height:24px;margin:0 0 16px;font-size:16px;color:var(--ink)}
+.call{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:14px;background:var(--ink);color:var(--white);font-weight:700;font-size:18px;text-decoration:none}
+.call span{font-weight:400;color:#D0D5DD;font-size:16px}
+
+/* ---------- Mode notes band ---------- */
+.band{background:var(--ink);color:var(--white)}
+.band-in{max-width:1120px;margin:0 auto;padding:48px 20px;display:grid;gap:14px}
+@media (min-width:768px){.band-in{grid-template-columns:repeat(3,1fr);gap:20px;padding:64px 20px}}
+.band h2{grid-column:1/-1;margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+.note{border:1.5px solid #344054;border-radius:16px;padding:18px}
+.note h3{margin:0 0 6px;font-size:18px}
+.note p{margin:0;color:#D0D5DD;font-size:16px}
+.note.on{border-color:var(--white)}
+.foot{max-width:1120px;margin:0 auto;padding:28px 20px 48px;font-size:15px;color:var(--soft)}
+.foot a{display:inline-flex;align-items:center;min-height:48px;font-weight:600;color:var(--ink)}
+
+/* Calm, never blinking: no motion when the phone asks for less */
+@media (prefers-reduced-motion:reduce){
+  .edge::before,.edge::after,.live::after,.cta::before,.boxwrap::before,.boxwrap::after{animation:none!important}
+  .edge::before{transform:none}
+  .live::after{display:none}
+}
+</style>
+</head>
+<body>
+<div class="modebar" role="region" aria-label="Pick a color-shift mode">
+  <div class="modebar-in">
+    <span class="tag">Color-Shift Preview · not public</span>
+    <div class="modes" role="group" aria-label="Color-shift mode">
+      <button type="button" data-set="1" aria-pressed="false">Mode 1<small>Top Aura Edge</small></button>
+      <button type="button" data-set="2" aria-pressed="false">Mode 2<small>Ask &amp; Call Halo</small></button>
+      <button type="button" data-set="3" aria-pressed="true">Mode 3<small>Combined Aura</small></button>
+    </div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="site-in">
+    <a class="brand" href="https://aivoiceagency.ai/"><i aria-hidden="true"></i>AI Voice Agency</a>
+    <nav aria-label="Main"><a href="https://aivoiceagency.ai/pricing">Pricing</a><a href="https://aivoiceagency.ai/book">Book a call</a><a href="https://ai100x.ai/">AI100X</a><a href="https://aichauffeur.ai/">AI Chauffeur</a></nav>
+    <a class="tel" href="tel:+14142408930">414-240-8930</a>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div>
+      <span class="live"><b aria-hidden="true"></b>Live 24/7 · AI phone agents</span>
+      <h1 id="h1">Your phone, answered. Every call. 100% Done-For-You.</h1>
+      <p class="sub">AVA answers, books the job and sends it to your team. Built on Enterprise-Grade Voice Infrastructure.</p>
+      <p class="offer"><strong>$497/month + talk time</strong><span>Month to month · Keep your existing phone number · One-time setup scoped on your call</span></p>
+      <div class="ctas">
+        <a class="cta" href="https://aivoiceagency.ai/book">Book AVA Discovery Call</a>
+        <a class="ghost" href="tel:+14142408930">Hear what your phone can sound like</a>
+      </div>
+    </div>
+
+    <div class="boxwrap">
+      <div class="box" id="ask-call">
+        <h2>Ask &amp; Call</h2>
+        <p>Ask anything. Or call AVA right now.</p>
+        <form class="askform" action="#" onsubmit="return false">
+          <label for="q">Your question</label>
+          <div class="ask"><input id="q" name="q" type="text" autocomplete="off" placeholder="Type your question"><button type="submit">Ask</button></div>
+        </form>
+        <div class="chips" role="group" aria-label="Quick questions">
+          <button type="button" data-a="$497/month + talk time. Month to month. One-time setup scoped on your call.">What does it cost?</button>
+          <button type="button" data-a="Yes. You keep your existing phone number and forward calls to AVA.">Keep my number?</button>
+          <button type="button" data-a="Level 2 · Live Transfer With a 10-Second Heads-Up. Your team hears who is calling and why.">Can it transfer?</button>
+        </div>
+        <p class="answer" id="answer" aria-live="polite">Tap a question to see the answer.</p>
+        <a class="call" href="tel:+14142408930">Call AVA <span>414-240-8930</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="modes-h">
+    <div class="band-in">
+      <h2 id="modes-h">The 3 modes</h2>
+      <div class="note" data-note="1"><h3>Mode 1 · Top Aura Edge</h3><p>A thin color line breathes under the header. The live badge gets a soft shine.</p></div>
+      <div class="note" data-note="2"><h3>Mode 2 · Living Ask &amp; Call Halo</h3><p>The page stays calm. A color ring slowly wakes up around the Ask &amp; Call box.</p></div>
+      <div class="note" data-note="3"><h3>Mode 3 · Combined Executive Aura</h3><p>Top edge, box halo and a slow rim on the main button. No blinking.</p></div>
+    </div>
+  </section>
+  <p class="foot">Preview only. The live homepage is not changed. Back to <a href="https://aivoiceagency.ai/look">All My Links</a>.</p>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement,btns=document.querySelectorAll('[data-set]'),notes=document.querySelectorAll('[data-note]');
+  function set(m,save){
+    root.setAttribute('data-mode',m);
+    for(var i=0;i<btns.length;i++)btns[i].setAttribute('aria-pressed',btns[i].getAttribute('data-set')===m?'true':'false');
+    for(var j=0;j<notes.length;j++)notes[j].classList.toggle('on',notes[j].getAttribute('data-note')===m);
+    if(save){try{localStorage.setItem('ava_aura_mode',m)}catch(e){}if(history.replaceState)history.replaceState(null,'','#mode-'+m)}
+  }
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){set(this.getAttribute('data-set'),true)});
+  set(root.getAttribute('data-mode')||'3',false);
+  var ans=document.getElementById('answer'),chips=document.querySelectorAll('[data-a]');
+  for(var k=0;k<chips.length;k++)chips[k].addEventListener('click',function(){ans.textContent=this.getAttribute('data-a')});
+  document.querySelector('.askform').addEventListener('submit',function(){ans.textContent='Bring that to your AVA Discovery Call. Call 414-240-8930 or book a time.'});
+})();
+</script>
+</body>
+</html>
