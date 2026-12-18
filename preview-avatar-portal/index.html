@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Your Private AVA Room · Watch It, Then Talk Face-to-Face | AI Voice Agency</title>
+<meta name="description" content="A private room for your business: a short walkthrough of your AI phone agent, a Talk Face-to-Face Live button, and an answer box that knows your company.">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --day:#F8F9FA;--white:#FFFFFF;--tint:#F2F2EE;--obsidian:#090A0D;
+  --ink:#0A0A0F;--body:#344054;--muted:#475467;--line:#E4E4DE;--line-dark:#23232E;
+  --accent:#E63926;--live:#16A34A;--on-dark:#F8F9FA;--on-dark-2:#C9CED6;
+  --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--day);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dark .eyebrow{color:var(--on-dark-2)}
+
+/* bar */
+.bar{background:var(--obsidian);color:var(--on-dark);border-bottom:3px solid var(--accent)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding-top:8px;padding-bottom:8px}
+.bar .brand{font-weight:700;font-size:15px}
+.bar .for{color:var(--on-dark-2);font-weight:400}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:3px}
+
+/* hero */
+.hero{background:var(--white);border-bottom:1px solid var(--line);padding:28px 0 24px}
+.hero h1{font-size:clamp(28px,5vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:700;max-width:20ch;text-wrap:balance;margin:6px 0 10px}
+.hero .lede{color:var(--body);max-width:56ch;font-size:17px;text-wrap:pretty}
+.offer{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--body)}
+.offer strong{color:var(--ink)}
+.offer span{display:inline-flex;align-items:center;gap:8px}
+.offer span::before{content:"";width:6px;height:6px;background:var(--accent);flex:0 0 auto}
+
+/* grid */
+.room{padding:24px 0 48px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+.col{display:contents}
+.card.walk{order:1}.card.face{order:2}.card.box{order:3}.card.brain{order:4}
+.card{background:var(--white);border:1px solid var(--line);padding:20px;min-width:0}
+.card.dark{background:var(--obsidian);border-color:var(--line-dark);color:var(--on-dark)}
+.card h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:6px 0 8px;text-wrap:balance}
+.card p{color:var(--body);max-width:60ch}
+.card.dark p{color:var(--on-dark-2)}
+
+/* stage (shared by walkthrough + face to face) */
+.stage{position:relative;aspect-ratio:16/9;background:#111318;border:1px solid var(--line-dark);overflow:hidden;margin:14px 0 12px;display:flex;align-items:center;justify-content:center}
+.stage.tall{aspect-ratio:4/5;max-height:520px}
+.orb{width:34%;aspect-ratio:1;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;position:relative}
+.orb::before,.orb::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:1px solid rgba(230,57,38,.45);opacity:0}
+.orb .core{width:62%;aspect-ratio:1;border-radius:50%;background:var(--accent)}
+.orb-name{position:absolute;top:12px;left:12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2)}
+.cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:calc(100% - 28px);max-width:44ch;text-align:center;background:rgba(9,10,13,.86);color:#FFFFFF;font-size:clamp(14px,2.2vw,18px);font-weight:600;line-height:1.35;padding:8px 12px;min-height:3.2em;display:flex;align-items:center;justify-content:center}
+.playing .orb::before{animation:ring 2.4s ease-out infinite}
+.playing .orb::after{animation:ring 2.4s ease-out 1.2s infinite}
+.playing .orb .core{animation:breathe 1.6s ease-in-out infinite}
+@keyframes ring{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes breathe{0%,100%{transform:scale(.92)}50%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.playing .orb::before,.playing .orb::after,.playing .orb .core{animation:none}}
+.meter{height:4px;background:var(--line-dark);margin-top:-12px;margin-bottom:12px}
+.meter i{display:block;height:100%;width:0;background:var(--accent)}
+
+/* buttons */
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--obsidian);background:var(--obsidian);color:#FFFFFF;font-weight:600;text-decoration:none;cursor:pointer;border-left:4px solid var(--accent)}
+.btn.ghost{background:var(--white);color:var(--ink);border-color:var(--ink);border-left-width:1px}
+.dark .btn{background:#FFFFFF;color:var(--ink);border-color:#FFFFFF;border-left:4px solid var(--accent)}
+.dark .btn.ghost{background:transparent;color:#FFFFFF;border-color:#5B6170;border-left-width:1px}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.small{font-size:14px;color:var(--muted);margin-top:10px}
+.dark .small{color:var(--on-dark-2)}
+
+/* session */
+.session{display:none;margin-top:12px}
+.session.on{display:block}
+.timer{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer::before{content:"";width:8px;height:8px;background:var(--live);border-radius:50%}
+.log{max-height:240px;overflow:auto;border:1px solid var(--line-dark);padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:10px;background:#111318}
+.msg{max-width:92%;font-size:15px;line-height:1.45}
+.msg.you{align-self:flex-end;background:#23232E;padding:8px 10px;color:#FFFFFF}
+.msg.ava{align-self:flex-start;color:var(--on-dark)}
+.msg.ava b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2);margin-bottom:2px}
+
+/* ask box */
+.ask{display:flex;gap:8px;margin-top:12px}
+.ask label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ask input{flex:1;min-width:0;min-height:48px;border:1px solid var(--ink);padding:0 12px;background:#FFFFFF;color:var(--ink)}
+.dark .ask input{border-color:#5B6170}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--tint);color:var(--ink);font-size:14px;cursor:pointer}
+.answer{margin-top:12px;border-left:3px solid var(--accent);padding:10px 12px;background:var(--tint);color:var(--ink);min-height:48px;white-space:pre-wrap}
+.answer:empty{display:none}
+
+/* brain */
+.src{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.src div{border:1px solid var(--line);border-top:3px solid var(--ink);padding:12px}
+.src strong{display:block;font-size:16px}
+.src span{font-size:14px;color:var(--body)}
+
+/* close */
+.close{background:var(--obsidian);color:var(--on-dark);padding:40px 0}
+.close h2{font-size:clamp(24px,4vw,36px);line-height:1.15;letter-spacing:-.02em;max-width:22ch;margin-bottom:8px}
+.close p{color:var(--on-dark-2);max-width:56ch;margin-bottom:16px}
+.close .btn{background:#FFFFFF;color:var(--ink);border-color:#FFFFFF}
+.close .btn.ghost{background:transparent;color:#FFFFFF;border-color:#5B6170}
+.foot{background:var(--obsidian);border-top:1px solid var(--line-dark);color:var(--on-dark-2);font-size:14px;padding:20px 0}
+.foot p+p{margin-top:4px}
+
+@media (min-width:768px){
+  .src{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1024px){
+  .hero{padding:44px 0 36px}
+  .grid{grid-template-columns:7fr 5fr;align-items:start}
+  .col{display:flex;flex-direction:column;gap:16px;grid-column:1;order:0}
+  .card.face{order:0}.card.brain{order:0}
+  .card.face{grid-column:2;grid-row:1}
+  .card.brain{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <p class="brand">AI Voice Agency <span class="for">· Private room for <span data-biz>your business</span></span></p>
+    <a href="tel:+14142408930" data-event="tel_tap_avatar_bar">Call AVA · 414-240-8930</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Built for <span data-biz>your business</span></span>
+    <h1><span data-biz>Your business</span>, meet AVA. Watch it. Then talk to it.</h1>
+    <p class="lede">AVA is your AI phone agent. It answers your calls, books jobs, and sends Live Transfers to your team. Watch the short walkthrough. Then talk to AVA face to face, right here.</p>
+    <div class="offer">
+      <span><strong>$497/month + talk time</strong></span>
+      <span>100% Done-For-You</span>
+      <span>Month to month</span>
+      <span>Keep your existing phone number</span>
+      <span>One-time setup scoped on your call</span>
+    </div>
+  </div>
+</section>
+
+<section class="room">
+  <div class="wrap grid">
+
+    <div class="col">
+    <article class="card dark walk" aria-labelledby="walk-h">
+      <span class="eyebrow">Part 1 · Your walkthrough</span>
+      <h2 id="walk-h">See how AVA runs your phones in 30 seconds</h2>
+      <p>One short video. It shows what AVA does for <span data-biz>your business</span>, start to finish.</p>
+      <div class="stage" id="walk-stage">
+        <span class="orb-name">AVA · Your AI phone agent</span>
+        <div class="orb" aria-hidden="true"><div class="core"></div></div>
+        <p class="cap" id="walk-cap" aria-live="polite">Tap play to start your walkthrough.</p>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="walk-meter"></i></div>
+      <div class="btns">
+        <button class="btn" type="button" id="walk-play" aria-pressed="false" data-event="avatar_walk_play">Play walkthrough</button>
+      </div>
+      <p class="small">Captions are always on. Sound is never needed.</p>
+    </article>
+
+    <article class="card box" aria-labelledby="box-h">
+      <span class="eyebrow">Part 3 · Answer box</span>
+      <h2 id="box-h">Quick answers about <span data-biz>your business</span></h2>
+      <p>Type a question or tap one below. Answers come from our company brain.</p>
+      <form class="ask" id="box-form">
+        <label for="box-q">Your question</label>
+        <input id="box-q" type="text" maxlength="300" autocomplete="off" placeholder="Type your question">
+        <button class="btn" type="submit" data-event="avatar_box_ask">Ask</button>
+      </form>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">How does Live Transfer work?</button>
+        <button class="chip" type="button">What does it cost?</button>
+        <button class="chip" type="button">Can I keep my phone number?</button>
+        <button class="chip" type="button">Does it book trips in my software?</button>
+      </div>
+      <div class="answer" id="answer" aria-live="polite"></div>
+    </article>
+    </div>
+
+    <article class="card dark face" aria-labelledby="face-h">
+      <span class="eyebrow">Part 2 · Talk Face-to-Face Live</span>
+      <h2 id="face-h">Ask AVA anything, face to face</h2>
+      <p>Start a 3-minute live session. Ask about your calls, your trips, your prices. AVA answers out loud.</p>
+      <div class="stage tall" id="face-stage">
+        <span class="orb-name">AVA · Live</span>
+        <div class="orb" aria-hidden="true"><div class="core"></div></div>
+        <p class="cap" id="face-cap" aria-live="polite">Ready when you are.</p>
+      </div>
+      <div class="btns">
+        <button class="btn" type="button" id="face-start" data-event="avatar_face_start">Talk Face-to-Face Live</button>
+        <a class="btn ghost" href="tel:+14142408930" data-event="tel_tap_avatar_face">Call AVA Instead</a>
+      </div>
+      <p class="small" id="face-left">4 live sessions a day. Each one runs up to 3 minutes.</p>
+      <div class="session" id="session">
+        <p><span class="timer" id="timer">3:00</span></p>
+        <div class="log" id="log" aria-live="polite"></div>
+        <form class="ask" id="face-form">
+          <label for="face-q">Ask AVA</label>
+          <input id="face-q" type="text" maxlength="300" autocomplete="off" placeholder="Ask AVA a question">
+          <button class="btn" type="submit">Ask</button>
+        </form>
+        <div class="btns" style="margin-top:10px">
+          <a class="btn ghost" href="/book" data-event="book_click_avatar_face">Book Your Discovery Call</a>
+        </div>
+      </div>
+    </article>
+
+
+    <article class="card brain" aria-labelledby="brain-h">
+      <span class="eyebrow">What AVA knows</span>
+      <h2 id="brain-h">Three sources behind every answer</h2>
+      <div class="src">
+        <div><strong>Your company</strong><span>Your fleet, your service area, your software and your notes from our call.</span></div>
+        <div><strong>Our company brain</strong><span>Hundreds of checked answers about how AVA works for owners like you.</span></div>
+        <div><strong>Google Search &amp; Google Maps</strong><span>Fresh facts on places, routes and drive times when a question needs them.</span></div>
+      </div>
+      <p class="small">Want this face-to-face video concierge on your own website? Custom build · scoped on your call.</p>
+    </article>
+
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <h2>Hear what your phone can sound like.</h2>
+    <p>Call AVA now. Or pick a time for your AVA Discovery Call. We map your calls and build it all for you.</p>
+    <div class="btns">
+      <a class="btn" href="/book" data-event="book_click_avatar_close">Book Your Discovery Call</a>
+      <a class="btn ghost" href="tel:+14142408930" data-event="tel_tap_avatar_close">Call 414-240-8930</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Shane · Founder · AI Voice Agency</p>
+    <p>Built by U.S. Phone-Room Operators — 30 years in business, 25 years running high-volume phone rooms.</p>
+    <p>Serving All 50 U.S. States · © 2026 AI Voice Agency</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var slug = String(params.get('p') || '').toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) slug = '';
+  var bizName = 'your business';
+
+  function setBiz(name) {
+    bizName = name;
+    var els = document.querySelectorAll('[data-biz]');
+    for (var i = 0; i < els.length; i++) {
+      var first = els[i].closest('h1') && els[i] === els[i].closest('h1').firstElementChild;
+      els[i].textContent = first && name === 'your business' ? 'Your business' : name;
+    }
+  }
+  function titleCase(s) {
+    return s.split('-').filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ').slice(0, 48);
+  }
+  if (slug) {
+    setBiz(titleCase(slug));
+    fetch('/api/prospect-context?slug=' + encodeURIComponent(slug)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.known && typeof j.business_name === 'string' && j.business_name.trim()) setBiz(j.business_name.trim().slice(0, 60)); })
+      .catch(function () {});
+  }
+
+  // ---- Part 1: caption loop walkthrough ($0, local, silent-safe)
+  var LINES = [
+    'Hi, I am AVA, your AI phone agent.',
+    'I answer your existing phone number, day and night.',
+    'I quote trips and book them on your calendar.',
+    'I send Live Transfers to your team when a caller needs a person.',
+    'Every call lands on one live screen for you.',
+    '100% Done-For-You. $497/month + talk time.',
+    'Book your AVA Discovery Call to get started.'
+  ];
+  var walkStage = document.getElementById('walk-stage');
+  var walkCap = document.getElementById('walk-cap');
+  var walkMeter = document.getElementById('walk-meter');
+  var walkBtn = document.getElementById('walk-play');
+  var walkTimer = null, walkStep = 0, STEP_MS = 4300;
+  function walkShow() {
+    walkCap.textContent = LINES[walkStep];
+    walkMeter.style.width = Math.round(((walkStep + 1) / LINES.length) * 100) + '%';
+  }
+  function walkStop(label) {
+    clearInterval(walkTimer); walkTimer = null;
+    walkStage.classList.remove('playing');
+    walkBtn.setAttribute('aria-pressed', 'false');
+    walkBtn.textContent = label || 'Play walkthrough';
+  }
+  walkBtn.addEventListener('click', function () {
+    if (walkTimer) { walkStop('Resume walkthrough'); return; }
+    if (walkStep >= LINES.length - 1) walkStep = 0;
+    walkStage.classList.add('playing');
+    walkBtn.setAttribute('aria-pressed', 'true');
+    walkBtn.textContent = 'Pause walkthrough';
+    walkShow();
+    walkTimer = setInterval(function () {
+      walkStep++;
+      if (walkStep >= LINES.length) { walkStep = LINES.length - 1; walkStop('Watch again'); return; }
+      walkShow();
+    }, STEP_MS);
+  });
+
+  // ---- shared: ask the company brain
+  function ask(q) {
+    return fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, brand: 'ava' }) })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) { return j && typeof j.reply === 'string' && j.reply ? j.reply : 'Great question for your Discovery Call. Call 414-240-8930 to hear AVA live.'; })
+      .catch(function () { return 'Call 414-240-8930 to hear AVA live, or book your Discovery Call.'; });
+  }
+
+  // ---- Part 3: answer box
+  var answer = document.getElementById('answer');
+  function boxAsk(q) {
+    q = String(q || '').trim(); if (!q) return;
+    answer.textContent = 'Thinking…';
+    ask(q).then(function (a) { answer.textContent = a; });
+  }
+  document.getElementById('box-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var i = document.getElementById('box-q'); boxAsk(i.value); i.value = '';
+  });
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (b) boxAsk(b.textContent);
+  });
+
+  // ---- Part 2: face-to-face session (3-minute cap, 4 a day)
+  var DAY_CAP = 4, SESSION_S = 180;
+  var faceStage = document.getElementById('face-stage');
+  var faceCap = document.getElementById('face-cap');
+  var faceBtn = document.getElementById('face-start');
+  var faceLeft = document.getElementById('face-left');
+  var session = document.getElementById('session');
+  var log = document.getElementById('log');
+  var timerEl = document.getElementById('timer');
+  var tick = null, left = SESSION_S;
+  function dayKey() { var d = new Date(); return 'ava_f2f_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function used() { try { return parseInt(localStorage.getItem(dayKey()) || '0', 10) || 0; } catch (e) { return 0; } }
+  function markUsed() { try { localStorage.setItem(dayKey(), String(used() + 1)); } catch (e) {} }
+  function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function say(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.rate = 1; u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function addMsg(who, text) {
+    var m = document.createElement('div'); m.className = 'msg ' + who;
+    if (who === 'ava') { var b = document.createElement('b'); b.textContent = 'AVA'; m.appendChild(b); }
+    m.appendChild(document.createTextNode(text));
+    log.appendChild(m); log.scrollTop = log.scrollHeight;
+  }
+  function showLeft() {
+    var n = Math.max(0, DAY_CAP - used());
+    if (n === 0) {
+      faceBtn.disabled = true;
+      faceLeft.textContent = 'You used today\u2019s 4 live sessions. Call AVA at 414-240-8930 or book your Discovery Call.';
+    } else {
+      faceLeft.textContent = n + ' of 4 live sessions left today. Each one runs up to 3 minutes.';
+    }
+  }
+  function endSession() {
+    clearInterval(tick); tick = null;
+    faceStage.classList.remove('playing');
+    faceCap.textContent = 'Session done. Call AVA or book your Discovery Call.';
+    document.getElementById('face-q').disabled = true;
+    faceBtn.textContent = 'Talk Face-to-Face Live';
+    showLeft();
+  }
+  faceBtn.addEventListener('click', function () {
+    if (tick) { endSession(); return; }
+    if (used() >= DAY_CAP) { showLeft(); return; }
+    markUsed();
+    left = SESSION_S; timerEl.textContent = fmt(left);
+    session.classList.add('on');
+    faceStage.classList.add('playing');
+    document.getElementById('face-q').disabled = false;
+    faceBtn.textContent = 'End session';
+    var hi = 'Hi ' + (bizName === 'your business' ? 'there' : bizName) + '. I am AVA. What would you like to know?';
+    faceCap.textContent = hi; addMsg('ava', hi); say(hi);
+    tick = setInterval(function () {
+      left--; timerEl.textContent = fmt(Math.max(0, left));
+      if (left <= 0) endSession();
+    }, 1000);
+    showLeft();
+  });
+  document.getElementById('face-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var i = document.getElementById('face-q'); var q = i.value.trim(); if (!q || !tick) return;
+    i.value = ''; addMsg('you', q); faceCap.textContent = 'AVA is answering…';
+    ask(q).then(function (a) { addMsg('ava', a); faceCap.textContent = a.length > 140 ? a.slice(0, 137) + '…' : a; say(a); });
+  });
+  showLeft();
+})();
+</script>
+</body>
+</html>
