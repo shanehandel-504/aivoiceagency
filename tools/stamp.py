@@ -96,52 +96,15 @@ def head_block(page):
     return HEAD.replace('<!-- /BRIDGE:HEAD -->', '\n'.join(extra) + '\n<!-- /BRIDGE:HEAD -->')
 
 
+# Dec 18 2026 (3-site subpage skin sweep): the old MENU pill, the dropdown menu and the
+# $497 top drawer are gone. Every stamped subpage gets the 2027 homepage header: a
+# borderless white bar that slides away on scroll down (bridge.js #h27). The offer now
+# shows once per page in the OFFER27 band above the footer.
 NAV = '''<!-- BRIDGE:NAV -->
-<nav class="bnav" aria-label="Main">
-  <a class="bnav-brand" href="/">AI VOICE AGENCY</a>
-  <button class="bnav-burger" aria-expanded="false" aria-controls="bnavMenu" aria-label="Menu">MENU</button>
-  <div class="bnav-menu" id="bnavMenu">
-    <div class="bnav-group">
-      <button class="bnav-top" type="button" aria-expanded="false">Verticals</button>
-      <div class="bnav-drop">
-        <a href="/home-services">AI phone agent for home services</a>
-        <a href="/medical-practices">AI phone agent for medical practices</a>
-        <a href="/professional-services">AI phone agent for professional services</a>
-        <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
-        <a href="/ground-transportation">AI phone agent for transportation</a>
-      </div>
-    </div>
-    <div class="bnav-group">
-      <button class="bnav-top" type="button" aria-expanded="false">Wisconsin</button>
-      <div class="bnav-drop">
-        <a href="/milwaukee">Milwaukee answering service</a>
-        <a href="/madison">Madison answering service</a>
-        <a href="/green-bay">Green Bay answering service</a>
-        <a href="/wisconsin-limo">Wisconsin limo &amp; livery</a>
-      </div>
-    </div>
-    <a class="bnav-top" href="/live" data-event="hear_ava_live_nav">Hear AVA Live</a>
-    <a class="bnav-top" href="/pricing">Pricing</a>
-    <a class="bnav-top" href="/roi">ROI</a>
-    <a class="bnav-cta" href="/book?brand=ava" data-event="book_click_nav">Book My AVA Discovery Call</a>
-    <a class="bnav-tel" href="tel:+14142408930" data-event="tel_tap_nav">414-240-8930</a>
-  </div>
-</nav>
-<div class="bprice">
-<p class="bprice-line"><b>$497/month + talk time</b><i aria-hidden="true">&middot;</i><span>Month to Month</span><i aria-hidden="true">&middot;</i><span>Keep Your Existing Phone Number</span></p>
-<details class="bprice-more">
-<summary data-event="price_strip_open">See How Pricing &amp; Talk Time Work</summary>
-<div class="bprice-body">
-<ul class="bprice-cards">
-<li><b>One $497 fee.</b>Runs your shared company brain. Month to month.</li>
-<li><b>Up to 10 agents.</b>One job each. One-time setup per added agent, scoped on a call.</li>
-<li><b>One usage meter.</b>Pay for what you use. Pause an agent and its usage drops to $0.</li>
-<li><b>Reports and a clean exit.</b>A report per agent each month. 30 days&rsquo; notice and a full data export.</li>
-</ul>
-<a href="/pricing" data-event="price_strip_tap">See Full Pricing &amp; FAQs &rarr;</a>
-</div>
-</details>
-</div>
+<header class="h27" id="h27" role="banner"><div class="h27-w">
+<a class="h27-l" href="/" aria-label="AI Voice Agency home"><span class="h27-mark">AI VOICE AGENCY</span><span class="h27-live"><span class="h27-dot" aria-hidden="true"></span>LIVE 24/7</span></a>
+<div class="h27-r"><a class="h27-tel" href="tel:+14142408930" data-event="tel_tap_nav" aria-label="Call (414) 240-8930">(414) 240-8930</a><a class="h27-bk" href="/book?brand=ava" data-event="book_click_nav">Book Call <span aria-hidden="true">&rarr;</span></a></div>
+</div></header>
 <!-- /BRIDGE:NAV -->'''
 
 FOOTER = '''<!-- BRIDGE:FOOTER -->
@@ -250,17 +213,29 @@ BRAND3 = '''<div class="t27 t27f">
 <div class="f360-label">SERVING ALL 50 U.S. STATES · THREE DONE-FOR-YOU AI PHONE PLATFORMS</div><nav class="f360-brands" aria-label="Our platforms"><a class="f360-card" href="https://aivoiceagency.ai/" aria-current="page"><strong>AI Voice Agency</strong><span>Service Businesses, Trades &amp; Offices Nationwide → 100% Done-For-You 24/7 AI phone system that answers missed calls, sets appointments &amp; closes deals.</span></a><a class="f360-card" href="https://aichauffeur.ai/"><strong>AI Chauffeur</strong><span>Limo, Black Car, Charter, Towing &amp; Trucking Fleets Nationwide → Live <span translate="no" style="display:inline">Google Maps</span> mileage, tolls &amp; 24/7 rate-sheet reservations.</span></a><a class="f360-card" href="https://ai100x.ai/"><strong>AI100X</strong><span>For Larger Businesses, Multi-Location Franchises &amp; Call Centers → Appointment-Setting Phone Rooms, AI Auto-Dialers, AI Auto-Attendant &amp; 5-Second Lead Callbacks.</span></a></nav>
 </div></section>
 </div>'''
+# Dec 18 2026: one locked offer band per subpage, right above the 3-brand band.
+# /pricing and /book carry the full offer in their own body, so they skip it.
+OFFER27 = '''<section class="o27" aria-label="AVA price"><div class="o27-c">
+<p class="o27-k">100% Done-For-You</p>
+<p class="o27-h">$497/month + talk time</p>
+<p class="o27-p">We build it. We test it. We run it. Your AI phone agent picks up 24/7 and books the job.</p>
+<ul class="o27-l"><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li></ul>
+<div class="o27-b"><a class="o27-go" href="/book?brand=ava" data-event="book_click_offer27">Book Your Discovery Call</a><a class="o27-tel" href="tel:+14142408930" data-event="tel_tap_offer27">Call Live &mdash; (414) 240-8930</a></div>
+<p class="o27-s">Want a planning session first? <a href="/pricing" style="color:#FFFFFF;text-decoration:underline;text-underline-offset:3px">$250 Pro AI Setup Consultation</a></p>
+</div></section>'''
+NO_OFFER = {'pricing/index.html', 'book/index.html'}
 FOOTER27 = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + BRAND3 + '\n', 1)
+FOOTER27_OFFER = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + OFFER27 + '\n' + BRAND3 + '\n', 1)
 
 
 def footer_block(page):
-    return FOOTER27 if page['f'] in WAVE1 else FOOTER
+    if page['f'] not in WAVE1:
+        return FOOTER
+    return FOOTER27 if page['f'] in NO_OFFER else FOOTER27_OFFER
 
+# Dec 18 2026: the sticky twin-button phone bar is retired (the 2027 header carries the
+# phone and Book Call). The region keeps only the desktop in-browser call helper.
 CALLBAR = '''<!-- BRIDGE:CALLBAR -->
-<div class="bcallbar" role="region" aria-label="Contact AVA">
-  <a class="bcall" href="tel:+14142408930" data-event="tel_tap_callbar">Call AVA Live</a>
-  <a class="bbook" href="/book?brand=ava" data-event="book_click_callbar">Book My AVA Discovery Call</a>
-</div>
 <script src="/js/desktop-call.js" defer></script>
 <!-- /BRIDGE:CALLBAR -->'''
 
@@ -656,6 +631,17 @@ def version_only(page_f):
 
 
 def main():
+    # Dec 18 2026: a page that already opens on the 2027 skin (data-t27 on <html>, set by
+    # a later hand lane) stays on it. Without this, a stamp run stripped the theme from
+    # every converted page that was never added to WAVE1 by name.
+    for p in PAGES:
+        try:
+            with io.open(os.path.join(ROOT, p['f']), encoding='utf-8') as fh:
+                head = fh.read(600)
+            if 'data-t27' in head:
+                WAVE1.add(p['f'])
+        except OSError:
+            pass
     changed = 0
     for p in PAGES:
         if stamp(p):
