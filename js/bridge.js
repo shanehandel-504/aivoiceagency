@@ -48,6 +48,24 @@
     applyTheme(saved === 'light' || document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   })();
 
+  /* ---------- Dec 18 2026: 2027 header (h27) slides away on scroll down, back on scroll up ---------- */
+  var h27 = document.getElementById('h27');
+  if (h27) {
+    var lastY = window.scrollY || 0, ticking = false;
+    function paintH27() {
+      var y = window.scrollY || 0;
+      h27.classList.toggle('is-line', y > 4);
+      if (!reduce && y > 140 && y > lastY + 4) h27.classList.add('is-hid');
+      else if (y < lastY - 4 || y <= 140) h27.classList.remove('is-hid');
+      lastY = y; ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(paintH27); }
+    }, { passive: true });
+    h27.addEventListener('focusin', function () { h27.classList.remove('is-hid'); });
+    paintH27();
+  }
+
   /* ---------- nav: burger + dropdown groups ---------- */
   var nav = document.querySelector('.bnav');
   if (nav) {
