@@ -160,9 +160,19 @@
   function stopPulse() { clearInterval(pulseTimer); pulseTimer = 0; }
   function startPulse() { stopPulse(); loadPulse(); pulseTimer = setInterval(function () { if (!document.hidden) loadPulse(); }, 60000); }
   function pill(kind, text) { return h("span", { class: "pill " + (kind || "") }, [h("i"), text]); }
+  var ALL_LINKS = [["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["Live /for/ Avatar Deal Rooms", "Private \u00b7 hidden from search", [["Roger \u00b7 avatar closer room", "aivoiceagency.ai/for/roger/", "https://aivoiceagency.ai/for/roger/"], ["Kewaskum Vet", "aivoiceagency.ai/for/kewaskum-vet/", "https://aivoiceagency.ai/for/kewaskum-vet/"], ["Sunburst Ski Area", "aivoiceagency.ai/for/sunburst/", "https://aivoiceagency.ai/for/sunburst/"], ["Max Limousine", "aivoiceagency.ai/for/max-limousine/", "https://aivoiceagency.ai/for/max-limousine/"], ["Pinnacle Car Services", "aichauffeur.ai/for/pinnacle/", "https://aichauffeur.ai/for/pinnacle/"], ["LandJet", "aichauffeur.ai/for/landjet/", "https://aichauffeur.ai/for/landjet/"]]], ["Roger Paver Mockup", "Kept as is", [["Roger paver mockup", "aivoiceagency.ai/proposal/roger/", "https://aivoiceagency.ai/proposal/roger/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
+  function allLinksCard() {
+    var kids = [h("h2", { text: "All My Links" }), h("p", { class: "note", text: "Every live and preview link. One tap each. Also at aivoiceagency.ai/look with no passcode." })];
+    ALL_LINKS.forEach(function (g) {
+      kids.push(h("h3", { class: "al-h", text: g[0] }));
+      kids.push(h("div", { class: "grid cols3" }, g[2].map(function (x) { var a = linkRow(x[0], x[1], x[2]); if (/^tel:/.test(x[2])) { a.removeAttribute("target"); a.removeAttribute("rel"); } return a; })));
+    });
+    return h("section", { class: "sec al", id: "all-links" }, kids);
+  }
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
+      allLinksCard(),
       h("section", { class: "sec" }, [
         h("div", { class: "rowhead" }, [h("h2", { text: "Live sites" }), h("button", { type: "button", class: "btn btn-sm", id: "pz-refresh", text: "Refresh", onclick: function () { loadPulse(true); } })]),
         h("div", { class: "grid cols3", id: "pz-sites" }, [h("p", { class: "skel", text: "Checking the 3 sites…" })]),
@@ -463,7 +473,7 @@
       lines.textContent = "";
       (r.lines || []).slice(0, 12).forEach(function (l) { lines.appendChild(h("li", { text: l })); });
       if (!(r.lines || []).length) lines.appendChild(h("li", { class: "muted", text: "No lines yet. Save notes to see what AVA can say." }));
-      open.href = "/preview-avatar-portal/?p=" + encodeURIComponent(slug());
+      open.href = "/for/" + encodeURIComponent(slug()) + "/";
     }
     function load() {
       var s = slug(); if (!s) return;
