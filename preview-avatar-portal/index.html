@@ -44,7 +44,9 @@ button,input{font:inherit;color:inherit}
 /* room */
 .room{padding:24px 0 48px}
 .stack{display:flex;flex-direction:column;gap:16px}
-.split{display:grid;grid-template-columns:1fr;gap:20px}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.split>*{min-width:0}
+.geo .btn{white-space:normal;text-align:center}
 .card{background:var(--white);border:1px solid var(--line);padding:20px;min-width:0}
 .card.dark{background:var(--obsidian);border-color:var(--line-dark);color:var(--on-dark)}
 .card h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:6px 0 8px;text-wrap:balance}
