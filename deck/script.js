@@ -536,6 +536,7 @@
         }
         el.textContent = '0';
         el._raf = requestAnimationFrame(step);
+        clearTimeout(el._fin); el._fin = setTimeout(function () { if (el._raf) cancelAnimationFrame(el._raf); el._raf = null; el.textContent = to; }, dur + 400); // frames can stall: always land on the real number
       });
     }
     enter[5] = run;
