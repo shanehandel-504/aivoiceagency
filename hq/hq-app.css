@@ -215,3 +215,14 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
 .al{border:2px solid var(--accent)}
 .al-h{margin:14px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#C9CED6)}
 .lock-links{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;padding:0 16px;color:var(--text);font-weight:600}
+.air{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.air>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.air>summary::-webkit-details-marker{display:none}
+.air>summary b{display:block;font-size:18px}.air>summary small{display:block;color:var(--mute);font-size:14px}
+.air>summary svg{transition:transform .2s;flex:none}.air[open]>summary svg{transform:rotate(90deg)}
+.air-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+@media (min-width:768px){.air-steps{grid-template-columns:1fr 1fr}}
+.air-steps li{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start;background:var(--panel2);border-radius:12px;padding:12px}
+.air-steps b.n{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--accent-btn);color:#FFFFFF;font-size:24px;font-weight:700}
+.air-steps h3{font-size:16px;font-weight:700;margin:0 0 2px}
+.air-go{width:100%;margin-top:12px;min-height:56px;font-size:17px}
