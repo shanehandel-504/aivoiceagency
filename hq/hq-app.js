@@ -169,9 +169,28 @@
     });
     return h("section", { class: "sec al", id: "all-links" }, kids);
   }
+  /* AirPods recorded calls + voice inbox guide (Dec 17 2026). The recorded line comes from the server config, never the repo. */
+  var VOICE_INBOX_DOC = "https://docs.google.com/document/d/1gkd8OR5qfdS6JSJlwfOd4tPk8j45fr3CZaDQuaNd4-Y/edit";
+  function airpodsCard() {
+    var rec = (CFG.dialers || []).filter(function (d) { return d.key === "rec"; })[0];
+    var steps = [
+      ["Open LeadConnector", "Tap the LC lightning bolt app. Stay signed in to AI Voice Agency" + (rec ? " (" + rec.line + ")" : "") + ". Cloud recording is already ON."],
+      ["Call out on AirPods", "In iPhone Contacts, press and hold the blue Call button, then tap LeadConnector. Or tap the Lightning Bolt, then Make a Call. Put the phone down. Closing the app or losing Wi-Fi cannot stop cloud recording."],
+      ["Someone calls your cell?", "Tap Add Call. Dial your saved contact My Recorder" + (rec ? " (" + rec.line + ")" : "") + ". Tap Merge Calls."],
+      ["Find recordings", "LeadConnector > Conversations. Transcripts also go to Drive 00-LIVE-BRAIN / 00-SHANE-VOICE-INBOX."]
+    ];
+    var d = h("details", { class: "air", id: "airpods-guide", open: true }, [
+      h("summary", null, [h("span", null, [h("b", { text: "Record Calls on AirPods + Voice Inbox" }), h("small", { text: "4 steps \u00b7 hands-free on AirPods and CarPlay" })]), svg(CHEV)]),
+      h("ol", { class: "air-steps" }, steps.map(function (x, i) { return h("li", null, [h("b", { class: "n", text: String(i + 1) }), h("div", null, [h("h3", { text: x[0] }), h("p", { class: "sub", text: x[1] })])]); })),
+      ext(h("a", { class: "btn btn-pri air-go", id: "hq-voice-inbox", href: VOICE_INBOX_DOC, text: "\ud83c\udf99\ufe0f Open My Gemini Voice Inbox Doc" })),
+      h("p", { class: "note", text: "Say \u201cCheck my voice inbox\u201d to Gemini. Newest note on top." })
+    ]);
+    return d;
+  }
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
+      airpodsCard(),
       allLinksCard(),
       h("section", { class: "sec" }, [
         h("div", { class: "rowhead" }, [h("h2", { text: "Live sites" }), h("button", { type: "button", class: "btn btn-sm", id: "pz-refresh", text: "Refresh", onclick: function () { loadPulse(true); } })]),
