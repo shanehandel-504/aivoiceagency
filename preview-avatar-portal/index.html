@@ -188,6 +188,7 @@ button,input{font:inherit;color:inherit}
 }
 </style>
 <script src="/js/visit-pulse.js?v=20261218a" async></script>
+<link rel="stylesheet" href="/assets/css/polaris-pulse-2027.css?v=1218p" data-pp="1">
 </head>
 <body data-session-min="3">
 <header class="bar">
@@ -448,6 +449,8 @@ button,input{font:inherit;color:inherit}
   var pathSlug = (location.pathname.match(/^\/for\/([a-z0-9][a-z0-9-]{1,59})\/?$/i) || [])[1] || '';
   var slug = String(params.get('p') || pathSlug).toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) slug = '';
+  // generic follow-on rooms from the post-call text pages: no business name, the ?c= call carries the context
+  if (/^your-(call|trip|plan|business)$/.test(slug)) slug = '';
   var bizName = 'your business';
 
   function setBiz(name) {
@@ -530,6 +533,10 @@ button,input{font:inherit;color:inherit}
   if (!/^[A-Za-z0-9][A-Za-z0-9-]{3,40}$/.test(callCode)) callCode = '';
   var callBrand = params.get('b') === 'aic' ? 'aic' : 'ava';
   function safeHref(u) { try { var x = new URL(u, location.origin); return x.protocol === 'https:' ? x.href : '/book'; } catch (e) { return '/book'; } }
+  if (callCode) {
+    var w0 = document.getElementById('welcome');
+    if (w0) { var b0 = document.createElement('b'); b0.textContent = 'Welcome back \u2014 pick up right where your phone call left off.'; w0.appendChild(b0); w0.hidden = false; }
+  }
   if (slug || callCode) {
     var rq = '/api/hq?op=room' + (slug ? '&slug=' + encodeURIComponent(slug) : '') + (callCode ? '&c=' + encodeURIComponent(callCode) + '&b=' + callBrand : '');
     fetch(rq, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -547,9 +554,8 @@ button,input{font:inherit;color:inherit}
       var c = j.call;
       if (c && (c.needed || c.did || c.first)) {
         var w = document.getElementById('welcome');
-        var b = document.createElement('b');
+        var b = w.querySelector('b') || w.appendChild(document.createElement('b'));
         b.textContent = 'Welcome back' + (c.first ? ', ' + String(c.first).slice(0, 20) : '') + ' \u2014 pick up right where your phone call left off.';
-        w.appendChild(b);
         if (c.needed) w.appendChild(document.createTextNode('You called about: ' + String(c.needed).slice(0, 200)));
         w.hidden = false;
       }
@@ -705,5 +711,6 @@ button,input{font:inherit;color:inherit}
   });
 })();
 </script>
+<script src="/assets/js/polaris-pulse-2027.js?v=1218p" defer></script>
 </body>
 </html>

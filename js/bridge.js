@@ -233,3 +233,11 @@
 
 /* Dec 2026: the scroll progress line and the traveling button ring were removed (Shane: they looked cheap). */
 
+
+/* Dec 17 2026 9:16 PM · polaris-pulse-2027: 10-second viewport bezel pulse + diagonal glaze on money buttons only. */
+(function () {
+  if (window.PP27 || document.querySelector('script[src*="polaris-pulse-2027.js"]')) return;
+  if (!document.querySelector('link[data-pp]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/polaris-pulse-2027.css?v=1218p'; l.setAttribute('data-pp', '1'); document.head.appendChild(l); }
+  var s = document.createElement('script'); s.src = '/assets/js/polaris-pulse-2027.js?v=1218p'; s.defer = true; 
+  (document.head || document.documentElement).appendChild(s);
+})();

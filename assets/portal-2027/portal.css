@@ -67,6 +67,15 @@ body.p12-off>table[data-polish],body.p12-off>.mp-shell{max-height:none;overflow:
 #p12 .tx p.a{border-left-color:var(--acc)}
 #p12 .tx b{display:block;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 
+/* Band 1 · face-to-face card (Dec 17 2026): under the recording, one dark spotlight card, one button */
+#p12 .col{display:grid;gap:14px;min-width:0}
+#p12 .ff{background:var(--jet);color:#FFFFFF;border-radius:18px;padding:20px;border:1px solid color-mix(in srgb,var(--acc) 60%,#FFFFFF)}
+#p12 .ff-h{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+#p12 .ff-p{margin-top:8px;font-size:16px;line-height:1.45;color:#E2E8F0}
+#p12 .ff-go{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:56px;margin-top:16px;padding:10px 18px;border-radius:14px;background:#FFFFFF;color:#0A0A0F!important;font-weight:800;font-size:17px;line-height:1.2;text-decoration:none}
+#p12 .ff :focus-visible{outline-color:#FFFFFF}
+@media (min-width:768px){#p12 .ff{padding:24px}#p12 .ff-h{font-size:24px}}
+
 /* Band 2 */
 #p12 .rim{background:rgba(255,255,255,.04);border:1px solid var(--acc);border-radius:18px;padding:20px;box-shadow:0 0 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 #p12 .cards{display:grid;gap:14px;margin-top:24px}
