@@ -4,6 +4,7 @@
  * The slug comes from data-slug, else ?p=<slug>, else the page path (/<slug>).
  * Microphone: asks once with echo cancellation, noise suppression and auto gain on, then hands the browser's own
  * audio track to the call. No audio graph is built on the page (keeps iPhone Safari happy).
+ * Events: the button fires a bubbling 'pwc' CustomEvent, detail.type = connecting | live | talk | quiet | update | ended | micoff | fail (Dec 17 2026).
  * No names, numbers or keys live in this file or come back from the server.
  */
 (function () {
@@ -17,6 +18,7 @@
   var sdk = null, client = null, act = null, run = 0, tick = 0, cut = 0, t0 = 0;
 
   function log(e) { T.events.push({ e: e, t: Date.now() }); if (T.events.length > 60) T.events.shift(); }
+  function emit(b, type, data) { try { b.dispatchEvent(new CustomEvent('pwc', { bubbles: true, detail: { type: type, data: data || null } })); } catch (e) {} }
   function err(e) { T.errors.push(String(e && e.message || e)); if (T.errors.length > 20) T.errors.shift(); }
   function loadSdk() { return sdk || (sdk = import(SDK).catch(function (e) { sdk = null; throw e; })); }
   function within(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
@@ -42,10 +44,11 @@
     if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
     if (b) { b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-live'); label(b, idleLabel(b)); if (msg != null) say(b, msg); }
     act = null; T.state = 'idle';
+    if (b) emit(b, 'ended', msg);
   }
   function live(b) {
     if (T.state === 'live') return;
-    T.state = 'live'; log('live');
+    T.state = 'live'; log('live'); emit(b, 'live');
     b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'true'); b.classList.add('is-live');
     t0 = Date.now();
     label(b, 'End Call · 0:00');
@@ -60,13 +63,14 @@
     b.setAttribute('aria-busy', 'true');
     label(b, 'Connecting…');
     say(b, 'Allow your microphone when your browser asks.');
+    emit(b, 'connecting');
     var lib = loadSdk(); lib.catch(function () {});
     try {
       var probe = await navigator.mediaDevices.getUserMedia(MIC);
       var tr = probe.getAudioTracks()[0];
       T.mic = tr && tr.getSettings ? (function (s) { return { echoCancellation: s.echoCancellation, noiseSuppression: s.noiseSuppression, autoGainControl: s.autoGainControl }; })(tr.getSettings()) : null;
       probe.getTracks().forEach(function (t) { t.stop(); });
-    } catch (e) { err(e); if (mine === run) reset(b, 'Your microphone is off for this site. Turn it on, or tap the phone number to call instead.'); return; }
+    } catch (e) { err(e); if (mine === run) { reset(b, 'Your microphone is off for this site. Turn it on, or tap the phone number to call instead.'); emit(b, 'micoff'); } return; }
     try {
       var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: slugOf(b), brand: brandOf(b) }) }), 15000);
@@ -79,13 +83,15 @@
       client = new mod.RetellWebClient();
       client.on('call_started', function () { log('call_started'); if (mine === run) live(b); });
       client.on('call_ended', function () { log('call_ended'); if (mine === run) reset(b, 'Call ended. Tap to talk again.'); });
-      client.on('agent_start_talking', function () { log('agent_talking'); });
+      client.on('agent_start_talking', function () { log('agent_talking'); emit(b, 'talk'); });
+      client.on('agent_stop_talking', function () { emit(b, 'quiet'); });
+      client.on('update', function (u) { var t = u && u.transcript; if (t && t.length) { var x = t[t.length - 1]; emit(b, 'update', { role: x.role, content: String(x.content || '').slice(-400) }); } });
       client.on('error', function (e) { err(e); if (mine !== run) return; reset(b, 'The line dropped. Tap to try again, or tap the phone number.'); });
       await client.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine === run) live(b);
     } catch (e) {
       err(e);
-      if (mine === run) reset(b, String(e && e.message) === 'limit' ? 'Lots of calls right now. Tap the phone number to talk.' : 'Could not connect. Tap to try again, or tap the phone number.');
+      if (mine === run) { reset(b, String(e && e.message) === 'limit' ? 'Lots of calls right now. Tap the phone number to talk.' : 'Could not connect. Tap to try again, or tap the phone number.'); emit(b, 'fail'); }
     }
   }
 
