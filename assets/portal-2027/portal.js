@@ -236,11 +236,11 @@
   try {
     var NEW_RS = 'Quoted from our demo fleet rate sheet. Built around your company, it quotes your approved rates.';
     var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), tn, fix = [];
-    while ((tn = tw.nextNode())) { if (/\bsample\b/i.test(tn.nodeValue) && !/^(SCRIPT|STYLE)$/.test(tn.parentNode.nodeName)) fix.push(tn); }
+    while ((tn = tw.nextNode())) { if (/\bsample (rate sheet|call)\b|sample rate sheet/i.test(tn.nodeValue) && !/^(SCRIPT|STYLE)$/.test(tn.parentNode.nodeName)) fix.push(tn); }
     fix.forEach(function (n) {
       n.nodeValue = /rate sheet/i.test(n.nodeValue)
         ? n.nodeValue.replace(/This quote used a sample rate sheet\.?\s*(Set up for your company, it quotes your rates\.?)?/i, NEW_RS).replace(/\bsample rate sheet\b/ig, 'demo fleet rate sheet')
-        : n.nodeValue.replace(/\bsample call\b/ig, 'recorded call').replace(/\bsample\b/ig, 'demo');
+        : n.nodeValue.replace(/\bsample call\b/ig, 'recorded call');
     });
   } catch (e) {}
 })();
