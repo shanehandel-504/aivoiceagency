@@ -106,6 +106,18 @@ function send(res, code, obj, t0) {
   res.end(JSON.stringify(obj));
 }
 
+// Approved read-only deal-room fields (Shane, Dec 17 2026 6:35 PM CT): city, size, software fit only.
+// Contact name, pain hook, email summary and greeting override stay server-side.
+function roomField(x) {
+  const v = x === null || x === undefined ? '' : String(x).replace(/[\u0000-\u001f<>]/g, '').trim();
+  return /^(null|undefined)$/i.test(v) ? '' : v.slice(0, 80);
+}
+function roomFields(p) {
+  const v = (p && p.vars) || {};
+  const n = roomField(v.location_count);
+  return { city: roomField(v.city_primary), size: /^\d+$/.test(n) ? n + (n === '1' ? ' location' : ' locations') : n, software: roomField(v.software_stack) };
+}
+
 async function byPhone(raw, channel) {
   const n = e164(raw);
   if (!n) return { known: false, vars: blankVars(channel, '') };
@@ -154,7 +166,8 @@ async function handler(req, res) {
   if (p === undefined) return send(res, 503, { ok: false, error: 'store' }, t0);
   if (!p) return send(res, 200, { ok: true, known: false }, t0);
   if (priv) return send(res, 200, { ok: true, known: true, prospect_slug: slug, brand: p.brand_context || '', dynamic_variables: varsOf(p, 'web_call', slug) }, t0);
-  return send(res, 200, { ok: true, known: true, brand: p.brand_context === 'aic' ? 'aic' : 'ava', business_name: String(p.business_name || '') }, t0);
+  return send(res, 200, { ok: true, known: true, brand: p.brand_context === 'aic' ? 'aic' : 'ava', business_name: String(p.business_name || ''),
+    room: roomFields(p) }, t0);
 }
 
 module.exports = handler;

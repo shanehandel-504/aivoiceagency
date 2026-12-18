@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Your Private AVA Room · Watch It, Then Talk Face-to-Face | AI Voice Agency</title>
-<meta name="description" content="A private room for your business: a short walkthrough of your AI phone agent, a Talk Face-to-Face Live button, and an answer box that knows your company.">
+<title>Your Private AVA Room · Studio Explainer + Talk Face-to-Face With AVA | AI Voice Agency</title>
+<meta name="description" content="A private room for your business: a short AVA studio explainer made for your company, then Talk Face-to-Face With AVA, grounded in your company, our company brain, Google Maps and live weather.">
 <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -41,11 +41,10 @@ button,input{font:inherit;color:inherit}
 .offer span{display:inline-flex;align-items:center;gap:8px}
 .offer span::before{content:"";width:6px;height:6px;background:var(--accent);flex:0 0 auto}
 
-/* grid */
+/* room */
 .room{padding:24px 0 48px}
-.grid{display:grid;grid-template-columns:1fr;gap:16px}
-.col{display:contents}
-.card.walk{order:1}.card.face{order:2}.card.box{order:3}.card.brain{order:4}
+.stack{display:flex;flex-direction:column;gap:16px}
+.split{display:grid;grid-template-columns:1fr;gap:20px}
 .card{background:var(--white);border:1px solid var(--line);padding:20px;min-width:0}
 .card.dark{background:var(--obsidian);border-color:var(--line-dark);color:var(--on-dark)}
 .card h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:6px 0 8px;text-wrap:balance}
@@ -54,18 +53,33 @@ button,input{font:inherit;color:inherit}
 
 /* stage (shared by walkthrough + face to face) */
 .stage{position:relative;aspect-ratio:16/9;background:#111318;border:1px solid var(--line-dark);overflow:hidden;margin:14px 0 12px;display:flex;align-items:center;justify-content:center}
-.stage.tall{aspect-ratio:4/5;max-height:520px}
+.stage.tall{aspect-ratio:4/5;max-height:560px}
+.stage.studio{background:radial-gradient(120% 90% at 50% 0%,#1B1E25 0%,#0D0F13 70%)}
+/* 3D conic brand orbs */
+.cone{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 34%),conic-gradient(from 200deg,#E63926,#8F1F14,#090A0D,#E63926 70%,#F3A196 85%,#E63926);box-shadow:inset -14px -18px 30px rgba(0,0,0,.55)}
+.cone.c1{width:36%;aspect-ratio:1;left:-6%;top:10%;opacity:.9}
+.cone.c2{width:20%;aspect-ratio:1;right:4%;top:6%;opacity:.75}
+.tall .cone.c1{width:54%;left:-14%;top:6%}.tall .cone.c2{width:30%;right:-4%;top:4%}
+.playing .cone{animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* full-body AVA studio frame */
+.ava-fig{position:relative;height:88%;width:auto;margin-top:6%;z-index:1}
+.ava-fig .lit{fill:#F8F9FA}.ava-fig .suit{fill:#23262E}.ava-fig .edge{fill:none;stroke:#E63926;stroke-width:2}
+.playing .ava-fig .mouth{animation:talk .42s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.ava-fig .mouth{transform-box:fill-box;transform-origin:center}
+.slot{color:#FFFFFF;border-bottom:2px solid var(--accent)}
 .orb{width:34%;aspect-ratio:1;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;position:relative}
 .orb::before,.orb::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:1px solid rgba(230,57,38,.45);opacity:0}
 .orb .core{width:62%;aspect-ratio:1;border-radius:50%;background:var(--accent)}
-.orb-name{position:absolute;top:12px;left:12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2)}
-.cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:calc(100% - 28px);max-width:44ch;text-align:center;background:rgba(9,10,13,.86);color:#FFFFFF;font-size:clamp(14px,2.2vw,18px);font-weight:600;line-height:1.35;padding:8px 12px;min-height:3.2em;display:flex;align-items:center;justify-content:center}
+.orb-name{position:absolute;top:12px;left:12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2);z-index:2}
+.cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:calc(100% - 28px);max-width:44ch;text-align:center;background:rgba(9,10,13,.86);color:#FFFFFF;font-size:clamp(14px,2.2vw,18px);font-weight:600;line-height:1.35;padding:8px 12px;min-height:3.2em;display:block;z-index:2}
 .playing .orb::before{animation:ring 2.4s ease-out infinite}
 .playing .orb::after{animation:ring 2.4s ease-out 1.2s infinite}
 .playing .orb .core{animation:breathe 1.6s ease-in-out infinite}
 @keyframes ring{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
 @keyframes breathe{0%,100%{transform:scale(.92)}50%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.playing .orb::before,.playing .orb::after,.playing .orb .core{animation:none}}
+@media (prefers-reduced-motion:reduce){.playing .orb::before,.playing .orb::after,.playing .orb .core,.playing .cone,.playing .ava-fig .mouth{animation:none}}
 .meter{height:4px;background:var(--line-dark);margin-top:-12px;margin-bottom:12px}
 .meter i{display:block;height:100%;width:0;background:var(--accent)}
 
@@ -100,11 +114,44 @@ button,input{font:inherit;color:inherit}
 .answer{margin-top:12px;border-left:3px solid var(--accent);padding:10px 12px;background:var(--tint);color:var(--ink);min-height:48px;white-space:pre-wrap}
 .answer:empty{display:none}
 
-/* brain */
-.src{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
-.src div{border:1px solid var(--line);border-top:3px solid var(--ink);padding:12px}
-.src strong{display:block;font-size:16px}
-.src span{font-size:14px;color:var(--body)}
+/* outcome cards (Daylight / Obsidian) */
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 18px}
+.oc{padding:12px;border:1px solid var(--line-dark);min-width:0}
+.oc.day{background:var(--day);color:var(--ink);border-color:var(--day)}
+.oc.ob{background:#14161C;color:var(--on-dark)}
+.oc strong{display:block;font-size:15px;line-height:1.25;margin-bottom:4px}
+.oc span{font-size:14px;line-height:1.4}
+.oc.day span{color:var(--body)}.oc.ob span{color:var(--on-dark-2)}
+.oc .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;vertical-align:middle}
+.rec{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.rec figure{border:1px solid var(--line-dark);padding:10px;background:#111318}
+.rec figcaption{font-size:14px;color:var(--on-dark-2);margin-bottom:6px}
+.rec figcaption strong{color:#FFFFFF}
+.rec audio{width:100%;height:44px;display:block}
+/* grounding layers */
+.layers{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.layer{border:1px solid var(--line-dark);border-left:3px solid var(--accent);padding:12px;background:#111318}
+.layer h3{font-size:16px;line-height:1.3;margin-bottom:6px;color:#FFFFFF}
+.layer h3 small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.facts dt{color:var(--on-dark-2)}.facts dd{color:#FFFFFF;min-width:0;overflow-wrap:anywhere}
+.brainlist{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--on-dark)}
+.brainlist li{padding-left:14px;position:relative}
+.brainlist li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--accent)}
+.geo{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.geo-out{font-size:14px;color:var(--on-dark);margin-top:8px;min-height:1.4em}
+.dark .chip{background:#1A1D24;border-color:#3A3F4B;color:#FFFFFF}
+.route{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.route label{font-size:14px;color:var(--on-dark-2)}
+.route input{min-height:48px;border:1px solid #5B6170;background:#FFFFFF;color:var(--ink);padding:0 12px;width:100%}
+.dark .answer{background:#111318;color:#FFFFFF}
+/* concierge band */
+.concierge{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:36px 0}
+.concierge h2{font-size:clamp(22px,3.4vw,32px);line-height:1.15;letter-spacing:-.02em;max-width:26ch;margin:6px 0 8px;text-wrap:balance}
+.concierge p{color:var(--body);max-width:60ch}
+.concierge .price{display:inline-block;margin:12px 0 16px;font-weight:700;border-left:4px solid var(--accent);padding:6px 12px;background:var(--tint)}
+.concierge ul{list-style:none;display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 16px}
+.concierge li{border:1px solid var(--line);padding:10px 12px;background:var(--day);color:var(--ink)}
 
 /* close */
 .close{background:var(--obsidian);color:var(--on-dark);padding:40px 0}
@@ -116,19 +163,17 @@ button,input{font:inherit;color:inherit}
 .foot p+p{margin-top:4px}
 
 @media (min-width:768px){
-  .src{grid-template-columns:repeat(3,1fr)}
+  .concierge ul{grid-template-columns:repeat(3,1fr)}
 }
 @media (min-width:1024px){
   .hero{padding:44px 0 36px}
-  .grid{grid-template-columns:7fr 5fr;align-items:start}
-  .col{display:flex;flex-direction:column;gap:16px;grid-column:1;order:0}
-  .card.face{order:0}.card.brain{order:0}
-  .card.face{grid-column:2;grid-row:1}
-  .card.brain{grid-column:1 / -1}
+  .card{padding:28px}
+  .partA .split{grid-template-columns:7fr 5fr;align-items:start}
+  .partB .split{grid-template-columns:5fr 7fr;align-items:start}
 }
 </style>
 </head>
-<body>
+<body data-session-min="3">
 <header class="bar">
   <div class="wrap">
     <p class="brand">AI Voice Agency <span class="for">· Private room for <span data-biz>your business</span></span></p>
@@ -140,8 +185,8 @@ button,input{font:inherit;color:inherit}
 <section class="hero">
   <div class="wrap">
     <span class="eyebrow">Built for <span data-biz>your business</span></span>
-    <h1><span data-biz>Your business</span>, meet AVA. Watch it. Then talk to it.</h1>
-    <p class="lede">AVA is your AI phone agent. It answers your calls, books jobs, and sends Live Transfers to your team. Watch the short walkthrough. Then talk to AVA face to face, right here.</p>
+    <h1><span data-biz>Your business</span>, meet AVA. Watch it. Then talk to it face to face.</h1>
+    <p class="lede">AVA is your AI phone agent. It answers your calls, books jobs, and sends Live Transfers to your team. Watch the short explainer made for you. Then talk to AVA face to face, right here.</p>
     <div class="offer">
       <span><strong>$497/month + talk time</strong></span>
       <span>100% Done-For-You</span>
@@ -153,84 +198,176 @@ button,input{font:inherit;color:inherit}
 </section>
 
 <section class="room">
-  <div class="wrap grid">
+  <div class="wrap stack">
 
-    <div class="col">
-    <article class="card dark walk" aria-labelledby="walk-h">
-      <span class="eyebrow">Part 1 · Your walkthrough</span>
-      <h2 id="walk-h">See how AVA runs your phones in 30 seconds</h2>
-      <p>One short video. It shows what AVA does for <span data-biz>your business</span>, start to finish.</p>
-      <div class="stage" id="walk-stage">
-        <span class="orb-name">AVA · Your AI phone agent</span>
-        <div class="orb" aria-hidden="true"><div class="core"></div></div>
-        <p class="cap" id="walk-cap" aria-live="polite">Tap play to start your walkthrough.</p>
-      </div>
-      <div class="meter" aria-hidden="true"><i id="walk-meter"></i></div>
-      <div class="btns">
-        <button class="btn" type="button" id="walk-play" aria-pressed="false" data-event="avatar_walk_play">Play walkthrough</button>
-      </div>
-      <p class="small">Captions are always on. Sound is never needed.</p>
-    </article>
-
-    <article class="card box" aria-labelledby="box-h">
-      <span class="eyebrow">Part 3 · Answer box</span>
-      <h2 id="box-h">Quick answers about <span data-biz>your business</span></h2>
-      <p>Type a question or tap one below. Answers come from our company brain.</p>
-      <form class="ask" id="box-form">
-        <label for="box-q">Your question</label>
-        <input id="box-q" type="text" maxlength="300" autocomplete="off" placeholder="Type your question">
-        <button class="btn" type="submit" data-event="avatar_box_ask">Ask</button>
-      </form>
-      <div class="chips" id="chips">
-        <button class="chip" type="button">How does Live Transfer work?</button>
-        <button class="chip" type="button">What does it cost?</button>
-        <button class="chip" type="button">Can I keep my phone number?</button>
-        <button class="chip" type="button">Does it book trips in my software?</button>
-      </div>
-      <div class="answer" id="answer" aria-live="polite"></div>
-    </article>
-    </div>
-
-    <article class="card dark face" aria-labelledby="face-h">
-      <span class="eyebrow">Part 2 · Talk Face-to-Face Live</span>
-      <h2 id="face-h">Ask AVA anything, face to face</h2>
-      <p>Start a 3-minute live session. Ask about your calls, your trips, your prices. AVA answers out loud.</p>
-      <div class="stage tall" id="face-stage">
-        <span class="orb-name">AVA · Live</span>
-        <div class="orb" aria-hidden="true"><div class="core"></div></div>
-        <p class="cap" id="face-cap" aria-live="polite">Ready when you are.</p>
-      </div>
-      <div class="btns">
-        <button class="btn" type="button" id="face-start" data-event="avatar_face_start">Talk Face-to-Face Live</button>
-        <a class="btn ghost" href="tel:+14142408930" data-event="tel_tap_avatar_face">Call AVA Instead</a>
-      </div>
-      <p class="small" id="face-left">4 live sessions a day. Each one runs up to 3 minutes.</p>
-      <div class="session" id="session">
-        <p><span class="timer" id="timer">3:00</span></p>
-        <div class="log" id="log" aria-live="polite"></div>
-        <form class="ask" id="face-form">
-          <label for="face-q">Ask AVA</label>
-          <input id="face-q" type="text" maxlength="300" autocomplete="off" placeholder="Ask AVA a question">
-          <button class="btn" type="submit">Ask</button>
-        </form>
-        <div class="btns" style="margin-top:10px">
-          <a class="btn ghost" href="/book" data-event="book_click_avatar_face">Book Your Discovery Call</a>
+    <article class="card dark partA" aria-labelledby="a-h">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Part A · Your studio explainer</span>
+          <h2 id="a-h">AVA made this walkthrough for <span data-biz>your business</span></h2>
+          <p>About 35 seconds. AVA greets <span data-biz>your business</span> by name, then shows what your phones look like with AVA on them.</p>
+          <div class="stage studio" id="walk-stage">
+            <span class="orb-name">AVA · Studio explainer</span>
+            <div class="cone c1" aria-hidden="true"></div>
+            <div class="cone c2" aria-hidden="true"></div>
+            <svg class="ava-fig" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
+            <path class="suit" d="M60 6c-17 0-27 12-27 30 0 14 3 26 1 40 7-4 12-6 26-6s19 2 26 6c-2-14 1-26 1-40 0-18-10-30-27-30z"/>
+            <ellipse class="lit" cx="60" cy="40" rx="17" ry="21"/>
+            <rect class="mouth" x="54" y="50" width="12" height="3" rx="1.5" fill="#E63926"/>
+            <rect class="lit" x="54" y="58" width="12" height="14"/>
+            <path class="suit" d="M30 76c8-6 18-8 30-8s22 2 30 8l6 92H24z"/>
+            <path class="lit" d="M52 70l8 26 8-26z"/>
+            <path class="edge" d="M30 76c8-6 18-8 30-8s22 2 30 8l6 92H24z"/>
+            <path class="suit" d="M24 86l-8 70 8 2 10-62zM96 86l8 70-8 2-10-62z"/>
+            <path class="suit" d="M32 166h24l-2 120H40zM64 166h24l-6 120H66z"/>
+            <rect x="36" y="284" width="20" height="6" fill="#E63926"/><rect x="64" y="284" width="20" height="6" fill="#E63926"/>
+          </svg>
+            <p class="cap" id="walk-cap" aria-live="polite">Tap play to start your walkthrough.</p>
+          </div>
+          <div class="meter" aria-hidden="true"><i id="walk-meter"></i></div>
+          <div class="btns">
+            <button class="btn" type="button" id="walk-play" aria-pressed="false" data-event="avatar_walk_play">Play walkthrough</button>
+          </div>
+          <p class="small">Captions are always on. Sound is never needed.</p>
+        </div>
+        <div>
+          <span class="eyebrow">What your calls look like</span>
+          <div class="outcomes">
+            <div class="oc day"><strong>Every call answered</strong><span>On your existing phone number, day and night.</span></div>
+            <div class="oc ob"><strong>Booked for you</strong><span>Trips and jobs go on your calendar.</span></div>
+            <div class="oc ob"><strong>Live Transfer</strong><span>Your team gets a 10-second heads-up first.</span></div>
+            <div class="oc day"><strong>One live screen</strong><span>Every call, quote and transfer in one place.</span></div>
+          </div>
+          <span class="eyebrow">Recorded calls · press play</span>
+          <div class="rec">
+            <figure>
+              <figcaption><span class="ok" aria-hidden="true"></span><strong>Limousine</strong> · Airport trip taken, trip sheet sent</figcaption>
+              <audio controls preload="none"><source src="/audio/samples/v3/limousine.m4a" type="audio/mp4"><source src="/audio/samples/v3/limousine.mp3" type="audio/mpeg"></audio>
+            </figure>
+            <figure>
+              <figcaption><span class="ok" aria-hidden="true"></span><strong>Plumbing</strong> · Urgent leak, visit booked</figcaption>
+              <audio controls preload="none"><source src="/audio/samples/v3/plumbing.m4a" type="audio/mp4"><source src="/audio/samples/v3/plumbing.mp3" type="audio/mpeg"></audio>
+            </figure>
+            <figure>
+              <figcaption><span class="ok" aria-hidden="true"></span><strong>A caller who needs a person</strong> · Live Transfer With a 10-Second Heads-Up</figcaption>
+              <audio controls preload="none"><source src="/audio/samples/v3/transfer.m4a" type="audio/mp4"><source src="/audio/samples/v3/transfer.mp3" type="audio/mpeg"></audio>
+            </figure>
+          </div>
         </div>
       </div>
     </article>
 
+    <article class="card dark partB face" aria-labelledby="face-h">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Part B · Talk Face-to-Face With AVA</span>
+          <h2 id="face-h">Ask AVA anything, face to face</h2>
+          <p id="face-intro">Start a private live session. Ask about your calls, your trips, your prices. AVA answers out loud.</p>
+          <div class="stage tall studio" id="face-stage">
+            <span class="orb-name">AVA · Live</span>
+            <div class="cone c1" aria-hidden="true"></div>
+            <div class="cone c2" aria-hidden="true"></div>
+            <svg class="ava-fig" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
+            <path class="suit" d="M60 6c-17 0-27 12-27 30 0 14 3 26 1 40 7-4 12-6 26-6s19 2 26 6c-2-14 1-26 1-40 0-18-10-30-27-30z"/>
+            <ellipse class="lit" cx="60" cy="40" rx="17" ry="21"/>
+            <rect class="mouth" x="54" y="50" width="12" height="3" rx="1.5" fill="#E63926"/>
+            <rect class="lit" x="54" y="58" width="12" height="14"/>
+            <path class="suit" d="M30 76c8-6 18-8 30-8s22 2 30 8l6 92H24z"/>
+            <path class="lit" d="M52 70l8 26 8-26z"/>
+            <path class="edge" d="M30 76c8-6 18-8 30-8s22 2 30 8l6 92H24z"/>
+            <path class="suit" d="M24 86l-8 70 8 2 10-62zM96 86l8 70-8 2-10-62z"/>
+            <path class="suit" d="M32 166h24l-2 120H40zM64 166h24l-6 120H66z"/>
+            <rect x="36" y="284" width="20" height="6" fill="#E63926"/><rect x="64" y="284" width="20" height="6" fill="#E63926"/>
+          </svg>
+            <p class="cap" id="face-cap" aria-live="polite">Ready when you are.</p>
+          </div>
+          <div class="btns">
+            <button class="btn" type="button" id="face-start" data-event="avatar_face_start">Talk Face-to-Face With AVA</button>
+            <a class="btn ghost" href="tel:+14142408930" data-event="tel_tap_avatar_face">Call AVA Instead</a>
+          </div>
+          <p class="small" id="face-left">4 live sessions a day.</p>
+          <div class="session" id="session">
+            <p><span class="timer" id="timer">3:00</span></p>
+            <div class="log" id="log" aria-live="polite"></div>
+            <div class="btns">
+              <a class="btn ghost" href="/book" data-event="book_click_avatar_face">Book Your Discovery Call</a>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="eyebrow">Ask AVA</span>
+          <form class="ask" id="box-form">
+            <label for="box-q">Your question</label>
+            <input id="box-q" type="text" maxlength="300" autocomplete="off" placeholder="Type your question">
+            <button class="btn" type="submit" data-event="avatar_box_ask">Ask</button>
+          </form>
+          <div class="chips" id="chips">
+            <button class="chip" type="button">How does Live Transfer work?</button>
+            <button class="chip" type="button">What does it cost?</button>
+            <button class="chip" type="button">Can I keep my phone number?</button>
+            <button class="chip" type="button">Does it book trips in my software?</button>
+          </div>
+          <div class="answer" id="answer" aria-live="polite"></div>
 
-    <article class="card brain" aria-labelledby="brain-h">
-      <span class="eyebrow">What AVA knows</span>
-      <h2 id="brain-h">Three sources behind every answer</h2>
-      <div class="src">
-        <div><strong>Your company</strong><span>Your fleet, your service area, your software and your notes from our call.</span></div>
-        <div><strong>Our company brain</strong><span>Hundreds of checked answers about how AVA works for owners like you.</span></div>
-        <div><strong>Google Search &amp; Google Maps</strong><span>Fresh facts on places, routes and drive times when a question needs them.</span></div>
+          <div class="layers">
+            <section class="layer" aria-labelledby="l1-h">
+              <h3 id="l1-h"><small>Layer 1</small>Your company</h3>
+              <dl class="facts">
+                <dt>Company</dt><dd data-biz>your business</dd>
+                <dt>City</dt><dd id="f-city">Shared on your Discovery Call</dd>
+                <dt>Size</dt><dd id="f-size">Shared on your Discovery Call</dd>
+                <dt>Software</dt><dd id="f-soft">Your calendar or reservation software</dd>
+              </dl>
+            </section>
+            <section class="layer" aria-labelledby="l2-h">
+              <h3 id="l2-h"><small>Layer 2</small>AVA's checked answers</h3>
+              <ul class="brainlist">
+                <li>$497/month + talk time</li>
+                <li>100% Done-For-You</li>
+                <li>Month to month</li>
+                <li>Keep your existing phone number</li>
+                <li>One-time setup scoped on your call</li>
+                <li>Basic Dashboard included free</li>
+                <li>Office &amp; Executive Dashboards · Custom build · scoped on your call</li>
+                <li>$250 Pro AI Setup Consultation</li>
+                <li>Live Transfer · Levels 1, 2 and 3 · 10-second heads-up</li>
+                <li>Day 1: one-time setup + $497 for month 1. Talk time is billed after use.</li>
+              </ul>
+            </section>
+            <section class="layer" aria-labelledby="l3-h">
+              <h3 id="l3-h"><small>Layer 3</small><span translate="no">Google Maps</span>, weather and search</h3>
+              <form class="route" id="route-form">
+                <label for="r-from">Pickup or shop address</label>
+                <input id="r-from" type="text" maxlength="120" autocomplete="off" placeholder="Pickup address">
+                <label for="r-to">Drop-off or job address</label>
+                <input id="r-to" type="text" maxlength="120" autocomplete="off" placeholder="Drop-off address">
+                <div class="geo">
+                  <button class="btn" type="submit" data-event="avatar_route_check">Check route and drive time</button>
+                  <button class="btn ghost" type="button" id="wx-btn" data-event="avatar_weather_check">Check weather in your area</button>
+                </div>
+              </form>
+              <p class="geo-out" id="geo-out" aria-live="polite"></p>
+            </section>
+          </div>
+        </div>
       </div>
-      <p class="small">Want this face-to-face video concierge on your own website? Custom build · scoped on your call.</p>
     </article>
 
+  </div>
+</section>
+
+<section class="concierge" aria-labelledby="c-h">
+  <div class="wrap">
+    <span class="eyebrow">For your own website · 2027 add-on</span>
+    <h2 id="c-h">Interactive Video AVA Concierge</h2>
+    <p>Put this same face-to-face AVA on your own website, onboarding pages and quote pages. It runs on the same company brain as your AI phone agent.</p>
+    <span class="price">Custom build · scoped on your call</span>
+    <ul>
+      <li>Your website</li>
+      <li>Your onboarding portal</li>
+      <li>Your quote pages</li>
+    </ul>
+    <a class="btn" href="/book" data-event="book_click_avatar_concierge">Book Your Discovery Call</a>
   </div>
 </section>
 
@@ -273,22 +410,35 @@ button,input{font:inherit;color:inherit}
   function titleCase(s) {
     return s.split('-').filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ').slice(0, 48);
   }
+  var metro = 'milwaukee';
+  var METRO_WORDS = { milwaukee: 'milwaukee', madison: 'madison', 'green bay': 'green-bay', chicago: 'chicago', phoenix: 'phoenix', scottsdale: 'phoenix',
+    addison: 'addison', dallas: 'addison', 'san diego': 'san-diego', denver: 'denver' };
+  function fact(id, v) { v = typeof v === 'string' ? v.trim().slice(0, 80) : ''; if (v) document.getElementById(id).textContent = v; }
   if (slug) {
     setBiz(titleCase(slug));
     fetch('/api/prospect-context?slug=' + encodeURIComponent(slug)).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.known && typeof j.business_name === 'string' && j.business_name.trim()) setBiz(j.business_name.trim().slice(0, 60)); })
+      .then(function (j) {
+        if (!j || !j.known) return;
+        if (typeof j.business_name === 'string' && j.business_name.trim()) setBiz(j.business_name.trim().slice(0, 60));
+        var room = j.room && typeof j.room === 'object' ? j.room : {};
+        fact('f-city', room.city); fact('f-size', room.size); fact('f-soft', room.software);
+        var c = String(room.city || '').toLowerCase();
+        Object.keys(METRO_WORDS).forEach(function (w) { if (c.indexOf(w) !== -1) metro = METRO_WORDS[w]; });
+      })
       .catch(function () {});
   }
 
-  // ---- Part 1: caption loop walkthrough ($0, local, silent-safe)
+  // ---- Part A: studio explainer caption loop ($0, local, silent-safe, about 35 seconds)
+  // Company-name swap slots: beginning (line 1), middle (line 4), end (line 8). '{biz}' marks the slot.
   var LINES = [
-    'Hi, I am AVA, your AI phone agent.',
+    'Hi {biz}, I am AVA, your AI phone agent.',
     'I answer your existing phone number, day and night.',
-    'I quote trips and book them on your calendar.',
-    'I send Live Transfers to your team when a caller needs a person.',
-    'Every call lands on one live screen for you.',
+    'I quote trips and jobs, and book them on your calendar.',
+    'For {biz}, every call lands on one live screen.',
+    'When a caller needs a person, I send a Live Transfer with a 10-second heads-up.',
+    'You keep your phone number. Month to month.',
     '100% Done-For-You. $497/month + talk time.',
-    'Book your AVA Discovery Call to get started.'
+    '{biz}, book your AVA Discovery Call to get started.'
   ];
   var walkStage = document.getElementById('walk-stage');
   var walkCap = document.getElementById('walk-cap');
@@ -296,7 +446,12 @@ button,input{font:inherit;color:inherit}
   var walkBtn = document.getElementById('walk-play');
   var walkTimer = null, walkStep = 0, STEP_MS = 4300;
   function walkShow() {
-    walkCap.textContent = LINES[walkStep];
+    var parts = LINES[walkStep].split('{biz}');
+    walkCap.textContent = '';
+    parts.forEach(function (t, i) {
+      if (i > 0) { var b = document.createElement('span'); b.className = 'slot'; b.textContent = bizName === 'your business' ? 'there' : bizName; walkCap.appendChild(b); }
+      walkCap.appendChild(document.createTextNode(t));
+    });
     walkMeter.style.width = Math.round(((walkStep + 1) / LINES.length) * 100) + '%';
   }
   function walkStop(label) {
@@ -327,12 +482,16 @@ button,input{font:inherit;color:inherit}
       .catch(function () { return 'Call 414-240-8930 to hear AVA live, or book your Discovery Call.'; });
   }
 
-  // ---- Part 3: answer box
+  // ---- Part B: ask box (works with or without a live session)
   var answer = document.getElementById('answer');
   function boxAsk(q) {
     q = String(q || '').trim(); if (!q) return;
     answer.textContent = 'Thinking…';
-    ask(q).then(function (a) { answer.textContent = a; });
+    if (tick) { addMsg('you', q); faceCap.textContent = 'AVA is answering…'; }
+    ask(q).then(function (a) {
+      answer.textContent = a;
+      if (tick) { addMsg('ava', a); faceCap.textContent = a.length > 140 ? a.slice(0, 137) + '…' : a; say(a); }
+    });
   }
   document.getElementById('box-form').addEventListener('submit', function (e) {
     e.preventDefault(); var i = document.getElementById('box-q'); boxAsk(i.value); i.value = '';
@@ -341,8 +500,11 @@ button,input{font:inherit;color:inherit}
     var b = e.target.closest('.chip'); if (b) boxAsk(b.textContent);
   });
 
-  // ---- Part 2: face-to-face session (3-minute cap, 4 a day)
-  var DAY_CAP = 4, SESSION_S = 180;
+  // ---- Part B: face-to-face session (configurable 3:00 to 5:00 cap, 4 a day)
+  var SESSION_MIN_DEFAULT = 3;
+  var reqMin = parseInt(params.get('min') || document.body.getAttribute('data-session-min') || SESSION_MIN_DEFAULT, 10);
+  var SESSION_MIN = Math.min(5, Math.max(3, isNaN(reqMin) ? SESSION_MIN_DEFAULT : reqMin));
+  var DAY_CAP = 4, SESSION_S = SESSION_MIN * 60;
   var faceStage = document.getElementById('face-stage');
   var faceCap = document.getElementById('face-cap');
   var faceBtn = document.getElementById('face-start');
@@ -375,15 +537,14 @@ button,input{font:inherit;color:inherit}
       faceBtn.disabled = true;
       faceLeft.textContent = 'You used today\u2019s 4 live sessions. Call AVA at 414-240-8930 or book your Discovery Call.';
     } else {
-      faceLeft.textContent = n + ' of 4 live sessions left today. Each one runs up to 3 minutes.';
+      faceLeft.textContent = n + ' of 4 live sessions left today. Each one runs up to ' + SESSION_MIN + ' minutes.';
     }
   }
   function endSession() {
     clearInterval(tick); tick = null;
     faceStage.classList.remove('playing');
     faceCap.textContent = 'Session done. Call AVA or book your Discovery Call.';
-    document.getElementById('face-q').disabled = true;
-    faceBtn.textContent = 'Talk Face-to-Face Live';
+    faceBtn.textContent = 'Talk Face-to-Face With AVA';
     showLeft();
   }
   faceBtn.addEventListener('click', function () {
@@ -393,7 +554,6 @@ button,input{font:inherit;color:inherit}
     left = SESSION_S; timerEl.textContent = fmt(left);
     session.classList.add('on');
     faceStage.classList.add('playing');
-    document.getElementById('face-q').disabled = false;
     faceBtn.textContent = 'End session';
     var hi = 'Hi ' + (bizName === 'your business' ? 'there' : bizName) + '. I am AVA. What would you like to know?';
     faceCap.textContent = hi; addMsg('ava', hi); say(hi);
@@ -403,11 +563,32 @@ button,input{font:inherit;color:inherit}
     }, 1000);
     showLeft();
   });
-  document.getElementById('face-form').addEventListener('submit', function (e) {
+  timerEl.textContent = fmt(SESSION_S);
+  document.getElementById('face-intro').textContent = 'Start a private ' + SESSION_MIN + '-minute live session. Ask about your calls, your trips, your prices. AVA answers out loud.';
+
+  // ---- Part B layer 3: route check + weather ($0 preset fallback, server caps)
+  var geoOut = document.getElementById('geo-out');
+  document.getElementById('route-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var i = document.getElementById('face-q'); var q = i.value.trim(); if (!q || !tick) return;
-    i.value = ''; addMsg('you', q); faceCap.textContent = 'AVA is answering…';
-    ask(q).then(function (a) { addMsg('ava', a); faceCap.textContent = a.length > 140 ? a.slice(0, 137) + '…' : a; say(a); });
+    var from = document.getElementById('r-from').value.trim(), to = document.getElementById('r-to').value.trim();
+    geoOut.textContent = 'Checking the route…';
+    var url = from && to ? '/api/maps-quote?mode=trip&from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to) : '/api/maps-quote?mode=trip&preset=scottsdale';
+    function show(j, example) {
+      geoOut.textContent = (example ? 'Example route: ' : '') + j.from + ' to ' + j.to + ': ' + j.miles + ' miles, about ' + j.minutes + ' minutes. AVA uses this to quote and book.';
+    }
+    fetch(url).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (j) {
+      if (j && j.ok && j.miles != null) return show(j, !j.live);
+      return fetch('/api/maps-quote?mode=trip&preset=scottsdale').then(function (r) { return r.json(); }).then(function (p) {
+        if (p && p.ok) show(p, true); else geoOut.textContent = 'Route check is resting right now. Ask AVA on your Discovery Call.';
+      });
+    }).catch(function () { geoOut.textContent = 'Route check is resting right now. Ask AVA on your Discovery Call.'; });
+  });
+  document.getElementById('wx-btn').addEventListener('click', function () {
+    geoOut.textContent = 'Checking the weather…';
+    fetch('/api/google-pro-suite', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'weather', metro: metro }) })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) { geoOut.textContent = j && typeof j.say === 'string' && j.say ? j.say : 'Weather check is resting right now. AVA still plans around busy days.'; })
+      .catch(function () { geoOut.textContent = 'Weather check is resting right now. AVA still plans around busy days.'; });
   });
   showLeft();
 })();
