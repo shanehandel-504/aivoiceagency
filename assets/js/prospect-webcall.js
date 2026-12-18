@@ -250,6 +250,7 @@
     var probe = null;
     try {
       probe = await micP;
+      if (mine !== run) { probe.getTracks().forEach(function (t) { t.stop(); }); probe = null; return; }
       var tr = probe.getAudioTracks()[0];
       T.mic = tr && tr.getSettings ? (function (s) { return { echoCancellation: s.echoCancellation, noiseSuppression: s.noiseSuppression, autoGainControl: s.autoGainControl }; })(tr.getSettings()) : null;
     } catch (e) { err(e); if (mine === run) { reset(b, 'Your microphone is off for this site. Turn it on, or tap the phone number to call instead.'); emit(b, 'micoff'); } return; }
@@ -280,6 +281,8 @@
       err(e);
       if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} }
       if (mine === run) { reset(b, String(e && e.message) === 'limit' ? 'Lots of calls right now. Tap the phone number to talk.' : 'Could not connect. Tap to try again, or tap the phone number.'); emit(b, 'fail'); }
+    } finally {
+      if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} probe = null; }
     }
   }
 
