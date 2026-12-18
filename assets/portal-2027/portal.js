@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   if (!document.body || document.getElementById('p12')) return;
+  var ME = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
   try {
     var D = {}; try { D = JSON.parse((document.getElementById('mp-data') || {}).textContent || '{}'); } catch (e) { D = {}; }
     var brand = ['ava', 'aic', 'ai100x'].indexOf(D.brand) >= 0 ? D.brand : (document.body.getAttribute('data-brand') || 'ava');
@@ -133,7 +134,18 @@
       });
       add(acc, ab, tx); card.appendChild(acc);
     }
-    var g1 = el('div', 'g1'); add(g1, intro, card);
+    // Face-to-face: the same company brain in the private /for/ room, picking up from this call (?c=)
+    var slug = String(D.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
+    if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) slug = TRIP ? 'your-trip' : 'your-call';
+    var ffUrl = (TRIP ? 'https://aichauffeur.ai/for/' : 'https://aivoiceagency.ai/for/') + slug + '/' +
+      (code ? '?c=' + encodeURIComponent(code) + '&b=' + (TRIP ? 'aic' : 'ava') + '&utm_source=sms&utm_medium=post_call&utm_campaign=face_to_face' : '?utm_source=sms&utm_medium=post_call&utm_campaign=face_to_face');
+    var ff = el('div', 'ff');
+    var ffh = el('h2', 'ff-h', 'Talk Face-to-Face With ' + B.agent + ' \u2014 Pick Up Right Where Your Call Ended');
+    var ffp = el('p', 'ff-p', TRIP ? 'Your private room already knows this trip. Ask anything, live.' : 'Your private room already knows this call. Ask anything, live.');
+    var ffa = el('a', 'ff-go', 'Talk Face-to-Face With ' + B.agent); ffa.href = ffUrl; ffa.setAttribute('data-event', 'face_to_face_textpage');
+    add(ff, ffh, ffp, ffa);
+    var col = el('div', 'col'); add(col, card, ff);
+    var g1 = el('div', 'g1'); add(g1, intro, col);
     add(w1, bar, g1); b1.appendChild(w1);
 
     // Band 2
@@ -210,6 +222,13 @@
     document.body.removeAttribute('style'); document.body.className = 'p12-on';
     document.body.insertBefore(root, document.body.firstChild);
     if (aud) paint();
+    // polaris pulse: 10-second bezel pulse + diagonal glaze on money buttons (served beside this file's folder)
+    if (ME && !window.PP27) {
+      var base = ME.replace(/portal-2027\/portal\.js[^#]*/, '');
+      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = base + 'css/polaris-pulse-2027.css?v=1218p'; pl.setAttribute('data-pp', '1'); document.head.appendChild(pl);
+      var ps = document.createElement('script'); ps.src = base + 'js/polaris-pulse-2027.js?v=1218p';
+      ps.setAttribute('data-brand', brand); ps.defer = true; document.body.appendChild(ps);
+    } else if (window.PP27) window.PP27();
   } catch (err) {
     document.body.classList.add('p12-off');
   }
