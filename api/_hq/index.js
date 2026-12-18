@@ -17,6 +17,7 @@
 const crypto = require('crypto');
 const tls = require('tls');
 const cfg = require('./config.js');
+const closer = require('./closer.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
 const LONG = 90 * 86400000;   // "remember this device"
@@ -25,6 +26,7 @@ const WINDOW = 15 * 60000;
 const fails = new Map();      // ip -> [t]
 let allFails = [];
 let pulseCache = { t: 0, v: null };
+const askHits = new Map();   // ip -> [t] for the public room-ask
 
 function send(res, code, obj) {
   res.statusCode = code;
@@ -82,11 +84,11 @@ function noteFail(ip) {
   fails.set(ip, (fails.get(ip) || []).concat(now));
   if (fails.size > 5000) fails.clear();
 }
-async function readJson(req) {
+async function readJson(req, max) {
   if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
   if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
   const chunks = []; let len = 0;
-  for await (const c of req) { len += c.length; if (len > 2000) throw new Error('too big'); chunks.push(c); }
+  for await (const c of req) { len += c.length; if (len > (max || 2000)) throw new Error('too big'); chunks.push(c); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -198,6 +200,28 @@ async function handler(req, res, fetchImpl) {
     }
     const s = mint(src, body && body.remember === false ? SHORT : LONG);
     return send(res, 200, { ok: true, token: s.token, exp: s.exp, config: publicConfig() });
+  }
+
+  // Public deal-room reads (v1.2). They never return notes: only unlock state, the scoped setup when unlocked,
+  // the caller's own call summary (?c=) and short cleaned lines that answer a question.
+  if (op === 'room' && req.method === 'GET') return send(res, 200, await closer.room(f, new URL(req.url, 'https://x.local').searchParams));
+  if (op === 'room-ask') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    const ip = ipOf(req), now = Date.now();
+    const mine = (askHits.get(ip) || []).filter(t => now - t < 600000);
+    if (mine.length >= 30) return send(res, 429, { ok: false });
+    mine.push(now); askHits.set(ip, mine); if (askHits.size > 5000) askHits.clear();
+    let body; try { body = await readJson(req, 4000); } catch (e) { return send(res, 400, { ok: false }); }
+    return send(res, 200, await closer.ask(f, body || {}));
+  }
+  if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save') {
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    if (op === 'closer-list') return send(res, 200, await closer.list(f));
+    if (op === 'closer-get') return send(res, 200, await closer.get(f, new URL(req.url, 'https://x.local').searchParams.get('slug')));
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    let body; try { body = await readJson(req, 40000); } catch (e) { return send(res, 400, { ok: false, msg: 'Notes are too long.' }); }
+    return send(res, 200, await closer.save(f, body || {}));
   }
 
   if (op === 'boot' || op === 'pulse') {

@@ -147,6 +147,19 @@ button,input{font:inherit;color:inherit}
 .route label{font-size:14px;color:var(--on-dark-2)}
 .route input{min-height:48px;border:1px solid #5B6170;background:#FFFFFF;color:var(--ink);padding:0 12px;width:100%}
 .dark .answer{background:#111318;color:#FFFFFF}
+/* v1.2 · Day-1 closer strip + welcome back + inline action card */
+.d1{background:var(--white);border-top:1px solid var(--line);padding:36px 0}
+.d1 h2{font-size:clamp(22px,3.4vw,32px);line-height:1.15;letter-spacing:-.02em;max-width:28ch;margin:6px 0 10px;text-wrap:balance}
+.d1 p{color:var(--body);max-width:60ch;margin:0 0 14px}
+.d1 ul{list-style:none;display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 16px;padding:0}
+.d1 li{border:1px solid var(--line);border-left:4px solid var(--accent);padding:10px 12px;background:var(--day);color:var(--ink)}
+.d1 .btns{display:grid;grid-template-columns:1fr;gap:10px;max-width:640px}
+.welcome{margin:0 0 14px;border-left:3px solid var(--live);padding:10px 12px;background:#111318;color:#FFFFFF}
+.welcome b{display:block;margin-bottom:4px}
+.d1-inline{margin-top:14px;border:1px solid #5B6170;border-left:4px solid var(--accent);padding:12px;background:#111318;color:#FFFFFF}
+.d1-inline p{margin:4px 0 10px;color:var(--on-dark-2)}
+.d1-inline .btn{width:100%;white-space:normal;text-align:center}
+@media (min-width:768px){.d1 ul{grid-template-columns:repeat(2,1fr)}.d1 .btns{grid-template-columns:1fr 1fr}}
 /* concierge band */
 .concierge{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:36px 0}
 .concierge h2{font-size:clamp(22px,3.4vw,32px);line-height:1.15;letter-spacing:-.02em;max-width:26ch;margin:6px 0 8px;text-wrap:balance}
@@ -297,6 +310,7 @@ button,input{font:inherit;color:inherit}
           </div>
         </div>
         <div>
+          <p class="welcome" id="welcome" hidden></p>
           <span class="eyebrow">Ask AVA</span>
           <form class="ask" id="box-form">
             <label for="box-q">Your question</label>
@@ -310,6 +324,11 @@ button,input{font:inherit;color:inherit}
             <button class="chip" type="button">Does it book trips in my software?</button>
           </div>
           <div class="answer" id="answer" aria-live="polite"></div>
+          <div class="d1-inline" id="d1-inline" hidden>
+            <b>Your build is scoped.</b>
+            <p id="d1-inline-p">One-time setup + $497 for month 1. Talk time is billed after use, off the meter.</p>
+            <a class="btn" id="d1-inline-btn" href="/book" data-event="avatar_day1_inline">Lock In Your Build · One-Time Setup + $497 Month 1</a>
+          </div>
 
           <div class="layers">
             <section class="layer" aria-labelledby="l1-h">
@@ -355,6 +374,34 @@ button,input{font:inherit;color:inherit}
       </div>
     </article>
 
+  </div>
+</section>
+
+<section class="d1" id="d1" aria-labelledby="d1-h">
+  <div class="wrap">
+    <div id="d1-off">
+      <span class="eyebrow">Your next step</span>
+      <h2 id="d1-h">Pick the next step that fits you.</h2>
+      <p>Book your AVA Discovery Call. Or start with a $250 Pro AI Setup Consultation.</p>
+      <div class="btns">
+        <a class="btn" href="/book" data-event="book_click_avatar_d1">Book Your Discovery Call</a>
+        <a class="btn ghost" href="/book?brand=ava" data-event="book_click_consult">$250 Pro AI Setup Consultation</a>
+      </div>
+    </div>
+    <div id="d1-on" hidden>
+      <span class="eyebrow">Your build is scoped</span>
+      <h2>Lock In Your Build · One-Time Setup + $497 Month 1</h2>
+      <ul>
+        <li>One-time setup: <b id="d1-setup">scoped on your call</b></li>
+        <li>Month 1: <b>$497</b></li>
+        <li>Talk time is billed after use, off the meter.</li>
+        <li>Your card stays on file for talk time. Month to month.</li>
+      </ul>
+      <div class="btns">
+        <a class="btn" id="d1-btn" href="/book" data-event="avatar_day1_strip">Lock In Your Build · One-Time Setup + $497 Month 1</a>
+        <a class="btn ghost" href="tel:+14142408930" data-event="tel_tap_avatar_d1">Call 414-240-8930</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -476,8 +523,49 @@ button,input{font:inherit;color:inherit}
     }, STEP_MS);
   });
 
-  // ---- shared: ask the company brain
+  // ---- v1.2: the private room (Day-1 unlock, the founder-notes brain, phone call follow-on with ?c=)
+  var callCode = String(params.get('c') || '');
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{3,40}$/.test(callCode)) callCode = '';
+  var callBrand = params.get('b') === 'aic' ? 'aic' : 'ava';
+  function safeHref(u) { try { var x = new URL(u, location.origin); return x.protocol === 'https:' ? x.href : '/book'; } catch (e) { return '/book'; } }
+  if (slug || callCode) {
+    var rq = '/api/hq?op=room' + (slug ? '&slug=' + encodeURIComponent(slug) : '') + (callCode ? '&c=' + encodeURIComponent(callCode) + '&b=' + callBrand : '');
+    fetch(rq, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.ok) return;
+      if (j.unlock) {
+        var href = safeHref(j.checkout || '/book');
+        document.getElementById('d1-off').hidden = true;
+        document.getElementById('d1-on').hidden = false;
+        if (j.setup) document.getElementById('d1-setup').textContent = String(j.setup).slice(0, 20);
+        document.getElementById('d1-btn').href = href;
+        document.getElementById('d1-inline-btn').href = href;
+        if (j.setup) document.getElementById('d1-inline-p').textContent = 'One-time setup ' + String(j.setup).slice(0, 20) + ' + $497 for month 1. Talk time is billed after use, off the meter.';
+        document.getElementById('d1-inline').hidden = false;
+      }
+      var c = j.call;
+      if (c && (c.needed || c.did || c.first)) {
+        var w = document.getElementById('welcome');
+        var b = document.createElement('b');
+        b.textContent = 'Welcome back' + (c.first ? ', ' + String(c.first).slice(0, 20) : '') + ' \u2014 pick up right where your phone call left off.';
+        w.appendChild(b);
+        if (c.needed) w.appendChild(document.createTextNode('You called about: ' + String(c.needed).slice(0, 200)));
+        w.hidden = false;
+      }
+    }).catch(function () {});
+  }
+
+  // ---- shared: ask the company brain (the room's own notes and call first, then the site brain)
+  function roomAsk(q) {
+    if (!slug && !callCode) return Promise.resolve(null);
+    return fetch('/api/hq?op=room-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: slug, q: q, c: callCode, b: callBrand }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.ok && j.hit && typeof j.reply === 'string' && j.reply ? j.reply : null; })
+      .catch(function () { return null; });
+  }
   function ask(q) {
+    return roomAsk(q).then(function (a) { return a || siteAsk(q); });
+  }
+  function siteAsk(q) {
     return fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, brand: 'ava' }) })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) { return j && typeof j.reply === 'string' && j.reply ? j.reply : 'Great question for your Discovery Call. Call 414-240-8930 to hear AVA live.'; })
