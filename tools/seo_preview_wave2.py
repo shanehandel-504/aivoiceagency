@@ -265,13 +265,13 @@ def p_speed():
         ('Can AVA reach my closer during the call?', 'Yes. With Live Transfer With a 10-Second Heads-Up, your closer hears who it is and what they want before the call connects.'),
         ('What does AVA cost?', '$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.'),
     ]
-    html = S.page(slug, 'Speed to Lead Calculator: Free, Your Numbers',
-                  'Free speed to lead calculator. See what calling new leads back in seconds is worth to you, using only your own numbers. No login, nothing to buy.',
-                  'What is a faster callback worth to you?', 'Free calculator · Speed to lead',
+    html = S.page(slug, '5-Second Consented Callback Calculator: Free, Your Numbers',
+                  'Free 5-second consented callback calculator. See what calling new leads back in seconds is worth to you, using only your own numbers. No login, nothing to buy.',
+                  'What is a faster callback worth to you?', 'Free calculator · 5-second callback',
                   'Type in your own lead numbers. See how many more people you would talk to, and what that is worth, if every lead who asked for a call got one in seconds.',
                   top, body, white, faqs, 'Fast callbacks for new leads who asked for a call',
                   'An AI phone agent that calls back new leads who asked for a call, sets the appointment and reaches your team with Live Transfer.',
-                  'Speed to Lead Calculator')
+                  '5-Second Consented Callback Calculator')
     return slug, html.replace('</body>', FIB_JS + '\n</body>', 1)
 
 
