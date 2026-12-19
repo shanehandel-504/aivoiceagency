@@ -13,7 +13,8 @@
 #
 # The block lives between <!-- VIDEO:SCHEMA --> markers inside <head>, so a
 # rerun replaces it and an emptied slot removes it. Only the brand home page
-# that shows the explainer gets it (TARGETS). Never touches <script> bodies
+# that shows the explainer gets it (TARGETS), and only when that page is index,follow
+# and serves a visible <video> player (player_page guard, Dec 19 2026). Never touches <script> bodies
 # other than its own marker region. Video law: business setup explainer only.
 # =============================================================================
 import json, pathlib, re, sys
@@ -24,11 +25,11 @@ SRC = ROOT / "assets" / "video" / "explainer.json"
 ORG = {"ava": "https://aivoiceagency.ai/#organization", "ai100x": "https://ai100x.ai/#org", "aic": "https://aichauffeur.ai/#organization"}
 TARGETS = {
     "ava": (ROOT / "index.html", "https://aivoiceagency.ai",
-            "How AI Voice Agency sets up a 100% Done-For-You AI phone agent for your business."),
+            "A recorded AI phone agent call, then a 30-second walkthrough of how AI Voice Agency sets up a 100% Done-For-You AI phone agent for your business."),
     "ai100x": (ROOT / "ai100x" / "index.html", "https://ai100x.ai",
-               "How AI100X sets up a multi-location AI phone room on one shared brain."),
+               "A recorded consented callback four seconds after a web form, then a 30-second walkthrough of how AI100X sets up a multi-location AI phone room on one shared brain."),
     "aic": (ROOT.parent / "aichauffeur" / "index.html", "https://aichauffeur.ai",
-            "How AI Chauffeur sets up a 100% Done-For-You AI phone agent for your fleet."),
+            "A recorded AI phone agent call with an airport pickup quote, then a 30-second walkthrough of how AI Chauffeur sets up a 100% Done-For-You AI phone agent for your fleet."),
 }
 UPLOAD_DATE = "2026-12-19"
 MP4 = re.compile(r"^https://[^\s\"'<>]+\.mp4(\?[^\s\"'<>]*)?$", re.I)
@@ -41,6 +42,24 @@ def ready(slot):
     return bool(slot) and bool(MP4.match(slot.get("mp4", "").strip())) and bool(IMG.match(slot.get("poster", "").strip()))
 
 
+# Dec 19 2026 guard: a VideoObject only goes on an index,follow page that serves a visible <video> player
+# in its own HTML (outside our marker region). A page without a player gets none, so Search Console never
+# flags a missing video. A <video> inside a hidden element or added later by script does not count.
+ROBOTS = re.compile(r'<meta\s+name=["\']robots["\']\s+content=["\']([^"\']*)["\']', re.I)
+VIDEO = re.compile(r"<video\b[^>]*>", re.I)
+
+
+def player_page(html):
+    body = REGION.sub("", html)
+    m = ROBOTS.search(body)
+    if m and re.search(r"noindex|nofollow", m.group(1), re.I):
+        return False, "not index,follow"
+    for v in VIDEO.finditer(body):
+        if not re.search(r"\bhidden\b|display\s*:\s*none", v.group(0), re.I):
+            return True, "visible <video> served"
+    return False, "no visible <video> in served HTML"
+
+
 def block(brand, slot):
     _, origin, desc = TARGETS[brand]
     node = {"@context": "https://schema.org", "@type": "VideoObject",
@@ -48,6 +67,10 @@ def block(brand, slot):
             "thumbnailUrl": [slot["poster"].strip()], "contentUrl": slot["mp4"].strip(),
             "uploadDate": slot.get("uploadDate") or UPLOAD_DATE, "inLanguage": "en-US",
             "publisher": {"@id": ORG[brand]}}
+    if slot.get("mp4Wide") and MP4.match(slot["mp4Wide"].strip()):
+        node["contentUrl"] = slot["mp4Wide"].strip()
+    if slot.get("posterWide") and IMG.match(slot["posterWide"].strip()):
+        node["thumbnailUrl"] = [slot["posterWide"].strip()]
     if slot.get("duration"):
         node["duration"] = slot["duration"]
     return f'{BEGIN}\n<script type="application/ld+json">{json.dumps(node, ensure_ascii=False)}</script>\n{END}\n'
@@ -65,6 +88,12 @@ def main():
             print(f"{brand:7} {'READY' if want else 'empty'}  page not in this checkout: {page}")
             continue
         html = page.read_text(encoding="utf-8")
+        if want:
+            has_player, why = player_page(html)
+            if not has_player:
+                print(f"{brand:7} READY  guard: {why} ({origin}/), no VideoObject")
+                want = ""
+                emitted -= 1
         have = REGION.search(html)
         have = have.group(0) if have else ""
         if have == want:

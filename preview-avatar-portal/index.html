@@ -282,7 +282,7 @@ button,input{font:inherit;color:inherit}
         <div id="partA-film" hidden>
           <span class="eyebrow">Part A · Your studio explainer</span>
           <h2 id="a-h">AVA made this walkthrough for <span data-biz>your business</span></h2>
-          <p>About 20 seconds, with sound. Hear a real recorded call, then see what your phones look like with AVA on them.</p>
+          <p>About 30 seconds, with sound. Hear a recorded AI phone agent call, then see how it gets set up for you.</p>
           <div class="stage studio film" id="walk-stage">
             <span class="orb-name">AVA · Studio explainer</span>
             <video id="walk-vid" playsinline webkit-playsinline preload="none" poster="/assets/video/orb/room-ava-studio-poster.jpg" aria-label="AVA studio explainer with a recorded call"><source src="/assets/video/orb/room-ava-studio-20s-9x16.mp4" type="video/mp4"></video>
@@ -294,6 +294,7 @@ button,input{font:inherit;color:inherit}
             <button class="btn" type="button" id="walk-play" aria-pressed="false" data-event="avatar_walk_play">Play walkthrough</button>
           </div>
           <p class="small">Turn your sound on. Captions are always on.</p>
+          <p class="small">Made with AI. The opening call is a scripted recorded call.</p>
         </div>
         <div>
           <span class="eyebrow">What your calls look like</span>
@@ -639,6 +640,17 @@ button,input{font:inherit;color:inherit}
         if (!film || !/^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(mp4)) return;
         walkVid.innerHTML = ''; walkVid.src = mp4;
         if (/^https:\/\/[^\s"<>]+$/i.test(String(v.poster || ''))) walkVid.poster = v.poster;
+        // Dec 19 2026: the caption line follows the film's own .vtt word for word; the first 10 s are the scripted recorded call
+        if (/^https:\/\/[^\s"<>]+\.vtt$/i.test(String(v.vtt || ''))) fetch(v.vtt).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+          var cues = [];
+          String(t).replace(/\r/g, '').split(/\n\n+/).forEach(function (blk) {
+            var m = /(\d+):(\d+):(\d+(?:\.\d+)?)\s*-->/.exec(blk); if (!m) return;
+            var at = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]);
+            var words = blk.split('\n').filter(function (l) { return l && l.indexOf('-->') === -1 && !/^\d+$/.test(l); }).join(' ').replace(/[{}]/g, '');
+            if (words) cues.push([at, (at < 10 ? 'Recorded call · ' : '') + words]);
+          });
+          if (cues.length) { cues[0][0] = 0; CUES = cues; cueAt = -1; }
+        }, function () {});
         film.hidden = false; split.classList.remove('solo');
       }, function () {});
     } catch (e) {}
