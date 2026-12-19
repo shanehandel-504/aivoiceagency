@@ -7,12 +7,25 @@
 //   Routes API computeRoutes (TRAFFIC_UNAWARE, 3-field mask)  -> Essentials SKU
 //   Address Validation (zone mode only)                       -> one call per check
 // Guards: origin allow-list, 15 live checks per IP per hour (per server instance),
-// 120-character inputs, and the daily quota caps set in Google Cloud Console,
-// which are the hard stop.
+// 120-character inputs, an in-code daily breaker per Pacific day (CAPS, in Google
+// requests: routes 300, validate 160, inside the free monthly calls), and the
+// daily quota caps set in Google Cloud Console, which stay the hard stop.
 
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
 const LIMIT = 15, WINDOW = 3600e3;
 const hits = new Map();
+// Daily $0 breaker: 300 x 30 = 9,000 route calls a month (< 10,000 free Essentials),
+// 160 x 30 = 4,800 address checks a month (< 5,000 free Pro). Over the cap -> 429, no Google call.
+const CAPS = { routes: 300, validate: 160 };
+const usage = { day: '', routes: 0, validate: 0 };
+function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
+function take(need) {
+  const d = pacificDay();
+  if (usage.day !== d) { usage.day = d; usage.routes = 0; usage.validate = 0; }
+  for (const k of Object.keys(need)) if (usage[k] + need[k] > CAPS[k]) return false;
+  for (const k of Object.keys(need)) usage[k] += need[k];
+  return true;
+}
 
 const RATE = { base: 60, perMile: 4, min: 95, vehicle: 'Sedan' };
 const SHOP = { label: 'Milwaukee, WI', address: 'Milwaukee, WI 53202', radius: 25 };
@@ -104,7 +117,7 @@ module.exports = async (req, res) => {
   const key = process.env.GOOGLE_MAPS_SERVER_KEY || '';
 
   if (q.config) {
-    const out = { ok: true, live: !!key, shop: SHOP, rate: RATE };
+    const out = { ok: true, live: !!key, caps: CAPS, shop: SHOP, rate: RATE };
     if (origin && process.env.GOOGLE_MAPS_BROWSER_KEY) {
       out.browserKey = process.env.GOOGLE_MAPS_BROWSER_KEY; // restricted to our three sites in Google Cloud
       out.mapId = process.env.GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID';
@@ -125,6 +138,7 @@ module.exports = async (req, res) => {
   if (!origin) return res.status(403).json({ ok: false, reason: 'origin' });
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) return res.status(429).json({ ok: false, reason: 'rate' });
+  if (!take(mode === 'trip' ? { routes: 1 } : { routes: 1, validate: 1 })) return res.status(429).json({ ok: false, reason: 'rate' });
 
   try {
     if (mode === 'trip') {
@@ -143,3 +157,4 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: false, reason: 'lookup' });
   }
 };
+module.exports.CAPS = CAPS;
