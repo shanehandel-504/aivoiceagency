@@ -41,6 +41,22 @@ button,input{font:inherit;color:inherit}
 .offer span{display:inline-flex;align-items:center;gap:8px}
 .offer span::before{content:"";width:6px;height:6px;background:var(--accent);flex:0 0 auto}
 
+/* wholesale partner rooms (Dec 19 2026): /for/partner-lsa/ + /for/partner-msp/, filled from #partner-rooms */
+.partner{background:var(--obsidian);color:var(--on-dark);padding:40px 0 44px;border-bottom:3px solid var(--accent)}
+.partner h2{font-size:clamp(24px,4vw,34px);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:6px 0 10px;max-width:24ch;text-wrap:balance}
+.partner .eyebrow{color:var(--on-dark-2)}
+.partner .why{color:var(--on-dark-2);max-width:60ch;font-size:17px;text-wrap:pretty}
+.pt-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}
+.pt-col{border:1px solid var(--line-dark);padding:20px;min-width:0}
+.pt-col h3{font-size:18px;font-weight:700;margin-bottom:10px}
+.pt-col ol,.pt-col ul{padding-left:20px;display:grid;gap:8px;color:var(--on-dark)}
+.pt-col li{padding-left:2px}
+.pt-col li::marker{color:var(--accent);font-weight:700}
+.pt-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.partner .btn{background:#FFFFFF;color:var(--ink);border-color:#FFFFFF;border-left:4px solid var(--accent);white-space:normal;text-align:center}
+.partner .btn.ghost{background:transparent;color:var(--on-dark);border-color:var(--line-dark);border-left:4px solid var(--accent)}
+@media (min-width:768px){.pt-grid{grid-template-columns:1fr 1fr}}
+
 /* room */
 .room{padding:24px 0 48px}
 .stack{display:flex;flex-direction:column;gap:16px}
@@ -236,6 +252,22 @@ button,input{font:inherit;color:inherit}
       <span>Month to month</span>
       <span>Keep your existing phone number</span>
       <span>One-time setup scoped on your call</span>
+    </div>
+  </div>
+</section>
+
+<section class="partner" id="partner" hidden aria-labelledby="pt-h">
+  <div class="wrap">
+    <span class="eyebrow" id="pt-eye"></span>
+    <h2 id="pt-h"></h2>
+    <p class="why" id="pt-why"></p>
+    <div class="pt-grid">
+      <div class="pt-col"><h3 id="pt-how-h">How it works</h3><ol id="pt-how"></ol></div>
+      <div class="pt-col"><h3 id="pt-get-h">What your team gets</h3><ul id="pt-get"></ul></div>
+    </div>
+    <div class="pt-btns">
+      <a class="btn" href="/book" id="pt-book">Book Your AVA Discovery Call</a>
+      <a class="btn ghost" href="tel:+14142408930" id="pt-tel">Call AVA Live · 414-240-8930</a>
     </div>
   </div>
 </section>
@@ -448,6 +480,64 @@ button,input{font:inherit;color:inherit}
   </div>
 </footer>
 
+<script type="application/json" id="partner-rooms">
+{
+ "partner-lsa": {
+  "biz": "Agency Partners",
+  "title": "The 20-Second Google LSA Shield for Home-Service Marketing Agencies · AVA Partner Room",
+  "eyebrow": "Wholesale partner room · Home-service marketing agencies",
+  "h1": "The 20-Second Google LSA Shield for Home-Service Marketing Agencies",
+  "lede": "Your contractor clients pay for missed ad calls now. AVA answers on ring one. It books the job. Your client sees the ads work. You earn every month.",
+  "sec_eye": "Why now",
+  "sec_h": "Google now bills missed ad calls.",
+  "why": "Since October 1, 2026, Google can bill a missed Local Services Ads call that rings 20 seconds. AVA picks up first. So the paid call turns into a booked job.",
+  "how_h": "How it plugs in",
+  "how": [
+   "Your client keeps their phone number.",
+   "Their calls forward to AVA on ring one.",
+   "AVA answers, books the job and adds it to the calendar.",
+   "Hot calls go out with Level 2 · Live Transfer With a 10-Second Heads-Up.",
+   "Every call lands on one live screen for you and your client."
+  ],
+  "get_h": "What your agency gets",
+  "get": [
+   "A recurring monthly partner share on every client you bring.",
+   "Booked jobs show your clients the ads work.",
+   "100% Done-For-You. We build, test and run it.",
+   "Your client pays $497/month + talk time. Month to month.",
+   "Built on Enterprise-Grade Voice Infrastructure."
+  ],
+  "ev": "partner_lsa"
+ },
+ "partner-msp": {
+  "biz": "MSP Partners",
+  "title": "The 60-Second Conditional Call-Forward AI Line for VoIP & IT MSPs · AVA Partner Room",
+  "eyebrow": "Wholesale partner room · VoIP and IT MSPs",
+  "h1": "The 60-Second Conditional Call-Forward AI Line for VoIP & IT MSPs",
+  "lede": "Add a new monthly line to the client seats you already run. Set a 3-ring forward. AVA picks up. We build it all.",
+  "sec_eye": "Why it fits",
+  "sec_h": "One forward. A new monthly line.",
+  "why": "Your clients keep their phone system and their number. A 3-ring no-answer forward sends calls to AVA. There is no number port. Setup takes about a minute.",
+  "how_h": "How it plugs in",
+  "how": [
+   "Your client keeps their number and phone system.",
+   "You set call forward on no answer at 3 rings.",
+   "AVA answers, books the work and takes messages.",
+   "Hot calls go out with Level 2 · Live Transfer With a 10-Second Heads-Up.",
+   "We build and test every line. 100% Done-For-You."
+  ],
+  "get_h": "What your MSP gets",
+  "get": [
+   "A recurring monthly partner residual on every client line.",
+   "Roll it out across 50 to 250 client seats.",
+   "Your client pays $497/month + talk time. Month to month.",
+   "Keep your existing phone number. No number port.",
+   "Built on Enterprise-Grade Voice Infrastructure."
+  ],
+  "ev": "partner_msp"
+ }
+}
+</script>
 <script>
 (function () {
   'use strict';
@@ -468,6 +558,26 @@ button,input{font:inherit;color:inherit}
     document.title = 'Pick Up Right Where Your Call Left Off · Talk Live With AVA';
   }
   if (!slug) genericRoom();
+  // Dec 19 2026: wholesale partner rooms read their words from the #partner-rooms data block (textContent only)
+  var PARTNER = null;
+  try { var prAll = JSON.parse(document.getElementById('partner-rooms').textContent); if (slug && Object.prototype.hasOwnProperty.call(prAll, slug)) PARTNER = prAll[slug]; } catch (e) { PARTNER = null; }
+  function txt(id, v) { var n = document.getElementById(id); if (n && typeof v === 'string') n.textContent = v; }
+  function fillList(id, arr) {
+    var n = document.getElementById(id); if (!n || !Array.isArray(arr)) return;
+    n.textContent = '';
+    arr.forEach(function (t) { var li = document.createElement('li'); li.textContent = String(t); n.appendChild(li); });
+  }
+  if (PARTNER) {
+    document.title = PARTNER.title;
+    var heroEye = document.querySelector('.hero .eyebrow'); if (heroEye) heroEye.textContent = PARTNER.eyebrow;
+    txt('hero-h', PARTNER.h1); txt('hero-lede', PARTNER.lede);
+    txt('pt-eye', PARTNER.sec_eye); txt('pt-h', PARTNER.sec_h); txt('pt-why', PARTNER.why);
+    txt('pt-how-h', PARTNER.how_h); txt('pt-get-h', PARTNER.get_h);
+    fillList('pt-how', PARTNER.how); fillList('pt-get', PARTNER.get);
+    var ptb = document.getElementById('pt-book'); if (ptb) ptb.setAttribute('data-event', 'book_click_' + PARTNER.ev);
+    var ptt = document.getElementById('pt-tel'); if (ptt) ptt.setAttribute('data-event', 'tel_tap_' + PARTNER.ev);
+    document.getElementById('partner').hidden = false;
+  }
   var faceB0 = document.getElementById('face-start');
   if (faceB0 && (GENERIC || CALL_CODE || !slug)) {
     var lab0 = 'Talk Live With AVA \u2014 Pick Up Right Where Your Call Ended';
@@ -498,7 +608,8 @@ button,input{font:inherit;color:inherit}
   var METRO_WORDS = { milwaukee: 'milwaukee', madison: 'madison', 'green bay': 'green-bay', chicago: 'chicago', phoenix: 'phoenix', scottsdale: 'phoenix',
     addison: 'addison', dallas: 'addison', 'san diego': 'san-diego', denver: 'denver' };
   function fact(id, v) { v = typeof v === 'string' ? v.trim().slice(0, 80) : ''; if (v) document.getElementById(id).textContent = v; }
-  if (slug) {
+  if (PARTNER) setBiz(PARTNER.biz);
+  if (slug && !PARTNER) {
     setBiz(titleCase(slug));
     fetch('/api/prospect-context?slug=' + encodeURIComponent(slug)).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
