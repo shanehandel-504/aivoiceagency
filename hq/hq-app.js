@@ -303,6 +303,13 @@
         h("p", { class: "sub", text: "Estimate: about " + nfmt(n.perDay) + " runs a day, from the " + n.asOf + " audit." }),
         n.console ? ext(h("a", { class: "btn btn-sm", href: n.console, text: "Open n8n" })) : null
       ]));
+      var ab = CFG.aiBaseline;
+      if (ab && ab.rows) sys.appendChild(h("div", { class: "card" }, [
+        h("div", { class: "rowhead" }, [h("h3", { text: "AI search baseline" }), pill("ok", ab.asOf)]),
+        h("p", { class: "sub", text: "Google AI Overviews and AI Mode · " + ab.range })
+      ].concat(ab.rows.map(function (r) {
+        return h("p", { class: "sub", text: r.name + ": " + (r.clicks == null ? r.top : nfmt(r.clicks) + " clicks · " + nfmt(r.impressions) + " views · " + r.ctr + " · " + r.share + " · top " + r.top) });
+      })).concat([h("p", { class: "sub", text: "Snapshot, read only." })])));
     }).catch(function () { if (rb) rb.textContent = "Refresh"; var s = $("pz-sites"); if (s && !s.querySelector(".card")) { s.textContent = ""; s.appendChild(h("p", { class: "skel", text: "No connection. Tap Refresh." })); } });
   }
 

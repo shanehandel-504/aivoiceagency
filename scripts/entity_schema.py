@@ -81,6 +81,27 @@ def wikidata(qid):
     return ["https://www.wikidata.org/wiki/" + qid] if re.fullmatch(r"Q[0-9]+", qid) else []
 
 
+def profile_urls(brand):
+    """Filled https urls for one brand from tools/entity-profiles.json (Dec 19 2026). Empty slots stay out."""
+    import json as _json
+    import os as _os
+    f = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "tools", "entity-profiles.json")
+    try:
+        rows = _json.load(open(f, encoding="utf-8")).get(brand, [])
+    except (OSError, ValueError):
+        return []
+    return [r["url"] for r in rows if str(r.get("url", "")).startswith("https://")]
+
+
+def merged(base, brand):
+    """base sameAs list plus filled profile urls, order kept, no repeats."""
+    out = []
+    for u in list(base) + profile_urls(brand):
+        if u not in out:
+            out.append(u)
+    return out
+
+
 # The Dec 13 AI Voice Agency company profiles (Organization + LocalBusiness).
 AVA_SOCIAL = [
     "https://www.facebook.com/AIVoiceAgency",
@@ -144,7 +165,7 @@ GRAPH = [
             {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"},
         ],
         "subOrganization": [{"@id": AIC_ID}, {"@id": X_ID}],
-        "sameAs": ["https://aichauffeur.ai", "https://ai100x.ai"] + AVA_SOCIAL + gbp() + wikidata(WIKIDATA_QID_1),
+        "sameAs": merged(["https://aichauffeur.ai", "https://ai100x.ai"] + AVA_SOCIAL + gbp() + wikidata(WIKIDATA_QID_1), "ava"),
     },
     {
         "@type": "Organization",
@@ -174,13 +195,13 @@ GRAPH = [
         "contactPoint": sales_contact("+1-414-775-0019"),
         "address": ADDRESS,
         "parentOrganization": {"@id": AVA_ID},
-        "sameAs": [
+        "sameAs": merged([
             "https://aivoiceagency.ai",
             "https://ai100x.ai",
             "https://www.instagram.com/aichauffeur",
             "https://www.youtube.com/@aichauffeur",
             "https://www.facebook.com/profile.php?id=61595146328236",
-        ] + wikidata(WIKIDATA_QID_2),
+        ] + wikidata(WIKIDATA_QID_2), "aic"),
     },
     {
         "@type": "Organization",
@@ -195,7 +216,7 @@ GRAPH = [
         "contactPoint": sales_contact("+1-414-240-8930"),
         "address": ADDRESS,
         "parentOrganization": {"@id": AVA_ID},
-        "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3),
+        "sameAs": merged(["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3), "ai100x"),
     },
     {
         "@type": "LocalBusiness",
