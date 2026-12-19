@@ -98,6 +98,12 @@ ADDRESS = {  # city and state only: no street, no box (Shane, Dec 11 2026)
     "addressCountry": "US",
 }
 
+def sales_contact(phone):
+    # Sales line only (Dec 19 2026 wave 2): US-wide, no street or box line, no founder name.
+    return [{"@type": "ContactPoint", "contactType": "sales", "telephone": phone,
+             "areaServed": "US", "availableLanguage": ["English"]}]
+
+
 WI_CITIES = [
     "Milwaukee", "Waukesha", "West Bend", "Kewaskum", "Madison", "Green Bay", "Wauwatosa",
     "West Allis", "Brookfield", "Menomonee Falls", "Germantown", "Mequon", "Racine",
@@ -119,6 +125,7 @@ GRAPH = [
         ),
         "telephone": "+1-414-240-8930",
         "email": "shane@aivoiceagency.ai",
+        "contactPoint": sales_contact("+1-414-240-8930"),
         "address": ADDRESS,
         "areaServed": {"@type": "Country", "name": "United States"},
         "knowsAbout": [
@@ -164,6 +171,7 @@ GRAPH = [
         ],
         "telephone": "+1-414-775-0019",
         "email": "dispatch@aichauffeur.ai",
+        "contactPoint": sales_contact("+1-414-775-0019"),
         "address": ADDRESS,
         "parentOrganization": {"@id": AVA_ID},
         "sameAs": [
@@ -184,6 +192,7 @@ GRAPH = [
             "It books times on your calendar and passes ready callers to your team."
         ),
         "telephone": "+1-414-240-8930",
+        "contactPoint": sales_contact("+1-414-240-8930"),
         "address": ADDRESS,
         "parentOrganization": {"@id": AVA_ID},
         "sameAs": ["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3),
@@ -227,6 +236,7 @@ def graph_for(host):
         if LINE_OF.get(node["@id"], SITE_LINE[host]) != SITE_LINE[host]:
             node.pop("telephone", None)
             node.pop("email", None)
+            node.pop("contactPoint", None)
         out.append(node)
     return out
 
