@@ -1,5 +1,5 @@
 /* Post-call page · v13 Dec 19 2026 (Screen 1: recording first, every word in one drawer, only real highlights,
-   two actions, studio explainer slot that shows itself when a real .mp4 lands). Was v12 Dec 15 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
+   two actions, studio explainer slot that shows itself when a real .mp4 lands; Dec 19 2026: 9:16 on phones, 16:9 wider, captions track, AI note). Was v12 Dec 15 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
    Reads what the page already carries (recording, transcript, trip details, <script id="mp-data">) and builds
    <div id="p12">: four full-width solid bands.
    Band 1 Your Call & Recording · Band 2 How We Help Your Business · Band 3 How Fast You Go Live · Band 4 price + one button.
@@ -148,10 +148,18 @@
     try {
       fetch('https://aivoiceagency.ai/assets/video/explainer.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
         var v = m && m[brand]; var mp4 = v && String(v.mp4 || ''); if (!/^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(mp4)) return;
+        // Dec 19 2026: phones get the 9:16 cut, wider screens the 16:9 cut (mp4Wide); captions ride a <track> (CORS * on /assets/video/)
+        var ok = function (u) { return /^https:\/\/[^\s"<>]+$/i.test(String(u || '')); };
+        var wide = !(window.matchMedia && matchMedia('(max-width:767px)').matches) && /^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(String(v.mp4Wide || ''));
         var vid = document.createElement('video'); vid.setAttribute('playsinline', ''); vid.setAttribute('controls', ''); vid.preload = 'metadata';
-        if (/^https:\/\/[^\s"<>]+$/i.test(String(v.poster || ''))) vid.poster = v.poster;
-        vid.src = mp4; vid.setAttribute('data-event', 'play_explainer_textpage');
-        add(xv, el('p', 'hl-h', String(v.title || 'How It Gets Set Up for You')), vid); xv.hidden = false;
+        vid.crossOrigin = 'anonymous'; vid.className = wide ? 'wide' : 'tall';
+        var pos = wide ? v.posterWide : v.poster; if (ok(pos)) vid.poster = pos;
+        vid.src = wide ? v.mp4Wide : mp4; vid.setAttribute('data-event', 'play_explainer_textpage');
+        var vtt = wide ? v.vttWide : v.vtt;
+        if (ok(vtt)) { var tk = document.createElement('track'); tk.kind = 'captions'; tk.srclang = 'en'; tk.label = 'English'; tk.src = vtt; tk.default = true; vid.appendChild(tk); }
+        add(xv, el('p', 'hl-h', String(v.title || 'How It Gets Set Up for You')), vid);
+        if (v.note) xv.appendChild(el('p', 'xv-note', String(v.note)));
+        xv.hidden = false;
       }, function () {});
     } catch (e) {}
     var col = el('div', 'col'); add(col, card, ff, xv);
