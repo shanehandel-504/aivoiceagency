@@ -61,6 +61,7 @@ button,input{font:inherit;color:inherit}
 .room{padding:24px 0 48px}
 .stack{display:flex;flex-direction:column;gap:16px}
 .split{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#partA-film[hidden]{display:none}
 .split>*{min-width:0}
 .geo .btn{white-space:normal;text-align:center}
 .card{background:var(--white);border:1px solid var(--line);padding:20px;min-width:0}
@@ -226,6 +227,7 @@ button,input{font:inherit;color:inherit}
   .hero{padding:44px 0 36px}
   .card{padding:28px}
   .partA .split{grid-template-columns:7fr 5fr;align-items:start}
+  .partA .split.solo{grid-template-columns:minmax(0,1fr)}
   .partB .split{grid-template-columns:5fr 7fr;align-items:start}
 }
 </style>
@@ -277,13 +279,13 @@ button,input{font:inherit;color:inherit}
 
     <article class="card dark partA" aria-labelledby="a-h">
       <div class="split">
-        <div>
+        <div id="partA-film" hidden>
           <span class="eyebrow">Part A · Your studio explainer</span>
           <h2 id="a-h">AVA made this walkthrough for <span data-biz>your business</span></h2>
           <p>About 20 seconds, with sound. Hear a real recorded call, then see what your phones look like with AVA on them.</p>
           <div class="stage studio film" id="walk-stage">
             <span class="orb-name">AVA · Studio explainer</span>
-            <video id="walk-vid" playsinline webkit-playsinline preload="metadata" poster="/assets/video/orb/room-ava-studio-poster.jpg" aria-label="AVA studio explainer with a recorded call"><source src="/assets/video/orb/room-ava-studio-20s-9x16.mp4" type="video/mp4"></video>
+            <video id="walk-vid" playsinline webkit-playsinline preload="none" poster="/assets/video/orb/room-ava-studio-poster.jpg" aria-label="AVA studio explainer with a recorded call"><source src="/assets/video/orb/room-ava-studio-20s-9x16.mp4" type="video/mp4"></video>
           </div>
           <div class="film-bar" aria-hidden="true"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
           <p class="cap below" id="walk-cap" aria-live="polite">Tap play to hear your walkthrough.</p>
@@ -375,8 +377,8 @@ button,input{font:inherit;color:inherit}
               <h3 id="l1-h"><small>Layer 1</small>Your company</h3>
               <dl class="facts">
                 <dt id="f-co-t">Company</dt><dd data-biz id="f-co">your business</dd>
-                <dt>City</dt><dd id="f-city">Shared on your Discovery Call</dd>
-                <dt>Size</dt><dd id="f-size">Shared on your Discovery Call</dd>
+                <dt id="f-city-t" hidden>City</dt><dd id="f-city" hidden></dd>
+                <dt id="f-size-t" hidden>Size</dt><dd id="f-size" hidden></dd>
                 <dt>Software</dt><dd id="f-soft">Your calendar or reservation software</dd>
               </dl>
             </section>
@@ -449,12 +451,10 @@ button,input{font:inherit;color:inherit}
   <div class="wrap">
     <span class="eyebrow">For your own website · 2027 add-on</span>
     <h2 id="c-h">Interactive Video AVA Concierge</h2>
-    <p>Put this same live AVA on your own website, onboarding pages and quote pages. It runs on the same company brain as your AI phone agent.</p>
+    <p>Put this same live AVA on your own website. It runs on the same company brain as your AI phone agent.</p>
     <span class="price">Custom build · scoped on your call</span>
     <ul>
       <li>Your website</li>
-      <li>Your onboarding portal</li>
-      <li>Your quote pages</li>
     </ul>
     <a class="btn" href="/book" data-event="book_click_avatar_concierge">Book Your Discovery Call</a>
   </div>
@@ -607,7 +607,7 @@ button,input{font:inherit;color:inherit}
   var metro = 'milwaukee';
   var METRO_WORDS = { milwaukee: 'milwaukee', madison: 'madison', 'green bay': 'green-bay', chicago: 'chicago', phoenix: 'phoenix', scottsdale: 'phoenix',
     addison: 'addison', dallas: 'addison', 'san diego': 'san-diego', denver: 'denver' };
-  function fact(id, v) { v = typeof v === 'string' ? v.trim().slice(0, 80) : ''; if (v) document.getElementById(id).textContent = v; }
+  function fact(id, v) { v = typeof v === 'string' ? v.trim().slice(0, 80) : ''; if (!v || /unknown|shared on your discovery call/i.test(v)) return; var d = document.getElementById(id); d.textContent = v; d.hidden = false; var t = document.getElementById(id + '-t'); if (t) t.hidden = false; }
   if (PARTNER) setBiz(PARTNER.biz);
   if (slug && !PARTNER) {
     setBiz(titleCase(slug));
@@ -629,6 +629,20 @@ button,input{font:inherit;color:inherit}
   var END_LINE = "{biz}, book your AVA Discovery Call to get started.";
   var walkStage = document.getElementById('walk-stage');
   var walkVid = document.getElementById('walk-vid');
+  // Dec 19 2026: the film column stays hidden until /assets/video/explainer.json names a real studio .mp4 for this brand
+  (function () {
+    var film = document.getElementById('partA-film'), split = film && film.parentNode;
+    if (split) split.classList.add('solo');
+    try {
+      fetch('https://aivoiceagency.ai/assets/video/explainer.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        var v = m && m['ava']; var mp4 = v && String(v.mp4 || '');
+        if (!film || !/^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(mp4)) return;
+        walkVid.innerHTML = ''; walkVid.src = mp4;
+        if (/^https:\/\/[^\s"<>]+$/i.test(String(v.poster || ''))) walkVid.poster = v.poster;
+        film.hidden = false; split.classList.remove('solo');
+      }, function () {});
+    } catch (e) {}
+  })();
   var walkCap = document.getElementById('walk-cap');
   var walkMeter = document.getElementById('walk-meter');
   var walkBtn = document.getElementById('walk-play');
