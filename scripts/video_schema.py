@@ -76,6 +76,86 @@ def block(brand, slot):
     return f'{BEGIN}\n<script type="application/ld+json">{json.dumps(node, ensure_ascii=False)}</script>\n{END}\n'
 
 
+# Wave 3 (Dec 19 2026): the public player pages. Each page gets one @graph of VideoObjects, one per player it
+# serves, with both thumbnails (16:9 + 9:16), the caption text as transcript, and three Clip key moments.
+# The player guard above still applies: no visible <video> on an index,follow page = no block.
+PAGE_TARGETS = {
+    ROOT / "watch" / "index.html": ("https://aivoiceagency.ai/watch", ["ava"]),
+    ROOT / "videos" / "index.html": ("https://aivoiceagency.ai/videos", ["ava", "aic", "ai100x"]),
+}
+UPLOAD_TS = "2026-12-19T16:30:00-06:00"
+CLIPS = {
+    "ava": ["Hear what your phone can sound like", "How AVA gets built around your business", "Keep your number · $497/month + talk time"],
+    "aic": ["Hear what your phone can sound like", "How AI Chauffeur quotes and books trips", "Keep your number · $497/month + talk time"],
+    "ai100x": ["Consented Callback \u00b7 Seconds After the Form", "One shared brain for up to 10 Appointment Setters", "Keep your number · $497/month + talk time"],
+}
+
+
+def vtt_text(url):
+    rel = url.split("aivoiceagency.ai/", 1)[-1] if "aivoiceagency.ai/" in url else ""
+    f = ROOT / rel
+    if not rel or not f.is_file():
+        return ""
+    out = []
+    for line in f.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line == "WEBVTT" or "-->" in line or line.isdigit():
+            continue
+        out.append(line)
+    return " ".join(out)
+
+
+def page_block(page_url, brands, data):
+    nodes = []
+    for brand in brands:
+        slot = data.get(brand) or {}
+        if not ready(slot):
+            continue
+        _, _, desc = TARGETS[brand]
+        wide = (slot.get("mp4Wide") or slot["mp4"]).strip()
+        thumbs = [t.strip() for t in (slot.get("posterWide"), slot.get("poster")) if t and IMG.match(t.strip())]
+        node = {"@type": "VideoObject", "@id": f"{page_url}#video-{brand}",
+                "name": slot.get("title") or "How It Gets Set Up for You", "description": desc,
+                "thumbnailUrl": thumbs, "contentUrl": wide, "uploadDate": UPLOAD_TS,
+                "duration": slot.get("duration") or "PT30S", "inLanguage": "en-US",
+                "isFamilyFriendly": True, "publisher": {"@id": ORG["ava"]},
+                "embedUrl": f"{page_url}?xv={brand}"}
+        tx = vtt_text(slot.get("vttWide") or slot.get("vtt") or "")
+        if tx:
+            node["transcript"] = tx
+        node["hasPart"] = [{"@type": "Clip", "name": n, "startOffset": a, "endOffset": a + 10,
+                            "url": f"{page_url}?xv={brand}&t={a}"} for n, a in zip(CLIPS[brand], (0, 10, 20))]
+        nodes.append(node)
+    if not nodes:
+        return ""
+    g = {"@context": "https://schema.org", "@graph": nodes}
+    return f'{BEGIN}\n<script type="application/ld+json">{json.dumps(g, ensure_ascii=False)}</script>\n{END}\n'
+
+
+def run_pages(mode, data):
+    emitted = drift = 0
+    for page, (url, brands) in PAGE_TARGETS.items():
+        if not page.is_file():
+            continue
+        html = page.read_text(encoding="utf-8")
+        ok, why = player_page(html)
+        want = page_block(url, brands, data) if ok else ""
+        emitted += want.count('"VideoObject"')
+        m = REGION.search(html)
+        have = m.group(0) if m else ""
+        if have == want:
+            print(f"page    {url}  in step ({why})")
+            continue
+        drift += 1
+        print(f"page    {url}  {'writing' if mode == '--write' else 'would write'} ({why})")
+        if mode == "--write":
+            html = REGION.sub("", html) if have else html
+            if want:
+                html = html.replace("</head>", want + "</head>", 1)
+            page.write_text(html, encoding="utf-8")
+    return emitted, drift
+
+
 def main():
     mode = "--write" if "--write" in sys.argv else "--check" if "--check" in sys.argv else "dry"
     data = json.loads(SRC.read_text(encoding="utf-8"))
@@ -106,8 +186,9 @@ def main():
             if want:
                 html = html.replace("</head>", want + "</head>", 1)
             page.write_text(html, encoding="utf-8")
-    print(f"VideoObject blocks emitted: {emitted}")
-    return 1 if (mode == "--check" and drift) else 0
+    pe, pd = run_pages(mode, data)
+    print(f"VideoObject blocks emitted: {emitted} home + {pe} on player pages")
+    return 1 if (mode == "--check" and (drift or pd)) else 0
 
 
 if __name__ == "__main__":
