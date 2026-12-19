@@ -1,4 +1,5 @@
-/* Post-call page · v12 Dec 15 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
+/* Post-call page · v13 Dec 19 2026 (Screen 1: recording first, every word in one drawer, only real highlights,
+   two actions, studio explainer slot that shows itself when a real .mp4 lands). Was v12 Dec 15 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
    Reads what the page already carries (recording, transcript, trip details, <script id="mp-data">) and builds
    <div id="p12">: four full-width solid bands.
    Band 1 Your Call & Recording · Band 2 How We Help Your Business · Band 3 How Fast You Go Live · Band 4 price + one button.
@@ -12,6 +13,7 @@
     var brand = ['ava', 'aic', 'ai100x'].indexOf(D.brand) >= 0 ? D.brand : (document.body.getAttribute('data-brand') || 'ava');
     if (['ava', 'aic', 'ai100x'].indexOf(brand) < 0) brand = 'ava';
     var TRIP = brand === 'aic';
+    var INTENT = ['call', 'quote', 'booked', 'plan'].indexOf(D.intent) >= 0 ? D.intent : (brand === 'ai100x' ? 'plan' : 'call');
     var host = location.hostname;
     var API = host.indexOf('aivoiceagency.ai') >= 0 || host === 'localhost' || host === '127.0.0.1' ? '' : 'https://aivoiceagency.ai';
     var B = {
@@ -32,7 +34,7 @@
           ['Books Qualified Appointments or Live-Transfers Closers', 'Ready buyers go on the calendar or straight to your closers.']] }
     }[brand];
     var code = String(D.code || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
-    var bookUrl = B.book + '&call_id=' + encodeURIComponent(code) + '&utm_source=sms&utm_medium=post_call&utm_campaign=bands_v12';
+    var bookUrl = B.book + '&call_id=' + encodeURIComponent(code) + '&utm_source=sms&utm_medium=post_call&utm_campaign=bands_v13';
     var txt = function (n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
     var $ = function (s, r) { return (r || document).querySelector(s); };
     var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -80,9 +82,8 @@
       if (booked) take.push('Booked on the call: ' + booked + '.');
       ideas.forEach(function (t) { if (take.length < 3) take.push(t); });
     }
-    var fill = ['The full call is recorded and ready to play.', turns.length ? 'Every word is written out below, ' + turns.length + ' turns in all.' : 'The call summary is saved with this page.', code ? 'Saved under call code ' + code + '.' : 'This page stays private to your link.'];
-    for (var f = 0; take.length < 3 && f < fill.length; f++) take.push(fill[f]);
-    take = take.slice(0, 3);
+    // v13: real fields only. Empty, "Unknown" and "Shared on your Discovery Call" lines never show.
+    take = take.filter(function (t) { return t && !/unknown|shared on your discovery call|not given|not shared/i.test(t); }).slice(0, 3);
 
     // ---------- build ----------
     var root = el('div'); root.id = 'p12'; root.setAttribute('data-brand', brand);
@@ -95,8 +96,9 @@
     add(bar, bl, tl);
     var intro = el('div');
     var pill = el('p', 'pill'); pill.setAttribute('role', 'status'); add(pill, el('i'), el('span', '', 'RECORDED CALL SUMMARY')); pill.firstChild.setAttribute('aria-hidden', 'true');
-    add(intro, pill, el('h1', '', 'Your Call & Recording'),
-      el('p', 'lede', TRIP ? 'Hear the call, see the trip it captured, and read every word.' : 'Hear the call, see what it captured, and read every word.'));
+    var H1 = INTENT === 'booked' ? (TRIP ? 'Your Trip Summary & Call Recording' : 'Your Discovery Call & Call Recording') : (INTENT === 'quote' ? 'Your Rate-Sheet Quote & Call Recording' : (INTENT === 'plan' ? 'Your AI Plan & Call Recording' : 'Your Call Recording & Transcript'));
+    add(intro, pill, el('h1', '', H1),
+      el('p', 'lede', TRIP && (from || to) ? 'Hear the call, see the trip it captured, and read every word.' : (take.length ? 'Hear the call, see what it captured, and read every word.' : 'Hear the call and read every word.')));
     var card = el('div', 'card player');
     var aud = null;
     if (src) {
@@ -123,10 +125,10 @@
     } else {
       card.appendChild(el('p', 'pnote', 'Your recording is getting ready. Check back in a minute.'));
     }
-    var ul = el('ul', 'take'); take.forEach(function (t) { ul.appendChild(el('li', '', t)); }); card.appendChild(ul);
+    if (take.length) { card.appendChild(el('p', 'hl-h', INTENT === 'quote' ? 'Your Quote' : (INTENT === 'booked' ? 'Outcome' : 'Call Highlights'))); var ul = el('ul', 'take'); take.forEach(function (t) { ul.appendChild(el('li', '', t)); }); card.appendChild(ul); }
     if (turns.length) {
       var acc = el('div', 'acc'); var ab = el('button', 'acc-btn'); ab.type = 'button'; ab.setAttribute('aria-expanded', 'false'); ab.setAttribute('aria-controls', 'p12-tx'); ab.setAttribute('data-event', 'open_transcript');
-      add(ab, document.createTextNode('Read Full Transcript'), el('span', '', '+')); ab.lastChild.setAttribute('aria-hidden', 'true');
+      add(ab, document.createTextNode('Read Every Word (Full Call Transcript)'), el('span', '', '+')); ab.lastChild.setAttribute('aria-hidden', 'true');
       var tx = el('div', 'tx'); tx.id = 'p12-tx'; tx.hidden = true; var filled = false;
       ab.addEventListener('click', function () {
         if (!filled) { filled = true; turns.forEach(function (t) { var p = el('p', t[0] === 'a' ? 'a' : 'c'); add(p, el('b', '', t[0] === 'a' ? B.agent : 'Caller'), document.createTextNode(t[1])); tx.appendChild(p); }); }
@@ -134,26 +136,35 @@
       });
       add(acc, ab, tx); card.appendChild(acc);
     }
-    // Talk live: the same company brain in the private /for/ room, picking up from this call (?c=)
-    var slug = String(D.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
-    if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) slug = TRIP ? 'your-trip' : 'your-call';
-    var ffUrl = (TRIP ? 'https://aichauffeur.ai/for/' : 'https://aivoiceagency.ai/for/') + slug + '/' +
-      (code ? '?c=' + encodeURIComponent(code) + '&b=' + (TRIP ? 'aic' : 'ava') + '&utm_source=sms&utm_medium=post_call&utm_campaign=face_to_face' : '?utm_source=sms&utm_medium=post_call&utm_campaign=face_to_face');
+    // v13 · two actions: book the Discovery Call, or call the line live (a real phone call, works on every phone)
     var ff = el('div', 'ff');
-    var ffh = el('h2', 'ff-h', 'Hear It. Then Talk Live Right Here.');
-    var ffp = el('p', 'ff-p', TRIP ? 'Your private room already knows this trip. Ask anything, live.' : 'Your private room already knows this call. Ask anything, live.');
-    var ffa = el('a', 'ff-go', 'Talk Live With ' + B.agent + ' \u2014 Pick Up Right Where Your Call Ended'); ffa.href = ffUrl; ffa.setAttribute('data-event', 'face_to_face_textpage');
-    add(ff, ffh, ffp, ffa);
-    var col = el('div', 'col'); add(col, card, ff);
+    var ffh = el('h2', 'ff-h', 'Ready for Your Own?');
+    var ffp = el('p', 'ff-p', TRIP ? 'Hear what your phone can sound like for your fleet.' : 'Hear what your phone can sound like for your business.');
+    var ffa = el('a', 'ff-go', 'Book Your Discovery Call'); ffa.href = bookUrl; ffa.setAttribute('data-event', 'book_click_textpage_top');
+    var ffc = el('a', 'call ff-call', 'Call Live \u00b7 ' + B.phone); ffc.href = 'tel:' + B.tel; ffc.setAttribute('data-event', 'tel_tap_textpage_top');
+    add(ff, ffh, ffp, ffa, ffc);
+    // v13 · studio explainer slot: hidden until /assets/video/explainer.json names a real .mp4 for this brand
+    var xv = el('div', 'xv'); xv.hidden = true;
+    try {
+      fetch('https://aivoiceagency.ai/assets/video/explainer.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        var v = m && m[brand]; var mp4 = v && String(v.mp4 || ''); if (!/^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(mp4)) return;
+        var vid = document.createElement('video'); vid.setAttribute('playsinline', ''); vid.setAttribute('controls', ''); vid.preload = 'metadata';
+        if (/^https:\/\/[^\s"<>]+$/i.test(String(v.poster || ''))) vid.poster = v.poster;
+        vid.src = mp4; vid.setAttribute('data-event', 'play_explainer_textpage');
+        add(xv, el('p', 'hl-h', String(v.title || 'How It Gets Set Up for You')), vid); xv.hidden = false;
+      }, function () {});
+    } catch (e) {}
+    var col = el('div', 'col'); add(col, card, ff, xv);
     var g1 = el('div', 'g1'); add(g1, intro, col);
     add(w1, bar, g1); b1.appendChild(w1);
 
     // Band 2
     var b2 = el('section', 'band b2'); var w2 = el('div', 'w');
     add(w2, el('p', 'eyebrow', 'How We Help Your Business'), el('h2', '', B.head));
-    if (TRIP) {
+    var tFacts = TRIP ? [['Pickup', from], ['Drop-off', to], ['Miles', miles], ['Rate quoted', R['Trip total'] || ''], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Date', given(R.Date)], ['Time', given(R.Time)]].filter(function (x) { return x[1] && !/unknown|shared on your discovery call/i.test(x[1]); }) : [];
+    if (TRIP && (from || to || tFacts.length)) {
       var tc = el('div', 'rim trip'); tc.appendChild(el('h3', '', 'Captured Trip & Route Card'));
-      tc.appendChild(el('p', 'route', (from || to) ? [from, to].filter(Boolean).join(' to ') : 'Airport run, pickup to drop-off'));
+      if (from || to) tc.appendChild(el('p', 'route', [from, to].filter(Boolean).join(' to ')));
       var art = svg('svg', { viewBox: '0 0 640 96', role: 'img', 'aria-label': 'Route from pickup to drop-off' });
       art.appendChild(svg('path', { d: 'M40 62 C 200 4, 440 4, 600 62', fill: 'none', stroke: 'currentColor', 'stroke-width': '3', 'stroke-dasharray': '2 12', 'stroke-linecap': 'round', opacity: '.75' }));
       art.appendChild(svg('circle', { cx: '40', cy: '62', r: '11', fill: 'none', stroke: 'currentColor', 'stroke-width': '3' }));
@@ -161,10 +172,8 @@
       art.appendChild(svg('circle', { cx: '600', cy: '62', r: '11', fill: 'currentColor' }));
       art.appendChild(svg('path', { d: 'M300 22h40l10 14h-60z M294 36h52v8h-52z', fill: 'currentColor', opacity: '.9' }));
       tc.appendChild(art);
-      var facts = [['Pickup', from], ['Drop-off', to], ['Miles', miles], ['Rate quoted', R['Trip total'] || ''], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Date', given(R.Date)], ['Time', given(R.Time)]].filter(function (x) { return x[1]; });
-      if (facts.length) { var dl = el('dl', 'facts'); facts.forEach(function (x) { var d = el('div'); add(d, el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(d); }); tc.appendChild(dl); }
-      else tc.appendChild(el('p', 'fine', 'Pickup, drop-off, miles and rate show here after each call.'));
-      if (R['Trip total']) tc.appendChild(el('p', 'fine', 'Quoted from our demo fleet rate sheet. Built around your company, it quotes your approved rates.'));
+      if (tFacts.length) { var dl = el('dl', 'facts'); tFacts.forEach(function (x) { var d = el('div'); add(d, el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(d); }); tc.appendChild(dl); }
+      if (R['Trip total']) tc.appendChild(el('p', 'fine', 'Quoted from our demo fleet rate sheet. Set up for your company, it quotes strictly from your approved rate sheet.'));
       w2.appendChild(tc);
     }
     var cards = el('ol', 'cards');
@@ -234,7 +243,7 @@
   }
   // words law (Dec 18 2026): any older rate-sheet line still in the page reads the approved words
   try {
-    var NEW_RS = 'Quoted from our demo fleet rate sheet. Built around your company, it quotes your approved rates.';
+    var NEW_RS = 'Quoted from our demo fleet rate sheet. Set up for your company, it quotes strictly from your approved rate sheet.';
     var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), tn, fix = [];
     while ((tn = tw.nextNode())) { if (/\bsample (rate sheet|call)\b|sample rate sheet/i.test(tn.nodeValue) && !/^(SCRIPT|STYLE)$/.test(tn.parentNode.nodeName)) fix.push(tn); }
     fix.forEach(function (n) {
