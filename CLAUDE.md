@@ -1,6 +1,6 @@
 # CLAUDE.md — HARD HOUSE RULES (aivoiceagency.ai + ai100x.ai)
 
-Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v7.0 (Dec 17 2026)**: Shane's newest word wins.
+Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v7.1 (Dec 18 2026)**: Shane's newest word wins.
 Every hard house rule lives here, short. The long detail (design tokens, tables, API notes, dated rulings)
 lives word for word in `.claude/rules/factory-line-detail.md`, which loads with this file.
 Where the two disagree, this file wins. Memory files are soft context. This file is law.
@@ -67,13 +67,13 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - New designs stage on a noindex path on our own domain. Never send Shane PR code or a login-gated preview link.
 - One push = one complete unit. No more than 5 pushes an hour.
 
-## 6 · Claude-Only + Avatar Video Studio Law (Shane, Dec 16–17 2026, permanent)
+## 6 · Zero-Claude-Code Video Rendering Law (Shane, Dec 18 2026, v7.1, permanent)
 
-- Claude owns 100% of video: scripting, motion-UI explainers, social shorts and rendering, on the Dell and on the Left PC over native SSH (`ssh left`).
-- ChatGPT and Codex are retired from every video workflow for good. No video ticket goes to them. Old tickets sit in `archived-chatgpt-retired\` (archived, never deleted).
-- Tool chain: the Remotion plugin · `C:\AI-HQ\video\ava-orb-studio` · `ava-video-factory` · `ava-short-director` · HyperFrames · the six `higgsfield-*` skills (planning and prompt writing).
-- `$0` gate: write `QUOTE.txt` first (tool, credits, dollars). Zero paid credits without Shane's typed OK. Local renders cost `$0`.
-- Every cut: on-screen words match the live homepages (section 2) · silent-safe · one center-safe caption track · voiced mix at `-14 LUFS` · metadata stripped · black-box 0/0. Avatar-UI explainers and 8–14s loops are fine; never a fake phone-call skit.
+- Claude renders zero video frames. Claude scripts, word-checks, writes `QUOTE.txt`, runs the `-14 LUFS` + metadata-strip + black-box 0/0 gates and stages GHL Social Planner Drafts.
+- Rendering runs only in Google Flow (Nano Banana 3 start frames → Omni Flash 1.2 or Veo 3.1 clips, 8–15 s, 1080p), Higgsfield (Kling 3.0 / 4.0), HeyGen Studio Avatar IV and ElevenLabs (voice).
+- Local render folders (Remotion, HyperFrames, `C:\AI-HQ\video\ava-orb-studio`, `ava-video-factory`, avatar-booking-studio) stay archived: kept, never deleted, never used for new cuts. ChatGPT and Codex stay retired from video (`archived-chatgpt-retired\`).
+- `$0` gate: `QUOTE.txt` first (tool, credits, dollars). Zero paid credits without Shane's typed OK.
+- Every cut: on-screen words match the live homepages (section 2) · silent-safe · one center-safe caption track · `-14 LUFS` · metadata stripped · black-box 0/0.
 - Public pages carry business setup explainer video only. Never a pretend phone-call skit, a dialer screen or a fake caller.
 - Proof cuts go to the noindex `/command-board/#videos` tab (feeds `/hq/`) and to the CRM Social Planner as `Draft` only. No public post or upload without Shane's typed yes.
 
@@ -87,6 +87,8 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Secrets live in the key vault, never in code, commits or node bodies. Never `git add -A`. Never a prospect or client name in a tracked file.
 - Automations use `{{booking_link}}`. Site CTAs point to `/book`. One call name everywhere: "AVA Discovery Call".
 - Never regex-splice HTML that holds `<script>`. Syntax-check inline scripts.
+- **HOLD LIST (Shane, Dec 18 2026, v7.1, permanent):** personal and friend contacts, motorcycle dealerships and car dealerships are excluded from every outreach list, example and target file. Never print an excluded name anywhere.
+- **AD-TEXT DIGITS (Shane, Dec 18 2026, v7.1):** zero phone digits in ad headlines, descriptions or captions. Digits live only in the Google call asset.
 
 ## 8 · Build laws
 
