@@ -38,12 +38,15 @@ ENDPOINT = "https://api.indexnow.org/indexnow"
 KEY = "69c6723b4b145a13877f1c954bdb0e09"   # public by design: it is served at /<key>.txt on each site
 UA = "indexnow-ping/1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PRIVATE = re.compile(r"^/(work|hq|cockpit|legacy|preview[^/]*|api|reports|docs|tools(?!/(?:service-area-checker|missed-call-csr-calculator|replace-phone-tree-keep-number|servicetitan-after-hours-calls|jobber-missed-calls|housecall-pro-phone-answering|speed-to-lead-calculator|solar-roofing-5-second-lead-callback)/)|staging)(/|$)")
+# Dec 19 2026: /tools/ pages are public index,follow calculators, so /tools/ left this list.
+# A genuine noindex page is caught by NOINDEX below (its own robots meta), never by its folder name.
+PRIVATE = re.compile(r"^/(work|hq|cockpit|legacy|preview[^/]*|api|reports|docs|staging|proposal|for/partner-[^/]*)(/|$)")
+NOINDEX = re.compile(r'<meta\s+name=["\']robots["\'][^>]*content=["\'][^"\']*noindex', re.I)
 
 SITES = [
-    dict(host="aivoiceagency.ai", local=ROOT / "sitemap.xml"),
-    dict(host="ai100x.ai", local=ROOT / "ai100x" / "sitemap.xml"),
-    dict(host="aichauffeur.ai", local=ROOT.parent / "aichauffeur" / "sitemap.xml"),
+    dict(host="aivoiceagency.ai", local=ROOT / "sitemap.xml", web=ROOT),
+    dict(host="ai100x.ai", local=ROOT / "ai100x" / "sitemap.xml", web=ROOT / "ai100x"),
+    dict(host="aichauffeur.ai", local=ROOT.parent / "aichauffeur" / "sitemap.xml", web=ROOT.parent / "aichauffeur"),
 ]
 
 
@@ -70,6 +73,16 @@ def sitemap_urls(site, send):
     return [u.strip() for u in re.findall(r"<loc\b[^>]*>(.*?)</loc>", xml, flags=re.S)], src
 
 
+def is_noindex(site, url):
+    """True when the page's own file in the repo carries a robots noindex meta."""
+    path = re.sub(r"^https://[^/]+", "", url).strip("/")
+    base = site["web"] / path if path else site["web"]
+    for f in (base / "index.html", base.with_suffix(".html") if path else base / "index.html"):
+        if f.is_file():
+            return bool(NOINDEX.search(f.read_text(encoding="utf-8", errors="replace")[:20000]))
+    return False
+
+
 def main():
     args = sys.argv[1:]
     send = "--send" in args
@@ -93,11 +106,12 @@ def main():
             continue
         foreign = [u for u in urls if not re.match(rf"^https://{re.escape(host)}(/|$)", u)]
         private = [u for u in urls if PRIVATE.match(re.sub(r"^https://[^/]+", "", u) or "/")]
+        private += [u for u in urls if u not in private and is_noindex(site, u)]
         if foreign or private:
             for u in foreign:
                 print(f"REFUSED  off-host URL in sitemap: {u}")
             for u in private:
-                print(f"REFUSED  private path in sitemap: {u}")
+                print(f"REFUSED  private or noindex path in sitemap: {u}")
             ok = False
             continue
         print(f"urls     {len(urls)} on {host}")
