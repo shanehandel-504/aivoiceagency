@@ -14,6 +14,8 @@ Avatar Video Studio Law. Below, read these old lines as history, not law: any "L
 Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sample call" wording (say "recorded call"), the
 `===== SHANE READBACK =====` block format (now a `READBACK` text block starting `Turn log.`), and any wallet, deposit or free-minute idea.
 
+**v7.1 SYNC (Dec 18 2026).** The short `CLAUDE.md` now carries v7.1: section 6 is the Zero-Claude-Code Video Rendering Law (Claude renders zero frames; renders run in Google Flow, Higgsfield, HeyGen Studio Avatar IV and ElevenLabs), plus the permanent HOLD LIST and the AD-TEXT DIGITS rule in section 7. Read every older line below that has Claude, Remotion, HyperFrames or `ava-orb-studio` rendering video as history, not law.
+
 ---
 
 ## § SKILL ROUTER (ratified 2026-08-06, RUN S1)

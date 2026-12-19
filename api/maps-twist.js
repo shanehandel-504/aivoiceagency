@@ -12,14 +12,14 @@
 // from a preset, marked example: true. A preset is a typical example, never a claim about the visitor's
 // real business or roof. With a key, it calls only:
 //   places  Places API autocomplete + Place Details (Essentials field mask)        cap 250 a day
-//   matrix  Geocoding (typed address only) + Routes computeRouteMatrix + Time Zone  cap 200 a day
+//   matrix  Geocoding (typed address only) + Routes computeRouteMatrix + Time Zone  cap 45 a day
 //   solar   Geocoding (typed address only) + Solar buildingInsights:findClosest     cap 150 a day
 // The caps count in the function's memory (per warm instance, reset each Pacific day), plus 20 live
 // lookups per IP per 10 minutes. The daily quotas set in Google Cloud Console stay the hard stop.
 'use strict';
 
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
-const CAPS = { places: 250, matrix: 200, solar: 150 };
+const CAPS = { places: 250, matrix: 45, solar: 150 };  // matrix 45/day x 7 hubs x 30 = 9,450 < 10,000 free Essentials elements a month (v7.1)
 const usage = { day: '', places: 0, matrix: 0, solar: 0 };
 const IP_MAX = 20, IP_WINDOW = 600000;
 const hits = new Map();
