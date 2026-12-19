@@ -152,11 +152,14 @@
         var ok = function (u) { return /^https:\/\/[^\s"<>]+$/i.test(String(u || '')); };
         var wide = !(window.matchMedia && matchMedia('(max-width:767px)').matches) && /^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(String(v.mp4Wide || ''));
         var vid = document.createElement('video'); vid.setAttribute('playsinline', ''); vid.setAttribute('controls', ''); vid.preload = 'metadata';
+        vid.setAttribute('aria-label', String(v.title || 'How It Gets Set Up for You'));
         vid.crossOrigin = 'anonymous'; vid.className = wide ? 'wide' : 'tall';
         var pos = wide ? v.posterWide : v.poster; if (ok(pos)) vid.poster = pos;
         vid.src = wide ? v.mp4Wide : mp4; vid.setAttribute('data-event', 'play_explainer_textpage');
         var vtt = wide ? v.vttWide : v.vtt;
-        if (ok(vtt)) { var tk = document.createElement('track'); tk.kind = 'captions'; tk.srclang = 'en'; tk.label = 'English'; tk.src = vtt; tk.default = true; vid.appendChild(tk); }
+        if (ok(vtt)) { var tk = document.createElement('track'); tk.kind = 'captions'; tk.srclang = 'en'; tk.label = 'English'; tk.src = vtt; tk.default = true; vid.appendChild(tk);
+          var on = function () { try { if (vid.textTracks && vid.textTracks[0] && vid.textTracks[0].mode !== 'showing') vid.textTracks[0].mode = 'showing'; } catch (e) {} };
+          on(); vid.addEventListener('loadedmetadata', on); }
         add(xv, el('p', 'hl-h', String(v.title || 'How It Gets Set Up for You')), vid);
         if (v.note) xv.appendChild(el('p', 'xv-note', String(v.note)));
         xv.hidden = false;
