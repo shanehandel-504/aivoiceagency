@@ -285,7 +285,7 @@ button,input{font:inherit;color:inherit}
           <p>About 30 seconds, with sound. Hear a recorded AI phone agent call, then see how it gets set up for you.</p>
           <div class="stage studio film" id="walk-stage">
             <span class="orb-name">AVA · Studio explainer</span>
-            <video id="walk-vid" playsinline webkit-playsinline preload="none" poster="/assets/video/orb/room-ava-studio-poster.jpg" aria-label="AVA studio explainer with a recorded call"><source src="/assets/video/orb/room-ava-studio-20s-9x16.mp4" type="video/mp4"></video>
+            <!-- Dec 20 2026: the player is built by script only when explainer.json names a studio .mp4 -->
           </div>
           <div class="film-bar" aria-hidden="true"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
           <p class="cap below" id="walk-cap" aria-live="polite">Tap play to hear your walkthrough.</p>
@@ -629,7 +629,10 @@ button,input{font:inherit;color:inherit}
   var CUES = [[0, "Hi {biz}. Here is how AVA answers your phone."], [3.0, "Every call answered, 24/7, on your existing phone number."], [6.1, "Recorded call · AI phone agent: “Thanks for calling. This is our AI phone agent on a recorded line. How can I help?”"], [14.2, "Recorded call · Caller: “A copper pipe just split above my basement furnace, and water’s spraying everywhere!”"]];
   var END_LINE = "{biz}, book your AVA Discovery Call to get started.";
   var walkStage = document.getElementById('walk-stage');
-  var walkVid = document.getElementById('walk-vid');
+  // Dec 20 2026: no video element in the page until explainer.json names a real studio .mp4 (videos off until new cuts are approved)
+  var walkVid = document.createElement('video'); walkVid.id = 'walk-vid';
+  ['playsinline', 'webkit-playsinline'].forEach(function (k) { walkVid.setAttribute(k, ''); });
+  walkVid.preload = 'none'; walkVid.setAttribute('aria-label', 'AVA studio explainer with a recorded call');
   // Dec 19 2026: the film column stays hidden until /assets/video/explainer.json names a real studio .mp4 for this brand
   (function () {
     var film = document.getElementById('partA-film'), split = film && film.parentNode;
@@ -638,6 +641,7 @@ button,input{font:inherit;color:inherit}
       fetch('https://aivoiceagency.ai/assets/video/explainer.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
         var v = m && m['ava']; var mp4 = v && String(v.mp4 || '');
         if (!film || !/^https:\/\/[^\s"<>]+\.mp4(\?[^\s"<>]*)?$/i.test(mp4)) return;
+        if (walkStage && !walkVid.parentNode) walkStage.appendChild(walkVid);
         walkVid.innerHTML = ''; walkVid.src = mp4;
         if (/^https:\/\/[^\s"<>]+$/i.test(String(v.poster || ''))) walkVid.poster = v.poster;
         // Dec 19 2026: the caption line follows the film's own .vtt word for word; the first 10 s are the scripted recorded call
