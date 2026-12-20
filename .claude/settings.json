@@ -10,6 +10,13 @@
             "command": "python \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/loadout-guard.py\"",
             "timeout": 15,
             "statusMessage": "Loadout guard"
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guards-stop.py\"",
+            "timeout": 120,
+            "statusMessage": "Black-box + words guard"
           }
         ]
       }

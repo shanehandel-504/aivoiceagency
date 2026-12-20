@@ -35,6 +35,7 @@ ENTITY = """# AI Voice Agency — full text
 AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.
 
 - Name: AI Voice Agency
+- AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.
 - Site: https://aivoiceagency.ai
 - Phone: 414-240-8930
 - Email: shane@aivoiceagency.ai
@@ -184,6 +185,7 @@ X_ENTITY = """# AI100X — full text
 AI100X is how business owners 100X a business with AI. AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.
 
 - Name: AI100X
+- AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.
 - Site: https://ai100x.ai
 - Part of: AI Voice Agency (https://aivoiceagency.ai), Kewaskum, Wisconsin. Sister site: AI Chauffeur (https://aichauffeur.ai), built for limousine, black car and chauffeured transportation companies.
 - Built by U.S. Phone-Room Operators. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
