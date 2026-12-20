@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/site/elevated-solar", "destination": "/site/elevated-solar/index.html" },
     {
       "source": "/your-plan/:code",
       "destination": "https://circulant.app.n8n.cloud/webhook/ava-call/:code?brand=ai100x"
@@ -22,6 +23,7 @@
     }
   ],
   "headers": [
+    { "source": "/site/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/ai100x-one-page-overview.pdf", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     {
       "source": "/your-plan/(.*)",
