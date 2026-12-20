@@ -25,7 +25,7 @@ GROUPS = [
    (A+"/tools/servicetitan-after-hours-calls/", "ServiceTitan after-hours calls guide"),
    (A+"/tools/jobber-missed-calls/", "Jobber missed calls guide"),
    (A+"/tools/housecall-pro-phone-answering/", "Housecall Pro phone answering guide"),
-   (A+"/tools/speed-to-lead-calculator/", "5-second callback calculator"),
+   (A+"/tools/5-second-callback-calculator/", "5-second callback calculator"),
    (A+"/tools/solar-roofing-5-second-lead-callback/", "Solar and roofing 5-second callback")]),
  ("Research", [
    (A+"/research/2027-home-services-after-hours-call-benchmark/", "After-hours call benchmark for home services"),
