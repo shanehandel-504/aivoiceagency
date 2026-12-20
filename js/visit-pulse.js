@@ -5,7 +5,7 @@
  * /your-plan, /pricing, /book. It sends three tiny beacons to /api/hq:
  *   enter (page open) · beat (still here, visible time) · exit (page hidden).
  * It sends the page path, the referrer's host, utm_source / medium / campaign
- * and the seconds the page was visible. Nothing else: no IP, no cookies,
+ * and the seconds the page was visible, plus a 'tel' beacon when a tap-to-call link is clicked. Nothing else: no IP, no cookies,
  * no names, no form fields. A random id per page view ties the three together.
  * Our own devices and test robots are skipped (same off-switches as
  * /js/tracking.js: ?notrack=1, localStorage ava_internal, webdriver, non-prod).
@@ -72,6 +72,11 @@
     if (!gone) return; gone = false; shown = Date.now();
     beacon('beat'); plan();
   }
+  // Dec 20 2026: count tap-to-call clicks (tel: links) on these pages. No number or name is sent.
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="tel:"]') : null;
+    if (a) beacon('tel');
+  }, true);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hide(); else back(); });
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', function (ev) { if (ev.persisted) back(); });

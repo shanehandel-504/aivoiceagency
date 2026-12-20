@@ -102,38 +102,8 @@ window.addEventListener('load', function() { window.scrollTo(0, 0); });
     });
   }
 
-  // Stats count-up on scroll-into-view (once per session, motion-safe)
-  // Supports data-target (required), data-prefix, data-suffix, data-duration
-  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      && !sessionStorage.getItem('avaStatsAnimated')) {
-    var stats = document.querySelectorAll('.stat-number');
-    if (stats.length && 'IntersectionObserver' in window) {
-      var statsObserver = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (!entry.isIntersecting) return;
-          var el = entry.target;
-          var target = parseInt(el.getAttribute('data-target'), 10);
-          var prefix = el.getAttribute('data-prefix') || '';
-          var suffix = el.getAttribute('data-suffix') || '';
-          var duration = parseInt(el.getAttribute('data-duration'), 10) || 1500;
-          var start = null;
-          el.textContent = prefix + '0' + suffix;
-          function step(ts) {
-            if (!start) start = ts;
-            var progress = Math.min((ts - start) / duration, 1);
-            var eased = 1 - Math.pow(1 - progress, 3);
-            el.textContent = prefix + Math.floor(eased * target) + suffix;
-            if (progress < 1) requestAnimationFrame(step);
-            else el.textContent = prefix + target + suffix;
-          }
-          requestAnimationFrame(step);
-          statsObserver.unobserve(el);
-        });
-      }, { threshold: 0.4 });
-      stats.forEach(function(s) { statsObserver.observe(s); });
-      sessionStorage.setItem('avaStatsAnimated', '1');
-    }
-  }
+  // Stats: static numbers (Dec 20 2026). The old count-up reset each number to 0 on view,
+  // and Google's renderer captured the 0 ("Years operating. 0" in snippets). The HTML number is final.
 
   // $126K BLEED COUNTER — hero centerpiece animation
   // Count up $0 → $126,000 over ~3s, then slow creep (~$1-3/sec) while visible.

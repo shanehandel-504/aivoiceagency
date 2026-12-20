@@ -19,11 +19,31 @@ const hits = new Map();
 const CAPS = { routes: 300, validate: 160 };
 const usage = { day: '', routes: 0, validate: 0 };
 function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
-function take(need) {
+// Dec 20 2026: the daily count is shared across instances through the same Upstash REST pattern as
+// api/google-pro-suite.js (KV_REST_API_URL + KV_REST_API_TOKEN). Without KV it falls back to this instance's memory.
+async function kvIncr(name, units) {
+  const url = process.env.KV_REST_API_URL, tok = process.env.KV_REST_API_TOKEN;
+  if (!url || !tok) return null;
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
+  try {
+    const r = await fetch(url.replace(/\/$/, '') + '/pipeline', {
+      method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify([['INCRBY', name, String(units)], ['EXPIRE', name, '172800']])
+    });
+    const j = r.ok ? await r.json() : null;
+    const n = j && j[0] && Number(j[0].result);
+    return Number.isFinite(n) ? n : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function take(need) {
   const d = pacificDay();
   if (usage.day !== d) { usage.day = d; usage.routes = 0; usage.validate = 0; }
-  for (const k of Object.keys(need)) if (usage[k] + need[k] > CAPS[k]) return false;
+  for (const k of Object.keys(need)) if (usage[k] + need[k] > CAPS[k]) return false; // this instance alone is at the cap
   for (const k of Object.keys(need)) usage[k] += need[k];
+  for (const k of Object.keys(need)) {
+    const shared = await kvIncr('ava_mquote:' + d + ':' + k, need[k]);
+    if (shared !== null && shared > CAPS[k]) return false;
+  }
   return true;
 }
 
@@ -138,17 +158,16 @@ module.exports = async (req, res) => {
   if (!origin) return res.status(403).json({ ok: false, reason: 'origin' });
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) return res.status(429).json({ ok: false, reason: 'rate' });
-  if (!take(mode === 'trip' ? { routes: 1 } : { routes: 1, validate: 1 })) return res.status(429).json({ ok: false, reason: 'rate' });
+  // Dec 20 2026: required inputs are checked BEFORE take(), so a bad request never spends a daily unit.
+  const from = clean(q.from), to = clean(q.to), addr = clean(q.addr);
+  if (mode === 'trip' ? (!from || !to) : !addr) return res.status(400).json({ ok: false, reason: 'input' });
+  if (!(await take(mode === 'trip' ? { routes: 1 } : { routes: 1, validate: 1 }))) return res.status(429).json({ ok: false, reason: 'rate' });
 
   try {
     if (mode === 'trip') {
-      const from = clean(q.from), to = clean(q.to);
-      if (!from || !to) return res.status(400).json({ ok: false, reason: 'input' });
       const r = await route(key, from, to);
       return res.status(200).json({ ok: true, mode, live: true, from, to, miles: r.miles, minutes: r.minutes, polyline: r.polyline, quote: quote(r.miles) });
     }
-    const addr = clean(q.addr);
-    if (!addr) return res.status(400).json({ ok: false, reason: 'input' });
     const v = await validate(key, addr);
     if (!v.verified) return res.status(200).json({ ok: true, mode, live: true, addr, formatted: v.formatted, verified: false });
     const r = await route(key, SHOP.address, v.formatted);

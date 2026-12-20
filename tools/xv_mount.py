@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # tools/xv_mount.py · Dec 19 2026 · Wave 3
+# Dec 20 2026: empty explainer.json slots unmount every player (markers stay, block empty);
+# audio and video pause each other both ways.
 # Mounts the 30-second studio explainers as plain <video> players on the public
 # index,follow pages /watch (AVA cut) and /videos (all 3 cuts). Idempotent:
 # the block lives between <!-- XV:PLAYERS --> markers and is replaced in place by
@@ -44,6 +46,7 @@ if(tall&&b){var s=v.querySelector('source'),t=v.querySelector('track');v.setAttr
 function cc(){try{var tt=v.textTracks&&v.textTracks[0];if(tt)tt.mode='showing'}catch(e){}}
 cc();v.addEventListener('loadedmetadata',cc);
 v.addEventListener('play',function(){vs.forEach(function(o){if(o!==v&&!o.paused)o.pause()});[].slice.call(document.querySelectorAll('audio')).forEach(function(a){if(!a.paused)a.pause()})})});
+document.addEventListener('play',function(e){var t=e.target;if(t&&t.tagName==='AUDIO'){vs.forEach(function(o){if(!o.paused)o.pause()})}},true);
 try{var q=new URLSearchParams(location.search),k=(q.get('xv')||'').replace(/[^a-z0-9]/g,''),at=parseFloat(q.get('t'));
 if(k){var v=document.querySelector('video[data-xv="'+k+'"]');if(v){v.scrollIntoView({block:'center'});if(at>0){var go=function(){try{v.currentTime=at}catch(e){}};if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go)}}}}catch(e){}})();
 </script>"""
@@ -62,7 +65,17 @@ def fig(brand, page):
             f'<figcaption><span class="xv-lab">{lab}</span><h3>{h3}</h3><p>{note}</p></figcaption></figure>')
 
 
+def live(brand):
+    # Dec 20 2026: a brand mounts only when explainer.json names a real https .mp4 for it; empty slot = no player
+    slot = SRC.get(brand) or {}
+    u = str(slot.get("mp4Wide") or slot.get("mp4") or "").strip()
+    return u.startswith("https://") and ".mp4" in u
+
+
 def block(page, brands, h2, sub):
+    brands = [b for b in brands if live(b)]
+    if not brands:
+        return f"{B}\n{E}\n"
     cls = "xv-3" if len(brands) > 1 else "xv-1"
     figs = "".join(fig(b, page) for b in brands)
     return (f'{B}\n{CSS}\n<section class="xv-band" id="setup-videos" aria-labelledby="xvh"><div class="xv-w">'

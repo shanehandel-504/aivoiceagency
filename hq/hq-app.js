@@ -181,6 +181,8 @@
     var u = r.utm || {}, bits = [];
     if (u.source || u.medium || u.campaign) bits.push([u.source, u.medium, u.campaign].filter(Boolean).join(" · "));
     else bits.push(r.ref ? "From " + r.ref : "Direct or text link");
+    if (r.ai) bits.unshift("AI search · " + r.ai + " · ");
+    if (r.tel) bits.push(" · tapped to call" + (r.tel > 1 ? " x" + r.tel : ""));
     return bits.join("");
   }
   function loadVisits() {
@@ -191,7 +193,8 @@
       var j = x.j, items = j.items || [], t = j.today || {};
       var lp = $("pz-vlive"); lp.className = "pill " + (t.live ? "ok" : ""); lp.textContent = ""; lp.appendChild(h("i")); lp.appendChild(document.createTextNode(t.live ? t.live + " on a page now" : "Nobody on now"));
       var st = $("pz-vstats"); st.textContent = "";
-      [["Visits", t.visits, "today"], ["Room opens", t.rooms, "deal rooms today"], ["Pricing + book", (t.pricing || 0) + (t.book || 0), "today"]].forEach(function (r) {
+      var aiN = 0, aiTxt = Object.keys(t.ai || {}).map(function (k) { aiN += t.ai[k]; return k + " " + t.ai[k]; }).join(" · ");
+      [["Visits", t.visits, "today"], ["Room opens", t.rooms, "deal rooms today"], ["Pricing + book", (t.pricing || 0) + (t.book || 0), "today"], ["From AI search", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Tap-to-call", t.tel || 0, "phone taps today"]].forEach(function (r) {
         st.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
       });
       // A new deal-room open since the last read gets a toast (not on the first read).

@@ -79,6 +79,14 @@ function device(ua) {
   if (/Mobi|iPhone|Android/i.test(u)) return 'phone';
   return 'desktop';
 }
+// Dec 20 2026: AI answer engines that send visitors. Bucketed by referrer host or utm_source.
+const AI_REF = [['ChatGPT', /(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com)$/], ['Perplexity', /(^|\.)perplexity\.ai$/],
+  ['Gemini', /^gemini\.google\.com$/], ['Claude', /(^|\.)claude\.ai$/], ['Copilot', /^copilot\.microsoft\.com$/]];
+function aiOf(ref, src) {
+  const h = String(ref || ''), s = String(src || '');
+  for (const [name, re] of AI_REF) { if (re.test(h) || re.test(s)) return name; }
+  return '';
+}
 function isBot(ua) { return !ua || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|curl|wget|python|node-fetch|axios/i.test(String(ua)); }
 function header(req, k) { const v = req.headers && req.headers[k]; return Array.isArray(v) ? v[0] : String(v || ''); }
 function deURI(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
@@ -142,7 +150,7 @@ async function record(f, req, body, ip) {
   const b = body || {};
   const id = String(b.id || '');
   if (!/^[a-z0-9]{8,32}$/i.test(id)) return { ok: false, skip: 'id' };
-  const e = b.e === 'beat' || b.e === 'exit' ? b.e : 'enter';
+  const e = b.e === 'beat' || b.e === 'exit' || b.e === 'tel' ? b.e : 'enter';
   const info = pathInfo(b.p);
   if (!info) return { ok: false, skip: 'path' };
   const site = SITES[hostOf('https://' + String(b.h || '').toLowerCase())] || SITES[hostOf(header(req, 'origin'))] || 'AVA';
@@ -160,12 +168,15 @@ async function record(f, req, body, ip) {
       utm: { source: word(u.s), medium: word(u.m), campaign: word(u.c) },
       dev: device(ua),
       city: clip(deURI(header(req, 'x-vercel-ip-city')), 40), region: clip(header(req, 'x-vercel-ip-country-region'), 8), country: clip(header(req, 'x-vercel-ip-country'), 4) };
+    const ai = aiOf(r.ref, r.utm.source);
+    if (ai) r.ai = ai;
     if (!r.utm.source && !r.utm.medium && !r.utm.campaign) delete r.utm;
     x.items.set(id, r);
     if (info.hot === 'room') x.urgent = true;
   }
   r.last = now; r.s = Math.max(r.s || 0, secs);
-  if (e === 'exit') { r.left = true; if (info.hot === 'room') x.urgent = true; } else if (e === 'beat') r.left = false;
+  if (e === 'tel') { r.tel = Math.min(50, (r.tel || 0) + 1); x.urgent = true; }
+  else if (e === 'exit') { r.left = true; if (info.hot === 'room') x.urgent = true; } else if (e === 'beat') r.left = false;
   if (!x.dirty) { x.dirty = true; x.firstDirty = now; }
   await flush(f, d, false);
   return { ok: true, clarity: clarityId() };
@@ -189,8 +200,10 @@ async function feed(f) {
   return {
     ok: true, at: new Date(now).toISOString(), stored: !!token(), clarity: !!clarityId(), items,
     today: { visits: t.length, rooms: t.filter(r => r.hot === 'room').length, live: items.filter(r => r.live).length,
-      pricing: t.filter(r => r.hot === 'pricing').length, book: t.filter(r => r.hot === 'book').length }
+      pricing: t.filter(r => r.hot === 'pricing').length, book: t.filter(r => r.hot === 'book').length,
+      tel: t.reduce((n, r) => n + (r.tel || 0), 0),
+      ai: t.reduce((o, r) => { if (r.ai) o[r.ai] = (o[r.ai] || 0) + 1; return o; }, {}) }
   };
 }
 
-module.exports = { record, feed, pathInfo, device, isBot, _days: days, _reset: () => { days.clear(); hits.clear(); puts = { day: '', n: 0 }; } };
+module.exports = { record, feed, pathInfo, device, isBot, aiOf, _days: days, _reset: () => { days.clear(); hits.clear(); puts = { day: '', n: 0 }; } };

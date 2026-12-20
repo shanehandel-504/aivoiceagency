@@ -59,10 +59,11 @@ import sys
 
 AVA_ID = "https://aivoiceagency.ai/#organization"
 AIC_ID = "https://aichauffeur.ai/#organization"
-X_ID = "https://ai100x.ai/#org"          # the @id the ai100x.ai page already uses
+X_ID = "https://ai100x.ai/#organization"  # Dec 20 2026: was "#org"; every page reference renamed with it
+OLD_X_ID = "https://ai100x.ai/#org"
 LB_ID = "https://aivoiceagency.ai/#localbusiness"
 FOUNDER_ID = "https://aivoiceagency.ai/#founder"
-MANAGED_IDS = {AVA_ID, AIC_ID, X_ID, "https://ai100x.ai/#organization", LB_ID, FOUNDER_ID}
+MANAGED_IDS = {AVA_ID, AIC_ID, X_ID, OLD_X_ID, LB_ID, FOUNDER_ID}
 
 # ---- TOKEN SLOTS (Dec 13 2026). Unfilled = left out of the graph. ----------
 GBP_SHARE_LINK = "GBP_SHARE_LINK_TOKEN"      # 5.0-star Google Business Profile share link (hasMap + sameAs)
@@ -120,9 +121,22 @@ ADDRESS = {  # city and state only: no street, no box (Shane, Dec 11 2026)
 }
 
 def sales_contact(phone):
-    # Sales line only (Dec 19 2026 wave 2): US-wide, no street or box line, no founder name.
-    return [{"@type": "ContactPoint", "contactType": "sales", "telephone": phone,
-             "areaServed": "US", "availableLanguage": ["English"]}]
+    # Dec 20 2026 (Shane): the 24/7 live test line is also the sales line. US + Wisconsin, no street or box, no founder name.
+    return [{"@type": "ContactPoint", "contactType": "24/7 Live Interactive AI Phone Agent Test Line & Sales",
+             "telephone": phone, "areaServed": AREA, "availableLanguage": ["English"],
+             "hoursAvailable": {"@type": "OpeningHoursSpecification",
+                                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                                "opens": "00:00", "closes": "23:59"}}]
+
+
+# Dec 20 2026: the same served area on every Organization, and one shared line that tells the three brands apart.
+AREA = [{"@type": "Country", "name": "United States"}, {"@type": "State", "name": "Wisconsin"}]
+DISAMBIG = (
+    "AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. "
+    "AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and "
+    "chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. "
+    "It serves businesses across the United States."
+)
 
 
 WI_CITIES = [
@@ -148,7 +162,8 @@ GRAPH = [
         "email": "shane@aivoiceagency.ai",
         "contactPoint": sales_contact("+1-414-240-8930"),
         "address": ADDRESS,
-        "areaServed": {"@type": "Country", "name": "United States"},
+        "areaServed": AREA,
+        "disambiguatingDescription": DISAMBIG,
         "knowsAbout": [
             "AI phone agents",
             "24/7 call answering and overflow",
@@ -195,6 +210,9 @@ GRAPH = [
         "contactPoint": sales_contact("+1-414-775-0019"),
         "address": ADDRESS,
         "parentOrganization": {"@id": AVA_ID},
+        "brand": {"@type": "Brand", "name": "AI Chauffeur", "url": "https://aichauffeur.ai"},
+        "areaServed": AREA,
+        "disambiguatingDescription": DISAMBIG,
         "sameAs": merged([
             "https://aivoiceagency.ai",
             "https://ai100x.ai",
@@ -216,6 +234,9 @@ GRAPH = [
         "contactPoint": sales_contact("+1-414-240-8930"),
         "address": ADDRESS,
         "parentOrganization": {"@id": AVA_ID},
+        "brand": {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"},
+        "areaServed": AREA,
+        "disambiguatingDescription": DISAMBIG,
         "sameAs": merged(["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3), "ai100x"),
     },
     {

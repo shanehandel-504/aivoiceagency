@@ -22,7 +22,7 @@ import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "video" / "explainer.json"
 # brand -> (page file in a repo checkout, site origin, description); ORG = the publisher @id each site's graph uses
-ORG = {"ava": "https://aivoiceagency.ai/#organization", "ai100x": "https://ai100x.ai/#org", "aic": "https://aichauffeur.ai/#organization"}
+ORG = {"ava": "https://aivoiceagency.ai/#organization", "ai100x": "https://ai100x.ai/#organization", "aic": "https://aichauffeur.ai/#organization"}
 TARGETS = {
     "ava": (ROOT / "index.html", "https://aivoiceagency.ai",
             "A recorded AI phone agent call, then a 30-second walkthrough of how AI Voice Agency sets up a 100% Done-For-You AI phone agent for your business."),
