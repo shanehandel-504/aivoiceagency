@@ -108,7 +108,7 @@ def page(p, b):
 <div class="cta"><a class="btn p" href="tel:{b['telHref']}" data-event="tel_tap_site_hero">Hear what your phone can sound like</a><a class="btn g" href="{b['book']}" data-event="book_click_site_hero">Book your {E(b['callName'])}</a></div>
 </div></section>
 <section class="team" aria-labelledby="team-h"><div class="w">
-<h2 id="team-h">Team Backup <b>&amp;</b> Bigger Paychecks</h2>
+<h2 id="team-h">24/7 Team Backup <b>&amp;</b> Bigger Paychecks</h2>
 <ul>{team}</ul>
 <div class="tiles"><div class="tile"><b>After hours</b><span>Night calls get picked up and booked.</span></div><div class="tile"><b>Weekends</b><span>Saturday and Sunday calls get booked too.</span></div><div class="tile"><b>Peak rush</b><span>When every line is busy, {E(agent)} takes the overflow.</span></div></div>
 </div></section>
