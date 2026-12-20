@@ -1,8 +1,9 @@
 /* ============================================================================
  * AVA VISIT PULSE · Dec 17 2026 · feeds "LIVE VISITOR & ROOM OPENS" on /hq/
  * ----------------------------------------------------------------------------
- * Runs only on the high-intent pages: /for/<slug>, /your-call, /trip,
- * /your-plan, /pricing, /book. It sends three tiny beacons to /api/hq:
+ * Full mode on the high-intent pages: /for/<slug>, /your-call, /trip,
+ * /your-plan, /pricing, /book. Lite mode (Dec 20 2026) on every other page:
+ * one beacon for a visit from an AI answer engine, one per tap-to-call. It sends three tiny beacons to /api/hq:
  *   enter (page open) · beat (still here, visible time) · exit (page hidden).
  * It sends the page path, the referrer's host, utm_source / medium / campaign
  * and the seconds the page was visible, plus a 'tel' beacon when a tap-to-call link is clicked. Nothing else: no IP, no cookies,
@@ -19,8 +20,12 @@
   if (window.__avaVisitPulse) return; window.__avaVisitPulse = 1;
   var PROD = /^(www\.)?(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)$/;
   var HOT = /^\/(for|your-call|trip|your-plan|pricing|book)(\/|$|\.html)/i;
+  // Dec 20 2026 (Wave 5): on every other page it runs "lite": one beacon when the visit came from an
+  // AI answer engine, and one on each tap-to-call. No beats, no exits, nothing else.
+  var AI = /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google\.com|claude\.ai|copilot\.microsoft\.com)$/i;
+  var lite = !HOT.test(location.pathname);
   try {
-    if (!PROD.test(location.hostname) || navigator.webdriver === true || !HOT.test(location.pathname)) return;
+    if (!PROD.test(location.hostname) || navigator.webdriver === true) return;
     var q = new URLSearchParams(location.search);
     if (q.get('notrack') === '1') { try { localStorage.setItem('ava_internal', '1'); } catch (e) {} return; }
     try { if (localStorage.getItem('ava_internal') === '1') return; } catch (e) {}
@@ -32,7 +37,7 @@
   function secs() { return Math.round((total + (shown ? Date.now() - shown : 0)) / 1000); }
   function payload(e) {
     var b = { e: e, id: id, p: location.pathname, h: location.hostname, s: secs() };
-    if (e === 'enter') {
+    if (e === 'enter' || e === 'tel') {
       b.r = document.referrer || '';
       b.u = { s: q.get('utm_source') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' };
     }
@@ -77,6 +82,11 @@
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="tel:"]') : null;
     if (a) beacon('tel');
   }, true);
+  if (lite) {
+    var refHost = ''; try { refHost = new URL(document.referrer).hostname; } catch (x) {}
+    if (AI.test(refHost) || AI.test(q.get('utm_source') || '')) beacon('enter');
+    return;
+  }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hide(); else back(); });
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', function (ev) { if (ev.persisted) back(); });

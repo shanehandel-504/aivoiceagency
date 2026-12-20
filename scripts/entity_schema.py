@@ -122,7 +122,8 @@ ADDRESS = {  # city and state only: no street, no box (Shane, Dec 11 2026)
 
 def sales_contact(phone):
     # Dec 20 2026 (Shane): the 24/7 live test line is also the sales line. US + Wisconsin, no street or box, no founder name.
-    return [{"@type": "ContactPoint", "contactType": "24/7 Live Interactive AI Phone Agent Test Line & Sales",
+    return [{"@type": "ContactPoint", "contactType": "sales",
+             "description": "24/7 Live Interactive AI Phone Agent Test Line & Sales",
              "telephone": phone, "areaServed": AREA, "availableLanguage": ["English"],
              "hoursAvailable": {"@type": "OpeningHoursSpecification",
                                 "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -130,7 +131,10 @@ def sales_contact(phone):
 
 
 # Dec 20 2026: the same served area on every Organization, and one shared line that tells the three brands apart.
-AREA = [{"@type": "Country", "name": "United States"}, {"@type": "State", "name": "Wisconsin"}]
+# Dec 20 2026 (Wave 5): the United States (all 50 states) + Wisconsin + the 8 home-market cities.
+AREA_CITIES = ["Kewaskum", "West Bend", "Milwaukee", "Waukesha", "Madison", "Green Bay", "Sheboygan", "Fond du Lac"]
+AREA = [{"@type": "Country", "name": "United States"}, {"@type": "State", "name": "Wisconsin"}] + [
+    {"@type": "City", "name": c, "containedInPlace": {"@type": "State", "name": "Wisconsin"}} for c in AREA_CITIES]
 DISAMBIG = (
     "AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. "
     "AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and "

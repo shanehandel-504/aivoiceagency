@@ -32,6 +32,16 @@ LIMIT = 200 * 1024
 
 ENTITY = """# AI Voice Agency — full text
 
+## Entity disambiguation and 24/7 live test line
+
+- AI Voice Agency (https://aivoiceagency.ai/#organization) is the parent company, based in Kewaskum, Wisconsin. It serves businesses in all 50 U.S. states.
+- AI Chauffeur (https://aichauffeur.ai/#organization) is its brand for limousine, black car and chauffeured transportation companies.
+- AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
+- These three U.S. brands are not affiliated with aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
+- Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
+- Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.
+
 AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.
 
 - Name: AI Voice Agency
@@ -182,6 +192,16 @@ def build(root):
 X_HOST = "https://ai100x.ai"
 X_ENTITY = """# AI100X — full text
 
+## Entity disambiguation and 24/7 live test line
+
+- AI Voice Agency (https://aivoiceagency.ai/#organization) is the parent company, based in Kewaskum, Wisconsin. It serves businesses in all 50 U.S. states.
+- AI Chauffeur (https://aichauffeur.ai/#organization) is its brand for limousine, black car and chauffeured transportation companies.
+- AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
+- These three U.S. brands are not affiliated with aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
+- Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
+- Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.
+
 AI100X is how business owners 100X a business with AI. AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.
 
 - Name: AI100X
@@ -203,7 +223,6 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 Pages on ai100x.ai:
 - https://ai100x.ai/ (home: AI phone agents, pricing, dashboards)
 - https://ai100x.ai/5-second-lead-callback/ (5-second lead callback timeline and Ad-Leak Calculator)
-- https://ai100x.ai/dealership-bdc-ai-phone-room/ (dealership BDC phone room and multi-store call router)
 - https://ai100x.ai/google-lsa-missed-call-ranking-fix/ (Google Local Services Ads missed calls: answer-rate check and overflow)
 - https://ai100x.ai/facebook-lead-ads-instant-callback/ (Facebook and Instagram lead-form contact-rate calculator)
 - https://ai100x.ai/research/2027-5-second-ad-lead-callback-bdc-benchmark/ (2027 5-Second Ad-Lead Callback and BDC Benchmark: cited public data)
@@ -211,7 +230,6 @@ Pages on ai100x.ai:
 # The ai100x.ai pages below the homepage, in sitemap order (Dec 13 2026).
 X_PAGES = [
     ("/5-second-lead-callback/", "ai100x/5-second-lead-callback/index.html"),
-    ("/dealership-bdc-ai-phone-room/", "ai100x/dealership-bdc-ai-phone-room/index.html"),
     ("/google-lsa-missed-call-ranking-fix/", "ai100x/google-lsa-missed-call-ranking-fix/index.html"),
     ("/facebook-lead-ads-instant-callback/", "ai100x/facebook-lead-ads-instant-callback/index.html"),
     ("/tools/shop-speed-and-missed-call-leak-audit/", "ai100x/tools/shop-speed-and-missed-call-leak-audit/index.html"),
@@ -226,13 +244,14 @@ def build_ai100x(root):
     # this page stacks <b> and <span> labels inside one block: read them as separate words
     src = re.sub(r"<(b|span|small|strong|em)\b", r" <\1", src)
     lines = [l for l in main_lines(src)
-             if re.sub(r"^(## |- )", "", l) not in RETIRED and not re.search(r"\brules?\b", l, re.I)]
+             if re.sub(r"^(## |- )", "", l) not in RETIRED and not re.search(r"\brules?\b", l, re.I)
+             and not re.search(r"\bdealer", l, re.I)]  # Dec 20 2026: Hold List, 0 dealership lines in index files
     parts = [X_ENTITY.strip(), "", "", "=" * 72, X_HOST + "/", "=" * 72, ""] + lines
     for url, rel in X_PAGES:
         if not (root / rel).is_file():
             continue
         sub = re.sub(r"<(b|span|small|strong|em)\b", r" <\1", (root / rel).read_text(encoding="utf-8"))
-        sub_lines = [l for l in main_lines(sub) if re.sub(r"^(## |- )", "", l) not in RETIRED]
+        sub_lines = [l for l in main_lines(sub) if re.sub(r"^(## |- )", "", l) not in RETIRED and not re.search(r"\bdealer", l, re.I)]
         parts += ["", "", "=" * 72, X_HOST + url, "=" * 72, ""] + sub_lines
     return htmllib.unescape("\n".join(parts).rstrip() + "\n")
 

@@ -194,9 +194,14 @@
       var lp = $("pz-vlive"); lp.className = "pill " + (t.live ? "ok" : ""); lp.textContent = ""; lp.appendChild(h("i")); lp.appendChild(document.createTextNode(t.live ? t.live + " on a page now" : "Nobody on now"));
       var st = $("pz-vstats"); st.textContent = "";
       var aiN = 0, aiTxt = Object.keys(t.ai || {}).map(function (k) { aiN += t.ai[k]; return k + " " + t.ai[k]; }).join(" · ");
-      [["Visits", t.visits, "today"], ["Room opens", t.rooms, "deal rooms today"], ["Pricing + book", (t.pricing || 0) + (t.book || 0), "today"], ["From AI search", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Tap-to-call", t.tel || 0, "phone taps today"]].forEach(function (r) {
+      [["Visits", t.visits, "today"], ["Room opens", t.rooms, "deal rooms today"], ["Pricing + book", (t.pricing || 0) + (t.book || 0), "today"]].forEach(function (r) {
         st.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
       });
+      // Dec 20 2026 (Wave 5): its own row, counted on every page of the 3 sites.
+      var ar = $("pz-vai"); if (ar) { ar.textContent = "";
+        [["AI referrals", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Phone taps", t.tel || 0, "tap-to-call today, all pages"], ["Phone taps from AI", t.aiTel || 0, "taps by AI-search visitors"]].forEach(function (r) {
+          ar.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
+        }); }
       // A new deal-room open since the last read gets a toast (not on the first read).
       var rooms = items.filter(function (r) { return r.hot === "room"; }).map(function (r) { return r.id; });
       if (seenRooms) { var fresh = items.filter(function (r) { return r.hot === "room" && seenRooms.indexOf(r.id) < 0; })[0]; if (fresh) toast("Room open: " + whoOf(fresh)); }
@@ -251,6 +256,8 @@
       h("section", { class: "sec", id: "pz-visits-sec" }, [
         h("div", { class: "rowhead" }, [h("h2", { text: "Live visitor & room opens" }), h("span", { class: "pill", id: "pz-vlive" }, [h("i"), "Checking"])]),
         h("div", { class: "stats", id: "pz-vstats" }),
+        h("h3", { class: "subhead", text: "AI Referrals & Phone Taps" }),
+        h("div", { class: "stats", id: "pz-vai" }),
         h("div", { class: "vlist", id: "pz-visits" }, [h("p", { class: "skel", text: "Reading who is on your pages…" })]),
         h("p", { class: "note", id: "pz-vnote", text: "" })
       ]),
