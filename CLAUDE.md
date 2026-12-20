@@ -1,6 +1,6 @@
 # CLAUDE.md — HARD HOUSE RULES (aivoiceagency.ai + ai100x.ai)
 
-Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v7.1 (Dec 18 2026)**: Shane's newest word wins.
+Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v8.3 (Dec 20 2026)**: Shane's newest word wins.
 Every hard house rule lives here, short. The long detail (design tokens, tables, API notes, dated rulings)
 lives word for word in `.claude/rules/factory-line-detail.md`, which loads with this file.
 Where the two disagree, this file wins. Memory files are soft context. This file is law.
@@ -89,6 +89,13 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Never regex-splice HTML that holds `<script>`. Syntax-check inline scripts.
 - **HOLD LIST (Shane, Dec 18 2026, v7.1, permanent):** personal and friend contacts, motorcycle dealerships and car dealerships are excluded from every outreach list, example and target file. Never print an excluded name anywhere.
 - **AD-TEXT DIGITS (Shane, Dec 18 2026, v7.1):** zero phone digits in ad headlines, descriptions or captions. Digits live only in the Google call asset.
+
+## 7A · v8.3 operating rules (Shane, Dec 20 2026)
+
+- **Hard rules live in `CLAUDE.md` only.** Since Claude Code 2.1.348, `MEMORY.md` is context, not strict instructions. When both repos (`aivoiceagency` + `aichauffeur`) change together, review with the multi-repo `/diff` tabs and `/code-review --stack`.
+- **Browser sign-ins (Dec 18 2026):** Shane saves passkey-locked Saved Logins in Claude's cloud browser (beta; web, Mac, iOS) for non-financial portals only: Upwork (clears the 7 AM Buyer Radar `403` page checks), Bing Places, AlternativeTo, SaaSHub, G2, Capterra. Keep "approve each sign-in" on, never "Always allow". PINs and keys go in by the Secure Form or the Doppler CLI, never in chat text.
+- **Files and plugins (Dec 18 2026):** move Drive and PASTE screenshots, posters and Markdown with native Connector File Transfer. At `claude.ai/plugins` keep the legacy `retell-voice-engineer` and `voice-tuning-conductor` OFF. Claude Motion is Team and Enterprise only, and stays skipped under the video law.
+- **Social reels (v9.0 Pure Booking, Shane Dec 19 2026, newest word):** short reels show pure two-way Ring-1 booking proof, about 16-24 s, 9:16. Zero price pitches, zero narrator lines, zero phone digits. `C1-C3` are permanently HELD.
 
 ## 8 · Build laws
 
