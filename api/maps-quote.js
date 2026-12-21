@@ -25,30 +25,31 @@ const memo = new Map(); // quick-trip answers, ten minutes per warm instance
 function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
 // Dec 20 2026: the daily count is shared across instances through the same Upstash REST pattern as
 // api/google-pro-suite.js (KV_REST_API_URL + KV_REST_API_TOKEN). Without KV it falls back to this instance's memory.
-async function kvIncr(name, units) {
+// One script checks every counter first and adds to them only when all of them have room, so a check the address cap turns away
+// never uses up a route. Returns true, false, or null when the shared store is not there.
+const RESERVE = "for i=1,#KEYS do if (tonumber(redis.call('GET',KEYS[i]) or '0')+tonumber(ARGV[i*2-1]))>tonumber(ARGV[i*2]) then return 0 end end for i=1,#KEYS do redis.call('INCRBY',KEYS[i],ARGV[i*2-1]) redis.call('EXPIRE',KEYS[i],172800) end return 1";
+async function kvReserve(d, need, cap) {
   const url = process.env.KV_REST_API_URL, tok = process.env.KV_REST_API_TOKEN;
   if (!url || !tok) return null;
+  const names = Object.keys(need), args = [];
+  names.forEach(k => args.push(String(need[k]), String(cap(k))));
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
   try {
-    const r = await fetch(url.replace(/\/$/, '') + '/pipeline', {
+    const r = await fetch(url.replace(/\/$/, ''), {
       method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify([['INCRBY', name, String(units)], ['EXPIRE', name, '172800']])
+      body: JSON.stringify(['EVAL', RESERVE, String(names.length)].concat(names.map(k => 'ava_mquote:' + d + ':' + k), args))
     });
     const j = r.ok ? await r.json() : null;
-    const n = j && j[0] && Number(j[0].result);
-    return Number.isFinite(n) ? n : null;
+    return j && (j.result === 1 || j.result === 0) ? j.result === 1 : null;
   } catch (e) { return null; } finally { clearTimeout(t); }
 }
 async function take(need) {
   const d = pacificDay();
   if (usage.day !== d) { usage.day = d; usage.routes = 0; usage.validate = 0; usage.traffic = 0; }
-  const cap = k => (k === 'traffic' ? TRAFFIC_CAP : CAPS[k]);
-  for (const k of Object.keys(need)) if (usage[k] + need[k] > cap(k)) return false; // this instance alone is at the cap
-  for (const k of Object.keys(need)) usage[k] += need[k];
-  for (const k of Object.keys(need)) {
-    const shared = await kvIncr('ava_mquote:' + d + ':' + k, need[k]);
-    if (shared !== null && shared > cap(k)) return false;
-  }
+  const cap = k => (k === 'traffic' ? TRAFFIC_CAP : CAPS[k]), names = Object.keys(need);
+  if (names.some(k => usage[k] + need[k] > cap(k))) return false; // this instance alone is at the cap
+  names.forEach(k => { usage[k] += need[k]; });
+  if ((await kvReserve(d, need, cap)) === false) { if (usage.day === d) names.forEach(k => { usage[k] -= need[k]; }); return false; }
   return true;
 }
 

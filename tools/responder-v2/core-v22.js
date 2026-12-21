@@ -228,7 +228,11 @@ function decide(msg, ctx) {
   if (STOP.test(msg.text)) return out({ route: 'skip', why: 'stop', tags: ['dnd-sms'], dnd: true });
   const tags = (ctx.tags || []).map((x) => String(x).toLowerCase());
   if (tags.includes('do_not_ai_reply')) return out({ route: 'skip', why: 'do-not-ai-reply' });
-  if (tags.includes('ai_paused_24h') || (ctx.pausedUntil || 0) > now) return out({ route: 'skip', why: 'paused' });
+  // The 24-hour pause ends at its own time stamp. The tag can stay on the contact after that, so the tag alone never pauses for good.
+  // A tag with no stored end time (added by hand, or before this flow kept one) starts one 24-hour clock. do_not_ai_reply above is the permanent stop.
+  const until = Number(ctx.pausedUntil) || 0;
+  if (until > now) return out({ route: 'skip', why: 'paused' });
+  if (!until && tags.includes('ai_paused_24h')) return out({ route: 'skip', why: 'paused', pause_until: now + PAUSE_MS });
   const t = msg.text;
   const book = msg.brand === 'aic' ? 'https://aichauffeur.ai/book/?brand=aic' : 'https://aivoiceagency.ai/book?brand=' + msg.brand;
   const BR = { ava: 'AVA', aic: 'AI CHAUFFEUR', ai100x: 'AI100X' }[msg.brand];

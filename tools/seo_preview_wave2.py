@@ -85,7 +85,7 @@ def fib_block(pills, head, lede, open_id=None, band=True):
             '<h2 id="fib-h">%s</h2><p class="fib-lede">%s</p>'
             '<form role="search" autocomplete="off"><label class="fib-sr" for="fib-q">Search free business answers</label>'
             '<textarea id="fib-q" rows="2" maxlength="200" enterkeyhint="search" placeholder="Ask a business phone question"></textarea>'
-            '<div class="fib-act"><a class="fib-btn" href="tel:+14142408930" data-event="talk_ava_fib">Talk to AVA</a><a class="fib-btn" href="https://aivoiceagency.ai/#callback" data-event="callback_fib">Call Me Back</a><button type="submit" class="fib-go">Search Free</button></div></form>'
+            '<div class="fib-act"><a class="fib-btn" href="tel:+14142408930" data-event="talk_ava_fib">Talk to AVA</a><button type="button" class="fib-btn" data-cb data-event="callback_fib" aria-expanded="false">Call Me Back</button><button type="submit" class="fib-go">Search Free</button></div></form>'
             '<div class="fib-pills" role="group" aria-label="Popular topics">%s</div>'
             '<div class="fib-out" aria-live="polite"></div></div>'
             '<script type="application/json" id="fib-data">%s</script>') % (head, lede, pill_html, json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
@@ -190,7 +190,7 @@ def soft_page(slug, soft, title, desc, h1, lede, faqs, crumb):
 
 def soft_faqs(soft):
     return [
-        ('Does AVA work with %s?' % soft, 'AVA takes down every job the same way and gets it to your office right away. On your Discovery Call we look at how your %s account is set up and show you exactly where each call lands.' % soft),
+        ('Does AVA work with %s?' % soft, 'AVA books straight onto your connected Google Calendar and sends structured job tickets (custom software connections scoped on your Discovery Call).'),
         ('What happens to an emergency call at night?', 'AVA uses Level 2 Live Transfer to reach your on-call tech, with a 10-second heads-up on who is calling and why. If nobody answers, AVA comes back to the caller, takes the details and texts your on-call phone.'),
         ('Do I keep my phone number?', 'Yes. You keep your number and forward it to us. It is month to month.'),
         ('Can AVA take payments on the call?', 'No. AVA takes a message about billing questions and your office calls back. No card numbers are taken.'),

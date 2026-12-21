@@ -16,65 +16,55 @@ const FILE = 'hq/responder-feed.json';
 const MAX = 50;
 const CHANNELS = ['SMS', 'WHATSAPP', 'IG_DM', 'FB_DM', 'GBP', 'FORM', 'EMAIL'];
 const BRANDS = ['ava', 'aic', 'ai100x'];
-let mem = null;            // last known list, used when the store cannot be read
 const hits = new Map();    // ingest rate limit per instance
 
 function token() { const t = String(process.env.BLOB_READ_WRITE_TOKEN || '').trim(); return /^vercel_blob_rw_[A-Za-z0-9]+_/.test(t) ? t : ''; }
 function storeId(t) { return t.split('_')[3] || ''; }
 function ctl(ms) { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return { signal: c.signal, done: () => clearTimeout(t) }; }
-async function load(f) {
-  const t = token(); if (!t) return { list: mem || [], stored: false };
-  const c = ctl(5000);
-  try {
-    const r = await f('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + FILE + '?cache=0', { headers: { authorization: 'Bearer ' + t }, signal: c.signal });
-    if (r.status === 404) return { list: mem || [], stored: true };
-    if (!r.ok) return { list: mem || [], stored: false };
-    const j = await r.json(); mem = Array.isArray(j.items) ? j.items : []; return { list: mem.slice(), stored: true };
-  } catch (e) { return { list: mem || [], stored: false }; } finally { c.done(); }
-}
-async function save(f, list) {
-  mem = list.slice(0, MAX);
-  const t = token(); if (!t) return false;
-  const c = ctl(6000);
-  try {
-    const r = await f(API + '?' + new URLSearchParams({ pathname: FILE }).toString(), {
-      method: 'PUT', body: JSON.stringify({ v: 1, items: mem }), signal: c.signal,
-      headers: { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': storeId(t), 'x-vercel-blob-access': 'private',
-        'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '60' }
-    });
-    return r.ok;
-  } catch (e) { return false; } finally { c.done(); }
-}
-
-// The same private store for one more small list (api/_hq/checks.js). Each list keeps its own file and its own memory.
+// One small list per file in the private store. A read that fails is never treated as an empty list: change() reads first, refuses to
+// write when the read failed, runs one change at a time in this instance, and asks the store to refuse the write if another instance
+// saved in between (ETag), then reads again and re-applies the change.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function _store(file, max) {
-  let last = null;
-  return {
-    async load(f) {
-      const t = token(); if (!t) return { list: last || [], stored: false };
-      const c = ctl(5000);
-      try {
-        const r = await f('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + file + '?cache=0', { headers: { authorization: 'Bearer ' + t }, signal: c.signal });
-        if (r.status === 404) return { list: last || [], stored: true };
-        if (!r.ok) return { list: last || [], stored: false };
-        const j = await r.json(); last = Array.isArray(j.items) ? j.items : []; return { list: last.slice(), stored: true };
-      } catch (e) { return { list: last || [], stored: false }; } finally { c.done(); }
-    },
-    async save(f, list) {
-      last = list.slice(0, max);
-      const t = token(); if (!t) return false;
-      const c = ctl(6000);
-      try {
-        const r = await f(API + '?' + new URLSearchParams({ pathname: file }).toString(), {
-          method: 'PUT', body: JSON.stringify({ v: 1, items: last }), signal: c.signal,
-          headers: { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': storeId(t), 'x-vercel-blob-access': 'private',
-            'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '60' }
-        });
-        return r.ok;
-      } catch (e) { return false; } finally { c.done(); }
+  let last = null, chain = Promise.resolve();
+  async function load(f) {   // state: ok | absent | failed | none (no store connected)
+    const t = token(); if (!t) return { list: (last || []).slice(), stored: false, state: 'none', etag: '' };
+    const c = ctl(5000);
+    try {
+      const r = await f('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + file + '?cache=0', { headers: { authorization: 'Bearer ' + t }, signal: c.signal });
+      if (r.status === 404) return { list: (last || []).slice(), stored: true, state: 'absent', etag: '' };
+      if (!r.ok) return { list: (last || []).slice(), stored: false, state: 'failed', etag: '' };
+      const j = await r.json(); if (!j || !Array.isArray(j.items)) return { list: (last || []).slice(), stored: false, state: 'failed', etag: '' };
+      last = j.items; return { list: last.slice(), stored: true, state: 'ok', etag: String((r.headers && r.headers.get && r.headers.get('etag')) || '') };
+    } catch (e) { return { list: (last || []).slice(), stored: false, state: 'failed', etag: '' }; } finally { c.done(); }
+  }
+  async function put(f, list, etag) {   // true | false | 'conflict'
+    const t = token(); if (!t) { last = list; return false; }
+    const c = ctl(6000);
+    try {
+      const headers = { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': storeId(t), 'x-vercel-blob-access': 'private',
+        'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '60' };
+      if (etag) headers['x-if-match'] = etag;
+      const r = await f(API + '?' + new URLSearchParams({ pathname: file }).toString(), { method: 'PUT', body: JSON.stringify({ v: 1, items: list }), signal: c.signal, headers });
+      if (r.ok) { last = list; return true; }
+      return r.status === 412 || r.status === 409 ? 'conflict' : false;
+    } catch (e) { return false; } finally { c.done(); }
+  }
+  async function run(f, fn) {
+    for (let n = 0; n < 5; n++) {
+      const cur = await load(f);
+      if (cur.state === 'failed') { if (n >= 2) return { ok: false, reason: 'store-unreadable', stored: false }; await wait(150 * (n + 1)); continue; }
+      const next = fn(cur.list);
+      if (!next) return { ok: true, stored: cur.stored, changed: false };
+      const w = await put(f, next.slice(0, max), cur.etag);
+      if (w !== 'conflict') return { ok: w || cur.state === 'none', reason: w || cur.state === 'none' ? undefined : 'store-unwritable', stored: w, changed: true };
+      await wait(60 + Math.floor(Math.random() * 120));
     }
-  };
+    return { ok: false, reason: 'store-busy', stored: false };
+  }
+  return { load, change(f, fn) { const p = chain.then(() => run(f, fn)); chain = p.catch(() => {}); return p; }, _reset() { last = null; chain = Promise.resolve(); } };
 }
+const inbox = _store(FILE, MAX);
 
 // ---- auth ---------------------------------------------------------------------------------------------------
 function prints() {   // the SHA-256 fingerprints that open the feed
@@ -123,20 +113,18 @@ async function ingest(f, req, body, ip) {
   mine.push(now); hits.set(ip, mine);
   // The automation may read back and remove its own test cards (test: true) and nothing else. Real cards need the owner token.
   if (body && (body.action === 'read-test' || body.action === 'clear-test')) {
-    const cur = await load(f), tests = cur.list.filter((x) => x.test);
-    if (body.action === 'read-test') return { code: 200, body: { ok: true, stored: cur.stored, items: tests } };
-    const stored = tests.length ? await save(f, cur.list.filter((x) => !x.test)) : cur.stored;
-    return { code: 200, body: { ok: true, stored, cleared: tests.length } };
+    if (body.action === 'read-test') { const cur = await inbox.load(f); return { code: 200, body: { ok: true, stored: cur.stored, items: cur.list.filter((x) => x.test) } }; }
+    let cleared = 0;
+    const w = await inbox.change(f, (list) => { const keep = list.filter((x) => !x.test); cleared = list.length - keep.length; return cleared ? keep : null; });
+    return w.ok ? { code: 200, body: { ok: true, stored: w.stored, cleared } } : { code: 503, body: { ok: false, reason: w.reason } };
   }
   const item = clean(body);
   if (!item.reply && !item.owner && !item.inbound) return { code: 400, body: { ok: false, reason: 'empty' } };
-  const cur = await load(f);
-  const list = [item].concat(cur.list).slice(0, MAX);
-  const stored = await save(f, list);
-  return { code: 200, body: { ok: true, id: item.id, stored } };
+  const w = await inbox.change(f, (list) => [item].concat(list.filter((x) => x.id !== item.id)));
+  return w.ok ? { code: 200, body: { ok: true, id: item.id, stored: w.stored } } : { code: 503, body: { ok: false, reason: w.reason } };
 }
 async function feed(f) {
-  const cur = await load(f);
+  const cur = await inbox.load(f);
   const items = cur.list.slice().sort((a, b) => b.at - a.at);
   const open = items.filter((x) => !x.reviewed);
   return { ok: true, stored: cur.stored, mode: 'STAGE-A DRAFT MODE · 0 AUTO-SENDS', items,
@@ -145,12 +133,15 @@ async function feed(f) {
 }
 async function review(f, body) {
   const id = String((body && body.id) || ''), action = String((body && body.action) || 'reviewed');
-  const cur = await load(f); let list = cur.list, hit = false;
-  if (action === 'clear-test') { const n = list.length; list = list.filter((x) => !x.test); hit = list.length !== n; }
-  else list = list.map((x) => { if (x.id === id) { hit = true; return Object.assign({}, x, { reviewed: action !== 'unreviewed' }); } return x; });
-  if (!hit) return { ok: false, reason: 'not-found' };
-  const stored = await save(f, list);
-  return { ok: true, stored };
+  let hit = false;
+  const w = await inbox.change(f, (list) => {
+    hit = false;
+    if (action === 'clear-test') { const keep = list.filter((x) => !x.test); hit = keep.length !== list.length; return hit ? keep : null; }
+    const next = list.map((x) => { if (x.id === id) { hit = true; return Object.assign({}, x, { reviewed: action !== 'unreviewed' }); } return x; });
+    return hit ? next : null;
+  });
+  if (!w.ok) return { ok: false, reason: w.reason };
+  return hit ? { ok: true, stored: w.stored } : { ok: false, reason: 'not-found' };
 }
 
-module.exports = { ingest, feed, review, clean, ingestOk, _store, MAX, _reset: () => { mem = null; hits.clear(); } };
+module.exports = { ingest, feed, review, clean, ingestOk, _store, MAX, _reset: () => { inbox._reset(); hits.clear(); } };

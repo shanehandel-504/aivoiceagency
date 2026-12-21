@@ -63,7 +63,7 @@ def player_page(html):
 def block(brand, slot):
     _, origin, desc = TARGETS[brand]
     node = {"@context": "https://schema.org", "@type": "VideoObject",
-            "name": slot.get("title") or "How It Gets Set Up for You", "description": desc,
+            "name": slot.get("title") or "How It Gets Set Up for You", "description": slot.get("description") or desc,
             "thumbnailUrl": [slot["poster"].strip()], "contentUrl": slot["mp4"].strip(),
             "uploadDate": slot.get("uploadDate") or UPLOAD_DATE, "inLanguage": "en-US",
             "publisher": {"@id": ORG[brand]}}
@@ -83,12 +83,17 @@ PAGE_TARGETS = {
     ROOT / "watch" / "index.html": ("https://aivoiceagency.ai/watch", ["ava"]),
     ROOT / "videos" / "index.html": ("https://aivoiceagency.ai/videos", ["ava", "aic", "ai100x"]),
 }
-UPLOAD_TS = "2026-12-19T16:30:00-06:00"
+UPLOAD_TS = "2026-12-20T23:30:00-06:00"
+# (start second, name) per film; keep in step with the captions
 CLIPS = {
-    "ava": ["Hear what your phone can sound like", "How AVA gets built around your business", "Keep your number · $497/month + talk time"],
-    "aic": ["Hear what your phone can sound like", "How AI Chauffeur quotes and books trips", "Keep your number · $497/month + talk time"],
-    "ai100x": ["Consented Callback \u00b7 Seconds After the Form", "One shared brain for up to 10 Appointment Setters", "Keep your number · $497/month + talk time"],
+    "ava": [(0, "What an AI phone agent is"), (11, "How it books the job"), (17, "When a caller needs a person")],
+    "aic": [(0, "Caller asks for a black SUV"), (11, "Golf bags and flight details"), (18, "Trip booked and trip sheet sent")],
+    "ai100x": [],
 }
+
+
+def secs(slot):
+    return int(re.sub(r"\D", "", slot.get("duration") or "PT30S") or 30)
 
 
 def vtt_text(url):
@@ -115,7 +120,7 @@ def page_block(page_url, brands, data):
         wide = (slot.get("mp4Wide") or slot["mp4"]).strip()
         thumbs = [t.strip() for t in (slot.get("posterWide"), slot.get("poster")) if t and IMG.match(t.strip())]
         node = {"@type": "VideoObject", "@id": f"{page_url}#video-{brand}",
-                "name": slot.get("title") or "How It Gets Set Up for You", "description": desc,
+                "name": slot.get("title") or "How It Gets Set Up for You", "description": slot.get("description") or desc,
                 "thumbnailUrl": thumbs, "contentUrl": wide, "uploadDate": UPLOAD_TS,
                 "duration": slot.get("duration") or "PT30S", "inLanguage": "en-US",
                 "isFamilyFriendly": True, "publisher": {"@id": ORG["ava"]},
@@ -123,8 +128,8 @@ def page_block(page_url, brands, data):
         tx = vtt_text(slot.get("vttWide") or slot.get("vtt") or "")
         if tx:
             node["transcript"] = tx
-        node["hasPart"] = [{"@type": "Clip", "name": n, "startOffset": a, "endOffset": a + 10,
-                            "url": f"{page_url}?xv={brand}&t={a}"} for n, a in zip(CLIPS[brand], (0, 10, 20))]
+        node["hasPart"] = [{"@type": "Clip", "name": n, "startOffset": a, "endOffset": b,
+                            "url": f"{page_url}?xv={brand}&t={a}"} for (a, n), b in zip(CLIPS[brand], [c[0] for c in CLIPS[brand]][1:] + [secs(slot)])]
         nodes.append(node)
     if not nodes:
         return ""

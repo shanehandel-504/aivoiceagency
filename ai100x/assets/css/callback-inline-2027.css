@@ -1,0 +1,27 @@
+/* callback-inline-2027.css · Dec 20 2026 · the one-step phone bar. One solid accent per brand, no glow. */
+.cbi{--cb-a:#D92D20;--cb-h:#B42318;--cb-on:#fff}
+[data-brand="aic"] .cbi,.cbi[data-b="aic"]{--cb-a:#B8862D;--cb-h:#D3A047;--cb-on:#0B0F17}
+[data-brand="ai100x"] .cbi,.cbi[data-b="ai100x"]{--cb-a:#0046E5;--cb-h:#0038B8;--cb-on:#fff}
+.cbi,.cbi *{box-sizing:border-box}
+.cbi{display:block;width:100%;max-width:640px;margin:0;padding:16px;background:#fff;color:#0B0F17;border:1px solid #0B0F17;border-radius:6px;font-size:16px;line-height:1.4;text-align:left}
+.cbi label.cbi-l.cbi-l{display:block;margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.25;color:#0B0F17}
+.cbi .cbi-r{display:grid;gap:8px}
+.cbi input[type=tel]{display:block;width:100%;min-height:54px;margin:0;padding:10px 14px;border:1.5px solid #0B0F17;border-radius:6px;background:#fff;color:#0B0F17;font:inherit;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.cbi input[type=tel]::placeholder{color:#525B6A;opacity:1;font-weight:500}
+.cbi .cbi-go,.cbi .cbi-tap{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0;padding:10px 18px;border:1.5px solid var(--cb-a);border-radius:6px;background:var(--cb-a);color:var(--cb-on);font:inherit;font-size:18.7px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,border-color .15s}
+.cbi .cbi-go:hover{background:var(--cb-h);border-color:var(--cb-h);color:var(--cb-on)}
+.cbi .cbi-go:active,.cbi .cbi-tap:active{transform:translateY(1px)}
+.cbi .cbi-go[disabled]{cursor:progress;background:#3A4454;border-color:#3A4454;color:#fff}
+.cbi .cbi-tap{margin-top:10px;background:#0B0F17;border-color:#0B0F17;color:#fff}
+.cbi label.cbi-ok.cbi-ok{display:flex;align-items:flex-start;gap:10px;min-height:48px;margin:10px 0 0;padding:2px 0;font-size:13px;font-weight:400;line-height:1.4;color:#2B3340;cursor:pointer}
+.cbi .cbi-ok input{flex:none;width:24px;height:24px;margin:0;accent-color:#0B0F17}
+.cbi .cbi-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cbi p.cbi-s.cbi-s{margin:8px 0 0;font-size:15px;font-weight:600;line-height:1.4;color:#0B0F17}
+.cbi p.cbi-s.cbi-s:empty{display:none}
+.cbi p.cbi-s.cbi-s.bad{color:#8F1A10}
+.cbi :focus-visible{outline:3px solid #0B0F17;outline-offset:2px}
+.cbi-box{display:none;width:100%;margin:0;flex:1 0 100%;grid-column:1/-1}
+:not(.acts,.row-cta)>.cbi-box{margin:12px 0}
+.cbi-box.on{display:block}
+@media (prefers-reduced-motion:no-preference){.cbi-box.on .cbi{animation:cbi-in .18s cubic-bezier(.2,.8,.2,1)}@keyframes cbi-in{from{opacity:0;transform:translateY(-6px)}}}
+@media (min-width:640px){.acts:not(.close .acts)>.cbi-box{order:9}.cbi .cbi-r{grid-template-columns:minmax(0,1fr) auto}.cbi .cbi-go{width:auto;white-space:nowrap}}

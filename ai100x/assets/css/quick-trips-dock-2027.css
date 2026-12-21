@@ -1,0 +1,69 @@
+/* quick-trips-dock-2027.css · Dec 20 2026 · the Maps route and zone dock, in solid brand colors.
+   One accent per brand. No gradients, no glow. Taken out of google-energy-2027.css (that file now serves previews only). */
+[data-ge]{--ge-k:#0B0F17;--ge-k2:#131A26;--ge-w:#FFFFFF;--ge-soft:#C9D1DC;--ge-line:#333C4B;--ge-ok:#7DE3AE;--ge-r:6px;
+  --ge-a:#D92D20;--ge-b:#D92D20;--ge-c:#F8FAFC;--ge-deep:#D92D20;--ge-on:#FFFFFF}
+[data-ge="aic"]{--ge-k:#0D1015;--ge-k2:#171A20;--ge-soft:#D6D0C5;--ge-line:#3A3B3D;--ge-a:#B8862D;--ge-b:#B8862D;--ge-c:#FAF8F5;--ge-deep:#B8862D;--ge-on:#0B0F17}
+[data-ge="ai100x"]{--ge-k:#0A101D;--ge-k2:#121B2D;--ge-soft:#C6D1E3;--ge-line:#2E3B54;--ge-a:#0046E5;--ge-b:#5C86F5;--ge-c:#F8FAFC;--ge-deep:#0046E5;--ge-on:#FFFFFF}
+.ge-rim{border:1px solid var(--ge-k);border-radius:var(--ge-r);background:var(--ge-k);color:var(--ge-w)}
+.ge-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:11px 18px;border:1.5px solid var(--ge-soft);border-radius:var(--ge-r);background:transparent;color:var(--ge-w);font:inherit;font-weight:700;font-size:17px;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+.ge-btn:hover{background:#fff;color:#0B0F17}
+.ge-btn:active{transform:translateY(1px)}
+.ge-btn.solid{background:var(--ge-w);border-color:var(--ge-w);color:#0B0F17}
+@keyframes ge-spin{to{transform:rotate(1turn)}}
+
+/* ---------- 3 · Quick-Trips map dock ---------- */
+.qtd{display:block;min-height:640px;font-size:16px;line-height:1.45;text-align:left}
+.qtd *{box-sizing:border-box}
+.qtd [hidden]{display:none!important}
+.qtd .qtd-in{padding:14px;display:grid;gap:12px}
+.qtd-left,.qtd-right{display:grid;gap:12px;min-width:0;align-content:start}
+.qtd .qtd-h{margin:0;font-size:20px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#fff}
+.qtd p{margin:0;color:var(--ge-soft)}
+.qtd-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qtd .qtd-pill{min-height:52px;padding:8px 12px;border:1.5px solid var(--ge-line);border-radius:var(--ge-r);background:var(--ge-k2);color:#fff;font:inherit;font-size:15px;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
+.qtd .qtd-pill:hover{border-color:var(--ge-c)}
+.qtd .qtd-pill[aria-pressed="true"]{background:#fff;border-color:#fff;color:#0B0F17}
+.qtd-f{display:grid;gap:8px;margin:0}
+.qtd-l{display:block;font-size:13.5px;font-weight:700;color:#fff;margin-bottom:4px}
+.qtd-bar{position:relative;display:flex;align-items:stretch;background:#fff;border-radius:calc(var(--ge-r)*.8)}
+.qtd .qtd-bar input{flex:1;min-width:0;width:100%;min-height:52px;padding:10px 12px;border:0;background:none;color:#0A0D12;font:inherit;font-size:16px;border-radius:inherit}
+.qtd .qtd-bar input::placeholder{color:#4B5563;opacity:1}
+.qtd-bar:focus-within{outline:3px solid var(--ge-c);outline-offset:2px}
+.qtd .qtd-bar input:focus{outline:0}
+.qtd .qtd-gps{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:52px;min-height:52px;padding:0 14px;border:0;border-left:1px solid #C9CED6;background:none;color:#0A0D12;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:0}
+.qtd-gps svg{width:24px;height:24px;flex:none}
+.qtd .busy svg{animation:ge-spin 1s linear infinite}
+.qtd :focus-visible{outline:3px solid var(--ge-c);outline-offset:2px}
+.qtd .qtd-go,.qtd .qtd-gps2{width:100%}
+.qtd .qtd-gps2{display:none}
+.qtd-sug{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;color:#0A0D12;border-radius:10px;border:1px solid #0B0F17}
+.qtd .qtd-sug li{display:block;margin:0;min-height:44px;padding:11px 10px;font-size:15px;line-height:1.3;border-radius:7px;cursor:pointer;color:#0A0D12}
+.qtd .qtd-sug li::before{content:none}
+.qtd-sug li[aria-selected="true"],.qtd-sug li[role="option"]:hover{background:#E8EDF5}
+.qtd .qtd-sug li.by{min-height:0;padding:6px 10px;font-size:12px;color:#374151;cursor:default}
+.qtd .qtd-msg{min-height:22px;font-size:14.5px;font-weight:600;color:#fff}
+.qtd-map{position:relative;height:300px;overflow:hidden;background:#E9EDF2;border-radius:calc(var(--ge-r)*.8);isolation:isolate}
+.qtd-map svg.sk{position:absolute;inset:0;width:100%;height:100%;display:block}
+.qtd-map .gm{position:absolute;inset:0}
+.qtd-badge{position:absolute;z-index:3;left:8px;top:8px;max-width:calc(100% - 16px);padding:6px 10px;background:#0B0F17;color:#fff;font-size:13px;font-weight:700;line-height:1.3;border-radius:8px}
+.qtd-pin{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#0B0F17;color:#fff;font:700 13px/1.2 system-ui,sans-serif;border:2px solid #fff}
+.qtd-pin.you{background:var(--ge-deep);color:var(--ge-on)}
+.qtd .qtd-cards{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.qtd .qtd-card{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0;padding:12px 14px;background:var(--ge-k2);border:1px solid var(--ge-line);border-left:4px solid var(--ge-line);border-radius:calc(var(--ge-r)*.7);color:var(--ge-soft);font-size:15px;line-height:1.4}
+.qtd-card::before{content:none!important}
+.qtd-card b{color:#fff;font-size:17px;line-height:1.25}
+.qtd-card .r{text-align:right;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.qtd-card .w{grid-column:1/-1}
+.qtd .qtd-card.top{border-left-color:var(--ge-b)}
+.qtd-card .inz{color:var(--ge-ok);font-weight:700}
+.qtd-card .big{font-size:24px;letter-spacing:-.02em}
+@media (prefers-reduced-motion:no-preference){.qtd-card{animation:qtd-up .32s cubic-bezier(.2,.9,.3,1) both}.qtd-card:nth-child(2){animation-delay:.05s}.qtd-card:nth-child(3){animation-delay:.1s}.qtd-card:nth-child(4){animation-delay:.15s}}
+@keyframes qtd-up{from{transform:translateY(16px);opacity:0}}
+.qtd .qtd-src{font-size:13px;line-height:1.4}
+.qtd-act{display:grid;gap:8px}
+@media (max-width:479px){.qtd-gps span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.qtd .qtd-gps2{display:flex}}
+@media (min-width:900px){
+  .qtd{min-height:520px}
+  .qtd .qtd-in{padding:20px;gap:14px 20px;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
+  .qtd-map{height:360px}
+}

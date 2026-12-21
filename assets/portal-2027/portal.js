@@ -1,8 +1,8 @@
-/* Post-call page · v14 Dec 20 2026 (map and quick-trip card under the recording) · v13 Dec 19 2026 (Screen 1: recording first, every word in one drawer, only real highlights,
+/* Post-call page · v15 Dec 20 2026 (solid bands: recording, map, 3 outcome cards, price; no effects) · v14 Dec 20 2026 (map and quick-trip card) · v13 Dec 19 2026 (Screen 1: recording first, every word in one drawer, only real highlights,
    two actions, studio explainer slot that shows itself when a real .mp4 lands; Dec 19 2026: 9:16 on phones, 16:9 wider, captions track, AI note). Was v12 Dec 15 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
    Reads what the page already carries (recording, transcript, trip details, <script id="mp-data">) and builds
    <div id="p12">: four full-width solid bands.
-   Band 1 Your Call & Recording · Band 2 How We Help Your Business · Band 3 How Fast You Go Live · Band 4 price + one button.
+   Band 1 the recording, up to 3 highlights, every word in a drawer · Band 2 the map, loaded on a tap · Band 3 what happened in 3 plain cards · Band 4 price + one button.
    All nodes are built with createElement / textContent. No HTML string splicing of page content. */
 (function () {
   'use strict';
@@ -34,7 +34,7 @@
           ['Books Qualified Appointments or Live-Transfers Closers', 'Ready buyers go on the calendar or straight to your closers.']] }
     }[brand];
     var code = String(D.code || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
-    var bookUrl = B.book + '&call_id=' + encodeURIComponent(code) + '&utm_source=sms&utm_medium=post_call&utm_campaign=bands_v13';
+    var bookUrl = B.book + '&call_id=' + encodeURIComponent(code) + '&utm_source=sms&utm_medium=post_call&utm_campaign=bands_v15';
     var txt = function (n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
     var $ = function (s, r) { return (r || document).querySelector(s); };
     var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -42,6 +42,12 @@
     var add = function (p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; };
     var NS = 'http://www.w3.org/2000/svg';
     var svg = function (tag, attrs) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; };
+
+    // Summaries come from the call system. Shorthand turns into everyday words; the word-for-word transcript is never touched.
+    var WORDS = [[/\bSMS\b/g, 'text'], [/\bCRM\b/g, 'customer list'], [/\bIVR\b/g, 'phone menu'], [/\bETA\b/g, 'arrival time'], [/\bPOC\b/g, 'contact'], [/\bPAX\b/gi, 'passengers'], [/\bP\/U\b/gi, 'pickup'], [/\bD\/O\b/gi, 'drop-off'], [/\bAPIs?\b/g, 'software link'], [/\bCTA\b/g, 'next step'], [/\bFAQs?\b/g, 'questions'], [/\bN\/A\b/gi, ''],
+      [/\s*\((?:LLM|TTS|STT|ASR|DTMF|SIP|JSON|UTC|PII|KB|RAG|GHL|SDR|BDC|ICP|MQL|SQL|KPI|SLA)\)/g, ''], [/\b(?:LLM|TTS|STT|ASR|DTMF|SIP|JSON|PII|RAG|GHL|webhook|payload)\b/gi, ''], [/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, function (m) { return m.replace(/_/g, ' '); }]];
+    var plain = function (v) { v = String(v == null ? '' : v); WORDS.forEach(function (w) { v = v.replace(w[0], w[1]); }); return v.replace(/\s+([,.;:])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim(); };
+    var bad = function (v) { return !v || /^(unknown|none|null|undefined|info only|n\/?a|-+)$/i.test(v) || /unknown|shared on your discovery call|not given|not shared/i.test(v); };
 
     // ---------- read what the page already has ----------
     var oldAud = $('audio');
@@ -65,7 +71,10 @@
     var ideas = $$('.idea b').map(txt).filter(Boolean).slice(0, 3);
     var booked = txt($('.when .day')) ? (txt($('.when .day')) + ' ' + txt($('.when .tm'))).trim() : '';
     var from = D.from || R.Airport || R.From || ''; var to = D.to || R.To || ''; var miles = D.miles || R.Miles || '';
-    var given = function (v) { return v && !/^not given$/i.test(v) ? v : ''; };
+    var given = function (v) { v = plain(v); return bad(v) ? '' : v; };
+    from = given(from); to = given(to); miles = given(miles);
+    sum = sum.map(function (r) { return [plain(r[0]), plain(r[1])]; }).filter(function (r) { return !bad(r[1]); });
+    ideas = ideas.map(plain);
 
     // ---------- takeaways: only what the page really shows ----------
     var take = [];
@@ -75,7 +84,7 @@
       if (who) take.push('Vehicle and party: ' + who + '.');
       var when = [given(R.Date), given(R.Time)].filter(Boolean).join(' at ');
       if (when) take.push('Pickup: ' + when + '.');
-      if (take.length < 3 && R['Trip total']) take.push('Quoted on the call: ' + R['Trip total'] + '.');
+      if (take.length < 3 && given(R['Trip total'])) take.push('Quoted on the call: ' + R['Trip total'] + '.');
     } else if (sum.length) {
       sum.slice(0, 3).forEach(function (r) { take.push(r[0] + ': ' + r[1]); });
     } else {
@@ -83,7 +92,7 @@
       ideas.forEach(function (t) { if (take.length < 3) take.push(t); });
     }
     // v13: real fields only. Empty, "Unknown" and "Shared on your Discovery Call" lines never show.
-    take = take.filter(function (t) { return t && !/unknown|shared on your discovery call|not given|not shared/i.test(t); }).slice(0, 3);
+    take = take.map(plain).filter(function (t) { return !bad(t); }).slice(0, 3);
 
     // ---------- build ----------
     var root = el('div'); root.id = 'p12'; root.setAttribute('data-brand', brand);
@@ -95,9 +104,8 @@
     var tl = el('a', 'tel', 'Call ' + B.phone); tl.href = 'tel:' + B.tel; tl.setAttribute('data-event', 'tel_tap_bar');
     add(bar, bl, tl);
     var intro = el('div');
-    var pill = el('p', 'pill'); pill.setAttribute('role', 'status'); add(pill, el('i'), el('span', '', 'RECORDED CALL SUMMARY')); pill.firstChild.setAttribute('aria-hidden', 'true');
     var H1 = INTENT === 'booked' ? (TRIP ? 'Your Trip Summary & Call Recording' : 'Your Discovery Call & Call Recording') : (INTENT === 'quote' ? 'Your Rate-Sheet Quote & Call Recording' : (INTENT === 'plan' ? 'Your AI Plan & Call Recording' : 'Your Call Recording & Transcript'));
-    add(intro, pill, el('h1', '', H1),
+    add(intro, el('h1', '', H1),
       el('p', 'lede', TRIP && (from || to) ? 'Hear the call, see the trip it captured, and read every word.' : (take.length ? 'Hear the call, see what it captured, and read every word.' : 'Hear the call and read every word.')));
     var card = el('div', 'card player');
     var aud = null;
@@ -128,7 +136,7 @@
     if (take.length) { card.appendChild(el('p', 'hl-h', INTENT === 'quote' ? 'Your Quote' : (INTENT === 'booked' ? 'Outcome' : 'Call Highlights'))); var ul = el('ul', 'take'); take.forEach(function (t) { ul.appendChild(el('li', '', t)); }); card.appendChild(ul); }
     if (turns.length) {
       var acc = el('div', 'acc'); var ab = el('button', 'acc-btn'); ab.type = 'button'; ab.setAttribute('aria-expanded', 'false'); ab.setAttribute('aria-controls', 'p12-tx'); ab.setAttribute('data-event', 'open_transcript');
-      add(ab, document.createTextNode('Read Every Word (Full Call Transcript)'), el('span', '', '+')); ab.lastChild.setAttribute('aria-hidden', 'true');
+      add(ab, document.createTextNode('Tap to Unfold Full Transcript'), el('span', '', '+')); ab.lastChild.setAttribute('aria-hidden', 'true');
       var tx = el('div', 'tx'); tx.id = 'p12-tx'; tx.hidden = true; var filled = false;
       ab.addEventListener('click', function () {
         if (!filled) { filled = true; turns.forEach(function (t) { var p = el('p', t[0] === 'a' ? 'a' : 'c'); add(p, el('b', '', t[0] === 'a' ? B.agent : 'Caller'), document.createTextNode(t[1])); tx.appendChild(p); }); }
@@ -155,7 +163,7 @@
       } else {
         var mf = el('form', 'mc-f'); mf.noValidate = true;
         var ml = el('label', '', 'Your business address, city or ZIP'); var mi = el('input'); mi.type = 'text'; mi.maxLength = 120; mi.autocomplete = 'street-address'; ml.appendChild(mi);
-        var mb = tap('button', 'mc-go', 'textpage_check_address', ['Check Your Business Address & Nearest Hubs on ', gm()]); mb.type = 'submit';
+        var mb = tap('button', 'mc-go', 'textpage_check_address', ['Check My Address on ', gm()]); mb.type = 'submit';
         var mm = el('p', 'mc-n'); mm.setAttribute('aria-live', 'polite');
         var hub = el('div', 'mc-hubs'); hub.hidden = true;
         mf.addEventListener('submit', function (ev) {
@@ -181,13 +189,6 @@
         }).catch(function () {});
       }, 1200);
     } catch (e) { mc.hidden = true; }
-    // v13 · two actions: book the Discovery Call, or call the line live (a real phone call, works on every phone)
-    var ff = el('div', 'ff');
-    var ffh = el('h2', 'ff-h', 'Ready for Your Own?');
-    var ffp = el('p', 'ff-p', TRIP ? 'Hear what your phone can sound like for your fleet.' : 'Hear what your phone can sound like for your business.');
-    var ffa = el('a', 'ff-go', 'Book Your Discovery Call'); ffa.href = bookUrl; ffa.setAttribute('data-event', 'book_click_textpage_top');
-    var ffc = el('a', 'call ff-call', 'Call Live \u00b7 ' + B.phone); ffc.href = 'tel:' + B.tel; ffc.setAttribute('data-event', 'tel_tap_textpage_top');
-    add(ff, ffh, ffp, ffa, ffc);
     // v13 · studio explainer slot: hidden until /assets/video/explainer.json names a real .mp4 for this brand
     var xv = el('div', 'xv'); xv.hidden = true;
     try {
@@ -202,46 +203,47 @@
         var pos = wide ? v.posterWide : v.poster; if (ok(pos)) vid.poster = pos;
         vid.src = wide ? v.mp4Wide : mp4; vid.setAttribute('data-event', 'play_explainer_textpage');
         var vtt = wide ? v.vttWide : v.vtt;
-        if (ok(vtt)) { var tk = document.createElement('track'); tk.kind = 'captions'; tk.srclang = 'en'; tk.label = 'English'; tk.src = vtt; tk.default = true; vid.appendChild(tk);
-          var on = function () { try { if (vid.textTracks && vid.textTracks[0] && vid.textTracks[0].mode !== 'showing') vid.textTracks[0].mode = 'showing'; } catch (e) {} };
+        if (ok(vtt)) { var tk = document.createElement('track'); tk.kind = 'captions'; tk.srclang = 'en'; tk.label = 'English'; tk.src = vtt; var burned = v.captions === 'in-picture'; tk.default = !burned; vid.appendChild(tk);
+          var on = function () { if (burned) return; try { if (vid.textTracks && vid.textTracks[0] && vid.textTracks[0].mode !== 'showing') vid.textTracks[0].mode = 'showing'; } catch (e) {} };
           on(); vid.addEventListener('loadedmetadata', on); }
         add(xv, el('p', 'hl-h', String(v.title || 'How It Gets Set Up for You')), vid);
         if (v.note) xv.appendChild(el('p', 'xv-note', String(v.note)));
         xv.hidden = false;
       }, function () {});
     } catch (e) {}
-    var col = el('div', 'col'); add(col, card, mc, ff, xv);
+    var col = el('div', 'col'); add(col, card);
     var g1 = el('div', 'g1'); add(g1, intro, col);
     add(w1, bar, g1); b1.appendChild(w1);
 
-    // Band 2
+    // Band 2 · the map card, loaded on a tap; a trip call also shows what it captured
     var b2 = el('section', 'band b2'); var w2 = el('div', 'w');
-    add(w2, el('p', 'eyebrow', 'How We Help Your Business'), el('h2', '', B.head));
-    var tFacts = TRIP ? [['Pickup', from], ['Drop-off', to], ['Miles', miles], ['Rate quoted', R['Trip total'] || ''], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Date', given(R.Date)], ['Time', given(R.Time)]].filter(function (x) { return x[1] && !/unknown|shared on your discovery call/i.test(x[1]); }) : [];
-    if (TRIP && (from || to || tFacts.length)) {
-      var tc = el('div', 'rim trip'); tc.appendChild(el('h3', '', 'Captured Trip & Route Card'));
-      if (from || to) tc.appendChild(el('p', 'route', [from, to].filter(Boolean).join(' to ')));
-      var art = svg('svg', { viewBox: '0 0 640 96', role: 'img', 'aria-label': 'Route from pickup to drop-off' });
-      art.appendChild(svg('path', { d: 'M40 62 C 200 4, 440 4, 600 62', fill: 'none', stroke: 'currentColor', 'stroke-width': '3', 'stroke-dasharray': '2 12', 'stroke-linecap': 'round', opacity: '.75' }));
-      art.appendChild(svg('circle', { cx: '40', cy: '62', r: '11', fill: 'none', stroke: 'currentColor', 'stroke-width': '3' }));
-      art.appendChild(svg('path', { d: 'M33 64l14-5-4 5 4 5z', fill: 'currentColor' }));
-      art.appendChild(svg('circle', { cx: '600', cy: '62', r: '11', fill: 'currentColor' }));
-      art.appendChild(svg('path', { d: 'M300 22h40l10 14h-60z M294 36h52v8h-52z', fill: 'currentColor', opacity: '.9' }));
-      tc.appendChild(art);
-      if (tFacts.length) { var dl = el('dl', 'facts'); tFacts.forEach(function (x) { var d = el('div'); add(d, el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(d); }); tc.appendChild(dl); }
-      if (R['Trip total']) tc.appendChild(el('p', 'fine', 'Quoted from our demo fleet rate sheet. Set up for your company, it quotes strictly from your approved rate sheet.'));
-      w2.appendChild(tc);
+    var g2 = el('div', 'g2'); g2.appendChild(mc);
+    var tFacts = TRIP ? [['Rate quoted', given(R['Trip total'])], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Bags', given(R.Bags)], ['Date', given(R.Date)], ['Time', given(R.Time)], ['Flight', given(R.Flight)]].filter(function (x) { return x[1]; }) : [];
+    if (tFacts.length) {
+      var tc = el('div', 'trip'); tc.appendChild(el('h2', 'mc-h', 'Your Trip Details'));
+      var dl = el('dl', 'facts'); tFacts.forEach(function (x) { var d = el('div'); add(d, el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(d); }); tc.appendChild(dl);
+      if (given(R['Trip total'])) tc.appendChild(el('p', 'fine', 'Quoted from our demo fleet rate sheet. Set up for your company, it quotes strictly from your approved rate sheet.'));
+      g2.appendChild(tc); g2.className = 'g2 two';
     }
-    var cards = el('ol', 'cards');
-    B.cards.forEach(function (c, i) { var li = el('li', 'rim'); add(li, el('span', 'n', '0' + (i + 1)), el('h3', '', c[0]), el('p', '', c[1])); cards.appendChild(li); });
-    w2.appendChild(cards); b2.appendChild(w2);
+    w2.appendChild(g2); b2.appendChild(w2);
 
-    // Band 3
+    // Band 3 · what happened, in three plain cards
     var b3 = el('section', 'band b3'); var w3 = el('div', 'w');
-    add(w3, el('p', 'eyebrow', 'Three steps'), el('h2', '', 'How Fast You Go Live'));
-    var steps = el('ol', 'steps');
-    ['1. Keep Your Existing Phone Number', '2. Dialed In & Tested on 90 Days of Your Call Recordings', '3. Month-to-Month, Zero Lock-In'].forEach(function (s) { steps.appendChild(el('li', '', s)); });
-    var lead = el('div', 'lead'); lead.appendChild(el('h3', '', 'Want your custom setup checklist sent over before our call?'));
+    var row3 = function (re) { for (var i = 0; i < sum.length; i++) if (re.test(sum[i][0])) return sum[i][1]; return ''; };
+    var need = row3(/need|asked|reason|about|request|^trip|route/i) || (from || to ? 'A ride' + (from ? ' from ' + from : '') + (to ? ' to ' + to : '') + '.' : '') || (turns.length ? 'Every word you said is saved in the transcript above.' : 'Your call is saved on this page.');
+    var did = row3(/\bdid\b|action|outcome|result|quote|total|booked/i) || (booked ? 'Booked your time: ' + booked + '.' : '') || (TRIP && given(R['Trip total']) ? 'Quoted your trip at ' + given(R['Trip total']) + '.' : '') || 'Answered your call and put the recording on this page.';
+    var next = booked || INTENT === 'booked' ? (TRIP ? 'Your trip details go to the team. Call us if anything changes.' : 'We call you at the time you picked. Have your questions ready.') : 'Pick a time for your 20-minute Discovery Call. We map your setup with you.';
+    var dot = function (v) { return /[.!?]$/.test(v) ? v : v + '.'; };
+    var cards = el('ol', 'cards');
+    [['What You Asked For', need], ['What ' + B.agent + ' Did', did], ['What Happens Next', next]].forEach(function (c) { var li = el('li', 'box'); add(li, el('h3', '', c[0]), el('p', '', dot(plain(c[1])))); cards.appendChild(li); });
+    add(w3, el('h2', '', 'Your Call in 3 Quick Points'), cards, xv);
+    var fold = function (label, ev, body) { var d = el('details', 'uf'); var h = el('summary', '', label); h.setAttribute('data-event', ev); add(d, h, body); return d; };
+    var how = el('div', 'uf-b');
+    add(how, el('h3', '', B.head)); var hl = el('ul', 'how');
+    B.cards.forEach(function (c) { var li = el('li'); add(li, el('b', '', c[0]), el('span', '', c[1])); hl.appendChild(li); }); how.appendChild(hl);
+    add(how, el('h3', '', 'How Fast You Go Live')); var steps = el('ol', 'how');
+    ['Keep your existing phone number.', 'Dialed in and tested on 90 days of your call recordings.', 'Month to month.'].forEach(function (t) { steps.appendChild(el('li', '', t)); }); how.appendChild(steps);
+    var lead = el('div', 'uf-b lead'); lead.appendChild(el('p', '', 'Want your setup checklist before our call? Tell us where to send it.'));
     var form = el('form'); form.noValidate = true;
     var mk = function (label, name, type, ac) { var l = el('label', '', label); var i = el('input'); i.name = name; i.type = type; i.autocomplete = ac; i.maxLength = 120; if (type === 'email') i.inputMode = 'email'; l.appendChild(i); return l; };
     var lc = mk('Company Name', 'company', 'text', 'organization'); var le = mk('Best Email', 'email', 'email', 'email');
@@ -264,22 +266,18 @@
           });
       } catch (e) { done(false); }
     });
-    add(w3, steps, lead); b3.appendChild(w3);
+    add(w3, fold('See What It Does for Your Business', 'unfold_textpage_how', how), fold('Get Your Setup Checklist', 'unfold_textpage_checklist', lead)); b3.appendChild(w3);
 
-    // Band 4
+    // Band 4 · the price and one button
     var b4 = el('section', 'band b4'); var w4 = el('div', 'w');
-    var price = el('div', 'price');
-    add(price, el('p', 'big', '$497/month + talk time'), el('p', 'terms', 'Month to month · Keep your existing phone number · Basic Dashboard included free · One-time setup scoped on your call'));
-    var acts = el('div', 'acts');
-    var cta = el('a', 'cta', 'Book Your Discovery Call'); cta.href = bookUrl; cta.setAttribute('data-event', 'book_click_textpage');
-    var call = el('a', 'call', 'Tap to call ' + B.phone); call.href = 'tel:' + B.tel; call.setAttribute('data-event', 'tel_tap_textpage');
-    add(acts, cta, call); add(price, acts, el('p', 'consult', '$250 Pro AI Setup Consultation'));
+    var cta = el('a', 'cta', 'Book Your 20-Minute Discovery Call'); cta.href = bookUrl; cta.setAttribute('data-event', 'book_click_textpage');
+    add(w4, el('h2', 'big', '$497/month + talk time'), el('p', 'terms', '100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call'), cta);
     var foot = el('footer', 'foot'); var nav = el('nav'); nav.setAttribute('aria-label', 'Our three brands');
-    [['AI Voice Agency · aivoiceagency.ai', 'https://aivoiceagency.ai/'], ['AI Chauffeur · aichauffeur.ai', 'https://aichauffeur.ai/'], ['AI100X · ai100x.ai', 'https://ai100x.ai/']].forEach(function (x) { var a = el('a', '', x[0]); a.href = x[1]; nav.appendChild(a); });
-    add(foot, el('b', '', 'One team, three brands'), nav);
-    add(w4, price, foot); b4.appendChild(w4);
+    [['aivoiceagency.ai', 'https://aivoiceagency.ai/'], ['aichauffeur.ai', 'https://aichauffeur.ai/'], ['ai100x.ai', 'https://ai100x.ai/']].forEach(function (x) { var a = el('a', '', x[0]); a.href = x[1]; nav.appendChild(a); });
+    var fw = el('div', 'w'); add(fw, el('b', '', 'One team, three brands'), nav, el('p', '', 'Google Maps\u2122 is a trademark of Google LLC.')); foot.appendChild(fw);
+    b4.appendChild(w4);
 
-    add(root, b1, b2, b3, b4);
+    add(root, b1, b2, b3, b4, foot);
 
     // ---------- swap: stop the first draft's audio, take it off the page, show the bands ----------
     $$('audio,video').forEach(function (m) { try { m.pause(); m.removeAttribute('controls'); } catch (e) {} });
@@ -287,13 +285,6 @@
     document.body.removeAttribute('style'); document.body.className = 'p12-on';
     document.body.insertBefore(root, document.body.firstChild);
     if (aud) paint();
-    // polaris pulse: 10-second bezel pulse + diagonal glaze on money buttons (served beside this file's folder)
-    if (ME && !window.PP27) {
-      var base = ME.replace(/portal-2027\/portal\.js[^#]*/, '');
-      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = base + 'css/polaris-pulse-2027.css?v=1218i'; pl.setAttribute('data-pp', '1'); document.head.appendChild(pl);
-      var ps = document.createElement('script'); ps.src = base + 'js/polaris-pulse-2027.js?v=1218h';
-      ps.setAttribute('data-brand', brand); ps.defer = true; document.body.appendChild(ps);
-    } else if (window.PP27) window.PP27();
   } catch (err) {
     document.body.classList.add('p12-off');
   }

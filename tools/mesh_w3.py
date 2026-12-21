@@ -29,7 +29,7 @@ GROUPS = [
    (A+"/tools/solar-roofing-5-second-lead-callback/", "Solar and roofing 5-second callback")]),
  ("Research", [
    (A+"/research/2027-home-services-after-hours-call-benchmark/", "After-hours call benchmark for home services"),
-   (I+"/research/2027-5-second-ad-lead-callback-bdc-benchmark/", "5-second ad lead callback benchmark"),
+   (I+"/research/2027-5-second-ad-lead-callback-benchmark/", "5-second ad lead callback benchmark"),
    (C+"/research/2027-chauffeured-fleet-overnight-intake-report/", "Overnight call report for limo fleets")]),
  ("Answers", [
    (A+"/answers/ai-phone-agent-vs-traditional-answering-service/", "AI phone agent vs. answering service"),
@@ -54,7 +54,7 @@ PAGES = {
  "ai100x/google-lsa-missed-call-ranking-fix/index.html": I+"/google-lsa-missed-call-ranking-fix/",
  "ai100x/5-second-lead-callback/index.html": I+"/5-second-lead-callback/",
  "research/2027-home-services-after-hours-call-benchmark/index.html": A+"/research/2027-home-services-after-hours-call-benchmark/",
- "ai100x/research/2027-5-second-ad-lead-callback-bdc-benchmark/index.html": I+"/research/2027-5-second-ad-lead-callback-bdc-benchmark/",
+ "ai100x/research/2027-5-second-ad-lead-callback-benchmark/index.html": I+"/research/2027-5-second-ad-lead-callback-benchmark/",
  "ai100x/answers/ai-phone-room-vs-in-house-appointment-setters/index.html": I+"/answers/ai-phone-room-vs-in-house-appointment-setters/",
 }
 for g in GROUPS:

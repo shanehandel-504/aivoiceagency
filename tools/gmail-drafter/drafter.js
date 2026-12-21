@@ -9,11 +9,13 @@ const ROBOT_LOCAL = /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|notific
 const ROBOT_DOMAINS = /@(?:[a-z0-9-]+\.)*(vercel\.com|github\.com|google\.com|googlemail\.com|accounts\.google\.com|stripe\.com|gohighlevel\.com|leadconnectorhq\.com|msgsndr\.com|cloudflare\.com|namecheap\.com|retellai\.com|elevenlabs\.io|higgsfield\.ai|anthropic\.com|openai\.com|n8n\.io|doppler\.com|linkedin\.com|facebookmail\.com|meta\.com|calendly\.com|zoom\.us|docusign\.net|intuit\.com|paypal\.com|apple\.com|microsoft\.com|amazon\.com|amazonses\.com|sendgrid\.net|mailchimp(app)?\.com|hubspot(email)?\.com|upwork\.com|g2\.com|capterra\.com|bing\.com|yelp\.com)\b/i;
 const HOLD_D = /\b(?:motorcycle|motorbike|car|auto) dealers?(?:hips?)?\b|\bdealerships?\b/i;
 
+// The Gmail trigger hands each header over as its whole line ("Auto-Submitted: no"), so the name in front is taken off first.
+function bare(v, name) { v = String(v || '').trim(); return v.slice(0, name.length).toLowerCase() === name.toLowerCase() && /^\s*:/.test(v.slice(name.length)) ? v.slice(name.length).replace(/^\s*:\s*/, '') : v; }
 function hdr(headers, name) {
   if (!headers) return '';
-  if (Array.isArray(headers)) { const h = headers.find((x) => String(x.name || x.key || '').toLowerCase() === name.toLowerCase()); return h ? String(h.value || '') : ''; }
+  if (Array.isArray(headers)) { const h = headers.find((x) => String(x.name || x.key || '').toLowerCase() === name.toLowerCase()); return h ? bare(h.value, name) : ''; }
   const k = Object.keys(headers).find((x) => x.toLowerCase() === name.toLowerCase());
-  return k ? String(headers[k] || '') : '';
+  return k ? bare(headers[k], name) : '';
 }
 function addrOf(s) { const m = String(s || '').match(/<([^>]+)>/); return (m ? m[1] : String(s || '')).trim().toLowerCase(); }
 function firstName(s) { const n = String(s || '').replace(/<[^>]*>/g, '').replace(/["']/g, '').trim().split(/\s+/)[0] || ''; return /^[A-Za-z][A-Za-z'-]{1,20}$/.test(n) ? n[0].toUpperCase() + n.slice(1).toLowerCase() : ''; }

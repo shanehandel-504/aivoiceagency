@@ -13,29 +13,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = json.loads((ROOT / "assets/video/explainer.json").read_text(encoding="utf-8"))
 B, E = "<!-- XV:PLAYERS -->", "<!-- /XV:PLAYERS -->"
 
-CARD = {
-    "ava": ("Hear what your phone can sound like", "How it gets set up for you",
-            "The first 10 seconds are a scripted call on our recorded line. Then see how we build your AI phone agent. Made with AI."),
-    "aic": ("Hear what your phone can sound like", "How AI Chauffeur gets set up for your fleet",
-            "The first 10 seconds are a scripted call on our recorded line. Then see how we build your fleet's AI phone agent. Made with AI."),
-    "ai100x": ("Consented Callback \u00b7 Seconds After the Form", "How your AI phone room gets set up",
-               "The first 10 seconds are a scripted callback on our recorded line, four seconds after a web form. Then see how we set up your phone room. Made with AI."),
-}
+# Dec 20 2026 (10:58 PM): every word and file name comes from the slot in explainer.json, so a new film needs no edit here.
+LABEL = {"ava": "AI Voice Agency", "aic": "AI Chauffeur", "ai100x": "AI100X"}
 
 CSS = """<style id="xv-css">
-.xv-band{background:#FFFFFF;padding:48px 0;border-top:1px solid #E3E3DE}
+.xv-band{background:#FFFFFF;padding:48px 0;border-top:1px solid #0B0F17}
 .xv-w{max-width:1120px;margin:0 auto;padding:0 16px}
 .xv-band h2{margin:0 0 8px;font-size:clamp(26px,6vw,36px);line-height:1.12;font-weight:800;letter-spacing:-.03em;color:#090A0D}
 .xv-sub{margin:0 0 22px;font-size:16.5px;line-height:1.55;color:#344054;max-width:38em}
 .xv-grid{display:grid;gap:18px}
-.xv{margin:0;background:#FFFFFF;border:1px solid #E3E3DE;border-radius:14px;padding:14px;min-width:0}
-.xv-f{position:relative;aspect-ratio:16/9;background:#090A0D;border-radius:10px;overflow:hidden}
+.xv{margin:0;background:#FFFFFF;border:1px solid #0B0F17;border-radius:6px;padding:14px;min-width:0}
+.xv-f{position:relative;aspect-ratio:16/9;background:#090A0D;border-radius:4px;overflow:hidden}
 .xv-f video{display:block;width:100%;height:100%;object-fit:contain;background:#090A0D}
-.xv-lab{display:inline-block;margin:14px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A82316}
+.xv-lab{display:inline-block;margin:14px 0 0;font-size:15px;font-weight:700;color:#333D4B}
 .xv h3{margin:6px 0 4px;font-size:20px;line-height:1.2;font-weight:700;color:#090A0D}
-.xv p{margin:0;font-size:15px;line-height:1.5;color:#344054}
+.xv p{margin:0;font-size:16px;line-height:1.5;color:#333D4B}
 @media(max-width:767px){.xv-f{aspect-ratio:9/16;max-width:340px;margin:0 auto}}
-@media(min-width:900px){.xv-band{padding:72px 0}.xv-w{padding:0 32px}.xv-grid.xv-3{grid-template-columns:repeat(3,1fr)}.xv-grid.xv-1{max-width:860px}}
+@media(min-width:900px){.xv-band{padding:72px 0}.xv-w{padding:0 32px}.xv-grid.xv-2{grid-template-columns:repeat(2,1fr)}.xv-grid.xv-3{grid-template-columns:repeat(3,1fr)}.xv-grid.xv-1{max-width:860px}}
 </style>"""
 
 JS = """<script>
@@ -43,7 +37,7 @@ JS = """<script>
 var vs=[].slice.call(document.querySelectorAll('video[data-xv]'));
 vs.forEach(function(v){var b=v.getAttribute('data-tall');
 if(tall&&b){var s=v.querySelector('source'),t=v.querySelector('track');v.setAttribute('poster',b+'-poster.jpg');if(s)s.setAttribute('src',b+'.mp4');if(t)t.setAttribute('src',b+'.vtt');v.load()}
-function cc(){try{var tt=v.textTracks&&v.textTracks[0];if(tt)tt.mode='showing'}catch(e){}}
+function cc(){if(v.hasAttribute('data-burned'))return;try{var tt=v.textTracks&&v.textTracks[0];if(tt)tt.mode='showing'}catch(e){}}
 cc();v.addEventListener('loadedmetadata',cc);
 v.addEventListener('play',function(){vs.forEach(function(o){if(o!==v&&!o.paused)o.pause()});[].slice.call(document.querySelectorAll('audio')).forEach(function(a){if(!a.paused)a.pause()})})});
 document.addEventListener('play',function(e){var t=e.target;if(t&&t.tagName==='AUDIO'){vs.forEach(function(o){if(!o.paused)o.pause()})}},true);
@@ -52,17 +46,25 @@ if(k){var v=document.querySelector('video[data-xv="'+k+'"]');if(v){v.scrollIntoV
 </script>"""
 
 
+def local(u):
+    return str(u or "").strip().replace("https://aivoiceagency.ai", "", 1)
+
+
 def fig(brand, page):
-    lab, h3, note = CARD[brand]
-    base = f"/assets/video/{brand}-explainer-30s"
+    s = SRC[brand]
+    h3, secs = s["title"], "".join(c for c in s.get("duration", "") if c.isdigit())
+    tall = f' data-tall="{local(s["mp4"])[:-4]}"' if s.get("mp4") and s.get("mp4Wide") else ""
+    burned = s.get("captions") == "in-picture"  # words already in the film: the track waits for the CC button
+    cc = "" if burned else " default"
+    q = lambda t: str(t).replace("&", "&amp;").replace('"', "&quot;")
     return (f'<figure class="xv" id="xv-{brand}">'
-            f'<div class="xv-f"><video data-xv="{brand}" data-tall="{base}-9x16" playsinline controls preload="metadata" '
-            f'poster="{base}-16x9-poster.jpg" width="1920" height="1080" data-event="play_explainer_{page}_{brand}" '
-            f'aria-label="{h3}. 30-second video with captions.">'
-            f'<source src="{base}-16x9.mp4" type="video/mp4">'
-            f'<track kind="captions" srclang="en" label="English" src="{base}-16x9.vtt" default>'
+            f'<div class="xv-f"><video data-xv="{brand}"{tall}{' data-burned="1"' if burned else ""} playsinline controls preload="metadata" '
+            f'poster="{local(s.get("posterWide") or s["poster"])}" width="1920" height="1080" data-event="play_explainer_{page}_{brand}" '
+            f'aria-label="{q(h3)} {secs}-second video with captions.">'
+            f'<source src="{local(s.get("mp4Wide") or s["mp4"])}" type="video/mp4">'
+            f'<track kind="captions" srclang="en" label="English" src="{local(s.get("vttWide") or s["vtt"])}"{cc}>'
             f'</video></div>'
-            f'<figcaption><span class="xv-lab">{lab}</span><h3>{h3}</h3><p>{note}</p></figcaption></figure>')
+            f'<figcaption><span class="xv-lab">{LABEL[brand]}</span><h3>{q(h3)}</h3><p>{q(s["description"])} {q(s["note"])}</p></figcaption></figure>')
 
 
 def live(brand):
@@ -76,7 +78,7 @@ def block(page, brands, h2, sub):
     brands = [b for b in brands if live(b)]
     if not brands:
         return f"{B}\n{E}\n"
-    cls = "xv-3" if len(brands) > 1 else "xv-1"
+    cls = f"xv-{len(brands)}"
     figs = "".join(fig(b, page) for b in brands)
     return (f'{B}\n{CSS}\n<section class="xv-band" id="setup-videos" aria-labelledby="xvh"><div class="xv-w">'
             f'<h2 id="xvh">{h2}</h2><p class="xv-sub">{sub}</p><div class="xv-grid {cls}">{figs}</div></div></section>\n{JS}\n{E}\n')
@@ -84,11 +86,11 @@ def block(page, brands, h2, sub):
 
 PAGES = {
     # page: (brands, h2, sub, anchor text the block goes in front of)
-    "watch/index.html": (["ava"], "See how it gets set up for you",
-                         "One 30-second video. Tap play. Captions are on.",
+    "watch/index.html": (["ava"], "What is an AI phone agent?",
+                         "One 25-second video. Tap play. Captions are on.",
                          "<!-- ===================== THE THEATER"),
-    "videos/index.html": (["ava", "aic", "ai100x"], "Setup videos",
-                          "Three 30-second videos. Tap play. Captions are on.",
+    "videos/index.html": (["ava", "aic", "ai100x"], "Short videos",
+                          "Tap play. Captions are on.",
                           '<section class="bw" aria-labelledby="sh">'),
 }
 

@@ -61,10 +61,10 @@
     var s = Math.min(330 / Math.max((x1 - x0) * k, 0.02), 185 / Math.max(y1 - y0, 0.02)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     var P = function (p) { return [300 + (p[1] - cx) * k * s, 155 - (p[0] - cy) * s]; };
     var h = '<svg class="sk" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of ' + esc(pts.map(function (p) { return p.name; }).join(', ')) + '"><g stroke="#fff" stroke-width="6"><path d="M-300 70h1200M-300 160h1200M-300 250h1200M90-300v900M230-300v900M370-300v900M510-300v900M-50-300v900M650-300v900"/></g><g stroke="#fff" stroke-width="3"><path d="M-300 115h1200M-300 205h1200M-300 25h1200M-300 295h1200M160-300v900M300-300v900M440-300v900M20-300v900M580-300v900"/></g>';
-    line.forEach(function (l) { var a = P(l[0]), b = P(l[1]); h += '<path d="M' + a.map(Math.round) + 'Q' + Math.round((a[0] + b[0]) / 2 + 14) + ',' + Math.round((a[1] + b[1]) / 2 - 14) + ' ' + b.map(Math.round) + '" fill="none" stroke="#090B0F" stroke-width="' + (l[2] ? 6 : 2) + '"' + (l[2] ? '' : ' stroke-dasharray="5 6"') + ' stroke-linecap="round"/>'; });
+    line.forEach(function (l) { var a = P(l[0]), b = P(l[1]); h += '<path d="M' + a.map(Math.round) + 'Q' + Math.round((a[0] + b[0]) / 2 + 14) + ',' + Math.round((a[1] + b[1]) / 2 - 14) + ' ' + b.map(Math.round) + '" fill="none" stroke="#0B0F17" stroke-width="' + (l[2] ? 6 : 2) + '"' + (l[2] ? '' : ' stroke-dasharray="5 6"') + ' stroke-linecap="round"/>'; });
     pts.forEach(function (p) {
       var q = P(p.at), w = p.name.length * 10 + 22, x = Math.max(70 + w / 2, Math.min(530 - w / 2, q[0])), up = p.you ? -42 : 12;
-      h += '<circle cx="' + Math.round(q[0]) + '" cy="' + Math.round(q[1]) + '" r="8" fill="' + (p.you ? '#D91E18' : '#090B0F') + '" stroke="#fff" stroke-width="3"/><rect x="' + Math.round(x - w / 2) + '" y="' + Math.round(q[1] + up) + '" width="' + Math.round(w) + '" height="29" rx="14" fill="#090B0F"/><text x="' + Math.round(x) + '" y="' + Math.round(q[1] + up + 20) + '" fill="#fff" font-size="17" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">' + esc(p.name) + '</text>';
+      h += '<circle cx="' + Math.round(q[0]) + '" cy="' + Math.round(q[1]) + '" r="8" fill="' + (p.you ? (AIC ? '#B8862D' : X ? '#0046E5' : '#D92D20') : '#0B0F17') + '" stroke="#fff" stroke-width="3"/><rect x="' + Math.round(x - w / 2) + '" y="' + Math.round(q[1] + up) + '" width="' + Math.round(w) + '" height="29" rx="14" fill="#0B0F17"/><text x="' + Math.round(x) + '" y="' + Math.round(q[1] + up + 20) + '" fill="#fff" font-size="17" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">' + esc(p.name) + '</text>';
     });
     $('.qtd-sk').innerHTML = h + '</svg>';
   }
@@ -105,8 +105,8 @@
       v.pts.forEach(function (p) { var d = document.createElement('div'); d.className = 'qtd-pin' + (p.you ? ' you' : ''); d.textContent = p.name; if (p.you && !AIC) d.style.transform = 'translateY(-30px)'; if (p.name === 'Milwaukee') d.style.transform = 'translate(38px,6px)'; var at = { lat: p.at[0], lng: p.at[1] }; box.extend(at); G.bits.push(new K.AdvancedMarkerElement({ map: G.map, position: at, content: d, title: p.name })); });
       if (v.path) {
         v.path.forEach(function (q) { box.extend(q); });
-        G.bits.push(new M.Polyline({ map: G.map, path: v.path, strokeColor: '#090B0F', strokeWeight: 9, strokeOpacity: 0.9 }));
-        var ln = new M.Polyline({ map: G.map, path: [], strokeColor: AIC ? '#FBBF24' : X ? '#00E5FF' : '#FF5E7E', strokeWeight: 5 }); G.bits.push(ln);
+        G.bits.push(new M.Polyline({ map: G.map, path: v.path, strokeColor: '#0B0F17', strokeWeight: 9, strokeOpacity: 0.9 }));
+        var ln = new M.Polyline({ map: G.map, path: [], strokeColor: AIC ? '#B8862D' : X ? '#5C86F5' : '#D92D20', strokeWeight: 5 }); G.bits.push(ln);
         if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) ln.setPath(v.path);
         else { var t0 = performance.now(); (function grow(t) { var k = Math.min(1, Math.max(0, t - t0) / 700); ln.setPath(v.path.slice(0, Math.max(2, Math.ceil(v.path.length * k)))); if (k < 1 && v === view) requestAnimationFrame(grow); })(t0); }
       }
@@ -144,7 +144,7 @@
     var n = d.rows[0]; badge.innerHTML = 'Closest: ' + esc(n.name) + ' · ' + (d.live ? '' : 'about ') + n.mi + ' mi';
     cards.innerHTML = d.rows.map(function (r, i) {
       var z = Number(r.mi) <= ZONE;
-      return card(i ? '' : ' top', esc(r.name), (d.live ? '' : 'about ') + r.mi + ' mi · ' + mins(r.min), [(z ? '<span class="inz">Inside Zone</span>' : 'Outside the ' + ZONE + '-mile zone') + (i ? '' : ' · Offered first · Ready to book'), !i && d.traffic ? 'Drive time includes live traffic.' : '', !i ? wxLine(d) : '']);
+      return card(i ? '' : ' top', esc(r.name), (d.live ? '' : 'about ') + r.mi + ' mi · ' + mins(r.min), [z ? '<span class="inz">Inside Zone</span>' + (i ? '' : ' · Offered first · Ready to book') : 'Outside the ' + ZONE + '-mile zone', !i && !z ? 'Level 2 · Live Transfer With a 10-Second Heads-Up. Your team takes the caller and quotes the trip.' : '', !i && d.traffic ? 'Drive time includes live traffic.' : '', !i ? wxLine(d) : '']);
     }).join('');
     source(d); if (roof) { roof.hidden = !d.addr; roof.lastChild.textContent = ''; }
   }
@@ -259,19 +259,3 @@
     io.observe($('.qtd-map'));
   }
 });
-
-/* Google colors flip (html.ge-live only): the voice orb sits in the hero and the Ask box and follows what the visitor does. */
-(function () {
-  'use strict';
-  var H = document.documentElement; if (!H.classList.contains('ge-live')) return;
-  function orb(host, before, size) { if (!host || !before) return null; var o = document.createElement('span'); o.className = 'ge-orb'; o.style.cssText = '--orb:' + size + 'px;margin:0 0 14px'; o.setAttribute('aria-hidden', 'true'); before.parentNode.insertBefore(o, before); host.setAttribute('data-ge-state', 'idle'); return host; }
-  var hero = document.querySelector('.hero') || document.getElementById('offer'), ask = document.getElementById('ask'), dock = document.querySelector('[data-qtd]');
-  orb(hero, hero && hero.querySelector('h1'), 64);
-  var box = ask && ask.querySelector('textarea,input[type=text],input:not([type])'); if (box) orb(ask, ask.querySelector('h2,h3') || box, 48);
-  if (ask && box) {
-    var calm = 0, set = function (s, ms) { clearTimeout(calm); ask.setAttribute('data-ge-state', s); if (ms) calm = setTimeout(function () { ask.setAttribute('data-ge-state', 'idle'); }, ms); };
-    box.addEventListener('input', function () { set('gather', 1600); });
-    ask.addEventListener('submit', function () { set('lookup', 3500); }, true);
-  }
-  if (hero && dock && window.MutationObserver) new MutationObserver(function () { var s = dock.getAttribute('data-ge-state'); hero.setAttribute('data-ge-state', s); if (s === 'booked') setTimeout(function () { hero.setAttribute('data-ge-state', 'idle'); }, 6000); }).observe(dock, { attributes: true, attributeFilter: ['data-ge-state'] });
-})();

@@ -20,9 +20,8 @@ async function ingest(f, req, body) {
   if (!ingestOk(req)) return { code: 401, body: { ok: false, reason: 'unauthorized' } };
   const row = clean(body);
   if (!row.from) return { code: 400, body: { ok: false, reason: 'empty' } };
-  const cur = await store.load(f);
-  const stored = await store.save(f, [row].concat(cur.list.filter(x => !(x.call === row.call && x.from === row.from && x.to === row.to))));
-  return { code: 200, body: { ok: true, stored } };
+  const w = await store.change(f, list => [row].concat(list.filter(x => !(x.call === row.call && x.from === row.from && x.to === row.to))));
+  return w.ok ? { code: 200, body: { ok: true, stored: w.stored } } : { code: 503, body: { ok: false, reason: w.reason } };
 }
 async function feed(f) { const c = await store.load(f); return { ok: true, stored: c.stored, items: c.list.slice(0, 30) }; }
 module.exports = { ingest, feed, clean };
