@@ -5,6 +5,8 @@
 // $0 by default: with no GOOGLE_MAPS_SERVER_KEY set it never calls Google and
 // answers from built-in presets. With a key it calls only:
 //   Routes API computeRoutes (TRAFFIC_UNAWARE, 3-field mask)  -> Essentials SKU
+//   the same call with traffic=1 (Quick-Trips dock, Dec 20 2026: TRAFFIC_AWARE)  -> own sub-cap of 150 a day, always inside
+//   the 300 route cap (150 x 30 = 4,500 a month < 5,000 free). Past it the answer is the typical drive time.
 //   Address Validation (zone mode only)                       -> one call per check
 // Guards: origin allow-list, 15 live checks per IP per hour (per server instance),
 // 120-character inputs, an in-code daily breaker per Pacific day (CAPS, in Google
@@ -17,7 +19,9 @@ const hits = new Map();
 // Daily $0 breaker: 300 x 30 = 9,000 route calls a month (< 10,000 free Essentials),
 // 160 x 30 = 4,800 address checks a month (< 5,000 free Pro). Over the cap -> 429, no Google call.
 const CAPS = { routes: 300, validate: 160 };
-const usage = { day: '', routes: 0, validate: 0 };
+const TRAFFIC_CAP = 150;
+const usage = { day: '', routes: 0, validate: 0, traffic: 0 };
+const memo = new Map(); // quick-trip answers, ten minutes per warm instance
 function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
 // Dec 20 2026: the daily count is shared across instances through the same Upstash REST pattern as
 // api/google-pro-suite.js (KV_REST_API_URL + KV_REST_API_TOKEN). Without KV it falls back to this instance's memory.
@@ -37,12 +41,13 @@ async function kvIncr(name, units) {
 }
 async function take(need) {
   const d = pacificDay();
-  if (usage.day !== d) { usage.day = d; usage.routes = 0; usage.validate = 0; }
-  for (const k of Object.keys(need)) if (usage[k] + need[k] > CAPS[k]) return false; // this instance alone is at the cap
+  if (usage.day !== d) { usage.day = d; usage.routes = 0; usage.validate = 0; usage.traffic = 0; }
+  const cap = k => (k === 'traffic' ? TRAFFIC_CAP : CAPS[k]);
+  for (const k of Object.keys(need)) if (usage[k] + need[k] > cap(k)) return false; // this instance alone is at the cap
   for (const k of Object.keys(need)) usage[k] += need[k];
   for (const k of Object.keys(need)) {
     const shared = await kvIncr('ava_mquote:' + d + ':' + k, need[k]);
-    if (shared !== null && shared > CAPS[k]) return false;
+    if (shared !== null && shared > cap(k)) return false;
   }
   return true;
 }
@@ -88,15 +93,21 @@ function limited(ip) {
 
 function clean(v) { return String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120); }
 
-async function route(key, from, to) {
+// "43.0389,-87.9065" (a phone's own location, sent after the visitor taps the button) goes to Google as a point, not as text.
+function point(v) {
+  const m = /^(-?\d{1,2}(?:\.\d{1,6})?),\s*(-?\d{1,3}(?:\.\d{1,6})?)$/.exec(v);
+  return m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 ? { location: { latLng: { latitude: +m[1], longitude: +m[2] } } } : { address: v };
+}
+
+async function route(key, from, to, traffic) {
   const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Goog-Api-Key': key,
-      'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline'
+      'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline' + (traffic ? ',routes.staticDuration' : '')
     },
-    body: JSON.stringify({ origin: { address: from }, destination: { address: to }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', units: 'IMPERIAL' })
+    body: JSON.stringify({ origin: point(from), destination: point(to), travelMode: 'DRIVE', routingPreference: traffic ? 'TRAFFIC_AWARE' : 'TRAFFIC_UNAWARE', units: 'IMPERIAL' })
   });
   if (!r.ok) throw new Error('route ' + r.status);
   const j = await r.json();
@@ -105,6 +116,7 @@ async function route(key, from, to) {
   return {
     miles: Math.round((x.distanceMeters || 0) / 1609.344),
     minutes: Math.max(1, Math.round(parseInt(String(x.duration || '0').replace('s', ''), 10) / 60)),
+    typical: x.staticDuration ? Math.max(1, Math.round(parseInt(x.staticDuration, 10) / 60)) : undefined,
     polyline: x.polyline && x.polyline.encodedPolyline
   };
 }
@@ -156,6 +168,8 @@ module.exports = async (req, res) => {
 
   if (!key) return res.status(200).json({ ok: false, reason: 'presets-only' });
   if (!origin) return res.status(403).json({ ok: false, reason: 'origin' });
+  const mk = mode + '|' + clean(q.from).toLowerCase() + '|' + clean(q.to).toLowerCase();
+  if (mode === 'trip' && q.traffic) { const m = memo.get(mk); if (m && Date.now() - m.t < 600000) return res.status(200).json(Object.assign({}, m.v, { cached: true })); }
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) return res.status(429).json({ ok: false, reason: 'rate' });
   // Dec 20 2026: required inputs are checked BEFORE take(), so a bad request never spends a daily unit.
@@ -165,8 +179,14 @@ module.exports = async (req, res) => {
 
   try {
     if (mode === 'trip') {
-      const r = await route(key, from, to);
-      return res.status(200).json({ ok: true, mode, live: true, from, to, miles: r.miles, minutes: r.minutes, polyline: r.polyline, quote: quote(r.miles) });
+      const traffic = !!q.traffic && await take({ traffic: 1 });
+      const r = await route(key, from, to, traffic);
+      const out = { ok: true, mode, live: true, from, to, miles: r.miles, minutes: r.minutes, polyline: r.polyline, quote: quote(r.miles) };
+      if (q.traffic) {
+        out.traffic = traffic; if (r.typical) out.typical = r.typical;
+        if (memo.size > 300) memo.clear(); memo.set(mk, { t: Date.now(), v: out });
+      }
+      return res.status(200).json(out);
     }
     const v = await validate(key, addr);
     if (!v.verified) return res.status(200).json({ ok: true, mode, live: true, addr, formatted: v.formatted, verified: false });

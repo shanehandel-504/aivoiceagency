@@ -1,4 +1,4 @@
-/* Post-call page · v13 Dec 19 2026 (Screen 1: recording first, every word in one drawer, only real highlights,
+/* Post-call page · v14 Dec 20 2026 (map and quick-trip card under the recording) · v13 Dec 19 2026 (Screen 1: recording first, every word in one drawer, only real highlights,
    two actions, studio explainer slot that shows itself when a real .mp4 lands; Dec 19 2026: 9:16 on phones, 16:9 wider, captions track, AI note). Was v12 Dec 15 2026. One file for /your-call/ (AVA), /trip/ (AI Chauffeur), /your-plan/ (AI100X).
    Reads what the page already carries (recording, transcript, trip details, <script id="mp-data">) and builds
    <div id="p12">: four full-width solid bands.
@@ -136,6 +136,51 @@
       });
       add(acc, ab, tx); card.appendChild(acc);
     }
+    // v14 (Dec 20 2026) · Live Call Map & Quick-Trip Card: the route from this call, or one tap to check an address. The map loads only on a tap.
+    var mc = el('div', 'card mcard');
+    try {
+      var gm = function () { var s = el('span', '', 'Google Maps'); s.setAttribute('translate', 'no'); return s; };
+      var u = function (v) { return encodeURIComponent(String(v).slice(0, 160)); };
+      var tap = function (tag, cls, ev, parts) { var a = el(tag, cls); if (tag === 'a') { a.target = '_blank'; a.rel = 'noopener'; } else a.type = 'button'; a.setAttribute('data-event', ev); parts.forEach(function (p) { a.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); }); return a; };
+      var shown = el('div', 'mc-map'); shown.hidden = true;
+      var frame = function (q, name) { shown.textContent = ''; var f = document.createElement('iframe'); f.src = 'https://maps.google.com/maps?output=embed&' + q; f.title = name; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer'; f.allow = 'fullscreen'; shown.appendChild(f); shown.hidden = false; };
+      var dirs = function (a, z) { return 'https://www.google.com/maps/dir/?api=1&origin=' + u(a) + '&destination=' + u(z); };
+      add(mc, el('h2', 'mc-h', 'Live Call Map & Quick Trips'));
+      if (from && to) {
+        add(mc, el('p', 'mc-r', from + ' \u2192 ' + to), miles ? el('p', 'mc-n', miles + (/mi/i.test(miles) ? '' : ' miles')) : null);
+        var sm = tap('button', 'mc-go', 'textpage_show_map', ['Show the Route on ', gm()]);
+        sm.addEventListener('click', function () { frame('saddr=' + u(from) + '&daddr=' + u(to), 'Route map'); sm.hidden = true; });
+        var dr = tap('a', 'mc-2', 'textpage_open_directions', ['Get Directions']); dr.href = dirs(from, to);
+        add(mc, sm, shown, dr);
+      } else {
+        var mf = el('form', 'mc-f'); mf.noValidate = true;
+        var ml = el('label', '', 'Your business address, city or ZIP'); var mi = el('input'); mi.type = 'text'; mi.maxLength = 120; mi.autocomplete = 'street-address'; ml.appendChild(mi);
+        var mb = tap('button', 'mc-go', 'textpage_check_address', ['Check Your Business Address & Nearest Hubs on ', gm()]); mb.type = 'submit';
+        var mm = el('p', 'mc-n'); mm.setAttribute('aria-live', 'polite');
+        var hub = el('div', 'mc-hubs'); hub.hidden = true;
+        mf.addEventListener('submit', function (ev) {
+          ev.preventDefault(); var a = mi.value.trim(); if (a.length < 3) { mm.textContent = 'Type an address, city or ZIP.'; mi.focus(); return; }
+          mm.textContent = ''; frame('q=' + u(a), 'Map of the address you typed'); hub.textContent = '';
+          hub.appendChild(el('p', 'mc-n', 'Tap a hub for live miles and drive time:'));
+          (TRIP ? ['Milwaukee Mitchell Airport', 'O\u2019Hare Airport', 'Sky Harbor Airport'] : ['West Bend, WI', 'Waukesha, WI', 'Milwaukee, WI', 'Fond du Lac, WI']).forEach(function (h) { var x = tap('a', 'mc-2', 'textpage_hub', [h.replace(', WI', '')]); x.href = dirs(a, h); hub.appendChild(x); });
+          hub.hidden = false;
+        });
+        add(mf, ml, mb, mm); add(mc, mf, shown, hub);
+      }
+      // checks the agent ran while the call was live; nothing shows when there were none
+      if (code && !/^PREVIEW/.test(code)) setTimeout(function () {
+        fetch('https://aivoiceagency.ai/live-checks?c=' + u(code)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          var L = ((j && j.checks) || []).slice(0, 6); if (!L.length) return;
+          var ul2 = el('ul', 'take mc-l');
+          L.forEach(function (c) {
+            var t = [c.to || c.hub ? [c.from, c.to || c.hub].filter(Boolean).join(' \u2192 ') : c.from];
+            if (c.miles) t.push(c.miles + ' miles'); if (c.minutes) t.push(c.minutes + ' min' + (c.traffic ? ' in live traffic' : '')); if (c.weather) t.push(c.weather);
+            ul2.appendChild(el('li', '', t.filter(Boolean).join(' \u00b7 ')));
+          });
+          add(mc, el('p', 'hl-h', 'Live Google Checks Run During This Call'), ul2);
+        }).catch(function () {});
+      }, 1200);
+    } catch (e) { mc.hidden = true; }
     // v13 · two actions: book the Discovery Call, or call the line live (a real phone call, works on every phone)
     var ff = el('div', 'ff');
     var ffh = el('h2', 'ff-h', 'Ready for Your Own?');
@@ -165,7 +210,7 @@
         xv.hidden = false;
       }, function () {});
     } catch (e) {}
-    var col = el('div', 'col'); add(col, card, ff, xv);
+    var col = el('div', 'col'); add(col, card, mc, ff, xv);
     var g1 = el('div', 'g1'); add(g1, intro, col);
     add(w1, bar, g1); b1.appendChild(w1);
 
