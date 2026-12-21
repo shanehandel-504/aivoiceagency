@@ -91,8 +91,11 @@ function device(ua) {
 // Dec 20 2026: AI answer engines that send visitors. Bucketed by referrer host or utm_source.
 const AI_REF = [['ChatGPT', /(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com)$/], ['Perplexity', /(^|\.)perplexity\.ai$/],
   ['Gemini', /^gemini\.google\.com$/], ['Claude', /(^|\.)claude\.ai$/], ['Copilot', /^copilot\.microsoft\.com$/]];
+// utm_source also arrives as the bare name ("chatgpt"), for example on our own links into /book.
+const AI_NAME = { chatgpt: 'ChatGPT', openai: 'ChatGPT', perplexity: 'Perplexity', gemini: 'Gemini', claude: 'Claude', copilot: 'Copilot' };
 function aiOf(ref, src) {
-  const h = String(ref || ''), s = String(src || '');
+  const h = String(ref || '').toLowerCase(), s = String(src || '').trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(AI_NAME, s)) return AI_NAME[s];
   for (const [name, re] of AI_REF) { if (re.test(h) || re.test(s)) return name; }
   return '';
 }

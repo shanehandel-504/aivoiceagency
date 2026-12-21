@@ -183,9 +183,13 @@ const BARE = /\s*\((https?:\/\/[^)\s]+)\)/g;
 function parse(text) {
   const segments = []; // { line, text }
   const links = [];    // { line, url }
+  let inEntity = false;
   text.split(/\r?\n/).forEach((raw, idx) => {
     const line = idx + 1;
     let s = raw.trim();
+    // the entity section names look-alike sites; it is a statement of who is who, not a page quote
+    if (/^## /.test(s)) inEntity = /^## Entity disambiguation/i.test(s);
+    if (inEntity) return;
     if (!s || s.startsWith('#') || /^Last reviewed:/i.test(s)) return;
     s = s.replace(/^([-*>]\s+)+/, '');
     s = s.replace(LINK, (_, label, url) => {

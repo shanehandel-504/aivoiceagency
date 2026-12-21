@@ -232,7 +232,6 @@ button,input{font:inherit;color:inherit}
 }
 </style>
 <script src="/js/visit-pulse.js?v=20261218a" async></script>
-<link rel="stylesheet" href="/assets/css/polaris-pulse-2027.css?v=1218i" data-pp="1">
 </head>
 <body data-session-min="3">
 <header class="bar">
@@ -651,7 +650,7 @@ button,input{font:inherit;color:inherit}
             var m = /(\d+):(\d+):(\d+(?:\.\d+)?)\s*-->/.exec(blk); if (!m) return;
             var at = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]);
             var words = blk.split('\n').filter(function (l) { return l && l.indexOf('-->') === -1 && !/^\d+$/.test(l); }).join(' ').replace(/[{}]/g, '');
-            if (words) cues.push([at, (at < 10 ? 'Recorded call · ' : '') + words]);
+            if (words) cues.push([at, words]);
           });
           if (cues.length) { cues[0][0] = 0; CUES = cues; cueAt = -1; }
         }, function () {});
@@ -932,6 +931,5 @@ button,input{font:inherit;color:inherit}
 })();
 </script>
 <script src="/assets/js/prospect-webcall.js?v=pwc5" defer></script>
-<script src="/assets/js/polaris-pulse-2027.js?v=1218h" defer></script>
 </body>
 </html>

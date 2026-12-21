@@ -162,8 +162,8 @@
   var visitTimer = 0, seenRooms = null;
   function stopPulse() { clearInterval(pulseTimer); pulseTimer = 0; clearInterval(visitTimer); visitTimer = 0; }
   function startPulse() {
-    stopPulse(); loadPulse(); loadVisits(); loadChecks();
-    pulseTimer = setInterval(function () { if (!document.hidden) { loadPulse(); loadChecks(); } }, 60000);
+    stopPulse(); loadPulse(); loadVisits(); loadChecks(); loadInbox();
+    pulseTimer = setInterval(function () { if (!document.hidden) { loadPulse(); loadChecks(); loadInbox(); } }, 60000);
     visitTimer = setInterval(function () { if (!document.hidden) loadVisits(); }, 20000);
   }
   /* ---------- Pulse · LIVE VISITOR & ROOM OPENS (first-party, /api/hq?op=visits) ---------- */

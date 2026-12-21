@@ -150,3 +150,27 @@ html[data-t27] .workflow-proof-card-body{color:#1F2937}
 html[data-t27] .cx-tab[aria-selected="true"]{color:#FFFFFF;background:#090A0D;border-color:#090A0D}
 html[data-t27] :is(.btn-secondary,.tier-cta){display:inline-flex;align-items:center;min-height:44px}
 html[data-t27] body.backstage:not(:has(.bs-callbar)){padding-bottom:0}
+
+/* Setup comparison table (.pp-cmp, /pricing) · Dec 20 2026: kept here, in a linked file, so a page rebuild cannot drop it.
+   Wide screens: a table. Phones: one card per row, each cell named by its data-label. */
+.pp-cmp-wrap{overflow-x:auto;border:1px solid #0B0F17;background:#FFFFFF}
+.pp-cmp{width:100%;min-width:640px;border-collapse:collapse;font-size:16px;line-height:1.45;color:#0B0F17}
+.pp-cmp caption{padding:14px 16px;text-align:left;font-weight:700;color:#0B0F17}
+.pp-cmp :is(th,td){padding:14px 16px;border-top:1px solid #C9CFD8;text-align:left;vertical-align:top;color:#333D4B}
+.pp-cmp :is(thead th,tbody th,td:last-child){color:#0B0F17;font-weight:700}
+.pp-cmp thead th{background:#F4F6F9}
+.pp-cmp tbody th{width:22%}
+.pp-cmp :is(td,thead th):last-child{border-left:3px solid #D92D20}
+.pp-cmp-q{margin:28px 0 8px;font-size:20px;font-weight:700}
+.pp-cmp-a{font-size:17px;line-height:1.55;max-width:70ch}
+@media (max-width:767.98px){
+  .pp-cmp-wrap{overflow-x:visible}
+  .pp-cmp{min-width:0}
+  .pp-cmp,.pp-cmp :is(caption,tbody,tr,th,td){display:block;width:auto}
+  .pp-cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .pp-cmp tbody tr{border-top:1px solid #0B0F17;padding:6px 0 10px}
+  .pp-cmp tbody th{width:auto;border-top:0;padding:12px 16px 4px;font-size:18px}
+  .pp-cmp td{border-top:0;padding:8px 16px}
+  .pp-cmp td:last-child{margin-left:16px;padding-left:13px}
+  .pp-cmp td::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:14px;font-weight:600;color:#333D4B}
+}

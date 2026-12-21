@@ -613,6 +613,19 @@
       btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace('Pause', 'Play'));
     }
     btn.addEventListener('click', function () { audio.paused ? play() : stop(); });
+    audio.addEventListener('pause', function () { if (clip.classList.contains('is-playing')) stop(); });
     players.push({ stop: stop });
   });
+})();
+
+/* ============================================================
+   ONE CALL AT A TIME (Dec 20 2026). Any player on the page, in any
+   section (/watch clips and the fleet call, /videos), pauses the rest.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__oneCall) return; window.__oneCall = 1;
+  document.addEventListener('play', function (e) {
+    [].forEach.call(document.querySelectorAll('audio,video'), function (m) { if (m !== e.target && !m.paused && !m.muted) m.pause(); });
+  }, true);
 })();

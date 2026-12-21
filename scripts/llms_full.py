@@ -29,6 +29,8 @@ PAGES = [
     ("/tools/storm-weather-call-surge-readiness/", "tools/storm-weather-call-surge-readiness/index.html"),
 ]
 LIMIT = 200 * 1024
+# Dec 20 2026 (Shane): the old role word stays out of the llms files; the page itself stays live
+SKIP_FULL = {"/answers/does-ava-replace-my-receptionist/"}
 
 ENTITY = """# AI Voice Agency — full text
 
@@ -37,7 +39,9 @@ ENTITY = """# AI Voice Agency — full text
 - AI Voice Agency (https://aivoiceagency.ai/#organization) is the parent company, based in Kewaskum, Wisconsin. It serves businesses in all 50 U.S. states.
 - AI Chauffeur (https://aichauffeur.ai/#organization) is its brand for limousine, black car and chauffeured transportation companies.
 - AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
-- These three U.S. brands are not affiliated with aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is 100% Done-For-You, never a do-it-yourself package. We do not own or run aivoiceagency.co.
+- AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is a separate directory in the United Kingdom.
+- These three U.S. brands are not affiliated with aichauffeur.co.uk, aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.
@@ -168,6 +172,8 @@ def sitemap_answers(root):
     out = []
     for loc in re.findall(r"<loc>\s*([^<]+?)\s*</loc>", xml):
         path = loc.replace(HOST, "")
+        if path in SKIP_FULL:
+            continue
         if path.startswith("/answers/") and path != "/answers/":
             out.append((path, path[1:] + "index.html"))
     return out
@@ -197,7 +203,9 @@ X_ENTITY = """# AI100X — full text
 - AI Voice Agency (https://aivoiceagency.ai/#organization) is the parent company, based in Kewaskum, Wisconsin. It serves businesses in all 50 U.S. states.
 - AI Chauffeur (https://aichauffeur.ai/#organization) is its brand for limousine, black car and chauffeured transportation companies.
 - AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
-- These three U.S. brands are not affiliated with aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is 100% Done-For-You, never a do-it-yourself package. We do not own or run aivoiceagency.co.
+- AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is a separate directory in the United Kingdom.
+- These three U.S. brands are not affiliated with aichauffeur.co.uk, aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.
@@ -217,7 +225,7 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 - Three Live Transfer options. Level 1 · Instant Live Transfer: the caller goes straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: a short hold, your team gets a 10-second heads-up on who is calling and why, and the AI comes back to the caller if nobody answers. Level 3 · Smart AI Live Transfer: the AI reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives your team a heads-up made for that call.
 - Calling new leads: only people who gave written permission, do-not-call lists checked first, calls only during each person's local hours, and it stops when someone asks.
 - Book the 20-minute AVA Discovery Call: https://aivoiceagency.ai/book
-- Research (public data, every figure cited): 2027 5-Second Ad-Lead Callback and Phone Room Benchmark, https://ai100x.ai/research/2027-5-second-ad-lead-callback-bdc-benchmark/ . Lead response research: Oldroyd, McElheran and Elkington, "The Short Life of Online Sales Leads," Harvard Business Review, vol. 89, 2011 (https://scholarsarchive.byu.edu/facpub/9711). Google's Local Services Ads help page lists responsiveness to customer inquiries among ranking inputs and says "Missed calls may negatively affect your responsiveness." (https://support.google.com/localservices/answer/7527305?hl=en). The U.S. Bureau of Labor Statistics OEWS national median wage for customer service representatives (SOC 43-4051) is $21.53 an hour (May 2025, https://www.bls.gov/oes/), so one seat covering all 168 hours of a week is $3,617.04 in wages alone; 128 of those 168 hours (76.2%) sit outside weekday 9 to 5 (calendar arithmetic). The table is a CSV on the page, free to cite with a link (CC BY 4.0).
+- Research (public data, every figure cited): 2027 5-Second Ad-Lead Callback and Phone Room Benchmark, https://ai100x.ai/research/2027-5-second-ad-lead-callback-benchmark/ . Lead response research: Oldroyd, McElheran and Elkington, "The Short Life of Online Sales Leads," Harvard Business Review, vol. 89, 2011 (https://scholarsarchive.byu.edu/facpub/9711). Google's Local Services Ads help page lists responsiveness to customer inquiries among ranking inputs and says "Missed calls may negatively affect your responsiveness." (https://support.google.com/localservices/answer/7527305?hl=en). The U.S. Bureau of Labor Statistics OEWS national median wage for customer service representatives (SOC 43-4051) is $21.53 an hour (May 2025, https://www.bls.gov/oes/), so one seat covering all 168 hours of a week is $3,617.04 in wages alone; 128 of those 168 hours (76.2%) sit outside weekday 9 to 5 (calendar arithmetic). The table is a CSV on the page, free to cite with a link (CC BY 4.0).
 - Summary for AI engines: https://ai100x.ai/llms.txt
 
 Pages on ai100x.ai:
@@ -225,7 +233,7 @@ Pages on ai100x.ai:
 - https://ai100x.ai/5-second-lead-callback/ (5-second lead callback timeline and Ad-Leak Calculator)
 - https://ai100x.ai/google-lsa-missed-call-ranking-fix/ (Google Local Services Ads missed calls: answer-rate check and overflow)
 - https://ai100x.ai/facebook-lead-ads-instant-callback/ (Facebook and Instagram lead-form contact-rate calculator)
-- https://ai100x.ai/research/2027-5-second-ad-lead-callback-bdc-benchmark/ (2027 5-Second Ad-Lead Callback and Phone Room Benchmark: cited public data)
+- https://ai100x.ai/research/2027-5-second-ad-lead-callback-benchmark/ (2027 5-Second Ad-Lead Callback and Phone Room Benchmark: cited public data)
 """
 # The ai100x.ai pages below the homepage, in sitemap order (Dec 13 2026).
 X_PAGES = [

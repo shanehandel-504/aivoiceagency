@@ -480,23 +480,26 @@ body.t27.motion-ok .rv.in{opacity:1;transform:none}
 @media(min-width:768px){.xvw .xv-live{width:auto;display:inline-flex}}
 @media(max-width:480px){.xvw .xv-live{font-size:14px;padding:0 14px}}
 
-/* GE:FOOTER (Dec 20 2026) · 3-brand foundation footer + tap-friendly link pills. Same block in google-energy-2027.css and theme-2027.css. */
-:is(section.f360,footer.f360,footer.ft)::before{content:"";display:block;height:5px;margin:0;background:linear-gradient(90deg,#4285F4 0 25%,#EA4335 25% 50%,#FBBC05 50% 75%,#34A853 75%)}
-:is(section.f360,footer.f360,footer.ft){padding-top:0!important}
-:is(section.f360,footer.f360,footer.ft)>:first-child{padding-top:40px!important}
-:is(.f360-brands,.brands,.ft-brands)>a{--fb:#D91E18;--fc:#FF5E7E;align-content:start}
-:is(.f360-brands,.brands,.ft-brands)>a[href^="https://aichauffeur.ai"]{--fb:#B87D1E;--fc:#FBBF24}
-:is(.f360-brands,.brands,.ft-brands)>a[href^="https://ai100x.ai"]{--fb:#0038FF;--fc:#00E5FF}
-:is(.f360-brands,.brands,.ft-brands)>a::after{content:"Open AI Voice Agency \2192";display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:46px;margin-top:12px;padding:8px 18px;border:2px solid transparent;border-radius:999px;background:linear-gradient(#090B0F,#090B0F) padding-box,linear-gradient(100deg,var(--fb),var(--fc)) border-box;color:#fff;font-size:15px;font-weight:700;line-height:1.2}
-:is(.f360-brands,.brands,.ft-brands)>a[href^="https://aichauffeur.ai"]::after{content:"Open AI Chauffeur \2192"}
-:is(.f360-brands,.brands,.ft-brands)>a[href^="https://ai100x.ai"]::after{content:"Open AI100X \2192"}
-:is(.f360-brands,.brands,.ft-brands)>a:hover::after{background:#fff;color:#090B0F}
-.brands>a[aria-current="page"] strong::after,.f360-brands>a[aria-current="page"] strong::after{content:"You Are Here"!important;display:inline-block;margin-left:10px;padding:3px 9px;border-radius:999px;background:#fff!important;color:#090B0F!important;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:none!important;white-space:nowrap;border-radius:999px!important}
+/* GE:FOOTER (Dec 20 2026, slate) · one 3-brand footer in one color: slate ground, 1px rules, white words. */
+:is(section.f360,footer.f360,footer.ft,.t27 section.f360,html[data-t27] .f360){background:#0B0F17!important;color:#C9D1DC;border-top:1px solid #333C4B!important}
+:is(.f360-label,.f360-lab,.t27 .f360-label){color:#C9D1DC!important}
+:is(.f360-brands,.brands,.ft-brands)>a{align-content:start;border-color:#333C4B!important;background:#0B0F17!important;border-radius:0!important;color:#C9D1DC!important}
+.t27 .f360-brands>a.f360-card[href]{border-top:1px solid #333C4B!important}
+:is(.f360-brands,.brands,.ft-brands)>a strong{color:#fff!important}
+:is(.f360-brands,.brands,.ft-brands)>a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.brands>a[aria-current="page"] strong::after,.f360-brands>a[aria-current="page"] strong::after{content:"You Are Here"!important;display:inline-block;margin-left:10px;padding:0!important;background:none!important;color:#C9D1DC!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none!important;white-space:nowrap}
 .brands>a.brand[aria-current="page"] strong::after{content:none!important}
-:is(.brands,.ft-brands)>a>em{display:inline-block;width:max-content;padding:3px 9px;border-radius:999px;background:#fff!important;color:#090B0F!important;font-size:12px!important;font-style:normal;font-weight:700;text-transform:capitalize}
-:is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a){display:inline-flex!important;align-items:center;min-height:44px;margin:0 6px 8px 0!important;padding:8px 14px!important;border:1px solid #4B5563;border-radius:999px;background:#12151C;color:#F3F4F6!important;font-size:14.5px;line-height:1.25;text-decoration:none!important}
-:is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a):hover{border-color:#fff;background:#fff;color:#090B0F!important}
+:is(.brands,.ft-brands)>a>em{display:inline-block;width:max-content;color:#C9D1DC!important;font-size:13px!important;font-style:normal;font-weight:600}
+footer.f360 .f360-cta{border-radius:6px}
+:is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a){display:inline-flex!important;align-items:center;min-height:48px;margin:0 20px 0 0!important;padding:0!important;color:#F1F4F8!important;font-size:15px;line-height:1.25;text-decoration:none!important}
+:is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a):hover{text-decoration:underline!important;text-underline-offset:4px}
 .bfoot .bfoot-items{display:flex!important;flex-wrap:wrap;align-items:flex-start}
-.bfoot .bfoot-items .bfoot-sub{flex:1 0 100%;margin:8px 0 6px}
+.bfoot .bfoot-items .bfoot-sub{flex:1 0 100%;margin:8px 0 0}
 .bfoot .bfoot-col>summary{min-height:48px;display:flex;align-items:center}
 /* GE:FOOTER end */
+/* Dec 20 2026: one slate footer to the last pixel, and a flat price strip with one accent button */
+html body .bfoot,html[data-t27] body .bfoot{background:#0B0F17!important}
+html body .o27{background:#F4F6F9;border-top:1px solid #0B0F17}
+html body .o27 .o27-c{background:#0B0F17;border:1px solid #0B0F17;border-radius:6px;box-shadow:none}
+html body .o27 .o27-b .o27-go{background:#D92D20;color:#FFFFFF}
+html body .o27 .o27-b .o27-go:hover{background:#B42318}

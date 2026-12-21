@@ -47,13 +47,16 @@ function match(text, brand) {
     if (pool[0] !== e.p.b) s *= 0.97; // the page's own brand first on a tie
     if (s > top) { top = s; best = e.p; }
   }
-  return { pair: best, score: top };
+  return { pair: best && Object.assign({}, best, { q: own(best.q, brand), a: own(best.a, brand) }), score: top };
 }
 
 // a few brand facts to brief a grounded answer (never more than the brain says)
 function facts(brand) {
   const pool = POOLS[brand] || POOLS.ava;
-  return DATA.pairs.filter(p => pool.includes(p.b) && p.core).slice(0, 8).map(p => '- ' + p.q + ' ' + p.a).join('\n');
+  return DATA.pairs.filter(p => pool.includes(p.b) && p.core).slice(0, 8).map(p => '- ' + own(p.q + ' ' + p.a, brand)).join('\n');
 }
+
+// aivoiceagency.ai speaks as AVA: an AI100X pair may answer there, but never prints the other brand's name
+const own = (t, brand) => (POOLS[brand] || POOLS.ava)[0] === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : t;
 
 module.exports = { match, facts, size: DATA.pairs.length, version: DATA.v };
