@@ -21,6 +21,7 @@ const tls = require('tls');
 const cfg = require('./config.js');
 const closer = require('./closer.js');
 const visits = require('./visits.js');
+const inbox = require('./inbox.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
 const LONG = 90 * 86400000;   // "remember this device"
@@ -229,6 +230,21 @@ async function handler(req, res, fetchImpl) {
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
     return send(res, 200, await visits.feed(f));
   }
+  // Inbox / Drafts (Dec 20 2026): the automation posts staged replies and Gmail-draft cards; the owner reads and marks them.
+  if (op === 'responder-ingest') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    let body; try { body = await readJson(req, 12000); } catch (e) { return send(res, 400, { ok: false }); }
+    const out = await inbox.ingest(f, req, body, ipOf(req));
+    return send(res, out.code, out.body);
+  }
+  if (op === 'responder-feed' || op === 'responder-review') {
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    if (op === 'responder-feed') return req.method === 'GET' ? send(res, 200, await inbox.feed(f)) : send(res, 405, { ok: false });
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    let body; try { body = await readJson(req, 2000); } catch (e) { return send(res, 400, { ok: false }); }
+    return send(res, 200, await inbox.review(f, body || {}));
+  }
   if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
@@ -251,7 +267,7 @@ async function handler(req, res, fetchImpl) {
 
 module.exports = (req, res) => handler(req, res);
 module.exports.handler = handler;
-module.exports._reset = () => { visits._reset(); fails.clear(); allFails = []; pulseCache = { t: 0, v: null }; };
+module.exports._reset = () => { visits._reset(); inbox._reset(); fails.clear(); allFails = []; pulseCache = { t: 0, v: null }; };
 // Make the env value for a new passcode (run on a private machine, never commit the output):
 //   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" 123456
 module.exports.hashFor = pass => {

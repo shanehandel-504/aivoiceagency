@@ -108,14 +108,14 @@
     });
   }
   function lockNow() {
-    clearTok(); stopPulse(); pauseAll();
-    ["pulse", "videos", "calls", "builder", "closer"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
+    clearTok(); stopPulse(); stopInbox(); pauseAll();
+    ["pulse", "inbox", "videos", "calls", "builder", "closer"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
     CFG = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg("");
     showLock();
   }
 
   /* ---------- shell ---------- */
-  var NAMES = { pulse: "Pulse", videos: "Videos", calls: "Calls", builder: "Builder", closer: "Closer" };
+  var NAMES = { pulse: "Pulse", inbox: "Inbox / Drafts", videos: "Videos", calls: "Calls", builder: "Builder", closer: "Closer" };
   var RENDER = {};
   function show(name) {
     if (!NAMES[name]) name = "pulse";
@@ -130,12 +130,14 @@
     pauseAll();
     if (!done[name]) { done[name] = true; RENDER[name]($("v-" + name)); }
     if (name === "pulse") startPulse(); else stopPulse();
+    if (name === "inbox") startInbox(); else stopInbox();
     if (name === "videos" && RENDER.videosWake) RENDER.videosWake();
   }
   function start(config) {
     CFG = config || {};
     $("lock").hidden = true; $("app").hidden = false;
     show((location.hash || "").replace("#", "") || "pulse");
+    loadInbox();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/hq/sw.js", { scope: "/hq/" }).catch(function () {});
   }
   function pauseAll() {
@@ -253,6 +255,8 @@
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
+      h("section", { class: "sec", "aria-label": "Inbox and drafts" }, [h("button", { type: "button", class: "ibstrip", id: "pz-inbox", onclick: function () { show("inbox"); } }, [
+        h("span", null, ["Inbox / Drafts", h("small", { id: "pz-inbox-sub", text: "Checking for new messages…" })]), svg(CHEV)])]),
       h("section", { class: "sec", id: "pz-visits-sec" }, [
         h("div", { class: "rowhead" }, [h("h2", { text: "Live visitor & room opens" }), h("span", { class: "pill", id: "pz-vlive" }, [h("i"), "Checking"])]),
         h("div", { class: "stats", id: "pz-vstats" }),
@@ -323,7 +327,72 @@
     }).catch(function () { if (rb) rb.textContent = "Refresh"; var s = $("pz-sites"); if (s && !s.querySelector(".card")) { s.textContent = ""; s.appendChild(h("p", { class: "skel", text: "No connection. Tap Refresh." })); } });
   }
 
-  /* ---------- 2 · Videos ---------- */
+  /* ---------- 2 · Inbox / Drafts (Dec 20 2026, /api/hq?op=responder-feed) ----------
+     Staged AI replies and Gmail drafts. Nothing here sends: copy the reply, or open the thread and send it yourself. */
+  var inboxTimer = 0;
+  var CH = { SMS: "Text", WHATSAPP: "WhatsApp", IG_DM: "Instagram DM", FB_DM: "Facebook DM", GBP: "Google Profile", FORM: "Site form", EMAIL: "Email" };
+  var BN = { ava: "AI Voice Agency", aic: "AI Chauffeur", ai100x: "AI100X" };
+  var KN = { SALES_OR_DEMO_INQUIRY: "Sales or demo inquiry", WARM_PROSPECT_OR_PARTNER: "Warm prospect or partner", OTHER_HUMAN_NOTE: "Personal note" };
+  function stopInbox() { clearInterval(inboxTimer); inboxTimer = 0; }
+  function startInbox() { stopInbox(); loadInbox(); inboxTimer = setInterval(function () { if (!document.hidden) loadInbox(); }, 30000); }
+  function inboxCount(c) {
+    var n = (c.needs || 0) + (c.staged || 0) + (c.gmail || 0), b = $("tab-inbox-n"), s = $("pz-inbox-sub");
+    if (b) { b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n); b.setAttribute("aria-label", n + " waiting"); }
+    if (s) s.textContent = n ? (c.needs || 0) + " need you · " + (c.staged || 0) + " staged replies · " + (c.gmail || 0) + " Gmail drafts" : "All clear. New messages show here.";
+  }
+  function ibCard(x) {
+    var gm = x.kind === "gmail-draft";
+    var kids = [
+      h("div", { class: "rowhead" }, [h("h3", { text: BN[x.brand] + " · " + (CH[x.channel] || x.channel), translate: "no" }), x.needs && !gm ? pill("bad", "Needs you") : pill("ok", gm ? "Gmail draft ready" : "Staged reply")]),
+      h("p", { class: "sub", text: vclock(x.at) + " · " + (gm ? (KN[x.route] || "Email") : x.route === "escalate" ? "Why: " + x.why : "Answer: " + x.why) + (x.test ? " · TEST" : "") })
+    ];
+    if (x.inbound) kids.push(h("p", { class: "lbl", text: "They wrote" }), h("p", { class: "ibtext", text: x.inbound }));
+    if (x.reply) kids.push(h("p", { class: "lbl", text: gm ? "Draft in Gmail" : "Drafted reply" }), h("p", { class: "ibtext ibreply", text: x.reply }));
+    else if (x.owner) kids.push(h("p", { class: "ibtext ibreply", text: x.owner }));
+    kids.push(h("p", { class: "sub", text: x.guard ? "Guardrail 0/0 pass" : "Guardrail fixed: " + (x.trips || []).join(", ") }));
+    var btns = [];
+    if (x.reply) btns.push(copyBtn("Copy Reply", x.reply, "btn-pri"));
+    if (x.url) btns.push(ext(h("a", { class: "btn", href: x.url, text: gm ? "Open Gmail Thread" : "Open GHL Thread" })));
+    btns.push(h("button", { type: "button", class: "btn", text: x.reviewed ? "Mark not reviewed" : "Mark reviewed", onclick: function () {
+      api("responder-review", { id: x.id, action: x.reviewed ? "unreviewed" : "reviewed" }).then(function (r) { if (r.j.ok) { toast(x.reviewed ? "Back in the list" : "Reviewed"); loadInbox(); } else toast("That did not save. Try again."); });
+    } }));
+    kids.push(h("div", { class: "ibbtns" }, btns));
+    return h("article", { class: "ibcard" + (x.needs && !gm ? " needs" : "") + (x.reviewed ? " rev" : "") }, kids);
+  }
+  function loadInbox() {
+    if (!CFG) return;
+    api("responder-feed").then(function (x) {
+      if (x.status === 401) return;
+      if (!x.j.ok) return;
+      var j = x.j, items = j.items || [], c = j.counts || {};
+      inboxCount(c);
+      var box = $("ib-cols"); if (!box) return;
+      $("ib-mode").textContent = ""; $("ib-mode").appendChild(h("i")); $("ib-mode").appendChild(document.createTextNode(j.mode || "STAGE-A DRAFT MODE · 0 AUTO-SENDS"));
+      var open = items.filter(function (i) { return !i.reviewed; }), rev = items.filter(function (i) { return i.reviewed; });
+      box.textContent = "";
+      [["Needs Shane", open.filter(function (i) { return i.needs && i.kind !== "gmail-draft"; }), "No VIP messages waiting."],
+        ["Staged replies", open.filter(function (i) { return !i.needs && i.kind !== "gmail-draft"; }), "No staged replies waiting."],
+        ["Gmail drafts", open.filter(function (i) { return i.kind === "gmail-draft"; }), "No Gmail drafts waiting."]].forEach(function (g) {
+        box.appendChild(h("section", { class: "ibcol", "aria-label": g[0] }, [h("div", { class: "rowhead" }, [h("h3", { text: g[0] }), h("span", { class: "pill", text: String(g[1].length) })])]
+          .concat(g[1].length ? g[1].map(ibCard) : [h("p", { class: "skel", text: g[2] })])));
+      });
+      var rb = $("ib-rev"); rb.textContent = "";
+      if (rev.length) rb.appendChild(h("details", null, [h("summary", { class: "btn", text: "Reviewed (" + rev.length + ")" }), h("div", { class: "ibcols", style: "margin-top:10px" }, rev.map(ibCard))]));
+      $("ib-note").textContent = (j.stored ? "Last 50 cards. " : "Saved store not connected, so this shows recent cards only. ") + "Nothing here sends a message. Checked " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
+    }).catch(function () { var n = $("ib-note"); if (n) n.textContent = "No connection. It tries again in 30 seconds."; });
+  }
+  RENDER.inbox = function (v) {
+    v.appendChild(h("div", { class: "wrap" }, [
+      h("section", { class: "sec" }, [
+        h("div", { class: "ibhead" }, [h("h2", { text: "Inbox / Drafts" }), h("span", { class: "pill ok", id: "ib-mode" }, [h("i"), "STAGE-A DRAFT MODE · 0 AUTO-SENDS"])]),
+        h("p", { class: "note", text: "Copy a reply or open the thread, then send it yourself. Gmail drafts wait in the business inbox." }),
+        h("div", { class: "ibcols", id: "ib-cols" }, [h("p", { class: "skel", text: "Reading your inbox…" })]),
+        h("div", { id: "ib-rev" }),
+        h("p", { class: "note", id: "ib-note", text: "" })
+      ])
+    ]));
+  };
+  /* ---------- 3 · Videos ---------- */
   function rx(list, file) { for (var i = 0; i < (list || []).length; i++) { try { if (new RegExp(list[i], "i").test(file)) return true; } catch (e) {} } return false; }
   function captionFor(v) {
     if (v.cap) return v.cap;
