@@ -177,6 +177,9 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/videos">Videos</a>
           <a href="/watch">Watch AVA book a job</a>
           <a href="/backstage">Backstage: one call, start to finish</a>
+          <a href="/answers/ai-phone-agent-cost-for-small-business/">AI phone agent cost for small business</a>
+          <a href="/answers/done-for-you-ai-phone-agent-for-plumbers-hvac-electricians/">AI phone agent for plumbers, HVAC &amp; electricians</a>
+          <a href="https://ai100x.ai/answers/multi-location-ai-phone-room-cost-and-setup/">Multi-location AI phone room cost</a>
         </div>
       </details>
       <details class="bfoot-col" open>
