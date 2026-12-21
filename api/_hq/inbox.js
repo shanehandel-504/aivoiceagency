@@ -80,7 +80,7 @@ function clean(b) {
     route: text(b.route, 40), why: text(b.why, 80), inbound: text(b.inbound, 800), reply: text(b.reply, 1600),
     owner: text(b.owner_alert, 400), needs: b.needs_shane === true,
     guard: guard.passed !== false, trips: (Array.isArray(guard.trips) ? guard.trips : []).slice(0, 8).map((x) => text(x, 30)),
-    url: link(b.thread_url), contactId: text(b.contactId, 40).replace(/[^A-Za-z0-9_-]/g, ''), test: b.test === true, reviewed: false
+    url: link(b.thread_url), contactId: text(b.contactId, 40).replace(/[^A-Za-z0-9_-]/g, ''), test: b.test === true || /^ZZ-TEST\b/.test(String(b.inbound || '')), reviewed: false
   };
 }
 
