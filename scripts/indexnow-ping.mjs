@@ -63,6 +63,11 @@ const HOSTS = [
     sitemap: 'https://aichauffeur.ai/sitemap.xml',
     keyLocation: `https://aichauffeur.ai/${KEY}.txt`,
   },
+  {
+    host: 'ai100x.ai',
+    sitemap: 'https://ai100x.ai/sitemap.xml',
+    keyLocation: `https://ai100x.ai/${KEY}.txt`,
+  },
 ];
 
 // ---------------------------------------------------------------------------
