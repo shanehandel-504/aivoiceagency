@@ -6,7 +6,7 @@
 //   POST /api/hq?op=responder-review   Authorization: Bearer <owner token>   { id, action: reviewed | unreviewed | clear-test }
 //
 // Feed secret: HQ_FEED_SECRET when set in hosting. Otherwise a value derived from a secret both sides already hold
-// (HMAC-SHA256 of the callback or portal secret with the label below), so no new secret ever has to be typed or shown.
+// (HMAC-SHA256 of the callback, portal or web-call secret with the label below), so no new secret ever has to be typed or shown.
 // Compared with timingSafeEqual. Store: the PRIVATE Blob store of the closer notes, one ring buffer of the last 50 cards.
 'use strict';
 
@@ -51,7 +51,7 @@ async function save(f, list) {
 function derive(base) { return base ? crypto.createHmac('sha256', String(base)).update(LABEL).digest('hex') : ''; }
 function secrets() {
   const own = String(process.env.HQ_FEED_SECRET || '').trim();
-  return [own.length >= 24 ? own : '', derive(process.env.CALLBACK_WEBHOOK_SECRET), derive(process.env.PORTAL_LEAD_SECRET)].filter(Boolean);
+  return [own.length >= 24 ? own : '', derive(process.env.CALLBACK_WEBHOOK_SECRET), derive(process.env.PORTAL_LEAD_SECRET), derive(process.env.PROSPECT_WEBCALL_SECRET)].filter(Boolean);
 }
 function ingestOk(req) {
   const h = req.headers || {};
@@ -93,6 +93,13 @@ async function ingest(f, req, body, ip) {
   const now = Date.now(), mine = (hits.get(ip) || []).filter((t) => now - t < 600000);
   if (mine.length >= 120) return { code: 429, body: { ok: false } };
   mine.push(now); hits.set(ip, mine);
+  // The automation may read back and remove its own test cards (test: true) and nothing else. Real cards need the owner token.
+  if (body && (body.action === 'read-test' || body.action === 'clear-test')) {
+    const cur = await load(f), tests = cur.list.filter((x) => x.test);
+    if (body.action === 'read-test') return { code: 200, body: { ok: true, stored: cur.stored, items: tests } };
+    const stored = tests.length ? await save(f, cur.list.filter((x) => !x.test)) : cur.stored;
+    return { code: 200, body: { ok: true, stored, cleared: tests.length } };
+  }
   const item = clean(body);
   if (!item.reply && !item.owner && !item.inbound) return { code: 400, body: { ok: false, reason: 'empty' } };
   const cur = await load(f);
