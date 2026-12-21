@@ -162,8 +162,8 @@
   var visitTimer = 0, seenRooms = null;
   function stopPulse() { clearInterval(pulseTimer); pulseTimer = 0; clearInterval(visitTimer); visitTimer = 0; }
   function startPulse() {
-    stopPulse(); loadPulse(); loadVisits();
-    pulseTimer = setInterval(function () { if (!document.hidden) loadPulse(); }, 60000);
+    stopPulse(); loadPulse(); loadVisits(); loadChecks();
+    pulseTimer = setInterval(function () { if (!document.hidden) { loadPulse(); loadChecks(); } }, 60000);
     visitTimer = setInterval(function () { if (!document.hidden) loadVisits(); }, 20000);
   }
   /* ---------- Pulse · LIVE VISITOR & ROOM OPENS (first-party, /api/hq?op=visits) ---------- */
@@ -186,6 +186,25 @@
     if (r.ai) bits.unshift("AI search · " + r.ai + " · ");
     if (r.tel) bits.push(" · tapped to call" + (r.tel > 1 ? " x" + r.tel : ""));
     return bits.join("");
+  }
+  /* ---------- Pulse · Calls: live Google checks run while the caller was on the phone (Dec 20 2026) ---------- */
+  function loadChecks() {
+    if (!CFG || !$("pz-checks")) return;
+    api("live-checks").then(function (x) {
+      if (x.status === 401) return lockNow();
+      var box = $("pz-checks"); if (!box || !x.j.ok) return;
+      box.textContent = "";
+      var items = x.j.items || [];
+      if (!items.length) box.appendChild(h("p", { class: "skel", text: "No checks yet. Each route, address and weather check from a call shows here." }));
+      items.slice(0, 12).forEach(function (r) {
+        var trip = r.miles !== null ? r.miles + " mi" + (r.minutes !== null ? " · " + r.minutes + " min " + (r.traffic ? "with live traffic" : "typical drive") : "") + " · " + (r.source || "Google Maps") : "Route not found";
+        box.appendChild(h("div", { class: "vrow" }, [
+          h("div", { class: "rowhead" }, [h("h3", { text: r.from + (r.to ? " to " + r.to : ""), translate: "no" }), r.test ? pill("", "Test") : pill("ok", "On a call")]),
+          h("p", { class: "sub", text: trip }),
+          h("p", { class: "sub", text: [vclock(r.at), r.weather ? r.weather + " (National Weather Service)" : "", r.hub ? "Closest: " + r.hub : ""].filter(Boolean).join(" · ") })
+        ]));
+      });
+    }).catch(function () {});
   }
   function loadVisits() {
     if (!CFG || !$("pz-visits")) return;
@@ -225,7 +244,7 @@
     }).catch(function () { var b = $("pz-visits"); if (b && !b.querySelector(".vrow")) { b.textContent = ""; b.appendChild(h("p", { class: "skel", text: "No connection. It tries again in 20 seconds." })); } });
   }
   function pill(kind, text) { return h("span", { class: "pill " + (kind || "") }, [h("i"), text]); }
-  var ALL_LINKS = [["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["Live /for/ Avatar Deal Rooms", "Private \u00b7 hidden from search", [["Roger \u00b7 avatar closer room", "aivoiceagency.ai/for/roger/", "https://aivoiceagency.ai/for/roger/"], ["Kewaskum Vet", "aivoiceagency.ai/for/kewaskum-vet/", "https://aivoiceagency.ai/for/kewaskum-vet/"], ["Sunburst Ski Area", "aivoiceagency.ai/for/sunburst/", "https://aivoiceagency.ai/for/sunburst/"], ["Max Limousine", "aivoiceagency.ai/for/max-limousine/", "https://aivoiceagency.ai/for/max-limousine/"], ["Pinnacle Car Services", "aichauffeur.ai/for/pinnacle/", "https://aichauffeur.ai/for/pinnacle/"], ["LandJet", "aichauffeur.ai/for/landjet/", "https://aichauffeur.ai/for/landjet/"]]], ["Roger Paver Mockup", "Kept as is", [["Roger paver mockup", "aivoiceagency.ai/proposal/roger/", "https://aivoiceagency.ai/proposal/roger/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
+  var ALL_LINKS = [["Google Colors Studio", "New \u00b7 not public", [["See the Google colors", "All 3 homepages, side by side", "https://aivoiceagency.ai/preview-google-energy/"]]], ["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["Live /for/ Avatar Deal Rooms", "Private \u00b7 hidden from search", [["Roger \u00b7 avatar closer room", "aivoiceagency.ai/for/roger/", "https://aivoiceagency.ai/for/roger/"], ["Kewaskum Vet", "aivoiceagency.ai/for/kewaskum-vet/", "https://aivoiceagency.ai/for/kewaskum-vet/"], ["Sunburst Ski Area", "aivoiceagency.ai/for/sunburst/", "https://aivoiceagency.ai/for/sunburst/"], ["Max Limousine", "aivoiceagency.ai/for/max-limousine/", "https://aivoiceagency.ai/for/max-limousine/"], ["Pinnacle Car Services", "aichauffeur.ai/for/pinnacle/", "https://aichauffeur.ai/for/pinnacle/"], ["LandJet", "aichauffeur.ai/for/landjet/", "https://aichauffeur.ai/for/landjet/"]]], ["Roger Paver Mockup", "Kept as is", [["Roger paver mockup", "aivoiceagency.ai/proposal/roger/", "https://aivoiceagency.ai/proposal/roger/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
   function allLinksCard() {
     var kids = [h("h2", { text: "All My Links" }), h("p", { class: "note", text: "Every live and preview link. One tap each. Also at aivoiceagency.ai/look with no passcode." })];
     ALL_LINKS.forEach(function (g) {
@@ -265,6 +284,8 @@
         h("div", { class: "vlist", id: "pz-visits" }, [h("p", { class: "skel", text: "Reading who is on your pages…" })]),
         h("p", { class: "note", id: "pz-vnote", text: "" })
       ]),
+      h("section", { class: "sec", id: "pz-checks-sec" }, [h("h2", { text: "Calls · Live Google checks" }),
+        h("div", { class: "vlist", id: "pz-checks" }, [h("p", { class: "skel", text: "Reading the latest checks…" })])]),
       airpodsCard(),
       allLinksCard(),
       h("section", { class: "sec" }, [

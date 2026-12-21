@@ -34,6 +34,16 @@ const HUBS = [
   { name: 'Phoenix Hub', lat: 33.4484, lng: -112.074 },
   { name: 'Scottsdale Hub', lat: 33.4942, lng: -111.9261 }
 ];
+// Quick-Trips dock (Dec 20 2026): one demo company with four shops. Four elements a lookup, inside the same 45-a-day matrix cap.
+const GROUPS = {
+  sewi: [
+    { name: 'West Bend', lat: 43.4253, lng: -88.1834 },
+    { name: 'Waukesha', lat: 43.0117, lng: -88.2315 },
+    { name: 'Milwaukee', lat: 43.0389, lng: -87.9065 },
+    { name: 'Fond du Lac', lat: 43.7730, lng: -88.4470 }
+  ]
+};
+const groupMemo = new Map();
 const MATRIX_PRESETS = {
   milwaukee: { label: 'Milwaukee, WI', closest: { name: 'Milwaukee Hub', miles: '4.2', minutes: 11 }, backup: { name: 'Waukesha Hub', miles: '19.6', minutes: 26 }, timeZoneId: 'America/Chicago' },
   madison: { label: 'Madison, WI', closest: { name: 'Madison Hub', miles: '3.8', minutes: 10 }, backup: { name: 'Waukesha Hub', miles: '62.4', minutes: 64 }, timeZoneId: 'America/Chicago' },
@@ -141,6 +151,18 @@ async function liveMatrix(address, key) {
   return { ok: true, mode: 'live', example: false, live: true, label: g.formatted, closest: ranked[0], backup: ranked[1] || null,
     timeZoneId: (tz && tz.timeZoneId) || 'America/Chicago' };
 }
+async function liveGroup(name, at, address, key) {
+  const hubs = GROUPS[name]; const g = at || await geocode(address, key); if (!g) return null;
+  const rows = await getJson('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'originIndex,destinationIndex,duration,distanceMeters,condition' },
+    body: JSON.stringify({ origins: [{ waypoint: { location: { latLng: { latitude: g.lat, longitude: g.lng } } } }],
+      destinations: hubs.map(h => ({ waypoint: { location: { latLng: { latitude: h.lat, longitude: h.lng } } } })), travelMode: 'DRIVE' })
+  });
+  const all = (Array.isArray(rows) ? rows : []).filter(r => r.condition === 'ROUTE_EXISTS')
+    .map(r => ({ name: hubs[r.destinationIndex || 0].name, miles: ((r.distanceMeters || 0) / 1609.344).toFixed(1), minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }))
+    .sort((a, b) => a.miles - b.miles);
+  return all.length ? { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng, all } : null;
+}
 async function liveSolar(address, key) {
   const g = await geocode(address, key); if (!g) return null;
   const s = await getJson('https://solar.googleapis.com/v1/buildingInsights:findClosest?location.latitude=' + g.lat + '&location.longitude=' + g.lng + '&requiredQuality=MEDIUM&key=' + encodeURIComponent(key));
@@ -176,6 +198,19 @@ module.exports = async function handler(req, res) {
     if (!text) return send(res, 400, { ok: false });
     if (key && origin && ipOk(ip) && take('places')) { const r = await livePlaces(text, key); if (r) return send(res, 200, r); }
     return send(res, 200, presetPlaces(text));
+  }
+  if (action === 'matrix' && body.group) {
+    const name = String(body.group); if (!Object.prototype.hasOwnProperty.call(GROUPS, name)) return send(res, 400, { ok: false });
+    const lat = Number(body.lat), lng = Number(body.lng);
+    const at = body.lat != null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: +lat.toFixed(3), lng: +lng.toFixed(3) } : null;
+    if (!at && !text) return send(res, 400, { ok: false });
+    const mk = name + '|' + (at ? at.lat + ',' + at.lng : text.toLowerCase()); const m = groupMemo.get(mk);
+    if (origin && m && Date.now() - m.t < 600000) return send(res, 200, m.v);
+    if (key && origin && ipOk(ip) && take('matrix')) {
+      const r = await liveGroup(name, at, text, key);
+      if (r) { if (groupMemo.size > 300) groupMemo.clear(); groupMemo.set(mk, { t: Date.now(), v: r }); return send(res, 200, r); }
+    }
+    return send(res, 200, { ok: false, reason: 'estimate' });
   }
   if (action === 'matrix') {
     if (!preset && text && key && origin && ipOk(ip) && take('matrix')) { const r = await liveMatrix(text, key); if (r) return send(res, 200, r); }

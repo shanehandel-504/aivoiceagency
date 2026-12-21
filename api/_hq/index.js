@@ -22,6 +22,7 @@ const cfg = require('./config.js');
 const closer = require('./closer.js');
 const visits = require('./visits.js');
 const inbox = require('./inbox.js');
+const checks = require('./checks.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
 const LONG = 90 * 86400000;   // "remember this device"
@@ -236,6 +237,19 @@ async function handler(req, res, fetchImpl) {
     let body; try { body = await readJson(req, 12000); } catch (e) { return send(res, 400, { ok: false }); }
     const out = await inbox.ingest(f, req, body, ipOf(req));
     return send(res, out.code, out.body);
+  }
+  // Live Google checks run during a call (Dec 20 2026): the automation posts finished rows, the owner reads them on Pulse.
+  if (op === 'check-ingest') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    let body; try { body = await readJson(req, 4000); } catch (e) { return send(res, 400, { ok: false }); }
+    const out = await checks.ingest(f, req, body);
+    return send(res, out.code, out.body);
+  }
+  if (op === 'live-checks') {
+    if (req.method !== 'GET') return send(res, 405, { ok: false });
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    return send(res, 200, await checks.feed(f));
   }
   if (op === 'responder-feed' || op === 'responder-review') {
     const auth = String((req.headers && req.headers.authorization) || '');

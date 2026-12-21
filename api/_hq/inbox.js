@@ -46,6 +46,36 @@ async function save(f, list) {
   } catch (e) { return false; } finally { c.done(); }
 }
 
+// The same private store for one more small list (api/_hq/checks.js). Each list keeps its own file and its own memory.
+function _store(file, max) {
+  let last = null;
+  return {
+    async load(f) {
+      const t = token(); if (!t) return { list: last || [], stored: false };
+      const c = ctl(5000);
+      try {
+        const r = await f('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + file + '?cache=0', { headers: { authorization: 'Bearer ' + t }, signal: c.signal });
+        if (r.status === 404) return { list: last || [], stored: true };
+        if (!r.ok) return { list: last || [], stored: false };
+        const j = await r.json(); last = Array.isArray(j.items) ? j.items : []; return { list: last.slice(), stored: true };
+      } catch (e) { return { list: last || [], stored: false }; } finally { c.done(); }
+    },
+    async save(f, list) {
+      last = list.slice(0, max);
+      const t = token(); if (!t) return false;
+      const c = ctl(6000);
+      try {
+        const r = await f(API + '?' + new URLSearchParams({ pathname: file }).toString(), {
+          method: 'PUT', body: JSON.stringify({ v: 1, items: last }), signal: c.signal,
+          headers: { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': storeId(t), 'x-vercel-blob-access': 'private',
+            'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '60' }
+        });
+        return r.ok;
+      } catch (e) { return false; } finally { c.done(); }
+    }
+  };
+}
+
 // ---- auth ---------------------------------------------------------------------------------------------------
 function prints() {   // the SHA-256 fingerprints that open the feed
   const own = String(process.env.HQ_FEED_SECRET || '').trim(), fp = String(process.env.HQ_FEED_SECRET_SHA256 || '').trim().toLowerCase();
@@ -123,4 +153,4 @@ async function review(f, body) {
   return { ok: true, stored };
 }
 
-module.exports = { ingest, feed, review, clean, ingestOk, MAX, _reset: () => { mem = null; hits.clear(); } };
+module.exports = { ingest, feed, review, clean, ingestOk, _store, MAX, _reset: () => { mem = null; hits.clear(); } };
