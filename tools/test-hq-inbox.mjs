@@ -6,7 +6,7 @@ import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const PASS = String(crypto.randomInt(100000, 999999)), FEED = crypto.randomBytes(24).toString('hex');
-delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.CALLBACK_WEBHOOK_SECRET; delete process.env.PORTAL_LEAD_SECRET; delete process.env.PROSPECT_WEBCALL_SECRET;
+delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.HQ_FEED_SECRET_SHA256;
 process.env.HQ_FEED_SECRET = FEED;
 const hq = require(path.join(ROOT, 'api/_hq/index.js'));
 process.env.HQ_PASSCODE_HASH = hq.hashFor(PASS);
@@ -79,13 +79,13 @@ for (const [name, eng, vw, vh] of [['chromium-1440', chromium, 1440, 900], ['web
   for (const x of f2.items.filter((y) => y.reviewed)) await post('responder-review', { id: x.id, action: 'unreviewed' }, T);
   await b.close();
 }
-// the automation can read and remove its own test cards only, and the web-call shared secret opens the same door
+// the automation can read and remove its own test cards only, and a fingerprint in hosting is enough to check the key
 const rt = await post('responder-ingest', { action: 'read-test' }, H);
 ok('read-test returns test cards only', rt.j.ok && rt.j.items.length === 1 && rt.j.items.every((x) => x.test));
 ok('read-test and clear-test need the secret (401)', (await post('responder-ingest', { action: 'read-test' })).s === 401 && (await post('responder-ingest', { action: 'clear-test' })).s === 401);
-const base = crypto.randomBytes(24).toString('hex'); process.env.PROSPECT_WEBCALL_SECRET = base; delete process.env.HQ_FEED_SECRET;
-const H2 = { Authorization: 'Bearer ' + crypto.createHmac('sha256', base).update('ava-hq-feed-v1').digest('hex') };
-ok('derived web-call secret opens the feed, the raw one does not', (await post('responder-ingest', { action: 'clear-test' }, H2)).j.cleared === 1 && (await post('responder-ingest', card({}), { Authorization: 'Bearer ' + base })).s === 401);
+const base = crypto.randomBytes(24).toString('hex'); const print = crypto.createHash('sha256').update(base).digest('hex'); process.env.HQ_FEED_SECRET_SHA256 = print; delete process.env.HQ_FEED_SECRET;
+const H2 = { Authorization: 'Bearer ' + base };
+ok('fingerprint check opens for the key, never for the fingerprint', (await post('responder-ingest', { action: 'clear-test' }, H2)).j.cleared === 1 && (await post('responder-ingest', card({}), { Authorization: 'Bearer ' + print })).s === 401);
 ok('real cards survive the automation clear-test', (await fetch(BASE + '/api/hq?op=responder-feed', { headers: T }).then((r) => r.json())).items.length === 2);
 await post('responder-ingest', card({ test: true }), H2);
 ok('clear-test removes only the test card', (await post('responder-review', { action: 'clear-test' }, T)).j.ok && (await fetch(BASE + '/api/hq?op=responder-feed', { headers: T }).then((r) => r.json())).items.length === 2);

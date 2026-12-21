@@ -5,8 +5,8 @@
 //   GET  /api/hq?op=responder-feed     Authorization: Bearer <owner token>   -> { ok, items, counts, mode, stored }
 //   POST /api/hq?op=responder-review   Authorization: Bearer <owner token>   { id, action: reviewed | unreviewed | clear-test }
 //
-// Feed secret: HQ_FEED_SECRET when set in hosting. Otherwise a value derived from a secret both sides already hold
-// (HMAC-SHA256 of the callback, portal or web-call secret with the label below), so no new secret ever has to be typed or shown.
+// Feed secret: the automation holds HQ_FEED_SECRET. Hosting holds only its fingerprint, HQ_FEED_SECRET_SHA256 (or the secret itself
+// in HQ_FEED_SECRET), so the key never has to be typed or shown.
 // Compared with timingSafeEqual. Store: the PRIVATE Blob store of the closer notes, one ring buffer of the last 50 cards.
 'use strict';
 
@@ -14,7 +14,6 @@ const crypto = require('crypto');
 const API = 'https://vercel.com/api/blob/';
 const FILE = 'hq/responder-feed.json';
 const MAX = 50;
-const LABEL = 'ava-hq-feed-v1';
 const CHANNELS = ['SMS', 'WHATSAPP', 'IG_DM', 'FB_DM', 'GBP', 'FORM', 'EMAIL'];
 const BRANDS = ['ava', 'aic', 'ai100x'];
 let mem = null;            // last known list, used when the store cannot be read
@@ -48,10 +47,9 @@ async function save(f, list) {
 }
 
 // ---- auth ---------------------------------------------------------------------------------------------------
-function derive(base) { return base ? crypto.createHmac('sha256', String(base)).update(LABEL).digest('hex') : ''; }
-function secrets() {
-  const own = String(process.env.HQ_FEED_SECRET || '').trim();
-  return [own.length >= 24 ? own : '', derive(process.env.CALLBACK_WEBHOOK_SECRET), derive(process.env.PORTAL_LEAD_SECRET), derive(process.env.PROSPECT_WEBCALL_SECRET)].filter(Boolean);
+function prints() {   // the SHA-256 fingerprints that open the feed
+  const own = String(process.env.HQ_FEED_SECRET || '').trim(), fp = String(process.env.HQ_FEED_SECRET_SHA256 || '').trim().toLowerCase();
+  return [own.length >= 24 ? crypto.createHash('sha256').update(own).digest() : null, /^[0-9a-f]{64}$/.test(fp) ? Buffer.from(fp, 'hex') : null].filter(Boolean);
 }
 function ingestOk(req) {
   const h = req.headers || {};
@@ -59,7 +57,7 @@ function ingestOk(req) {
   if (raw.length < 24 || raw.length > 200) return false;
   const got = crypto.createHash('sha256').update(raw).digest();
   let ok = false;
-  for (const s of secrets()) if (crypto.timingSafeEqual(got, crypto.createHash('sha256').update(s).digest())) ok = true;
+  for (const p of prints()) if (crypto.timingSafeEqual(got, p)) ok = true;
   return ok;
 }
 
@@ -88,7 +86,7 @@ function clean(b) {
 
 // ---- operations ---------------------------------------------------------------------------------------------
 async function ingest(f, req, body, ip) {
-  if (!secrets().length) return { code: 503, body: { ok: false, reason: 'unset' } };
+  if (!prints().length) return { code: 503, body: { ok: false, reason: 'unset' } };
   if (!ingestOk(req)) return { code: 401, body: { ok: false, reason: 'unauthorized' } };
   const now = Date.now(), mine = (hits.get(ip) || []).filter((t) => now - t < 600000);
   if (mine.length >= 120) return { code: 429, body: { ok: false } };
@@ -125,4 +123,4 @@ async function review(f, body) {
   return { ok: true, stored };
 }
 
-module.exports = { ingest, feed, review, clean, ingestOk, derive, LABEL, MAX, _reset: () => { mem = null; hits.clear(); } };
+module.exports = { ingest, feed, review, clean, ingestOk, MAX, _reset: () => { mem = null; hits.clear(); } };
