@@ -11,6 +11,8 @@ hq._fetch=async(url,opt)=>{calls.push((opt&&opt.method||'GET')+' '+url);
   return{ok:true,status:200,json:async()=>({})};};
 // The full board is private data, so the gate serves a made-up one (HQ_BOARD_FIXTURE=<file> tests a private copy by hand).
 require(ROOT+'/api/_hq/board.js').get=async()=>({ok:true,at:'',html:process.env.HQ_BOARD_FIXTURE?fs.readFileSync(process.env.HQ_BOARD_FIXTURE,'utf8'):require('./board-fixture.js')});
+// The private room links come from the same store: two made-up rooms here.
+require(ROOT+'/api/_hq/board.js').links=async()=>({ok:true,at:'',rooms:[['Example Plumbing Room','Made-up room','https://aivoiceagency.ai/for/example-plumbing/']],deals:[['Example Fleet Plan','Made-up plan','https://aichauffeur.ai/for/example-fleet/']],more:[]});
 hq._cert=async h=>({days:h.includes('100x')?12:71,until:'2027-02-26',trusted:true});
 // Seed the LIVE VISITOR feed (memory only, no store token here).
 const V=require(ROOT+'/api/_hq/visits.js');
