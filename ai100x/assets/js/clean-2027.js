@@ -213,6 +213,21 @@
     if (r.top < 0 || r.top > window.innerHeight * 0.7) { try { b.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } catch (x) {} }
   });
 
+  // The homepages use native details for the same pills (BOX-024B). They open with no script at all; this keeps one open
+  // per band on older browsers, stops a recording when its drawer closes, and counts the open.
+  var tapPill = null;   // scroll only after a real tap, never when the browser opens a drawer itself (find in page, a #link)
+  d.addEventListener('click', function (e) { var s = e.target && e.target.closest ? e.target.closest('.tm-pills>details>summary') : null; if (s) tapPill = s.parentNode; }, true);
+  d.addEventListener('toggle', function (e) {
+    var x = e.target; if (!x || !x.matches || !x.matches('.tm-pills>details')) return;
+    if (!x.open) { each(x.querySelectorAll('audio'), function (a) { try { a.pause(); } catch (err) {} }); return; }
+    var band = x.closest('.cb') || d, dr = x.querySelector('.tm-drawer');
+    each(band.querySelectorAll('.tm-pills>details[open]'), function (o) { if (o !== x) o.open = false; });
+    if (dr && dr.id) track('drawer_open_' + dr.id);
+    if (tapPill !== x) return; tapPill = null;
+    var r = (dr || x).getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.7) { try { x.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } catch (err) {} }
+  }, true);
+
   // ---------- 2. scenario chips: swap the words in the capsule, remember the tap ----------
   function applyChip(c) {
     var box = c.closest('[data-chips]'); if (!box) return;

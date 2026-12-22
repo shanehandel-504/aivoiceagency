@@ -193,8 +193,8 @@ def swap(s, start, stop, new, what):
 
 
 def drawer(s, did, body, what):
-    """New inside for one drawer. It ends at the first line that is only </div>."""
-    start = f'<div class="tm-drawer" id="{did}" hidden>\n'
+    """New inside for one drawer (a native <details> since BOX-024B). It ends at the first line that is only </div>."""
+    start = f'<div class="tm-drawer" id="{did}">\n'
     return swap(s, start, '\n</div>\n', start + body + '\n</div>\n', what)
 
 
@@ -215,7 +215,7 @@ def home(s, c, what, h):
         body = f'{a}<h3>{e(c["title"])}</h3>\n<p class="meta">{e(c["meta"])}</p>\n{box(c, "cp card", new, c["title"])}\n{LAB}\n{words_div(c)}{z}'
         if a in s:
             return swap(s, a, z, body, what)
-        start = f'<div class="tm-drawer" id="{h["inside"]}" hidden>\n'
+        start = f'<div class="tm-drawer" id="{h["inside"]}">\n'
         if s.count(start) != 1:
             raise Stop(f'{what}: no drawer {h["inside"]}')
         i = s.index('\n</div>\n', s.index(start))
@@ -234,7 +234,7 @@ def home(s, c, what, h):
     else:
         s = s[:a] + player + s[b:]
         if h.get('drawer'):
-            s = drawer(s, h['drawer'], f'<h3>{e(c["title"])}</h3>\n<p class="meta">{e(c["meta"])}</p>\n{words_div(c)}', what)
+            s = drawer(s, h['drawer'], f'<h3>{e(c["title"])}</h3>\n<p class="meta">{e(c["meta"])}</p>\n{LAB + chr(10) if h.get("drawer_label") else ""}{words_div(c)}', what)
         if h.get('label') and not any(t in s[a:a + len(player) + 200] for t in (LAB, LABS)):
             i, lab = a + len(player), LAB
             if s.startswith('\n</div>\n<div class="tm-pills">', i):          # the last card of a list: label under the list
@@ -247,11 +247,12 @@ def home(s, c, what, h):
                 raise Stop(f'{what}: no single line "{h["label_swap"]}"')
             s = s.replace(was, now)
     if h.get('pill'):
-        key = f'aria-controls="{h["drawer"]}">'
+        key = f'</summary>\n<div class="tm-drawer" id="{h["drawer"]}">'
         if s.count(key) != 1:
             raise Stop(f'{what}: no single pill for {h["drawer"]}')
-        i = s.index(key) + len(key)
-        s = s[:i] + e(h['pill']) + s[s.index('</button>', i):]
+        z = s.index(key)
+        i = s.rindex('<summary>', 0, z) + len('<summary>')
+        s = s[:i] + e(h['pill']) + s[z:]
     return s
 
 

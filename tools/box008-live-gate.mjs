@@ -63,7 +63,7 @@ async function open(browser, w, h, mock) {
 }
 
 const CONTRAST = () => {
-  document.querySelectorAll('.tm-drawer').forEach(d => { d.hidden = false; });
+  document.querySelectorAll('.tm-drawer').forEach(d => { d.hidden = false; const w = d.closest('.tm-pills > details'); if (w) { w.removeAttribute('name'); w.open = true; } }); // BOX-024B: homepage drawers are native details
   const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const cr = (x, y) => { const a = lum(x), b2 = lum(y); return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05); };
@@ -169,10 +169,10 @@ async function homePass(browser, w, h, pg) {
         ok(`${T} one plain family line`, stay.fam === 1); ok(`${T} no video on the page by default`, stay.video === 0);
         ok(`${T} chips change the words`, seen.size === chips.length && chips.length === 3, `${seen.size} states`);
         ok(`${T} first band under 60 words on every chip`, chipWords.every(n => n < 60), chipWords.join('/'));
-        const pills = await p.$$('.tm-pills button[aria-controls]'); let maxSW = 0, multi = 0, opened = 0; const badWords = [];
-        for (const pl of pills) { await pl.scrollIntoViewIfNeeded(); await pl.click(); await p.waitForTimeout(150); const r = await p.evaluate(id => { const dr = document.getElementById(id); const band = dr.closest('.cb'); return { open: dr && !dr.hidden, exp: document.querySelector(`[aria-controls="${id}"]`).getAttribute('aria-expanded'), openInBand: [...band.querySelectorAll('.tm-drawer')].filter(x => !x.hidden).length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, text: dr.innerText }; }, await pl.getAttribute('aria-controls')); if (r.open && r.exp === 'true') opened++; if (r.openInBand > 1) multi++; maxSW = Math.max(maxSW, r.sw - r.cw); const mm = r.text.match(BAD); if (mm) badWords.push(mm[0]); if (/\$250/.test(r.text)) badWords.push('$250'); }
+        const pills = await p.$$('.tm-pills > details > summary'); let maxSW = 0, multi = 0, opened = 0; const badWords = [];
+        for (const pl of pills) { await pl.scrollIntoViewIfNeeded(); await pl.click(); await p.waitForTimeout(150); const r = await pl.evaluate(sm => { const d = sm.parentElement, dr = d.querySelector('.tm-drawer'), band = d.closest('.cb'); return { open: d.open && dr.getBoundingClientRect().height > 60 && (dr.innerText.match(/\S+/g) || []).length >= 10, openInBand: band.querySelectorAll('.tm-pills > details[open]').length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, text: dr.innerText }; }); if (r.open) opened++; if (r.openInBand > 1) multi++; maxSW = Math.max(maxSW, r.sw - r.cw); const mm = r.text.match(BAD); if (mm) badWords.push(mm[0]); if (/\$250/.test(r.text)) badWords.push('$250'); }
         ok(`${T} every drawer opens`, opened === pills.length && pills.length >= 6, `${opened}/${pills.length}`);
-        ok(`${T} one drawer open per band`, multi === 0); ok(`${T} no sideways scroll with drawers open`, maxSW <= 0, 'extra ' + maxSW); ok(`${T} drawer words clean`, badWords.length === 0, badWords.join(','));
+        ok(`${T} one drawer open per band`, multi === 0); { const c = await p.evaluate(() => { const h = document.querySelector('main').textContent.split(/\s+/).filter(x => /[A-Za-z0-9]/.test(x)).length; const a = document.querySelector('#d-short'); return { h, cap: a ? a.textContent.split(/\s+/).filter(x => /[A-Za-z0-9]/.test(x)).length : 0, tel: !!(a && a.querySelector('a[href^="tel:"]')), table: document.querySelectorAll('main table').length }; }); ok(`${T} 450+ words in the page source, short answer with a phone link, a compare table`, c.h >= 450 && c.cap >= 45 && c.cap <= 60 && c.tel && c.table >= 1, JSON.stringify(c)); } ok(`${T} no sideways scroll with drawers open`, maxSW <= 0, 'extra ' + maxSW); ok(`${T} drawer words clean`, badWords.length === 0, badWords.join(','));
         await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
       }
       const count = () => p.evaluate(() => [...document.querySelectorAll('button,a,input[type=submit]')].filter(n => /Call My Phone/.test(n.textContent) && n.offsetParent).map(n => n.textContent.trim()));

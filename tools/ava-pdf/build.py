@@ -12,7 +12,7 @@ OUT = REPO / 'pdf'
 WORDS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'WORDS.txt'
 
 TEL = 'tel:+14142408930'
-BOOK = 'https://aivoiceagency.ai/book/'
+BOOK = 'https://aivoiceagency.ai/book?brand=ava'
 SITE = 'https://aivoiceagency.ai/'
 MAIL = 'mailto:shane@aivoiceagency.ai'
 HEAR = 'https://aivoiceagency.ai/#plumbing'

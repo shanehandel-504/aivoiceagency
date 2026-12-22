@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261215b" sizes="180x180">
 <link rel="preload" href="/preview-unified/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Geist";src:url("/preview-unified/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}</style>
-<link rel="stylesheet" href="/assets/css/clean-2027.css?v=box026a">
+<link rel="stylesheet" href="/assets/css/clean-2027.css?v=box024c">
 </head>
 <body class="cl" data-brand="ai100x">
 <a class="skip" href="#main">Skip to the page</a>
@@ -51,18 +51,21 @@
 <div class="cp card" data-call data-len="72.893" data-event="play_call_room"><button type="button" class="cp-b" aria-label="Play the Six Branches, One Phone Room call"><svg class="i-pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg><svg class="i-pa" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/></svg></button><div><div class="cp-t"><span>Six Branches, One Phone Room</span><span class="cp-time">0:00 / 1:13</span></div><div class="cp-bar" role="slider" tabindex="0" aria-label="Position in the Six Branches, One Phone Room call" aria-valuemin="0" aria-valuemax="73" aria-valuenow="0"><i></i></div></div><audio preload="none"><source src="/audio/calls/ai100x-v5-02-six-branch-phone-room.m4a?v=v5" type="audio/mp4"><source src="/audio/calls/ai100x-v5-02-six-branch-phone-room.mp3?v=v5" type="audio/mpeg"></audio></div>
 </div>
 <p class="q ai-made">Made with AI · Scripted call examples</p>
-<div class="tm-pills"><button type="button" aria-expanded="false" aria-controls="d-tx-ads">Read the Callback Call</button><button type="button" aria-expanded="false" aria-controls="d-tx-room">Read the Phone Room Call</button></div>
-</div>
-<div class="full">
-<div class="tm-drawer" id="d-tx-ads" hidden>
+<div class="tm-pills">
+<details name="calls"><summary>Read the Callback Call</summary>
+<div class="tm-drawer" id="d-tx-ads">
 <h3>5-Second Ad Callback</h3>
 <p class="meta">A new solar lead asked for a call. The visit is set for Thursday.</p>
 <div class="tx"><p><b>Caller</b>Hello, this is Marcus.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>Hi Marcus, I'm AVA, the AI phone agent calling from the solar and battery request you just submitted. You checked the box for a call, so here I am, on a recorded line. Is now a good time?</p><p><b>Caller</b>Ha, wow. I literally just hit submit. Yeah, sure.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>I'll keep it short. Do you own the home, and about how old is the roof?</p><p><b>Caller</b>We own it, yep. Roof's maybe six years old.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>That's helpful. And who sends your electric bill?</p><p><b>Caller</b>The county electric co-op.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>Perfect. A local specialist can look at your roof and your panel in person. I have Thursday at ten AM. Would that work?</p><p><b>Caller</b>Thursday at ten... yeah, I'm working from home that day.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>Great. I'll text the details to 262-555-0173. Is that right?</p><p><b>Caller</b>That's me.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>You're set for Thursday, ten AM. If you can, have a recent electric bill handy, so the numbers are real ones.</p><p><b>Caller</b>I can do that. Thanks, AVA.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>Thank you, Marcus. Your text is on the way.</p></div>
 </div>
-<div class="tm-drawer" id="d-tx-room" hidden>
+</details>
+<details name="calls"><summary>Read the Phone Room Call</summary>
+<div class="tm-drawer" id="d-tx-room">
 <h3>Six Branches, One Phone Room</h3>
 <p class="meta">Closest branch is full. The open crew gets the job.</p>
 <div class="tx"><p><b>AVA (AI100X Multi-Location Phone Room)</b>Thanks for calling. This is AVA, the AI phone agent for all six branches, on a recorded line. How can I help?</p><p><b>Caller</b>Hi, I live in Brookfield, but the job's at my rental in West Bend. The water heater quit.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>Let me check all six Wisconsin branches. Waukesha is closest to you, and it's booked full. West Bend has a crew open tomorrow at nine AM.</p><p><b>Caller</b>Oh, that's even better.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>I'll hold it. What name and cell should I use?</p><p><b>Caller</b>Nicole. 262-555-0184. And I'd like to okay the cost first.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>262-555-0184. I'm starting a Level 3 Smart AI Live Transfer to our regional manager. The whole call is already read in, so you only say it once.</p><p><b>Manager</b>This is Tom.</p><p><b>AVA (AI100X Multi-Location Phone Room)</b>Hi Tom. Nicole's West Bend rental has no hot water, and Waukesha is full. West Bend has it tomorrow at nine. Nicole wants to okay the cost first. Ready?</p><p><b>Manager</b>Yep, put Nicole through.</p><p><b>Manager</b>Nicole, hi, it's Tom. West Bend has you at nine, and they'll call with the price before they start.</p><p><b>Caller</b>That's exactly what I needed. Thank you.</p></div>
+</div>
+</details>
 </div>
 </div>
 </div></section>
@@ -72,14 +75,20 @@
 <h2>Send Each Caller to the Closest Location.</h2>
 <p class="q">One shared brain answers every location in its own name.</p>
 <div class="tm-pills rows">
-<button type="button" aria-expanded="false" aria-controls="d-branch">Closest Open Branch</button>
-<div class="tm-drawer" id="d-branch" hidden>
+<details name="how"><summary>The Short Answer</summary>
+<div class="tm-drawer" id="d-short">
+<p>AI100X builds one AI phone room for every location you run. AI100X answers each store in its own name and calls a lead who asks for it within 5 seconds. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · Basic Dashboard included free. Hear AI100X at <a href="tel:+14142408930" data-event="tel_tap_answer">414-240-8930</a>.</p>
+</div>
+</details>
+<details name="how"><summary>Closest Open Branch</summary>
+<div class="tm-drawer" id="d-branch">
 <div class="cols c2"><div><h4>AI Auto-Attendant Answers Every Location (Zero Phone Trees)</h4><p>Answers 20+ calls at the same time across 2 to 50+ stores, franchises, clinics, or hubs. Each call is answered in that location’s own name. AI auto-attendant call routing sends each caller to the right store or team. Zero “Press 1, Press 2” menus and zero dropped calls.</p></div><div><h4>Multi-Hub Router</h4><p>Sends each caller to the nearest open store or hub.</p></div></div>
 <div class="faq"><div><h3>Can one phone room answer all of our home-service shops and clinics?</h3><p>Yes. One shared brain answers every location in its own name. It sorts urgent calls first, books the next opening, and runs a Live Transfer With a 10-Second Heads-Up to the right team. Each location keeps its own phone number.</p></div><div><h3>Do we keep every local store phone number?</h3><p>Yes. Every store keeps the phone number it has today. You forward each line to your new phone room, and each call is answered in that store’s name.</p></div></div>
 <div class="cols c3"><div><h4>Level 1 · Instant Live Transfer</h4><p>Sends ready-to-buy callers straight to an open closer with zero hold.</p></div><div><h4>Level 2 · Live Transfer With a 10-Second Heads-Up</h4><p>Sums up the buyer’s answers in a 10-second heads-up to your closer before connecting. If every closer is on another line, it catches the caller right back in 20 seconds.</p></div><div><h4>Level 3 · Smart AI Live Transfer</h4><p>Reads the whole call first. Gives your closer a heads-up made for that buyer. Built for upset callers, VIPs and tricky deals.</p></div></div>
 </div>
-<button type="button" aria-expanded="false" aria-controls="d-meter">Up to 10 Specialist Agents on One Meter</button>
-<div class="tm-drawer" id="d-meter" hidden>
+</details>
+<details name="how"><summary>Up to 10 Specialist Agents on One Meter</summary>
+<div class="tm-drawer" id="d-meter">
 <h3>Up to 10 Phone Setups &amp; Command Dashboards</h3>
 <p>One $497/month base runs the shared company brain. It can power up to 10 specialist phone setups on one talk time meter.</p>
 <div class="cols c2"><div><h4>5-Sec Ad Callback Setters</h4><p>Calls each consented form lead in seconds.</p></div><div><h4>Multi-Hub Router</h4><p>Sends each caller to the nearest open store or hub.</p></div><div><h4>Clinic Front-Desk Setters</h4><p>Books new-patient visits and answers clinic calls.</p></div><div><h4>Dispatch Setters</h4><p>Books service calls and answers status calls.</p></div><div><h4>Past-Quote Follow-Up</h4><p>Calls back old quotes and no-shows who agreed to a call.</p></div><div><h4>Spanish Line</h4><p>Answers and books in Spanish.</p></div><div><h4>4 more open slots</h4><p>Built around how your business runs.</p></div></div>
@@ -88,10 +97,12 @@
 <h3>Human Setter Floor vs. One Shared Meter</h3>
 <div class="cols c2"><div><h4>Human setter floor</h4><ul class="ticks"><li>A paycheck for every seat, every month</li><li>Each setter talks to one caller at a time</li><li>Covers the shifts you can staff</li><li>Hiring and training start over when a setter leaves</li><li>You hire, train, and manage the floor</li></ul></div><div><h4>$497/month + talk time</h4><ul class="ticks"><li>One service fee for the whole company</li><li>20+ calls answered at the same time</li><li>On the phones 24/7, every location</li><li>Up to 10 specialist phone setups share one meter</li><li>100% built, tested, and managed for you</li></ul></div></div>
 </div>
-<button type="button" aria-expanded="false" aria-controls="d-faq">Franchise FAQs</button>
-<div class="tm-drawer" id="d-faq" hidden>
+</details>
+<details name="how"><summary>Franchise FAQs</summary>
+<div class="tm-drawer" id="d-faq">
 <div class="faq"><div><h3>Is it really 100% done for you?</h3><p>Yes. We build your phone room around how your business runs. We stress-test it with practice calls and fix what fails before a customer calls. Then we manage and tune it for you.</p></div><div><h3>Does it only call leads who asked for a call?</h3><p>Yes. The system only calls people who filled out your form and agreed to get a call. It tells them it is a recorded line. A lead who did not agree is never dialed.</p></div><div><h3>Can one phone room answer all of our home-service shops and clinics?</h3><p>Yes. One shared brain answers every location in its own name. It sorts urgent calls first, books the next opening, and runs a Live Transfer With a 10-Second Heads-Up to the right team. Each location keeps its own phone number.</p></div><div><h3>Does it sync with <span translate="no">HubSpot</span>, <span translate="no">ServiceTitan</span> and the software we already use?</h3><p>Yes. We connect it to the software your team already uses, like <span translate="no">HubSpot</span> and <span translate="no">ServiceTitan</span>. Bookings and call notes land where your people already work. We map out the exact connection on your call.</p></div><div><h3>Do we keep every local store phone number?</h3><p>Yes. Every store keeps the phone number it has today. You forward each line to your new phone room, and each call is answered in that store’s name.</p></div><div><h3>How does shared talk time work?</h3><p>Think of one electric meter for the whole company. The $497/month service fee runs the shared company brain. Every phone setup shares one talk time meter. You pay for the minutes your setups are on the phone. A paused setup uses nothing, and you get a report for each setup every month.</p></div><div><h3>Is there a long-term contract?</h3><p>The plan is month to month. To stop, give 30 days’ written notice. We settle the final talk time and hand you a full export of your leads and data.</p></div></div>
 </div>
+</details>
 </div>
 </div></section>
 
@@ -100,24 +111,30 @@
 <p class="big">$497/month + talk time</p>
 <p class="offer">100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call</p>
 <div class="acts"><a class="btn go wide sheen" href="/book/?brand=ai100x" data-event="book_click_closer">Book Your 20-Minute Discovery Call</a><a class="btn wide" href="tel:+14142408930" data-event="tel_tap_closer">Call Live (414) 240-8930</a></div>
-<div class="tm-pills"><button type="button" aria-expanded="false" aria-controls="d-inc">What You Get</button><button type="button" aria-expanded="false" aria-controls="d-first">Which Phone Room Calls First?</button></div>
-<div class="tm-drawer" id="d-inc" hidden>
+<div class="tm-pills">
+<details name="start"><summary>What You Get</summary>
+<div class="tm-drawer" id="d-inc">
 <ul class="ticks" aria-label="What is included"><li>100% Done-For-You · Built on Enterprise-Grade Voice Infrastructure</li><li>Month to month. Stop with 30 days’ written notice and a full export.</li><li>Keep all existing store phone numbers</li><li>Basic Dashboard included free</li><li>Up to 10 specialist phone setups on one shared meter</li><li>One-time setup scoped on your call</li></ul>
 </div>
-<div class="tm-drawer" id="d-first" hidden>
+</details>
+<details name="start"><summary>Which Phone Room Calls First?</summary>
+<div class="tm-drawer" id="d-first">
 <h3>Which Phone Room Calls a New Lead First?</h3>
 <p>The done-for-you phone room calls a consented lead within 5 seconds, day or night. A human setter calls when one is free.</p>
 <div class="scroll"><table class="cmp">
-<thead><tr><th scope="col">What you get</th><th scope="col">100% Done-For-You Enterprise Phone Room ($497/month + talk time)</th><th scope="col">$4,500/mo Per Human Setter (example)</th><th scope="col">Offshore Call Centers</th><th scope="col">Text-Only Bots</th></tr></thead>
+<caption>Four ways to call new leads and answer every location. Each column is a type of service, not one company.</caption>
+<thead><tr><th scope="col">What you need</th><th scope="col">100% Done-For-You Stress-Tested Operator Build ($497/month + talk time)</th><th scope="col">Human Message-Only Answering Pools</th><th scope="col">DIY Self-Serve Voice Bot Builders</th><th scope="col">Quote-Gated Enterprise Vendors</th></tr></thead>
 <tbody>
-<tr><th scope="row">First call to a new lead</th><td class="us">Within 5 seconds of the form</td><td>When a setter is free</td><td>When the next agent is free</td><td>Sends a text</td></tr>
-<tr><th scope="row">Hours</th><td class="us">24/7, every location</td><td>The shifts you staff</td><td>The hours you buy</td><td>24/7 by text</td></tr>
-<tr><th scope="row">Calls at one time</th><td class="us">20+ at the same time</td><td>One per setter</td><td>One per agent</td><td>Texts, not calls</td></tr>
-<tr><th scope="row">Getting a buyer to your closer</th><td class="us">Instant Live Transfer, or a 10-second heads-up first</td><td>A setter transfers by hand</td><td>An agent transfers by hand</td><td>Sends a link to call</td></tr>
-<tr><th scope="row">Who builds and runs it</th><td class="us">We build, test, and manage it for you</td><td>You hire, train, and manage</td><td>The vendor’s staff, on their script</td><td>You set it up yourself</td></tr>
-<tr><th scope="row">What you pay</th><td class="us">$497/month + talk time</td><td>A paycheck for every seat</td><td>By the seat or by the hour</td><td>By the message or by the seat</td></tr>
+<tr><th scope="row">First call to a new lead</th><td class="us">Within 5 seconds of the form</td><td>When an operator is free</td><td>When your build is live</td><td>After their rollout</td></tr>
+<tr><th scope="row">Many locations</th><td class="us">Each store answered in its own name</td><td>One script for each account</td><td>One build for each store, by you</td><td>Scoped store by store</td></tr>
+<tr><th scope="row">Calls at one time</th><td class="us">20+ at the same time</td><td>One per operator</td><td>Depends on your plan</td><td>Sized in their agreement</td></tr>
+<tr><th scope="row">Getting a buyer to your closer</th><td class="us">Instant Live Transfer, or a 10-second heads-up first</td><td>A message or a page</td><td>A transfer step you build</td><td>A transfer step they scope</td></tr>
+<tr><th scope="row">Who builds and runs it</th><td class="us">We build, test and manage it for you</td><td>You hand over a script</td><td>You do, on your own time</td><td>Their project team</td></tr>
+<tr><th scope="row">What you pay</th><td class="us">$497/month + talk time</td><td>A plan that varies by service</td><td>A software fee plus your own hours</td><td>A price after a sales quote</td></tr>
 </tbody>
 </table></div>
+</div>
+</details>
 </div>
 </div></section>
 </main>
@@ -128,6 +145,6 @@
 <p class="legal">© 2026 AI100X. <span translate="no">Google Maps</span>™ is a trademark of Google LLC.</p>
 <p class="fam">Platform family: <span style="white-space:nowrap">aivoiceagency.ai · aichauffeur.ai · ai100x.ai</span></p>
 </div></footer>
-<script src="/assets/js/clean-2027.js?v=box024a" defer></script>
+<script src="/assets/js/clean-2027.js?v=box024c" defer></script>
 </body>
 </html>

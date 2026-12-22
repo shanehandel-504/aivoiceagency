@@ -23,6 +23,9 @@
   // Dec 20 2026 (Wave 5): on every other page it runs "lite": one beacon when the visit came from an
   // AI answer engine, and one on each tap-to-call. No beats, no exits, nothing else.
   var AI = /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google\.com|claude\.ai|copilot\.microsoft\.com)$/i;
+  // utm_source also arrives as the bare name (?utm_source=chatgpt). Same names as AI_NAME in api/_hq/visits.js.
+  var AI_SRC = /^(chatgpt|openai|perplexity|gemini|claude|copilot)$/i;
+  function aiOf(host, src) { src = String(src || '').trim(); return AI.test(host || '') || AI.test(src) || AI_SRC.test(src); }
   var lite = !HOT.test(location.pathname);
   try {
     if (!PROD.test(location.hostname) || navigator.webdriver === true) return;
@@ -84,7 +87,7 @@
   }, true);
   if (lite) {
     var refHost = ''; try { refHost = new URL(document.referrer).hostname; } catch (x) {}
-    if (AI.test(refHost) || AI.test(q.get('utm_source') || '')) beacon('enter');
+    if (aiOf(refHost, q.get('utm_source'))) beacon('enter');
     return;
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hide(); else back(); });

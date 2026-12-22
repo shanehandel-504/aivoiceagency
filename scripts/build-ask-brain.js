@@ -69,14 +69,14 @@ for (const b of ['ava', 'aic']) {
   const id = IDS[b];
   const home = b === 'aic' ? 'https://aichauffeur.ai/' : 'https://aivoiceagency.ai/';
   add(b, 'What does it cost?', PRICE, home, { core: 1, k: 'cost price pricing much fee monthly 497 pay charge', id: id.cost });
-  add(b, 'Do I keep my number? Is there a contract?', 'You keep your number and forward it to us. There is no contract. It is month to month, and you can turn it off any time.', home, { core: 1, k: 'contract cancel commitment month to month turn off keep number phone number forward port', id: id.number });
+  add(b, 'Do I keep my number? Is there a contract?', 'You keep your number and forward it to us. Month to month with zero annual contract. Stop with 30 days’ written notice.', home, { core: 1, k: 'contract cancel commitment month to month turn off keep number phone number forward port', id: id.number });
   add(b, 'What are the three Live Transfer levels?', LT, home, { core: 1, k: 'live transfer person human level 1 2 3 levels connect team heads-up', id: id.lt });
   add(b, 'When are Discovery Calls?', HOURS, b === 'aic' ? 'https://aichauffeur.ai/book/' : 'https://aivoiceagency.ai/book', { core: 1, k: 'discovery call book hours time when schedule meeting appointment talk to team 1:00 7:00 ct' });
   add(b, 'What is the $250 Pro AI Setup Consultation?', 'Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.', home, { core: 1, k: '250 consultation consult plan office ai advice', id: id.consult });
   add(b, 'What dashboards do I get?', 'Every call, quote, and transfer lands on one live screen. Basic Dashboard: Included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.', home, { core: 1, k: 'dashboard screen executive command office department basic', id: id.dash });
 }
 add('ava', 'How do I hear it live?', 'Call AVA live at 414-240-8930 and talk to it like a customer would.', 'https://aivoiceagency.ai/live', { core: 1, k: 'hear live demo call listen try phone number' });
-add('aic', 'How do I hear it live?', 'Call the demo line at (414) 775-0019 and book a trip like a customer would.', 'https://aichauffeur.ai/', { core: 1, k: 'hear live demo call listen try phone number' });
+add('aic', 'How do I hear it live?', 'Call Live at (414) 775-0019 and book a trip like a customer would.', 'https://aichauffeur.ai/', { core: 1, k: 'hear live demo call listen try phone number' });
 
 // ---- the 8 free tools: title + the page's own description line.
 const toolsNames = [];
@@ -88,7 +88,7 @@ for (const t of sitemapFiles(AVA, 'sitemap.xml').filter(x => /\/tools\//.test(x.
   toolsNames.push(name);
   add('ava', 'What is the ' + name + ' tool?', desc + ' Free, no login: ' + t.url, t.url, { tool: 1, k: name.toLowerCase() + ' tool calculator free' });
 }
-if (toolsNames.length) add('ava', 'What free tools do you have?', 'Eight free tools for owners, no login: ' + toolsNames.join(' · ') + '. Find them under aivoiceagency.ai/tools/.', 'https://aivoiceagency.ai/', { core: 1, k: 'free tools tool calculator calculators checker guide' });
+if (toolsNames.length) add('ava', 'What free tools do you have?', 'Free tools for owners, no login: ' + toolsNames.join(' · ') + '. Find them under aivoiceagency.ai/tools/.', 'https://aivoiceagency.ai/', { core: 1, k: 'free tools tool calculator calculators checker guide' });
 
 // ---- AVA + AI100X pages
 const avaPages = sitemapFiles(AVA, 'sitemap.xml').map(x => Object.assign(x, { b: 'ava' }))
