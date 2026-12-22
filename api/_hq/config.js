@@ -20,14 +20,17 @@ module.exports = {
   // read out, and say why in why.
   aiSearch: [
     { key: 'google', name: 'Google AI Overviews and AI Mode', source: 'Google Search Console', rows: [
-      { key: 'ai100x', name: 'AI100X' },
-      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 19 2026', range: 'May 18 to Dec 17 2026', figs: [['Clicks', 12], ['Views', 712], ['Pages shown', 54]],
-        note: '1.69% of views were clicked. 16.67% of all the site\u2019s clicks.', top: '/live · /ground-transportation · /overview' },
-      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 19 2026', range: 'May 18 to Dec 17 2026', figs: [['Clicks', 17], ['Views', 668], ['Pages shown', 43]],
-        note: '2.54% of views were clicked. 34.69% of all the site\u2019s clicks.', top: '/ · /integrations/limo-anywhere/ · /limo-dispatch-automation/' }
+      { key: 'ai100x', name: 'AI100X', read: 'Dec 22 2026', range: 'Nov 23 to Dec 20 2026', figs: [['Clicks', 1], ['Views', 15], ['Pages shown', 1]],
+        note: 'Its 3-month view: 1 click, 23 views.', top: '/ (15 views)' },
+      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 22 2026', range: 'Nov 23 to Dec 20 2026', figs: [['Clicks', 0], ['Views', 123], ['Pages shown', 29]],
+        note: 'Longer view, May 18 to Dec 17: 12 clicks, 712 views.', top: '/ground-transportation (62 views) · / (11) · /electrician-answering-service (6)' },
+      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 22 2026', range: 'Nov 23 to Dec 20 2026', figs: [['Clicks', 4], ['Views', 427], ['Pages shown', 39]],
+        note: 'Longer view, May 18 to Dec 17: 17 clicks, 668 views.', top: '/ (164 views) · /integrations/limo-anywhere/ (84) · /integrations/ (34)' }
     ] },
-    { key: 'bing', name: 'Bing AI Performance', source: 'Bing Webmaster Tools', rows: [
-      { key: 'ai100x', name: 'AI100X' }
+    { key: 'bing', name: 'Bing AI Performance', source: 'Bing Webmaster Tools', about: 'Copilot and partners. Bing shows a sample of all activity.', rows: [
+      { key: 'ai100x', name: 'AI100X', read: 'Dec 22 2026', range: 'Dec 20 2026', none: 'Bing says \u201cNo data available\u201d. Its report holds one day so far.' },
+      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 22 2026', range: 'Oct 2 to Dec 20 2026', figs: [['Citations', 4], ['Avg cited pages', 0]], topName: 'Cited pages', top: '/milwaukee (3) · / (1)' },
+      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 22 2026', range: 'Oct 2 to Dec 20 2026', figs: [['Citations', 2], ['Avg cited pages', 0]], topName: 'Cited pages', top: '/what-it-can-do/ (1) · / (1)' }
     ] }
   ],
   // n8n run budget. No live meter is wired, so this is an estimate from the last audit (Dec 16 2026).

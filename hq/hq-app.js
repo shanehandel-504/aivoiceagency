@@ -275,7 +275,7 @@
   /* AI search numbers: one card per source, one block per site. A figure shows only with the day it was read and its date range.
      A read that found no data says so in r.none. A row with no read says why in r.why. */
   function aiCard(src) {
-    return h("div", { class: "card" }, [h("h3", { text: src.name, translate: "no" }), h("p", { class: "sub", text: "From " + src.source + ". A saved snapshot." })].concat((src.rows || []).map(function (r) {
+    return h("div", { class: "card" }, [h("h3", { text: src.name, translate: "no" }), h("p", { class: "sub", text: "From " + src.source + ". " + (src.about ? src.about + " " : "") + "A saved snapshot." })].concat((src.rows || []).map(function (r) {
       var dated = r.read && r.range, ok = dated && !r.none && (r.figs || []).length && r.figs.every(function (f) { return typeof f[1] === "number" && isFinite(f[1]); });
       return h("div", { class: "airow" }, [
         h("div", { class: "rowhead" }, [h("b", { text: r.name, translate: "no" }), pill(ok ? "ok" : "", ok || (dated && r.none) ? "Read " + r.read : "Not read yet")]),
