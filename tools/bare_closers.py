@@ -53,6 +53,14 @@ PAGES = {
 }
 
 
+HOUSE = re.compile(r'\b\d{1,6}(?= [A-Z][a-z]+ (?:Street|Court|Lane|Avenue|Road|Drive|Boulevard|Way|Place)\b)')
+
+
+def no_house(t):
+    """An open page never prints a house number, not even a made-up one (BOX-027). Same mark the callers' own pages use."""
+    return HOUSE.sub('•••', t)
+
+
 def call(cid, folder):
     """One recorded call as the page shows it: page words from calls_v5.json, spoken lines from calls.json, both sound files on disk."""
     c = next(x for x in M.DATA['calls'] if x['id'] == cid)
@@ -76,7 +84,7 @@ def screen1(p, c):
         pill += '<button type="button" aria-expanded="false" aria-controls="d-trip">See Trip Details</button>'
         trip = ('<div class="tm-drawer" id="d-trip" hidden>\n<h3>Trip Details From This Call</h3>\n<dl class="mp-sum" style="margin-top:12px">'
                 + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v, _ in p['trip']) + '</dl>\n</div>\n')
-    tx = '<div class="tx">' + ''.join(f'<p><b>{e(M.side(c, q["who"], p["agent"]))}</b>{spoken(q["text"])}</p>' for q in c['cues']) + '</div>'
+    tx = '<div class="tx">' + ''.join(f'<p><b>{e(M.side(c, q["who"], p["agent"]))}</b>{no_house(spoken(q["text"]))}</p>' for q in c['cues']) + '</div>'
     return '\n'.join([
         f'<h1>{e(H1)}</h1>', f'<p class="pc-lead">{e(p["lead"])}</p>', M.box(c, 'cp cap sheen', 'portal_listen', c['home'].get('title') or c['title']), M.LAB,
         f'<div class="tm-pills" data-pc="txpill">{pill}</div>',

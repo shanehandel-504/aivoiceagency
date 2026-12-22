@@ -8,6 +8,7 @@
 //   GET  /api/hq?op=pulse   Authorization: Bearer <token> -> { ok, sites, callback, counters, n8n, at }
 //   POST /api/hq?op=visit   text/plain JSON beacon from the high-intent pages (public, no PII kept) -> { ok, clarity }
 //   GET  /api/hq?op=board   Authorization: Bearer <token> -> { ok, html, at }  (the full Command Board, private store)
+//        with &part=links -> { ok, rooms, deals, more }  (the private room links for /look/ and All My Links)
 //   GET  /api/hq?op=visits  Authorization: Bearer <token> -> { ok, items, today, stored, clarity }  (LIVE VISITOR & ROOM OPENS)
 //   Inbox (api/_hq/inbox.js). Owner token: GET responder-feed · POST responder-review { id, action } · POST responder-approve { id }
 //     Feed secret: POST responder-ingest (a card) · responder-claim { id, aid } · responder-sent { id, aid, ok, … } · responder-desk { stage, … }
@@ -308,7 +309,8 @@ async function handler(req, res, fetchImpl) {
     if (req.method !== 'GET') return send(res, 405, { ok: false });
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
-    return send(res, 200, await boardStore.get(f));
+    const part = new URL(req.url, 'https://x.local').searchParams.get('part');
+    return send(res, 200, part === 'links' ? await boardStore.links(f) : await boardStore.get(f));
   }
   if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save' || op === 'closer-deals' || op === 'closer-scope') {
     const auth = String((req.headers && req.headers.authorization) || '');

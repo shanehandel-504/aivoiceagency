@@ -9,8 +9,8 @@
 //        A trap hit gets a calm "queued" answer and nothing is passed on.
 //      - number check: a real US / Canada +1 number. No 911-style N11 codes, no toll-free (800 833 844 855 866
 //        877 888), no 900 / 976 premium, no 555-01xx, no non-geographic codes.
-//      - limits: 2 demo calls per number and 2 per visitor (IP) per 24 hours here, and again in the automation,
-//        which also holds a 20-a-day cap for all three sites together.
+//      - limits: 4 demo calls per number and 4 per visitor (IP) per 24 hours here, and again in the automation,
+//        which also holds a 60-a-day cap for all three sites together.
 //   3. If CALLBACK_WEBHOOK_URL is set in the Vercel project, the request is passed to it (the automation that
 //      places the one demo call, max 3 minutes, call_channel "web_callback") with the X-AVA-Callback-Secret header.
 //      The visitor's IP is sent only as a short one-way hash, never as the IP itself.
@@ -49,9 +49,10 @@ const LINES = {
 };
 const SELLERS = { ava: 'AI Voice Agency', ai100x: 'AI100X', aic: 'AI Chauffeur' };   // the seller a consent box names
 const DAY = 86400000;
+const DAY_LIMIT = 4;   // Dec 22 2026 (Shane, BOX-027 2B): was 2. The automation holds the same 4, plus 60 a day for all 3 sites.
 // Dec 15 2026 wave 2: with no CALLBACK_WEBHOOK_URL in the project, the ring goes to the live automation's public site lane.
 // No secret travels: the automation accepts that lane only with X-AVA-Lane + one of our 3 site Origins, and holds its own
-// hard caps (2 per number and 2 per visitor per 24 h, 20 a day for all 3 sites).
+// hard caps (4 per number and 4 per visitor per 24 h, 60 a day for all 3 sites).
 const DEFAULT_RING_URL = 'https://circulant.app.n8n.cloud/webhook/ava-instant-callback-ring-v1';
 const ringUrl = () => { const e = String(process.env.CALLBACK_WEBHOOK_URL || '').trim(); return /^https:\/\//.test(e) ? e : DEFAULT_RING_URL; };
 const STATUS_TTL = 180000;  // a status token is good for 3 minutes (one demo call is capped at 3)
@@ -60,7 +61,7 @@ const CHIPS = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const polls = new Map();    // token id -> { n, reads, at, state } per instance: at most 90 polls
 // The status lane takes 12 reads a ring. They are spread over the first 42 seconds, so a phone picked up late still shows Connected.
 const READ_MAX = 12, readGap = (reads) => (reads < 4 ? 900 : reads < 9 ? 2800 : 7800);
-const hits = new Map(); // soft limit: 2 demo calls per IP and 2 per number per 24 hours, per instance (the automation holds the hard one)
+const hits = new Map(); // soft limit: 4 demo calls per IP and 4 per number per 24 hours, per instance (the automation holds the hard one)
 const BLOCKED_AREA = /^(?:[2-9]11|800|833|844|855|866|877|888|822|880|881|882|883|884|885|886|887|889|900|456|500|521|522|523|524|525|526|527|528|529|530|531|532|533|544|566|577|588|600|622|700|710)$/;
 
 function clean(raw) {
@@ -77,7 +78,7 @@ function clean(raw) {
 function allowed(key) {
   const now = Date.now();
   const kept = (hits.get(key) || []).filter(t => now - t < DAY);
-  if (kept.length >= 2) { hits.set(key, kept); return false; }
+  if (kept.length >= DAY_LIMIT) { hits.set(key, kept); return false; }
   kept.push(now); hits.set(key, kept);
   if (hits.size > 5000) hits.clear();
   return true;

@@ -246,13 +246,26 @@
     }).catch(function () { var b = $("pz-visits"); if (b && !b.querySelector(".vrow")) { b.textContent = ""; b.appendChild(h("p", { class: "skel", text: "No connection. It tries again in 20 seconds." })); } });
   }
   function pill(kind, text) { return h("span", { class: "pill " + (kind || "") }, [h("i"), text]); }
-  var ALL_LINKS = [["Google Colors Studio", "New \u00b7 not public", [["See the Google colors", "All 3 homepages, side by side", "https://aivoiceagency.ai/preview-google-energy/"]]], ["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["Live /for/ Avatar Deal Rooms", "Private \u00b7 hidden from search", [["Roger \u00b7 avatar closer room", "aivoiceagency.ai/for/roger/", "https://aivoiceagency.ai/for/roger/"], ["Kewaskum Vet", "aivoiceagency.ai/for/kewaskum-vet/", "https://aivoiceagency.ai/for/kewaskum-vet/"], ["Sunburst Ski Area", "aivoiceagency.ai/for/sunburst/", "https://aivoiceagency.ai/for/sunburst/"], ["Max Limousine", "aivoiceagency.ai/for/max-limousine/", "https://aivoiceagency.ai/for/max-limousine/"], ["Pinnacle Car Services", "aichauffeur.ai/for/pinnacle/", "https://aichauffeur.ai/for/pinnacle/"], ["LandJet", "aichauffeur.ai/for/landjet/", "https://aichauffeur.ai/for/landjet/"]]], ["Roger Paver Mockup", "Kept as is", [["Roger paver mockup", "aivoiceagency.ai/proposal/roger/", "https://aivoiceagency.ai/proposal/roger/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
+  var ALL_LINKS = [["Google Colors Studio", "New \u00b7 not public", [["See the Google colors", "All 3 homepages, side by side", "https://aivoiceagency.ai/preview-google-energy/"]]], ["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
   function allLinksCard() {
-    var kids = [h("h2", { text: "All My Links" }), h("p", { class: "note", text: "Every live and preview link. One tap each. Also at aivoiceagency.ai/look with no passcode." })];
+    var kids = [h("h2", { text: "All My Links" }), h("p", { class: "note", text: "Every live and preview link. One tap each. Also at aivoiceagency.ai/look." })];
     ALL_LINKS.forEach(function (g) {
       kids.push(h("h3", { class: "al-h", text: g[0] }));
       kids.push(h("div", { class: "grid cols3" }, g[2].map(function (x) { var a = linkRow(x[0], x[1], x[2]); if (/^tel:/.test(x[2])) { a.removeAttribute("target"); a.removeAttribute("rel"); } return a; })));
     });
+    /* The named prospect rooms are never in this file: they come from the private store, with the same passcode (BOX-027). */
+    var priv = h("div", null, [h("h3", { class: "al-h", text: "Private Prospect Rooms" }), h("p", { class: "note", text: "Opening your rooms…" })]);
+    kids.push(priv);
+    api("board&part=links").then(function (x) {
+      if (x.status === 401) return lockNow();
+      priv.textContent = "";
+      var got = [["Private Prospect Rooms", x.j.rooms], ["Deal Rooms and 1-Page Plans", x.j.deals], ["Private Listen", x.j.more]].filter(function (g) { return x.j.ok && (g[1] || []).length; });
+      if (!got.length) { priv.appendChild(h("p", { class: "note", text: x.j.msg || "The rooms did not load. Close and open this page to try again." })); return; }
+      got.forEach(function (g) {
+        priv.appendChild(h("h3", { class: "al-h", text: g[0] }));
+        priv.appendChild(h("div", { class: "grid cols3" }, g[1].map(function (r) { return linkRow(r[0], r[1], r[2]); })));
+      });
+    }).catch(function () { priv.lastChild.textContent = "The rooms did not load. Close and open this page to try again."; });
     return h("section", { class: "sec al", id: "all-links" }, kids);
   }
   /* AirPods recorded calls + voice inbox guide (Dec 17 2026). The recorded line comes from the server config, never the repo. */

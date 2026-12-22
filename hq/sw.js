@@ -4,7 +4,7 @@
    GET requests for files under /hq/. Everything else (the API, videos,
    audio, the command board) goes straight to the network, untouched.
    No private data is ever cached. ====================================== */
-var CACHE = "ava-hq-v14";
+var CACHE = "ava-hq-v15";
 var SHELL = ["/hq/", "/hq/hq-app.css", "/hq/hq-app.js", "/hq/hq-sow.css", "/hq/hq-sow.js", "/hq/manifest.webmanifest", "/hq/icon-180.png", "/hq/icon-192.png", "/hq/icon-512.png"];
 
 self.addEventListener("install", function (e) {
