@@ -235,7 +235,7 @@ Verbatim. Never touch without a CEO order. **Re-verified against production 2026
 
 | # | Anchor | Where it lives — verified on prod |
 |---|---|---|
-| A1 | `3AM. GOOGLE WAS LISTENING.` | **OFF THE HOMEPAGE since Oct 1 2026** (CEO order, Sep 30 ruling: nobody outside the trade reads it). Still LIVE as the `/lsa` `<title>` + OG/meta and in the footer "Insights" links. Do not put it back on the homepage. |
+| A1 | `3AM. GOOGLE WAS LISTENING.` | **OFF THE HOMEPAGE since Oct 1 2026** (CEO order, Sep 30 ruling: nobody outside the trade reads it). Still LIVE as the `/lsa` `<title>` + OG/meta and in the footer "Insights" links. Do not put it back on the homepage. **Dec 22 2026 (Shane, BOX-027 Appendix A titles):** off the `/lsa` title and share cards too; the owner-worded title replaces it. |
 | A2 | `Every missed call hands the job to the next name on the map →` | **OFF THE HOMEPAGE since Oct 1 2026** (left with A1). Not live on any page; held in reserve. |
 | A3 | `One call. Sixteen agents.` | **LIVE — `/backstage`, `/watch`, `/staging/xray`** (`.bs-theater-sub`). **Not on the homepage** — the 16-agent theater moved off it in RUN 4. Any claim that A3 sits in `index.html` is stale. **RETIRED Dec 22 2026 (Shane, 2:34 AM CT brief: `0` "Sixteen agents"):** off `/backstage` and `/watch`; do not put it back. |
 | A4 | `AVA answers calls and books jobs.` | **LIVE — homepage metadata only**: `meta[name=description]`, `og:title`, `twitter:title` (`index.html:7,15,21`). It is **not** the homepage `<title>` (that reads "AI Receptionist That Books Appointments 24/7 \| AI Voice Agency") and **not** the H1. The `<h1>` form survives only at `/staging/xray.html:116`. |

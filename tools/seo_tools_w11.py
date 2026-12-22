@@ -397,7 +397,7 @@ def leak():
                   faqs, ('AI100X', 'Speed & Phone-Leak Scorecard'), 'https://ai100x.ai/#org')
     icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230052FF'/%3E%3C/svg%3E"
     html = head(title, desc, url, 'AI100X', '#F4F6FA', '/preview-unified/fonts/geist-variable.woff2', icon, css, ld)
-    html += ('<header class="nav"><div class="wrap"><a class="brand" href="https://ai100x.ai/">AI100X</a><nav class="navr" aria-label="Main"><a class="navl hide" href="https://ai100x.ai/#price">Pricing</a>'
+    html += ('<header class="nav"><div class="wrap"><a class="brand" href="https://ai100x.ai/">AI100X</a><nav class="navr" aria-label="Main"><a class="navl hide" href="https://ai100x.ai/#start">Pricing</a>'
              '<a class="navl hide" href="%s" data-whale data-event="book_click_nav">Book a Call</a><a class="btn pri sm" href="tel:+14142408930" data-event="tel_tap_nav">Call AVA Live</a></nav></div></header>\n') % whale
     audio = audio_band(ev + '_hear', [S.AUDIO_ROWS[0], S.AUDIO_ROWS[1], S.AUDIO_ROWS[3]], base='https://aivoiceagency.ai')
     fib = W.fib_block(['speed', 'script', 'missed', 'appt'], 'Free business answers and calculators.',

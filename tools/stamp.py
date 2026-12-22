@@ -495,7 +495,7 @@ def between(content, tag, block):
 
 # --- demo pill (RUN 3): ONE component, injected after each hub's hero. Per-template
 #     anchors below pick where "after the hero" is; the pill is a plain <a> deep-linking
-#     to the homepage theater (/?trade=X#stage) with its own ava-pulse edge ring.
+#     to the recorded calls on the homepage (/#hear) with its own ava-pulse edge ring.
 PILL_ANCHORS = {
     'circ': re.compile(r'<section class="hero" id="hero">[\s\S]*?</section>'),
     'roi':  re.compile(r'<section class="hero">[\s\S]*?</section>'),
@@ -510,7 +510,7 @@ def pill_html(pill):
     result_class = ' dp-result--booked' if is_booked else ''
     return ('<!-- BRIDGE:PILL -->\n'
             '<div class="dp-wrap">\n'
-            '  <a class="dp-pill ava-pulse%s" href="/?trade=%s#stage" data-event="demo_pill_tap" '
+            '  <a class="dp-pill ava-pulse%s" href="/#hear" data-event="demo_pill_tap" '
             'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute call">\n'
             '    <span class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>\n'
             '    <span class="dp-copy">\n'
@@ -520,7 +520,7 @@ def pill_html(pill):
             '    <span class="dp-go">HEAR THE FULL CALL <span aria-hidden="true">&rarr;</span></span>\n'
             '  </a>\n'
             '</div>\n'
-            '<!-- /BRIDGE:PILL -->') % (pill_class, pill['trade'], pill['trade'], result_class, pill['result'], pill['when'])
+            '<!-- /BRIDGE:PILL -->') % (pill_class, pill['trade'], result_class, pill['result'], pill['when'])
 
 
 def inject_pill(c, page):

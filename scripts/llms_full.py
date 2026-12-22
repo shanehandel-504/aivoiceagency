@@ -127,6 +127,8 @@ class MainText(HTMLParser):
             if tag not in VOID:
                 self.skip.append(tag)
             return
+        if tag in ("td", "th") and "".join(self.cur).strip():
+            self.cur.append(" | ")  # table cells read as separate cells
         if tag in BLOCK:
             self.flush()
             if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
@@ -167,6 +169,9 @@ def answer_lines(src):
     for cls in ("ans-cta", "ans-links", "ans-reviewed"):
         body = re.sub(r'<p class="%s">.*?</p>' % cls, "", body, flags=re.S)
     body = re.sub(r"<a class=\"cx-btn[^\"]*\"[^>]*>.*?</a>", "", body, flags=re.S)
+    # Dec 22 2026: the link blocks and the "+" drawers stay on the page itself, so this file stays under LIMIT.
+    body = re.sub(r"<!-- MESH:W3 -->.*?<!-- /MESH:W3 -->", "", body, flags=re.S)
+    body = re.sub(r'<details class="dp27".*?</details>', "", body, flags=re.S)
     return main_lines("<main>" + body + "</main>")
 
 
@@ -188,7 +193,8 @@ def build(root):
         lines = main_lines((root / f).read_text(encoding="utf-8"))
         parts += ["", "=" * 72, HOST + url, "=" * 72, ""] + lines
     answers = sitemap_answers(root)
-    parts += ["", "=" * 72, "ANSWERS — " + HOST + "/answers/", "=" * 72]
+    parts += ["", "=" * 72, "ANSWERS — " + HOST + "/answers/", "=" * 72, "",
+              "Each answer page also has a step-by-step table or a recorded call with every word written out."]
     for url, f in answers:
         parts += ["", "-" * 72, HOST + url, "-" * 72, ""] + answer_lines((root / f).read_text(encoding="utf-8"))
     text = "\n".join(parts).rstrip() + "\n"

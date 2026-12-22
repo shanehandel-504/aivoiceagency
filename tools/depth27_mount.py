@@ -59,7 +59,7 @@ DP_CSS = ('<style id="dp27-css">.dp27{background:#FFFFFF;color:#0A0A0F;border:1p
           'color:#0A0A0F;font-size:15px;line-height:1.45;letter-spacing:0;text-transform:none}.dp27 thead th{background:#F1F3F6;font-weight:700}'
           '.dp27 tbody th{font-weight:600}.pr-sub a[href^="tel:"],.page-sub a[href^="tel:"]{color:inherit;font-weight:700;text-decoration:underline;'
           'white-space:nowrap}@media (max-width:640px){.dp27 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'
-          '.dp27 table,.dp27 tbody,.dp27 tr,.dp27 th,.dp27 td{display:block}.dp27 caption{display:block}.dp27 tr{border-top:1px solid #C9CDD6;padding:12px 16px}'
+          '.dp27 table,.dp27 tbody,.dp27 tr,.dp27 th,.dp27 td{display:block;min-width:0!important;overflow-wrap:anywhere}.dp27 caption{display:block}.dp27 tr{border-top:1px solid #C9CDD6;padding:12px 16px}'
           '.dp27 tbody th,.dp27 td{border:0;padding:0}.dp27 tbody th{font-size:16px;margin:0 0 6px}.dp27 td{margin:4px 0 0}'
           '.dp27 td::before{content:attr(data-h);display:block;font-size:13px;color:#3F4350;font-weight:600}}</style>')
 CALL_CSS = ('<style id="dp27c-css">.dp27 td.us{font-weight:600}.dp27 th small{display:block;font-size:13px;font-weight:600}.dp27>audio{display:block;'
@@ -210,7 +210,7 @@ def mount_money(s, p, site, rel):
     sec = ('<section class="cap45" id="quick-answer" style="--cap45-ac:%s" aria-label="Quick answer"><div class="cap45-in"><h2>%s</h2><p>%s</p>%s\n</div></section>'
            % (site['accent'], esc(p['h2']), cap_html(p['capsule'], site), table))
     if 'cap45-css' not in s:
-        k = s.index('</head>')
+        k = head_at(s)
         s = s[:k] + CAP_CSS + '\n' + s[k:]
     b = s.index('<body')
     if p.get('after'):
@@ -306,21 +306,32 @@ def data(s, p, site, rel):
     return s
 
 
+def head_at(s):
+    """Where a <style> goes: before the entity graph, which scripts/entity_schema.py keeps last in <head>."""
+    k = s.find('<!-- ENTITY:GRAPH -->')
+    return k if 0 <= k < s.index('</head>') else s.index('</head>')
+
+
+def put_css(s, sid, css):
+    i = s.find('<style id="%s">' % sid)
+    if i >= 0:
+        e = s.index('</style>', i) + 8
+        if i < head_at(s):
+            return s[:i] + css + s[e:]
+        s = s[:i] + s[e + (s[e:e + 1] == '\n'):]
+    k = head_at(s)
+    return s[:k] + css + '\n' + s[k:]
+
+
 def build(s, p, rel):
     host = re.match(r'https://[^/]+', p['url']).group(0)
     site = SITES[host]
     if p.get('capsule'):
         s = (mount_answer if '/answers/' in p['url'] and p.get('kind') != 'money' else mount_money)(s, p, site, rel)
         s = mount_faq(s, p, rel)
-        i = s.find('<style id="dp27-css">')
-        if i >= 0:
-            s = s[:i] + DP_CSS + s[s.index('</style>', i) + 8:]
-        else:
-            k = s.index('</head>')
-            s = s[:k] + DP_CSS + '\n' + s[k:]
-        if (p.get('compare') or p.get('call')) and 'dp27c-css' not in s:
-            k = s.index('</head>')
-            s = s[:k] + CALL_CSS + '\n' + s[k:]
+        s = put_css(s, 'dp27-css', DP_CSS)
+        if (p.get('compare') or p.get('call')) and ('dp27c-css' in s or 'dp27-tx' in s):
+            s = put_css(s, 'dp27c-css', CALL_CSS)
     return data(s, p, site, rel)
 
 
