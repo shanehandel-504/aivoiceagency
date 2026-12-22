@@ -1136,3 +1136,9 @@ select.lcw-select option { color: var(--ink); background: var(--void); }
 .cap-ticket-foot { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--ink-mute); }
 .cap-ticket-foot .cap-sample { color: var(--dim); }
 
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live call in progress) is left alone. */
+.section-divider::after,.signal-loss-meter::after,.counter-live-dot.on,.vertical-card::before,.nav-signal-dot,
+nav.main-nav::after,.status-dot,.demo-bars span,.phone-bars span,.phone-cta-module .voice-wave span,
+.signal-stack-v2 span,.circulant-pulse::before,.circulant-ring::after,.circulant-ring::before,
+.live-call-widget::after,.lcw-live-dot,.lcw-submit{animation:none}
