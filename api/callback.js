@@ -19,6 +19,18 @@
 // It never sends a text or email and never calls anyone but the number the visitor typed and ticked consent for.
 //
 // Reply: { ok, mode: "queued" | "ring", phone: "(480) 800-9511", line, tel, ring_in: 5, msg }
+//
+// BOX-008 (Dec 21 2026), all additive. A page that sends only the fields above gets the same answer as before.
+//   - Optional "consent_followup" (true / false): the second, optional consent box (up to 2 follow-up texts or emails).
+//     Passed on as followup_consent. It never changes whether the one demo call is placed.
+//   - Optional "ctx" { brand, selected_chip, utm }: what the visitor tapped. It is cleaned, passed on, and handed back
+//     as a short-lived signed "ctx" token (30 minutes) so the after-call page can show the matching plan.
+//   - A "queued" answer also carries a "status" token and "poll_ms". GET /api/callback?status=<token> answers
+//     { ok, state: "dialing" | "ringing" | "connected" | "ended" | "unreached", verified }. "verified" is true only when
+//     the state was read from the status lane (CALLBACK_STATUS_URL). With no status lane the answer stays
+//     { state: "dialing", verified: false }: the page never shows a step nobody checked.
+//   - GET /api/callback?ctx=<token> checks a ctx token and answers its cleaned fields.
+// A status poll never places a call. Only a POST with consent can do that, and the page sends one POST per request.
 'use strict';
 
 const crypto = require('crypto');
@@ -36,6 +48,10 @@ const DAY = 86400000;
 // hard caps (2 per number and 2 per visitor per 24 h, 20 a day for all 3 sites).
 const DEFAULT_RING_URL = 'https://circulant.app.n8n.cloud/webhook/ava-instant-callback-ring-v1';
 const ringUrl = () => { const e = String(process.env.CALLBACK_WEBHOOK_URL || '').trim(); return /^https:\/\//.test(e) ? e : DEFAULT_RING_URL; };
+const STATUS_TTL = 180000;  // a status token is good for 3 minutes (one demo call is capped at 3)
+const CTX_TTL = 1800000;    // a ctx token is good for 30 minutes
+const CHIPS = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const polls = new Map();    // token id -> { n, t, state } per instance: at most 90 polls and one lane read a second
 const hits = new Map(); // soft limit: 2 demo calls per IP and 2 per number per 24 hours, per instance (the automation holds the hard one)
 const BLOCKED_AREA = /^(?:[2-9]11|800|833|844|855|866|877|888|822|880|881|882|883|884|885|886|887|889|900|456|500|521|522|523|524|525|526|527|528|529|530|531|532|533|544|566|577|588|600|622|700|710)$/;
 
@@ -57,6 +73,85 @@ function allowed(key) {
   kept.push(now); hits.set(key, kept);
   if (hits.size > 5000) hits.clear();
   return true;
+}
+
+// ----- BOX-008 tokens: signed ctx (readable), sealed status (the call reference never reaches the page in the clear) -----
+const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+function secretOf() {
+  const e = process.env;
+  return String(e.CALLBACK_TOKEN_SECRET || e.CALLBACK_WEBHOOK_SECRET || e.HQ_FEED_SECRET || e.BLOB_READ_WRITE_TOKEN || '').trim();
+}
+// With no secret in the project the key is a fixed label: the token is then tamper-evident only, and no call reference is sealed.
+const keyOf = () => crypto.createHash('sha256').update('box008|callback-token|' + (secretOf() || 'site-lane')).digest();
+function sign(obj) {
+  const body = b64u(JSON.stringify(obj));
+  return 'v1.' + body + '.' + b64u(crypto.createHmac('sha256', keyOf()).update(body).digest().subarray(0, 16));
+}
+function unsign(tok) {
+  const m = /^v1\.([A-Za-z0-9_-]{8,900})\.([A-Za-z0-9_-]{16,32})$/.exec(String(tok || ''));
+  if (!m) return null;
+  const want = b64u(crypto.createHmac('sha256', keyOf()).update(m[1]).digest().subarray(0, 16));
+  const a = Buffer.from(want), b = Buffer.from(m[2]);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try { return JSON.parse(unb64u(m[1]).toString('utf8')); } catch (e) { return null; }
+}
+function seal(obj) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', keyOf(), iv);
+  const ct = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
+  return 's1.' + b64u(Buffer.concat([iv, c.getAuthTag(), ct]));
+}
+function unseal(tok) {
+  const m = /^s1\.([A-Za-z0-9_-]{40,700})$/.exec(String(tok || ''));
+  if (!m) return null;
+  try {
+    const raw = unb64u(m[1]), d = crypto.createDecipheriv('aes-256-gcm', keyOf(), raw.subarray(0, 12));
+    d.setAuthTag(raw.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8'));
+  } catch (e) { return null; }
+}
+const word = (v, n) => String(v == null ? '' : v).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, n);
+// ctx from the page: only a known brand, one short chip name and three short utm words survive
+function cleanCtx(raw, brand) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = { brand };
+  const chip = String(raw.selected_chip == null ? '' : raw.selected_chip).toLowerCase();
+  if (CHIPS.test(chip)) out.selected_chip = chip;
+  const u = raw.utm && typeof raw.utm === 'object' ? raw.utm : null;
+  if (u) {
+    const utm = {};
+    ['source', 'medium', 'campaign'].forEach(k => { const v = word(u[k], 60); if (v) utm[k] = v; });
+    if (Object.keys(utm).length) out.utm = utm;
+  }
+  return out;
+}
+const LANE_STATES = { registered: 'dialing', dialing: 'dialing', ringing: 'ringing', ongoing: 'connected', connected: 'connected',
+  ended: 'ended', not_connected: 'unreached', error: 'unreached' };
+const statusUrl = () => { const e = String(process.env.CALLBACK_STATUS_URL || '').trim(); return /^https:\/\//.test(e) ? e : ''; };
+
+// GET ?status=<token>: the real state of one requested demo call. Never places a call.
+async function statusOf(tok, fetchImpl) {
+  const t = unseal(tok), now = Date.now();
+  if (!t || !t.id || !Number.isFinite(t.t) || now - t.t > STATUS_TTL || now < t.t - 5000) return { code: 410, body: { ok: false, state: 'expired' } };
+  const rec = polls.get(t.id) || { n: 0, at: 0, state: 'dialing', verified: false };
+  rec.n += 1; polls.set(t.id, rec);
+  if (polls.size > 5000) polls.clear();
+  const age = now - t.t;
+  if (rec.n > 90) return { code: 429, body: { ok: false, state: rec.state, verified: rec.verified, age_ms: age } };
+  const url = statusUrl(), secret = secretOf();
+  if (url && secret && t.r && now - rec.at >= 900 && rec.state !== 'ended' && rec.state !== 'unreached') {
+    rec.at = now;
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 2500) : null;
+    try {
+      const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AVA-Callback-Secret': process.env.CALLBACK_WEBHOOK_SECRET || secret },
+        body: JSON.stringify({ ref: t.r }), signal: ctl ? ctl.signal : undefined });
+      const j = r && r.ok ? await r.json().catch(() => null) : null;
+      const s = j && LANE_STATES[String(j.state || '')];
+      if (s) { rec.state = s; rec.verified = true; }
+    } catch (e) { /* keep the last known state */ } finally { if (timer) clearTimeout(timer); }
+  }
+  return { code: 200, body: { ok: true, state: rec.state, verified: rec.verified, age_ms: age } };
 }
 
 async function readJson(req) {
@@ -84,7 +179,10 @@ async function handOff(url, payload, fetchImpl, secret, site) {
   const t = ctl ? setTimeout(() => ctl.abort(), 9000) : null;
   try {
     const r = await fetchImpl(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, secret ? { 'X-AVA-Callback-Secret': secret } : { 'X-AVA-Lane': 'site-api-v1', 'X-AVA-Site-Origin': site || '' }), body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
-    return r && r.ok;
+    if (!r || !r.ok) return false;
+    let ref = '';
+    try { const j = await r.json(); if (j && typeof j.ref === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(j.ref)) ref = j.ref; } catch (e) { /* an empty or non-JSON answer still means the ring was accepted */ }
+    return { ref };
   } catch (e) { return false; } finally { if (t) clearTimeout(t); }
 }
 
@@ -93,14 +191,23 @@ async function handler(req, res) {
   if (origin && ORIGINS.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     res.setHeader('Access-Control-Max-Age', '600');
   }
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, live: /^https:\/\//.test(ringUrl()) });
+  if (req.method === 'GET') {
+    const q = req.query && typeof req.query === 'object' ? req.query : Object.fromEntries(new URL(req.url || '/', 'https://x').searchParams);
+    if (q.status) { const s = await statusOf(q.status, module.exports._fetch || fetch); return send(res, s.code, s.body); }
+    if (q.ctx) {
+      const c = unsign(q.ctx);
+      if (!c || !Number.isFinite(c.x) || Date.now() > c.x) return send(res, 410, { ok: false });
+      return send(res, 200, { ok: true, ctx: { brand: c.b, selected_chip: c.c || '', utm: c.u || {} } });
+    }
+    return send(res, 200, { ok: true, live: /^https:\/\//.test(ringUrl()) });
+  }
   if (req.method !== 'POST') return send(res, 405, { ok: false });
   if (!origin || !ORIGINS.includes(origin)) return send(res, 403, { ok: false, msg: 'Please use the Call Me Back box on our website.' });
 
@@ -113,8 +220,14 @@ async function handler(req, res) {
   if (!p) return send(res, 400, Object.assign({ ok: false, msg: 'Type a 10-digit US or Canada mobile number, like 414-555-0123.' }, base));
 
   const dial = '(' + L.tel.slice(2, 5) + ') ' + L.tel.slice(5, 8) + '-' + L.tel.slice(8);
-  const queued = () => send(res, 200, Object.assign({ ok: true, mode: 'queued', phone: p.pretty, ring_in: 5, from: dial,
-    msg: 'Ringing your phone now from ' + dial + '. Keep your phone close.' }, base));
+  const ctx = cleanCtx(body.ctx, brand);
+  const extra = ref => {
+    const o = { poll_ms: 1000, status: seal({ id: crypto.randomBytes(9).toString('hex'), t: Date.now(), r: ref && secretOf() ? ref : '' }) };
+    if (ctx) o.ctx = sign({ b: ctx.brand, c: ctx.selected_chip || '', u: ctx.utm || {}, x: Date.now() + CTX_TTL });
+    return o;
+  };
+  const queued = ref => send(res, 200, Object.assign({ ok: true, mode: 'queued', phone: p.pretty, ring_in: 5, from: dial,
+    msg: 'Ringing your phone now from ' + dial + '. Keep your phone close.' }, base, extra(ref)));
   // honeypot + speed trap: a calm answer, nothing passed on
   const ms = Number(body.ms);
   if ((body.hp != null && String(body.hp).trim() !== '') || (Number.isFinite(ms) && ms < 1200)) return queued();
@@ -131,12 +244,16 @@ async function handler(req, res) {
       call_channel: 'web_callback', visitor, at: new Date().toISOString() };
     if (body.first_name) payload.first_name = txt(body.first_name, 40);
     if (body.question) payload.question = txt(body.question, 300);
+    if (typeof body.consent_followup === 'boolean') payload.followup_consent = body.consent_followup;
+    if (ctx) payload.ctx = ctx;
     const ok = await handOff(url, payload, module.exports._fetch || fetch, process.env.CALLBACK_WEBHOOK_SECRET || '', origin);
-    if (ok) return queued();
+    if (ok) return queued(ok.ref);
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');
 }
 
 module.exports = handler;
 module.exports.clean = clean;
+module.exports.cleanCtx = cleanCtx;
+module.exports._tokens = { sign, unsign, seal, unseal };
 module.exports._fetch = null; // tests swap in a mock; never a real call in a test
