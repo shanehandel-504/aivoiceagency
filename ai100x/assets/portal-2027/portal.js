@@ -21,7 +21,7 @@
         m1: ['Keep Your Existing Phone Number', 'Your number stays yours. Every ride call gets an answer, day or night.'],
         m2: ['Connect Your Reservation and Dispatch Software', 'Each trip arrives formatted and ready for your dispatcher.'],
         lt: [2, 'Multi-stop changes and custom charters reach your team with a heads-up first.'] },
-      ai100x: { name: 'AI100X', home: 'https://ai100x.ai/', phone: '414-240-8930', tel: '+14142408930', book: 'https://aivoiceagency.ai/book?brand=ai100x', agent: 'AVA',
+      ai100x: { name: 'AI100X', home: 'https://ai100x.ai/', phone: '414-240-8930', tel: '+14142408930', book: 'https://ai100x.ai/book/?brand=ai100x', agent: 'AVA',
         m1: ['Keep Every Location\u2019s Phone Number', 'Callers say what they need and reach the right location.'],
         m2: ['Connect Your Lead Forms and Calendars', 'Every consented lead gets a call back in 5 seconds.'],
         lt: [1, 'Ready buyers go straight to your closers. No hold.'] }
