@@ -198,8 +198,14 @@ def drawer(s, did, body, what):
 LAB = '<p class="q ai-made">' + e(LABEL) + '</p>'
 
 
-def home(s, c, what):
-    h = c['home']
+def homes(s, c, what):
+    """The call's own spot, then any other player on the page that carries the same recording."""
+    for h in [c['home']] + c.get('also', []):
+        s = home(s, c, what, h)
+    return s
+
+
+def home(s, c, what, h):
     old, new = h['event'], h.get('new_event', h['event'])
     if h.get('inside'):                                   # a player that lives inside an existing drawer
         a, z = '<!-- call:' + c['id'] + ' -->', '<!-- /call:' + c['id'] + ' -->'
@@ -433,7 +439,7 @@ def llms_titles(s, c, what):
     """AI100X lists its calls by title and one line, no links. Swap those lines for the ones now on the page."""
     rows = s.split('\n')
     for was, now in c['llms']:
-        if now in rows:
+        if was not in rows and now in rows:
             continue
         if rows.count(was) != 1:
             raise Stop(f'{what}: no single line "{was}"')
@@ -491,8 +497,8 @@ def main():
 
     for c in calls:
         base = a.aic if c['site'] == 'aic' else os.path.join(ROOT, 'ai100x') if c['site'] == 'ai100x' else ROOT
-        edit(base, 'index.html', lambda s, w: page_data(home(s, c, w), c, a.date, w))
-        edit(base, 'preview-clean/index.html', lambda s, w: home(s, c, w))
+        edit(base, 'index.html', lambda s, w: page_data(homes(s, c, w), c, a.date, w))
+        edit(base, 'preview-clean/index.html', lambda s, w: homes(s, c, w))
         if c.get('llms'):
             edit(base, 'llms.txt', lambda s, w: llms_titles(s, c, w))
         for b in {ROOT, base}:
