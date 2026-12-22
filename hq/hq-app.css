@@ -102,6 +102,16 @@ h1,h2,h3,p{margin:0}
 .stats .card h3{font-size:13px;font-weight:600;color:var(--mute)}
 .stats .sub{font-size:12px}
 
+/* AI search numbers */
+.airow{display:grid;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px;min-width:0}
+.airow b{font-size:15px;overflow-wrap:anywhere}
+#pz-ai{align-items:start}
+.figs{display:flex;flex-wrap:wrap;gap:8px 26px}
+.figs div{min-width:76px}
+.figs span{display:block;font-size:13px;color:var(--mute)}
+.figs strong{display:block;font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.airow .sub{text-wrap:pretty}
+
 /* live visitor feed */
 .vlist{display:grid;gap:8px}
 .vrow{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:4px;min-width:0}
@@ -285,3 +295,91 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
 .cs-list .cd-more{margin-top:6px}
 #scope-v3{gap:14px}
 #scope-v3 .sow-warn{color:var(--warn)}
+
+/* ---- Inbox v2.2 (Dec 21 2026) ---- */
+#v-inbox{overflow-anchor:none}
+.ibsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* channel pills: a fixed 4 by 2 pad on a phone, so a pill never moves when a count changes */
+.ibpills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ibpill{min-width:0;min-height:52px;padding:4px 2px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13px;font-weight:600;line-height:1.25;text-align:center}
+.ibpill span,.ibpill b{display:block}
+.ibpill b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.ibpill.none{color:var(--mute)}
+.ibpill[aria-pressed="true"]{background:#FFFFFF;border-color:#FFFFFF;color:#090A0D}
+.ibhint{color:var(--bad)}
+@media(min-width:700px){
+  .ibpills{display:flex;flex-wrap:wrap}
+  .ibpill{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;font-size:15px}
+}
+.iblist{display:grid;gap:10px;min-width:0}
+/* hot money sits above everything, one full band of its own */
+.ibhot{margin:-14px -14px 4px;padding:9px 14px;background:var(--accent-btn);color:#FFFFFF;font-size:14px;font-weight:800;letter-spacing:.02em;border-radius:12px 12px 0 0}
+.ibcard.hot{border:2px solid var(--accent-btn);padding:13px}
+.ibcard.hot .ibhot{margin:-13px -13px 4px;border-radius:10px 10px 0 0}
+.ibcard{align-content:start}
+.ibcard.rev{opacity:1;background:var(--bg);border-left-width:1px;border-left-color:var(--line)}
+.ibtop{display:flex;align-items:center;gap:10px;min-width:0}
+.ibch{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;white-space:nowrap}
+.ibch svg{flex:none;color:var(--mute)}
+.ibtest{font-size:12px;font-weight:800;letter-spacing:.04em;color:#090A0D;background:var(--warn);border-radius:6px;padding:1px 7px}
+.ibwhen{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ibcard h3{font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.ibcard h3+.sub{margin-top:-6px}
+.ibcard .lbl{margin-top:4px}
+.ibchips{display:flex;flex-wrap:wrap;gap:8px}
+.ibchip{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;overflow-wrap:anywhere;min-width:0}
+.ibcall{border:1px solid var(--line);border-radius:10px;min-width:0}
+.ibcall>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 12px;cursor:pointer;font-size:15px;font-weight:600}
+.ibcall>summary::-webkit-details-marker{display:none}
+.ibcall>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);flex:none;margin:-4px 4px 0 0;transition:transform .15s}
+.ibcall[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.ibcall>div{padding:0 12px 12px;display:grid;gap:6px}
+.ibcall .kv b{display:block;margin:0}
+.ibwin{font-size:14px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.ibwin.soon{color:var(--warn)}
+.ibwin.shut{color:var(--bad)}
+/* the send button: one place, one height, in every state. While it counts it turns white and a bar runs out under it. */
+.ibsend{display:grid;gap:8px}
+.ibgo{position:relative;overflow:hidden;width:100%;min-height:56px;font-size:17px;gap:4px;user-select:none;-webkit-user-select:none}
+.ibgo>*{pointer-events:none}
+.ibgo span{text-wrap:balance}
+.ibgo u{font-weight:800;text-underline-offset:4px;text-decoration-thickness:2px;margin-left:12px}
+.ibgo u:empty,.ibgo i{display:none}
+.ibgo.count{background:#FFFFFF;border-color:#FFFFFF;color:#090A0D;font-variant-numeric:tabular-nums}
+.ibgo.count i{display:block;position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--accent-btn);transform-origin:0 50%;transition:transform .2s linear}
+.ibgo.busy{background:var(--panel2);border-color:var(--line);color:var(--text);cursor:default}
+.ibline{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.ibline.ok,.ibline.warn,.ibline.bad{font-size:15px;font-weight:700}
+.ibline.ok{color:var(--ok)}.ibline.warn{color:var(--warn)}.ibline.bad{color:var(--bad)}
+.ibline,.ibwin,.ibcard .sub,#v-inbox .note{text-wrap:pretty}
+.ibrow{display:flex;gap:8px;min-width:0}
+.ibrow .btn{flex:1 1 0;min-width:0;padding:0 8px}
+.ibrow .btn-pri,.ibrow .iblead{min-height:56px;font-size:17px}
+.ibrow .iblead{border-color:var(--mute)}
+.ibq{background:transparent;border-color:transparent;color:var(--mute);font-weight:600}
+.ibq:active,.ibpill:active,.ibrow .btn:active{background:var(--panel2);color:var(--text)}
+.ibrow .btn-pri:active,.ibgo:not(.count):not(.busy):active{background:#8A140B;color:#FFFFFF}
+.ibrev>summary{list-style:none;display:flex;width:100%}
+.ibrev>summary::-webkit-details-marker{display:none}
+.ibrev[open]>.ibcols{margin-top:10px}
+.ibmeters{display:grid;gap:10px 20px;margin-top:6px}
+.ibm{display:grid;gap:5px;align-content:start;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.ibticks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.ibticks i{height:5px;border-radius:2px;background:var(--line)}
+.ibticks i.on{background:var(--ok)}
+.ibready{color:var(--ok);font-weight:700}
+@media(min-width:700px){.ibmeters{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+/* on a wide screen hot money leads the first column, right above Needs Shane, and the other two columns start level with it */
+@media(min-width:1100px){
+  .ibcols:has(>.ibg-hot){grid-template-rows:auto 1fr}
+  .ibg-hot{grid-column:1;grid-row:1}
+  .ibg-hot~.ibg-needs{grid-column:1;grid-row:2}
+  .ibg-hot~.ibg-staged,.ibg-hot~.ibg-gmail{grid-row:1/span 2}
+  /* people who asked us to stop: a quiet row under everything, never in line with the replies that wait */
+  .ibg-quiet{grid-column:1/-1}
+  .ibg-quiet .iblist{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ibgo.count i{display:none}
+  .ibcall>summary::after{transition:none}
+}
