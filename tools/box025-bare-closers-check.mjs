@@ -2,7 +2,7 @@
 // The three text pages opened with no code: /your-call/ · ai100x.ai /your-plan/ · aichauffeur.ai /trip/
 // They have to read as an open page with one labeled, scripted call. Never as some caller's own record.
 // Without --live every request is answered from the two repo folders, so it runs before a merge.
-import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2), LIVE = args.includes('--live');
 const at = args.indexOf('--aic'), AIC = path.resolve(at >= 0 ? args[at + 1] : path.join(ROOT, '../aichauffeur')), out = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1)) || '';
@@ -18,12 +18,14 @@ const PAGES = [
 const OLD = /Dan Whitfield|Miller Plumbing|Rosa's Kitchen|Brightline|Mark Delaney|Corbel|Hinman|Is Ready|PREVIEW-|call_id|mp-data|Your Call Recording\b|Play Your Call|What You Asked For|Live Call Map|One team, three brands/;
 let all = 0, bad = 0; const ok = (n, v, x) => { all++; if (!v) bad++; if (!v || process.env.ALL) console.log((v ? 'PASS ' : 'FAIL ') + n + (x === undefined ? '' : '  ' + x)); };
 
+// the files are what the builder writes from the calls: a changed trip row, summary line or added name shows here
+if (!LIVE) { const b = spawnSync('python3', [path.join(ROOT, 'tools/bare_closers.py'), '--aic', AIC], { encoding: 'utf8' }); ok('the three files match the builder', b.status === 0, (b.stdout + b.stderr + (b.error || '')).trim().replace(/\n/g, ' / ')); }
 const browser = await chromium.launch();
 for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (const pg of PAGES) {
   const V = `${w} ${pg.k} `, call = CALLS.find((c) => c.slug === pg.id), host = new URL(pg.url).hostname;
   const ctx = await browser.newContext({ viewport: { width: w, height: h } }), errs = [], sent = [];
   if (!LIVE) await ctx.route(() => true, (route) => {
-    const u = new URL(route.request().url()), root = FOLDER[u.hostname]; sent.push(u.hostname + u.pathname);
+    const u = new URL(route.request().url()), root = FOLDER[u.hostname]; if (!root) sent.push(u.hostname);
     const cors = { 'access-control-allow-origin': '*' };
     if (/^\/_vercel\//.test(u.pathname) || !root) return route.fulfill({ status: 200, headers: cors, contentType: 'application/javascript', body: '' });
     if (/^\/api\//.test(u.pathname)) return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{}' });
@@ -89,6 +91,7 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
   const A = await p.evaluate(() => { const a = document.querySelector('.cp audio'); return { t: a.currentTime, src: a.currentSrc, err: a.error && a.error.code, d: a.duration }; });
   ok(V + 'one tap plays the call', A.t > 0.2 && !A.err && Math.abs(A.d - call.duration) < 0.6, JSON.stringify(A));
   ok(V + '0 console errors', !errs.length, errs.join(' | '));
+  if (!LIVE) ok(V + '0 requests off our three sites (a map would show here)', !sent.length, [...new Set(sent)].join(' '));
   await ctx.close();
 }
 await browser.close();

@@ -19,11 +19,13 @@ from mount_calls_v5 import ROOT, e, ea, spoken, Stop
 H1 = 'Hear What Your Phone Can Sound Like.'
 SAY = 'Hear What Your Phone Can Sound Like'
 NEXT = 'Book your Discovery Call.'            # short on purpose: Screen 1 stays under 60 words with its pills closed
+# `said`: the words on the call that make `asked` and `did` true. A new recording without them stops the run.
 PAGES = {
     'ava': dict(
         file='your-call/index.html', call='ava-v5-01-plumbing-leak', agent='AVA', did_by='AVA', brand='AI Voice Agency', band='t-paper',
         lead='Looking for your call? Tap your text link.',
         asked='Slow drip under the sink.', did='Valve shut. Visit booked for 3:15 today.',
+        said=('under my kitchen sink', 'a slow drip', 'Keep that valve closed', 'You\'re booked for three-fifteen today'),
         about='Play a recorded call and read every word. $497/month + talk time. Keep your existing phone number.',
         card='https://aivoiceagency.ai/assets/og-ava-20261215.png?v=20261215b',
         alt='AI Voice Agency. Answers every call. Books the job. $497/month + talk time.'),
@@ -31,6 +33,7 @@ PAGES = {
         file='ai100x/your-plan/index.html', call='ai100x-v5-01-consented-ad-callback', agent='AVA (AI100X Multi-Location Phone Room)', did_by='AVA', brand='AI100X', band='t-pearl',
         lead='Looking for your plan? Tap your text link.',
         asked='A call back about solar.', did='Called right back. Visit set for Thursday.',
+        said=('the solar and battery request you just submitted', 'You checked the box for a call', 'I literally just hit submit', 'You\'re set for Thursday'),
         about='Play a recorded call and read every word. $497/month + talk time. Keep your existing phone number.',
         card='https://ai100x.ai/assets/og-ai100x-20261216.png?v=20261216b',
         alt='AI100X. Calls new leads in 5 seconds. Scales every location. Phone Rooms, Franchises, Auto-Dialers & Solar. $497/month + talk time.'),
@@ -38,6 +41,7 @@ PAGES = {
         file='trip/index.html', call='aic-v5-01-ohare-rate-sheet-sedan-sprinter', agent='AI Chauffeur', did_by='AI Chauffeur', brand='AI Chauffeur', band='t-espresso',
         lead='Looking for your trip? Tap your text link.',
         asked='O’Hare to downtown, Thursday.', did='Quoted $132. Sedan booked.',
+        said=('I land at O\'Hare Thursday', 'downtown, to the Loop', 'one hundred thirty-two dollars, all in', 'You\'re booked', 'one Executive Sedan'),
         about='Play a recorded call and read every word. $497/month + talk time. Keep your existing phone number.',
         card='https://aichauffeur.ai/assets/og-aic-20261215.png?v=20261215b',
         alt='AI Chauffeur. Quotes your rates. Captures the trip 24/7. $497/month + talk time.',
@@ -61,6 +65,9 @@ def call(cid, folder):
 
 def screen1(p, c):
     said = ' '.join(q['text'] for q in c['cues'])
+    for words in p['said']:
+        if words not in said:
+            raise Stop(f'{c["id"]}: the summary needs words that are no longer said on the call ({words})')
     pill, trip = '<button type="button" aria-expanded="false" aria-controls="d-tx">Tap to Unfold Full Transcript</button>', ''
     if p.get('trip'):
         for k, v, words in p['trip']:
@@ -89,6 +96,10 @@ def moves(site):
 
 
 def one(s, start, stop, new, what):
+    if start in s:                                                           # a missing `stop` must not reach into the next band
+        rest = s.split(start, 1)[1]
+        if stop not in rest or '<section' in rest.split(stop, 1)[0]:
+            raise Stop(f'{what}: no end marker for {start[:70]}')
     return M.swap(s, start, stop, start + new + stop, what)
 
 
