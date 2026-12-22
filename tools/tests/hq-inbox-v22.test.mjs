@@ -300,7 +300,8 @@ test('sent · taken but never reported: "unsure", and no tap sends it again', as
 });
 test('test card · it can only end as a stand-in, carries no contact out, and never counts', async () => {
   const S = net(), a = await approved(S, { test: true, inbound: 'ZZ-TEST price?', contactId: 'realLooking01', thread_id: 'th1' }), k = await I.claim(S.f, REQ, a); assert.equal(k.body.card.test, true); assert.equal(k.body.card.contactId, ''); assert.equal(k.body.card.threadId, '');
-  const r = await I.sent(S.f, REQ, { id: a.id, aid: a.aid, ok: true, standin: true }); assert.equal(r.body.state, 'sent'); assert.equal(S.card(a.id).approval.standin, true);
+  const r = await I.sent(S.f, REQ, { id: a.id, aid: a.aid, ok: true, standin: true }); assert.equal(r.body.state, 'sent'); assert.equal(S.card(a.id).approval.standin, true); assert.deepEqual([S.card(a.id).sent, S.card(a.id).reviewed], [false, true]);   // done, and still sent: false, because nothing left
+  assert.equal((await I.approve(S.f, { id: a.id })).reason, 'sent');
   const b = await approved(S, { test: true }); await I.claim(S.f, REQ, b); const x = await I.sent(S.f, REQ, { id: b.id, aid: b.aid, ok: true }); assert.equal(x.body.state, 'failed'); assert.equal(S.card(b.id).approval.reason, 'test-not-stand-in'); assert.equal(S.card(b.id).sent, false);
   const real = await approved(S, {}); await I.claim(S.f, REQ, real); assert.equal((await I.sent(S.f, REQ, { id: real.id, aid: real.aid, ok: true, standin: true })).body.state, 'failed'); assert.equal(S.card(real.id).sent, false);   // a real card a stand-in handled went nowhere, so it is not "sent"
   const t = await put(S, { test: true }); await I.review(S.f, { id: t, action: 'sent-by-hand' }); const u = await put(S, { test: true }); await I.review(S.f, { id: u, action: 'not-right' }); assert.equal(S.meter().length, 0);
@@ -352,4 +353,145 @@ test('feed · hot first, then needs, then newest; counts per channel; no mark an
 test('no store connected: cards and approvals live in memory, and the path still holds', async () => {
   const keep = process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_READ_WRITE_TOKEN; const M = instance(), S = net(); const id = (await M.addCard(S.f, hq({ test: true }))).id; const r = await M.approve(S.f, { id }); assert.equal(r.ok, true);
   assert.equal((await M.claim(S.f, REQ, { id, aid: aidOf(S) })).code, 200); assert.equal((await M.claim(S.f, REQ, { id, aid: aidOf(S) })).code, 409); assert.equal((await M.sent(S.f, REQ, { id, aid: aidOf(S), ok: true, standin: true })).body.state, 'sent'); assert.equal((await M.feed(S.f)).stored, false); process.env.BLOB_READ_WRITE_TOKEN = keep;
+});
+
+// ---- fix round 1 (Dec 22 2026) · each test here failed before its fix ----------------------------------------------------------------
+const CARD = (o) => I.clean(hq(o)), min = 60000;
+const stopCard = (o) => hq(Object.assign({ route: 'stop', why: 'stop', inbound: 'STOP', reply: null, source: 'rule' }, o));
+test('S3 · a STOP card that came after an older card shuts the tap, the claim and the last look', async () => {
+  const S = net(), now = Date.now(), old = { at: new Date(now - 5 * min).toISOString(), received_at: new Date(now - 5 * min).toISOString() };
+  // before the tap
+  const id = await put(S, old); await put(S, stopCard()); const f = (await I.feed(S.f)).items.find((x) => x.id === id); assert.deepEqual([f.sendable, f.whyNot], [false, 'opted-out']);
+  assert.deepEqual(await I.approve(S.f, { id }), { ok: false, reason: 'opted-out' }); assert.equal(S.pings.length, 0); assert.equal(S.card(id).approval, null);
+  // between the tap and the sender
+  const T = net(), a = await approved(T, old); await put(T, stopCard()); const c = await I.claim(T.f, REQ, a); assert.deepEqual([c.code, c.body.reason, c.body.card], [409, 'opted-out', undefined]); assert.deepEqual([T.card(a.id).approval.state, T.card(a.id).approval.reason, T.card(a.id).needs], ['failed', 'opted-out', true]);
+  // after the sender took it: the desk's last look hears it from claimed() and from boardStop()
+  const U = net(), b = await approved(U, old); assert.equal((await I.claim(U.f, REQ, b)).code, 200); assert.equal((await I.claimed(U.f, b.id, b.aid)).stopped, false); await put(U, stopCard({ route: 'suppressed', why: 'opted-out', inbound: 'hello?' }));
+  const k = await I.claimed(U.f, b.id, b.aid); assert.equal(k.stopped, true); assert.equal(I.boardStop(U.cards(), k), true); assert.equal(I.boardStop(await I.cards(U.f), k), true);
+});
+test('S3 · the board finds the same person by contact id, phone or email, on any channel and any brand', async () => {
+  const now = Date.now(), old = (o) => CARD(Object.assign({ at: now - 5 * min, received_at: now - 5 * min }, o)), hit = (c, s) => I.boardStop([CARD(stopCard(s)), c], c);
+  assert.equal(hit(old({}), {}), true); assert.equal(hit(old({}), { brand: 'aic', channel: 'IG_DM' }), true); assert.equal(hit(old({}), { contactId: 'contactTest02' }), false);
+  assert.equal(hit(old({ contactId: 'a1', phone10: '4145550142' }), { contactId: '', contact_key: 'p:4145550142' }), true); assert.equal(hit(old({ contactId: 'a1', phone10: '+1 (414) 555-0142' }), { contactId: 'b2', phone10: '4145550142' }), true); assert.equal(hit(old({ contactId: 'a1', phone10: '4145550142' }), { contactId: 'b2', phone10: '4145550143' }), false);
+  assert.equal(hit(old({ contactId: 'a1', email: 'Pat@Example.com' }), { contactId: '', contact_key: 'e:pat@example.com', channel: 'EMAIL' }), true); assert.equal(hit(old({ contactId: 'a1', email: 'sam@example.com' }), { contactId: '', contact_key: 'e:pat@example.com' }), false);
+  // the desk may hand over what the CRM says about the person at the last second
+  const plainCard = old({ contactId: 'a1' }), s = CARD(stopCard({ contactId: '', contact_key: 'p:4145550142' })); assert.equal(I.boardStop([s], plainCard), false); assert.equal(I.boardStop([s], Object.assign({}, plainCard, { phone10: '4145550142', email: '' })), true);
+  // nobody is nobody: blank ids never match each other
+  for (const x of ['', 'none', null, 'undefined']) assert.equal(hit(old({ contactId: x, contact_key: 'none', test: true }), { contactId: x, contact_key: 'none' }), false, String(x));
+  assert.equal(I.boardStop(null, plainCard), true); assert.equal(I.boardStop(undefined, plainCard), true);   // a board that did not load is not a yes
+  assert.equal(I.boardStop([], plainCard), false); assert.equal(I.boardStop([s, null, 7], null), false);
+});
+test('S3 · an older stop does not hold back a person who came back later; a reviewed stop still counts; a race on the clock is a stop', async () => {
+  const now = Date.now(), at = (m, o) => Object.assign({ at: now - m * min, received_at: now - m * min }, o), S = net();
+  const s = Object.assign(CARD(stopCard(at(30))), { savedAt: now - 30 * min }), later = CARD(at(2)); assert.equal(I.boardStop([s, later], later), false);
+  // the question came in first but its card was written last (the stop needs no model, so it is quicker)
+  const q = CARD({ at: now, received_at: now - 20000 }), quick = Object.assign(CARD(stopCard({ at: now - 9000, received_at: now - 14000 })), { savedAt: now - 9000 }); assert.equal(I.boardStop([q, quick], q), true);
+  // a sender that gives the stop an old time cannot hide it: the time it was saved here counts too
+  const id = await put(S, at(5)), st = await put(S, stopCard(at(60 * 24))); assert.equal((await I.approve(S.f, { id })).reason, 'opted-out');
+  await I.review(S.f, { id: st }); assert.equal((await I.approve(S.f, { id })).reason, 'opted-out');
+  // a card somebody already sent or closed keeps its own word, and the keys never reach the screen
+  const done = await put(S, at(5)); await I.review(S.f, { id: done }); const f = await I.feed(S.f); assert.equal(f.items.find((x) => x.id === done).whyNot, 'reviewed');
+  await put(S, hq({ contactId: 'z1', phone10: '4145550142', email: 'pat@example.com' })); const raw = JSON.stringify((await I.feed(S.f)).items); assert.equal(/4145550142|pat@example|"keys"|savedAt/.test(raw), false); assert.equal(/4145550142|pat@example/.test(JSON.stringify(S.files)), false);   // kept as fingerprints only
+  // a comment or a word-check line would invite an answer by hand. For a person who said stop the card says that instead
+  const c = await put(S, at(5, { channel: 'IG_COMMENT' })); assert.equal((await I.feed(S.f)).items.find((x) => x.id === c).whyNot, 'opted-out');
+});
+test('S3 · a busy board does not push out the stop card while an older card of that person is still open', async () => {
+  const S = net(), now = Date.now(), id = await put(S, { at: now - 9 * H, received_at: now - 9 * H, needs_shane: true }), st = await put(S, stopCard({ at: now - 8 * H })), other = await put(S, stopCard({ contactId: 'contactTest09', at: now - 8 * H })); await I.review(S.f, { id: st });
+  for (let i = 0; i < 60; i++) await put(S, { inbound: 'busy ' + i, contactId: 'x' + i }); assert.equal(S.cards().length, 50); assert.ok(S.card(id) && S.card(st)); assert.equal(S.card(other), undefined); assert.equal((await I.approve(S.f, { id })).reason, 'opted-out');
+});
+test('S6 · "nothing went out" is only said when the approval was really let go', async () => {
+  const S = net(), id = await put(S); S.hook = () => { S.failPuts = true; throw new Error('timeout after the sender got it'); };
+  const r = await I.approve(S.f, { id }); assert.equal(r.ok, false); assert.notEqual(r.reason, 'sender-offline'); assert.equal(r.reason, 'unsure'); assert.equal(r.state, 'approved'); assert.match(r.msg, /do not send it by hand yet/i);
+  S.failPuts = false; const f = (await I.feed(S.f)).items[0]; assert.equal(f.approval.state, 'approved'); assert.equal(f.sendable, false);   // the board shows it is still out there
+  assert.equal((await I.claim(S.f, REQ, { id, aid: aidOf(S) })).code, 200);                                                            // and it is: the late claim still works
+});
+test('S6 · one failed save is tried again, a lost answer and a read that lags are both seen through', async () => {
+  const S = net(), id = await put(S), f0 = S.f; let bad = 0; S.hook = () => { bad = 1; throw new Error('down'); };
+  const once = async (u, q) => { if (q && q.method === 'PUT' && bad > 0) { bad--; return { ok: false, status: 500 }; } return f0(u, q); };
+  assert.equal((await I.approve(once, { id })).reason, 'sender-offline'); assert.equal(S.card(id).approval, null); assert.equal((await I.claim(S.f, REQ, { id, aid: aidOf(S) })).code, 403);
+  // the save worked but its answer was lost: the next look sees that this very approval is gone
+  const lost = async (u, q) => { const x = await f0(u, q); if (q && q.method === 'PUT' && bad > 0) { bad--; return { ok: false, status: 500 }; } return x; };
+  assert.equal((await I.approve(lost, { id })).reason, 'sender-offline'); assert.equal(S.card(id).approval, null); assert.equal((await I.claim(S.f, REQ, { id, aid: aidOf(S) })).code, 403);
+  // reads that still show the list from before the tap: no mark there is not proof that the mark is gone
+  let old = null; S.hook = () => { throw new Error('down'); }; const T = net(), id2 = await put(T), before = JSON.parse(JSON.stringify(T.files[FEED])), f1 = T.f; T.hook = () => { old = before; throw new Error('down'); };
+  const lag = async (u, q) => { if (old && !(q && q.method)) return { ok: true, status: 200, headers: { get: () => '1' }, json: async () => ({ items: JSON.parse(JSON.stringify(old)) }) }; return f1(u, q); };
+  const r = await I.approve(lag, { id: id2 }); assert.equal(r.reason, 'unsure'); assert.equal(T.card(id2).approval.state, 'approved');
+  // "Not right" while the ping is out takes the approval back for good, so nothing went out
+  const U = net(), id3 = await put(U); U.hook = async () => { await instance().review(U.f, { id: id3, action: 'not-right' }); throw new Error('down'); }; assert.equal((await I.approve(U.f, { id: id3 })).reason, 'sender-offline'); assert.equal((await I.claim(U.f, REQ, { id: id3, aid: aidOf(U) })).code, 403);
+});
+test('S7 · no other phone number, outside address or price in any spelling', () => {
+  for (const r of ['Call 414 - 555 - 0123 today for talk time.', 'Call 414 – 555 – 0123 today.', 'Call 414/555/0123 today.', 'Call 414 555  0123 today.', 'Call (414) - 555 - 0123.', 'Call 555-0123 now.', 'Call 414.555.0123 now.', 'Call 414·555·0123 now.', 'Call 4 1 4 5 5 5 0 1 2 3 now.', 'Call 414\n555-0123 now.', 'Call 414-555\n0123 now.', 'Call ４１４-５５５-０１２３ now.',
+    'Call 414-240-8930 or 414-555-0123.', 'Call +44 20 7946 0958.', 'Call four one four five five five zero one two three.', 'Text 414-240-89301.', 'Visit evil.today', 'Visit evil.club', 'Visit pay-me.cash', 'Visit evil。club', 'Visit evil[.]club', 'Visit evil dot com', 'mail me at a@evil.club', 'write to a @ evil', 'https://aivoiceagency.ai/book?r=https://evil.example', 'https://aivoiceagency.ai/book?brand=ava&r=1', 'https://aivoiceagency.ai/book#x',
+    'https://aivoiceagency.ai//evil.example', 'http://aivoiceagency.ai/book', 'https://aivoiceagency.ai:8443/book', 'ftp://aivoiceagency.ai/book', 'https://1.2.3.4/x', 'tel:4142408930 is fine', 'mailto:pat', 'https://xn--aivoiceagency-abc.ai/book', 'xaivoiceagency.ai/book', 'aivoiceagency.ai.club',
+    'It costs 300 per month.', 'It is 300 a month plus talk time.', 'It is 300/mo.', 'Setup is 1500.', 'Setup is about 1,500.', 'The fee is 99.', 'You pay 199 today.', 'We take 25% off.', 'It is 1.5k to start.', 'Only 99 bucks.', '€300 a month', '£99', 'It is 497 a month.', '497 per year with talk time', 'It is $497 a year + talk time.', 'Your quote was $185.', 'It costs five hundred a month.', 'Setup is around a thousand.', '$250 to start with talk time.', 'Our 250 dollar setup consultation.'])
+    assert.equal(passes(r), false, JSON.stringify(r));
+  for (const [r, b] of [[OK], ['Call 414-240-8930 to hear it.'], ['Call (414) 240-8930 to hear it.'], ['Call 414-775-0019 to hear it.', 'aic'], ['Call 414-240-8930\n1. It answers.\n2. It books.\n3. It texts you.'], ['Service is $497/month + talk time. It works 24/7 for up to 10 AI phone agents. More than 50 languages. 30 days\' written notice.\nhttps://aivoiceagency.ai/book'],
+    ['Yes. It picks up on the first ring, 24 hours a day, 7 days a week.\naivoiceagency.ai/book'], ['Our Basic Dashboard is included free with $497/month + talk time.\nhttps://aivoiceagency.ai/book?brand=ava'], ['Pick a time for your AI Chauffeur Discovery Call:\nhttps://aichauffeur.ai/book/?brand=aic', 'aic'], ['It books on your Google Calendar. One-time setup scoped on your call.\nhttps://aivoiceagency.ai/book?brand=ai100x', 'ai100x'],
+    ['You can pick a Live Transfer With a 10-Second Heads-Up, so you know who is calling and why.']]) assert.equal(passes(r, b), true, JSON.stringify(r));
+});
+test('S7 · every house reply the core can write today still passes the last look', () => {
+  const C = require('../../api/_hq/responder-core.js'), site = require('../../assets/data/site-brain-2027.json'), bad = []; let n = 0;
+  const asks = ['How much is it?', 'Can I keep my number?', 'Is there a contract?', 'How does talk time work?', 'Do you do Spanish?', 'Does it work with Jobber?', 'How long is setup?', 'Can it transfer urgent calls?', 'We miss calls at night', 'Hi', 'Thanks!', 'Are you a bot?', 'How is it built?', 'Can I hear it?', 'Sign me up', 'Do you have a dashboard?', 'How is this different from an answering service?', 'HELP', 'What about the $250 consultation?', 'Does it remember repeat callers?', 'We run 12 trucks', 'Send me the invoice'];
+  for (const brand of ['ava', 'aic', 'ai100x']) for (const channel of ['SMS', 'WHATSAPP', 'TIKTOK_DM', 'EMAIL']) for (const message of asks) {
+    const p = C.finish(C.decide(C.normalize({ channel, brand, message, contactId: 'c1' }), { brain: site.pairs || [] }), Date.now()); if (!p.reply) continue; n++; if (!passes(p.reply, brand)) bad.push([brand, channel, message, p.reply]);
+  }
+  assert.ok(n > 200, String(n)); assert.deepEqual(bad.slice(0, 5), []);
+});
+test('S7 · finalWords and the core share one word check', () => {
+  const C = require('../../api/_hq/responder-core.js'); assert.equal(typeof C.houseSafe, 'function'); const was = C.houseSafe; let seen = null;
+  try { C.houseSafe = (t, b) => { seen = [t, b]; return { ok: false, why: 'test' }; }; assert.equal(I.finalWords(OK, 'aic'), false); assert.deepEqual(seen, [OK, 'aic']); C.houseSafe = () => { throw new Error('x'); }; assert.equal(I.finalWords(OK, 'ava'), false); C.houseSafe = undefined; assert.equal(I.finalWords(OK, 'ava'), false); }   // no check is not a pass
+  finally { C.houseSafe = was; }
+  assert.equal(I.finalWords(OK, 'ava'), true);
+});
+test('S8 · a test flag in any spelling makes a test card, and an unclear one is a test', async () => {
+  for (const v of [true, 'true', 'TRUE', ' True ', 1, '1', 'yes', 'Yes', 'y', 'on', {}, 'maybe']) assert.equal(CARD({ test: v }).test, true, JSON.stringify(v));
+  for (const v of [false, 'false', 'False', 0, '0', 'no', '', '  ', null, undefined]) assert.equal(CARD({ test: v }).test, false, JSON.stringify(v));
+  assert.equal(CARD({ test: false, inbound: 'zz-test price?' }).test, true);
+  const S = net(), a = await approved(S, { test: 'true' }), k = await I.claim(S.f, REQ, a); assert.equal(k.body.card.test, true); assert.equal(k.body.card.contactId, '');   // it can only reach the stand-in
+});
+test('S12 · without a passcode hash the read key opens the board but can never send', async () => {
+  const S = net(), { x, go } = web(S); x._reset(); const keep = process.env.HQ_PASSCODE_HASH, F = { authorization: 'Bearer ' + KEY }, id = (await go('responder-ingest', hq({}), F)).j.id;
+  delete process.env.HQ_PASSCODE_HASH; process.env.ANALYTICS_BRIDGE_TOKEN = 'read-only-board-key-000';
+  try {
+    const T = { authorization: 'Bearer ' + (await go('unlock', { passcode: 'read-only-board-key-000' })).j.token }; assert.equal((await go('responder-feed', undefined, T, 'GET')).j.items.length, 1);
+    const r = await go('responder-approve', { id }, T); assert.deepEqual([r.s, r.j.ok, r.j.reason], [403, false, 'guard-not-set']); assert.equal(S.pings.length, 0); assert.equal(S.card(id).approval, null);
+    assert.equal((await go('responder-approve', { id }, {})).s, 401);   // no token at all is still told nothing
+  } finally { process.env.HQ_PASSCODE_HASH = keep; delete process.env.ANALYTICS_BRIDGE_TOKEN; x._reset(); }
+});
+test('S13 · the size caps hold when the host already parsed the body, and the feed key is checked before the body is read', async () => {
+  const S = net(), { x } = web(S); x._reset(); let T = '';
+  const go = async (op, body, h, more) => { let out; const res = { statusCode: 0, setHeader() {}, end(s) { out = JSON.parse(s); } }, req = more || { method: 'POST', url: '/api/hq?op=' + op, headers: Object.assign({ 'x-forwarded-for': '10.8.0.1' }, h), body }; await x.handler(req, res, S.f); return { s: res.statusCode, j: out }; };
+  T = { authorization: 'Bearer ' + (await go('unlock', { passcode: '246810' }, {})).j.token }; const F = { authorization: 'Bearer ' + KEY }, big = (n) => 'x'.repeat(n), bytes = (n) => 'é'.repeat(n / 2);
+  const over = [['responder-ingest', F, 12000], ['responder-approve', T, 2000], ['responder-review', T, 2000], ['responder-claim', F, 4000], ['responder-sent', F, 4000]];
+  for (const [op, h, cap] of over) {
+    for (const body of [{ id: 'a', pad: big(cap) }, { id: 'a', pad: bytes(cap) }, JSON.stringify({ id: 'a', pad: big(cap) }), Buffer.from(JSON.stringify({ id: 'a', pad: big(cap) }))]) { const r = await go(op, body, h); assert.deepEqual([r.s, r.j.reason], [413, 'too-big'], op + ' ' + typeof body); }
+    assert.equal((await go(op, { id: 'a' }, Object.assign({ 'content-length': String(cap + 1) }, h))).s, 413, op);
+    async function* parts() { for (let i = 0; i <= cap; i += 500) yield Buffer.from('x'.repeat(500)); } assert.equal((await go(op, null, h, Object.assign(parts(), { method: 'POST', url: '/api/hq?op=' + op, headers: Object.assign({ 'x-forwarded-for': '10.8.0.1' }, h) }))).s, 413, op + ' stream');
+    assert.equal((await go(op, '{not json', h)).s, 400, op);
+  }
+  assert.equal(S.cards().length, 0); assert.equal((await go('responder-ingest', Buffer.from(JSON.stringify(hq({ test: true }))), F)).s, 200); assert.equal(S.cards().length, 1);
+  // a caller without the key never gets its body looked at
+  let reads = 0; const spy = (op, h) => { const req = { method: 'POST', url: '/api/hq?op=' + op, headers: Object.assign({ 'x-forwarded-for': '10.8.0.2' }, h) }; Object.defineProperty(req, 'body', { get() { reads++; return hq({}); } }); return req; };
+  for (const [op, h] of [['responder-ingest', {}], ['responder-ingest', { authorization: 'Bearer wrong-secret-0000000000000000', 'content-length': '999999' }], ['responder-approve', F], ['responder-review', F], ['responder-claim', T]]) { let s = 0; const res = { setHeader() {}, end() { s = res.statusCode; } }; await x.handler(spy(op, h), res, S.f); assert.equal(s, 401, op); } assert.equal(reads, 0);
+  const keep = process.env.HQ_FEED_SECRET; delete process.env.HQ_FEED_SECRET; const none = await go('responder-ingest', hq({}), F); process.env.HQ_FEED_SECRET = keep; assert.deepEqual([none.s, none.j.reason], [503, 'unset']);
+  x._reset();
+});
+test('S13 · a full-size real card fits under the ingest cap', async () => {
+  const S = net(), { x, go } = web(S); x._reset(); const wide = '–é'.repeat(400); assert.equal((await go('responder-ingest', hq({ inbound: wide, reply: '–é'.repeat(800), owner_alert: '–é'.repeat(200), call: { asked: wide.slice(0, 300), happened: wide.slice(0, 400), booking_status: 'not booked' } }), { authorization: 'Bearer ' + KEY })).s, 200); x._reset();
+});
+test('I3 · a stop or opted-out card with no reply is not counted as a staged reply', async () => {
+  const S = net(); await put(S, stopCard()); await put(S, stopCard({ route: 'suppressed', why: 'opted-out', contactId: 'c2' })); await put(S, { contactId: 'c3' }); let c = (await I.feed(S.f)).counts; assert.deepEqual([c.staged, c.needs, c.stopped], [1, 0, 2]);
+  const id = await put(S, stopCard({ contactId: 'c4', needs_shane: true })); c = (await I.feed(S.f)).counts; assert.deepEqual([c.staged, c.needs, c.stopped], [1, 1, 2]); await I.review(S.f, { id }); c = (await I.feed(S.f)).counts; assert.equal(c.needs, 0);   // a stop that still needs a person stays under "needs you"
+});
+test('I1 and I5 · the feed says why and what the guard did in plain words, for every code the core can send', async () => {
+  const C = require('../../api/_hq/responder-core.js'), S = net(), plainWords = (t, code) => { assert.equal(typeof t, 'string', code); assert.ok(t.length > 3 && t.length < 160, code + ' -> ' + t); assert.equal(/[:_+]|-over-|model-discarded|brain|topic/i.test(t), false, code + ' -> ' + t); };
+  const codes = ['price', 'ready', 'consult', 'live-model', 'help', 'stop', 'start-again', 'opted-out', 'paused', 'unknown-channel', 'no-brain-match', 'black-box', 'injection', 'bot-loop', 'do-not-ai-reply', 'topic:languages', 'topic:setup', 'topic:software', 'topic:comment-keyword', 'topics:keep-number+price+setup', 'last-call:setup', 'brain:qa-028', 'whale', 'ready-to-pay,shane-named', 'refund-or-dispute',
+    'wants-a-person', 'upset-or-legal', 'discount', 'partner', 'proposal', 'custom-dashboard', 'warm-contact', 'whatsapp-over-24h', 'tiktok-over-48h', 'ig-comment-over-7d', 'some-new-code', 'topic:brand-new', '', null, 'x'.repeat(200), '__proto__', 'constructor', 'whale,refund-or-dis'];
+  const ids = []; for (const why of codes) ids.push(await put(S, { why, contactId: 'w' + ids.length })); const f = await I.feed(S.f), by = (i) => f.items.find((x) => x.id === ids[i]);
+  codes.forEach((c, i) => { const x = by(i); if (x) plainWords(x.whyText, String(c)); });
+  const seen = new Set(codes.map((c, i) => by(i) && by(i).whyText)); assert.ok(seen.size > 12, 'the words tell one reason from another: ' + seen.size);
+  const T = net(), thrown = await put(T, { guardrail: { passed: false, trips: ['model-discarded:results-claim'] } }), fixed = await put(T, { guardrail: { passed: false, trips: ['hours'] } }), none = await put(T, {}), g = await I.feed(T.f), t = (id) => g.items.find((x) => x.id === id).tripText; plainWords(t(thrown), 'thrown'); plainWords(t(fixed), 'fixed'); assert.notEqual(t(thrown), t(fixed)); assert.equal(t(none), '');
+  // the words are the core's own, for every code in its one table and for every trip it can name
+  for (const k of Object.keys(C.WHY_WORDS)) if (!/^(?:trip|topic):/.test(k)) assert.equal(I.whyText({ why: k }), C.WHY_WORDS[k], k);
+  for (const k of Object.keys(C.WHY_WORDS).filter((x) => x.startsWith('trip:'))) for (const c of [k.slice(5), 'model-discarded:' + k.slice(5)]) { const id = await put(T, { contactId: 't' + c.length, guardrail: { passed: false, trips: [c] } }), x = (await I.feed(T.f)).items.find((y) => y.id === id); plainWords(x.tripText, c); assert.ok(x.tripText.includes(C.WHY_WORDS[k]), c + ' -> ' + x.tripText); }
 });

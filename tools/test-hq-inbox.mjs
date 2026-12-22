@@ -67,6 +67,16 @@ const two = await Promise.all([post('responder-approve', { id: tid }, T), post('
 const done = (await readFeed()).items.find((x) => x.id === tid);
 ok('double tap: one approval, one ping, sent to the stand-in only', two.filter((r) => r.j.ok).length === 1 && SENDER.pings.length === 2 && done.approval.state === 'sent' && done.approval.standin === true && done.reviewed === true);
 ok('a test never moves the meter, and the feed never shows the approval id', (await readFeed()).meter.sms.n === 0 && !JSON.stringify(await readFeed()).includes(SENDER.pings[1].aid));
+// ---- the board as a guard: a STOP that lands after a reply was drafted, and a sign-in made with the board's read key ----
+const early = (await post('responder-ingest', card({ contactId: 'checkContact02', test: true }), H)).j.id; await post('responder-ingest', card({ contactId: 'checkContact02', test: true, route: 'stop', why: 'stop', inbound: 'STOP', reply: null }), H);
+const shut = await readFeed(), held = shut.items.find((x) => x.id === early), quiet = shut.items.find((x) => x.route === 'stop');
+ok('a STOP that came in later shuts the tap on the older reply', held.whyNot === 'opted-out' && (await post('responder-approve', { id: early }, T)).j.reason === 'opted-out' && SENDER.pings.length === 2);
+ok('a STOP card is counted by itself, and says why in plain words', shut.counts.stopped === 1 && typeof quiet.whyText === 'string' && quiet.whyText.length > 3 && !/[:_]/.test(quiet.whyText) && quiet.tripText === '');
+const keep = process.env.HQ_PASSCODE_HASH; delete process.env.HQ_PASSCODE_HASH; process.env.ANALYTICS_BRIDGE_TOKEN = 'read-key-' + crypto.randomBytes(12).toString('hex');
+const RO = { Authorization: 'Bearer ' + (await post('unlock', { passcode: process.env.ANALYTICS_BRIDGE_TOKEN })).j.token }, no = await post('responder-approve', { id: early }, RO);
+ok("the board's read key opens the screen but cannot send (403)", (await fetch(BASE + '/api/hq?op=responder-feed', { headers: RO })).status === 200 && no.s === 403 && no.j.reason === 'guard-not-set');
+process.env.HQ_PASSCODE_HASH = keep; delete process.env.ANALYTICS_BRIDGE_TOKEN;
+ok('a body over the cap is refused (413)', (await post('responder-ingest', card({ pad: 'x'.repeat(12000) }), H)).s === 413 && (await post('responder-review', { id: early, pad: 'x'.repeat(2000) }, T)).s === 413);
 for (let i = 0; i < 52; i++) await post('responder-ingest', card({ inbound: 'filler ' + i }), H);
 const full = await fetch(BASE + '/api/hq?op=responder-feed', { headers: T }).then((r) => r.json());
 ok('the list keeps 50, and the open card that needs Shane is one of them', full.items.length === 50 && full.items.some((x) => x.needs && x.channel === 'IG_DM'));

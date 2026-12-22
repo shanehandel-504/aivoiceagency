@@ -9,6 +9,8 @@ const contactHeaders = { parameters: [{ name: 'Version', value: '2021-07-28' }, 
 const talkHeaders = { parameters: [{ name: 'Version', value: '2021-04-15' }, { name: 'Accept', value: 'application/json' }] };
 const web = { timeout: 8000, response: { response: { fullResponse: true, neverError: true } } };
 const webSlow = { timeout: 25000, response: { response: { fullResponse: true, neverError: true } } };
+// The report may safely run twice. It raises an error on a bad answer, because the engine only tries again after an error. No other web step here ever runs twice.
+const webTry = { timeout: 25000, response: { response: { fullResponse: true, neverError: false } } };
 const isTrue = { type: 'boolean', operation: 'true', singleValue: true };
 const look = { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 };
 
@@ -134,7 +136,7 @@ const presend = node({
     onError: 'continueRegularOutput',
     parameters: {
       method: 'POST', url: expr(deskUrl), authentication: 'none', sendHeaders: true, headerParameters: feedHeaders, sendBody: true, contentType: 'json', specifyBody: 'json',
-      jsonBody: expr("{{ JSON.stringify({ stage: 'presend', id: $('Check the tap').first().json.id, aid: $('Check the tap').first().json.aid, contact: $('Read contact').first().json.statusCode === 200 ? $('Read contact').first().json.body : null, stops: $('Stop rows').all().map((i) => i.json.error ? { error: 'read-failed' } : i.json), vars: { ours: $vars.OUR_NUMBERS || '', owner: $vars.OWNER_ALERT_CONTACT_ID || '', from_ava: $vars.OWNER_SMS_FROM || '', from_aic: $vars.AIC_SMS_FROM || '' } }) }}"),
+      jsonBody: expr("{{ JSON.stringify({ stage: 'presend', id: $('Check the tap').first().json.id, aid: $('Check the tap').first().json.aid, contact: $('Read contact').first().json.statusCode === 200 ? $('Read contact').first().json.body : null, stops: $('Stop rows').all().map((i) => i.error || i.json.error || (Object.keys(i.json).length && !('contact_key' in i.json)) ? { error: 'read-failed' } : i.json), vars: { ours: $vars.OUR_NUMBERS || '', owner: $vars.OWNER_ALERT_CONTACT_ID || '', from_ava: $vars.OWNER_SMS_FROM || '', from_aic: $vars.AIC_SMS_FROM || '' } }) }}"),
       options: webSlow
     }
   },
@@ -176,10 +178,13 @@ const afterSend = node({
     parameters: {
       mode: 'runOnceForAllItems',
       language: 'javaScript',
-      jsCode: `// 2xx: it went. A clear refusal (4xx): it did not. Anything else (no answer, 408, 5xx) is unknown, so nothing is reported and the
-// card turns to "Not sure it went. Check the thread first." It is never sent again by itself.
+      jsCode: `// 2xx with the CRM's own message id: it went. A clear refusal (4xx): it did not. Anything else (no answer, 408, 5xx, no id, or the step before this
+// one's answer passed along because the send step broke) is unknown, so nothing is reported and the card turns to "Not sure it went. Check the thread
+// first." It is never sent again by itself.
 const j = ($input.first() || {}).json || {}, code = Number(j.statusCode) || 0, b = j.body && typeof j.body === 'object' ? j.body : {};
-if (code >= 200 && code < 300) return [{ json: { ok: true, standin: false, reason: '', message_id: String(b.messageId || b.emailMessageId || (b.message && b.message.id) || b.id || '').slice(0, 80) } }];
+const id = String(b.messageId || b.emailMessageId || (Array.isArray(b.messageIds) && b.messageIds[0]) || '').slice(0, 80);
+if (b.payload !== undefined) return [];
+if (code >= 200 && code < 300 && id) return [{ json: { ok: true, standin: false, reason: '', message_id: id } }];
 if (code >= 400 && code < 500 && code !== 408) return [{ json: { ok: false, standin: false, reason: 'crm-said-no-' + code, message_id: '' } }];
 return [];`
     }
@@ -219,7 +224,7 @@ const report = node({
     parameters: {
       method: 'POST', url: expr(sentUrl), authentication: 'none', sendHeaders: true, headerParameters: feedHeaders, sendBody: true, contentType: 'json', specifyBody: 'json',
       jsonBody: expr("{{ JSON.stringify({ id: $('Check the tap').first().json.id, aid: $('Check the tap').first().json.aid, ok: $json.ok === true, standin: $json.standin === true, reason: $json.reason || '', message_id: $json.message_id || '' }) }}"),
-      options: webSlow
+      options: webTry
     }
   },
   output: [{ statusCode: 200, body: { ok: true, state: 'sent' } }]

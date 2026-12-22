@@ -365,11 +365,8 @@
   var KN = { SALES_OR_DEMO_INQUIRY: "Sales or demo inquiry", WARM_PROSPECT_OR_PARTNER: "Warm prospect or partner", OTHER_HUMAN_NOTE: "Personal note" };
   var HOTL = "NEEDS SHANE — HOT MONEY", LOCKL = "STAGE LOCK ON · 0 AUTO-SENDS";
   var SRC = { "live-model": "Live AI draft", rule: "House rule", "stand-in": "Stand-in draft" };
-  /* Why the message came to you, in plain words. A code that is not here is shown as it came. */
-  var WHY = { price: "Asked about price", ready: "Ready to book", consult: "Asked about the consultation", "live-model": "Asked a question", help: "Asked for help", stop: "Asked us to stop", "start-again": "Wants messages again",
-    "opted-out": "Opted out before", paused: "Wrote again while the AI is paused", "unknown-channel": "Channel not named", "no-brain-match": "A new question for us", "black-box": "Asked how we build it", injection: "Tried to change the rules", "bot-loop": "Too many messages in a row",
-    "do-not-ai-reply": "Marked for a person only", "hot-money": "Ready to pay, or a big account" };
-  /* Why a reply did not go, or may only go by hand. The short codes come from the server and the sender. */
+  /* Why a reply did not go, or may only go by hand. The short codes come from the server and the sender. A code that is not here is never
+     shown: the line falls back to plain words. Why a message came to you is said by the server (whyText), from the one table in the rules. */
   var NOSEND = { left: "You left this screen. Tap again to send it.", late: "The phone paused. Tap again to send it.", changed: "The card changed. Read it again first.", busy: "Too many taps. Wait a few minutes.", "signed-out": "Your sign-in ended. Tap Lock, then unlock.",
     "no-connection": "The connection dropped. Tap again to send it.", "no-pick-up": "The sender did not pick it up. Tap again to send it.", "sender-offline": "The sender is off. Nothing went out.", "send-failed": "The sender could not send it. Open the thread.", failed: "The sender could not send it. Open the thread.",
     "not-found": "This card is no longer in the list.", "store-busy": "The list was busy. Tap again to send it.", "store-unreadable": "The list did not open. Try again in a minute.", "store-unwritable": "The list did not save. Try again in a minute.",
@@ -379,8 +376,9 @@
     "not-right": "You marked this one not right. Send your own words by hand.", "sent-by-hand": "You already sent this one by hand.", "test-not-stand-in": "A test card tried to go out. It was stopped.", "stand-in-only": "Only the test sender picked it up. Nothing went out.",
     slow: "Too many taps. Wait a few minutes.", "not-claimed": "The sender did not pick it up in time. Nothing went out.", "test-card": "This is a test card. Nothing went out.", "contact-missing": "The sender did not find this person. Open the thread and answer by hand.",
     "guard-not-set": "The sender is not set up yet. Nothing went out.", "owner-record": "This is your own contact. Nothing went out.", "our-number": "This is one of our own numbers. Nothing went out.", "not-sendable": "This one goes out by hand. Copy the reply, then open the thread.",
-    "stop-check-failed": "The opt-out list did not open, so nothing went out. Open the thread.", empty: "There is no draft here. Answer by hand.", "no-email": "There is no email on file. Open the thread.", "no-phone": "There is no phone number on file. Open the thread.", "no-from-number": "The sender has no number to text from. Nothing went out." };
-  var SEND_MS = 4000, TAP_MS = 700;
+    "stop-check-failed": "The opt-out list did not open, so nothing went out. Open the thread.", empty: "There is no draft here. Answer by hand.", "no-email": "There is no email on file. Open the thread.", "no-phone": "There is no phone number on file. Open the thread.", "no-from-number": "The sender has no number to text from. Nothing went out.",
+    "check-offline": "The safety check did not answer. Nothing went out.", "crm-said-no": "The message was refused. Open the thread and answer by hand.", reviewed: "You already reviewed this one." };
+  var SEND_MS = 4000, TAP_MS = 700, NEVER = /^(stop|opted-out|dnd)$/;
   var ibItems = [], ibBy = {}, ibNode = {}, ibBox = {}, ibAct = {}, ibPin = {}, ibLast = {}, ibBusy = {}, ibPick = "all", ibTicker = 0, ibSeq = 0, ibSeen = 0, ibLooks = [], ibMeterWas = "";
   /* One Inbox poll for the whole app (BOX-008): every 30 seconds on every tab, Pulse included, so the badge and the Pulse line
      stay fresh. It stops while the page is hidden and starts again when you come back. startInbox always clears the old
@@ -409,7 +407,9 @@
     var d = new Date(ms), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), n = Math.round((ibDay(Date.now()) - ibDay(ms)) / 864e5);
     return n < 1 ? t : n === 1 ? "Yesterday " + t : d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + t;
   }
-  function ibCode(map, c) { c = String(c == null ? "" : c).trim(); if (Object.prototype.hasOwnProperty.call(map, c)) return map[c]; c = /-over-/.test(c) ? "Wrote too long ago" : /^brain:/.test(c) ? "Asked a question" : c.replace(/[-_]+/g, " ").replace(/,\s*/g, ", "); return c.charAt(0).toUpperCase() + c.slice(1); }
+  function ibNo(c, other) { c = String(c == null ? "" : c).trim().replace(/^crm-said-no-.*/, "crm-said-no"); return Object.prototype.hasOwnProperty.call(NOSEND, c) ? NOSEND[c] : other; }
+  /* Words from the server. Anything that still looks like a code ("whale", "topic:setup", "some_code") counts as no words at all. */
+  function ibSaid(t) { t = String(t == null ? "" : t).trim(); return / /.test(t) && !/_|[a-z]:[a-z]/i.test(t) ? t : ""; }
   function ibLow(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function ibShut(x) { var c = ibMs(x.closesAt); return c > 0 && c <= Date.now(); }
   function ibWindow(x) {
@@ -422,16 +422,20 @@
   /* ---- Approve & Send ----
      ibAct holds what this phone did with a card: count (the 4 seconds), post (asked the server), wait (server said yes), unsure, fail.
      One tap starts one countdown, one countdown makes one server call. The server's own word about a card always wins. */
-  function ibCan(x) { return !!x && x.sendable === true && !x.reviewed && !!x.reply && x.kind !== "gmail-draft" && !ibShut(x); }
+  function ibCan(x) { return !!x && x.sendable === true && !x.reviewed && !!x.reply && x.kind !== "gmail-draft" && !ibShut(x) && !ibNever(x); }
   function ibState(x) {
     var a = ibAct[x.id], p = x.approval || {};
     if (p.state === "sent" || x.sent) return { s: "sent", at: ibMs(p.sentAt) || ibMs(p.at), test: x.test || p.standin };
     if (a && (a.s === "count" || a.s === "post")) return a;
+    if (x.verdict === "clean" && (p.state === "unsure" || p.state === "failed")) return null;   /* you sent it yourself: that settles it */
     if (p.state === "unsure") return { s: "unsure" };
-    if (!x.sendable && (p.state === "approved" || p.state === "claimed")) return { s: "wait" };
+    if (!x.sendable && (p.state === "approved" || p.state === "claimed")) return a && a.s === "wait" ? a : { s: "wait" };
     if (p.state === "failed") return { s: "fail", why: p.reason || "failed" };
     return a || (x.lastReason && x.sendable ? { s: "fail", why: x.lastReason } : null);
   }
+  /* They said no: stop, opted out, or messages turned off. Such a card never gets a button that leads to writing them. */
+  function ibNever(x) { var a = ibState(x) || {}; return x.route === "stop" || x.route === "suppressed" || NEVER.test(x.whyNot) || (a.s === "fail" && NEVER.test(a.why)); }
+  function ibQuiet(x) { return !x.hot && !x.needs && !x.reply && (x.route === "stop" || x.route === "suppressed"); }
   function ibEnd(id, why) { ibAct[id] = { s: "fail", why: why, at: Date.now() }; ibDraw(id); }
   function ibHoldAll() { Object.keys(ibAct).forEach(function (id) { if (ibAct[id].s === "count") ibEnd(id, "left"); }); }
   function ibTap(id) {
@@ -455,15 +459,15 @@
     if (!live) { clearInterval(ibTicker); ibTicker = 0; }
   }
   function ibFire(id) {
-    if (document.hidden || $("v-inbox").hidden || !inboxOn) return ibEnd(id, "left");
+    if (document.hidden || $("v-inbox").hidden || !inboxOn || !ibBox[id] || !ibBox[id].el.isConnected) return ibEnd(id, "left");   /* no Undo on the screen, no send */
     if (!ibCan(ibBy[id])) return ibEnd(id, "changed");
     var mine = ibAct[id] = { s: "post", at: Date.now() }; ibDraw(id);
-    function put(s, why) { if (ibAct[id] !== mine) return; mine = ibAct[id] = { s: s, why: why, at: Date.now() }; ibDraw(id); if (s !== "fail") ibLook(); }
+    function put(s, why) { if (ibAct[id] !== mine) return; mine = ibAct[id] = { s: s, why: why, at: Date.now() }; ibDraw(id); if (s !== "fail") ibLook(); else if (ibBy[id] && ibNever(ibBy[id])) ibRender(); }
     var slow = setTimeout(function () { put("unsure"); }, 25000);
     api("responder-approve", { id: id }).then(function (r) {
       clearTimeout(slow);
       var j = r.j, why = String(j.reason || "");
-      if (j.ok || /^(approved|sending|sent|unsure)$/.test(why)) put("wait");   /* it is already on its way: the next read says how it ended */
+      if (j.ok || /^(approved|sending|sent|unsure)$/.test(why)) put("wait", why === "unsure" && j.state === "approved" ? "hold" : "");   /* it is already on its way: the next read says how it ended */
       else if (r.status === 401) put("fail", "signed-out");
       else if (r.status === 429) put("fail", "busy");
       else if (why) put("fail", why);
@@ -484,6 +488,7 @@
       var a = ibAct[id], x = ibBy[id], p = x && x.approval && x.approval.state;
       if (!x) { delete ibAct[id]; delete ibPin[id]; if (a.s === "count") toast("Stopped. That card is gone."); return; }
       if (a.s === "post") return;
+      if (a.s === "fail" && NEVER.test(a.why) && x.sendable) { delete ibAct[id]; return; }   /* the server says this person may be written again */
       if (p) { if (a.s !== "wait" || (p !== "approved" && p !== "claimed")) delete ibAct[id]; return; }
       if (a.s === "count" && (!ibCan(x) || x.reply !== a.reply)) ibEnd(id, x.whyNot && x.reply === a.reply ? x.whyNot : "changed");
       else if (a.s === "wait" && now - a.at > 20000) { if (ibCan(x)) ibEnd(id, "no-pick-up"); else ibAct[id] = { s: "unsure", at: now }; }
@@ -501,12 +506,12 @@
     var x = ibBy[id], b = ibBox[id]; if (!x || !b) return;
     var a = ibState(x), s = a ? a.s : "", busy = s === "post" || s === "wait", can = ibCan(x), show = s === "count" || busy || (can && s !== "sent" && s !== "unsure"), kind = "", t = "", line = "";
     if (s === "count") { var left = Math.max(0, a.at + SEND_MS - Date.now()); t = "Sending in " + Math.max(1, Math.ceil(left / 1000)) + "… "; b.bar.style.transform = "scaleX(" + (left / SEND_MS).toFixed(3) + ")"; }
-    else if (busy) t = "Sending…";
+    else if (busy) { t = "Sending…"; if (a.why === "hold") { kind = "warn"; line = "It may still go out. Do not send it by hand yet."; } }
     else t = "Approve & Send" + (x.test ? " (test, goes nowhere)" : "");
     if (s === "sent") { kind = "ok"; line = "Sent" + (a.at ? " " + ibWhen(a.at) : "") + (a.test ? " (test, went nowhere)" : ""); }
     else if (s === "unsure") { kind = "warn"; line = "Not sure it went. Check the thread first."; }
-    else if (s === "fail") { kind = "bad"; line = "Not sent: " + ibLow(ibCode(NOSEND, a.why || "changed")); }
-    else if (!show && !x.reviewed && x.reply && x.kind !== "gmail-draft" && x.channel !== "UNKNOWN" && !ibShut(x)) line = ibCode(NOSEND, x.whyNot) || "Send this one by hand.";
+    else if (s === "fail") { kind = "bad"; line = "Not sent: " + ibLow(ibNo(a.why || "changed", NOSEND.failed)); }
+    else if (!show && !x.reviewed && x.kind !== "gmail-draft" && x.channel !== "UNKNOWN" && !ibShut(x)) line = ibNo(x.verdict === "clean" ? "sent-by-hand" : x.whyNot, NOSEND["not-sendable"]);
     var now = [show, s, t, line].join("|"); if (now === b.was) return;
     if (b.was && line && (s === "sent" || s === "unsure" || s === "fail")) ibSay(line);
     b.was = now; b.btn.hidden = !show; b.btn.className = "btn btn-pri ibgo" + (s === "count" ? " count" : busy ? " busy" : "");
@@ -530,38 +535,40 @@
     if (x.hot) kids.push(h("p", { class: "ibhot", text: HOTL }));
     kids.push(h("div", { class: "ibtop" }, [h("span", { class: "ibch" }, [svg(CHD[ch], 18), CH[ch]]), x.test ? h("span", { class: "ibtest", text: "TEST" }) : null, h("span", { class: "ibwhen", text: ibWhen(x.at) })]),
       h("h3", { text: x.name || brand, translate: "no" }),
-      h("p", { class: "sub", text: (x.name ? brand + " · " : "") + (gm ? KN[x.route] || "Email" : ibCode(WHY, x.why) || "New message") + (x.verdict === "not-right" ? " · You marked it not right" : x.verdict && !x.sent ? " · You sent it" : "") }));
+      h("p", { class: "sub", text: (x.name ? brand + " · " : "") + (gm ? KN[x.route] || "Email" : ibSaid(x.whyText) || "Asked a question") + (x.verdict === "not-right" ? " · You marked it not right" : x.verdict && !x.sent ? " · You sent it" : "") }));
     /* The 24-hour AI pause shows only while it runs. After its end time the chip is gone on the next read. */
     if (x.pausedUntil > Date.now()) chips.push(pill("warn", "AI paused until " + pauseClock(x.pausedUntil)));
-    if (x.chip) chips.push(h("span", { class: "ibchip", text: "Tapped on the site: " + String(x.chip).replace(/[-_]+/g, " ") }));
+    if (x.chip) chips.push(h("span", { class: "ibchip", text: "Tapped on the site: " + String(x.chip).replace(/[-_:]+/g, " ") }));
     if (chips.length) kids.push(h("div", { class: "ibchips" }, chips));
     if (ch === "UNKNOWN") kids.push(h("p", { class: "sub", text: "The sender did not name the channel. " + (url ? "Open the thread and answer by hand." : "Answer by hand.") }));
     if (x.inbound) kids.push(h("p", { class: "lbl", text: "They wrote" + (x.parts > 1 ? " · " + x.parts + " messages" : "") }), h("p", { class: "ibtext", text: x.inbound }));
     if (c && (c.asked || c.happened || c.booking || c.booking_status)) kids.push(h("details", { class: "ibcall" }, [h("summary", { "data-act": "call", text: "From the last call" }),
-      h("div", null, [["Asked", c.asked], ["What happened", c.happened], ["Booking", c.booking || c.booking_status], ["When", ibMs(c.at) ? ibWhen(ibMs(c.at)) : ""]].map(function (r) { return r[1] ? h("p", { class: "kv" }, [h("b", { text: r[0] }), String(r[1])]) : null; }))]));
+      h("div", null, [["Asked", c.asked], ["What happened", c.happened], ["Booking", String(c.booking || c.booking_status || "").replace(/_/g, " ").replace(/^[a-z]/, function (l) { return l.toUpperCase(); })], ["When", ibMs(c.at) ? ibWhen(ibMs(c.at)) : ""]].map(function (r) { return r[1] ? h("p", { class: "kv" }, [h("b", { text: r[0] }), String(r[1])]) : null; }))]));
     if (x.reply) kids.push(h("p", { class: "lbl", text: gm ? "Draft in Gmail" : "Drafted reply" }), h("p", { class: "ibtext ibreply", text: x.reply }),
-      h("p", { class: "sub", text: [SRC[x.source], x.guard ? "Guardrail 0/0 pass" : "Guardrail fixed: " + (x.trips || []).join(", ")].filter(Boolean).join(" · ") }));
-    else if (x.owner) kids.push(h("p", { class: "ibtext ibreply", text: x.owner }));
+      h("p", { class: "sub", text: [SRC[x.source], x.guard ? "Guardrail 0/0 pass" : ibSaid(x.tripText) || "Guardrail fixed a word."].filter(Boolean).join(" · ") }));
+    else if (x.owner && !/\nWhy: /.test(x.owner)) kids.push(h("p", { class: "ibtext ibreply", text: x.owner }));   /* the rules' own alert ends in "Why:" and codes, and this card already says it */
     if (x.closesAt && st.s !== "sent") kids.push(h("p", { class: "ibwin" }));
     /* One big button a card. Red means it can go out: Approve & Send, or the draft in Gmail. A card you answer by hand gets a big
        plain button instead (Copy Reply, or the thread), so red never means "copy". The rest stay quiet. */
-    var copy = x.reply ? copyBtn("Copy Reply", x.reply) : null, open = url ? ext(h("a", { class: "btn", href: url, "data-act": "open", text: gm ? "Open Gmail Draft" : "Open Thread" })) : null, two = [], quiet = [], lead = null;
+    var never = ibNever(x), copy = x.reply && !never ? copyBtn("Copy Reply", x.reply) : null, open = url ? ext(h("a", { class: "btn", href: url, "data-act": "open", text: gm ? "Open Gmail Draft" : "Open Thread" })) : null, two = [], quiet = [], lead = null;
     if (copy) copy.setAttribute("data-act", "copy");
-    if (!x.reviewed && !ibCan(x) && st.s !== "sent") { lead = (gm || st.s === "unsure" || !copy) && open ? open : copy; if (lead) lead.classList.add(gm ? "btn-pri" : "iblead"); }
+    if (!x.reviewed && !ibCan(x) && !never && st.s !== "sent") { lead = (gm || st.s === "unsure" || !copy) && open ? open : copy; if (lead) lead.classList.add(gm ? "btn-pri" : "iblead"); }
     if (gm && !x.reviewed) two.push(h("button", { type: "button", class: "btn", "data-act": "byhand", text: "Sent as drafted", onclick: function () { ibMark(x, "sent-by-hand", "Marked sent"); } }));
     [copy, open].forEach(function (b) { if (b && b !== lead && !(st.s === "sent" && b === copy)) two.push(b); });
+    /* A reply you copy and send yourself (a comment, a card with no contact, a send that was refused) counts like any other clean one. */
+    if (copy && !gm && !x.reviewed && !ibCan(x) && !/^(count|post|wait|sent)$/.test(st.s)) two.push(h("button", { type: "button", class: "btn", "data-act": "byhand", text: "Sent by hand", onclick: function () { ibMark(x, "sent-by-hand", "Marked sent"); } }));
     /* "Not right" stays on every reply card, a sent one too: it starts that channel's meter over and takes back a yes nobody picked up. */
     if (x.reply && x.verdict !== "not-right") quiet.push(h("button", { type: "button", class: "btn ibq", "data-act": "wrong", text: "Not right", onclick: function () { ibMark(x, "not-right", "Marked not right"); } }));
     if (st.s !== "sent") quiet.push(h("button", { type: "button", class: "btn ibq", "data-act": "review", text: x.reviewed ? "Mark not reviewed" : "Mark reviewed", onclick: function () { ibMark(x, x.reviewed ? "unreviewed" : "reviewed", x.reviewed ? "Back in the list" : "Reviewed"); } }));
-    if (!gm && x.reply) kids.push(ibSendBox(x.id).el);
+    if (!gm) kids.push(ibSendBox(x.id).el);
     kids.push(lead ? h("div", { class: "ibrow" }, [lead]) : null, two.length ? h("div", { class: "ibrow" }, two) : null, quiet.length ? h("div", { class: "ibrow" }, quiet) : null);
     return h("article", { class: "ibcard" + (x.hot ? " hot" : "") + (x.needs && !gm ? " needs" : "") + (x.reviewed && !ibPin[x.id] ? " rev" : ""), "data-id": x.id, "aria-label": CH[ch] + ", " + (x.name || brand) }, kids);
   }
 
   /* ---- the list: a poll changes only what changed, so an open box, the focus, the scroll and a countdown stay as they are ---- */
-  function ibGroup(x) { return x.hot ? "hot" : x.kind === "gmail-draft" ? "gmail" : x.needs ? "needs" : "staged"; }
+  function ibGroup(x) { return x.hot ? "hot" : x.kind === "gmail-draft" ? "gmail" : x.needs ? "needs" : ibQuiet(x) ? "quiet" : "staged"; }
   function ibEl(x) {
-    var st = ibState(x) || {}, sig = JSON.stringify([x, ibCan(x), x.pausedUntil > Date.now(), ibDay(Date.now()), st.s === "sent" || st.s === "unsure" ? st.s : "", ibPin[x.id] || ""]), old = ibNode[x.id];
+    var st = ibState(x) || {}, sig = JSON.stringify([x, ibCan(x), x.pausedUntil > Date.now(), ibDay(Date.now()), st.s === "sent" || st.s === "unsure" ? st.s : "", ibNever(x), ibPin[x.id] || ""]), old = ibNode[x.id];
     if (!old || old.sig !== sig) {
       var el = ibCard(x), was = old && old.el.querySelector("details");
       if (was && was.open && el.querySelector("details")) el.querySelector("details").open = true;
@@ -578,7 +585,7 @@
   }
   function ibRender(jump) {
     var box = $("ib-cols"), v = $("v-inbox"); if (!box) return;
-    var n = { all: 0 }, cols = { hot: [], needs: [], staged: [], gmail: [] }, rev = [], hidHot = 0;
+    var n = { all: 0 }, cols = { hot: [], needs: [], staged: [], gmail: [], quiet: [] }, rev = [], hidHot = 0;
     var f = document.activeElement, fc = f && f.closest && f.closest(".ibcard"), top = v.getBoundingClientRect().top, seen = [];
     /* What must not move when new cards come in: first the card that is counting down (its Undo sits under your thumb), then the one
        with the focus, then the first one on screen. At the very top of the list only the first two hold, so new cards can show. */
@@ -589,13 +596,15 @@
     seen.sort(function (a, b) { return a[2] - b[2]; });
     ibItems.forEach(function (x) {
       var g = GR[x.channel] || "other", on = ibPick === "all" || ibPick === g;
-      if (!x.reviewed) { n.all++; n[g] = (n[g] || 0) + 1; if (x.hot && !on) hidHot++; }
+      if (!x.reviewed && !ibQuiet(x)) { n.all++; n[g] = (n[g] || 0) + 1; if (x.hot && !on) hidHot++; }
       if (on) (x.reviewed && !ibPin[x.id] ? rev : cols[ibPin[x.id] || ibGroup(x)]).push(ibEl(x));
     });
     IBP.forEach(function (p) { var b = $("ib-p-" + p[0]), k = n[p[0]] || 0; b.lastChild.textContent = String(k); b.className = "ibpill" + (k ? "" : " none"); b.setAttribute("aria-pressed", String(ibPick === p[0])); b.setAttribute("aria-label", p[1] + ", " + k + " waiting"); });
     var hint = $("ib-hint"); hint.hidden = !hidHot; hint.textContent = hidHot + " hot money on another channel. Show all";
+    /* A filter that takes a counting card off the screen takes its Undo away too, so the send stops. */
+    Object.keys(ibAct).forEach(function (id) { if (ibAct[id].s === "count" && ibBy[id] && ibPick !== "all" && ibPick !== (GR[ibBy[id].channel] || "other")) { ibEnd(id, "left"); toast("Stopped. Nothing was sent."); } });
     var secs = [], any = 0;
-    [["hot", "Hot money"], ["needs", "Needs Shane", "No VIP messages waiting."], ["staged", "Staged replies", "No staged replies waiting."], ["gmail", "Gmail drafts", "No Gmail drafts waiting."]].forEach(function (g) {
+    [["hot", "Hot money"], ["needs", "Needs Shane", "No VIP messages waiting."], ["staged", "Staged replies", "No staged replies waiting."], ["gmail", "Gmail drafts", "No Gmail drafts waiting."], ["quiet", "Asked us to stop"]].forEach(function (g) {
       var k = "sec:" + g[0], c = ibNode[k], list = cols[g[0]];
       if (!c) { c = ibNode[k] = { n: h("span", { class: "pill" }), list: h("div", { class: "iblist" }), none: h("p", { class: "skel", text: g[2] || "" }) }; c.el = h("section", { class: "ibcol ibg-" + g[0], "aria-label": g[1] }, [h("div", { class: "rowhead" }, [h("h3", { text: g[1] }), c.n]), c.list]); }
       any += list.length; c.n.textContent = String(list.length); ibSync(c.list, list.length ? list : [c.none]);

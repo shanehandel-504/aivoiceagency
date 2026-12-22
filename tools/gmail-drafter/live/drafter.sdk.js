@@ -1,8 +1,14 @@
 // tools/gmail-drafter/live/drafter.sdk.js · the source of WF-AVA-GMAIL-INBOX-DRAFTER-v2.2-LIVE (Dec 21 2026).
 // This is workflow builder code for the automation, not a script to run. Tested offline by tools/tests/mail-desk.test.mjs.
-// It only listens, asks our server, runs the model and saves Gmail DRAFTS. All rules live in api/_hq/mail-desk.js.
+// It only listens, asks our server, runs the model, saves Gmail DRAFTS and puts an opt-out on the shared stop list. All rules live in api/_hq/mail-desk.js.
+// The model name is not in this file: MODEL_ID_HERE and MODEL_NAME_HERE stand for the one that is set in the workflow itself.
 // It stays OFF while WF-AVA-GMAIL-INBOX-DRAFTER-v1 is on: both would draft the same mail.
 import { workflow, node, trigger, sticky, newCredential, ifElse, expr } from '@n8n/workflow-sdk';
+
+// A step is only tried again when it reports an error, so an answer like 500 has to count as one here.
+const webTry = { timeout: 10000, response: { response: { fullResponse: true, neverError: false } } };
+const eachTry = { timeout: 8000, batching: { batch: { batchSize: 1, batchInterval: 300 } }, response: { response: { fullResponse: true, neverError: false } } };
+const stopTable = { __rl: true, mode: 'list', value: 'aq4fr6bHUadh69Oe', cachedResultName: 'omni_drip_stop_v1' };
 
 const gather = `
 // One small request for the whole poll. Only the header lines the screen needs leave this step.
@@ -32,13 +38,13 @@ return [{ json: { stage: 'mail', profile: String(prof.emailAddress || ''), items
 `;
 
 const split = `
-// One item per real person. If the mail desk did not answer, or this is not our inbox, stop loudly so the Error Sentry hears it.
+// One item per real person. An opt-out brings its row for the stop list and its card along. If the mail desk did not answer, or this is not our inbox, stop loudly so the Error Sentry hears it.
 const r = $input.first().json || {}, b = r.body || {};
 if (r.statusCode !== 200 || b.ok !== true || !Array.isArray(b.items)) {
   throw new Error('Mail desk did not answer. No mail was drafted in this run. Reason: ' + String(b.reason || b.error || r.statusCode || 'offline').replace(/[^a-z0-9 -]/gi, '').slice(0, 40));
 }
 return b.items.filter((x) => x && !x.skip && x.ctx && x.ctx.threadId === x.threadId)
-  .map((x) => ({ json: { i: x.i, threadId: x.threadId, kind: x.kind, ask: x.ask === true, system: x.system, user: x.user, ctx: x.ctx }, pairedItem: { item: 0 } }));
+  .map((x) => ({ json: { i: x.i, threadId: x.threadId, kind: x.kind, ask: x.ask === true, system: x.system, user: x.user, ctx: x.ctx, stop_row: x.stop_row || null, card: x.card || null }, pairedItem: { item: 0 } }));
 `;
 
 const words = `
@@ -50,6 +56,39 @@ return $input.all().map((it, i) => {
   const state = src.ask !== true ? 'off' : (it.error || r.error || r.status === 'incomplete' || !text ? 'error' : 'ok');
   return { json: { i: src.i, threadId: src.threadId, kind: src.kind, ctx: src.ctx, modelText: state === 'ok' ? text.slice(0, 4000) : '', modelState: state }, pairedItem: { item: i } };
 });
+`;
+
+const stops = `
+// One try for every opt-out that is not on the stop list yet. The first time they come from the mail desk, after that from the wait step. The row
+// keeps its key and its time, so a second try fills the same row. When it is not clear if it is a test, it is one.
+return $input.all().map((it, i) => {
+  const j = it.json || {}, r = j.row || j.stop_row || {}, t = (v) => (v == null ? '' : String(v));
+  return { json: { tries: Number(j.tries || 0) + 1, card: j.card, row: { contact_key: t(r.contact_key) || 'e:' + t(r.email), phone10: t(r.phone10), email: t(r.email), channel: (t(r.channel) || 'email').toLowerCase(), reason: t(r.reason) || 'STOP',
+    brand: t(r.brand) || 'ava', at: t(r.at) || new Date().toISOString(), test: r.test !== false } }, pairedItem: { item: i } };
+});
+`;
+
+const saved = `
+// Only proof counts. A saved row comes back with its own id. An error, an empty answer or our own item passed along means "no".
+const back = $input.all().filter((i) => !i.error && i.json && i.json.id != null).map((i) => i.json.contact_key);
+return $('Opt-outs to save').all().map((it, i) => {
+  const j = it.json, ok = back.includes(j.row.contact_key), done = ok || j.tries >= 3, card = Object.assign({}, j.card);
+  if (done) card.owner_alert = String(card.owner_alert || '') + (ok ? ' They are on the stop list now.' : ' The stop list did not save it. Please add this address by hand.');
+  return { json: { tries: j.tries, saved: ok, done, row: j.row, card }, pairedItem: { item: i } };
+});
+`;
+
+const alarmWords = `
+// The last step, on purpose: every opt-out, draft and card of this run is already done. Nothing here fails quietly. When a step that matters did not
+// work, this run ends in an error, and the error workflow tells a person. The words never hold anything a customer wrote.
+const all = (n) => { const out = []; for (let r = 0; r < 20; r++) { try { out.push(...$(n).all(0, r)); } catch (e) { break; } } return out; };
+const ok = (i) => !i.error && !!i.json && i.json.statusCode >= 200 && i.json.statusCode < 300, bad = [];
+if (all('Did it save?').some((i) => i.json.done && !i.json.saved)) bad.push('an opt-out was not saved on the stop list');
+if (all('Finish the draft (server)').some((i) => !ok(i))) bad.push('a mail got no draft');
+if (all('Create Gmail draft (never sends)').some((i) => i.error || !i.json || i.json.error || !i.json.id)) bad.push('a Gmail draft was not saved');
+if (all('/hq/ card').some((i) => !ok(i))) bad.push('a card did not reach the board');
+if (bad.length) throw new Error('Needs a person: ' + bad.join(', ') + '. Open this run and the inbox to see which mail.');
+return [];
 `;
 
 const confirm = `
@@ -97,7 +136,7 @@ const profile = node({
     executeOnce: true,
     onError: 'continueRegularOutput',
     retryOnFail: true,
-    maxTries: 2,
+    maxTries: 3,
     waitBetweenTries: 2000,
     credentials: { gmailOAuth2: newCredential('Gmail OAuth2 API', '75yoiG46HfIX5VkQ') },
     parameters: {
@@ -105,7 +144,7 @@ const profile = node({
       url: 'https://gmail.googleapis.com/gmail/v1/users/me/profile',
       authentication: 'predefinedCredentialType',
       nodeCredentialType: 'gmailOAuth2',
-      options: { timeout: 8000, response: { response: { fullResponse: true, neverError: true } } }
+      options: webTry
     }
   },
   output: [{ statusCode: 200, body: { emailAddress: 'inbox@example.com' } }]
@@ -137,7 +176,7 @@ const screenMail = node({
       contentType: 'json',
       specifyBody: 'json',
       jsonBody: expr('{{ JSON.stringify($json) }}'),
-      options: { timeout: 10000, response: { response: { fullResponse: true, neverError: true } } }
+      options: webTry
     }
   },
   output: [{ statusCode: 200, body: { ok: true, items: [{ i: 0, threadId: 't1', skip: null, kind: 'SALES_OR_DEMO_INQUIRY', ask: true, system: 's', user: 'u', ctx: { threadId: 't1' } }] } }]
@@ -150,11 +189,111 @@ const splitMail = node({
   output: [{ i: 0, threadId: 't1', kind: 'SALES_OR_DEMO_INQUIRY', ask: true, system: 's', user: 'u', ctx: { threadId: 't1' } }]
 });
 
+const isStop = ifElse({
+  version: 2.2,
+  config: {
+    name: 'Does this mail ask us to stop?',
+    position: [1100, 0],
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'strict' },
+        conditions: [{ leftValue: expr('{{ !!($json.stop_row && $json.stop_row.email) }}'), rightValue: '', operator: { type: 'boolean', operation: 'true', singleValue: true } }],
+        combinator: 'and'
+      }
+    }
+  },
+  output: [{ i: 0, threadId: 't1', kind: 'STOP_REQUEST', ask: false, ctx: { threadId: 't1' }, stop_row: { contact_key: 'e:pat@example.com', email: 'pat@example.com' }, card: { route: 'stop' } }]
+});
+
+const stopWork = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: { name: 'Opt-outs to save', position: [1320, -420], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: stops } },
+  output: [{ tries: 1, card: { route: 'stop' }, row: { contact_key: 'e:pat@example.com', phone10: '', email: 'pat@example.com', channel: 'email', reason: 'STOP', brand: 'ava', at: '2026-12-22T18:00:00.000Z', test: false } }]
+});
+
+const saveStop = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Save the stop',
+    position: [1540, -420],
+    alwaysOutputData: true,
+    onError: 'continueRegularOutput',
+    parameters: {
+      resource: 'row',
+      operation: 'upsert',
+      dataTableId: stopTable,
+      matchType: 'allConditions',
+      filters: { conditions: [
+        { keyName: 'contact_key', condition: 'eq', keyValue: expr("{{ $json.row.contact_key || 'none' }}") },
+        { keyName: 'at', condition: 'eq', keyValue: expr("{{ $json.row.at || 'none' }}") }
+      ] },
+      columns: {
+        mappingMode: 'defineBelow',
+        value: {
+          contact_key: expr('{{ $json.row.contact_key }}'),
+          phone10: expr('{{ $json.row.phone10 }}'),
+          email: expr('{{ $json.row.email }}'),
+          channel: expr('{{ $json.row.channel }}'),
+          reason: expr('{{ $json.row.reason }}'),
+          brand: expr('{{ $json.row.brand }}'),
+          at: expr('{{ $json.row.at }}'),
+          test: expr('{{ $json.row.test === true }}')
+        },
+        matchingColumns: [],
+        schema: [
+          { id: 'contact_key', displayName: 'contact_key', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'phone10', displayName: 'phone10', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'email', displayName: 'email', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'channel', displayName: 'channel', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'reason', displayName: 'reason', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'brand', displayName: 'brand', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'at', displayName: 'at', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'test', displayName: 'test', required: false, defaultMatch: false, display: true, type: 'boolean', canBeUsedToMatch: true }
+        ]
+      },
+      options: {}
+    }
+  },
+  output: [{ id: 1, contact_key: 'e:pat@example.com' }]
+});
+
+const didSave = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: { name: 'Did it save?', position: [1760, -420], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: saved } },
+  output: [{ tries: 1, saved: true, done: true, row: { contact_key: 'e:pat@example.com' }, card: { route: 'stop' } }]
+});
+
+const stopDone = ifElse({
+  version: 2.2,
+  config: {
+    name: 'Saved, or three tries?',
+    position: [1980, -420],
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'strict' },
+        conditions: [{ leftValue: expr('{{ $json.done === true }}'), rightValue: '', operator: { type: 'boolean', operation: 'true', singleValue: true } }],
+        combinator: 'and'
+      }
+    }
+  },
+  output: [{ tries: 1, saved: true, done: true, card: { route: 'stop' } }]
+});
+
+const waitStop = node({
+  type: 'n8n-nodes-base.wait',
+  version: 1.3,
+  config: { name: 'Wait 2 seconds', position: [1980, -620], parameters: { resume: 'timeInterval', amount: 2, unit: 'seconds' } },
+  output: [{ tries: 1, saved: false, done: false }]
+});
+
 const askModel = ifElse({
   version: 2.2,
   config: {
     name: 'Ask the model?',
-    position: [1100, 0],
+    position: [1320, 0],
     parameters: {
       conditions: {
         options: { caseSensitive: true, leftValue: '', typeValidation: 'strict' },
@@ -171,13 +310,13 @@ const writeDraft = node({
   version: 2.3,
   config: {
     name: 'Write the draft (model)',
-    position: [1320, -120],
+    position: [1540, -120],
     onError: 'continueRegularOutput',
     credentials: { openAiApi: newCredential('n8n free OpenAI API credits', 'hhU1zAAHi9a8sxk4') },
     parameters: {
       resource: 'text',
       operation: 'response',
-      modelId: { __rl: true, mode: 'list', value: 'gpt-5.6-luna', cachedResultName: 'GPT-5.6-LUNA' },
+      modelId: { __rl: true, mode: 'list', value: 'MODEL_ID_HERE', cachedResultName: 'MODEL_NAME_HERE' },
       responses: {
         values: [
           { type: 'text', role: 'system', content: expr('{{ $json.system }}') },
@@ -194,7 +333,7 @@ const writeDraft = node({
 const readWords = node({
   type: 'n8n-nodes-base.code',
   version: 2,
-  config: { name: 'Read the words (stay paired)', position: [1540, 0], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: words } },
+  config: { name: 'Read the words (stay paired)', position: [1760, 0], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: words } },
   output: [{ i: 0, threadId: 't1', kind: 'SALES_OR_DEMO_INQUIRY', ctx: { threadId: 't1' }, modelText: 'Thanks.', modelState: 'ok' }]
 });
 
@@ -203,7 +342,7 @@ const finishDraft = node({
   version: 4.2,
   config: {
     name: 'Finish the draft (server)',
-    position: [1760, 0],
+    position: [1980, 0],
     onError: 'continueRegularOutput',
     retryOnFail: true,
     maxTries: 3,
@@ -217,7 +356,7 @@ const finishDraft = node({
       contentType: 'json',
       specifyBody: 'json',
       jsonBody: expr('{{ JSON.stringify({ stage: "mail-final", item: { i: $json.i, threadId: $json.threadId, kind: $json.kind }, ctx: $json.ctx, modelText: $json.modelText, modelState: $json.modelState }) }}'),
-      options: { timeout: 10000, response: { response: { fullResponse: true, neverError: true } } }
+      options: webTry
     }
   },
   output: [{ statusCode: 200, body: { ok: true, draft: { threadId: 't1', to: 'pat@example.com', subject: 'Re: Pricing', text: 'Hi Pat,' }, card: { kind: 'gmail-draft' }, trips: [] } }]
@@ -227,7 +366,7 @@ const draftReady = ifElse({
   version: 2.2,
   config: {
     name: 'Is there a draft to save?',
-    position: [1980, 0],
+    position: [2200, 0],
     parameters: {
       conditions: {
         options: { caseSensitive: true, leftValue: '', typeValidation: 'strict' },
@@ -244,7 +383,7 @@ const createDraft = node({
   version: 2.1,
   config: {
     name: 'Create Gmail draft (never sends)',
-    position: [2200, -120],
+    position: [2420, -120],
     onError: 'continueRegularOutput',
     retryOnFail: true,
     maxTries: 2,
@@ -266,7 +405,7 @@ const createDraft = node({
 const draftConfirmed = node({
   type: 'n8n-nodes-base.code',
   version: 2,
-  config: { name: 'Draft confirmed? (mark thread)', position: [2420, -120], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: confirm } },
+  config: { name: 'Draft confirmed? (mark thread)', position: [2640, -120], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: confirm } },
   output: [{ draftId: 'r1', threadId: 't1', card: { kind: 'gmail-draft' } }]
 });
 
@@ -274,7 +413,7 @@ const cardOnly = ifElse({
   version: 2.2,
   config: {
     name: 'A card without a draft?',
-    position: [2200, 120],
+    position: [2420, 120],
     parameters: {
       conditions: {
         options: { caseSensitive: true, leftValue: '', typeValidation: 'strict' },
@@ -291,10 +430,10 @@ const hqCard = node({
   version: 4.2,
   config: {
     name: '/hq/ card',
-    position: [2640, 0],
+    position: [2860, 0],
     onError: 'continueRegularOutput',
     retryOnFail: true,
-    maxTries: 2,
+    maxTries: 3,
     waitBetweenTries: 3000,
     parameters: {
       method: 'POST',
@@ -305,13 +444,20 @@ const hqCard = node({
       contentType: 'json',
       specifyBody: 'json',
       jsonBody: expr('{{ JSON.stringify($json.card || ($json.body || {}).card) }}'),
-      options: { timeout: 8000, response: { response: { fullResponse: true, neverError: true } } }
+      options: eachTry
     }
   },
   output: [{ statusCode: 200, body: { ok: true, id: 'c1' } }]
 });
 
-const note = sticky('## Gmail Drafter v2.2 · drafts only\nKeep this OFF while WF-AVA-GMAIL-INBOX-DRAFTER-v1 is on. Both would draft the same mail.\nRules and words: api/_hq/mail-desk.js on our server. The only Gmail write here is "create draft".', [], { color: 3, position: [0, -320], width: 620, height: 180 });
+const alarm = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: { name: 'Raise the alarm', position: [1100, 360], parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: alarmWords } },
+  output: [{}]
+});
+
+const note = sticky('## Gmail Drafter v2.2 · drafts only\nKeep this OFF while WF-AVA-GMAIL-INBOX-DRAFTER-v1 is on. Both would draft the same mail.\nRules and words: api/_hq/mail-desk.js on our server. The only Gmail write here is "create draft".\nA mail that asks us to stop goes on the shared stop list first, with up to three real tries. When something that matters fails, the run ends in an error, so the error workflow tells a person.', [], { color: 3, position: [0, -320], width: 620, height: 260 });
 
 export default workflow('wf-ava-gmail-inbox-drafter-v22-live', 'WF-AVA-GMAIL-INBOX-DRAFTER-v2.2-LIVE', {
   settings: { executionOrder: 'v1', errorWorkflow: 'SlnAeMrVRORsF0w7', timezone: 'America/Chicago' }
@@ -321,7 +467,16 @@ export default workflow('wf-ava-gmail-inbox-drafter-v22-live', 'WF-AVA-GMAIL-INB
   .to(gatherMail)
   .to(screenMail)
   .to(splitMail)
-  .to(askModel.onTrue(writeDraft.to(readWords)).onFalse(readWords))
+  .to(isStop.onTrue(stopWork).onFalse(askModel))
+  .add(stopWork)
+  .to(saveStop)
+  .to(didSave)
+  .to(stopDone.onTrue(hqCard).onFalse(waitStop))
+  .add(waitStop)
+  .to(stopWork)
+  .add(splitMail)
+  .to(alarm)
+  .add(askModel.onTrue(writeDraft.to(readWords)).onFalse(readWords))
   .add(readWords)
   .to(finishDraft)
   .to(draftReady.onTrue(createDraft.to(draftConfirmed.to(hqCard))).onFalse(cardOnly.onTrue(hqCard)))

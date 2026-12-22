@@ -362,6 +362,9 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
   .ibg-hot{grid-column:1;grid-row:1}
   .ibg-hot~.ibg-needs{grid-column:1;grid-row:2}
   .ibg-hot~.ibg-staged,.ibg-hot~.ibg-gmail{grid-row:1/span 2}
+  /* people who asked us to stop: a quiet row under everything, never in line with the replies that wait */
+  .ibg-quiet{grid-column:1/-1}
+  .ibg-quiet .iblist{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 }
 @media(prefers-reduced-motion:reduce){
   .ibgo.count i{display:none}

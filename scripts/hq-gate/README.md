@@ -9,10 +9,19 @@ and `/site/<slug>`, and fakes every Pulse check. It never POSTs `/api/callback` 
 Live run: `BASE=https://aivoiceagency.ai PIN=<real passcode> node scripts/hq-gate/gate.js` (never commit the passcode).
 Pass = status 200, noindex header, blank locked page, 0 console errors, 0 sideways scroll, contrast 6.2:1 or better.
 
-Inbox checks (BOX-008): the mock server seeds five Inbox cards in memory (text, site form, unknown channel, a running 24-hour AI pause,
-a Gmail draft). `inbox` in the output lists what the tab showed. `poll.pass` must be `true`: with the page clock stopped, the app reads
-the feed once at unlock, once every 30 seconds on every tab, never on a plain tab switch, never while hidden or locked, and once on
+Inbox checks (BOX-008): `inbox` in the output lists what the tab showed. `poll.pass` must be `true`: with the page clock stopped, the app
+reads the feed once at unlock, once every 30 seconds on every tab, never on a plain tab switch, never while hidden or locked, and once on
 coming back. The gate exits 1 when that fails.
+
+Inbox v2.2 checks: the cards are made by the real rules (`api/_hq/responder-core.js`) from made-up messages, so the screen meets the same
+reason codes, drafts and labels a real message gets. Nothing is sent anywhere: a stand-in sender inside the mock server claims and reports.
+The three sizes (360x800, 390x844, 1440x900) run at the same time, each on a mock server of its own (ports 8771 to 8773) that ends with the
+gate. `SIZE=390` runs one size. The whole gate takes about a minute. It fails when:
+
+- a card line we wrote holds a raw code (`topic:setup`, `not_booked`, "Whale"). `/__seed?set=why` makes one card for every kind of reason;
+- a send goes out without its Undo on the screen (another channel picked, tab left, page hidden, app locked), or goes out twice;
+- a STOP card or an opted-out person gets a big button, a Copy Reply or a place in the counts of replies that wait;
+- a refused send does not say why in plain words, or a reply sent by hand cannot be marked as sent.
 
 Closer deals check (BOX-009): `node scripts/hq-gate/closer-deals.js` runs its own mock on port 8766 with made-up businesses. It proves a
 signed-out request to `/api/hq?op=closer-deals` gets 401 and no data, the locked page is blank, the three buttons copy plain text, and no

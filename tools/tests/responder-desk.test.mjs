@@ -1,6 +1,6 @@
 // node --test tools/tests/responder-desk.test.mjs · Dec 21 2026 · the desk stages and the two automation files, all offline.
 // No network and no sends: every web call goes to a small stand-in, every table is a list in memory, every phone is 414-555-01xx.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs'; import { load, run } from './lib/flow-engine.mjs';
 const require = createRequire(import.meta.url); const R = (p) => require('../../' + p);
 process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_TESTSTORE_abcdef'; process.env.HQ_FEED_SECRET = 'test-only-secret-000000000000';
 const SECRET = process.env.HQ_FEED_SECRET, REQ = { headers: { authorization: 'Bearer ' + SECRET } }, DAY = 86400000;
@@ -135,7 +135,7 @@ test('final · a card that could not be saved is never silent', async () => {
     const r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: add }) }); assert.equal(r.saved, false); assert.equal(r.needs_shane, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /card was not saved/); }
 });
 test('final · STOP gives a row the drip list can read, with blanks left blank', async () => {
-  const run = async (o, c) => { const b = await brief0(o, c), r = await ok('final', { msg: msgOf(o), ctx: b.ctx }); return r; };
+  const run = async (o, c) => { const b = await brief0(o, c), r = await ok('final', { msg: msgOf(o), ctx: b.ctx, stop_done: DONE }); return r; };
   const s = await run({ message_text: 'STOP' }); assert.equal(s.route, 'stop'); assert.equal(s.dnd, true); assert.equal(s.note, null); const { at, ...rest } = s.stop_row; assert.ok(Date.parse(at) > 0); assert.deepEqual(rest, { contact_key: 'p:4145550123', phone10: '4145550123', email: 'zz@example.com', channel: 'sms', reason: 'STOP', brand: 'ava', test: false });
   const e = await run({ channel: 'email', e164_phone: '', email: 'zz@example.com', message_text: 'stop' }, { contact: null }); assert.deepEqual([e.stop_row.contact_key, e.stop_row.phone10, e.stop_row.channel], ['e:zz@example.com', '', 'email']);
   const i = await run({ channel: 'ig_dm', e164_phone: '', message_text: 'stop' }, { contact: null }); assert.deepEqual([i.stop_row.contact_key, i.stop_row.phone10, i.stop_row.email], ['c:contactTest01', '', '']); assert.equal(JSON.stringify(i.stop_row).includes('none'), false);
@@ -166,16 +166,65 @@ test('presend · every reason to say no', async () => {
   assert.ok((await pre({}, { stops: [] })).payload); assert.ok((await pre({}, { stops: [{ phone10: '4145550123', at: new Date(Date.now() - 2200 * DAY).toISOString() }] })).payload); assert.ok((await pre({ channel: 'IG_DM', closesAt: Date.now() + 5000 }, { now: Date.now() + DAY })).payload);
 });
 
+// ---- fix round 1 (Dec 22 2026) · the desk half: each test here failed before its fix ------------------------
+const DONE = { row: true, dnd: true, done: true, tries: 1, contact_key: 'p:4145550123', phone10: '4145550123', email: 'zz@example.com' }, STOPWORDS = ['STOP', 'ok stop', 'Stop texting me.', 'unsubscribe me', 'take my number off', 'no more texts', 'leave me alone', 'opt out'];
+test('S1 · a STOP is never "busy": over the hourly cap it still goes on, with its row ready', async () => {
+  const r = await ok('read', { raw: raw({ message_text: 'STOP' }), vars: VARS, capped: true }); assert.deepEqual([r.status, r.go, r.stop, r.body], [200, true, true, { ok: true }]); const { at, ...row0 } = r.stop_row; assert.ok(Date.parse(at) > 0); assert.deepEqual(row0, { contact_key: 'p:4145550123', phone10: '4145550123', email: '', channel: 'sms', reason: 'STOP', brand: 'ava', test: false });
+  // the first look of the automation already found it: these rules follow, whatever they think of the words, and a row that is saved is not asked for again
+  const g = await ok('read', { raw: raw({ message_text: 'arret' }), vars: VARS, capped: true, stop: true, stop_done: DONE }); assert.deepEqual([g.go, g.stop, g.stop_row, g.msg.stop], [true, true, null, true]); assert.ok((await ok('read', { raw: raw({ message_text: 'STOP' }), stop: true, stop_done: { row: true, dnd: false, done: false } })).stop_row);
+  const q = await ok('read', { raw: raw(), vars: VARS, capped: true }); assert.deepEqual([q.status, q.go, q.stop, q.stop_row], [429, false, false, null]);   // a question still waits for the next hour
+  for (const o of [{ direction: 'outbound' }, { contact_id: 'ownerRecord01' }, { e164_phone: '4145550100' }, { personal: true }]) { const x = await ok('read', { raw: raw(Object.assign({ message_text: 'STOP' }, o)), vars: VARS, capped: true, stop: true }); assert.deepEqual([x.go, x.stop, x.stop_row], [false, false, null], JSON.stringify(o)); }   // our own echo never opts anybody out
+});
+test('C · with the real rules every clear way to say stop is a stop at the desk, and a job is not', { skip: typeof REAL.isStop !== 'function' && 'the core does not export isStop yet' }, async () => {
+  for (const t of STOPWORDS) { const r = await ok('read', { raw: raw({ message_text: t }), vars: VARS, capped: true }, { core: REAL }); assert.deepEqual([r.go, r.stop, !!r.stop_row], [true, true, true], t); }
+  for (const t of ['We need a stop at the hotel on the way', 'Can you stop by Tuesday?', 'What does it cost?', 'this is spam', 'wrong number']) assert.equal((await ok('read', { raw: raw({ message_text: t }), vars: VARS }, { core: REAL })).stop, false, t);
+  for (const t of STOPWORDS) { const b = await ok('brief', { msg: REAL.normalize(raw({ message_text: t })), contact: CONTACT, stops: [], vars: VARS }, { core: REAL }), box = fakeInbox(), r = await ok('final', { msg: REAL.normalize(raw({ message_text: t })), ctx: b.ctx, stop_done: DONE }, { core: REAL, inbox: box }); assert.deepEqual([b.ask, b.stop, r.route, r.dnd, r.needs_shane, box.cards[0].reply], [false, true, 'stop', true, !/^\W*(?:stop|stop ?all|unsubscribe|opt[ -]?out|cancel|end|quit)\W*$/i.test(t), null], t); assert.ok(box.cards[0].inbound.includes(t), t); }      // F3: a stop in their own words is shown to a person, the bare word is not
+});
+test('S1 · a burst with a whole part that says STOP is a stop; the same word lost in the middle of a longer message is left to the rules', async () => {
+  const C = Object.assign({}, FC, { isStop: (t) => { const L = String(t).split('\n').map((x) => x.trim()).filter(Boolean); return L.length > 0 && [L[0], L[L.length - 1]].some((x) => /^(ok )?stop$/i.test(x)); } }), core = C, now = 1000000009000, two = (a, b) => [row({ text: a }), row({ text: b, run: '2', at_ms: 1000000001000 })];
+  for (const [a, b] of [['how much', 'STOP'], ['ok stop', 'and thanks'], ['how much', 'ok stop']]) { const r = await ok('settle', { msg: msgOf({ message_text: b }), run: '2', now, rows: two(a, b) }, { core }); assert.equal(r.msg.stop, true, a + '|' + b); assert.equal(r.msg.rawText, a + '\n' + b); }
+  const mid = await ok('settle', { msg: msgOf({ message_text: 'thanks' }), run: '2', now, rows: two('we start at the hotel\nstop\nthen the airport', 'thanks') }, { core }); assert.notEqual(mid.msg.stop, true); assert.equal(mid.msg.text, 'we start at the hotel\nstop\nthen the airport\nthanks');
+  const old = await ok('settle', { msg: msgOf({ message_text: 'can you stop by at five' }), run: '2', now, rows: [row({ text: 'stop', at_ms: 900000000000 }), row({ text: 'can you stop by at five', run: '2', at_ms: 1000000001000 })] }, { core }); assert.notEqual(old.msg.stop, true);   // an old row of another talk is not a part of this one
+  // the card keeps what the person really wrote
+  const m = Object.assign(msgOf({ message_text: 'ok stop\nand send the driver home' }), { stop: true }), b = await ok('brief', { msg: m, contact: CONTACT, stops: [], vars: VARS }), box = fakeInbox(), r = await ok('final', { msg: m, ctx: b.ctx, stop_done: DONE }, { inbox: box }); assert.deepEqual([b.ask, b.stop, r.route], [false, true, 'stop']); assert.match(box.cards[0].inbound, /send the driver home/);
+});
+test('S3 · brief hands over a fuller stop row when the message itself had no phone or email', async () => {
+  const m = msgOf({ message_text: 'STOP', e164_phone: '' }), first = { row: true, dnd: true, done: true, contact_key: 'c:contactTest01', phone10: '', email: '' };
+  const a = await ok('brief', { msg: m, contact: CONTACT, stops: [], vars: VARS, stop_done: first }); assert.deepEqual([a.stop, a.ask, a.stop_row.contact_key, a.stop_row.phone10, a.stop_row.email], [true, false, 'p:4145550123', '4145550123', 'zz@example.com']);
+  assert.equal((await ok('brief', { msg: m, contact: CONTACT, stops: [], vars: VARS, stop_done: DONE })).stop_row, null); assert.equal((await ok('brief', { msg: m, contact: null, stops: [], vars: VARS, stop_done: first })).stop_row, null); assert.ok((await ok('brief', { msg: m, contact: CONTACT, stops: [], vars: VARS })).stop_row); assert.deepEqual([(await brief0()).stop, (await brief0()).stop_row], [false, null]);
+});
+test('S4 · the note is true: "Do not disturb is on" only when it is, and a stop that did not hold goes to a person', async () => {
+  const m = msgOf({ message_text: 'STOP' }), { ctx } = await brief0({ message_text: 'STOP' }), fin = async (stop_done, msg = m, core = FC) => { const box = fakeInbox(); return Object.assign(await ok('final', { msg, ctx, stop_done }, { inbox: box, core }), { card: box.cards[0] }); };
+  const good = await fin(DONE); assert.deepEqual([good.route, good.dnd, good.needs_shane, good.tags.includes('needs-shane-now')], ['stop', true, false, false]);
+  for (const [d, say, not] of [[{ row: true, dnd: false }, /Do Not Disturb could not be turned on/, /is on\b/i], [{ row: false, dnd: true }, /could not be saved on our stop list/, /are on our stop list/i], [{ row: false, dnd: false }, /could not be saved on our stop list[^]*could not be turned on/, /Disturb is on/i], [undefined, /could not/, /Disturb is on/i], ['x', /could not/, /Disturb is on/i]]) {
+    const r = await fin(d); assert.equal(r.needs_shane, true, JSON.stringify(d)); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, say); assert.equal(not.test(r.note), false, r.note); assert.equal(r.card.needs_shane, true); assert.match(r.card.owner_alert, say); }
+  // a test has no CRM record to mute, and a person with no CRM record has none either: only the row counts
+  assert.equal((await fin({ row: true, dnd: false }, Object.assign({}, m, { test: true }))).needs_shane, false); assert.equal((await fin({ row: true, dnd: false }, Object.assign({}, m, { contactId: '' }))).needs_shane, false);
+  if (realReady) { const r = await fin({ row: false, dnd: false }, m, REAL), g = await fin(DONE, m, REAL); assert.equal(/Do not disturb is on/i.test(r.note), false, r.note); assert.match(g.note, /Do not disturb is on/i); }
+});
+test('F · a test flag in any spelling is a test, and when unsure it is a test', async () => {
+  for (const v of [true, 'true', 'True', 1, '1', 'yes', 'maybe']) for (const o of [{ test: v }, { customData: { test: v } }]) { const r = await ok('read', { raw: raw(Object.assign({ message_text: 'STOP' }, o)), vars: VARS }); assert.deepEqual([r.msg.test, r.stop_row.test], [true, true], JSON.stringify(o)); }
+  for (const v of [false, 'false', 0, '0', 'no', '', null, undefined]) assert.equal((await ok('read', { raw: raw({ test: v }), vars: VARS })).msg.test, false, JSON.stringify(v));
+  const box = fakeInbox(), m = Object.assign(msgOf(), { test: 'yes' }), b = await ok('brief', { msg: m, contact: CONTACT, stops: [], vars: VARS }); await ok('final', { msg: m, ctx: b.ctx }, { inbox: box }); assert.equal(box.cards[0].test, true);
+});
+test('S10 · presend reads only real stop rows: an error page or another step\'s answer is "not checked", never "no opt-out"', async () => {
+  const no = async (stops) => { const r = await pre({}, { stops }); assert.deepEqual([r.payload, r.reason], [null, 'stop-check-failed'], JSON.stringify(stops)); };
+  for (const stops of [[{ statusCode: 200, body: { contact: CONTACT } }], [{ statusCode: 200, headers: {}, body: '' }], [{ message: 'Data table not found' }], [{ errorMessage: 'x' }], [{ error: 'read-failed' }], [{ id: 'contactTest01', email: 'zz@example.com', phone: '4145550123' }], [{}, {}], [null], ['x'], [[]], [{ phone10: '4145550188' }, { message: 'x' }], {}, { rows: [] }, { contact_key: 'p:4145550188' }, '[]', 0, true]) await no(stops);
+  for (const stops of [[], [{}], [{ contact_key: 'p:4145550188', phone10: '4145550188', email: '', id: 4, createdAt: 'x' }]]) assert.ok((await pre({}, { stops })).payload, JSON.stringify(stops));
+  const g = async (stops) => (await ok('brief', { msg: msgOf(), contact: CONTACT, stops, vars: VARS })).ctx.gaps; assert.deepEqual(await g([{ message: 'Data table not found' }]), ['stop list']); assert.deepEqual(await g([{}]), []);
+});
+test('H · a newer stop on the board stops the last look, by contact id, phone or email; a board that did not load is a no', { skip: typeof INBOX.boardStop !== 'function' && 'the card store has no board check yet' }, async () => {
+  const now = Date.now(), card = { at: now - 60000, receivedAt: now - 60000, keys: [] }, board = (list) => ({ cards: async () => list, boardStop: INBOX.boardStop }), stopped = (o) => INBOX.clean(Object.assign({ kind: 'staged-reply', channel: 'SMS', route: 'stop', inbound: 'STOP', at: now }, o));
+  const say = async (box, more) => { const r = await pre(Object.assign({}, card, more), {}, box); return r.payload ? 'goes' : r.reason; };
+  assert.equal(await say(board([])), 'goes'); assert.equal(await say(board([stopped({ contactId: 'contactTest01' })])), 'opted-out'); assert.equal(await say(board([stopped({ contactId: '', contact_key: 'p:4145550123' })])), 'opted-out'); assert.equal(await say(board([stopped({ contactId: 'x1', email: 'zz@example.com', route: 'suppressed' })])), 'opted-out');
+  assert.equal(await say(board([stopped({ contactId: 'someoneElse1' })])), 'goes'); assert.equal(await say(board(null)), 'opted-out'); assert.equal(await say(board([]), { stopped: true }), 'opted-out'); assert.equal(await say({ cards: async () => { throw new Error('x'); }, boardStop: INBOX.boardStop }), 'opted-out');
+});
+test('W21 · the brain cards with developer words never reach the model', async () => {
+  let seen = null; const core = Object.assign({}, FC, { wantsModel: (m, c) => { seen = c.brain; return true; } }); await ok('brief', { msg: msgOf(), contact: CONTACT, stops: [], vars: VARS }, { core }); assert.ok(seen.length > 50); assert.equal(seen.some((p) => /webhook|\bAPI\b|payload|endpoint/i.test(p.a)), false); const f = seen.find((p) => p.id === 'qa-028'); assert.match(f.a, /the form tells AI100X to call the prospect/); assert.equal(seen.length, R('assets/data/site-brain-2027.json').pairs.length);
+});
+
 // ---- the two automation files, read and run offline ---------------------------------------------------------
-function load(file) {   // a tiny copy of the builder: nodes and wires, nothing else
-  const src = readFileSync(new URL('../responder-v2/live/' + file, import.meta.url), 'utf8'), nodes = [], wires = [];
-  const mk = (kind) => (d) => { const n = { type: d.type || (kind === 'ifElse' ? 'n8n-nodes-base.if' : kind), version: d.version, name: d.config.name, config: d.config, p: d.config.parameters || {}, output: d.output }; nodes.push(n); const H = { n, tail: { n, i: 0 } }; H.to = (x) => chain(H, x); H.onTrue = (x) => { wire({ n, i: 0 }, x); return H; }; H.onFalse = (x) => { wire({ n, i: 1 }, x); return H; }; return H; };
-  const wire = (from, x) => wires.push([from.n.name, from.i, x.n.name]), chain = (a, b) => { wire(a.tail, b); const C = { n: a.n, tail: b.tail }; C.to = (x) => chain(C, x); return C; };
-  const W = { groups: [] }; let cur = null; W.add = (x) => { cur = x.tail || null; return W; }; W.to = (x) => { wire(cur, x); cur = x.tail; return W; }; W.group = (name, members) => { W.groups.push([name, members.map((m) => m.n.name)]); return W; };
-  const make = new Function('workflow', 'node', 'trigger', 'sticky', 'ifElse', 'expr', src.replace(/^import .*$/m, '').replace('export default ', 'return ')); make((id, name, o) => Object.assign(W, { name, settings: o.settings }), mk('node'), mk('trigger'), () => ({}), mk('ifElse'), (s) => '=' + s);
-  return { src, nodes, wires, name: W.name, settings: W.settings, groups: W.groups, node: (n) => nodes.find((x) => x.name === n), next: (n, i = 0) => wires.filter((w) => w[0] === n && w[1] === i).map((w) => w[2]), before: (n) => wires.filter((w) => w[2] === n) };
-}
-const RW = load('responder.sdk.js'), SW = load('sender.sdk.js'), kind = (w, k) => w.nodes.filter((n) => n.type.endsWith(k)), J = JSON.stringify;
+const live = (file) => load(new URL('../responder-v2/live/' + file, import.meta.url)), RW = live('responder.sdk.js'), SW = live('sender.sdk.js'), kind = (w, k) => w.nodes.filter((n) => n.type.endsWith(k)), J = JSON.stringify;
 const sends = (w) => w.nodes.filter((n) => (n.type.endsWith('httpRequest') && n.p.method !== 'GET' && /conversations\/messages/.test(n.p.url)) || !/(webhook|respondToWebhook|code|if|dataTable|wait|httpRequest|langchain\.openAi)$/.test(n.type));
 const ancestors = (w, n, seen = new Set()) => { for (const [a, i] of w.before(n)) { const k = a + '|' + i; if (!seen.has(k)) { seen.add(k); ancestors(w, a, seen); } } return seen; };
 test('files · the responder has no send step; the sender has one, behind claim, not-test and presend', () => {
@@ -187,46 +236,20 @@ test('files · names, paths, tables, settings and secrets are as agreed', () => 
   assert.equal(RW.name, 'WF-AVA-LIVE-LLM-RESPONDER-v2.2-LIVE · STAGE-A'); assert.equal(SW.name, 'WF-HQ-APPROVE-SEND-v1'); assert.deepEqual([RW.nodes[0].p.path, RW.nodes[0].p.responseMode, SW.nodes[0].p.path, SW.nodes[0].p.responseMode], ['ava-live-responder-v22-live-llm', 'responseNode', 'hq-approve-send-v1', 'onReceived']);
   for (const w of [RW, SW]) {
     assert.deepEqual(w.settings, { executionOrder: 'v1', errorWorkflow: 'SlnAeMrVRORsF0w7', timezone: 'America/Chicago' }); assert.equal(new Set(w.nodes.map((n) => n.name)).size, w.nodes.length);
-    for (const n of kind(w, 'httpRequest')) { assert.deepEqual(n.p.options.response, { response: { fullResponse: true, neverError: true } }, n.name); assert.ok(n.p.options.timeout >= 8000); assert.equal(n.config.onError, 'continueRegularOutput', n.name); if (n.p.method === 'GET' || /HQ_FEED_URL/.test(n.p.url)) assert.equal(n.config.alwaysOutputData, true, n.name); }
-    for (const n of kind(w, 'dataTable')) { for (const c of (n.p.filters || { conditions: [] }).conditions) assert.match(c.keyValue, /'none'/, n.name); assert.ok(['get', 'insert', 'update'].includes(n.p.operation)); assert.equal(n.config.onError, 'continueRegularOutput', n.name); if (n.p.operation !== 'insert') assert.equal(n.config.alwaysOutputData, true, n.name); }
+    for (const n of kind(w, 'httpRequest')) { assert.deepEqual(n.p.options.response, { response: { fullResponse: true, neverError: n.config.retryOnFail !== true } }, n.name); assert.ok(n.p.options.timeout >= 8000); assert.equal(n.config.onError, 'continueRegularOutput', n.name); if (n.p.method === 'GET' || /HQ_FEED_URL/.test(n.p.url)) assert.equal(n.config.alwaysOutputData, true, n.name); }
+    for (const n of kind(w, 'dataTable')) { for (const c of (n.p.filters || { conditions: [] }).conditions) assert.match(c.keyValue, c.condition === 'lt' ? /\|\| 0 \}\}$/ : /'none'/, n.name); assert.ok(['get', 'insert', 'update', 'upsert', 'deleteRows'].includes(n.p.operation)); if (n.p.operation === 'upsert' || n.p.operation === 'deleteRows') assert.equal(n.p.matchType, 'allConditions', n.name); assert.equal(n.config.onError, n.config.retryOnFail === true ? undefined : 'continueRegularOutput', n.name); if (['get', 'update'].includes(n.p.operation)) assert.equal(n.config.alwaysOutputData, true, n.name); }
     for (const n of kind(w, 'dataTable').filter((x) => x.p.operation === 'get')) for (const nx of w.next(n.name)) assert.equal(w.node(nx).config.executeOnce, true, nx);
     assert.equal(/Bearer [A-Za-z0-9]|\bsk-|\bpit-|\+1(?!4145550)\d{10}/.test(w.src), false); assert.equal(/\b(gpt|claude|gemini|llama|mistral|grok)[- ]?\d/i.test(w.src), false); assert.equal((w.src.match(/HQ_FEED_SECRET/g) || []).length, (w.src.match(/\$vars\.HQ_FEED_SECRET/g) || []).length);
   }
-  for (const n of ['Halt drips', 'Turn on Do Not Disturb', 'Save the stop', 'Save the 24-hour pause', 'Contact tags']) assert.equal(RW.node(n).config.retryOnFail, true, n);   // the steps that keep us quiet get three tries
-  const h = RW.node('Halt drips'); assert.deepEqual(Object.keys(h.p.columns.value), ['human_replied', 'human_replied_at_ms']); assert.equal(h.p.dataTableId.value, 'lqHL7HZNrfFI6moP'); assert.equal(h.p.matchType, 'anyCondition'); assert.deepEqual(RW.next('Halt drips'), ['Read the message']); assert.deepEqual(RW.next('Secret OK?', 0), ['Halt drips']); assert.deepEqual(RW.next('Secret OK?', 1), ['Refuse (401)']);
-  assert.equal(RW.node('Write one draft').p.modelId.value, 'MODEL_ID_HERE');
+  // "Try again" works in the engine only for a step that stops the run, or for a web step that may raise an error (checked above). The others are tried again by the wires.
+  for (const [w, n] of [[RW, 'Save the 24-hour pause'], [RW, 'Contact tags'], [SW, 'Report to the board']]) assert.deepEqual([w.node(n).config.retryOnFail, w.node(n).config.maxTries], [true, 3], n); for (const n of ['Halt drips', 'Turn on Do Not Disturb', 'Save the stop']) assert.notEqual(RW.node(n).config.retryOnFail, true, n);
+  const h = RW.node('Halt drips'); assert.deepEqual(Object.keys(h.p.columns.value), ['human_replied', 'human_replied_at_ms']); assert.equal(h.p.dataTableId.value, 'lqHL7HZNrfFI6moP'); assert.equal(h.p.matchType, 'anyCondition'); assert.ok(!ancestors(RW, 'Halt drips').has('Read the message|0')); assert.deepEqual(RW.next('Secret OK?', 0), ['Halt drips']); assert.deepEqual(RW.next('Secret OK?', 1), ['Refuse (401)']);
+  assert.equal(RW.node('Write one draft').p.modelId.value, 'MODEL_ID_HERE'); assert.equal(RW.node('Write one draft').p.modelId.cachedResultName, 'MODEL_NAME_HERE');
+  for (const w of [RW, SW]) for (const [name, members] of w.groups) {   // a box on the canvas is one piece of the flow: one way in, one way out
+    const inn = new Set(w.wires.filter((x) => !members.includes(x[0]) && members.includes(x[2])).map((x) => x[2])), out = new Set(w.wires.filter((x) => members.includes(x[0]) && !members.includes(x[2])).map((x) => x[0])); assert.ok(inn.size <= 1 && out.size <= 1, name + J([[...inn], [...out]])); for (const m of members) assert.ok(w.node(m), m);
+  }
 });
 
-// A small runner for the wires above. It knows only what these two files use.
-async function run(w, item, env) {
-  const done = new Map(), res = { reply: null, ran: [], web: [] }, exec = String(env.run || 1);
-  const $ = (n) => { if (!done.has(n)) throw new Error('Node "' + n + '" has not run'); const a = done.get(n); return { first: () => a[0], all: () => a, item: a[0] }; };
-  const val = (v, item) => { if (typeof v !== 'string' || v[0] !== '=') return v; const s = v.slice(1), ev = (c) => new Function('$', '$json', '$vars', '$execution', '$now', 'return (' + c + ')')($, item.json, env.vars, { id: exec }, { toISO: () => new Date().toISOString() });
-    const whole = /^\{\{((?:(?!\}\}).)*)\}\}$/s.exec(s); return whole ? ev(whole[1]) : s.replace(/\{\{((?:(?!\}\}).)*)\}\}/gs, (m, c) => String(ev(c))); };
-  const deep = (v, item) => (Array.isArray(v) ? v.map((x) => deep(x, item)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x, item)])) : val(v, item));
-  const like = (cell, pat) => new RegExp('^' + pat.split('%').map((x) => x.replace(/[^\w]/g, '\\$&')).join('.*') + '$').test(String(cell == null ? '' : cell));
-  const hit = (r, p) => p.filters.conditions[p.matchType === 'anyCondition' ? 'some' : 'every']((c) => { if (c.keyValue === '' || c.keyValue === undefined) throw new Error('blank filter'); return c.condition === 'like' ? like(r[c.keyName], c.keyValue) : String(r[c.keyName] == null ? '' : r[c.keyName]) === String(c.keyValue); });
-  async function step(n, items) {
-    const t = n.type.split('.').pop(); if (env.down && env.down(n.name)) return [{ json: { error: 'down' } }];
-    if (t === 'code') { const all = await new Function('$input', '$', '$vars', '$execution', '$getWorkflowStaticData', 'return (async () => {' + n.p.jsCode + '})()')({ first: () => items[0], all: () => items }, $, env.vars, { id: exec }, () => env.data); return JSON.parse(J(all)); }
-    if (t === 'wait') return items; const out = [];
-    for (const it of n.config.executeOnce ? items.slice(0, 1) : items) {
-      const p = deep(n.p, it);
-      if (t === 'respondToWebhook') { res.reply = { status: p.options.responseCode, body: JSON.parse(p.responseBody) }; out.push(it); }
-      else if (t === 'openAi') { env.asked = (env.asked || []).concat([p.responses.values]); out.push({ json: env.model }); }
-      else if (t === 'dataTable') { const T = env.tables[p.dataTableId.value]; assert.ok(T, 'table ' + p.dataTableId.value);
-        if (p.operation === 'insert') { const r = Object.assign({ createdAt: T.length }, p.columns.value); T.push(r); out.push({ json: r }); } else { const rows = T.filter((r) => hit(r, p)); if (p.operation === 'update') rows.forEach((r) => Object.assign(r, p.columns.value)); else if (p.orderBy) rows.sort((a, b) => (b[p.orderByColumn] || 0) - (a[p.orderByColumn] || 0)); rows.slice(0, p.limit || 50).forEach((r) => out.push({ json: Object.assign({}, r) })); } }
-      else { const h = Object.fromEntries((p.headerParameters || { parameters: [] }).parameters.map((x) => [x.name.toLowerCase(), x.value])), q = { name: n.name, method: p.method, url: p.url, headers: h, body: p.sendBody ? JSON.parse(p.jsonBody) : null }; res.web.push(q); try { out.push({ json: JSON.parse(J(await env.web(q))) }); } catch (e) { out.push({ json: { error: 'network' } }); } }
-    }
-    return out;
-  }
-  async function visit(n, items) {
-    let out = [items], T = n.type.split('.').pop(); res.ran.push(n.name);
-    if (T === 'if') { const yes = [], no = []; for (const it of items) (val(n.p.conditions.conditions[0].leftValue, it) === true ? yes : no).push(it); out = [yes, no]; } else if (T !== 'webhook') { let o = await step(n, items); if (!o.length && n.config.alwaysOutputData) o = [{ json: {} }]; out = [o]; }
-    done.set(n.name, out.flat()); for (let i = 0; i < out.length; i++) if (out[i].length) for (const nx of w.next(n.name, i)) await visit(w.node(nx), out[i]);
-  }
-  await visit(w.nodes[0], [{ json: item }]); return res;
-}
 const OURVARS = { RESPONDER_SHARED_SECRET: 'responder-test-secret-000000', HQ_FEED_URL: 'https://hq.example/api/hq?op=responder-ingest', HQ_FEED_SECRET: SECRET, OUR_NUMBERS: '+14145550100,+14145550101', OWNER_ALERT_CONTACT_ID: 'ownerRecord01', OWNER_SMS_FROM: '+14145550100', AIC_SMS_FROM: '+14145550101' };
 const MODEL_OK = { status: 'completed', error: null, output: [{ type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: 'It is $497/month + talk time. Want to see it work?\nhttps://aivoiceagency.ai/book' }] }] };
 function blob() { const S = { items: [], tag: 1, pings: [] }; S.f = async (url, q = {}) => {
@@ -249,6 +272,7 @@ function world(o = {}) {
   }; return E;
 }
 const hook = (o, h) => ({ headers: Object.assign({ 'x-hq-responder-secret': OURVARS.RESPONDER_SHARED_SECRET }, h), body: raw(o) }), writes = (E) => E.crm.filter((q) => q.method !== 'GET').map((q) => q.method + ' ' + q.url.replace(/^https:\/\/[^/]+/, ''));
+const noteOf = (E) => ((E.crm.find((q) => /\/notes$/.test(q.url)) || { body: {} }).body || {}).body || '', puts = (E) => E.crm.filter((q) => q.method === 'PUT').length, soon = (r, a, b) => r.ran.includes(a) && (!r.ran.includes(b) || r.ran.indexOf(a) < r.ran.indexOf(b));
 const DRIP = 'lqHL7HZNrfFI6moP', STATE = 'VeraZhrl3HdJ9P8n', STOPS = 'aq4fr6bHUadh69Oe';
 
 for (const [label, core] of [['stand-in rules', FC]].concat(realReady ? [['the real rules', REAL]] : [])) {
@@ -267,7 +291,7 @@ for (const [label, core] of [['stand-in rules', FC]].concat(realReady ? [['the r
     const U = world({ core }), u = await run(RW, hook({ channel: 'pigeon post' }), U); assert.equal(u.reply.status, 422); assert.equal(U.store.items.length, 1); assert.equal(U.store.items[0].channel, 'UNKNOWN'); assert.equal(U.store.items[0].reply, '');
   });
   test('run · a test message leaves a test card and touches nobody · ' + label, { skip: !inboxReady }, async () => {
-    for (const text of ['ZZ-TEST What does it cost?', 'ZZ-TEST STOP', 'ZZ-TEST send me the invoice']) { const E = world({ core }); await run(RW, hook({ message_text: text }), E); assert.deepEqual(writes(E), [], text); assert.equal(E.tables[STOPS].length, 1); assert.equal(E.store.items.length, 1, text); assert.equal(E.store.items[0].test, true); assert.ok(E.tables[STATE].every((x) => x.test === true)); }
+    for (const text of ['ZZ-TEST What does it cost?', 'ZZ-TEST STOP', 'ZZ-TEST send me the invoice']) { const E = world({ core }); await run(RW, hook({ message_text: text }), E); assert.deepEqual(writes(E), [], text); assert.deepEqual(E.tables[STOPS].slice(1).map((x) => [x.contact_key, x.test]), /STOP/.test(text) ? [['p:4145550123', true]] : [], text); assert.equal(E.store.items.length, 1, text); assert.equal(E.store.items[0].test, true); assert.ok(E.tables[STATE].every((x) => x.test === true)); }
     const N = world({ core }); await run(RW, hook({ message_text: 'ZZ-TEST What does it cost?', contact_id: '' }), N); assert.equal(N.crm.length, 0); assert.equal(N.store.items.length, 1);
   });
 }
@@ -281,17 +305,87 @@ test('run · with no phone, email or contact, no follow-up row is touched, not e
   for (const o of [{ direction: 'outbound' }, { contact_id: 'ownerRecord01' }, { e164_phone: '+14145550100' }]) { const X = world(); X.tables[DRIP].push({ phone10: '4145550100', contact_id: 'ownerRecord01', email: '', human_replied: false }); const r = await run(RW, hook(o), X); assert.equal(r.reply.status, 200); assert.ok(X.tables[DRIP].every((x) => !x.human_replied), J(o)); assert.equal(X.store.items.length, 0); assert.equal(X.tables[STATE].length, 0); }
 });
 test('run · our server is down: the follow-ups still stop, the caller hears 503, and nothing is made up', async () => {
-  for (const netDead of [false, true]) { const E = world({ offline: (q) => q.body && q.body.stage, netDead }), r = await run(RW, hook(), E); assert.deepEqual(r.reply, { status: 503, body: { ok: false, error: 'brain_offline' } }); assert.equal(E.tables[DRIP][0].human_replied, true); assert.equal(E.crm.length, 0); }
+  for (const netDead of [false, true]) { const E = world({ offline: (q) => q.body && q.body.stage, netDead }), r = await run(RW, hook(), E); assert.deepEqual(r.reply, { status: 503, body: { ok: false, error: 'brain_offline' } }); assert.equal(E.tables[DRIP][0].human_replied, true); assert.deepEqual(writes(E), ['POST /contacts/contactTest01/notes', 'POST /contacts/contactTest01/tags']); assert.match(noteOf(E), /DRAFT DESK OFFLINE/); assert.match(r.alarm, /desk is offline/); assert.equal(/cost|414/.test(r.alarm), false); }
   for (const stage of ['brief', 'final']) { const E = world({ offline: (q) => q.body && q.body.stage === stage }), r = await run(RW, hook(), E); assert.equal(r.reply.status, 200); assert.deepEqual(writes(E), ['POST /contacts/contactTest01/notes', 'POST /contacts/contactTest01/tags'], stage); const note = E.crm.find((q) => /notes$/.test(q.url)).body.body; assert.match(note, /DRAFT DESK OFFLINE/); assert.equal(/497|https/.test(note), false); assert.deepEqual(E.crm.find((q) => /tags$/.test(q.url)).body.tags, ['needs-shane-now']); }
   const S = world({ offline: (q) => q.body && q.body.stage === 'settle' }); await run(RW, hook(), S); assert.equal(S.store.items.length, 1);   // the burst step failed: the message is still answered
   const M = world(); M.model = { error: 'quota' }; await run(RW, hook(), M); assert.equal(M.store.items.length, 1); assert.equal(M.store.items[0].source, 'rule');
-  const T = world(); T.down = (n) => ['Recent messages (table)', 'Keep this message', 'Calls by phone', 'Call page', 'Trip sheet', 'Stop rows', 'Client row', 'Halt drips'].includes(n); await run(RW, hook(), T); assert.equal(T.store.items.length, 1); assert.match(T.crm.find((q) => /notes$/.test(q.url)).body.body, /stop list/);
+  const T = world(); T.down = (n) => ['Recent messages (table)', 'Keep this message', 'Calls by phone', 'Call page', 'Trip sheet', 'Stop rows', 'Client row', 'Halt drips'].includes(n); const t = await run(RW, hook(), T); assert.equal(T.store.items.length, 1); assert.match(noteOf(T), /stop list/); assert.match(t.alarm, /follow-ups/);
 });
 test('run · 200 drafts an hour, then "busy", and the follow-ups still stop', async () => {
   const E = world(); E.data.hour = Array.from({ length: 200 }, () => Date.now() - 1000); const r = await run(RW, hook(), E); assert.equal(r.reply.status, 429); assert.equal(E.tables[DRIP][0].human_replied, true); assert.equal(E.store.items.length, 0); assert.equal(E.data.hour.length, 200);
   const O = world(); O.data.hour = Array.from({ length: 300 }, () => Date.now() - 3700000); assert.equal((await run(RW, hook(), O)).reply.status, 200); assert.equal(O.data.hour.length, 1);
   const echo = world(); await run(RW, hook({ direction: 'outbound' }), echo); assert.equal(echo.data.hour.length, 0);   // our own echoes never use up the hour
   const big = world(); assert.equal((await run(RW, hook({ message_text: 'How much? ' + 'x'.repeat(400000) }), big)).reply.status, 200);
+});
+
+// ---- fix round 1 (Dec 22 2026) · the flow half: each test here failed before its fix ------------------------
+const dead = (q) => !!(q.body && q.body.stage), newRows = (E) => E.tables[STOPS].slice(1), HOUR_FULL = () => Array.from({ length: 200 }, () => Date.now() - 1000);
+test('S1 S2 G · a plain STOP is saved and muted before the first call to our server, over the cap and with the server down', { skip: !inboxReady }, async () => {
+  for (const [name, o, hour] of [['normal', {}, 0], ['over the cap', {}, 1], ['server down', { offline: dead }, 0], ['no network', { offline: dead, netDead: true }, 1]]) {
+    const E = world(o); if (hour) E.data.hour = HOUR_FULL(); const r = await run(RW, hook({ message_text: 'STOP' }), E), row = newRows(E);
+    assert.equal(row.length, 1, name); assert.deepEqual([row[0].contact_key, row[0].phone10, row[0].channel, row[0].reason, row[0].brand, row[0].test], ['p:4145550123', '4145550123', 'sms', 'STOP', 'ava', false], name); assert.ok(Date.now() - Date.parse(row[0].at) < 60000); assert.equal(puts(E), 1, name);
+    assert.ok(soon(r, 'Save the stop', 'Read the message') && soon(r, 'Turn on Do Not Disturb', 'Read the message') && soon(r, 'Halt drips', 'Save the stop'), J(r.ran)); assert.notEqual(r.reply.status, 429, name); if (hour) assert.equal(E.data.hour.length, 200);
+    if (o.offline) { assert.equal(r.reply.status, 503); assert.match(r.alarm, /desk is offline/); assert.match(noteOf(E), /STOP received.*on our stop list.*Do Not Disturb is on/); assert.equal(/turn (?:it )?on (?:by hand|Do Not)/i.test(noteOf(E)), false); } else { assert.equal(r.alarm, null, name); assert.equal(E.store.items[0].route, 'stop'); assert.equal(E.asked, undefined); }
+  }
+  const X = world({ offline: dead }), x = await run(RW, hook({ contact_id: '' }), X); assert.equal(X.crm.length, 0); assert.match(x.alarm, /desk is offline/);   // nobody to write a note on: the alarm still tells a person
+  for (const o of [{ direction: 'outbound' }, { contact_id: 'ownerRecord01', message_text: 'STOP' }, { e164_phone: '+14145550100', message_text: 'STOP' }]) { const N = world({ offline: dead }), n = await run(RW, hook(o), N); assert.equal(n.alarm, null, J(o)); assert.equal(newRows(N).length, 0); assert.equal(N.crm.length, 0); }   // our own echo is not worth an alarm
+});
+const HITS = ['STOP', 'stop.', 'Stop!!', 'ok stop', 'Please stop', 'STOP ALL', 'stop please', 'unsubscribe', 'Unsubscribe me', 'opt out', 'Opt-out', 'stop texting me', 'Stop calling me.', 'cancel', 'END', 'quit', 'No thanks\nSTOP', 'STOP\nsent from my phone', '<p>STOP</p>', 'STOP\n\nOn Mon, Dec 21, 2026 Zz wrote:\n> Reply STOP to opt out\n> thanks', 'Name: Zz\nMessage: STOP'];
+const MISSES = ['Can you stop by at 5?', 'one stop at the airport', "please don't stop", 'cancel my 4 pm ride', 'What does it cost?', 'Stop 1 is the hotel', 'hello\nstop\nmore words here', 'Do you stop robocalls?', 'STOP\nSTART', 'non-stop please', 'no stop', 'end of the month works', 'Hi there\n> STOP', 'не стоп STOP', 'we need two cars\nand one extra stop'];
+test('G · the Guard knows a small list only, and never calls a normal message a stop', async () => {
+  for (const t of HITS) { const E = world({ offline: dead }); await run(RW, hook({ message_text: t }), E); assert.equal(newRows(E).length, 1, t); assert.equal(puts(E), 1, t); if (REAL.isStop && t[0] !== '<') assert.equal(REAL.isStop(REAL.normalize(raw({ message_text: t })).text), true, 'the rules agree: ' + t); }
+  for (const t of MISSES) { const E = world({ offline: dead }); await run(RW, hook({ message_text: t }), E); assert.equal(newRows(E).length, 0, t); assert.equal(puts(E), 0, t); }
+  const shapes = [{ message_text: '', message: { body: 'STOP' } }, { message_text: '', body: 'STOP' }, { message_text: '', customData: { message_text: 'STOP' } }, { message_text: '', comment_text: 'STOP' }, { message_text: '', message: 'STOP', channel: 'email', e164_phone: '', email: 'zz@example.com' }];
+  for (const o of shapes) { const E = world({ offline: dead }); await run(RW, hook(o), E); assert.equal(newRows(E).length, 1, J(o)); if (o.email) assert.deepEqual([newRows(E)[0].contact_key, newRows(E)[0].email, newRows(E)[0].channel], ['e:zz@example.com', 'zz@example.com', 'email']); }
+});
+test('S3 C · an opt-out in any other words is saved right after the first read, before the 4-second wait', { skip: !inboxReady || typeof REAL.isStop !== 'function' }, async () => {
+  for (const t of ['take my number off your list', 'leave me alone', 'no more texts please']) { const E = world({ core: REAL }), r = await run(RW, hook({ message_text: t }), E); assert.ok(soon(r, 'Save the stop', 'Wait 4 seconds') && soon(r, 'Turn on Do Not Disturb', 'Wait 4 seconds') && r.ran.includes('Wait 4 seconds'), t + J(r.ran)); assert.equal(newRows(E).length, 1); assert.equal(puts(E), 1); assert.equal(E.asked, undefined); assert.equal(E.store.items[0].route, 'stop'); assert.match(E.store.items[0].inbound, new RegExp(t.slice(0, 12))); assert.equal(r.alarm, null); }
+  const U = world({ core: REAL }); await run(RW, hook({ message_text: 'this is spam' }), U); assert.equal(newRows(U).length, 0); assert.equal(puts(U), 0); assert.equal(U.store.items[0].route, 'held'); assert.equal(U.store.items[0].reply, ''); assert.equal(U.store.items[0].needs, true);
+});
+test('F9 F1 · the opt-outs the texts and DMs lost: one stop row, one Do Not Disturb, no reply, and a person is told', { skip: !inboxReady || typeof REAL.isStop !== 'function' }, async () => {
+  for (const t of ['I want off this list', 'take my address off your mailing list', 'Please cease all communication', 'Take me off your email list and never contact me again.', 'please remove our number', 'we already have someone, stop']) for (const o of [{}, { channel: 'instagram_dm' }, { channel: 'email', email: 'zz@example.com' }]) {
+    const E = world({ core: REAL }), at = t + J(o), r = await run(RW, hook(Object.assign({ message_text: t }, o)), E); assert.equal(newRows(E).length, 1, at); assert.ok(['sms', 'email'].includes(newRows(E)[0].channel), at); assert.equal(puts(E), 1, at); assert.equal(E.asked, undefined, at); assert.deepEqual([E.store.items[0].route, E.store.items[0].reply, E.store.items[0].needs], ['stop', '', true], at); assert.equal(r.alarm, null, at); }
+  const S = world({ core: REAL }); await run(RW, hook({ message_text: 'STOP' }), S); assert.equal(newRows(S).length, 1); assert.equal(S.store.items[0].needs, false);
+  const W = world({ core: REAL }); await run(RW, hook({ message_text: "don't call me, just text" }), W); assert.deepEqual([newRows(W).length, puts(W), W.store.items[0].route, W.store.items[0].needs], [0, 0, 'held', true]);      // they asked for another way, not for silence
+});
+test('S3 · a STOP that came with only a contact id is saved again with the phone and email the CRM knows, once', { skip: !inboxReady }, async () => {
+  const E = world({ contact: { email: 'zz@example.com' } }), r = await run(RW, hook({ message_text: 'STOP', e164_phone: '' }), E); assert.deepEqual(newRows(E).map((x) => [x.contact_key, x.phone10, x.email]), [['c:contactTest01', '', ''], ['p:4145550123', '4145550123', 'zz@example.com']]); assert.equal(newRows(E)[0].at, newRows(E)[1].at); assert.equal(r.ran.filter((x) => x === 'Final (check, save the card)').length, 1); assert.equal(r.alarm, null);
+  const P = world({ contact: { email: 'zz@example.com' } }); await run(RW, hook({ message_text: 'STOP' }), P); assert.deepEqual(newRows(P).map((x) => [x.contact_key, x.email]), [['p:4145550123', 'zz@example.com']]);   // same person, same moment: the row is filled in, not doubled
+});
+test('S4 · three real tries for the row, Do Not Disturb and the follow-ups; the note says what really happened', { skip: !inboxReady }, async () => {
+  const crmDown = (n) => { let k = 0; return (q) => q.method === 'PUT' && ++k <= n; };
+  const late = world({ offline: crmDown(2), contact: { email: '' } }); late.down = (n, k) => ['Save the stop', 'Halt drips'].includes(n) && k <= 2; let r = await run(RW, hook({ message_text: 'STOP' }), late);
+  assert.equal(newRows(late).length, 1); assert.equal(r.web.filter((q) => q.method === 'PUT').length, 3); assert.equal(late.hits['Halt drips'], 3); assert.equal(late.hits['Save the stop'], 3); assert.equal(late.tables[DRIP][0].human_replied, true); assert.equal(r.alarm, null); assert.equal(/could not/i.test(noteOf(late)), false);
+  const mute = world({ offline: crmDown(99) }); r = await run(RW, hook({ message_text: 'STOP' }), mute); assert.equal(newRows(mute).length, 1); assert.match(noteOf(mute), /Do Not Disturb could not be turned on/); assert.match(r.alarm, /opt-out/); assert.equal(mute.store.items[0].needs, true); assert.ok(mute.crm.some((q) => /\/tags$/.test(q.url) && q.body.tags.includes('needs-shane-now'))); assert.ok(r.web.filter((q) => q.method === 'PUT').length <= 9);
+  const list = world(); list.down = (n) => n === 'Save the stop'; r = await run(RW, hook({ message_text: 'STOP' }), list); assert.equal(newRows(list).length, 0); assert.equal(puts(list) >= 1, true); assert.match(noteOf(list), /could not be saved on our stop list/); assert.match(r.alarm, /opt-out/); assert.equal(list.store.items.length, 1);
+  const drips = world(); drips.down = (n) => n === 'Halt drips'; r = await run(RW, hook(), drips); assert.equal(drips.hits['Halt drips'], 3); assert.equal(drips.store.items.length, 1); assert.match(r.alarm, /follow-ups/);
+  const both = world({ offline: (q) => dead(q) || q.method === 'PUT' }); both.down = (n) => n === 'Save the stop'; r = await run(RW, hook({ message_text: 'STOP' }), both); assert.match(noteOf(both), /could not be saved on our stop list.*could not be turned on/s); assert.ok(both.crm.some((q) => /\/tags$/.test(q.url))); assert.match(r.alarm, /desk is offline.*opt-out/);
+});
+test('S4 · tags and the 24-hour pause are tried three times for real, a lost note raises the alarm, and a good run is quiet', { skip: !inboxReady }, async () => {
+  const say = { message_text: 'send me the invoice' }, crmNo = (re, n) => { let k = 0; return (q) => re.test(q.url) && ++k <= n; };
+  const a = world({ offline: crmNo(/\/tags$/, 2) }); a.down = (n, k) => n === 'Save the 24-hour pause' && k <= 2; let r = await run(RW, hook(say), a); assert.equal(r.web.filter((q) => /\/tags$/.test(q.url)).length, 3); assert.equal(a.tables[STATE].filter((x) => x.kind === 'pause').length, 1); assert.equal(r.alarm, null);
+  const b = world({ offline: crmNo(/\/tags$/, 99) }); r = await run(RW, hook(say), b); assert.equal(r.web.filter((q) => /\/tags$/.test(q.url)).length, 3); assert.match(r.alarm, /tags/);
+  const c = world({ offline: crmNo(/\/notes$/, 99) }); r = await run(RW, hook(), c); assert.equal(r.web.filter((q) => /\/notes$/.test(q.url)).length, 1); assert.match(r.alarm, /note/);   // a note is never written twice
+  const d = world(); d.down = (n) => n === 'Save the 24-hour pause'; r = await run(RW, hook(say), d); assert.match(r.alarm, /pause/); assert.ok(d.crm.some((q) => /\/tags$/.test(q.url)));
+  const e = world(); r = await run(RW, hook(say), e); assert.equal(r.alarm, null);
+});
+test('F G · a test in any spelling writes its stop row marked test and never touches the CRM', { skip: !inboxReady }, async () => {
+  for (const o of [{ message_text: 'ZZ-TEST STOP' }, { message_text: 'zz-test [case 4] stop' }, { message_text: 'STOP', test: 'yes' }, { message_text: 'STOP', test: 1 }, { message_text: 'STOP', customData: { test: 'true' } }, { message_text: 'STOP', test: 'maybe' }]) for (const off of [null, dead]) { const E = world(off ? { offline: off } : {}); await run(RW, hook(o), E); assert.deepEqual(newRows(E).map((x) => [x.contact_key, x.test]), [['p:4145550123', true]], J(o)); assert.deepEqual(writes(E), [], J(o)); }
+  for (const t of [false, 'false', 0, '0', 'no', '']) { const E = world(); await run(RW, hook({ message_text: 'STOP', test: t }), E); assert.equal(newRows(E)[0].test, false, J(t)); assert.equal(puts(E), 1); }
+});
+test('S10 · a failed stop-list read is passed on as failed, with the engine handing over our own keys', { skip: !inboxReady }, async () => {
+  const E = world(); E.down = (n) => n === 'Stop rows'; const r = await run(RW, hook(), E); assert.match(noteOf(E), /Not checked.*stop list/); assert.notEqual(E.store.items[0].route, 'suppressed'); assert.equal(r.alarm, null);
+  const N = world(); N.tables[STOPS].push({ contact_key: null, phone10: '4145550123', email: null, channel: 'sms', reason: 'STOP', brand: 'aic', at: new Date().toISOString(), test: null }); await run(RW, hook(), N); assert.equal(N.store.items[0].route, 'suppressed'); assert.equal(/Not checked/.test(noteOf(N)), false);
+});
+test('S11 S2 · a step that breaks and hands over the answer before it is never read as "done"', { skip: !inboxReady }, async () => {
+  for (const [name, text, want] of [['Final (check, save the card)', 'send me the invoice', /desk is offline/], ['Brief', 'What does it cost?', /desk is offline/], ['Read the message', 'STOP', /desk is offline/], ['Turn on Do Not Disturb', 'STOP', /opt-out/], ['Contact note (staged draft)', 'What does it cost?', /note/], ['Contact tags', 'send me the invoice', /tags/]]) { const E = world(); E.crash = (n) => n === name; const r = await run(RW, hook({ message_text: text }), E); assert.match(String(r.alarm), want, name); if (/desk/.test(want.source)) assert.match(noteOf(E), /DRAFT DESK OFFLINE/, name); }
+  for (const name of ['Settle the burst', 'Read contact', 'Find conversation', 'Read last 15 messages']) { const E = world(); E.crash = (n) => n === name; const r = await run(RW, hook(), E); assert.equal(E.store.items.length, 1, name); assert.equal(r.alarm, null, name); }
+});
+test('J · at the end of a run only our own old message rows of the same person go, after 48 hours; a pause row always stays', { skip: !inboxReady }, async () => {
+  const E = world(), old = Date.now() - 49 * 3600000, near = Date.now() - 47 * 3600000, mk = (contact_key, kind, at_ms, until_ms = 0) => ({ contact_key, kind, channel: 'SMS', text: 'x', at_ms, until_ms, run: '0', test: false });
+  E.tables[STATE].push(mk('c:contactTest01', 'in', old), mk('c:contactTest01', 'pause', old), mk('c:contactTest01', 'in', near), mk('c:contactTest01', 'pause', near), mk('c:contactTest01', 'other', old), mk('c:someoneElse1', 'in', old)); const before = E.tables[STOPS].length;
+  const r = await run(RW, hook(), E); assert.deepEqual(E.tables[STATE].map((x) => [x.contact_key, x.kind, x.at_ms === old]), [['c:contactTest01', 'pause', true], ['c:contactTest01', 'in', false], ['c:contactTest01', 'pause', false], ['c:contactTest01', 'other', true], ['c:someoneElse1', 'in', true], ['c:contactTest01', 'in', false]]); assert.equal(E.tables[STOPS].length, before); assert.equal(r.alarm, null);
+  const X = world(); X.tables[STATE].push(mk('anon:9', 'in', old)); await run(RW, hook({ contact_id: '', e164_phone: '', email: '' }), X); assert.equal(X.tables[STATE].length, 2); assert.equal(kind(RW, 'dataTable').filter((n) => n.p.operation === 'deleteRows').length, 1); assert.equal(kind(RW, 'dataTable').find((n) => n.p.operation === 'deleteRows').p.dataTableId.value, STATE);
 });
 
 // ---- the sender with the real card store --------------------------------------------------------------------
@@ -317,6 +411,17 @@ test('sender · made-up ids, an opt-out, Do Not Disturb and a missing contact se
 test('sender · a clear no from the CRM is reported; no answer is left as "not sure" and is never tried again', { skip: !inboxReady }, async () => {
   const no = await tapped({ send: () => ({ statusCode: 400, body: { message: 'bad' } }) }); await run(SW, { headers: {}, body: no.ping }, no.E); assert.equal(no.state(), 'failed'); assert.equal(no.E.store.items[0].approval.reason, 'crm-said-no-400'); assert.equal(msgs(no.E).length, 1);
   for (const send of [() => ({ statusCode: 502, body: 'x' }), () => { throw new Error('timeout'); }, () => ({ statusCode: 408, body: {} })]) { const u = await tapped({ send }), r = await run(SW, { headers: {}, body: u.ping }, u.E); assert.equal(msgs(u.E).length, 1); assert.equal(u.state(), 'claimed'); assert.ok(!r.ran.includes('Report to the board')); await run(SW, { headers: {}, body: u.ping }, u.E); assert.equal(msgs(u.E).length, 1); }
+});
+test('S11 · "sent" needs proof from the CRM: an answer handed over from the step before, or a 2xx with no message id, is "not sure"', { skip: !inboxReady }, async () => {
+  const c = await tapped(); c.E.crash = (n) => n === 'Send the approved reply'; const r = await run(SW, { headers: {}, body: c.ping }, c.E); assert.equal(msgs(c.E).length, 0); assert.equal(c.state(), 'claimed'); assert.ok(!r.ran.includes('Report to the board'));
+  for (const body of ['', {}, { ok: true }, { ok: true, payload: { type: 'SMS' }, messageId: 'x' }, { message: 'queued' }]) { const u = await tapped({ send: () => ({ statusCode: 200, body }) }); await run(SW, { headers: {}, body: u.ping }, u.E); assert.equal(u.state(), 'claimed', J(body)); }
+  for (const body of [{ messageId: 'messageTest01' }, { conversationId: 'c1', messageIds: ['messageTest02'] }, { emailMessageId: 'mailTest01' }]) { const y = await tapped({ send: () => ({ statusCode: 201, body }) }); await run(SW, { headers: {}, body: y.ping }, y.E); assert.equal(y.state(), 'sent', J(body)); }
+});
+test('S4 S10 · the board report is tried three times for real; a stop list that failed to load is a no', { skip: !inboxReady }, async () => {
+  let k = 0; const t = await tapped({ offline: (q) => /responder-sent/.test(q.url) && ++k <= 2 }), r = await run(SW, { headers: {}, body: t.ping }, t.E); assert.equal(r.web.filter((q) => /responder-sent/.test(q.url)).length, 3); assert.equal(t.state(), 'sent'); assert.equal(msgs(t.E).length, 1);
+  for (const how of ['down', 'crash']) { const s = await tapped(); s.E[how] = (n) => n === 'Stop rows'; await run(SW, { headers: {}, body: s.ping }, s.E); assert.equal(msgs(s.E).length, 0, how); assert.equal(s.E.store.items[0].approval.reason, 'stop-check-failed', how); }
+  const p = await tapped(); p.E.crash = (n) => n === 'Presend check (server)'; await run(SW, { headers: {}, body: p.ping }, p.E); assert.equal(msgs(p.E).length, 0); assert.equal(p.E.store.items[0].approval.reason, 'check-offline');
+  const h = await tapped(); const stop = await INBOX.addCard(h.E.store.f, { kind: 'staged-reply', tag: '[STAGED AI REPLY]', channel: 'SMS', brand: 'ava', contactId: 'contactTest01', route: 'stop', inbound: 'STOP', reply: '', at: Date.now() + 1000, received_at: Date.now() + 1000, test: false }); assert.equal(stop.ok, true); await run(SW, { headers: {}, body: h.ping }, h.E); assert.equal(msgs(h.E).length, 0, 'the board holds a newer stop');
 });
 test('the real rules are in place (this turns from skipped to checked when that file is ready)', { skip: !realReady && 'api/_hq/responder-core.js does not export the new rules yet' }, async () => {
   const E = world({ core: REAL }), r = await D.handle(REQ, { stage: 'read', raw: raw(), vars: VARS }, { f: E.store.f, inbox: INBOX }); assert.equal(r.body.go, true); assert.equal(r.body.msg.contactKey, 'c:contactTest01');
