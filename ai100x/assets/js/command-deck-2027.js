@@ -30,7 +30,7 @@
   /* the four example shops the live drive-time check knows (the server's "sewi" group) */
   var HUBS = [['West Bend', 43.4253, -88.1834], ['Waukesha', 43.0117, -88.2315], ['Milwaukee', 43.0389, -87.9065], ['Fond du Lac', 43.7730, -88.4470]];
   var NEAR = 150, MAX_ASKS = 6, WAIT = 250, CARRY = true; /* CARRY: send the kind of business and city with the callback */
-  var EX_NAME = nameEl.textContent, EX_TAG = tag.textContent, RESTING = 'The live lookup is resting. This is a typical example.';
+  var EX_NAME = nameEl.textContent, EX_TAG = tag.textContent, RESTING = 'The live lookup is resting. This is a typical example.', FINDING = 'Finding it on the map…';
   var EX_ROWS = [{ name: 'Waukesha', open: false }, { name: 'Milwaukee', open: true }, { name: 'Madison', open: true }];
   var rows = EX_ROWS.map(function (r) { return { name: r.name, open: r.open }; });
   var cur = null, ctx = null, busy = 0, asks = 0, seq = 0, gen = 0, timer = 0, items = [], active = -1, sess = token();
@@ -125,7 +125,14 @@
     list.hidden = false; active = -1; q.setAttribute('aria-expanded', 'true');
   }
   /* a new choice: answers still on the way for the last business are dropped, and both buttons are free again */
-  function turn() { gen += 1; liveBtn.disabled = false; roofBtn.disabled = false; }
+  function turn() { gen += 1; hold(false); }
+  function hold(on) { liveBtn.disabled = on; roofBtn.disabled = on; }
+  /* what the branches on the card are right now: live drive times keep their Google Maps name beside them */
+  function label() {
+    if (!cur) say('');
+    else if (rows.some(function (r) { return r.min != null; })) say('Live drive times from ', true);
+    else say(rows.some(function (r) { return r.mi != null; }) ? 'Example branches near you. Miles are a rough guess. Tap one to open or close it.' : 'Example branches. Tap one to open or close it.');
+  }
   function example(why) {
     turn(); cur = null; ctx = null; tag.textContent = EX_TAG; nameEl.textContent = EX_NAME; kindEl.textContent = ''; kindEl.hidden = true;
     more.hidden = true; liveBtn.hidden = true; roofBtn.hidden = true;
@@ -158,18 +165,22 @@
     }
     if (!near) rows = [{ name: b.city || 'Main', open: false }, { name: 'Location 2', open: true }, { name: 'Location 3', open: true }];
     liveBtn.hidden = !near; roofBtn.hidden = !(b.roof || /roof|solar/i.test(b.kind || '')) || !b.at; more.hidden = liveBtn.hidden && roofBtn.hidden;
-    paint(true);
-    say(near ? 'Example branches near you. Miles are a rough guess. Tap one to open or close it.' : 'Example branches. Tap one to open or close it.');
+    paint(true); label();
   }
   function pick(it) {
-    closeList(); q.value = it.text; turn(); var my = ++seq; work(); say('Finding it on the map…');
+    closeList(); q.value = it.text; turn(); var my = ++seq, mine = gen; work(); say(FINDING);
+    hold(true); /* no paid tap for the last business while the new one loads */
     post({ action: 'places', mode: 'pick', placeId: it.placeId, session: sess }).then(function (j) {
       if (my !== seq) return;
       if (!j || !j.ok || !j.live || j.example) { example(RESTING); return; }
       var lat = Number(j.lat), lng = Number(j.lng);
       setBiz({ name: String(it.text), kind: String(it.category || ''), roof: !!it.roofCheck, city: String(j.city || ''), state: String(j.state || ''), at: isFinite(lat) && isFinite(lng) ? [lat, lng] : null });
     }).catch(function () { if (my === seq) example(RESTING); })
-      .then(function () { rest(); sess = token(); }); /* a pick ends the typing session */
+      .then(function () {
+        rest(); sess = token(); /* a pick ends the typing session */
+        if (mine !== gen) return;
+        hold(false); if (note.textContent === FINDING) label(); /* typing moved on before this pick answered: the card keeps its business */
+      });
   }
   q.addEventListener('input', function () {
     clearTimeout(timer);
@@ -206,7 +217,7 @@
       var was = {}; rows.forEach(function (r) { was[r.name] = r.open; });
       rows = all.map(function (r) { return { name: String(r.name), mi: String(r.miles), min: Math.round(Number(r.minutes)), open: was[r.name] !== false }; })
         .sort(function (a, b) { return a.min - b.min; }).slice(0, 3);
-      paint(true); say('Live drive times from ', true);
+      paint(true); label();
     }).catch(function () { if (mine === gen) say(off); }).then(function () { rest(); if (mine === gen) liveBtn.disabled = false; });
   });
   roofBtn.addEventListener('click', function () {

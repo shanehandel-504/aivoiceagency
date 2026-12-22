@@ -1,5 +1,6 @@
 // node tools/box024-deck-check.mjs [deck.js]   · offline browser check, $0: every request is answered from this folder or by a stand-in.
 // ai100x.ai Command Deck: a late drive-time or roof answer for the last business never shows under the new one.
+// While a new business loads, the two paid buttons wait, and typing on instead gives the card back to its business.
 // deck.js (optional) runs another copy of command-deck-2027.js, for example an older one, to see the problem.
 // Also: the three kits that share portal.js carry the same file, and /preview-portal/your-call/ still draws.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -20,15 +21,20 @@ const ROOF = { A: { roofSqFt: 1111, sunshineHours: 2222 }, B: { roofSqFt: 3333, 
 
 const browser = await chromium.launch();
 const open = async (w, h, url) => {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h } }), st = { errs: [], late: [] };
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } }), st = { errs: [], late: [], hold: false, picks: [], paid: 0 };
   await ctx.route(() => true, async (route) => {
     const rq = route.request(), u = new URL(rq.url()), json = (o, s = 200) => route.fulfill({ status: s, headers: CORS, contentType: 'application/json', body: JSON.stringify(o) }).catch(() => {});
     if (/^\/api\//.test(u.pathname)) {
       if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
       let b = {}; try { b = JSON.parse(rq.postData() || '{}'); } catch (e) {}
       if (b.action === 'places' && b.mode === 'suggest') return json({ ok: true, live: true, suggestions: Object.keys(BIZ).map((k) => ({ placeId: k, text: BIZ[k].text, category: 'Roofing contractor', roofCheck: true })) });
-      if (b.action === 'places' && b.mode === 'pick') { const x = BIZ[b.placeId]; return json({ ok: true, live: true, lat: x.at[0], lng: x.at[1], city: x.city, state: 'WI' }); }
+      if (b.action === 'places' && b.mode === 'pick') {
+        const x = BIZ[b.placeId], a = { ok: true, live: true, lat: x.at[0], lng: x.at[1], city: x.city, state: 'WI' };
+        if (st.hold) return new Promise((done) => st.picks.push(() => done(json(a))));
+        return json(a);
+      }
       if (b.action === 'matrix' || b.action === 'solar') {
+        st.paid++;
         const k = b.lat === BIZ.A.at[0] ? 'A' : 'B', a = b.action === 'matrix' ? { ok: true, live: true, all: MATRIX[k] } : { ok: true, live: true, ...ROOF[k] };
         // business A's answer waits until the check lets it go, as an answer or as a failure
         if (k === 'A') return new Promise((done) => st.late.push((fail) => done(fail ? route.abort().catch(() => {}) : json(a))));
@@ -77,6 +83,19 @@ for (const [w, h] of [[390, 844], [360, 800], [1440, 900]]) {
   { const { ctx, p, st } = await open(w, h, 'https://ai100x.ai/legacy/index-box001-2026-12-21.html');
     await choose(p, 'A'); await p.click('#cd-live'); await p.waitForTimeout(100); const wait = await see(p); st.late[0](false); await p.waitForTimeout(200); const v = await see(p);
     ok(V + 'with no switch the live rows show and the button comes back', !wait.live && v.rows === 'Alpha North, Alpha South' && v.live && v.light !== 'on', JSON.stringify(v)); await ctx.close(); }
+  // the new business is slow to load: no paid tap for the last one, and both buttons are ready once it shows
+  { const { ctx, p, st } = await open(w, h, 'https://ai100x.ai/legacy/index-box001-2026-12-21.html');
+    await choose(p, 'A'); st.hold = true; await p.fill('#cd-q', 'Brav'); await p.locator('#cd-list [role=option]', { hasText: BIZ.B.text }).click(); await p.waitForTimeout(100);
+    const wait = await see(p); await p.evaluate(() => { document.getElementById('cd-live').click(); document.getElementById('cd-roof').click(); }); await p.waitForTimeout(100);
+    ok(V + 'while the new business loads, a tap spends no lookup', !wait.live && !wait.roof && st.paid === 0 && st.picks.length === 1, JSON.stringify(wait) + ' paid ' + st.paid);
+    st.picks[0](); await p.waitForTimeout(200); const v = await see(p);
+    ok(V + 'then the new business shows with both buttons ready', v.name === BIZ.B.text && v.live && v.roof && /^Example branches near you/.test(v.note), JSON.stringify(v)); await ctx.close(); }
+  // typing on before that answer: the card keeps its business, its live rows and the Google Maps name beside them
+  { const { ctx, p, st } = await open(w, h, 'https://ai100x.ai/legacy/index-box001-2026-12-21.html');
+    await choose(p, 'A'); await p.click('#cd-live'); await p.waitForTimeout(100); st.late[0](false); await p.waitForTimeout(200); const was = await see(p);
+    st.hold = true; await p.fill('#cd-q', 'Brav'); await p.locator('#cd-list [role=option]', { hasText: BIZ.B.text }).click(); await p.waitForTimeout(100); await p.fill('#cd-q', 'z');
+    st.picks[0](); await p.waitForTimeout(200); const v = await see(p);
+    ok(V + 'typing on gives the card back to its business', v.name === BIZ.A.text && v.rows === was.rows && v.note === was.note && /^Live drive times from Google Maps/.test(v.note) && v.live && v.roof && v.light !== 'on', JSON.stringify(v)); await ctx.close(); }
   { const { ctx, p, st } = await open(w, h, 'https://aivoiceagency.ai/preview-portal/your-call/');
     ok(V + 'the older call page still draws: 0 errors, 0 sideways, 0 video', await p.locator('#p12').count() === 1 && !st.errs.length && await wide(p) <= 0 && await p.locator('video').count() === 0, st.errs.join(' | ')); await ctx.close(); }
 }
