@@ -81,8 +81,8 @@ const TOPICS = [
 const outcome = (turns, secs, room) => {
   const first = turns.findIndex((t) => t[0] === 'c'); if (turns.some((t) => t[0] === 'o')) return '';   // a Live Transfer has its own line
   if (first >= 0) {
-    const agent = turns.slice(first + 1).filter((t) => t[0] === 'a').map((t) => t[1]).join(' \n '), caller = turns.filter((t) => t[0] === 'c').map((t) => t[1]).join(' \n ');
-    const told = TOPICS.filter((t) => t[1].test(agent)), asked = told.filter((t) => t[2].test(caller)), use = (asked.length ? asked : told).map((t) => t[0]);
+    const agentAfter = (i, re) => turns.some((t, k) => k > i && t[0] === 'a' && re.test(t[1]));   // an answer comes after its question, never before
+    const told = TOPICS.filter((t) => agentAfter(first, t[1])), asked = told.filter((t) => turns.some((x, i) => x[0] === 'c' && t[2].test(x[1]) && agentAfter(i, t[1]))), use = (asked.length ? asked : told).map((t) => t[0]);
     for (let n = Math.min(3, use.length); n > 0; n--) { const v = (asked.length ? 'Answered your questions on ' : 'Went over ') + listOf(use.slice(0, n)) + (asked.length ? '' : ' with you'); if (wc(v) <= room) return v; }
   }
   return turns.length && secs >= 1 ? 'Answered your ' + CORE.mmss(Math.round(secs)) + ' call and saved every word' : '';
