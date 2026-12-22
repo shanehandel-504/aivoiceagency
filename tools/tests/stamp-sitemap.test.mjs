@@ -252,6 +252,30 @@ test('route: a vercel.json that does not parse deploys nothing, so it moves no d
   k.commit(DEC3, { 'vercel.json': '{' }, { by: 'none' }); k.commit(DEC4, good('/b.html'), { by: 'none' });
   drift(k); k.stamp(); assert.equal(k.date('/product'), DEC4); assert.equal(k.date('/about'), NOV1);   // a switch on the far side is still seen
 });
+test('route: a vercel.json that parses and still is no config deploys nothing either', (t) => {
+  for (const bad of ['null', '[]', '"x"', '{"rewrites":{}}', '{"rewrites":[null]}', '{"rewrites":[{"source":"/product","destination":"/b.html","has":{}}]}', '{"rewrites":[{"source":"/product","destination":"/b.html","has":[null]}]}']) {
+    const k = routed(t);
+    k.commit(DEC2, { 'vercel.json': bad }, { by: 'none' });
+    assert.match(k.stamp('--check').out, /1 <loc> cannot be mapped to a source file/, bad);   // on disk it is read the same way: an answer, never a crash
+    k.commit(DEC3, to('/a.html'));                                 // put right again, with the hook on
+    assert.equal(k.date('/product', 'HEAD'), NOV1, bad);
+    inStep(k, '--exact'); steady(k, [], ['--content-dates']);
+    k.commit(DEC4, { 'vercel.json': bad }, { by: 'none' }); k.commit(DEC5, to('/b.html'), { by: 'none' });
+    drift(k); k.stamp(); assert.equal(k.date('/product'), DEC5, bad);                    // a switch on the far side is still seen
+  }
+});
+test('route: a footer run over the new file on main does not outdate a switch made on a branch', (t) => {
+  const squashed = (main) => {
+    const k = routed(t);
+    k.git(['checkout', '-q', '-b', 'work']); k.commit(DEC2, to('/b.html'));
+    k.git(['checkout', '-q', 'main']); k.commit(DEC3, { 'b.html': main });
+    k.git(['merge', '-q', '--squash', 'work']); k.git(['commit', '-q', '--no-verify', '-m', 'squash'], DEC4);
+    assert.equal(k.date('/product', 'HEAD'), DEC2);
+    return k;
+  };
+  const same = squashed(page('Page B', 'two')); inStep(same); steady(same, []);          // the words of b.html are still those of Dec 1
+  const newer = squashed(page('Newer words')); drift(newer); newer.stamp(); assert.equal(newer.date('/product'), DEC4);
+});
 test('route: a switch that is not committed yet waits for the hook', (t) => {
   const k = routed(t);
   k.write(to('/b.html'));
