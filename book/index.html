@@ -55,9 +55,6 @@
   .cal-skel{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px;
     background:var(--e1); color:var(--ink-mute); font-size:15px; transition:opacity .3s; }
   .cal-skel.gone{ opacity:0; pointer-events:none; visibility:hidden; } /* leaves the a11y tree so SR stops reading "Loading" */
-  .skel-dot{ width:12px; height:12px; border-radius:50%; background:var(--cyan); box-shadow:0 0 14px rgba(0,212,255,.6); animation:skel-breathe 1.6s ease-in-out infinite; }
-  @keyframes skel-breathe{ 0%,100%{ transform:scale(1); opacity:.75 } 50%{ transform:scale(1.25); opacity:1 } }
-  @media (prefers-reduced-motion: reduce){ .skel-dot{ animation:none } }
   .hatch{ margin:0 auto 14px; }
   @media(max-width:820px){ .shell{ min-height:100svh; } .shell iframe{ min-height:100svh; } }
 
@@ -71,11 +68,27 @@
 
   @media(min-width:768px){ .shell,.shell iframe{ min-height:920px; } }
 
-  /* BOOK:CROP (Dec 14 2026, Shane). Under 768px the calendar widget's own 75px logo
-     square sits above the month grid. The frame is cross-origin, so the shell trims
-     its top 116px (logo + its padding, measured on the live widget) and the
-     December grid rises on screen 1. Desktop untouched. Undo = delete this block. */
-  @media(max-width:767px){ .shell{ overflow:hidden; } .shell iframe#aCIv7rUnCGrysobt6Mlg_booking{ margin-top:-116px !important; } }
+  /* BOOK:CROP is retired (Dec 22 2026). The calendar widget no longer has a logo square
+     on top, so the old phone trim cut the calendar's own title, the picked day and its
+     Back control. The frame now shows whole at every width. This one line also undoes
+     the trim in a copy of book-energy-2027.css a returning phone may still hold. */
+  @media(max-width:767px){ html[data-brand] body .cal-frame [data-cal-shell] iframe#aCIv7rUnCGrysobt6Mlg_booking{ margin-top:0 !important; } }
+
+  /* BOOK:BAR (Dec 22 2026). Top-bar links on this page are 48px tall with an 8px gap.
+     The shared bar keeps its own sizes on every other page. */
+  .h27 :is(.h27-l,.h27-tel,.h27-bk){ min-height:48px; }
+  .h27 .h27-r{ gap:8px; }
+
+  /* BOOK:COVER (Dec 22 2026). The loading cover has one owner (the script above the
+     calendar frame). Once it is off, nothing in it keeps moving. If the calendar has
+     not shown, two plain buttons take its place and the box shrinks to fit them. */
+  .cal-skel.gone :is(.skel-line,.skel-cell,.skel-slot){ animation:none; }
+  @media(prefers-reduced-motion:reduce){ .cal-skel{ transition:none; } }
+  .cal-fb{ padding:16px; background:#FFFFFF; }
+  .cal-fb[hidden]{ display:none; }
+  .cal-fb .bk-btn + .bk-btn{ margin-top:10px; }
+  .cal-frame [data-cal-shell][data-cal-state="fallback"]{ min-height:0; }
+  .cal-frame [data-cal-shell][data-cal-state="fallback"] iframe{ position:absolute !important; left:0; top:0; visibility:hidden !important; pointer-events:none !important; }
 
   /* BOOK:FOLD (Dec 13 2026) · compact head + pill row, calendar on screen 1 at 390x844 */
   main{ padding-top:14px; }
@@ -92,7 +105,6 @@
   .scale-panel .scale-opt span{ min-height:44px; padding:5px 6px; font-size:13.5px; border-radius:999px; }
   @media(min-width:700px){ .scale-panel .scale-opts{ grid-template-columns:repeat(3,1fr); } .scale-panel .scale-opt span{ font-size:15px; } }
   .bk-after{ max-width:760px; margin:14px auto 0; }
-  .bk-after .priority{ margin-top:0; }
   /* BOOK:PRECAL (Dec 16 2026) · one strip above the calendar: size, website, how you found us, saved line */
   .pre-cal{ display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:10px; border:1px solid var(--gx-line,rgba(0,212,255,.22)); border-radius:14px; background:var(--e1); }
   .pre-cal .scale-set{ border:0; padding:0; background:none; margin:0; }
@@ -110,10 +122,6 @@
   .found-opt[aria-pressed="true"],.pre-cal .scale-opt input:checked + span{ border-color:#A3190E; background:#A3190E; color:#FFFFFF; }
   .pre-saved{ margin:0; min-height:20px; font-size:14px; font-weight:600; line-height:20px; color:#3A4150; text-align:center; }
   .pre-saved.is-on{ color:#065F46; font-weight:700; }
-/* BOX-001 (Dec 21 2026): ai100x one-location visitors get one quiet line to the AI Voice Agency booking page. */
-.bk-one{ margin:8px 0 0; }
-.bk-one[hidden]{ display:none; }
-.bk-one a{ display:inline-flex; align-items:center; min-height:44px; color:var(--ki,#0B0F17); font-size:15px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
   @media(min-width:700px){
     .pre-cal{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px 14px; padding:12px 14px; }
     .pre-cal .found-us,.pre-cal .pre-saved{ grid-column:1 / -1; }
@@ -127,9 +135,8 @@
 
   /* ======================================================================
      RUN 3 · FOCUS MODE. /book has exactly one job. Every competing exit is
-     stripped back until the visitor has actually engaged the calendar.
-     The links are all still in the DOM — this is visual suppression, never
-     removal, so nothing is hidden from a crawler.
+     stripped back. BOX-021 (Shane, Dec 22 2026): the footer is two short lines
+     and nothing here links to another site.
      ====================================================================== */
 
   /* --- nav collapses to logo + the phone number --- */
@@ -192,38 +199,8 @@
   .trust-line{ text-align:center; font-size:14px; color:var(--body-dim); margin:14px auto 0; max-width:520px; }
   .trust-line b{ color:var(--text); font-weight:600; }
 
-  /* --- footer: one line until the calendar is touched, directory below.
-         COLLAPSED, NOT REMOVED. /book is index,follow, so display:none on the
-         directory would drop 40+ internal links out of the render tree on an
-         indexed page. max-height + visibility keeps every link in the DOM and
-         in layout; visibility:hidden also takes them out of the tab order and
-         the a11y tree for free, so there is no invisible focus trap. --- */
-  body.focus .bfoot-grid,
-  body.focus .bfoot-action{
-    max-height:0; overflow:hidden; visibility:hidden;
-    margin-top:0; padding-top:0; border-top:0;
-    transition:max-height .45s cubic-bezier(.16,1,.3,1);
-  }
-  body.focus.engaged .bfoot-grid,
-  body.focus.engaged .bfoot-action{ max-height:none; overflow:visible; visibility:visible; }
-  body.focus.engaged .bfoot-action{ margin-top:40px; padding-top:26px; border-top:1px solid var(--bz-line,rgba(255,255,255,.08)); }
-  body.focus .bfoot-wrap{ padding-top:18px; padding-bottom:18px; }
-  body.focus .bfoot-legal{ margin:0; }
-  .foot-oneline{ display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; justify-content:center;
-    font-size:13px; color:var(--neutral); margin-bottom:10px; }
-  .foot-oneline a{ color:var(--neutral); text-decoration:none; }
-  .foot-oneline a:hover{ color:var(--cyan); }
-  body.focus.engaged .foot-oneline{ display:none; }
-  @media(prefers-reduced-motion:reduce){
-    body.focus .bfoot-grid, body.focus .bfoot-action{ transition:none; }
-  }
-  /* on /book the footer's Book CTA is a loop back to this page — never green here */
-  /* Oct 1 rev c: on the booking page, the "book" buttons in the sticky bar and footer point at this page; hide them */
+  /* Oct 1 rev c: on the booking page, the "book" button in the sticky bar points at this page; hide it */
   body.focus .bcallbar .bbook{ display:none; }
-  body.focus .bfoot-action .bf-book{ background:rgba(18,18,26,.72); color:var(--text);
-    border:1px solid rgba(255,255,255,.14); box-shadow:none; }
-  html[data-theme="light"] body.focus .bfoot-action .bf-book{ background:#FFFFFF; color:var(--ink); border-color:rgba(16,19,26,.20); }
-  html body.focus .bfoot-action .bf-book{ display:none; }
 
   /* Dec 13 2026 · WHALE FILTER. One tap tells us the size of the phone
      operation before a slot is picked; the pick rides into the calendar as
@@ -250,22 +227,12 @@
     border:1px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0); color:var(--ink);
     font:inherit; font-size:16px; font-weight:400; }
   .scale-site input:focus-visible{ outline:2px solid var(--cyan); outline-offset:1px; }
-  .priority{ margin-top:10px; padding:12px 14px; border-radius:12px; border:1px solid var(--gx-line,rgba(0,212,255,.22));
-    background:var(--e1); font-size:14.5px; line-height:1.5; color:var(--ink-mute); transition:border-color .2s, box-shadow .2s; }
-  .priority p + p{ margin-top:6px; }
-  .priority b{ color:var(--ink); font-weight:700; }
-  .priority-h{ font-size:15.5px; font-weight:700; color:var(--ink); }
-  .priority-hot{ display:none; font-weight:600; color:var(--ink); }
-  .priority.is-hot{ border:2px solid var(--cyan); box-shadow:0 0 0 4px rgba(0,212,255,.14); }
-  .priority.is-hot .priority-hot{ display:block; }
-  @media(prefers-reduced-motion:reduce){ .scale-opt span,.priority{ transition:none; } }
+  @media(prefers-reduced-motion:reduce){ .scale-opt span{ transition:none; } }
 
-  /* 2027 DAYLIGHT UNIVERSAL calendar frame (Shane, Dec 14 2026): Studio White card, Deep Slate Ink text,
-     Live Emerald #059669 = live / available / booked. Same on aivoiceagency.ai/book, ?brand=ai100x and aichauffeur.ai/book/. */
-  .shell{ background:#FFFFFF; border:1px solid #E4E7EC; box-shadow:none; }
-  .cal-skel{ background:#FFFFFF; color:#101828; }
-  .cal-skel .skel-line,.cal-skel .skel-cell,.cal-skel .skel-slot{ background:#101828; }
-  .skel-dot{ background:#059669; box-shadow:none; }
+  /* BOX-021 (Shane, Dec 22 2026): the 2px framed calendar card lives in book-energy-2027.css. The loading cover is plain white under it. */
+  .shell{ background:#FFFFFF; border:0; box-shadow:none; }
+  .cal-skel{ background:#FFFFFF; color:#0A0D12; }
+  .cal-skel .skel-line,.cal-skel .skel-cell,.cal-skel .skel-slot{ background:#0A0D12; }
   /* BOOK:COLOR-POP (Dec 16 2026). Brand top band, dark frame round the white calendar, solid active pills. Layout unchanged. */
   html{ --bk-k:#090B0F; --bk-rule:#F0281D; --bk-ink:#FFFFFF; --bk-pill:#A3190E; --bk-pill-ink:#FFFFFF; --bk-rim:rgba(240,40,29,.6); }
   html[data-bk-brand="aic"]{ --bk-k:#110E0B; --bk-rule:#F5A623; --bk-ink:#FAF6EE; --bk-pill:#F5A623; --bk-pill-ink:#110E0B; --bk-rim:rgba(245,166,35,.6); }
@@ -277,9 +244,6 @@
   .bk-head .bk-meta i{ color:var(--bk-pill-ink); }
   @media(max-width:420px){ .bk-head .bk-meta{ margin-left:0; font-size:14.5px; } }
   @media(max-width:420px){.bk-head .bk-meta{border-radius:16px}.bk-head .bk-meta i{display:none}}
-  .cal-frame{ background:var(--bk-k); padding:14px; border-radius:16px; border:1px solid var(--bk-rim); margin-top:10px; }
-  .cal-frame-h{ margin:0 0 12px; color:#FFFFFF; font-size:15px; font-weight:700; line-height:1.3; letter-spacing:-.005em; }
-  .cal-frame .shell{ border:0; border-radius:8px; overflow:hidden; margin:0; }
   .found-opt[aria-pressed="true"],.pre-cal .scale-opt input:checked + span{ border-color:var(--bk-pill); background:var(--bk-pill); color:var(--bk-pill-ink); font-weight:700; }
 </style>
 <script src="/js/tracking.js?v=51cf09a5" async></script>
@@ -313,7 +277,7 @@
 <!-- ENTITY:GRAPH -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://aivoiceagency.ai/#organization","name":"AI Voice Agency","url":"https://aivoiceagency.ai","logo":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.","telephone":"+1-414-240-8930","email":"shane@aivoiceagency.ai","contactPoint":[{"@type":"ContactPoint","contactType":"sales","description":"24/7 Live Interactive AI Phone Agent Test Line & Sales","telephone":"+1-414-240-8930","areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"availableLanguage":["English"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}}],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.","knowsAbout":["AI phone agents","24/7 call answering and overflow","missed call backup for nights and weekends","Live Transfer With a 10-Second Heads-Up","live calendar booking by phone","multi-location AI phone rooms","AI phone agents for limousine and black car companies","5-second callbacks for new ad leads"],"brand":[{"@type":"Brand","name":"AVA","url":"https://aivoiceagency.ai"},{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"}],"subOrganization":[{"@id":"https://aichauffeur.ai/#organization"},{"@id":"https://ai100x.ai/#organization"}],"sameAs":["https://aichauffeur.ai","https://ai100x.ai","https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency"]},{"@type":"Organization","@id":"https://aichauffeur.ai/#organization","name":"AI Chauffeur","url":"https://aichauffeur.ai","logo":"https://aichauffeur.ai/assets/brand/lockup-short.svg","description":"Built for limousine, black car & chauffeured transportation companies. It answers calls in your company's name, quotes from your rate sheet in your service area, books the trip, and sends dispatch the trip sheet with the recording and transcript right after the call. Built in Wisconsin, set up for operators nationwide.","knowsAbout":["AI phone agents for limousine and black car companies","Executive black car and corporate travel reservations","Charter bus and motor coach quotes","Trucking and freight dispatch calls for FMCSA-registered fleets with 5 to 50 trucks","Towing and roadside call intake","Courier and same-day delivery quotes","Mobile field service fleets","Google Maps mileage, tolls and drive time on the call","Live Transfer With a 10-Second Heads-Up"],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"brand":{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.","sameAs":["https://aivoiceagency.ai","https://ai100x.ai","https://www.instagram.com/aichauffeur","https://www.youtube.com/@aichauffeur","https://www.facebook.com/profile.php?id=61595146328236"]},{"@type":"Organization","@id":"https://ai100x.ai/#organization","name":"AI100X","url":"https://ai100x.ai","description":"AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.","telephone":"+1-414-240-8930","contactPoint":[{"@type":"ContactPoint","contactType":"sales","description":"24/7 Live Interactive AI Phone Agent Test Line & Sales","telephone":"+1-414-240-8930","areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"availableLanguage":["English"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}}],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"brand":{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.","sameAs":["https://aivoiceagency.ai","https://aichauffeur.ai"]},{"@type":"LocalBusiness","@id":"https://aivoiceagency.ai/#localbusiness","name":"AI Voice Agency","url":"https://aivoiceagency.ai/","telephone":"+1-414-240-8930","image":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your team on missed calls, overflow, nights and weekends.","priceRange":"$497/month + talk time","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Milwaukee"},{"@type":"City","name":"Waukesha"},{"@type":"City","name":"West Bend"},{"@type":"City","name":"Kewaskum"},{"@type":"City","name":"Madison"},{"@type":"City","name":"Green Bay"},{"@type":"City","name":"Wauwatosa"},{"@type":"City","name":"West Allis"},{"@type":"City","name":"Brookfield"},{"@type":"City","name":"Menomonee Falls"},{"@type":"City","name":"Germantown"},{"@type":"City","name":"Mequon"},{"@type":"City","name":"Racine"},{"@type":"City","name":"Kenosha"},{"@type":"City","name":"Sheboygan"},{"@type":"City","name":"Fond du Lac"},{"@type":"City","name":"Oshkosh"},{"@type":"City","name":"Appleton"}],"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency"]}]}</script>
 <!-- /ENTITY:GRAPH -->
-<link rel="stylesheet" href="/assets/css/book-energy-2027.css?v=51cf09a5">
+<link rel="stylesheet" href="/assets/css/book-energy-2027.css?v=1222b">
 </head>
 <body class="focus">
 
@@ -332,7 +296,7 @@
        calendar on screen 1 at 390x844. Back link, lead paragraph, alt line and proof rail moved off the top;
        website, fleet note, live line and full-screen link now sit right under the calendar. -->
   <header class="bk-head">
-    <h1 class="bk-h">Book Your 20-Minute Discovery Call</h1>
+    <h1 class="bk-h">Book Your <span class="nb">20-Minute</span> Discovery Call</h1>
     <p class="bk-meta">Pick any open time below. We call you.</p>
   </header>
   <script>(function(){var m=/[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search),b=m?m[1]:'ava',h=document.documentElement;h.setAttribute('data-bk',b);h.setAttribute('data-brand',b);})();</script>
@@ -348,7 +312,6 @@
         <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span>2–4 Locations</span></label>
         <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span>5+ Locations / Fleet</span></label>
       </div>
-      <p class="bk-one" data-one-route hidden><a href="https://aivoiceagency.ai/book?utm_source=ai100x&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_ava_book">One location? Start here <span aria-hidden="true">&rarr;</span></a></p>
     </fieldset>
     <label class="scale-site" for="book-site">Company website <i>(optional)</i>
       <input id="book-site" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourcompany.com"></label>
@@ -367,7 +330,11 @@
     <p class="bk-multi" data-multi role="status" hidden>Multi-location priority is on. Pick any open time below.</p>
   </section>
 
+  <!-- BOX-021 (Shane, Dec 22 2026): one 2px frame in the brand's color, a dark bar on top, the white calendar on stone. -->
   <div class="cal-frame">
+  <div class="cal-card">
+  <h2 class="cal-bar">20-Minute Discovery Call · Pick Any Open Time Below — We Call You</h2>
+  <div class="cal-body">
   <div class="shell" data-cal-shell>
     <!-- RUN 3 · branded skeleton shaped like the calendar it replaces (header,
          7-column month grid, slot list) so the real widget swaps in without a
@@ -383,10 +350,123 @@
       <div class="skel-slots"><span class="skel-slot"></span><span class="skel-slot"></span><span class="skel-slot"></span></div>
       <p class="skel-note">BRINGING UP OPEN TIMES</p>
     </div>
-    <iframe src="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava"
+    <!-- BOOK:COVER (Dec 22 2026). The cover used to come off on the frame's load event and on
+         nothing else. A calendar that was slow, refused or never answered left the cover on
+         (or dropped it over an empty box), and its bars never stopped moving. Now one script
+         owns it. The cover comes off when the calendar itself reports in and is on screen.
+         After 8 seconds without that (3 after a silent load) the two buttons below show in
+         its place. A calendar that turns up late takes the space back. The script text is
+         the same on aivoiceagency.ai/book and aichauffeur.ai/book. -->
+    <p class="cal-say" role="status" data-cal-say></p>
+    <div class="cal-fb" data-cal-fallback hidden>
+      <a class="bk-btn go" data-cal-fb-go data-event="book_click_fallback" href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava&amp;default=false&amp;primaryColor=%23C41C1CFF&amp;backgroundColor=%23FFFFFFFF&amp;buttonText=Book%20My%20Call&amp;showCalendarTitle=false">Book Your Discovery Call</a>
+      <a class="bk-btn" data-cal-fb-tel data-event="tel_tap_fallback" href="tel:+14142408930">Call Live · <span class="nb">(414) 240-8930</span></a>
+    </div>
+    <noscript><style>.cal-skel,[data-cal-shell] iframe{display:none!important}.cal-frame [data-cal-shell]{min-height:0!important}.cal-fb[hidden]{display:block!important}</style></noscript>
+<script>
+(function(){
+  'use strict';
+  var ID = 'aCIv7rUnCGrysobt6Mlg_booking', WAIT = 8000, QUIET = 3000;
+  var shell = document.querySelector('[data-cal-shell]');
+  if (!shell) return;
+  var state = '', alive = false, shown = false, held = false, told = false;
+  var tWait = 0, tQuiet = 0;
+  function frame(){ return document.getElementById(ID); }
+  function part(q){ return shell.querySelector(q); }
+  function parked(f){ var s = f.style; return s.visibility === 'hidden' || s.opacity === '0' || s.left === '-9999px'; }
+  /* Both links open the very address the frame was given: brand, color, tracking and size pick included. */
+  function link(){
+    var f = frame(), b = part('[data-cal-fallback]'), full = document.querySelector('.bk-fullrow a');
+    if (!b) return;
+    var go = b.querySelector('[data-cal-fb-go]'), tel = b.querySelector('[data-cal-fb-tel]'), call = document.querySelector('[data-bk-call]');
+    var u = f ? (f.getAttribute('src') || f.getAttribute('data-src') || '') : '';
+    if (u.indexOf('widget/booking') > -1) { if (go) go.setAttribute('href', u); if (full) full.setAttribute('href', u); }
+    if (tel && call) {
+      tel.setAttribute('href', call.getAttribute('href'));
+      var mine = tel.querySelector('.nb'), theirs = call.querySelector('.nb');
+      if (mine && theirs) mine.textContent = theirs.textContent;
+    }
+  }
+  function paint(){
+    var k = part('[data-cal-skel]'), b = part('[data-cal-fallback]'), say = part('[data-cal-say]');
+    var here = b && !b.hidden && b.contains(document.activeElement);
+    shell.setAttribute('data-cal-state', state);
+    if (k) k.classList.toggle('gone', state !== 'wait');
+    if (b) b.hidden = state !== 'fallback';
+    /* Spoken by a screen reader; a keyboard user on the buttons moves to the calendar that takes their place. */
+    if (say) say.textContent = state === 'fallback' ? 'Book with the button here, or call us live.' : '';
+    if (here && state === 'ready' && frame()) frame().focus();
+  }
+  function set(s){
+    state = s;
+    if (s !== 'wait') clearTimeout(tWait);
+    if (s === 'fallback') {
+      link();
+      if (!told) { told = true; if (window.va) window.va('event', { name: 'book_widget_stuck' }); }
+    }
+    paint();
+  }
+  function arm(){ clearTimeout(tWait); tWait = setTimeout(function(){ if (state === 'wait') set('fallback'); }, WAIT); }
+  function show(){
+    var f = frame();
+    if (!f || !shown) return;
+    /* The embed helper parks the frame off screen until it hears the calendar start up.
+       A helper that arrives after that message would wait forever, so once the calendar
+       has reported in, the frame is brought back here. */
+    if (parked(f)) { var s = f.style; s.opacity = '1'; s.visibility = 'visible'; s.pointerEvents = 'auto'; s.left = ''; s.position = 'relative'; }
+    if (state !== 'ready') set('ready');
+  }
+  /* The frame was pointed at an address. After a size pick that is a second calendar:
+     wait for the new one, and ignore anything the one that is leaving still says. */
+  function requested(again){
+    alive = shown = false; held = again;
+    clearTimeout(tQuiet); link();
+    if (state === 'fallback') { set('fallback'); return; }
+    set('wait'); arm();
+  }
+  addEventListener('message', function(e){
+    var f = frame();
+    if (!f || e.source !== f.contentWindow) return;
+    var d = e.data, text = typeof d === 'string', mounted = !text && !!d && d[0] === 'fetch-query-params', h = 0, m;
+    if (held) { if (!mounted && !(text && d.indexOf('[iFrameResizerChild]Ready') === 0)) return; held = false; }
+    alive = true; clearTimeout(tQuiet);
+    if (text) { m = /^\[iFrameSizer\][^:]*:(\d+(?:\.\d+)?):[^:]*:(\w+)/.exec(d); if (m && m[2] !== 'init') h = +m[1]; }
+    else if (d && d.length === 2 && d[0] === 'highlevel.setHeight' && d[1]) h = +d[1].height || 0;
+    /* Proof the calendar is drawn: its own "mounted" message (the one the helper shows the frame on) or a real height. */
+    if (mounted || h >= 200) shown = true;
+    show();
+  });
+  /* An empty frame fires a load of its own. Only a blank page can be read from here, so "readable and blank" means not the calendar yet. */
+  function blank(f){ try { return f.contentWindow.location.href === 'about:blank'; } catch (err) { return false; } }
+  window.bookCal = { loaded: function(f){
+    if (!f || !f.getAttribute('src') || blank(f)) return;
+    f.removeAttribute('data-reloading');
+    held = false;
+    clearTimeout(tQuiet);
+    /* A page that loaded and says nothing is not the calendar (a refused or blank frame). */
+    if (!alive) tQuiet = setTimeout(function(){ if (!alive && state === 'wait') set('fallback'); }, QUIET);
+    show();
+  } };
+  if (window.MutationObserver) new MutationObserver(function(list){
+    var asked = false, again = false, styled = false;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (r.target.id !== ID) continue;
+      if (r.attributeName === 'style') { styled = true; continue; }
+      var was = r.oldValue || '', now = r.target.getAttribute('src') || '';
+      if (!now || (was !== now && was.split('#')[0] === now.split('#')[0])) continue;
+      asked = true; if (was) again = true;
+    }
+    if (asked) requested(again); else if (styled) show();
+  }).observe(shell, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['src', 'style'] });
+  set('wait'); arm();
+  document.addEventListener('DOMContentLoaded', link);
+})();
+</script>
+    <iframe src="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava&amp;default=false&amp;primaryColor=%23C41C1CFF&amp;backgroundColor=%23FFFFFFFF&amp;buttonText=Book%20My%20Call&amp;showCalendarTitle=false"
       style="width:100%;border:none;min-height:920px" scrolling="no"
       id="aCIv7rUnCGrysobt6Mlg_booking" title="AVA discovery call calendar"
-      onload="this.removeAttribute('data-reloading'); var s=document.querySelector('[data-cal-skel]'); if(s) s.classList.add('gone');"></iframe>
+      onload="var c=window.bookCal;if(c)c.loaded(this);else{this.removeAttribute('data-reloading');var s=document.querySelector('[data-cal-skel]');if(s)s.classList.add('gone');}"></iframe>
 <!-- BOOK:BRAND -->
 <script>
 /* ONE FUNNEL (tools/book_brand.py). A visitor who lands with ?brand=ava|aic|ai100x
@@ -400,8 +480,10 @@
   var b = m && m[1] !== 'ava' ? m[1] : null;
   var keep = ['utm_source', 'utm_medium', 'utm_term', 'ai_referral_engine'].filter(function(k){ return q.get(k); });
   if (!b && !keep.length) return;
+  var HUE = { ava: 'C41C1C', aic: '0A0D12', ai100x: '0052FF' };
   var swap = function(u){
-    if (b) u = u.replace(/brand=ava/, 'brand=' + b).replace(/utm_content=ava/, 'utm_content=' + b);
+    if (b) u = u.replace(/brand=ava/, 'brand=' + b).replace(/utm_content=ava/, 'utm_content=' + b)
+      .replace(/primaryColor=[^&]*/, 'primaryColor=%23' + HUE[b] + 'FF'); /* this brand's own color on the shared calendar */
     keep.forEach(function(k){
       var v = encodeURIComponent(q.get(k)), re = new RegExp('([?&])' + k + '=[^&]*');
       u = re.test(u) ? u.replace(re, '$1' + k + '=' + v) : u + (u.indexOf('?') > -1 ? '&' : '?') + k + '=' + v;
@@ -417,16 +499,11 @@
 </script>
 <!-- /BOOK:BRAND -->
   </div>
+  </div>
+  </div>
   </div><!-- /cal-frame -->
   <div class="bk-after">
-    <div class="priority" data-priority>
-      <p class="priority-h" data-priority-h>Running more than one location?</p>
-      <p>100% Done-For-You &middot; <b>$497/month + talk time</b> &middot; Keep Your Existing Phone Number</p>
-      <p class="priority-hot">Thanks. We look over your setup before the call.</p>
-      <div class="bk-acts"><button type="button" class="bk-btn go" data-jump-cal data-event="book_jump_multi">Jump to Calendar &amp; Book Multi-Location Call</button></div>
-    </div>
-    <p class="bk-fullrow"><a class="bk-btn line" data-bk-full data-event="book_fullscreen" href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava" target="_blank" rel="noopener">Open Full-Screen Booking Calendar</a></p>
-    <script>(function(){var m=/[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search),a=document.querySelector('[data-bk-full]');if(m&&a)a.href=a.href.replace('brand=ava','brand='+m[1]).replace('utm_content=ava','utm_content='+m[1]);})();</script>
+    <p class="bk-fullrow"><a class="bk-btn line" data-bk-full data-event="book_fullscreen" href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ava&amp;utm_source=aivoiceagency.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ava&amp;default=false&amp;primaryColor=%23C41C1CFF&amp;backgroundColor=%23FFFFFFFF&amp;buttonText=Book%20My%20Call&amp;showCalendarTitle=false" target="_blank" rel="noopener">Open Full-Screen Booking Calendar</a></p>
   </div>
 <!-- WHALE:FILTER (Dec 13 2026). Runs after BOOK:BRAND, so the brand swap is already in the URLs.
      A tap (or a website change, a beat after the last key) rebuilds the booking URL with every
@@ -445,10 +522,7 @@
   var foundBox = document.querySelector('[data-found-us]'), foundId = '';
   var savedLine = document.querySelector('[data-pre-saved]'), typeT = 0;
   function saved(){ if (savedLine) { savedLine.textContent = '\u2713 Saved \u2014 now tap your day & time below'; savedLine.classList.add('is-on'); } }
-  var call = document.querySelector('[data-priority]');
   var skel = document.querySelector('[data-cal-skel]');
-  /* ai100x.ai books here too (?brand=ai100x): same panel, office wording on the heading. */
-  if (/[?&]brand=ai100x(?:&|$)/.test(location.search)) { var hh = document.querySelector('[data-priority-h]'); if (hh) hh.textContent = 'Planning AI for your whole office?'; }
   function put(k, v){ try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
   function get(k){ try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function picked(){ var r = box.querySelector('input[name="scale"]:checked'); return r && TERMS[r.value] ? r.value : ''; }
@@ -476,13 +550,17 @@
   function apply(){
     var p = picked();
     put(KS, p); put(KW, site ? site.value.trim() : '');
-    if (call) call.classList.toggle('is-hot', p === 'mid' || p === 'big');
     var reload = false;
     ['src', 'data-src'].forEach(function(a){
       var v = frame.getAttribute(a);
       if (!v || v.indexOf('widget/booking') < 0) return;
       var n = build(v);
-      if (n !== v) { frame.setAttribute(a, n); if (a === 'src') reload = true; }
+      if (n === v) return;
+      if (a !== 'src') { frame.setAttribute(a, n); return; }
+      /* The new address goes in while the frame is off the page. A calendar that is still starting
+         cannot cancel it, nothing the old one says is heard, and Back still leaves this page. */
+      var home = frame.parentNode, next = frame.nextSibling;
+      home.removeChild(frame); frame.setAttribute(a, n); home.insertBefore(frame, next); reload = true;
     });
     if (reload) { frame.setAttribute('data-reloading', ''); if (skel) skel.classList.remove('gone'); }
     var links = document.querySelectorAll('a[href*="widget/booking"]');
@@ -521,17 +599,6 @@
 })();
 </script>
 <!-- /WHALE:FILTER -->
-<!-- BOX-001 (Dec 21 2026) · ROUTE:AVA. On ?brand=ai100x, a tap on "1 Location" shows one line to the
-     AI Voice Agency booking page. Same tab, no pop-up. Runs after WHALE:FILTER, so a saved pick counts. -->
-<script>
-(function(){
-  var box = document.querySelector('[data-scale]'), line = document.querySelector('[data-one-route]');
-  if (!box || !line || !/[?&]brand=ai100x(?:&|$)/.test(location.search)) return;
-  function sync(){ var r = box.querySelector('input[name="scale"]:checked'); line.hidden = !(r && r.value === 'one'); }
-  box.addEventListener('change', sync); sync();
-})();
-</script>
-<!-- /ROUTE:AVA -->
 
   <!-- Dec 16 2026 · one exit wording, same as /pricing. -->
   <p class="trust-line"><b>Month to month with zero annual contract.</b> Flip talk time to $0 anytime, with a clean 30-day written wind-down for final usage settlement and full call, recording, and lead export.</p>
@@ -543,163 +610,14 @@
 </main>
 
 <!-- BRIDGE:FOOTER -->
-<div class="t27 t27f">
-<section class="band b-obs on-dark f360" aria-label="AI Voice Agency 3-brand footer"><div class="wrap">
-<div class="f360-label">SERVING ALL 50 U.S. STATES · THREE DONE-FOR-YOU AI PHONE PLATFORMS</div><nav class="f360-brands" aria-label="Our platforms"><a class="f360-card" href="https://aivoiceagency.ai/" aria-current="page" data-here><strong>AI Voice Agency</strong><span>Service Businesses, Trades &amp; Offices Nationwide → 100% Done-For-You 24/7 AI phone system that answers missed calls, sets appointments &amp; closes deals.</span><em>You are here</em></a><a class="f360-card" href="https://aichauffeur.ai/?utm_source=ava&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_aic_footer"><strong>AI Chauffeur</strong><span>Limo, Black Car, Charter, Towing &amp; Trucking Fleets Nationwide → Live <span translate="no" style="display:inline">Google Maps</span> mileage, tolls &amp; 24/7 rate-sheet reservations.</span></a><a class="f360-card" href="https://ai100x.ai/?utm_source=ava&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_ai100x_footer"><strong>AI100X</strong><span>For Larger Businesses, Multi-Location Franchises &amp; Call Centers → Appointment-Setting Phone Rooms, AI Auto-Dialers, AI Auto-Attendant &amp; 5-Second Lead Callbacks.</span></a></nav>
-</div></section>
-</div>
-<footer class="bfoot">
-  <div class="bfoot-wrap">
-    <div class="bfoot-grid">
-      <div class="bfoot-brand">
-        <span class="bmark"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</span>
-        <span class="bfoot-built">100% Done-For-You · Serving All 50 U.S. States</span>
-      </div>
-      <details class="bfoot-col" open>
-        <summary>Verticals</summary>
-        <div class="bfoot-items">
-          <a href="/home-services">AI phone agent for home services</a>
-          <a href="/medical-practices">AI phone agent for medical practices</a>
-          <a href="/professional-services">AI phone agent for professional services</a>
-          <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
-          <a href="/ground-transportation">AI phone agent for transportation</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>Regional Service Hubs</summary>
-        <div class="bfoot-items">
-          <a href="/milwaukee">Milwaukee AI Phone Agent</a>
-          <a href="/madison">Madison</a>
-          <a href="/green-bay">Green Bay</a>
-          <a href="/waukesha">Waukesha</a>
-          <a href="/west-bend">West Bend</a>
-          <a href="/wisconsin-limo">Wisconsin Limo</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>By city &amp; trade</summary>
-        <div class="bfoot-items">
-          <span class="bfoot-sub">By trade</span>
-          <a href="/plumber-answering-service">Plumber answering service</a>
-          <a href="/hvac-answering-service">HVAC answering service</a>
-          <a href="/electrician-answering-service">Electrician answering service</a>
-          <a href="/24-hour-answering-service">24-hour answering service</a>
-          <span class="bfoot-sub">Milwaukee</span>
-          <a href="/milwaukee-hvac">HVAC answering</a>
-          <a href="/milwaukee-plumbing">Plumbing answering</a>
-          <a href="/milwaukee-electrical">Electrical answering</a>
-          <a href="/milwaukee-dental">Dental answering</a>
-          <a href="/milwaukee-roofing">Roofing answering</a>
-          <span class="bfoot-sub">Madison</span>
-          <a href="/madison-hvac">HVAC answering</a>
-          <a href="/madison-plumbing">Plumbing answering</a>
-          <a href="/madison-electrical">Electrical answering</a>
-          <a href="/madison-dental">Dental answering</a>
-          <a href="/madison-roofing">Roofing answering</a>
-          <span class="bfoot-sub">West Bend</span>
-          <a href="/west-bend-hvac">HVAC answering</a>
-          <a href="/west-bend-plumbing">Plumbing answering</a>
-          <a href="/west-bend-electrical">Electrical answering</a>
-          <a href="/west-bend-dental">Dental answering</a>
-          <a href="/west-bend-roofing">Roofing answering</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>Insights</summary>
-        <div class="bfoot-items">
-          <a href="/blog">The AVA blog</a>
-          <a href="/lsa">3AM. Google was listening</a>
-          <a href="/blog/what-happens-when-you-call-ava">What happens when you call AVA</a>
-          <a href="/blog/wisconsin-limo-crush">The Wisconsin limo call crush</a>
-          <a href="/blog/home-services-30-percent-missed">The 30% missed-call problem</a>
-          <a href="/guides/furnace-short-cycling.html">Furnace short cycling</a>
-          <a href="/guides/ac-running-but-not-cooling.html">AC running but not cooling</a>
-          <a href="/videos">Videos</a>
-          <a href="/watch">Watch AVA book a job</a>
-          <a href="/backstage">Backstage: one call, start to finish</a>
-          <a href="/answers/ai-phone-agent-cost-for-small-business/">AI phone agent cost for small business</a>
-          <a href="/answers/done-for-you-ai-phone-agent-for-plumbers-hvac-electricians/">AI phone agent for plumbers, HVAC &amp; electricians</a>
-          <a href="https://ai100x.ai/answers/multi-location-ai-phone-room-cost-and-setup/">Multi-location AI phone room cost</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>Company</summary>
-        <div class="bfoot-items">
-          <a href="/overview">Overview</a>
-          <a href="/pricing">Pricing</a>
-          <a href="/deck">Interactive deck</a>
-          <a href="/roi">ROI Calculator</a>
-          <a href="/methodology.html">Methodology</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms.html">Terms</a>
-          <a href="/sms-policy.html">SMS Policy</a>
-          <a href="https://aichauffeur.ai/?utm_source=ava&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_aic_footer">AI Chauffeur · limo and black car</a>
-        </div>
-      </details>
-    </div>
-    <div class="bfoot-action">
-      <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
-      <a class="bf-book" href="/book?brand=ava" data-event="book_click_footer">Book My AVA Discovery Call</a>
-    </div>
-    <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
-    <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
-    <p class="bfoot-legal bfoot-tm"><span translate="no">Google Maps</span>™ and <span translate="no">Google Calendar</span>™ are trademarks of Google LLC.</p>
-  </div>
+<footer class="bfoot bfoot-book">
+  <p><span class="nb">AI Voice Agency &middot; Kewaskum, Wisconsin &middot;</span> <a href="tel:+14142408930" data-event="tel_tap_footer_nap">(414) 240-8930</a></p>
+  <p><a href="/privacy">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/sms-policy.html">SMS Policy</a></p>
 </footer>
 <!-- /BRIDGE:FOOTER -->
 
-<script src="https://link.msgsndr.com/js/form_embed.js"></script>
-
-<!-- ===================== RUN 3 · FOCUS MODE ENGAGEMENT =====================
-     The footer stays one line until the visitor actually engages the calendar,
-     then the full directory unfolds. The calendar is a CROSS-ORIGIN iframe, so
-     clicks inside it are unreadable — but the browser still moves focus to the
-     frame, which surfaces as a window blur with the iframe as activeElement.
-     That is the signal. A scroll-past-the-embed fallback covers pointer users
-     who never take focus, and it is one-way: the footer never re-collapses.
-     No JS? The one-line footer + the full directory are BOTH in the DOM, so a
-     crawler sees every link either way. -->
-<script>
-(function(){
-  'use strict';
-  var body = document.body, shell = document.querySelector('[data-cal-shell]');
-  if (!body || !shell) return;
-
-  /* the one-line footer. Injected rather than authored into the markup because
-     the whole <footer> is a stamp.py-owned marker region — anything written
-     inline there is reverted on the next stamp run. */
-  var wrap = document.querySelector('.bfoot-wrap');
-  if (wrap) {
-    var one = document.createElement('p');
-    one.className = 'foot-oneline';
-    one.innerHTML = '<a href="tel:+14142408930">414-240-8930</a>'
-                  + '<a href="/privacy">Privacy</a>'
-                  + '<a href="/terms.html">Terms</a>'
-                  + '<span>&copy; 2026 AI Voice Agency</span>';
-    wrap.insertBefore(one, wrap.firstChild);
-  }
-
-  var done = false;
-  function engage(){
-    if (done) return; done = true;
-    body.classList.add('engaged');
-    removeEventListener('scroll', onScroll);
-    removeEventListener('blur', onBlur);
-  }
-  function onBlur(){
-    setTimeout(function(){
-      var a = document.activeElement;
-      if (a && a.tagName === 'IFRAME' && shell.contains(a)) engage();
-    }, 0);
-  }
-  function onScroll(){
-    if (shell.getBoundingClientRect().bottom < innerHeight * 0.9) engage();
-  }
-  addEventListener('blur', onBlur);
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-</script>
+<!-- Dec 22 2026: async, so a slow answer from this outside file can never hold up the page's own scripts below. -->
+<script src="https://link.msgsndr.com/js/form_embed.js" async></script>
 
 <!-- Nov 29 2026 · Shane: the back button. "Back" returns to the page the visitor came from on this site;
      opened fresh (or from another site) it is a plain link to the homepage. No JS: the link still goes home. -->
@@ -719,7 +637,7 @@
 <!-- BRIDGE:CALLBAR -->
 <script src="/js/desktop-call.js?v=51cf09a5" defer></script>
 <!-- /BRIDGE:CALLBAR -->
-<script src="/assets/js/book-energy-2027.js?v=51cf09a5" defer></script>
+<script src="/assets/js/book-energy-2027.js?v=1222b" defer></script>
 <script src="/assets/js/callback-inline-2027.js?v=51cf09a5" defer></script>
 <script src="/js/back-pill.js?v=51cf09a5" defer></script>
 </body>

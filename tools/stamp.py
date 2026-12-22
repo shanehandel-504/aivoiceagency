@@ -227,7 +227,19 @@ FOOTER27 = FOOTER
 FOOTER27_OFFER = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + OFFER27 + '\n', 1)
 
 
+# BOX-021 (Shane, Dec 22 2026): the booking page has one job, so its footer is two short
+# lines. No other site, no link lists. Every link stays on this site.
+FOOTER_BOOK = '''<!-- BRIDGE:FOOTER -->
+<footer class="bfoot bfoot-book">
+  <p><span class="nb">AI Voice Agency &middot; Kewaskum, Wisconsin &middot;</span> <a href="tel:+14142408930" data-event="tel_tap_footer_nap">(414) 240-8930</a></p>
+  <p><a href="/privacy">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/sms-policy.html">SMS Policy</a></p>
+</footer>
+<!-- /BRIDGE:FOOTER -->'''
+
+
 def footer_block(page):
+    if page['f'] == 'book/index.html':
+        return FOOTER_BOOK
     if page['f'] not in WAVE1:
         return FOOTER
     return FOOTER27 if page['f'] in NO_OFFER else FOOTER27_OFFER
