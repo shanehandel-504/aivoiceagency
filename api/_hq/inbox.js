@@ -319,10 +319,14 @@ function view(x, now, items) {
 }
 // Over MAX: reviewed cards go first, then the oldest that need nothing, then the oldest. Hot cards and a send in flight go last, and so does a
 // stop card (reviewed or not) while an older reply to that person is still on the board: it is what keeps that reply in. The card that just came in
-// (always the first one) never goes: a full board of open cards must not swallow a new customer. A Gmail draft also waits in Gmail, so it ranks low.
+// (always the first one) never goes: a full board of open cards must not swallow a new customer. A Gmail draft also waits in Gmail, so it ranks low,
+// and so do a test card and an old stop when the same person sent a newer one.
 function trim(list) {
   if (list.length <= MAX) return list;
-  const now = Date.now(), rank = (x) => { const st = stateOf(x, now); return x === list[0] && x.kind !== 'gmail-draft' && !x.test ? 5 : st === 'approved' || st === 'claimed' || (STOPPED(x) && list.some((y) => y.reply && !y.reviewed && !STOPPED(y) && boardStop([x], y))) ? 4 : x.reviewed ? 0 : x.hot || st === 'unsure' ? 3 : x.needs && x.kind !== 'gmail-draft' ? 2 : 1; };
+  // A stop card guards an open reply to the same person. Only the newest stop for that person has to stay for that.
+  const now = Date.now(), stops = list.filter(STOPPED), open = list.filter((y) => y.reply && !STOPPED(y) && (!y.reviewed || ['approved', 'claimed'].includes(stateOf(y, now))));
+  const guards = (x) => { if (!STOPPED(x)) return false; const mine = open.filter((y) => boardStop([x], y)); return mine.length > 0 && !stops.some((z) => z !== x && (z.at || 0) > (x.at || 0) && mine.every((y) => boardStop([z], y))); };
+  const rank = (x) => { const st = stateOf(x, now); return x === list[0] && x.kind !== 'gmail-draft' && !x.test ? 5 : st === 'approved' || st === 'claimed' || guards(x) ? 4 : x.reviewed ? 0 : x.test || x.kind === 'gmail-draft' || (STOPPED(x) && stops.some((z) => (z.at || 0) > (x.at || 0) && boardStop([z], x))) ? 0.5 : x.hot || st === 'unsure' ? 3 : x.needs ? 2 : 1; };
   const out = new Set(list.map((x, i) => [rank(x), i]).sort((a, b) => a[0] - b[0] || b[1] - a[1]).slice(0, list.length - MAX).map((x) => x[1]));
   return list.filter((x, i) => !out.has(i));
 }

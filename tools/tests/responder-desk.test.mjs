@@ -138,6 +138,11 @@ test('final · a full board that pushed an open card out says so and tags the co
   const { ctx } = await brief0(), r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: async () => ({ ok: true, id: 'a', stored: true, pushed: 1 }) }) }); assert.equal(r.saved, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /Inbox is full/);
   const q = await ok('final', { msg: msgOf(), ctx }); assert.doesNotMatch(q.note, /Inbox is full/);
 });
+test('final · the full-board note also shows on a paused message, and a stop is never tagged for it', async () => {
+  const full = { inbox: fakeInbox({ addCard: async () => ({ ok: true, id: 'a', stored: true, pushed: 1 }) }) };
+  const c = await brief0({}, { settled: { pausedUntil: Date.now() + 5 * 3600e3, parts: 1 } }), p = await ok('final', { msg: msgOf(), ctx: c.ctx }, full); assert.equal(p.route, 'paused'); assert.match(p.note, /Inbox is full/);
+  const o = { message_text: 'STOP' }, b = await brief0(o), s = await ok('final', { msg: msgOf(o), ctx: b.ctx, stop_done: DONE }, full); assert.equal(s.route, 'stop'); assert.equal(s.tags.includes('needs-shane-now'), false); assert.match(s.note, /Inbox is full/);
+});
 test('final · STOP gives a row the drip list can read, with blanks left blank', async () => {
   const run = async (o, c) => { const b = await brief0(o, c), r = await ok('final', { msg: msgOf(o), ctx: b.ctx, stop_done: DONE }); return r; };
   const s = await run({ message_text: 'STOP' }); assert.equal(s.route, 'stop'); assert.equal(s.dnd, true); assert.equal(s.note, null); const { at, ...rest } = s.stop_row; assert.ok(Date.parse(at) > 0); assert.deepEqual(rest, { contact_key: 'p:4145550123', phone10: '4145550123', email: 'zz@example.com', channel: 'sms', reason: 'STOP', brand: 'ava', test: false });

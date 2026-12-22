@@ -397,6 +397,12 @@ test('R3b · on a full board of hot cards a Gmail draft or a test card gives way
   const S = await full(), r = await I.addCard(S.f, CARD({ inbound: 'a new customer' })); assert.equal(r.dropped, undefined); assert.equal(r.pushed, 1); assert.ok(S.card(r.id));
   const T = net(); for (let i = 0; i < 49; i++) await put(T, { inbound: 'hot ' + i, hot: true, needs_shane: true, at: t - 1000 * (60 - i) }); await put(T, { kind: 'gmail-draft', channel: 'EMAIL', inbound: 'mail', at: t - H }); assert.equal((await I.addCard(T.f, CARD({ inbound: 'new here' }))).pushed, undefined, 'a Gmail draft also waits in Gmail');
 });
+test('R3c · a plain open reply outlives test cards and mail drafts, a send in flight keeps its stop card, and old stops from one person make room', async () => {
+  const t = Date.now();
+  for (const o of [{ kind: 'gmail-draft', channel: 'EMAIL', inbound: 'mail' }, { inbound: 'ZZ-TEST card', test: true }]) { const S = net(); await put(S, { inbound: 'the oldest open question', needs_shane: false, at: t - 9 * H }); for (let i = 0; i < 49; i++) await put(S, Object.assign({ at: t - 1000 * (60 - i) }, o, { inbound: o.inbound + ' ' + i })); const r = await I.addCard(S.f, CARD({ inbound: 'a new customer' })); assert.equal(r.pushed, undefined); assert.equal(S.cards().filter((x) => /oldest open|new customer/.test(x.inbound)).length, 2, o.inbound); }
+  const S = net(); await put(S, { inbound: 'question', contactId: 'one', phone10: '4145550142', at: t - 9 * H, received_at: t - 9 * H }); for (let i = 0; i < 49; i++) await put(S, stopCard({ contactId: 'one', phone10: '4145550142', at: t - 1000 * (60 - i), received_at: t - 1000 * (60 - i) }));
+  const r = await I.addCard(S.f, CARD({ inbound: 'someone else', contactId: 'two', phone10: '4145550143' })); assert.equal(r.pushed, undefined); const q = S.cards().find((x) => x.inbound === 'question'); assert.ok(q, 'the open question is still there'); assert.equal(I.boardStop(S.cards(), q), true);
+});
 test('S3 · the board finds the same person by contact id, phone or email, on any channel and any brand', async () => {
   const now = Date.now(), old = (o) => CARD(Object.assign({ at: now - 5 * min, received_at: now - 5 * min }, o)), hit = (c, s) => I.boardStop([CARD(stopCard(s)), c], c);
   assert.equal(hit(old({}), {}), true); assert.equal(hit(old({}), { brand: 'aic', channel: 'IG_DM' }), true); assert.equal(hit(old({}), { contactId: 'contactTest02' }), false);

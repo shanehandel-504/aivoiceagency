@@ -220,12 +220,12 @@ async function final(b, C, deps) {
   if (feed) { if (!feed.thread_url && url) feed.thread_url = url; feed.test = msg.test; feed.sent = false; if (dnd && msg.said) feed.inbound = (msg.test && !/^ZZ-TEST/i.test(msg.said) ? 'ZZ-TEST ' : '') + msg.said.slice(0, 780); if (missed) { feed.needs_shane = true; feed.owner_alert = stopNote; } }
   let kept = null; if (feed) { try { kept = await deps.inbox.addCard(deps.f, feed); } catch (e) { kept = null; } }
   const saved = !!(kept && kept.ok === true && kept.stored !== false && !kept.dropped), lost = !!feed && !saved;
-  const tags = (Array.isArray(plan.tags) ? plan.tags : []).map((t) => str(t, 60)).filter(Boolean); if ((lost || missed || (kept && kept.pushed)) && !tags.includes('needs-shane-now')) tags.push('needs-shane-now');
+  const tags = (Array.isArray(plan.tags) ? plan.tags : []).map((t) => str(t, 60)).filter(Boolean); if ((lost || missed || (kept && kept.pushed && !dnd)) && !tags.includes('needs-shane-now')) tags.push('needs-shane-now');
   // A card that could not be saved is never silent: the note says so and the contact is tagged for a person.
   const note = [stopNote || str(plan.note, 4000), lost ? 'The /hq/ card was not saved. Please read this note instead.' : '', gaps.length ? 'Not checked (the read failed): ' + gaps.join(', ') + '.' : '', kept && kept.pushed ? 'The /hq/ Inbox is full, so an older open card was pushed out. Please mark finished cards reviewed.' : ''];
   const until = ms(plan.pause_until);
   return { ok: true, route: str(plan.route, 40), needs_shane: plan.needs_shane === true || !!(feed && feed.needs_shane === true) || lost || missed, hot: plan.hot === true, dnd, stop_row: dnd ? stopRow(obj(plan.stopRow || plan.stop_row), msg, now) : null,
-    pause_until: until > now && until > ms(x.pausedUntil) ? until : null, note: note[0] || lost ? note.filter(Boolean).join('\n') : null, tags: tags.slice(0, 8), saved, card_id: (kept && str(kept.id, 40)) || null };
+    pause_until: until > now && until > ms(x.pausedUntil) ? until : null, note: note[0] || lost || (kept && kept.pushed) ? note.filter(Boolean).join('\n') : null, tags: tags.slice(0, 8), saved, card_id: (kept && str(kept.id, 40)) || null };
 }
 
 // ---- 5 · presend (the sender's last look) -------------------------------------------------------------------
