@@ -91,6 +91,7 @@ function secretOf() {
   return String(e.CALLBACK_TOKEN_SECRET || e.CALLBACK_WEBHOOK_SECRET || e.HQ_FEED_SECRET || e.BLOB_READ_WRITE_TOKEN || '').trim();
 }
 // With no secret in the project the key is a fixed label: the token is then tamper-evident only, and no call reference is sealed.
+const laneSecret = () => String(process.env.CALLBACK_WEBHOOK_SECRET || '').trim();   // a line end saved with the value never travels
 const keyOf = () => crypto.createHash('sha256').update('box008|callback-token|' + (secretOf() || 'site-lane')).digest();
 function sign(obj) {
   const body = b64u(JSON.stringify(obj));
@@ -183,7 +184,7 @@ async function statusOf(tok, fetchImpl) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), 2500) : null;
     try {
-      const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AVA-Callback-Secret': process.env.CALLBACK_WEBHOOK_SECRET || secret },
+      const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AVA-Callback-Secret': laneSecret() || secret },
         body: JSON.stringify({ ref: t.r }), signal: ctl ? ctl.signal : undefined });
       const j = r && r.ok ? await r.json().catch(() => null) : null;
       const s = j && LANE_STATES[String(j.state || '')];
@@ -289,7 +290,7 @@ async function handler(req, res) {
     const receipt = cleanReceipt(body.consent_receipt, { brand, line: L.line, phone: p.e164, followup: body.consent_followup,
       source_domain: payload.source_domain, visitor, ua: req.headers['user-agent'] });
     if (receipt) payload.consent_receipt = receipt;
-    const [ok] = await Promise.all([handOff(url, payload, f, process.env.CALLBACK_WEBHOOK_SECRET || '', origin), saveReceipt(receipt, f)]);
+    const [ok] = await Promise.all([handOff(url, payload, f, laneSecret(), origin), saveReceipt(receipt, f)]);
     if (ok) return queued(ok.ref);
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');

@@ -100,7 +100,7 @@ r = await hit('POST', { body: { phone: num(8), consent: true, brand: 'ava', hp: 
 ok('third request for one number is not dialed', r.json.mode === 'ring' && rings().length === n0 + 2, r.json.mode + ' rings ' + (rings().length - n0));
 
 // 7. with the status lane and a secret: verified Ringing, then Connected, read from the lane only
-process.env.CALLBACK_WEBHOOK_SECRET = 'standin-secret'; process.env.CALLBACK_STATUS_URL = 'https://status.standin.invalid/callback-status';
+process.env.CALLBACK_WEBHOOK_SECRET = 'standin-secret\r\n'; process.env.CALLBACK_STATUS_URL = 'https://status.standin.invalid/callback-status';
 n0 = rings().length;
 r = await hit('POST', { body: { phone: num(9), consent: true, brand: 'ava', hp: '', ms: 4000, ctx: { selected_chip: 'book' } } });
 ok('secret lane sends the secret header, not the site lane', rings()[rings().length - 1].headers['X-AVA-Callback-Secret'] === 'standin-secret' && !rings()[rings().length - 1].headers['X-AVA-Lane']);
