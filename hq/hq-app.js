@@ -348,78 +348,308 @@
     }).catch(function () { if (rb) rb.textContent = "Refresh"; var s = $("pz-sites"); if (s && !s.querySelector(".card")) { s.textContent = ""; s.appendChild(h("p", { class: "skel", text: "No connection. Tap Refresh." })); } });
   }
 
-  /* ---------- 2 · Inbox / Drafts (Dec 20 2026, /api/hq?op=responder-feed) ----------
-     Staged AI replies and Gmail drafts. Nothing here sends: copy the reply, or open the thread and send it yourself. */
+  /* ---------- 2 · Inbox / Drafts · v2.2 (Dec 21 2026, /api/hq?op=responder-feed) ----------
+     Staged AI replies and Gmail drafts. A customer message leaves only after you tap Approve & Send and the 4-second undo runs
+     out; the server then checks the card again before anything goes. Every word on a card was written by someone else, so it
+     goes on the page as plain text only (h) and a link only through ibUrl + ext. */
   var inboxTimer = 0, inboxOn = false;
-  var CH = { SMS: "Text", WHATSAPP: "WhatsApp", IG_DM: "Instagram DM", FB_DM: "Facebook DM", GBP: "Google Profile", FORM: "Site form", EMAIL: "Email", UNKNOWN: "Unknown channel" };
+  var CH = { SMS: "SMS", WHATSAPP: "WhatsApp", IG_DM: "IG DM", FB_DM: "FB DM", IG_COMMENT: "IG comment", FB_COMMENT: "FB comment", TIKTOK_DM: "TikTok", GBP: "Google Profile", FORM: "Form", EMAIL: "Gmail", UNKNOWN: "Unknown channel" };
+  /* One quiet shape per channel, next to its name, so no channel is told by color alone. */
+  var CHD = { SMS: "M4 5h16v11H10l-4 4v-4H4z", WHATSAPP: "M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3zM9 9c0 3.3 2.7 6 6 6", IG_DM: "M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+    FB_DM: "M12 3c-5 0-9 3.6-9 8.2 0 2.5 1.2 4.7 3 6.2V21l3-1.7c1 .2 2 .4 3 .4 5 0 9-3.7 9-8.5S17 3 12 3zM7.5 13l3-3 3 2.5 3-3", IG_COMMENT: "M4 5h16v11H10l-4 4v-4H4zM12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z", FB_COMMENT: "M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5",
+    TIKTOK_DM: "M14 4v11a4 4 0 1 1-4-4M14 4c.4 2.8 2.2 4.6 5 5", GBP: "M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", FORM: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", EMAIL: "M3 6h18v12H3zM3 7l9 7 9-7", UNKNOWN: "M9 9a3 3 0 1 1 4 2.8c-.7.4-1 .9-1 1.7M12 17.5h.01" };
+  var GR = { SMS: "sms", IG_DM: "ig", IG_COMMENT: "ig", FB_DM: "fb", FB_COMMENT: "fb", WHATSAPP: "whatsapp", TIKTOK_DM: "tiktok", FORM: "form", EMAIL: "gmail" };
+  var IBP = [["all", "All"], ["sms", "SMS"], ["ig", "IG DM"], ["fb", "FB"], ["whatsapp", "WhatsApp"], ["tiktok", "TikTok"], ["form", "Form"], ["gmail", "Gmail"]];
   var BN = { ava: "AI Voice Agency", aic: "AI Chauffeur", ai100x: "AI100X" };
   var KN = { SALES_OR_DEMO_INQUIRY: "Sales or demo inquiry", WARM_PROSPECT_OR_PARTNER: "Warm prospect or partner", OTHER_HUMAN_NOTE: "Personal note" };
+  var HOTL = "NEEDS SHANE — HOT MONEY", LOCKL = "STAGE LOCK ON · 0 AUTO-SENDS";
+  var SRC = { "live-model": "Live AI draft", rule: "House rule", "stand-in": "Stand-in draft" };
+  /* Why the message came to you, in plain words. A code that is not here is shown as it came. */
+  var WHY = { price: "Asked about price", ready: "Ready to book", consult: "Asked about the consultation", "live-model": "Asked a question", help: "Asked for help", stop: "Asked us to stop", "start-again": "Wants messages again",
+    "opted-out": "Opted out before", paused: "Wrote again while the AI is paused", "unknown-channel": "Channel not named", "no-brain-match": "A new question for us", "black-box": "Asked how we build it", injection: "Tried to change the rules", "bot-loop": "Too many messages in a row",
+    "do-not-ai-reply": "Marked for a person only", "hot-money": "Ready to pay, or a big account" };
+  /* Why a reply did not go, or may only go by hand. The short codes come from the server and the sender. */
+  var NOSEND = { left: "You left this screen. Tap again to send it.", late: "The phone paused. Tap again to send it.", changed: "The card changed. Read it again first.", busy: "Too many taps. Wait a few minutes.", "signed-out": "Your sign-in ended. Tap Lock, then unlock.",
+    "no-connection": "The connection dropped. Tap again to send it.", "no-pick-up": "The sender did not pick it up. Tap again to send it.", "sender-offline": "The sender is off. Nothing went out.", "send-failed": "The sender could not send it. Open the thread.", failed: "The sender could not send it. Open the thread.",
+    "not-found": "This card is no longer in the list.", "store-busy": "The list was busy. Tap again to send it.", "store-unreadable": "The list did not open. Try again in a minute.", "store-unwritable": "The list did not save. Try again in a minute.",
+    comment: "Comments go out by hand. Copy the reply, then open the thread.", "google-profile": "Google messages go out by hand. Copy the reply, then open the thread.", "unknown-channel": "The sender did not name the channel. Open the thread and answer by hand.",
+    "no-contact": "There is no contact on this card. Copy the reply and send it by hand.", "no-reply": "There is no draft here. Answer by hand.", words: "Our word check stopped this reply. Fix the words and send it by hand.", "window-closed": "Window closed. Wait for them to write again.",
+    paused: "The AI is paused for this person. Answer by hand.", held: "A person has to answer this one.", stop: "They asked us to stop. Do not write to them.", "opted-out": "They opted out before. Do not write to them.", dnd: "They turned messages off. Do not write to them.",
+    "not-right": "You marked this one not right. Send your own words by hand.", "sent-by-hand": "You already sent this one by hand.", "test-not-stand-in": "A test card tried to go out. It was stopped.", "stand-in-only": "Only the test sender picked it up. Nothing went out.",
+    slow: "Too many taps. Wait a few minutes.", "not-claimed": "The sender did not pick it up in time. Nothing went out.", "test-card": "This is a test card. Nothing went out.", "contact-missing": "The sender did not find this person. Open the thread and answer by hand.",
+    "guard-not-set": "The sender is not set up yet. Nothing went out.", "owner-record": "This is your own contact. Nothing went out.", "our-number": "This is one of our own numbers. Nothing went out.", "not-sendable": "This one goes out by hand. Copy the reply, then open the thread.",
+    "stop-check-failed": "The opt-out list did not open, so nothing went out. Open the thread.", empty: "There is no draft here. Answer by hand.", "no-email": "There is no email on file. Open the thread.", "no-phone": "There is no phone number on file. Open the thread.", "no-from-number": "The sender has no number to text from. Nothing went out." };
+  var SEND_MS = 4000, TAP_MS = 700;
+  var ibItems = [], ibBy = {}, ibNode = {}, ibBox = {}, ibAct = {}, ibPin = {}, ibLast = {}, ibBusy = {}, ibPick = "all", ibTicker = 0, ibSeq = 0, ibSeen = 0, ibLooks = [], ibMeterWas = "";
   /* One Inbox poll for the whole app (BOX-008): every 30 seconds on every tab, Pulse included, so the badge and the Pulse line
      stay fresh. It stops while the page is hidden and starts again when you come back. startInbox always clears the old
-     timer first, so there is never more than one. */
-  function stopInbox() { clearInterval(inboxTimer); inboxTimer = 0; }
+     timer first, so there is never more than one. Hiding the page or locking the app also stops every running send countdown. */
+  function stopInbox() {
+    clearInterval(inboxTimer); inboxTimer = 0; ibLooks.forEach(clearTimeout); ibLooks = []; ibHoldAll();
+    if (!inboxOn) { ibItems = []; ibBy = {}; ibNode = {}; ibBox = {}; ibAct = {}; ibPin = {}; ibLast = {}; ibBusy = {}; ibPick = "all"; ibMeterWas = ""; }
+  }
   function startInbox() { stopInbox(); if (!inboxOn || document.hidden) return; loadInbox(); inboxTimer = setInterval(loadInbox, 30000); }
   document.addEventListener("visibilitychange", startInbox);
+  window.addEventListener("pagehide", ibHoldAll);
+  /* Leaving the Inbox tab stops a running countdown, and a card sent on this visit goes to Reviewed the next time you open it. */
+  new MutationObserver(function () { if ($("v-inbox").hidden) { ibHoldAll(); ibPin = {}; } }).observe($("v-inbox"), { attributes: true, attributeFilter: ["hidden"] });
   function pauseClock(ms) { return new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); }
   function inboxCount(c) {
     var n = (c.needs || 0) + (c.staged || 0) + (c.gmail || 0), b = $("tab-inbox-n"), s = $("pz-inbox-sub");
     if (b) { b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n); b.setAttribute("aria-label", n + " waiting"); }
-    if (s) s.textContent = n ? (c.needs || 0) + " need you · " + (c.staged || 0) + " staged replies · " + (c.gmail || 0) + " Gmail drafts" : "All clear. New messages show here.";
+    if (s) s.textContent = n ? (c.hot ? c.hot + " hot money · " : "") + (c.needs || 0) + " need you · " + (c.staged || 0) + " staged replies · " + (c.gmail || 0) + " Gmail drafts" : "All clear. New messages show here.";
+  }
+
+  /* ---- small words and clocks ---- */
+  function ibUrl(u) { try { var x = new URL(String(u || "")); return x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; } }
+  function ibMs(v) { return typeof v === "number" ? v : Date.parse(v || "") || 0; }
+  function ibDay(ms) { return new Date(ms).setHours(0, 0, 0, 0); }
+  function ibWhen(ms) {
+    var d = new Date(ms), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), n = Math.round((ibDay(Date.now()) - ibDay(ms)) / 864e5);
+    return n < 1 ? t : n === 1 ? "Yesterday " + t : d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + t;
+  }
+  function ibCode(map, c) { c = String(c == null ? "" : c).trim(); if (Object.prototype.hasOwnProperty.call(map, c)) return map[c]; c = /-over-/.test(c) ? "Wrote too long ago" : /^brain:/.test(c) ? "Asked a question" : c.replace(/[-_]+/g, " ").replace(/,\s*/g, ", "); return c.charAt(0).toUpperCase() + c.slice(1); }
+  function ibLow(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+  function ibShut(x) { var c = ibMs(x.closesAt); return c > 0 && c <= Date.now(); }
+  function ibWindow(x) {
+    var c = ibMs(x.closesAt); if (!c) return "";
+    var m = Math.floor((c - Date.now()) / 60000);
+    return ibShut(x) ? "Window closed. Wait for them to write again." : "Reply window closes in " + (m >= 2880 ? Math.floor(m / 1440) + " days" : m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : Math.max(1, m) + "m");
+  }
+  function ibSay(t) { var s = $("ib-say"); if (s) s.textContent = t; }
+
+  /* ---- Approve & Send ----
+     ibAct holds what this phone did with a card: count (the 4 seconds), post (asked the server), wait (server said yes), unsure, fail.
+     One tap starts one countdown, one countdown makes one server call. The server's own word about a card always wins. */
+  function ibCan(x) { return !!x && x.sendable === true && !x.reviewed && !!x.reply && x.kind !== "gmail-draft" && !ibShut(x); }
+  function ibState(x) {
+    var a = ibAct[x.id], p = x.approval || {};
+    if (p.state === "sent" || x.sent) return { s: "sent", at: ibMs(p.sentAt) || ibMs(p.at), test: x.test || p.standin };
+    if (a && (a.s === "count" || a.s === "post")) return a;
+    if (p.state === "unsure") return { s: "unsure" };
+    if (!x.sendable && (p.state === "approved" || p.state === "claimed")) return { s: "wait" };
+    if (p.state === "failed") return { s: "fail", why: p.reason || "failed" };
+    return a || (x.lastReason && x.sendable ? { s: "fail", why: x.lastReason } : null);
+  }
+  function ibEnd(id, why) { ibAct[id] = { s: "fail", why: why, at: Date.now() }; ibDraw(id); }
+  function ibHoldAll() { Object.keys(ibAct).forEach(function (id) { if (ibAct[id].s === "count") ibEnd(id, "left"); }); }
+  function ibTap(id) {
+    var now = Date.now(), quick = now - (ibLast[id] || 0) < TAP_MS, x = ibBy[id], a = x && ibState(x);
+    ibLast[id] = now;
+    if (!x || quick) return;                                   /* the second half of a double tap, on Send or on Undo, does nothing */
+    if (a && a.s === "count") { delete ibAct[id]; ibDraw(id); toast("Stopped. Nothing was sent."); return; }
+    if ((a && a.s !== "fail") || !ibCan(x)) return;
+    ibAct[id] = { s: "count", at: now, reply: x.reply }; ibPin[id] = ibGroup(x); ibDraw(id); ibSay("Sending in 4 seconds. Press again to undo.");
+    if (!ibTicker) ibTicker = setInterval(ibTick, 200);
+  }
+  function ibTick() {
+    var now = Date.now(), live = 0;
+    Object.keys(ibAct).forEach(function (id) {
+      var a = ibAct[id]; if (a.s !== "count") return;
+      var left = a.at + SEND_MS - now;
+      if (left < -1500) ibEnd(id, "late");                     /* the phone slept through it: a late timer never sends */
+      else if (left <= 0) ibFire(id);
+      else { live++; ibDraw(id); }
+    });
+    if (!live) { clearInterval(ibTicker); ibTicker = 0; }
+  }
+  function ibFire(id) {
+    if (document.hidden || $("v-inbox").hidden || !inboxOn) return ibEnd(id, "left");
+    if (!ibCan(ibBy[id])) return ibEnd(id, "changed");
+    var mine = ibAct[id] = { s: "post", at: Date.now() }; ibDraw(id);
+    function put(s, why) { if (ibAct[id] !== mine) return; mine = ibAct[id] = { s: s, why: why, at: Date.now() }; ibDraw(id); if (s !== "fail") ibLook(); }
+    var slow = setTimeout(function () { put("unsure"); }, 25000);
+    api("responder-approve", { id: id }).then(function (r) {
+      clearTimeout(slow);
+      var j = r.j, why = String(j.reason || "");
+      if (j.ok || /^(approved|sending|sent|unsure)$/.test(why)) put("wait");   /* it is already on its way: the next read says how it ended */
+      else if (r.status === 401) put("fail", "signed-out");
+      else if (r.status === 429) put("fail", "busy");
+      else if (why) put("fail", why);
+      else put(r.status >= 500 ? "unsure" : "fail", "changed");
+    }, function () { clearTimeout(slow); put("unsure"); });
+  }
+  /* After a yes, three quick reads so "Sent" shows without waiting for the 30-second poll. They stop as soon as nothing is on its way. */
+  function ibLook() {
+    ibLooks.forEach(clearTimeout);
+    ibLooks = [2500, 7000, 16000].map(function (ms) { return setTimeout(function () {
+      if (inboxOn && !document.hidden && Object.keys(ibAct).some(function (id) { return ibAct[id].s === "wait" || ibAct[id].s === "unsure"; })) loadInbox();
+    }, ms); });
+  }
+  /* A new feed came in: keep each running countdown only when its card is still there, still the same words and still sendable. */
+  function ibSettle() {
+    var now = Date.now();
+    Object.keys(ibAct).forEach(function (id) {
+      var a = ibAct[id], x = ibBy[id], p = x && x.approval && x.approval.state;
+      if (!x) { delete ibAct[id]; delete ibPin[id]; if (a.s === "count") toast("Stopped. That card is gone."); return; }
+      if (a.s === "post") return;
+      if (p) { if (a.s !== "wait" || (p !== "approved" && p !== "claimed")) delete ibAct[id]; return; }
+      if (a.s === "count" && (!ibCan(x) || x.reply !== a.reply)) ibEnd(id, x.whyNot && x.reply === a.reply ? x.whyNot : "changed");
+      else if (a.s === "wait" && now - a.at > 20000) { if (ibCan(x)) ibEnd(id, "no-pick-up"); else ibAct[id] = { s: "unsure", at: now }; }
+      else if (a.s === "unsure" && now - a.at > 15000 && ibCan(x)) ibEnd(id, "no-connection");
+    });
+  }
+  /* The send button and the line under it. Both stay the same two elements for the life of the card, so a countdown, a tap in
+     progress and the keyboard focus all survive a redraw. The button keeps its place and height; words that come and go sit below. */
+  function ibSendBox(id) {
+    if (ibBox[id]) return ibBox[id];
+    var t = h("span"), u = h("u"), bar = h("i"), btn = h("button", { type: "button", class: "btn btn-pri ibgo", "data-act": "go", onclick: function () { ibTap(id); } }, [t, u, bar]), line = h("p", { class: "ibline" });
+    return (ibBox[id] = { el: h("div", { class: "ibsend" }, [btn, line]), btn: btn, t: t, u: u, bar: bar, line: line, was: "" });
+  }
+  function ibDraw(id) {
+    var x = ibBy[id], b = ibBox[id]; if (!x || !b) return;
+    var a = ibState(x), s = a ? a.s : "", busy = s === "post" || s === "wait", can = ibCan(x), show = s === "count" || busy || (can && s !== "sent" && s !== "unsure"), kind = "", t = "", line = "";
+    if (s === "count") { var left = Math.max(0, a.at + SEND_MS - Date.now()); t = "Sending in " + Math.max(1, Math.ceil(left / 1000)) + "… "; b.bar.style.transform = "scaleX(" + (left / SEND_MS).toFixed(3) + ")"; }
+    else if (busy) t = "Sending…";
+    else t = "Approve & Send" + (x.test ? " (test, goes nowhere)" : "");
+    if (s === "sent") { kind = "ok"; line = "Sent" + (a.at ? " " + ibWhen(a.at) : "") + (a.test ? " (test, went nowhere)" : ""); }
+    else if (s === "unsure") { kind = "warn"; line = "Not sure it went. Check the thread first."; }
+    else if (s === "fail") { kind = "bad"; line = "Not sent: " + ibLow(ibCode(NOSEND, a.why || "changed")); }
+    else if (!show && !x.reviewed && x.reply && x.kind !== "gmail-draft" && x.channel !== "UNKNOWN" && !ibShut(x)) line = ibCode(NOSEND, x.whyNot) || "Send this one by hand.";
+    var now = [show, s, t, line].join("|"); if (now === b.was) return;
+    if (b.was && line && (s === "sent" || s === "unsure" || s === "fail")) ibSay(line);
+    b.was = now; b.btn.hidden = !show; b.btn.className = "btn btn-pri ibgo" + (s === "count" ? " count" : busy ? " busy" : "");
+    if (busy) b.btn.setAttribute("aria-disabled", "true"); else b.btn.removeAttribute("aria-disabled");
+    if (b.t.textContent !== t) b.t.textContent = t;
+    b.u.textContent = s === "count" ? "Undo" : "";
+    b.line.className = "ibline " + kind; b.line.textContent = line; b.line.hidden = !line; b.el.hidden = !show && !line;
+  }
+
+  /* ---- one card ---- */
+  function ibMark(x, action, say) {
+    var a = ibState(x);
+    if (a && (a.s === "post" || (a.s === "wait" && action !== "not-right"))) { toast("It is already on its way."); return; }
+    if (ibBusy[x.id]) return;
+    delete ibAct[x.id]; ibDraw(x.id); ibBusy[x.id] = 1;
+    api("responder-review", { id: x.id, action: action }).then(function (r) { delete ibBusy[x.id]; if (r.j.ok) { delete ibPin[x.id]; toast(say); loadInbox(); } else toast("That did not save. Try again."); },
+      function () { delete ibBusy[x.id]; toast("No connection. Try again."); });
   }
   function ibCard(x) {
-    var gm = x.kind === "gmail-draft";
-    var kids = [
-      h("div", { class: "rowhead" }, [h("h3", { text: BN[x.brand] + " · " + (CH[x.channel] || x.channel), translate: "no" }), x.needs && !gm ? pill("bad", "Needs you") : pill("ok", gm ? "Gmail draft ready" : "Staged reply")]),
-      h("p", { class: "sub", text: vclock(x.at) + " · " + (gm ? (KN[x.route] || "Email") : x.route === "escalate" ? "Why: " + x.why : "Answer: " + x.why) + (x.test ? " · TEST" : "") })
-    ];
+    var gm = x.kind === "gmail-draft", ch = Object.prototype.hasOwnProperty.call(CH, x.channel) ? x.channel : "UNKNOWN", brand = BN[x.brand] || BN.ava, st = ibState(x) || {}, url = ibUrl(x.url), c = x.call, kids = [], chips = [];
+    if (x.hot) kids.push(h("p", { class: "ibhot", text: HOTL }));
+    kids.push(h("div", { class: "ibtop" }, [h("span", { class: "ibch" }, [svg(CHD[ch], 18), CH[ch]]), x.test ? h("span", { class: "ibtest", text: "TEST" }) : null, h("span", { class: "ibwhen", text: ibWhen(x.at) })]),
+      h("h3", { text: x.name || brand, translate: "no" }),
+      h("p", { class: "sub", text: (x.name ? brand + " · " : "") + (gm ? KN[x.route] || "Email" : ibCode(WHY, x.why) || "New message") + (x.verdict === "not-right" ? " · You marked it not right" : x.verdict && !x.sent ? " · You sent it" : "") }));
     /* The 24-hour AI pause shows only while it runs. After its end time the chip is gone on the next read. */
-    if (x.pausedUntil > Date.now()) kids.push(h("p", { class: "sub" }, [pill("warn", "AI paused until " + pauseClock(x.pausedUntil))]));
-    if (x.channel === "UNKNOWN") kids.push(h("p", { class: "sub", text: "The sender did not name the channel. Open the thread and answer by hand." }));
-    if (x.inbound) kids.push(h("p", { class: "lbl", text: "They wrote" }), h("p", { class: "ibtext", text: x.inbound }));
-    if (x.reply) kids.push(h("p", { class: "lbl", text: gm ? "Draft in Gmail" : "Drafted reply" }), h("p", { class: "ibtext ibreply", text: x.reply }));
+    if (x.pausedUntil > Date.now()) chips.push(pill("warn", "AI paused until " + pauseClock(x.pausedUntil)));
+    if (x.chip) chips.push(h("span", { class: "ibchip", text: "Tapped on the site: " + String(x.chip).replace(/[-_]+/g, " ") }));
+    if (chips.length) kids.push(h("div", { class: "ibchips" }, chips));
+    if (ch === "UNKNOWN") kids.push(h("p", { class: "sub", text: "The sender did not name the channel. " + (url ? "Open the thread and answer by hand." : "Answer by hand.") }));
+    if (x.inbound) kids.push(h("p", { class: "lbl", text: "They wrote" + (x.parts > 1 ? " · " + x.parts + " messages" : "") }), h("p", { class: "ibtext", text: x.inbound }));
+    if (c && (c.asked || c.happened || c.booking || c.booking_status)) kids.push(h("details", { class: "ibcall" }, [h("summary", { "data-act": "call", text: "From the last call" }),
+      h("div", null, [["Asked", c.asked], ["What happened", c.happened], ["Booking", c.booking || c.booking_status], ["When", ibMs(c.at) ? ibWhen(ibMs(c.at)) : ""]].map(function (r) { return r[1] ? h("p", { class: "kv" }, [h("b", { text: r[0] }), String(r[1])]) : null; }))]));
+    if (x.reply) kids.push(h("p", { class: "lbl", text: gm ? "Draft in Gmail" : "Drafted reply" }), h("p", { class: "ibtext ibreply", text: x.reply }),
+      h("p", { class: "sub", text: [SRC[x.source], x.guard ? "Guardrail 0/0 pass" : "Guardrail fixed: " + (x.trips || []).join(", ")].filter(Boolean).join(" · ") }));
     else if (x.owner) kids.push(h("p", { class: "ibtext ibreply", text: x.owner }));
-    kids.push(h("p", { class: "sub", text: x.guard ? "Guardrail 0/0 pass" : "Guardrail fixed: " + (x.trips || []).join(", ") }));
-    var btns = [];
-    if (x.reply) btns.push(copyBtn("Copy Reply", x.reply, "btn-pri"));
-    if (x.url) btns.push(ext(h("a", { class: "btn", href: x.url, text: gm ? "Open Gmail Thread" : "Open GHL Thread" })));
-    btns.push(h("button", { type: "button", class: "btn", text: x.reviewed ? "Mark not reviewed" : "Mark reviewed", onclick: function () {
-      api("responder-review", { id: x.id, action: x.reviewed ? "unreviewed" : "reviewed" }).then(function (r) { if (r.j.ok) { toast(x.reviewed ? "Back in the list" : "Reviewed"); loadInbox(); } else toast("That did not save. Try again."); });
-    } }));
-    kids.push(h("div", { class: "ibbtns" }, btns));
-    return h("article", { class: "ibcard" + (x.needs && !gm ? " needs" : "") + (x.reviewed ? " rev" : "") }, kids);
+    if (x.closesAt && st.s !== "sent") kids.push(h("p", { class: "ibwin" }));
+    /* One big button a card. Red means it can go out: Approve & Send, or the draft in Gmail. A card you answer by hand gets a big
+       plain button instead (Copy Reply, or the thread), so red never means "copy". The rest stay quiet. */
+    var copy = x.reply ? copyBtn("Copy Reply", x.reply) : null, open = url ? ext(h("a", { class: "btn", href: url, "data-act": "open", text: gm ? "Open Gmail Draft" : "Open Thread" })) : null, two = [], quiet = [], lead = null;
+    if (copy) copy.setAttribute("data-act", "copy");
+    if (!x.reviewed && !ibCan(x) && st.s !== "sent") { lead = (gm || st.s === "unsure" || !copy) && open ? open : copy; if (lead) lead.classList.add(gm ? "btn-pri" : "iblead"); }
+    if (gm && !x.reviewed) two.push(h("button", { type: "button", class: "btn", "data-act": "byhand", text: "Sent as drafted", onclick: function () { ibMark(x, "sent-by-hand", "Marked sent"); } }));
+    [copy, open].forEach(function (b) { if (b && b !== lead && !(st.s === "sent" && b === copy)) two.push(b); });
+    /* "Not right" stays on every reply card, a sent one too: it starts that channel's meter over and takes back a yes nobody picked up. */
+    if (x.reply && x.verdict !== "not-right") quiet.push(h("button", { type: "button", class: "btn ibq", "data-act": "wrong", text: "Not right", onclick: function () { ibMark(x, "not-right", "Marked not right"); } }));
+    if (st.s !== "sent") quiet.push(h("button", { type: "button", class: "btn ibq", "data-act": "review", text: x.reviewed ? "Mark not reviewed" : "Mark reviewed", onclick: function () { ibMark(x, x.reviewed ? "unreviewed" : "reviewed", x.reviewed ? "Back in the list" : "Reviewed"); } }));
+    if (!gm && x.reply) kids.push(ibSendBox(x.id).el);
+    kids.push(lead ? h("div", { class: "ibrow" }, [lead]) : null, two.length ? h("div", { class: "ibrow" }, two) : null, quiet.length ? h("div", { class: "ibrow" }, quiet) : null);
+    return h("article", { class: "ibcard" + (x.hot ? " hot" : "") + (x.needs && !gm ? " needs" : "") + (x.reviewed && !ibPin[x.id] ? " rev" : ""), "data-id": x.id, "aria-label": CH[ch] + ", " + (x.name || brand) }, kids);
+  }
+
+  /* ---- the list: a poll changes only what changed, so an open box, the focus, the scroll and a countdown stay as they are ---- */
+  function ibGroup(x) { return x.hot ? "hot" : x.kind === "gmail-draft" ? "gmail" : x.needs ? "needs" : "staged"; }
+  function ibEl(x) {
+    var st = ibState(x) || {}, sig = JSON.stringify([x, ibCan(x), x.pausedUntil > Date.now(), ibDay(Date.now()), st.s === "sent" || st.s === "unsure" ? st.s : "", ibPin[x.id] || ""]), old = ibNode[x.id];
+    if (!old || old.sig !== sig) {
+      var el = ibCard(x), was = old && old.el.querySelector("details");
+      if (was && was.open && el.querySelector("details")) el.querySelector("details").open = true;
+      old = ibNode[x.id] = { el: el, sig: sig };
+    }
+    var w = old.el.querySelector(".ibwin"), left = ibMs(x.closesAt) - Date.now();
+    if (w) { var tx = ibWindow(x); if (w.textContent !== tx) w.textContent = tx; w.className = "ibwin" + (left <= 0 ? " shut" : left < 72e5 ? " soon" : ""); }
+    ibDraw(x.id);
+    return old.el;
+  }
+  function ibSync(box, want) {   /* put these children in this order and move only what is out of place */
+    Array.prototype.slice.call(box.children).forEach(function (k) { if (want.indexOf(k) < 0) box.removeChild(k); });
+    want.forEach(function (k, i) { if (box.children[i] !== k) box.insertBefore(k, box.children[i] || null); });
+  }
+  function ibRender(jump) {
+    var box = $("ib-cols"), v = $("v-inbox"); if (!box) return;
+    var n = { all: 0 }, cols = { hot: [], needs: [], staged: [], gmail: [] }, rev = [], hidHot = 0;
+    var f = document.activeElement, fc = f && f.closest && f.closest(".ibcard"), top = v.getBoundingClientRect().top, seen = [];
+    /* What must not move when new cards come in: first the card that is counting down (its Undo sits under your thumb), then the one
+       with the focus, then the first one on screen. At the very top of the list only the first two hold, so new cards can show. */
+    if (!jump) Array.prototype.forEach.call(box.querySelectorAll(".ibcard"), function (e) {
+      var r = e.getBoundingClientRect(), id = e.getAttribute("data-id"), k = ibAct[id] && ibAct[id].s === "count" ? 0 : e === fc ? 1 : 2;
+      if (r.bottom > top && r.top < top + v.clientHeight && (k < 2 || v.scrollTop > 0)) seen.push([id, r.top, k]);
+    });
+    seen.sort(function (a, b) { return a[2] - b[2]; });
+    ibItems.forEach(function (x) {
+      var g = GR[x.channel] || "other", on = ibPick === "all" || ibPick === g;
+      if (!x.reviewed) { n.all++; n[g] = (n[g] || 0) + 1; if (x.hot && !on) hidHot++; }
+      if (on) (x.reviewed && !ibPin[x.id] ? rev : cols[ibPin[x.id] || ibGroup(x)]).push(ibEl(x));
+    });
+    IBP.forEach(function (p) { var b = $("ib-p-" + p[0]), k = n[p[0]] || 0; b.lastChild.textContent = String(k); b.className = "ibpill" + (k ? "" : " none"); b.setAttribute("aria-pressed", String(ibPick === p[0])); b.setAttribute("aria-label", p[1] + ", " + k + " waiting"); });
+    var hint = $("ib-hint"); hint.hidden = !hidHot; hint.textContent = hidHot + " hot money on another channel. Show all";
+    var secs = [], any = 0;
+    [["hot", "Hot money"], ["needs", "Needs Shane", "No VIP messages waiting."], ["staged", "Staged replies", "No staged replies waiting."], ["gmail", "Gmail drafts", "No Gmail drafts waiting."]].forEach(function (g) {
+      var k = "sec:" + g[0], c = ibNode[k], list = cols[g[0]];
+      if (!c) { c = ibNode[k] = { n: h("span", { class: "pill" }), list: h("div", { class: "iblist" }), none: h("p", { class: "skel", text: g[2] || "" }) }; c.el = h("section", { class: "ibcol ibg-" + g[0], "aria-label": g[1] }, [h("div", { class: "rowhead" }, [h("h3", { text: g[1] }), c.n]), c.list]); }
+      any += list.length; c.n.textContent = String(list.length); ibSync(c.list, list.length ? list : [c.none]);
+      if (list.length || (g[2] && ibPick === "all")) secs.push(c.el);
+    });
+    if (!any && ibPick !== "all") { var no = ibNode["sec:no"] || (ibNode["sec:no"] = { el: h("p", { class: "skel" }) }); no.el.textContent = "Nothing waiting on " + IBP.filter(function (p) { return p[0] === ibPick; })[0][1] + "."; secs.push(no.el); }
+    ibSync(box, secs);
+    var rb = $("ib-rev"); rb.hidden = !rev.length; rb.firstChild.textContent = "Reviewed (" + rev.length + ")"; ibSync(rb.lastChild, rev);
+    for (var i = 0; i < seen.length; i++) { var k = ibNode[seen[i][0]]; if (k && k.el.isConnected && !k.el.closest("#ib-rev")) { v.scrollTop += k.el.getBoundingClientRect().top - seen[i][1]; break; } }
+    if (fc && document.activeElement !== f) { var to = ibNode[fc.getAttribute("data-id")], q = to && (f.isConnected ? f : to.el.querySelector('[data-act="' + f.getAttribute("data-act") + '"]')); if (q) q.focus({ preventScroll: true }); }
+  }
+  /* Stage-B Graduation Meter: ten clean approvals in a row on a channel. It only counts. The lock stays on until the owner's own yes. */
+  function ibMeter(m) {
+    var box = $("ib-meter"), was = JSON.stringify(m || 0); if (!box || was === ibMeterWas) return;
+    ibMeterWas = was; box.hidden = !m; if (!m) return;
+    var list = box.querySelector(".ibmeters"); list.textContent = "";
+    IBP.slice(1).forEach(function (p) {
+      var r = m[p[0]] || {}, n = Math.max(0, Math.min(10, Number(r.n) || 0)), t = p[1] + " " + n + "/10 clean approvals", ready = !!r.ready && n >= 10, ticks = [], i;
+      for (i = 0; i < 10; i++) ticks.push(h("i", { class: i < n ? "on" : "" }));
+      list.appendChild(h("div", { class: "ibm" + (ready ? " ready" : ""), role: "meter", "aria-label": p[1] + " clean approvals", "aria-valuemin": "0", "aria-valuemax": "10", "aria-valuenow": String(n), "aria-valuetext": t + (ready ? ". Ready for your Stage-B yes" : "") }, [h("p", { text: t }), h("span", { class: "ibticks" }, ticks), ready ? h("p", { class: "ibready", text: "Ready for your Stage-B yes" }) : null]));
+    });
   }
   function loadInbox() {
     if (!CFG) return;
+    var turn = ++ibSeq;
     api("responder-feed").then(function (x) {
       if (x.status === 401) return;
-      if (!x.j.ok) return;
-      var j = x.j, items = j.items || [], c = j.counts || {};
-      inboxCount(c);
-      var box = $("ib-cols"); if (!box) return;
-      $("ib-mode").textContent = ""; $("ib-mode").appendChild(h("i")); $("ib-mode").appendChild(document.createTextNode(j.mode || "STAGE-A DRAFT MODE · 0 AUTO-SENDS"));
-      var open = items.filter(function (i) { return !i.reviewed; }), rev = items.filter(function (i) { return i.reviewed; });
-      box.textContent = "";
-      [["Needs Shane", open.filter(function (i) { return i.needs && i.kind !== "gmail-draft"; }), "No VIP messages waiting."],
-        ["Staged replies", open.filter(function (i) { return !i.needs && i.kind !== "gmail-draft"; }), "No staged replies waiting."],
-        ["Gmail drafts", open.filter(function (i) { return i.kind === "gmail-draft"; }), "No Gmail drafts waiting."]].forEach(function (g) {
-        box.appendChild(h("section", { class: "ibcol", "aria-label": g[0] }, [h("div", { class: "rowhead" }, [h("h3", { text: g[0] }), h("span", { class: "pill", text: String(g[1].length) })])]
-          .concat(g[1].length ? g[1].map(ibCard) : [h("p", { class: "skel", text: g[2] })])));
-      });
-      var rb = $("ib-rev"); rb.textContent = "";
-      if (rev.length) rb.appendChild(h("details", null, [h("summary", { class: "btn", text: "Reviewed (" + rev.length + ")" }), h("div", { class: "ibcols", style: "margin-top:10px" }, rev.map(ibCard))]));
-      $("ib-note").textContent = (j.stored ? "Last 50 cards. " : "Saved store not connected, so this shows recent cards only. ") + "Nothing here sends a message. Checked " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
+      if (!x.j.ok || !inboxOn || turn < ibSeen) return;        /* a slow older answer never paints over a newer one */
+      ibSeen = turn;
+      var j = x.j; ibItems = (j.items || []).filter(function (i) { return i && i.id; }); ibBy = {}; ibItems.forEach(function (i) { ibBy[i.id] = i; });
+      Object.keys(ibNode).forEach(function (id) { if (!ibBy[id] && id.slice(0, 4) !== "sec:") { delete ibNode[id]; delete ibBox[id]; } });
+      inboxCount(j.counts || {}); ibSettle();
+      if (!$("ib-cols")) return;
+      var mt = j.lock === false ? j.mode || "Stage lock is off" : LOCKL, md = $("ib-mode");
+      if (md.lastChild.textContent !== mt) { md.lastChild.textContent = mt; md.className = "pill " + (j.lock === false ? "warn" : "ok"); }
+      ibRender(); ibMeter(j.meter);
+      $("ib-note").textContent = (j.stored ? "Last 50 cards. " : "Saved store not connected, so this shows recent cards only. ") + "Nothing goes out until you tap. Checked " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
     }).catch(function () { var n = $("ib-note"); if (n) n.textContent = "No connection. It tries again in 30 seconds."; });
   }
   RENDER.inbox = function (v) {
+    function pick(k) { ibPick = k; ibRender(true); }
     v.appendChild(h("div", { class: "wrap" }, [
       h("section", { class: "sec" }, [
-        h("div", { class: "ibhead" }, [h("h2", { text: "Inbox / Drafts" }), h("span", { class: "pill ok", id: "ib-mode" }, [h("i"), "STAGE-A DRAFT MODE · 0 AUTO-SENDS"])]),
-        h("p", { class: "note", text: "Copy a reply or open the thread, then send it yourself. Gmail drafts wait in the business inbox." }),
+        h("div", { class: "ibhead" }, [h("h2", { text: "Inbox / Drafts" }), h("span", { class: "pill ok", id: "ib-mode" }, [h("i"), h("span", { text: LOCKL })])]),
+        h("p", { class: "note", text: "Read the draft, then tap Approve & Send. You get 4 seconds to undo." }),
+        h("div", { class: "ibpills", role: "group", "aria-label": "Show one channel" }, IBP.map(function (p) { return h("button", { type: "button", class: "ibpill", id: "ib-p-" + p[0], "aria-pressed": String(p[0] === ibPick), onclick: function () { pick(p[0]); } }, [h("span", { text: p[1] }), " ", h("b", { text: "0" })]); })),
+        h("button", { type: "button", class: "btn ibhint", id: "ib-hint", hidden: true, onclick: function () { pick("all"); $("ib-p-all").focus(); } }),
         h("div", { class: "ibcols", id: "ib-cols" }, [h("p", { class: "skel", text: "Reading your inbox…" })]),
-        h("div", { id: "ib-rev" }),
-        h("p", { class: "note", id: "ib-note", text: "" })
+        h("details", { class: "ibrev", id: "ib-rev", hidden: true }, [h("summary", { class: "btn" }), h("div", { class: "ibcols" })]),
+        h("section", { class: "card ibmeter", id: "ib-meter", hidden: true, "aria-label": "Stage-B Graduation Meter" }, [h("h3", { text: "Stage-B Graduation Meter" }), h("p", { class: "sub", text: "Ten clean sends in a row make a channel ready. “Not right” starts it over. The lock stays on until you say yes." }), h("div", { class: "ibmeters" })]),
+        h("p", { class: "note", id: "ib-note", text: "" }),
+        h("p", { class: "ibsr", id: "ib-say", role: "status" })
       ])
     ]));
+    if (ibItems.length) ibRender();   /* the poll already read the feed on another tab: no blank wait */
   };
   /* ---------- 3 · Videos ---------- */
   function rx(list, file) { for (var i = 0; i < (list || []).length; i++) { try { if (new RegExp(list[i], "i").test(file)) return true; } catch (e) {} } return false; }
