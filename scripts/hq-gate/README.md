@@ -21,6 +21,7 @@ The real deals live in the private lookup store under the key `closer_deals`, ne
 
 Scope of Work and cashier check (BOX-018): `node scripts/hq-gate/closer-scope.js` runs its own mock on port 8767 with made-up status rows.
 It proves a signed-out request to `/api/hq?op=closer-scope` gets 401 and no data, the form fills the one page, the page prints on one US
-Letter sheet blank and filled, typed words are gone after Lock, and the words still load when the private store is down. Live, no passcode:
+Letter sheet blank and filled, Refresh status, a tab switch and a return to the app repaint the status and floors without wiping typed words,
+a failed read keeps the last good card, typed words are gone after Lock, and the words still load when the private store is down. Live, no passcode:
 `BASE=https://aivoiceagency.ai node scripts/hq-gate/closer-scope.js --signed-out`. The words live in `api/_hq/scope.js`. The status rows
 live in the private lookup store under the key `closer_cashier`, never in this repo.
