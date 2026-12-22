@@ -16,6 +16,8 @@ Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sa
 
 **v7.1 SYNC (Dec 18 2026).** The short `CLAUDE.md` now carries v7.1: section 6 is the Zero-Claude-Code Video Rendering Law (Claude renders zero frames; renders run in Google Flow, Higgsfield, HeyGen Studio Avatar IV and ElevenLabs), plus the permanent HOLD LIST and the AD-TEXT DIGITS rule in section 7. Read every older line below that has Claude, Remotion, HyperFrames or `ava-orb-studio` rendering video as history, not law.
 
+**v8.4 SYNC (Dec 21 2026, BOX-001).** Shane's Dec 21 GO BUILD is newer than the square-corner, no-pill and no-gradient lines below (section 2 tokens, section 3 constraints, the Dec 12 evening band rules) and wins on the three homepages and the post-call pages: soft pills, tonal 1px cards, text-message bubbles, `+` pill drawers and one focal aurora light per screen. The client-only `$250` rule also replaces every older line that lists the `$250 Pro AI Setup Consultation` as a front-door offer. Full detail: the `BOX-001 KIT` section at the end of this file. GO BUILD also counted as the homepage un-freeze.
+
 ---
 
 ## § SKILL ROUTER (ratified 2026-08-06, RUN S1)
@@ -735,3 +737,47 @@ When Shane asks for a website, page, visual or tool update, and the automated ga
 - **Never** a pretend phone-call skit, an incoming-call dialer screen, or a fake caller acting out a call on a public page. Real recorded calls stay in the audio players (Recorded Calls Studio) where they are labeled.
 - The 35-second "See it in 35 seconds" card was taken off the aivoiceagency.ai and ai100x.ai homepages on Dec 15 2026 (aichauffeur.ai never carried it). Homepage order: Everything Box and the `$497/month + talk time` offer → 3D Google Maps → call flow / Recorded Calls Studio → price.
 - All 15 existing video files stay archived on the noindex `/command-board/#videos` tab for internal reference. Do not re-embed them on public pages.
+
+## BOX-001 KIT (Shane, Dec 21 2026, permanent until he says otherwise)
+
+The look of the three homepages and the post-call pages. Same block sits in the aichauffeur repo's `DESIGN-SYSTEM.md`.
+
+**Files (three copies each, kept identical: `assets/`, `ai100x/assets/`, aichauffeur `assets/`).**
+`css/aurora-2027.css` · `js/aurora-governor.js` · `css/tm-cards-2027.css` · `css/home-screen1-2027.css` · `js/home-screen1-2027.js`.
+Each site adds its own Screen-1 file on top: `voice-capsule-2027` (aivoiceagency.ai), `command-deck-2027` (ai100x.ai), `route-sim-2027` (aichauffeur.ai).
+`home-bands-2027.*` stays only for the noindex `/preview-simple/` copies.
+
+**Tokens (measured, not guessed).**
+
+| Site | Canvas | Card | Tucked pill | Ink | Quiet | Line | Button | Aurora |
+|---|---|---|---|---|---|---|---|---|
+| aivoiceagency.ai | `#F7F8FA` | `#FFFFFF` | `#EFF2F7` | `#14161C` | `#4A5262` (7.39) | `#D5DBE5` | `#D92D20` with white words (4.83); `#E63926` only on active rims and rule chips | `#2F7BFF` `#19C2D8` `#8E7CFF` |
+| aichauffeur.ai | `#0A0D12` (`#0A0A0F` deepest) | `#11141C` `#161A24` | `#161A24` | `#F2EEE6` | `#A8AFBD` | `#262B38` | gold `#C9933B` with obsidian `#0A0A0F` words (never white on gold) | `#C9933B` `#E8C27A` `#8A6524` |
+| ai100x.ai | `#F5F7FB` | `#FFFFFF` | `#ECF0F8` | `#0B1020` | `#46506A` | `#D6DEEE` | `#0052FF` with white words (5.75); wordmark `#0043D1` | `#0052FF` `#4D8DFF` `#00C2FF` |
+
+AI100X Command Deck: `#0B1430`, ink `#EAF0FF`, quiet `#A9B7D9`, light cobalt `#7FA6FF`.
+
+**Shape rule.** Buttons, chips and pills are full pills. Cards 20px. Drawers 16px. Inputs 14px. Bubbles 18px with a 6px tail corner.
+Depth is a tone shift and a 1px line. Zero drop shadows (an inset 1px ring on a pressed chip or a focused input is fine).
+
+**One focal light.** At most one `.au` card is lit per screen: 6 to 10 percent opacity, one breath in 8 seconds, one color turn in 32 seconds,
+only `opacity` and `transform` animate. `auState(el, 'work')` eases it to 1.6x while real audio plays, a browser call runs or a live Google
+check runs, then it settles. With "reduce motion" on it is a still 8 percent ring. Nothing else on a page loops. Idle live dots, orbs, waves,
+cursor blinks and the four-color finish switcher were parked or removed on Dec 21 2026 (an `animation:none` block at the end of the stylesheet
+that owned each loop). Motion that runs only while real work happens may stay.
+
+**Words per band.** Every `<section class="band">` shows fewer than 60 words with all drawers closed (`node tools/box001-band-words.mjs <page>`
+before a push; the Left-PC render gate counts again in a real browser). Copy is short bubbles (`.tm` > `.tm-b.in` / `.tm-b.out`) plus `+` pills
+(`.tm-pills` > `button[aria-expanded][aria-controls]`) that open a `.tm-drawer` already in the page. One open per band. Zero "API" and zero
+developer words in bubbles, pills and drawers. Drawers name customer tools freely.
+
+**Screen 1.** Hero band 680px or less at 390 wide. Order: slim header, two-line headline, the site's one focal capsule, the quiet line
+`$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number`, the "I run…" row (own pill pressed and not a
+link, two cross-brand links with `?utm_source=<ava|aic|ai100x>&utm_medium=cross_brand&utm_campaign=box001`).
+
+**The client-only $250 rule.** The only public door is `Book Your Discovery Call` for `$497/month + talk time`. The `$250 Pro AI Setup
+Consultation` shows once, as a client-gated FAQ answer on `/pricing`, in the llms files and in the two repo `CLAUDE.md` files.
+
+**Google widgets.** Zero new files under `api/` (12 is the cap). Caps stay matrix 45, routes 300, traffic 150, address checks 160, places 250,
+solar 150. Every widget paints a labeled "Typical example" first, names `Google Maps` with `translate="no"` and prints the credit line inside
+the same box. Typed text goes to the endpoints by POST, never in a URL.

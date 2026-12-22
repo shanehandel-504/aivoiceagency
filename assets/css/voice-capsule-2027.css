@@ -1,0 +1,55 @@
+/* voice-capsule-2027.css · BOX-001 (Dec 21 2026) · aivoiceagency.ai only.
+   Screen 1: the Voice Capsule (a real recorded call, three rule chips, the result card).
+   Band 2: the service-radius checker. Loads after home-screen1-2027.css. */
+
+/* ---- the Voice Capsule: the one focal thing on Screen 1 ---- */
+.s1 .vc{display:grid;gap:12px}
+.s1 .vc>*{min-width:0}
+.s1 .vc .res{margin:0}
+.s1 .vc .cbi-box.on{margin:0}
+.s1 .vc .cbi{max-width:none;border-radius:16px;background:var(--pl)}
+
+/* ---- the service-radius checker ---- */
+.s1 .zc{display:grid;gap:12px;margin-top:20px;max-width:780px}
+.s1 .zc>*{min-width:0}
+.s1 .zc-top{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px 12px;align-items:center}
+.s1 .zc .tm{display:contents}
+.s1 .zc .tm-b{max-width:100%}
+.s1 .zc .tm-b.in{justify-self:start}
+.s1 .zc .tm-b.out{grid-column:1/-1;justify-self:end;max-width:94%}
+.s1 .zc-map{display:block;width:76px;height:76px;grid-column:2;grid-row:1}
+.s1 .zc-map .z{fill:color-mix(in srgb,var(--ar) 7%,transparent);stroke:var(--ar);stroke-width:1.4;stroke-dasharray:3 4}
+.s1 .zc-map .l{stroke:var(--q);stroke-width:1.6;stroke-linecap:round}
+.s1 .zc-map .s{fill:var(--ink)}
+.s1 .zc-map .c{fill:var(--ar);stroke:var(--cd);stroke-width:2}
+.s1 .zc-tag{font-size:12px;line-height:1.3;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--q)}
+.s1 .zc-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.s1 .zc-r .btn{min-height:48px;padding:10px 20px}
+.s1 .zc .gm{margin-top:0}
+.s1 .zc .cbi-box.on{margin:0}
+.s1 .zc .cbi{max-width:none;border-radius:16px;background:var(--pl)}
+.s1 #shopbox{max-width:780px}
+
+/* ---- the price close ---- */
+.s1 .close{display:grid;gap:18px;margin-top:20px}
+.s1 .close .acts{margin-top:0}
+
+@media (min-width:960px){
+  .s1 .hero>h1{grid-column:1;grid-row:1;align-self:end}
+  .s1 .hero>h1 span{white-space:nowrap}
+  .s1 .hero>.vc{grid-column:2;grid-row:1/span 3;padding:22px;gap:14px}
+  .s1 .hero>.qo{grid-column:1;grid-row:2}
+  .s1 .hero>.irun{grid-column:1;grid-row:3;align-self:start}
+  .s1 .vc .pb{width:60px;height:60px}
+  .s1 .zc{padding:22px;gap:14px}
+  .s1 .zc-top{grid-template-columns:minmax(0,1fr) 150px;gap:10px 28px}
+  .s1 .zc .tm-b.out{grid-column:1;justify-self:end;max-width:88%}
+  .s1 .zc .tm-b.in{max-width:88%}
+  .s1 .zc-map{width:150px;height:150px;grid-row:1/span 2}
+  .s1 #jobs-h{font-size:clamp(26px,2.5vw,34px);max-width:none}
+  .s1 .split.b>.tm{grid-row:1}
+  .s1 .split.b>.tm-pills{grid-column:2;grid-row:2;margin-top:16px}
+  .s1 .split.b>.bridge-p{grid-column:1;grid-row:2;margin-top:12px}
+  .s1 .zc{max-width:none}
+  .s1 .close{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+}

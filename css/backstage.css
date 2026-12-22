@@ -961,3 +961,8 @@ html[data-theme="light"] .card{background:#FFFFFF;border-color:rgba(16,19,26,.1)
   .bs-cchip[data-filled]{animation:none;transform:scale(1)}
   .bs-dot{display:none} /* Live Wire dot hidden; wires light by opacity only */
 }
+
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live check, a call) is left alone. */
+body.glow-ready .bs-wavethumb rect,
+body.glow-ready .ava-wave[data-wave-state="idle"] .ava-wave-idle{animation:none}

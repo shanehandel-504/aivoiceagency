@@ -1,0 +1,53 @@
+/* aurora-2027.css · one quiet light per screen (BOX-001, Dec 21 2026)
+   Three copies, kept identical: assets/, ai100x/assets/, aichauffeur assets/.
+   Only opacity and transform animate. The color is painted once, then the
+   finished layer is rotated. aurora-governor.js adds the ring after window
+   load and picks the ONE card per screen that carries it. */
+@property --au-lo { syntax: '<number>'; inherits: true; initial-value: .06; }
+@property --au-hi { syntax: '<number>'; inherits: true; initial-value: .10; }
+@property --au-w  { syntax: '<length>'; inherits: true; initial-value: 10px; }
+@property --au-c1 { syntax: '<color>';  inherits: true; initial-value: #2F7BFF; }
+@property --au-c2 { syntax: '<color>';  inherits: true; initial-value: #19C2D8; }
+@property --au-c3 { syntax: '<color>';  inherits: true; initial-value: #8E7CFF; }
+
+:root { --au-breath: 8s; --au-drift: 32s; --au-soft: 8px; }
+[data-brand="aic"]    { --au-c1: #C9933B; --au-c2: #E8C27A; --au-c3: #8A6524; }
+[data-brand="ai100x"] { --au-c1: #0052FF; --au-c2: #4D8DFF; --au-c3: #00C2FF; }
+
+.au { position: relative; isolation: isolate; }
+
+/* the ring: a soft band just outside the card edge */
+.au-ring {
+  position: absolute; inset: calc(var(--au-w) * -1);
+  border-radius: inherit; pointer-events: none; z-index: -1;
+  filter: blur(var(--au-soft)); opacity: 0; transition: opacity .6s ease;
+}
+/* the band shape: everything but the card itself */
+.au-ring > b {
+  position: absolute; inset: 0; padding: var(--au-w); border-radius: inherit;
+  overflow: hidden; container-type: size;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* the color: one square, bigger than the card's diagonal, painted once, then only rotated */
+.au-ring i {
+  position: absolute; left: 50%; top: 50%; width: 142cqmax; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(from 0turn, var(--au-c1), var(--au-c2), var(--au-c3), var(--au-c1));
+}
+
+.au[data-au="on"] > .au-ring { opacity: var(--au-lo); }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.glow-ready .au[data-au="on"] > .au-ring   { animation: au-breathe var(--au-breath) ease-in-out infinite; }
+  body.glow-ready .au[data-au="on"] > .au-ring i { animation: au-drift var(--au-drift) linear infinite; will-change: transform; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au[data-au="on"] > .au-ring { opacity: .08; transition: none; }
+}
+@keyframes au-breathe { 0%, 100% { opacity: var(--au-lo); } 50% { opacity: var(--au-hi); } }
+@keyframes au-drift   { to { transform: translate(-50%, -50%) rotate(1turn); } }
+
+/* the hairline fallback the render gate can switch on: <html data-au-lite> */
+[data-au-lite] { --au-soft: 0px; --au-w: 2px; }

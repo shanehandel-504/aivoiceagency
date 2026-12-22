@@ -1,0 +1,117 @@
+/* tm-cards-2027.css · text-message cards and + pill drawers (BOX-001, Dec 21 2026)
+   Three copies, kept identical: assets/, ai100x/assets/, aichauffeur assets/.
+   A band reads like a short text thread: 1 to 3 bubbles, then one-tap pills.
+   Depth is a tone shift and a 1px line. No drop shadows anywhere.
+   aurora-governor.js opens and closes the drawers (one open per band). */
+:root {
+  --tm-ink: #14161C; --tm-q: #4A5262;
+  --tm-in: #FFFFFF;  --tm-in-ln: #D5DBE5;
+  --tm-out: #FDECEA; --tm-out-ln: #F3C4BE;
+  --tm-pill: #EFF2F7; --tm-pill-ln: #D5DBE5;
+  --tm-card: #FFFFFF; --tm-card-ln: #D5DBE5;
+  --tm-focus: #D92D20;
+}
+.dk {
+  --tm-ink: #F4F5F7; --tm-q: #B4BAC6;
+  --tm-in: #1D2029;  --tm-in-ln: #2E3340;
+  --tm-out: #3A1815; --tm-out-ln: #6A2A24;
+  --tm-pill: #1D2029; --tm-pill-ln: #343A48;
+  --tm-card: #1A1D25; --tm-card-ln: #2E3340;
+  --tm-focus: #FF8A7E;
+}
+[data-brand="ai100x"] {
+  --tm-ink: #0B1020; --tm-q: #46506A;
+  --tm-in: #FFFFFF;  --tm-in-ln: #D6DEEE;
+  --tm-out: #E8EFFF; --tm-out-ln: #C2D3FF;
+  --tm-pill: #ECF0F8; --tm-pill-ln: #D6DEEE;
+  --tm-card: #FFFFFF; --tm-card-ln: #D6DEEE;
+  --tm-focus: #0052FF;
+}
+[data-brand="ai100x"] .dk {
+  --tm-ink: #EAF0FF; --tm-q: #A9B7D9;
+  --tm-in: #13204A;  --tm-in-ln: #23356E;
+  --tm-out: #10307F; --tm-out-ln: #2B4FBF;
+  --tm-pill: #13204A; --tm-pill-ln: #2A3D7A;
+  --tm-card: #101B40; --tm-card-ln: #23356E;
+  --tm-focus: #7FA6FF;
+}
+[data-brand="aic"], [data-brand="aic"] .dk {
+  --tm-ink: #F2EEE6; --tm-q: #A8AFBD;
+  --tm-in: #11141C;  --tm-in-ln: #262B38;
+  --tm-out: #1F1A10; --tm-out-ln: #4A3A18;
+  --tm-pill: #161A24; --tm-pill-ln: #2C3242;
+  --tm-card: #11141C; --tm-card-ln: #262B38;
+  --tm-focus: #C9933B;
+}
+
+/* the thread */
+.tm { display: flex; flex-direction: column; gap: 8px; max-width: 34rem; margin: 0; padding: 0; list-style: none; }
+.tm-b {
+  margin: 0; max-width: 88%; padding: 10px 14px; border-radius: 18px;
+  font-size: 17px; line-height: 1.35; font-weight: 450; color: var(--tm-ink);
+  border: 1px solid transparent; text-wrap: pretty;
+}
+.tm-b.in  { align-self: flex-start; background: var(--tm-in);  border-color: var(--tm-in-ln);  border-bottom-left-radius: 6px; }
+.tm-b.out { align-self: flex-end;   background: var(--tm-out); border-color: var(--tm-out-ln); border-bottom-right-radius: 6px; }
+.tm-b b, .tm-b strong { font-weight: 650; }
+.tm .vh, .tm-pills .vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* the pill row */
+.tm-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.tm-pills button, .tm-pills a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--tm-pill-ln); background: var(--tm-pill);
+  color: var(--tm-ink); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s ease, border-color .18s ease, transform .12s ease;
+}
+.tm-pills button::after { content: "+"; font-weight: 500; font-size: 18px; line-height: 1; opacity: .8; }
+.tm-pills button[aria-expanded="true"]::after { content: "\2013"; }
+.tm-pills button[aria-expanded="true"] { background: var(--tm-card); border-color: var(--tm-ink); }
+.tm-pills button:active, .tm-pills a:active { transform: scale(.98); }
+.tm-pills button:focus-visible, .tm-pills a:focus-visible { outline: 2px solid var(--tm-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .tm-pills button:hover, .tm-pills a:hover { border-color: var(--tm-ink); }
+}
+
+/* the drawer: in the page from the start, shown by the pill */
+.tm-drawer {
+  margin: 12px 0 0; padding: 18px 18px 20px; border-radius: 16px;
+  background: var(--tm-card); border: 1px solid var(--tm-card-ln); color: var(--tm-ink);
+  font-size: 16px; line-height: 1.5;
+}
+.tm-drawer[hidden] { display: none; }
+.tm-drawer > :first-child { margin-top: 0; }
+.tm-drawer > :last-child { margin-bottom: 0; }
+.tm-drawer h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; }
+.tm-drawer h4 { margin: 16px 0 6px; font-size: 16px; line-height: 1.3; font-weight: 650; }
+.tm-drawer p { margin: 0 0 10px; }
+.tm-drawer .q { color: var(--tm-q); }
+.tm-drawer table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tm-drawer th, .tm-drawer td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--tm-card-ln); vertical-align: top; }
+.tm-drawer thead th { border-top: 0; font-weight: 650; }
+.tm-drawer .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* a 3-step ticket flow inside a drawer: a real order, so it is a real ordered list */
+.tm-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: tm; }
+.tm-steps li {
+  counter-increment: tm; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
+  padding: 12px; border-radius: 12px; border: 1px solid var(--tm-card-ln); background: var(--tm-pill);
+}
+.tm-steps li::before {
+  content: counter(tm); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
+  border: 1px solid var(--tm-card-ln); background: var(--tm-card); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 960px) {
+  .tm-b { font-size: 18px; }
+  .tm-steps.row { grid-template-columns: repeat(3, 1fr); }
+  .tm-drawer { padding: 22px 24px 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tm-drawer:not([hidden]) { animation: tm-open .22s ease both; }
+}
+@keyframes tm-open { from { opacity: 0; transform: translateY(-4px); } }
+@media print { .tm-drawer[hidden] { display: block; } }

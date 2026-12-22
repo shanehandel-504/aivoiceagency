@@ -231,7 +231,7 @@ def graph(url, title, desc, service_name, service_desc, faqs, crumb):
 
 def page(slug, title, desc, h1, eyebrow, lede, top, obs, tint, white, faqs, service_name, service_desc, crumb, extra_js=''):
     """Seven bands: 1 Cool Ice hero + tool · 2 navy obsidian signature visual · 3 Platinum Mist how-to ·
-    4 pure white offer + questions · 5 cobalt closer · 6 pure white $250 consultation bar · 7 obsidian 3-brand footer."""
+    4 pure white offer + questions · 5 cobalt closer · 6 obsidian 3-brand footer."""
     url = '%s/preview-seo/%s/' % (BASE, slug)
     ld = json.dumps(graph(url, title, desc, service_name, service_desc, faqs, crumb), ensure_ascii=False)
     assert '</' not in ld
@@ -286,10 +286,6 @@ def page(slug, title, desc, h1, eyebrow, lede, top, obs, tint, white, faqs, serv
 <p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>
 <div class="cta"><a class="btn pri" href="%(tel)s" data-event="tel_tap_%(ev)s_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_end">Book My Discovery Call</a></div>
 </div></section>
-<section class="b-white consult"><div class="wrap">
-<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, lead callbacks, follow-up and dashboards.</p></div>
-<a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_consult">Book My Consultation</a>
-</div></section>
 </main>
 %(foot)s
 <div class="sbar" role="navigation" aria-label="Quick actions"><a class="btn pri" href="%(tel)s" data-event="tel_tap_%(ev)s_bar">Call AVA Live</a><a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_bar">Book a Call</a></div>
@@ -308,7 +304,7 @@ def cta(ev):
 
 
 PRICE_FAQ = ('What does AVA cost?', '$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.')
-HOURS_FAQ = ('When can I talk to someone about setup?', 'Book a Discovery Call any day. If you want a plan for your whole office, pick the $250 Pro AI Setup Consultation.')
+HOURS_FAQ = ('When can I talk to someone about setup?', 'Book a Discovery Call any day.')
 
 # timeline player (band 2 on page a): steps light up one by one when the visitor presses play
 TL_JS = r"""<script>

@@ -319,7 +319,7 @@ def p8():
     <p class="lead">{t('PDF.8.lead')}</p>
     <ol class="setup">{steps}</ol>
     <div class="price">
-      <p class="pbig">$497<span>a month</span></p>
+      <p class="pbig">$497<span>/month + talk time</span></p>
       <div><p class="pline">{t('PDF.8.price')}</p><p class="pext">{t('PDF.8.extras')}</p></div>
     </div>
     <div class="who">

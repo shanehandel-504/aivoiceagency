@@ -26,7 +26,7 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 
 ## 2 · The offer and the words (every public surface, word for word)
 
-- **`$497/month + talk time`** · Month to month · Keep your existing phone number · One-time setup scoped on your call · Basic Dashboard "Included free with $497/month + talk time" · Up to 10 specialist AI phone agents on one shared brain · Office & Executive Dashboards "Custom build · scoped on your call" · `$250 Pro AI Setup Consultation`.
+- **`$497/month + talk time`** · Month to month · Keep your existing phone number · One-time setup scoped on your call · Basic Dashboard "Included free with $497/month + talk time" · Up to 10 specialist AI phone agents on one shared brain · Office & Executive Dashboards "Custom build · scoped on your call". **Client-only add-on (Shane, Dec 21 2026):** "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards." It shows as ONE FAQ answer on `/pricing` and in the llms files. Zero `$250` pitch on any hero, band, `/book` page, footer strip or CTA: `Book Your Discovery Call` is the only public entry door.
 - Zero per-minute cent numbers. Talk time is one shared meter, like an electric meter. No free trial, no dollar price on a custom dashboard.
 - **BILLING LAW (Shane, Dec 16–17 2026):** Day-1 Stripe card = One-Time Setup + `$497` Month 1 ONLY. `0` free minutes, `0` prepaid talk-time wallet, `0` deposit. Talk time bills post-paid off the meter. Never print or say a wallet, a deposit or free minutes.
 - Front and center: **"100% Done-For-You"** and **"Built on Enterprise-Grade Voice Infrastructure"**.
@@ -101,8 +101,8 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 
 - Vanilla HTML/CSS/JS only. No React, no Tailwind, no build system. Edit with `str_replace`, never a full-file rewrite.
 - Mobile-first: 390x844 fold check, 48px tap targets, zero sideways scroll, one URL with full phone and desktop parity.
-- Live 2027 pages: full-bleed solid bands, 0px blur, one signature palette per site, never crossed (AVA vermilion · AI Chauffeur forged gold · AI100X cobalt). Hex values and contrast floors are in the detail file and project memory.
-- Live roots since Dec 15 2026: `/` and `ai100x/` are the done-for-you pages. Root assets mirror the `/preview-simple/` copies: change both together. Root copy changes redo `llms.txt` and `llms-full.txt`.
+- Live 2027 pages: full-bleed solid bands, 0px blur, one signature palette per site, never crossed (AVA vermilion · AI Chauffeur forged gold · AI100X cobalt). **Homepages (Shane, Dec 21 2026, BOX-001):** soft pills, tonal 1px cards with zero drop shadows, text-message bubbles with `+` pill drawers, fewer than 60 visible words per band, ONE focal aurora light per screen (`aurora-2027.css` + `aurora-governor.js`), nothing else loops. Hex values and contrast floors are in the detail file and project memory.
+- Live roots since Dec 15 2026: `/` and `ai100x/` are the done-for-you pages. Since Dec 21 2026 the three homepages share `home-screen1-2027.css/js`, `aurora-2027.css`, `aurora-governor.js` and `tm-cards-2027.css` (three copies: `assets/`, `ai100x/assets/`, aichauffeur `assets/`: change all three together); `/preview-simple/` keeps the Dec 20 look. Root copy changes redo `llms.txt` and `llms-full.txt`.
 - Nav, footer and the price strip are stamp-owned (`tools/stamp.py`). Run the stamp tool only when the task names it.
 - Grade 5 to 7 reading level. Orphan fixes are CSS only, never `&nbsp;`.
 - aichauffeur.ai is its own repo (`shanehandel-504/aichauffeur`) with its own `CLAUDE.md`. Never cross brand tokens or phone numbers.

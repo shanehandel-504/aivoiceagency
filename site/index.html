@@ -474,15 +474,6 @@ html[data-finish="slate"],html[data-finish="obsidian"]{--acc-t:var(--acc-d,#5EE3
       <div class="brands" id="brands" role="group" aria-labelledby="brands-label"></div>
       <p class="site-note" id="dom-note" aria-live="polite">Checking .com names now…</p>
     </div>
-    <div class="frow">
-      <span class="top-label" id="finish-label">TAP A COLOR TO SWITCH THE WHOLE WEBSITE:</span>
-      <div class="finishes" role="group" aria-labelledby="finish-label">
-        <button type="button" class="fn light" data-finish-set="light" aria-pressed="true"><i aria-hidden="true"></i>Signature Light</button>
-        <button type="button" class="fn white" data-finish-set="white" aria-pressed="false"><i aria-hidden="true"></i>Pure White</button>
-        <button type="button" class="fn slate" data-finish-set="slate" aria-pressed="false"><i aria-hidden="true"></i>Layered Slate</button>
-        <button type="button" class="fn obsidian" data-finish-set="obsidian" aria-pressed="false"><i aria-hidden="true"></i>Obsidian</button>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -717,9 +708,6 @@ html[data-finish="slate"],html[data-finish="obsidian"]{--acc-t:var(--acc-d,#5EE3
     .then(finishNames)
     .catch(function(){ if (Object.keys(st).length) finishNames(); else { render(cands.slice(0, 5).map(function(c){ return [c[0], c[1], "idea"]; })); $("brands-label").textContent = "WEBSITE NAME IDEAS \u2014 TAP ANY NAME TO SWITCH THIS WEBSITE:"; domNote.textContent = "Name ideas shown. Tap any name to switch the website."; } });
 
-  var fbtns = document.querySelectorAll("[data-finish-set]");
-  function finish(f){ html.setAttribute("data-finish", f); each(fbtns, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-finish-set") === f ? "true" : "false"); }); }
-  each(fbtns, function(b){ b.addEventListener("click", function(){ finish(b.getAttribute("data-finish-set")); toast("✓ Switched to " + b.textContent.trim() + " colors — Tap ↑ to see top"); }); });
 })();
 </script>
 </body>

@@ -83,3 +83,7 @@ html[data-pp-brand="aic"] .pp-cta:hover{color:#fff}
 
 /* Dec 15 2026 contrast law: white on Vermilion is 4.22:1, so the AVA CTA fill is #C42A19 (5.69:1) */
 :root:not([data-pp-brand="aic"]):not([data-pp-brand="ai100x"]) .pp-cta{background:#C42A19;border-color:#C42A19}
+
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live check, a call) is left alone. */
+.pp-orb::before,.pp-orb::after{animation:none}
