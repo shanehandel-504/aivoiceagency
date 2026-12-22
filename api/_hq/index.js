@@ -259,10 +259,11 @@ async function handler(req, res, fetchImpl) {
     let body; try { body = await readJson(req, 2000); } catch (e) { return send(res, 400, { ok: false }); }
     return send(res, 200, await inbox.review(f, body || {}));
   }
-  if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save') {
+  if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save' || op === 'closer-deals') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
     if (op === 'closer-list') return send(res, 200, await closer.list(f));
+    if (op === 'closer-deals') return req.method === 'GET' ? send(res, 200, await closer.deals(f)) : send(res, 405, { ok: false });
     if (op === 'closer-get') return send(res, 200, await closer.get(f, new URL(req.url, 'https://x.local').searchParams.get('slug')));
     if (req.method !== 'POST') return send(res, 405, { ok: false });
     let body; try { body = await readJson(req, 40000); } catch (e) { return send(res, 400, { ok: false, msg: 'Notes are too long.' }); }
