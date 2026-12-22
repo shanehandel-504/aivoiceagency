@@ -31,6 +31,11 @@
 //     { state: "dialing", verified: false }: the page never shows a step nobody checked.
 //   - GET /api/callback?ctx=<token> checks a ctx token and answers its cleaned fields.
 // A status poll never places a call. Only a POST with consent can do that, and the page sends one POST per request.
+//   - Optional "consent_receipt" { v, at, call_text, followup, followup_text, page } (Dec 22 2026): the exact words of the two
+//     consent boxes as the visitor saw them. The endpoint stamps its own time, the seller name and the callback number from
+//     its own table (never from the page), the number, the page and a short visitor hash, passes the receipt on with the
+//     ring request, and saves one JSON file per request in the private store (consent/callback/<day>/...). A page that
+//     sends no receipt changes nothing: no file is written and nothing new is passed on.
 'use strict';
 
 const crypto = require('crypto');
@@ -42,6 +47,7 @@ const LINES = {
   ai100x: { line: '414-240-8930', tel: '+14142408930', name: 'our AI phone agent' },
   aic: { line: '(414) 775-0019', tel: '+14147750019', name: 'AI Chauffeur' }
 };
+const SELLERS = { ava: 'AI Voice Agency', ai100x: 'AI100X', aic: 'AI Chauffeur' };   // the seller a consent box names
 const DAY = 86400000;
 // Dec 15 2026 wave 2: with no CALLBACK_WEBHOOK_URL in the project, the ring goes to the live automation's public site lane.
 // No secret travels: the automation accepts that lane only with X-AVA-Lane + one of our 3 site Origins, and holds its own
@@ -124,6 +130,37 @@ function cleanCtx(raw, brand) {
     if (Object.keys(utm).length) out.utm = utm;
   }
   return out;
+}
+// ----- BOX-008 consent receipt: what the visitor ticked, when, and the exact words on the two boxes -----
+const BLOB_API = 'https://vercel.com/api/blob/';
+const blobToken = () => { const t = String(process.env.BLOB_READ_WRITE_TOKEN || '').trim(); return /^vercel_blob_rw_[A-Za-z0-9]+_/.test(t) ? t : ''; };
+const line = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+// Seller, callback number, time and phone come from this endpoint. Only the shown words, the page and the page's own clock come from the page.
+function cleanReceipt(raw, o) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const atPage = line(raw.at, 30);
+  return { id: crypto.randomBytes(8).toString('hex'), version: word(raw.v, 24) || 'unversioned', at: new Date().toISOString(),
+    at_page: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/.test(atPage) ? atPage : '',
+    brand: o.brand, seller: SELLERS[o.brand], callback_number: o.line, phone: o.phone,
+    consent_call: true, consent_call_text: line(raw.call_text, 260),
+    consent_followup: o.followup === true, consent_followup_text: line(raw.followup_text, 260),
+    page: line(raw.page, 160), source_domain: o.source_domain, visitor: o.visitor, user_agent: line(o.ua, 160) };
+}
+// One small JSON file per request in the private store. A miss never blocks or changes the demo call.
+async function saveReceipt(rc, fetchImpl) {
+  const t = blobToken();
+  if (!t || !rc) return false;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 4000) : null;
+  try {
+    const path = 'consent/callback/' + rc.at.slice(0, 10) + '/' + rc.at.replace(/\D/g, '') + '-' + rc.id + '.json';
+    const r = await fetchImpl(BLOB_API + '?' + new URLSearchParams({ pathname: path }).toString(), {
+      method: 'PUT', body: JSON.stringify(rc), signal: ctl ? ctl.signal : undefined,
+      headers: { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': t.split('_')[3] || '', 'x-vercel-blob-access': 'private',
+        'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '60' }
+    });
+    return !!(r && r.ok);
+  } catch (e) { return false; } finally { if (timer) clearTimeout(timer); }
 }
 const LANE_STATES = { registered: 'dialing', dialing: 'dialing', ringing: 'ringing', ongoing: 'connected', connected: 'connected',
   ended: 'ended', not_connected: 'unreached', error: 'unreached' };
@@ -246,7 +283,11 @@ async function handler(req, res) {
     if (body.question) payload.question = txt(body.question, 300);
     if (typeof body.consent_followup === 'boolean') payload.followup_consent = body.consent_followup;
     if (ctx) payload.ctx = ctx;
-    const ok = await handOff(url, payload, module.exports._fetch || fetch, process.env.CALLBACK_WEBHOOK_SECRET || '', origin);
+    const f = module.exports._fetch || fetch;
+    const receipt = cleanReceipt(body.consent_receipt, { brand, line: L.line, phone: p.e164, followup: body.consent_followup,
+      source_domain: payload.source_domain, visitor, ua: req.headers['user-agent'] });
+    if (receipt) payload.consent_receipt = receipt;
+    const [ok] = await Promise.all([handOff(url, payload, f, process.env.CALLBACK_WEBHOOK_SECRET || '', origin), saveReceipt(receipt, f)]);
     if (ok) return queued(ok.ref);
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');
@@ -255,5 +296,6 @@ async function handler(req, res) {
 module.exports = handler;
 module.exports.clean = clean;
 module.exports.cleanCtx = cleanCtx;
+module.exports.cleanReceipt = cleanReceipt;
 module.exports._tokens = { sign, unsign, seal, unseal };
 module.exports._fetch = null; // tests swap in a mock; never a real call in a test

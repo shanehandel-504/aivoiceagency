@@ -354,3 +354,11 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 [data-brand=aic] .sb .btn.go{--go-edge:#E8C27A}
 [data-brand=ai100x] .sb .btn.go{--go-edge:#9CC0FF}
 .t-graphite .tm-drawer{--quiet:#C9D0DB}
+/* fifth pass (live gate on 360-wide phones): a tighter first band under 375px */
+@media (max-width:374px){
+  .cl .hero{padding-top:16px;padding-bottom:20px}
+  .cl .hero .wrap{gap:12px}
+}
+/* Dec 22 2026 (9:42 PM brief): the AI Chauffeur closer runs dark end to end, with champagne and gold accents */
+[data-brand=aic].pc .first .tm-b.in b{color:#E8C27A}
+[data-brand=aic].pc .first .tm-b.out{background:#EFE8DA;border-color:#E8C27A;color:#0A0D12}
