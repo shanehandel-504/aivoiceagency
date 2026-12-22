@@ -108,7 +108,7 @@
     });
   }
   function lockNow() {
-    clearTok(); stopPulse(); stopInbox(); pauseAll();
+    clearTok(); stopPulse(); inboxOn = false; stopInbox(); pauseAll();
     ["pulse", "inbox", "videos", "calls", "builder", "closer"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
     CFG = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg("");
     showLock();
@@ -130,14 +130,14 @@
     pauseAll();
     if (!done[name]) { done[name] = true; RENDER[name]($("v-" + name)); }
     if (name === "pulse") startPulse(); else stopPulse();
-    if (name === "inbox") startInbox(); else stopInbox();
+    if (name === "inbox" && inboxTimer) loadInbox();   /* a fresh read on open; the 30-second Inbox poll below runs on every tab */
     if (name === "videos" && RENDER.videosWake) RENDER.videosWake();
   }
   function start(config) {
     CFG = config || {};
     $("lock").hidden = true; $("app").hidden = false;
     show((location.hash || "").replace("#", "") || "pulse");
-    loadInbox();
+    inboxOn = true; startInbox();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/hq/sw.js", { scope: "/hq/" }).catch(function () {});
   }
   function pauseAll() {
@@ -162,8 +162,8 @@
   var visitTimer = 0, seenRooms = null;
   function stopPulse() { clearInterval(pulseTimer); pulseTimer = 0; clearInterval(visitTimer); visitTimer = 0; }
   function startPulse() {
-    stopPulse(); loadPulse(); loadVisits(); loadChecks(); loadInbox();
-    pulseTimer = setInterval(function () { if (!document.hidden) { loadPulse(); loadChecks(); loadInbox(); } }, 60000);
+    stopPulse(); loadPulse(); loadVisits(); loadChecks();
+    pulseTimer = setInterval(function () { if (!document.hidden) { loadPulse(); loadChecks(); } }, 60000);
     visitTimer = setInterval(function () { if (!document.hidden) loadVisits(); }, 20000);
   }
   /* ---------- Pulse · LIVE VISITOR & ROOM OPENS (first-party, /api/hq?op=visits) ---------- */
@@ -350,12 +350,17 @@
 
   /* ---------- 2 · Inbox / Drafts (Dec 20 2026, /api/hq?op=responder-feed) ----------
      Staged AI replies and Gmail drafts. Nothing here sends: copy the reply, or open the thread and send it yourself. */
-  var inboxTimer = 0;
-  var CH = { SMS: "Text", WHATSAPP: "WhatsApp", IG_DM: "Instagram DM", FB_DM: "Facebook DM", GBP: "Google Profile", FORM: "Site form", EMAIL: "Email" };
+  var inboxTimer = 0, inboxOn = false;
+  var CH = { SMS: "Text", WHATSAPP: "WhatsApp", IG_DM: "Instagram DM", FB_DM: "Facebook DM", GBP: "Google Profile", FORM: "Site form", EMAIL: "Email", UNKNOWN: "Unknown channel" };
   var BN = { ava: "AI Voice Agency", aic: "AI Chauffeur", ai100x: "AI100X" };
   var KN = { SALES_OR_DEMO_INQUIRY: "Sales or demo inquiry", WARM_PROSPECT_OR_PARTNER: "Warm prospect or partner", OTHER_HUMAN_NOTE: "Personal note" };
+  /* One Inbox poll for the whole app (BOX-008): every 30 seconds on every tab, Pulse included, so the badge and the Pulse line
+     stay fresh. It stops while the page is hidden and starts again when you come back. startInbox always clears the old
+     timer first, so there is never more than one. */
   function stopInbox() { clearInterval(inboxTimer); inboxTimer = 0; }
-  function startInbox() { stopInbox(); loadInbox(); inboxTimer = setInterval(function () { if (!document.hidden) loadInbox(); }, 30000); }
+  function startInbox() { stopInbox(); if (!inboxOn || document.hidden) return; loadInbox(); inboxTimer = setInterval(loadInbox, 30000); }
+  document.addEventListener("visibilitychange", startInbox);
+  function pauseClock(ms) { return new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); }
   function inboxCount(c) {
     var n = (c.needs || 0) + (c.staged || 0) + (c.gmail || 0), b = $("tab-inbox-n"), s = $("pz-inbox-sub");
     if (b) { b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n); b.setAttribute("aria-label", n + " waiting"); }
@@ -367,6 +372,9 @@
       h("div", { class: "rowhead" }, [h("h3", { text: BN[x.brand] + " · " + (CH[x.channel] || x.channel), translate: "no" }), x.needs && !gm ? pill("bad", "Needs you") : pill("ok", gm ? "Gmail draft ready" : "Staged reply")]),
       h("p", { class: "sub", text: vclock(x.at) + " · " + (gm ? (KN[x.route] || "Email") : x.route === "escalate" ? "Why: " + x.why : "Answer: " + x.why) + (x.test ? " · TEST" : "") })
     ];
+    /* The 24-hour AI pause shows only while it runs. After its end time the chip is gone on the next read. */
+    if (x.pausedUntil > Date.now()) kids.push(h("p", { class: "sub" }, [pill("warn", "AI paused until " + pauseClock(x.pausedUntil))]));
+    if (x.channel === "UNKNOWN") kids.push(h("p", { class: "sub", text: "The sender did not name the channel. Open the thread and answer by hand." }));
     if (x.inbound) kids.push(h("p", { class: "lbl", text: "They wrote" }), h("p", { class: "ibtext", text: x.inbound }));
     if (x.reply) kids.push(h("p", { class: "lbl", text: gm ? "Draft in Gmail" : "Drafted reply" }), h("p", { class: "ibtext ibreply", text: x.reply }));
     else if (x.owner) kids.push(h("p", { class: "ibtext ibreply", text: x.owner }));

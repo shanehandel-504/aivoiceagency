@@ -17,6 +17,20 @@ const IP='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile',PC='Moz
   await V.record(null,fakeReq(PC,'Milwaukee'),{e:'enter',id:'seed0000land',p:'/for/landjet',h:'aivoiceagency.ai'},'b');
   await V.record(null,fakeReq(PC,'Milwaukee'),{e:'exit',id:'seed0000land',p:'/for/landjet',s:142},'b');
   await V.record(null,fakeReq(IP,'West Bend'),{e:'enter',id:'seed0000pric',p:'/pricing',h:'aivoiceagency.ai',r:'https://www.google.com/'},'c');})();
+// Seed the Inbox feed (memory only, no store token here). The feed key is made fresh on every start and never leaves this process.
+// Five cards: a text reply, a site form in the router's own field names, a card whose sender named no known channel,
+// an escalated card that carries a running 24-hour AI pause, and a Gmail draft. Nothing here sends anything.
+const IB=require(ROOT+'/api/_hq/inbox.js');
+const FEEDKEY=require('crypto').randomBytes(24).toString('hex');process.env.HQ_FEED_SECRET=FEEDKEY;
+const noNet=async()=>{throw new Error('gate: no outside calls')};
+(async()=>{const rq={headers:{'x-hq-responder-secret':FEEDKEY}},t=Date.now();
+  for(const c of [
+    {at:t-50000,kind:'gmail-draft',route:'SALES_OR_DEMO_INQUIRY',brand:'ava',inbound:'Can we talk this week about the phones at our two shops?',reply:'Thanks for reaching out. Here is the link to pick a time for your AVA Discovery Call.'},
+    {at:t-40000,channel:'sms',brand:'ava',route:'answer',why:'price',inbound:'How much is it a month?',reply:'It is $497/month + talk time. Month to month. Want a time for an AVA Discovery Call?',contact_id:'gateContact01'},
+    {at:t-30000,form_text:'We run three locations and miss calls at lunch.',ctx_id:'ctx_gate.form:01',brand:'AI100X',route:'book',why:'ready',reply:'Happy to help. Pick a time for your AVA Discovery Call and we will map your phones.'},
+    {at:t-20000,channel:'carrier pigeon',brand:'aichauffeur.ai',route:'answer',why:'hours',inbound:'Do you cover airport runs at night?',reply:'Yes. The AI phone agent answers day and night and books the ride.'},
+    {at:t-10000,channel:'TYPE_SMS',brand:'ava',route:'escalate',why:'asked for the owner',needs_shane:true,inbound:'Please have the owner call me today.',owner_alert:'Asked for a call back today.',contactId:'gateContact02',ai_paused_until:new Date(t+6*3600*1000).toISOString()}
+  ])await IB.ingest(noNet,rq,c,'gate');})();
 const analytics=require(ROOT+'/api/analytics.js');
 const T={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.svg':'image/svg+xml','.pdf':'application/pdf','.jpg':'image/jpeg','.webp':'image/webp'};
 http.createServer((req,res)=>{

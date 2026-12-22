@@ -24,7 +24,7 @@ for(const [name,vp,mob] of [['390',{width:390,height:844},true],['1440',{width:1
   for(const d of PIN)await p.locator(`#pad [data-k="${d}"]`).click();
   await p.waitForSelector('#app:not([hidden])',{timeout:8000});await p.waitForTimeout(1500);
   r.tabs={};
-  for(const t of ['pulse','videos','calls','builder','closer']){
+  for(const t of ['pulse','inbox','videos','calls','builder','closer']){
     await p.locator(`#tabbar [data-tab="${t}"]`).click();await p.waitForTimeout(1800);
     const m=await p.evaluate((t)=>{const v=document.getElementById('v-'+t);const de=document.documentElement;
       const over=[];document.querySelectorAll('#app *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>innerWidth+1||r.left<-1)){const sc=e.closest('.reel,.vgrid');if(!sc)over.push((e.className||e.tagName)+':'+Math.round(r.left)+'-'+Math.round(r.right))}});
@@ -33,6 +33,12 @@ for(const [name,vp,mob] of [['390',{width:390,height:844},true],['1440',{width:1
     m.contrast=await p.evaluate(CONTRAST);r.tabs[t]=m;
     await p.screenshot({path:`${OUT}/hq-${name}-${t}.png`});
   }
+  // Inbox (BOX-008): the seeded cards, the running AI pause chip, the plain "unknown channel" card and the tab badge
+  await p.locator('#tabbar [data-tab="inbox"]').click();await p.waitForTimeout(700);
+  r.inbox=await p.evaluate(()=>({cards:document.querySelectorAll('#v-inbox .ibcard').length,heads:[...document.querySelectorAll('#v-inbox .ibcard h3')].map(x=>x.textContent),
+    needs:document.querySelectorAll('#v-inbox .ibcard.needs').length,paused:[...document.querySelectorAll('#v-inbox .ibcard .pill.warn')].map(x=>x.textContent),
+    unknownLines:[...document.querySelectorAll('#v-inbox .ibcard p.sub')].filter(x=>/did not name the channel/.test(x.textContent)).length,
+    badge:(document.getElementById('tab-inbox-n')||{}).textContent,mode:(document.getElementById('ib-mode')||{}).textContent}));
   // builder flow
   await p.locator('#tabbar [data-tab="builder"]').click();
   await p.locator('#lb-say').fill('Apex Roofing in Phoenix');await p.locator('#lb-go').click();await p.waitForTimeout(1200);
@@ -59,8 +65,32 @@ for(const [name,vp,mob] of [['390',{width:390,height:844},true],['1440',{width:1
   // lock
   await p.locator('#lock-btn').click();await p.waitForTimeout(400);
   r.locked=await p.locator('#lock').isVisible();r.blankAfterLock=await p.evaluate(()=>[...document.querySelectorAll('#views section')].every(s=>!s.children.length)&&!localStorage.getItem('avahq.t')&&!sessionStorage.getItem('avahq.t'));
+  // Inbox poll (BOX-008): one 30-second read on every tab, none while the page is hidden, never two timers. Own page, stopped clock.
+  {const c2=await b.newContext({viewport:vp,deviceScaleFactor:mob?2:1,isMobile:mob,hasTouch:mob});const q=await c2.newPage();let feeds=0;
+    q.on('console',m=>{if(m.type()==='error')errs.push('POLL '+m.text())});q.on('pageerror',e=>errs.push('POLL PAGEERR '+e.message));
+    q.on('request',x=>{if(x.url().includes('op=responder-feed'))feeds++});
+    await q.clock.install();
+    await q.goto(BASE+'/hq/',{waitUntil:'networkidle'});
+    for(const d of PIN)await q.locator(`#pad [data-k="${d}"]`).click();
+    await q.waitForSelector('#app:not([hidden])',{timeout:8000});await q.waitForTimeout(800);
+    await q.clock.pauseAt(new Date(Date.now()+1000));
+    const step=async(ms)=>{const n=feeds;if(ms)await q.clock.runFor(ms);await q.waitForTimeout(250);return feeds-n};
+    const tab=async(t)=>{const n=feeds;await q.locator(`#tabbar [data-tab="${t}"]`).click();await q.waitForTimeout(250);return feeds-n};
+    const hide=async(v)=>{const n=feeds;await q.evaluate((v)=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v?'hidden':'visible'});document.dispatchEvent(new Event('visibilitychange'))},v);await q.waitForTimeout(250);return feeds-n};
+    const P=r.poll={atUnlock:feeds};                       // 1 · the first read
+    P.pulse30=await step(30000);                           // 1 · Pulse keeps the poll
+    P.openCloser=await tab('closer');P.closer30=await step(30000);   // 0 then 1
+    let sw=0;for(const t of ['pulse','videos','calls','builder','closer','pulse','builder'])sw+=await tab(t);
+    P.tabSwitches=sw;P.afterSwitch60=await step(60000);    // 0 then 2 · still one timer
+    P.onHide=await hide(true);P.hidden120=await step(120000);        // 0 then 0 · quiet while hidden
+    P.onShow=await hide(false);P.shown60=await step(60000);          // 1 then 2 · back with one timer
+    P.openInbox=await tab('inbox');P.inbox30=await step(30000);      // 1 (a fresh read on open) then 1
+    await q.locator('#lock-btn').click();await q.waitForTimeout(250);P.locked60=await step(60000);   // 0 · locked means no reads
+    const want={atUnlock:1,pulse30:1,openCloser:0,closer30:1,tabSwitches:0,afterSwitch60:2,onHide:0,hidden120:0,onShow:1,shown60:2,openInbox:1,inbox30:1,locked60:0};
+    P.pass=Object.keys(want).every(k=>P[k]===want[k]);if(!P.pass){P.want=want;fail++;}
+    await c2.close();}
   r.errors=errs;
   for(const a of ['/hq/manifest.webmanifest','/hq/icon-180.png','/hq/icon-192.png','/hq/icon-512.png','/hq/icon-512-maskable.png','/hq/hq-app.css','/hq/hq-app.js','/hq/sw.js']){const x=await ctx.request.get(BASE+a);(r.assets=r.assets||{})[a]=x.status()}
   await ctx.close();
 }
-await b.close();console.log(JSON.stringify(res,null,1));})().catch(e=>{console.error('GATE CRASH',e);process.exit(1)});
+await b.close();console.log(JSON.stringify(res,null,1));if(fail){console.error('GATE FAIL · Inbox poll');process.exit(1);}})().catch(e=>{console.error('GATE CRASH',e);process.exit(1)});
