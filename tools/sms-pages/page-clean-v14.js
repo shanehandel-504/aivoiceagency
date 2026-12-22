@@ -4,6 +4,8 @@
 // Every value from a call is escaped or set as JSON. Text goes in by one split pass over the shell, never by a replace string.
 // ?view=email is returned untouched. If anything here fails, the page is built again from the recording alone, and only then
 // does the older page go out, so a caller always gets a page.
+// Dec 22 overnight brief: the second bubble says what really happened on this call: the booked time, the quote, the after-call record,
+// the topics the agent covered in its own words, or the call's real length. Nothing is guessed.
 // Built by tools/sms-pages/build-v14.mjs: __SITE__, __CORE__, __AICF__ and __SHELLS__ are filled in there.
 const SITE = '__SITE__';
 const CORE = __CORE__;
@@ -48,6 +50,44 @@ const NOPE_I = new RegExp(['chatgpt', 'perplexity', 'retell', 'tell-1', 'n8n', '
 const CENTS = /(?:\d+(?:\.\d+)?\s*(?:¢|cents?\b)|\$0?\.\d{2,3})(?:\s*(?:\/|per|a|each)\s*(?:min|minute))?|(?:\/|per )min(?:ute)?\b/i;
 const field = (v) => { const s = hide(str(v)).replace(/\s+/g, ' ').trim(); return !s || NOPE.test(s) || NOPE_I.test(s) || CENTS.test(s) ? '' : s.slice(0, 600); };
 
+// ---- what really happened on the call ----
+const wc = (v) => { const t = String(v || '').trim(); return t ? t.split(/\s+/).length : 0; };
+const up = (v) => v.charAt(0).toUpperCase() + v.slice(1);
+const listOf = (L) => L.length < 2 ? (L[0] || '') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
+// the after-call record speaks about "the caller". This page speaks to the caller.
+const toYou = (v) => v.replace(/\b[Tt]he caller's\b/g, 'your').replace(/\b[Tt]he caller was\b/g, 'you were').replace(/\b[Tt]he caller is\b/g, 'you are').replace(/\b[Tt]he caller has\b/g, 'you have').replace(/\b[Tt]he caller\b/g, 'you')
+  .replace(/\btheir\b/g, 'your').replace(/\bthey\b/g, 'you').replace(/\bthem\b/g, 'you');
+const THIRD = /\b(?:he|she|his|hers|her|him)\b/i;
+const sayAsked = (v) => {
+  if (!v || THIRD.test(v)) return '';
+  const m = /^(?:The caller|Caller|[A-Z][a-z]+)(?:, [^,]{1,40},)? (?:asked|inquired|enquired) about (.{4,})$/.exec(v); if (m) return up(toYou(m[1]));
+  return /^The caller\b/.test(v) ? up(toYou(v)) : v;
+};
+const sayDid = (v, agent) => {
+  if (!v || THIRD.test(v) || v.indexOf(agent + ' ') !== 0) return '';
+  return up(toYou(v.slice(agent.length + 1)));
+};
+// [words on the page, what the agent said, what the caller asked]. A topic counts only when the agent spoke about it after the caller did.
+const TOPICS = [
+  ['price', /\$\s?\d{3}|\bfour (?:hundred (?:and )?)?ninety[- ]seven\b|\bmonth[- ]to[- ]month\b|\btalk time\b|\ba month\b/i, /\b(?:price|pricing|costs?|how much|charges?|fees?|monthly|a month)\b/i],
+  SITE === 'aic' ? ['rate quotes', /\brate sheets?\b|\bquot(?:e|es|ed|ing)\b/i, /\b(?:quot(?:e|es|ing)|rates?|rate sheets?)\b/i] : ['booking', /\b(?:calendars?|appointments?|book(?:s|ed|ing)?|open times?|schedul(?:e|es|ing))\b/i, /\b(?:calendars?|appointments?|book(?:s|ed|ing)?|schedul(?:e|es|ing))\b/i],
+  SITE === 'aic' ? ['reservations', /\breservations?\b|\bbook(?:s|ed|ing)? (?:the |your |a )?(?:rides?|trips?|runs?)\b/i, /\b(?:reservations?|book(?:s|ing)?)\b/i] : ['your locations', /\b(?:locations?|branch(?:es)?|offices|clinics|shops|stores)\b/i, /\b(?:locations?|branch(?:es)?|offices|clinics|shops|stores)\b/i],
+  ['Live Transfer', /\btransfer(?:s|red|ring)?\b|\bput (?:you|them|callers?|the caller) through\b/i, /\b(?:transfer(?:s|red|ring)?|real person|human|talk to (?:me|us|someone|my team))\b/i],
+  ['your phone number', /\b(?:keep|existing|same|current|own)\b[^.?!]{0,24}\bnumbers?\b|\bforward(?:s|ing)?\b[^.?!]{0,20}\b(?:calls?|line|number)\b/i, /\b(?:my|our|same|existing|current|own|new)\b[^.?!]{0,18}\bnumbers?\b|\bforward/i],
+  ['your software', SITE === 'aic' ? /\b(?:limo\s+anywhere|book\s+rides\s+online|fast\s?trak|limo\s?express|moovs|livery\s+coach|(?:reservation|dispatch)[a-z ]{0,14} software)\b/i : /\b(?:google\s+calendar|service\s?titan|jobber|house\s?call\s+pro|hub\s?spot|your software)\b/i, SITE === 'aic' ? /\b(?:limo\s+anywhere|book\s+rides\s+online|fast\s?trak|limo\s?express|moovs|livery\s+coach|software)\b/i : /\b(?:google\s+calendar|service\s?titan|jobber|house\s?call\s+pro|hub\s?spot|software)\b/i],
+  ['after-hours calls', /\bafter[- ]hours\b|\bovernight\b|\bmissed calls?\b|\boverflow\b|\bat night\b/i, /\bafter[- ]hours\b|\bnights?\b|\bweekends?\b|\bmiss(?:ed|ing)?\b[^.?!]{0,12}\bcalls?\b|\boverflow\b/i],
+  ['languages', /\b(?:spanish|languages?|bilingual)\b/i, /\b(?:spanish|languages?|bilingual)\b/i]
+];
+const outcome = (turns, secs, room) => {
+  const first = turns.findIndex((t) => t[0] === 'c'); if (turns.some((t) => t[0] === 'o')) return '';   // a Live Transfer has its own line
+  if (first >= 0) {
+    const agent = turns.slice(first + 1).filter((t) => t[0] === 'a').map((t) => t[1]).join(' \n '), caller = turns.filter((t) => t[0] === 'c').map((t) => t[1]).join(' \n ');
+    const told = TOPICS.filter((t) => t[1].test(agent)), asked = told.filter((t) => t[2].test(caller)), use = (asked.length ? asked : told).map((t) => t[0]);
+    for (let n = Math.min(3, use.length); n > 0; n--) { const v = (asked.length ? 'Answered your questions on ' : 'Went over ') + listOf(use.slice(0, n)) + (asked.length ? '' : ' with you'); if (wc(v) <= room) return v; }
+  }
+  return turns.length && secs >= 1 ? 'Answered your ' + CORE.mmss(Math.round(secs)) + ' call and saved every word' : '';
+};
+
 // ---- the whole call record, read once ----
 const read = (full) => {
   const tj = full ? parse(row.ticket_json, {}) : {}, trip = tj.trip && typeof tj.trip === 'object' ? tj.trip : {}, q = tj.quote && typeof tj.quote === 'object' ? tj.quote : {};
@@ -63,12 +103,13 @@ const read = (full) => {
   const pick = (k) => { const v = tj[k] != null && tj[k] !== '' ? tj[k] : row[k]; return v; };
   const S = pick('summary') && typeof pick('summary') === 'object' ? pick('summary') : {}, summary = {};
   ['asked', 'happened', 'next'].forEach((k) => { const v = field(S[k]); if (v) summary[k] = v; });
+  const agentName = BRAND === 'aic' ? 'AI Chauffeur' : 'AVA';
+  if (summary.asked) { const v = sayAsked(summary.asked); if (v) summary.asked = v; else delete summary.asked; }
   const text = typeof pick('summary') === 'string' ? field(pick('summary')) : '';
 
-  const D = { intent: 'call', brand: BRAND, code: code, first: '', agent: BRAND === 'aic' ? 'AI Chauffeur' : 'AVA', transcript: turns, duration_s: secs };
+  const D = { intent: 'call', brand: BRAND, code: code, first: '', agent: BRAND === 'ai100x' ? 'AVA (AI100X Multi-Location Phone Room)' : agentName, transcript: turns, duration_s: secs };
   const who = str(tj.caller_first_name || tj.caller_name || row.caller_first_name || row.first_name).split(/\s+/)[0] || '';
   if (/^[A-Za-z\u00C0-\u024F'\-]{2,20}$/.test(who) && !/^(unknown|caller|guest|test|none|null|undefined|not|the|a|an|mr|mrs|ms|dr|there|wireless|anonymous|private)$/i.test(who)) D.first = who;
-  if (Object.keys(summary).length) D.summary = summary; else if (text) D.summary = text;
 
   // trip rows (AI Chauffeur only): real values, plain dates, and never a contact row
   const rows = []; let note = '';
@@ -81,23 +122,28 @@ const read = (full) => {
       const re = /<td[^>]*>\s*(Trip|Pickup|Drop-off|Dropoff|Airport|To|Date|Time|Passengers|Bags|Vehicle|Flight|Miles|Quote|Trip total|Total)\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/gi;
       for (let m = re.exec(html), n = 0; m && n < 40; m = re.exec(html), n++) { const k = m[1].toLowerCase(), v = zero(plainText(m[2])); if (v && !cell[k]) cell[k] = v; }
     }
-    const from = zero(trip.pickup || trip.airport) || cell.pickup || cell.airport || '', to = zero(trip.dest || trip.dropoff) || cell['drop-off'] || cell.dropoff || cell.to || '';
-    const total = Number(q.total) > 0 && (!q.status || q.status === 'OK') ? '$' + Number(q.total).toLocaleString('en-US') : (cell.quote || cell['trip total'] || cell.total || '');
+    // call_facts: both places, the riders and the price the rate tool ran, saved by the newer after-call flow. Older rows do not carry it.
+    const cf = tj.call_facts && typeof tj.call_facts === 'object' && !Array.isArray(tj.call_facts) ? tj.call_facts : {}, pair = !!(zero(cf.from) && zero(cf.to));
+    const from = pair ? zero(cf.from) : zero(trip.pickup || trip.airport) || cell.pickup || cell.airport || zero(cf.from), to = pair ? zero(cf.to) : zero(trip.dest || trip.dropoff) || cell['drop-off'] || cell.dropoff || cell.to || zero(cf.to);
+    const ran = /^\$[\d,]+(?:\.\d\d)?$/.test(str(cf.total)) && cf.quoted === true ? str(cf.total) : '', shortOf = pair ? zero(cf.short).split(/\s*(?:->|\u2192)\s*/) : [];
+    const spoken = Number(q.total) > 0 && (!q.status || q.status === 'OK') ? '$' + Number(q.total).toLocaleString('en-US') : (cell.quote || cell['trip total'] || cell.total || '');
+    const total = spoken || ran;
     const miles = Number(q.miles) > 0 ? String(Math.round(Number(q.miles) * 10) / 10) : (cell.miles || '');
     const kept = total && html.indexOf('with gratuity and fuel included') >= 0 && total.indexOf('gratuity') < 0 ? total + ' with gratuity and fuel included' : total;
     const add = (l, v) => { if (v) rows.push([l, v]); };
-    if (from || to || total) {
-      add(trip.airport && !trip.pickup || !trip.pickup && !cell.pickup && cell.airport ? 'Airport' : 'Pickup', from); add('Drop-off', to);
+    if (from || to || total || ['date', 'time', 'vehicle', 'flight'].filter((k) => zero(trip[k])).length > 1) {
+      add(!pair && from && (trip.airport && !trip.pickup || !trip.pickup && !cell.pickup && cell.airport) ? 'Airport' : 'Pickup', from); add('Drop-off', to);
       add('Date', zero(trip.date) ? AICF.date(zero(trip.date), ctx) : cell.date); add('Time', zero(trip.time) ? AICF.time(zero(trip.time)) : cell.time);
-      add('Passengers', zero(trip.pax) || cell.passengers); add('Bags', zero(trip.bags) || cell.bags); add('Vehicle', zero(trip.vehicle || q.vehicle) || cell.vehicle);
+      add('Passengers', zero(trip.pax) || cell.passengers || zero(Number(cf.pax) > 0 ? cf.pax : '')); add('Bags', zero(trip.bags) || cell.bags); add('Vehicle', zero(trip.vehicle || q.vehicle) || cell.vehicle || up(zero(cf.vehicle)));
       add('Flight', zero(trip.flight) || cell.flight); add('Miles', miles); add('Quote', kept);
       if (total && (tj.sample === true || html.indexOf('demo rate card') >= 0)) note = 'This price uses AI Chauffeur\u2019s demo rate card. Set up for your company, it quotes your rates.';
     }
     // the bubble keeps the place names short, the details pill keeps them whole
     const words = (from + ' ' + to).trim().split(/\s+/).length;
-    if (from) D.from = from; if (to) D.to = words > 6 ? (to.replace(/,? in [A-Z][\w. ]+$/, '') || to) : to; if (miles) D.miles = miles; if (total) D.total = (/\$[\d,]+(?:\.\d\d)?/.exec(total) || [total])[0];
+    if (shortOf.length === 2 && shortOf[0] && shortOf[1]) { D.from = shortOf[0]; D.to = shortOf[1]; } else { if (from) D.from = from; if (to) D.to = words > 6 ? (to.replace(/,? in [A-Z][\w. ]+$/, '') || to) : to; } if (miles) D.miles = miles; if (total) D.total = (/\$[\d,]+(?:\.\d\d)?/.exec(total) || [total])[0];
     D.intent = tj.booked === true ? 'booked' : (tj.sample === true || tj.kind === 'trip' || D.total) ? 'quote' : 'call';
     if (D.intent === 'quote' && !from && !to && !total) D.intent = 'call';
+    if (D.total && !spoken) D.ran = true;   // the price was worked out on the call, and the record does not say the caller heard it
   }
   const isTrip = !!(D.from || D.to);
   let booked = String(pick('booking_status') || '').toLowerCase() === 'booked';
@@ -105,6 +151,7 @@ const read = (full) => {
   else { booked = booked || tj.booked === true || !!str(row.booked_at); D.intent = booked ? 'booked' : BRAND === 'ai100x' ? 'plan' : 'call'; }
   if (booked) D.booking_status = 'booked';
   const when = field(tj.booked_when || row.booked_when).split(' · ').join(', ').replace(/ Central( Time)?$/, ' CT'); if (booked && when) D.booked = when;
+  if (booked && !when) { const t = DateTime.fromISO(str(tj.booked_iso), { zone: 'America/Chicago' }); if (str(tj.booked_iso) && t.isValid) D.booked = t.toFormat('ccc, LLL d, h:mm a') + ' CT'; }
   const link = CORE.ownUrl(pick('booking_url')); if (link) D.booking_url = link;
   const chip = str(pick('chip')).toLowerCase(); if (/^[a-z0-9][a-z0-9-]{0,39}$/.test(chip)) D.chip = chip;
   ['caller_business_name', 'caller_industry', 'caller_city', 'unit_or_location_count', 'google_check_summary', 'booked_time_ct'].forEach((k) => { const v = field(pick(k)); if (v) D[k] = v; });
@@ -112,6 +159,13 @@ const read = (full) => {
   const mv = pick('recommended_3_moves');
   if (Array.isArray(mv)) { const L = mv.map((m) => m && typeof m === 'object' ? { title: field(m.title), detail: field(m.detail || m.text) } : field(m)).filter((m) => m && (typeof m === 'string' || m.title)); if (L.length) D.recommended_3_moves = L; }
   else if (typeof mv === 'string') { const t = mv.split(/\r?\n/).map(field).filter(Boolean).join('\n'); if (t) D.recommended_3_moves = t; }
+  // the second bubble: a booking, then a quote, then the after-call record, then what the agent covered, then the call's length
+  const lead = CORE.facts(BRAND, D).lead, room = 11 - (lead ? Math.ceil(lead.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length / 3) : 0) - (rows.length > 1 ? 1 : 0);
+  const said = sayDid(summary.happened, agentName), money = D.total || ''; delete summary.happened;
+  if (booked) { summary.happened = money ? (D.ran ? 'Ran your quote: ' + money + '. Booked your call.' : 'Quoted ' + money + ' and booked your Discovery Call') : D.booked ? 'Booked your call for ' + D.booked : 'Booked your Discovery Call'; }
+  else if (D.ran) summary.happened = 'Ran your quote: ' + money;
+  else if (D.intent === 'call' || D.intent === 'plan') { const v = said && wc(said) <= room ? said : outcome(turns, secs, room) || (said ? CORE.clip(said, room) : ''); if (v) summary.happened = v; }
+  if (Object.keys(summary).length) D.summary = summary; if (!summary.happened && text) D.summary = Object.assign({}, summary, { happened: text });
   return { D: D, rec: rec, secs: secs, rows: rows, note: note };
 };
 
