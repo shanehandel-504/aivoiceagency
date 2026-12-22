@@ -1,0 +1,49 @@
+/* AVA HQ · Scope of Work form + one-page print (BOX-018, Dec 22 2026). The launchpad file carries this same sheet.
+   On screen it borrows the page's own colors. On paper it is black on white, one US Letter page. */
+.sow{--s-in:var(--bg,#F7F8FA);--s-ink:var(--text,#14161C);--s-mute:var(--mute,#4A5262);--s-line:var(--line,#D5DBE5);display:grid;gap:12px;min-width:0}
+.sow-form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.sow-f{display:grid;gap:6px;min-width:0}
+.sow-f label{font-weight:700;font-size:15px}
+.sow-f input,.sow-f select{width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:2px solid var(--s-line);background:var(--s-in);color:var(--s-ink);font:inherit;font-size:17px}
+.sow-f input::placeholder{color:var(--s-mute);opacity:1}
+.sow-c,.sow-w{grid-column:1/-1}
+.sow-c{display:flex;align-items:center;gap:12px;min-height:48px}
+.sow-c input{width:26px;height:26px;min-height:0;padding:0;flex:none;accent-color:currentColor}
+.sow-c label{flex:1;min-height:48px;display:flex;align-items:center;font-weight:600}
+.sow-due{margin:0;font-weight:700;font-size:17px}
+.sow-warn{margin:0;font-weight:700}
+.sow-btns{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.sow-form{grid-template-columns:repeat(2,minmax(0,1fr))}.sow-btns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#sow-sheet{display:none}
+@page{size:8.5in 11in;margin:.45in .55in}
+@media print{
+  html.sow-print,html.sow-print body{display:block!important;position:static!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#FFFFFF!important;margin:0!important;padding:0!important}
+  html.sow-print body>*:not(#sow-sheet){display:none!important}
+  html.sow-print #sow-sheet{display:block}
+}
+.sow-paper{color:#000000;background:#FFFFFF;font:8.8pt/1.27 "Geist","Helvetica Neue",Helvetica,Arial,sans-serif}
+.sow-paper h1,.sow-paper h2,.sow-paper p,.sow-paper ol{margin:0;padding:0;color:#000000;letter-spacing:0;max-width:none}
+.sow-paper header{border-bottom:1.5pt solid #000000;padding-bottom:4pt;margin-bottom:6pt}
+.sow-paper h1{font-size:17pt;line-height:1.1;font-weight:800}
+.sow-paper header p{font-size:8.6pt}
+.sow-head{display:grid;grid-template-columns:1fr 1fr;gap:3pt 14pt;margin-bottom:4pt}
+.sow-head p{line-height:1.5}
+.sow-head .wide{grid-column:1/-1}
+.sow-fill{display:flex;gap:.35em;align-items:baseline}
+.sow-fill .sow-gap{flex:1}
+.sow-fill>b{flex:none;white-space:nowrap}
+.sow-secs{list-style:none;counter-reset:s}
+.sow-secs li{counter-increment:s;padding:3.2pt 0 0;break-inside:avoid}
+.sow-secs h2{font-size:9.6pt;line-height:1.3;font-weight:800;display:flex}
+.sow-secs h2::before{content:counter(s) " · ";white-space:pre}
+.sow-ini{margin-left:auto;font-weight:600;font-size:8.8pt;white-space:nowrap}
+.sow-ini .sow-gap{min-width:5em}
+.sow-paper p{overflow-wrap:anywhere}
+.sow-val{font-weight:700}
+.sow-gap{display:inline-block;border-bottom:.7pt solid #000000;height:1.05em;vertical-align:baseline}
+.sow-tick{display:inline-block;width:8pt;height:8pt;border:.9pt solid #000000;vertical-align:-1pt;margin-left:6pt;position:relative}
+.sow-tick:first-child{margin-left:0}
+.sow-tick.on::after{content:"X";position:absolute;inset:0;font:800 8pt/7pt Arial,sans-serif;text-align:center}
+.sow-signs{display:grid;grid-template-columns:2.4fr 2fr 1fr;gap:17pt 14pt;margin-top:18pt}
+.sow-signs p{border-top:.8pt solid #000000;padding-top:2pt;font-size:8.4pt}
+.sow-signs .wide{grid-column:span 2}

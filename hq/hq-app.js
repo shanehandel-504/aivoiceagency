@@ -108,7 +108,7 @@
     });
   }
   function lockNow() {
-    clearTok(); stopPulse(); inboxOn = false; stopInbox(); pauseAll();
+    clearTok(); stopPulse(); inboxOn = false; stopInbox(); pauseAll(); if (window.SOW) window.SOW.clear();
     ["pulse", "inbox", "videos", "calls", "builder", "closer"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
     CFG = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg("");
     showLock();
@@ -771,10 +771,37 @@
     return h("div", { class: "wrap cd-wrap" }, [box]);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && current === "closer" && RENDER.closerWake) RENDER.closerWake(); });
+  /* Day-1 cashier + Scope of Work v3 (BOX-018). The words and the status come from /api/hq; the form and the print page are hq-sow.js. Nothing typed is saved or sent. */
+  function cashierCard() {
+    var cash = h("div", { class: "grid cols", id: "cashier" }, [h("p", { class: "skel", text: "Loading…" })]), form = h("div", { class: "card sow", id: "scope-v3" }, [h("p", { class: "skel", text: "Loading…" })]);
+    function steps(l) {
+      return h("div", { class: "card cs-list" }, [h("h3", { text: l.t }), h("ol", null, (l.steps || []).map(function (x) { return h("li", { text: x }); }))]
+        .concat((l.links || []).length ? [h("div", { class: "cd-more" }, l.links.map(function (a) { return ext(h("a", { class: "btn", href: a[1], text: a[0] })); }))] : []));
+    }
+    function load() {
+      api("closer-scope").then(function (x) {
+        if (x.status !== 200 || !x.j.ok) return down(x.status === 401 ? "Lock, then enter your passcode again to see this." : "This did not load. Try again.");
+        var s = x.j.status; cash.textContent = ""; form.textContent = "";
+        if (s) {
+          cash.appendChild(h("div", { class: "card cs-top" }, [h("div", { class: "rowhead" }, [h("h3", { text: s.title }), h("span", { class: "pill " + s.s }, [h("i"), s.label])]), h("p", { text: s.lead })].concat(s.rows.map(function (r) {
+            return h("div", { class: "cs-row " + r.s }, [h("i", { "aria-hidden": "true" }), h("div", null, [h("b", { text: r.t }), h("p", { class: "sub", text: r.d })])]); }), [h("p", { class: "sub", text: "Checked " + s.asOf + "." })])));
+          cash.appendChild(h("div", { class: "grid" }, (s.lists || []).map(steps)));
+        } else cash.appendChild(h("div", { class: "card" }, [h("p", { text: "The cashier status did not load. The Scope of Work below still works." })]));
+        window.SOW.mount(form, x.j.sow, { floors: x.j.floors, copy: copyText, say: toast });
+      }, function () { down("No connection. Try again."); });
+    }
+    function down(msg) {
+      cash.textContent = ""; form.textContent = "";
+      cash.appendChild(h("div", { class: "card" }, [h("p", { text: msg }), h("button", { type: "button", class: "btn", text: "Try again", onclick: load })]));
+    }
+    load();
+    return h("div", { class: "wrap cd-wrap" }, [sec("Day-1 cashier", [cash]), sec("Scope of Work v3 · one page", [form], "Fill in the blanks, print one page, sign it, then take the card. What you type here is not saved.")]);
+  }
   RENDER.closer = function (v) {
     var outBox = h("div", { class: "grid" }, [h("p", { class: "skel", text: "Loading…" })]), flowBox = h("div", { class: "grid" });
     var stripe = (CFG.quick || []).filter(function (q) { return q.key === "stripe"; })[0];
     v.appendChild(dealsCard());
+    v.appendChild(cashierCard());
     v.appendChild(brainCard());
     v.appendChild(h("div", { class: "wrap" }, [
       h("div", { class: "split" }, [
