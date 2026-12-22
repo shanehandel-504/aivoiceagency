@@ -14,7 +14,9 @@
 # aivoiceagency.ai, aichauffeur.ai and ai100x.ai. One difference by host: a page
 # prints only its own brand's phone and email (never cross phone numbers), so
 # the AVA line never appears on aichauffeur.ai and the limo line never on the
-# other two.
+# other two. The same goes for sameAs (Dec 22 2026): it lists the profiles of the
+# site's own brand and nothing else. A sister site is another brand, not the same
+# thing, so parentOrganization, subOrganization and brand say how they belong together.
 #
 #   Organization   AI Voice Agency   (parent; brand + subOrganization = the two below)
 #   Organization   AI Chauffeur      (parentOrganization = AI Voice Agency)
@@ -184,7 +186,7 @@ GRAPH = [
             {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"},
         ],
         "subOrganization": [{"@id": AIC_ID}, {"@id": X_ID}],
-        "sameAs": merged(["https://aichauffeur.ai", "https://ai100x.ai"] + AVA_SOCIAL + gbp() + wikidata(WIKIDATA_QID_1), "ava"),
+        "sameAs": merged(AVA_SOCIAL + gbp() + wikidata(WIKIDATA_QID_1), "ava"),
     },
     {
         "@type": "Organization",
@@ -218,8 +220,6 @@ GRAPH = [
         "areaServed": AREA,
         "disambiguatingDescription": DISAMBIG,
         "sameAs": merged([
-            "https://aivoiceagency.ai",
-            "https://ai100x.ai",
             "https://www.instagram.com/aichauffeur",
             "https://www.youtube.com/@aichauffeur",
             "https://www.facebook.com/profile.php?id=61595146328236",
@@ -241,7 +241,7 @@ GRAPH = [
         "brand": {"@type": "Brand", "name": "AI100X", "url": "https://ai100x.ai"},
         "areaServed": AREA,
         "disambiguatingDescription": DISAMBIG,
-        "sameAs": merged(["https://aivoiceagency.ai", "https://aichauffeur.ai"] + wikidata(WIKIDATA_QID_3), "ai100x"),
+        "sameAs": merged(wikidata(WIKIDATA_QID_3), "ai100x"),
     },
     {
         "@type": "LocalBusiness",
@@ -259,7 +259,7 @@ GRAPH = [
         "areaServed": [{"@type": "Country", "name": "United States"}, {"@type": "State", "name": "Wisconsin"}]
         + [{"@type": "City", "name": c} for c in WI_CITIES],
         "parentOrganization": {"@id": AVA_ID},
-        "sameAs": AVA_SOCIAL + gbp(),
+        "sameAs": merged(AVA_SOCIAL + gbp(), "ava"),
         **({"hasMap": GBP_SHARE_LINK} if gbp() else {}),
     },
 ]
@@ -273,6 +273,8 @@ REGION_RE = re.compile(r"[ \t]*<!-- ENTITY:GRAPH -->.*?<!-- /ENTITY:GRAPH -->[ \
 # aivoiceagency.ai and ai100x.ai share the AVA line; aichauffeur.ai has its own.
 LINE_OF = {AVA_ID: "ava", X_ID: "ava", LB_ID: "ava", AIC_ID: "aic"}
 SITE_LINE = {"aivoiceagency.ai": "ava", "ai100x.ai": "ava", "aichauffeur.ai": "aic"}
+# Never cross profiles: only the site's own brand prints sameAs (Dec 22 2026).
+SITE_BRAND = {"aivoiceagency.ai": {AVA_ID, LB_ID}, "ai100x.ai": {X_ID}, "aichauffeur.ai": {AIC_ID}}
 
 
 def graph_for(host):
@@ -283,6 +285,8 @@ def graph_for(host):
             node.pop("telephone", None)
             node.pop("email", None)
             node.pop("contactPoint", None)
+        if node["@id"] not in SITE_BRAND[host] or not node.get("sameAs"):
+            node.pop("sameAs", None)
         out.append(node)
     return out
 
@@ -492,6 +496,21 @@ def sites(root):
     return found
 
 
+def unlisted(root, base, seen):
+    """Pages of this site that carry the region and are not in its sitemap (noindex previews). Archives stay as they were."""
+    names = subprocess.run(["git", "ls-files", "-z", "--", "*.html"], cwd=root, capture_output=True, check=True).stdout.decode("utf-8")
+    others = [b for _, b in sites(root) if b != base and base in b.parents]
+    for name in filter(None, names.split("\0")):
+        path = root / name
+        if base not in path.parents or any(b in path.parents for b in others) or not path.exists():
+            continue
+        f = str(path.relative_to(base))
+        if f in seen or {"legacy", "docs", "infra"} & set(path.relative_to(base).parts):
+            continue
+        if REGION_RE.search(path.read_bytes().decode("utf-8", "replace")):
+            yield f
+
+
 def main():
     args = sys.argv[1:]
     unknown = [a for a in args if a not in ("--dry-run", "--check")]
@@ -509,14 +528,16 @@ def main():
             return 2
         cfg = vercel_cfg(base)
         seen = set()
+        files = []
         for loc in locs:
             f, err = source_file(base, cfg, host, loc)
             if err:
                 problems.append(f"{loc}: {err}")
-                continue
-            if f in seen:
-                continue
-            seen.add(f)
+            elif str(f) not in seen:
+                seen.add(str(f))
+                files.append(f)
+        extra = list(unlisted(root, base, seen))
+        for f in files + extra:
             path = base / f
             rel = str(path.relative_to(root))
             raw = path.read_bytes().decode("utf-8")
@@ -534,8 +555,8 @@ def main():
                 touched.append(rel)
                 if not dry and not check:
                     path.write_bytes(new.encode("utf-8"))
-        total += len(seen)
-        print(f"{host}: {len(seen)} sitemap pages")
+        total += len(files) + len(extra)
+        print(f"{host}: {len(files)} sitemap pages, {len(extra)} more that carry the graph")
 
     print()
     for p in problems:
