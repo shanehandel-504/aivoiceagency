@@ -18,7 +18,7 @@
 //      phone agent. Nothing is stored and nobody is called in that mode.
 // It never sends a text or email and never calls anyone but the number the visitor typed and ticked consent for.
 //
-// Reply: { ok, mode: "queued" | "ring", phone: "(480) 800-9511", line, tel, ring_in: 5, msg }
+// Reply: { ok, mode: "queued" | "ring", phone: "(414) 555-0123", line, tel, ring_in: 5, msg }
 //
 // BOX-008 (Dec 21 2026), all additive. A page that sends only the fields above gets the same answer as before.
 //   - Optional "consent_followup" (true / false): the second, optional consent box (up to 2 follow-up texts or emails).

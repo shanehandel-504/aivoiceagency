@@ -230,4 +230,4 @@ async function ask(f, body) {
   return { ok: true, hit: true, mode: 'notes', reply: (fromNotes ? (r.seeded ? 'For your business: ' : 'From your talk with Shane: ') : '') + BLACKBOX.guard(got.join(' ')) };
 }
 
-module.exports = { list, get, save, deals, room, ask, linesOf, best, callContext, _cache: cache, SEED, seedItem };
+module.exports = { list, get, save, deals, room, ask, linesOf, best, callContext, _cache: cache, SEED, seedItem, blobGet, blobPut };

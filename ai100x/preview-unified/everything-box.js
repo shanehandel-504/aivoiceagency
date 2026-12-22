@@ -228,7 +228,7 @@
   }
 
   /* ---- Call Me Back: explicit consent first (Dec 14 2026 fix) ----
-     Any US format works: 4808009511, 14808009511, +1 480 800 9511, (480) 800-9511.
+     Any US format works: 4145550123, 14145550123, +1 414 555 0123, (414) 555-0123.
      The tap always shows a live state at once, then posts to /api/callback. If the demo call is on its way the
      note says so; if not (or the network fails) a 1-tap button rings the live AI phone agent. Never silent. */
   function usDigits(v) { var d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1); return d; }

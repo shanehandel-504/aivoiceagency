@@ -6,7 +6,7 @@
  * caller-ID work as a scoped T-item. Idempotent: re-running replaces the two
  * items by id and refuses to append a second identical log entry.
  *
- * BOARD LAW — no phone number ending 6562 or 9511 appears in anything written
+ * BOARD LAW — no phone number ending 6562 or on the private list (env OWNER_PRIVATE_SUFFIXES) appears in anything written
  * here, and the assertion at the bottom proves it against the file that lands
  * on disk rather than against the strings this script intended to write.
  */
@@ -154,7 +154,7 @@ const mine = [
 const digitRuns = mine.match(/\d[\d\s().-]{8,}\d/g) || [];
 const offenders = digitRuns
   .map((s) => s.replace(/\D/g, ''))
-  .filter((d) => d.length >= 10 && (d.endsWith('6562') || d.endsWith('9511')));
+  .filter((d) => d.length >= 10 && ['6562', ...(process.env.OWNER_PRIVATE_SUFFIXES || '').split(',').map((s) => s.trim()).filter(Boolean)].some((f) => d.endsWith(f)));
 
 console.log(`board.json written — ${board.items.length} items, ${board.log.length} log entries`);
 console.log(`  CALLBACK-GATE        ${byId.get('CALLBACK-GATE').status}`);
