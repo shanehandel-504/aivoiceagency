@@ -22,6 +22,8 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIN_WORDS, MAX_OVERLAP = 450, 65
+# titles Shane worded himself: the length rule does not apply
+OWNER_TITLES = {'AI100X · Multi-Location AI Phone Rooms | $497/month + talk time'}
 SITES = [('https://aivoiceagency.ai', ''), ('https://ai100x.ai', 'ai100x')] if os.path.isdir(os.path.join(ROOT, 'ai100x')) \
     else [('https://aichauffeur.ai', '')]
 
@@ -166,7 +168,7 @@ def measure():
                 if r['capsule'] <= 0: r['fix'].append('no 45 to 55 word answer (%d)' % -r['capsule'])
                 if not r['tables']: r['fix'].append('no table')
                 if not r['offer']: r['fix'].append('no 497.00 Offer')
-                if not 30 <= r['title_len'] <= 60: r['fix'].append('title %d characters' % r['title_len'])
+                if not 30 <= r['title_len'] <= 60 and r['title'] not in OWNER_TITLES: r['fix'].append('title %d characters' % r['title_len'])
                 if not 110 <= r['desc_len'] <= 160: r['fix'].append('description %d characters' % r['desc_len'])
     return out
 

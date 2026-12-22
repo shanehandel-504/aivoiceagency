@@ -57,6 +57,7 @@ routing, name the scoped one you mean; for chauffeur work the correct skill is
 | Any **AI Chauffeur** surface (aichauffeur.ai) | **Not this repo.** Since Oct 22 2026 aichauffeur.ai lives in `shanehandel-504/aichauffeur` (C:\Users\offic\Desktop\aichauffeur), with its own CLAUDE.md, tools and gates. Start that session there. | |
 | Any new build, feature, or ambiguous request | `grilling` **FIRST** — cross-examine until intent is unambiguous — then the Superpowers set: `brainstorming` → `writing-plans` → `subagent-driven-development` / `dispatching-parallel-agents` | No code before shared understanding. |
 | Social post, caption, reel, thumbnail, ad creative | `social-post` (+ `ava-factory` when the reel is actually being rendered) | |
+| Search or AI-answer work: page audit, depth, titles, FAQ, schema, internal links, llms files | `principal-seo-aeo-audit` | Added Dec 22 2026 (Shane's overnight brief). Start with `python3 scripts/seo_full_audit.py`. |
 | Before ANY commit | `verification-before-completion` + the self-review loop below | Non-negotiable. |
 | Voice agent / Retell prompt work | **STOP.** See PROMPT AUTHORITY LOCK below. | Claude Code does not author agent dialogue. |
 

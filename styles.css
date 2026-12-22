@@ -1142,3 +1142,19 @@ select.lcw-select option { color: var(--ink); background: var(--void); }
 nav.main-nav::after,.status-dot,.demo-bars span,.phone-bars span,.phone-cta-module .voice-wave span,
 .signal-stack-v2 span,.circulant-pulse::before,.circulant-ring::after,.circulant-ring::before,
 .live-call-widget::after,.lcw-live-dot,.lcw-submit{animation:none}
+
+/* Dec 22 2026: the offer and a button on the first phone screen of every trade and city page */
+.hero-offer { font-family: var(--font-body); font-size: 17px; line-height: 1.5; font-weight: 600; color: var(--ink); max-width: 600px; margin: 0 0 20px; text-wrap: balance; }
+.hero-offer span { white-space: nowrap; }
+@media (min-width: 769px) {
+  .hero { padding: 64px 32px 88px; }
+  .hero h1, .hero h1.hero-h1-3line { font-size: clamp(44px, 5.4vw, 76px); line-height: 1.02; margin: 0 0 24px; }
+}
+@media (max-width: 768px) {
+  .hero { padding: 24px 16px 56px; }
+  .hero h1, .hero h1.hero-h1-3line { font-size: clamp(32px, 9.4vw, 42px); line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 16px; }
+  .hero h1 > .section-label { margin: 0 0 12px; }
+  .hero-offer { font-size: 16px; margin: 0 0 14px; text-wrap: pretty; }
+  .hero-sub { margin-bottom: 18px; }
+  .hero-founder-line { margin-bottom: 14px; }
+}

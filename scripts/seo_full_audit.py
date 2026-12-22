@@ -86,7 +86,7 @@ def main():
             fail.append((u, 'canonical says %s' % (can or 'nothing')))
         if re.search(r'<meta[^>]+name="robots"[^>]+noindex', head):
             fail.append((u, 'noindex page in the sitemap'))
-        if not 50 <= r['title_len'] <= 60:
+        if not 50 <= r['title_len'] <= 60 and r['title'] not in q.OWNER_TITLES:
             note.append((u, 'title %d characters: %s' % (r['title_len'], r['title'])))
         if not 130 <= r['desc_len'] <= 155:
             note.append((u, 'description %d characters' % r['desc_len']))
