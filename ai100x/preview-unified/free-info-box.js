@@ -37,7 +37,7 @@
       '.fib form{display:grid;gap:10px;margin-top:24px;max-width:860px}',
       '.fib textarea,.fib input[type="search"]{display:block;width:100%;min-height:76px;resize:none;padding:12px 16px;border:2px solid var(--f-ink);border-radius:0;background:var(--f-card);color:var(--f-ink);font:inherit;font-size:17px;line-height:1.4;min-width:0}',
       '.fib .fib-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
-      '.fib .fib-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:1.5px solid var(--f-ink);border-radius:999px;background:transparent;color:var(--f-ink);font-weight:600;text-decoration:none}',
+      '.fib .fib-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:1.5px solid var(--f-ink);border-radius:999px;background:transparent;color:var(--f-ink);font:inherit;font-size:16px;font-weight:600;text-decoration:none}',
       '.fib .fib-go{margin-left:auto;min-height:48px;padding:12px 28px;border:2px solid var(--f-acc);border-radius:999px;background:var(--f-acc);color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer}',
       '.fib .fib-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}',
       '.fib .fib-pill{min-height:48px;padding:10px 16px;border:1px solid var(--f-ink);border-radius:0;background:transparent;color:var(--f-ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-align:left}',
@@ -164,7 +164,7 @@
       document.head.appendChild(cs);
     }
     var h = document.createElement('p'); h.className = 'tap-hint'; h.setAttribute('aria-hidden', 'true');
-    h.textContent = 'Tap Ask to run this question →';
+    h.textContent = 'Tap ' + ((form.querySelector('[type="submit"]') || {}).textContent || 'Ask').trim() + ' to run this question →';
     after.parentNode.insertBefore(h, after.nextSibling); el.__tapHint = h;
     el.addEventListener('input', function () { h.hidden = !!el.value.trim(); });
   }

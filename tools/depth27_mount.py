@@ -335,6 +335,12 @@ def build(s, p, rel):
     return data(s, p, site, rel)
 
 
+def same(a, b):
+    """Equal but for the cache token on a recording: the stamp tool owns that token."""
+    cut = lambda x: re.sub(r'(\.(?:mp3|m4a))\?v=[\w.-]+', r'\1', x)
+    return cut(a) == cut(b)
+
+
 def main():
     write, check = '--write' in sys.argv, '--check' in sys.argv
     changed = 0
@@ -345,7 +351,7 @@ def main():
         n = build(s, p, p['file'])
         if build(n, p, p['file']) != n:
             fail(p['file'], 'a second run would change it again')
-        if n != s:
+        if not same(n, s):
             changed += 1
             if write:
                 open(f, 'w', encoding='utf-8', newline='').write(n)
