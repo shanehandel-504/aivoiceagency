@@ -9,7 +9,7 @@ const FIX = { title: 'Gate deals', deals: [
   { id: 'one', time: '8:00 AM', name: 'Example Cars · Pat', who: 'Pat Example, owner', to: [], toNote: 'No email on file yet', calls: [{ label: 'Call Example Cars', tel: '+15550100100' }], wa: '15550100101',
     text: { held: 'Pat, short note & a plain link: https://example.com/book/', in: 'Pat, short note.\n' + DEMO }, links: [{ label: 'Open their contact form', href: 'https://example.com/contact' }, { label: 'Bad link', href: 'javascript:alert(1)' }],
     versions: [{ label: '', subject: 'Thanks & hello', held: 'Pat,\n\n$497/month + talk time.\nhttps://example.com/book/\n\nShane · Founder', in: 'Pat,\n\n' + DEMO + '$497/month + talk time.\nhttps://example.com/book/\n\nShane · Founder' }], notes: ['Zero email address.'] },
-  { id: 'two', time: '8:10 AM', name: 'Example Clinic', who: 'Dr. Example', to: ['front@example.com', 'desk@example.com'], calls: [], notes: [],
+  { id: 'two', time: '8:10 AM', name: 'Example Clinic of the North Shore · Dr. Example', who: 'Dr. Example', to: ['front@example.com', 'desk@example.com'], calls: [], notes: [],
     versions: [{ label: 'Main greeting', subject: 'Every call answered?', held: 'Doctor,\n\n100% ready #1.\n\nShane' }, { label: 'Second version', subject: 'Second subject', held: 'Team,\n\nSame words.\n\nShane' }] }
 ], hold: [{ label: 'Deal 6', note: 'On hold.' }] };
 
@@ -73,6 +73,17 @@ async function signedOut(base) {
       ok(name + ' ' + state + ' text note', (await p.evaluate(() => navigator.clipboard.readText())) === FIX.deals[0].text[state]);
       ok(name + ' ' + state + ' WhatsApp', decodeURIComponent((r.cards[0].more.find(x => /wa\.me/.test(x)) || '').split('text=')[1] || '') === FIX.deals[0].text[state]);
     }
+    // the time pill stays on one line beside a long name
+    ok(name + ' pills on one line', await p.evaluate(() => [...document.querySelectorAll('.cd .pill,.cd-hold .pill')].every(e => e.getClientRects().length === 1 && e.getBoundingClientRect().height < 40)));
+    // an edit in the store shows on the next open; the Demo switch still works after it; a bad record hides only itself; a failed read keeps the cards
+    const tab = async t => { await p.locator(`#tabbar [data-tab="${t}"]`).click(); await p.waitForTimeout(300); };
+    const NEW = JSON.parse(JSON.stringify(FIX)); NEW.deals[1].to = 'new@example.com'; NEW.deals[1].time = 9; NEW.deals.push({ name: 'Broken', versions: [null] });
+    await tab('pulse'); served = NEW; await tab('closer'); let q = await read();
+    ok(name + ' reopen shows the edit', q.cards.length === 2 && dec(q.cards[1].mail[0]).to === 'new@example.com', q.cards.map(c => c.mail));
+    ok(name + ' bad record hides only itself', (await p.locator('#v-closer').innerText()).includes('One deal did not load'));
+    await p.locator('.cd-seg button', { hasText: 'Demo line held' }).click(); q = await read(); ok(name + ' switch after a re-read', !q.cards[0].pre[0].includes(DEMO.trim()), q.cards[0].pre[0]);
+    await tab('pulse'); served = null; await tab('closer'); q = await read();
+    ok(name + ' failed re-read keeps the cards', q.cards.length === 2 && /These words are from/.test(await p.locator('.cd-at').innerText()), q.cards.length);
     // store down: a plain line and a Try again button, no console error
     served = null; await p.locator('#lock-btn').click(); ok(name + ' lock wipes the deals', await p.evaluate(() => !/Example C/.test(document.documentElement.outerHTML)));
     for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); await p.locator('#tabbar [data-tab="closer"]').click().catch(() => {});

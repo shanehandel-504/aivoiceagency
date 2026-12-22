@@ -128,6 +128,7 @@
     $("top-tab").textContent = NAMES[name]; document.title = "AVA HQ · " + NAMES[name];
     try { history.replaceState(null, "", "#" + name); } catch (e) {}
     pauseAll();
+    if (name === "closer" && done.closer && RENDER.closerWake) RENDER.closerWake();   /* a fresh read of the deals on every open */
     if (!done[name]) { done[name] = true; RENDER[name]($("v-" + name)); }
     if (name === "pulse") startPulse(); else stopPulse();
     if (name === "inbox" && inboxTimer) loadInbox();   /* a fresh read on open; the 30-second Inbox poll below runs on every tab */
@@ -706,18 +707,20 @@
     ])], "Notes stay on the server. The room only shows short plain lines that answer the prospect's question.");
   }
   /* ---------- Warm deals (Closer deals v1, Dec 21 2026) ----------
-     Names, addresses and words come from /api/hq?op=closer-deals after the passcode and live only on this screen.
-     Plain text only: copy, or a mailto: link that opens an empty compose with the words in it. He reads it and taps Send. */
+     Everything on the cards comes from the server after the passcode and lives only on this screen. Read again on every open and
+     on every return to the app. Plain text only: copy, or a mailto: link. Nothing here sends. */
   function dealsCard() {
-    var demo = false, paints = [], list = h("div", { class: "grid cols" }, [h("p", { class: "skel", text: "Loading…" })]);
+    var demo = false, paints = [], asked = 0, last = "", at = "", list = h("div", { class: "grid cols" }, [h("p", { class: "skel", text: "Loading…" })]);
     var held = h("button", { type: "button", "aria-pressed": "true", text: "Demo line held" }), inn = h("button", { type: "button", "aria-pressed": "false", text: "Demo line in" });
-    var box = sec("Warm deals", [h("div", { class: "seg cd-seg", role: "group", "aria-label": "Demo line in the words" }, [held, inn]), list],
+    var stamp = h("p", { class: "sub cd-at", role: "status" });
+    var box = sec("Warm deals", [h("div", { class: "seg cd-seg", role: "group", "aria-label": "Demo line in the words" }, [held, inn]), stamp, list],
       "Copy, or open a fresh plain-text email with the words in it. Read the From line, then you tap Send. Nothing here sends.");
     function set(on) { demo = on; held.setAttribute("aria-pressed", String(!on)); inn.setAttribute("aria-pressed", String(on)); paints.forEach(function (p) { p(); }); }
     held.addEventListener("click", function () { set(false); }); inn.addEventListener("click", function () { set(true); });
     function pick(v) { return String((demo ? v["in"] : v.held) || v.held || ""); }
+    function tos(d) { return [].concat(d.to || []); }
     function enc(t) { return encodeURIComponent(String(t).replace(/\r?\n/g, "\r\n")); }
-    function mailto(d, v) { return "mailto:" + (d.to || []).map(function (a) { return encodeURIComponent(a).replace(/%40/g, "@"); }).join(",") + "?subject=" + encodeURIComponent(v.subject || "") + "&body=" + enc(pick(v)); }
+    function mailto(d, v) { return "mailto:" + tos(d).map(function (a) { return encodeURIComponent(a).replace(/%40/g, "@"); }).join(",") + "?subject=" + encodeURIComponent(v.subject || "") + "&body=" + enc(pick(v)); }
     function version(d, v) {
       var open = h("a", { class: "btn btn-pri", href: "#", text: "Open Fresh Plain-Text Compose (mailto:)" }), pre = h("pre", { class: "copy", tabindex: "0" });
       paints.push(function () { open.setAttribute("href", mailto(d, v)); pre.textContent = "Subject: " + v.subject + "\n\n" + pick(v); });
@@ -726,8 +729,8 @@
       ]), h("details", { class: "cd-read" }, [h("summary", { text: "Read the words" }), pre])];
     }
     function card(d) {
-      var kids = [h("div", { class: "rowhead" }, [h("h3", { text: d.name }), pill("", d.time)]), h("p", { class: "sub", text: d.who }),
-        h("p", { class: "kv" }, [h("b", { text: "To" }), (d.to || []).join(", ") || d.toNote || "No email on file"])];
+      var kids = [h("div", { class: "rowhead" }, [h("h3", { text: d.name }), pill("", String(d.time || ""))]), h("p", { class: "sub", text: d.who }),
+        h("p", { class: "kv" }, [h("b", { text: "To" }), tos(d).join(", ") || d.toNote || "No email on file"])];
       (d.versions || []).forEach(function (v) { kids = kids.concat(version(d, v)); });
       var more = (d.calls || []).map(function (c) { return h("a", { class: "btn", href: "tel:" + String(c.tel).replace(/[^+\d]/g, ""), text: c.label }); });
       if (d.text) {
@@ -739,20 +742,35 @@
       (d.notes || []).forEach(function (n) { kids.push(h("p", { class: "sub", text: n })); });
       return h("article", { class: "card cd" }, kids);
     }
+    function clock() { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+    function one(d) {
+      var mark = paints.length;
+      try { return card(d); } catch (e) { paints.length = mark; return h("article", { class: "card" }, [h("p", { text: "One deal did not load. Use the launchpad file for it." })]); }
+    }
+    /* a failed read never wipes good cards: it says how old they are */
+    function miss(msg) {
+      if (last) { stamp.textContent = msg + " These words are from " + at + "."; return; }
+      list.textContent = ""; list.appendChild(h("div", { class: "card" }, [h("p", { text: msg }), h("button", { type: "button", class: "btn", text: "Try again", onclick: load })]));
+    }
     function load() {
-      paints = [];
+      var n = ++asked;
       api("closer-deals").then(function (x) {
-        list.textContent = "";
-        if (x.status !== 200 || !x.j.ok) { list.appendChild(h("div", { class: "card" }, [h("p", { text: x.status === 401 ? "Lock, then enter your passcode again to see the deals." : (x.j.msg || "The deals did not load. Try again.") }), h("button", { type: "button", class: "btn", text: "Try again", onclick: load })])); return; }
+        if (n !== asked) return;
+        if (x.status !== 200 || !x.j.ok) return miss(x.status === 401 ? "Lock, then enter your passcode again to see the deals." : (x.j.msg || "The deals did not load. Try again."));
+        at = clock(); stamp.textContent = "Checked " + at + ".";
+        var now = JSON.stringify(x.j); if (now === last) return;
+        last = now; paints = []; list.textContent = "";
         if (x.j.title) box.querySelector("h2").textContent = x.j.title;
-        x.j.deals.forEach(function (d) { list.appendChild(card(d)); });
+        x.j.deals.forEach(function (d) { list.appendChild(one(d)); });
         x.j.hold.forEach(function (o) { list.appendChild(h("article", { class: "card cd-hold" }, [h("div", { class: "rowhead" }, [h("h3", { text: o.label }), pill("warn", "ON HOLD")]), h("p", { class: "sub", text: o.note })])); });
         set(demo);
-      }).catch(function () { list.textContent = ""; list.appendChild(h("div", { class: "card" }, [h("p", { text: "No connection. Try again." }), h("button", { type: "button", class: "btn", text: "Try again", onclick: load })])); });
+      }, function () { if (n === asked) miss("No connection. Try again."); });
     }
+    RENDER.closerWake = load;
     load();
     return h("div", { class: "wrap cd-wrap" }, [box]);
   }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && current === "closer" && RENDER.closerWake) RENDER.closerWake(); });
   RENDER.closer = function (v) {
     var outBox = h("div", { class: "grid" }, [h("p", { class: "skel", text: "Loading…" })]), flowBox = h("div", { class: "grid" });
     var stripe = (CFG.quick || []).filter(function (q) { return q.key === "stripe"; })[0];
