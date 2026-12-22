@@ -7,6 +7,7 @@ const path = require('path');
 const MOD = path.join(__dirname, '..', 'api', 'google-pro-suite.js');
 // Since Dec 22 2026 a live lookup needs the shared count first (api/_maps/counter.js). This is its stand-in store.
 const { standIn, TOKEN } = require('./store-stand-in.js');
+const C = require('../api/_maps/counter.js');
 let store = standIn(); process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
 
 function fresh() { delete require.cache[require.resolve(MOD)]; return require(MOD); }
@@ -28,7 +29,7 @@ const GOOGLE_CUR = { temperature: { degrees: 30.4 }, feelsLikeTemperature: { deg
 
 // Mock: mode controls Google ('ok' | '403') and NWS ('ok' | 'down' | '404'). Logs every call.
 function mockFetch(mode) {
-  const calls = []; store = standIn();
+  const calls = []; store = standIn(); store.seedDay(C.pday(Date.now()));
   global.fetch = (url, opts) => {
     if (store.is(url)) return store.fetch(url, opts);
     calls.push({ url: String(url), headers: (opts && opts.headers) || {} });

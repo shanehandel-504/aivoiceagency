@@ -63,7 +63,7 @@ test('11 · bare AI names count as AI visits', () => {
   assert.equal(aiOf('', 'google'), ''); assert.equal(aiOf('claude.ai', ''), 'Claude'); assert.equal(aiOf('', 'constructor'), '');
 });
 test('12 + 13 · a turned-away address check never uses up a route', async () => {   // shared count in the file store since Dec 22 2026
-  const { standIn, TOKEN } = R('tools/store-stand-in.js'), C = R('api/_maps/counter.js'), S = standIn(), was = process.env.BLOB_READ_WRITE_TOKEN; process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
+  const { standIn, TOKEN } = R('tools/store-stand-in.js'), C = R('api/_maps/counter.js'), S = standIn(), was = process.env.BLOB_READ_WRITE_TOKEN; process.env.BLOB_READ_WRITE_TOKEN = TOKEN; S.seedDay('2026-12-22');
   try {
     const now = () => Date.UTC(2026, 11, 22, 20), mk = () => C.create('q', { routes: 300, validate: 160, traffic: 150 }, { fetch: S.fetch, now }), A = mk(), B = mk(); let ok = 0;
     for (let i = 0; i < 400; i++) if (await (i % 2 ? A : B).take({ routes: 1, validate: 1 })) ok++;

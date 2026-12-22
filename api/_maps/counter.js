@@ -21,7 +21,8 @@
 //   "used so far this month" = units set aside on the earlier days of this Pacific month. Units a server set aside
 //   and never spent still count as used, so the count can only run high, never low.
 //   A count file made in the middle of a month (the first one ever, or a new one after the old one was lost) books every
-//   earlier day of that month as a full-cap day, so a lost file can only lower the room, never hand a month out twice.
+//   earlier day of that month as a full-cap day, and gives nothing out until the next Pacific day, because what was already
+//   used that day is not known. So a lost file can only lower the room, never hand a day or a month out twice.
 //
 // FAIL CLOSED. No store, a store that does not answer, a file that cannot be read, a refused write, a used-up cap or
 // a used-up store-write budget all mean take() answers false. The relay then shows its labeled "Typical example" and
@@ -82,6 +83,7 @@ const EXTRA_MAX = 8;           // the most unbooked writes one server carries ov
 const GROW = 4;
 const PROOF_EVERY_DAYS = 7;
 const KEYS_LIVE = '2026-12-19'; // the first day Google could be asked at all. Days before it need no booking.
+const STARTED = '2026-12-21';   // the Pacific day this counter went live: the only day on which a new file gives units out at once
 
 function pday(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(ms)); }
 function utc(day) { return Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)); }
@@ -99,6 +101,7 @@ function isDay(s) { return typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) 
 // The room a price line has on doc.day: the stricter of the daily cap and the monthly free-tier formula.
 function allowance(key, cap, doc) {
   const b = BUDGET[key];
+  if (doc.from === doc.day && doc.from > STARTED && key.charAt(0) !== '_') return 0;   // the old file was lost today
   if (!b) return cap;
   const before = (doc.used[key] || 0) + (key.charAt(0) === '_' ? 0 : uncounted(doc) * cap);
   return Math.min(cap, Math.floor(Math.max(0, b[0] - before - b[1]) / daysLeft(doc.day)));
@@ -325,4 +328,4 @@ function create(ns, caps, opts) {
   return { take, check, shared, state, _st: st };
 }
 
-module.exports = { create, allowance, advance, valid, fresh, daysLeft, pday, BUDGET, CEILING, WRITES_A_DAY, WRITE_SHARE, LOOKS_FAST, TAKE_MS, KEYS_LIVE, uncounted, DOC, PROOF };
+module.exports = { create, allowance, advance, valid, fresh, daysLeft, pday, BUDGET, CEILING, WRITES_A_DAY, WRITE_SHARE, LOOKS_FAST, TAKE_MS, KEYS_LIVE, STARTED, uncounted, DOC, PROOF };

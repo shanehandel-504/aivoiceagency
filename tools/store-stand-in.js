@@ -24,6 +24,8 @@ function standIn(opts) {
     text: async () => (typeof body === 'string' ? body : JSON.stringify(body)), json: async () => (typeof body === 'string' ? JSON.parse(body) : body) });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // A good count file made before `day`, as a server finds it on a normal day (a file made today gives nothing out until tomorrow).
+  S.seedDay = (day) => S.seed({ v: 1, id: 'seeded', from: '2026-11-30', month: day.slice(0, 7), day, seq: 0, used: {}, today: {}, proof: day });
   S.is = (url) => { url = String(url); return url.startsWith(READ_HOST) || url.startsWith(API); };
   S.doc = (path) => { const f = S.files.get(path || 'gcounters/v1/state.json'); return f ? JSON.parse(f.body) : null; };
   S.seed = (doc, path) => { S.files.set(path || 'gcounters/v1/state.json', { body: JSON.stringify(doc), tag: '"v' + (++S.n) + '"' }); };
