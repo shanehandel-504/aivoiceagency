@@ -1,9 +1,10 @@
 // Put one Code node into a live n8n workflow, or put a saved copy back. Uses the REST route; the key comes from the vault (N8N_API_KEY) and is never printed.
 //   node n8n-code-node.mjs set <workflow id> "<node name>" <code file> "<runs after this node>" <backup folder> [--go]
+//        [--body "<respond node>=<text file>"]   also puts new text in one respond node, in the same single publish
 //   node n8n-code-node.mjs undo <workflow id> <backup file> [--go]
 // Without --go it only reads and says what it would change. A PUT on an active workflow goes live at once.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
-const go = process.argv.includes('--go'), a = process.argv.slice(2).filter((x) => x !== '--go'), key = process.env.N8N_API_KEY;
+const go = process.argv.includes('--go'), bi = process.argv.indexOf('--body'), also = bi > 0 ? process.argv[bi + 1] : '', a = process.argv.slice(2).filter((x, i, L) => x !== '--go' && x !== '--body' && L[i - 1] !== '--body'), key = process.env.N8N_API_KEY;
 if (!key) { console.log('STOP: no key in this shell'); process.exit(1); }
 const [mode, id] = a, url = 'https://circulant.app.n8n.cloud/api/v1/workflows/' + id, H = { 'X-N8N-API-KEY': key, accept: 'application/json', 'content-type': 'application/json' };
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16), stop = (m) => { console.log('STOP: ' + m); process.exit(1); };
@@ -28,7 +29,9 @@ if (n) { console.log('replaces the code of "' + name + '", was ' + sha(n.paramet
   n = { parameters: { mode: 'runOnceForAllItems', jsCode: code }, id: crypto.randomUUID(), name, type: 'n8n-nodes-base.code', typeVersion: 2, position: [from.position[0] + 110, from.position[1] + 170] };
   w.nodes.push(n); w.connections[name] = { main: [out] }; w.connections[after].main[0] = [{ node: name, type: 'main', index: 0 }]; console.log(`adds "${name}" between "${after}" and "${out[0].node}"`);
 }
+let bodyNode = ''; if (also) { const k = also.indexOf('='), f = also.slice(k + 1); bodyNode = also.slice(0, k); const r = w.nodes.find((x) => x.name === bodyNode && x.type === 'n8n-nodes-base.respondToWebhook'); if (!r) stop('no respond node named ' + bodyNode); r.parameters.responseBody = fs.readFileSync(f, 'utf8'); console.log('new text in "' + bodyNode + '", ' + r.parameters.responseBody.length + ' characters, sha ' + sha(r.parameters.responseBody)); }
 console.log('code ' + code.length + ' characters, sha ' + sha(code)); if (!go) { console.log('DRY: nothing sent. Add --go to publish.'); process.exit(0); }
 await put(w); const now = await get(); say('after', now);
-const okOld = before.nodes.filter((x) => x.name !== name).every((o) => same(bare(o), bare(now.nodes.find((x) => x.name === o.name) || {}))), mine = now.nodes.find((x) => x.name === name);
-console.log(okOld && mine && sha(mine.parameters.jsCode) === sha(code) && now.active === before.active && live(now) === now.versionId ? 'OK: only that node changed, and it is live' : 'CHECK: something differs'); console.log('settings kept: ' + same(before.settings, now.settings) + ' | undo: node n8n-code-node.mjs undo ' + id + ' "' + copy + '" --go');
+const okBody = !bodyNode || now.nodes.find((x) => x.name === bodyNode).parameters.responseBody === w.nodes.find((x) => x.name === bodyNode).parameters.responseBody;
+const okOld = before.nodes.filter((x) => x.name !== name && x.name !== bodyNode).every((o) => same(bare(o), bare(now.nodes.find((x) => x.name === o.name) || {}))), mine = now.nodes.find((x) => x.name === name);
+console.log(okOld && okBody && mine && sha(mine.parameters.jsCode) === sha(code) && now.active === before.active && live(now) === now.versionId ? 'OK: only that node changed, and it is live' : 'CHECK: something differs'); console.log('settings kept: ' + same(before.settings, now.settings) + ' | undo: node n8n-code-node.mjs undo ' + id + ' "' + copy + '" --go');

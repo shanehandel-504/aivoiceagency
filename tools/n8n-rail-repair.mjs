@@ -219,24 +219,10 @@ async function fix1() {
   return clean;
 }
 
-/* Publish the chauffeur draft only if the newest PUBLISHED version still
-   carries the duplicate rail. Idempotent: a clean latest_published is a no-op. */
+/* Retired Dec 22 2026. This step published a phone agent and read its versions from an address the phone platform removed.
+   All phone-agent work belongs to AVA BUILD now, so this tool reads the workflow rail only and publishes no agent. */
 async function publishChauffeurIfStale() {
-  const vs = await retell(`/get-agent-versions/${CHAUFFEUR}`);
-  if (vs.status !== 200) { say(`    version list unavailable (${vs.status}) — cannot confirm published state`); return; }
-  const published = vs.body.filter(v => v.is_published).sort((a, b) => a.version - b.version);
-  const newest = published[published.length - 1];
-  say(`    latest_published = v${newest?.version} webhook=${JSON.stringify(newest?.webhook_url ?? null)}`);
-  if (!newest?.webhook_url) { say('    latest_published is already clean — no publish needed'); return; }
-
-  const draft = vs.body.filter(v => !v.is_published).sort((a, b) => a.version - b.version).pop();
-  if (!draft || draft.webhook_url) { say('    no clean draft to publish — LEFT ARMED, see report'); return; }
-
-  const pub = await retell(`/publish-agent/${CHAUFFEUR}`, { method: 'POST', body: JSON.stringify({ version: draft.version }) });
-  say(`    publish v${draft.version}: ${pub.status}`);
-  const recheck = await retell(`/get-agent-versions/${CHAUFFEUR}`);
-  const now = recheck.body.filter(v => v.is_published).sort((a, b) => a.version - b.version).pop();
-  say(`    verify latest_published = v${now?.version} webhook=${JSON.stringify(now?.webhook_url ?? null)}`);
+  say('    agent publish step is retired — AVA BUILD owns every phone agent, nothing was read or published');
 }
 
 /* ================================================================= FIX 2 */
