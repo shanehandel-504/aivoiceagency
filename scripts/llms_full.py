@@ -41,7 +41,8 @@ ENTITY = """# AI Voice Agency — full text
 - AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
 - AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is $497/month + talk time and 100% Done-For-You, never a do-it-yourself package. aivoiceagency.co is an unrelated website. We do not own or run it.
 - AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is an unrelated directory in the United Kingdom.
-- These three U.S. brands are not affiliated with aichauffeur.co.uk, aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- These three U.S. brands are not affiliated with Epic Voice (an AI voice agent company in Greece), aichauffeur.co.uk, aivoiceagency.co, XPENG, Acces Industrie or Tracxn.
+- Company facts in one file: https://aivoiceagency.ai/brand-facts.json
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.
@@ -207,7 +208,8 @@ X_ENTITY = """# AI100X — full text
 - AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
 - AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is $497/month + talk time and 100% Done-For-You, never a do-it-yourself package. aivoiceagency.co is an unrelated website. We do not own or run it.
 - AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is an unrelated directory in the United Kingdom.
-- These three U.S. brands are not affiliated with aichauffeur.co.uk, aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- These three U.S. brands are not affiliated with Epic Voice (an AI voice agent company in Greece), aichauffeur.co.uk, aivoiceagency.co, XPENG, Acces Industrie or Tracxn.
+- Company facts in one file: https://ai100x.ai/brand-facts.json
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.

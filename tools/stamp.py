@@ -110,7 +110,7 @@ NAV = '''<!-- BRIDGE:NAV -->
 # Dec 22 2026 (BOX-021, Shane): single-brand footers. The 3-card brand band (BRAND3) and the two
 # cross-site links in this footer are gone, so a visitor stays on the site they landed on. One
 # quiet plain-text line, no links, is the last thing in the footer. /book carries its own footer.
-FAMILY = '    <p class="fam">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>'
+FAMILY = '    <p class="fam">Platform family: <span style="display:inline-block">aivoiceagency.ai · aichauffeur.ai · ai100x.ai</span></p>'
 FOOTER = '''<!-- BRIDGE:FOOTER -->
 <footer class="bfoot">
   <div class="bfoot-wrap">
@@ -179,6 +179,7 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/guides/furnace-short-cycling.html">Furnace short cycling</a>
           <a href="/guides/ac-running-but-not-cooling.html">AC running but not cooling</a>
           <a href="/videos">Videos</a>
+          <a href="/live">Call AVA live</a>
           <a href="/watch">Watch AVA book a job</a>
           <a href="/backstage">Backstage: one call, start to finish</a>
           <a href="/answers/ai-phone-agent-cost-for-small-business/">AI phone agent cost for small business</a>

@@ -20,7 +20,8 @@ TMP = RUN / 'pdf-tmp'
 PAGES.mkdir(parents=True, exist_ok=True)
 TMP.mkdir(parents=True, exist_ok=True)
 OUT = {'paper': PDF / 'ai-voice-agency-overview.pdf', 'night': PDF / 'ai-voice-agency-overview-night.pdf'}
-BOOK = 'https://aivoiceagency.ai/book/'
+BOOK = 'https://aivoiceagency.ai/book?brand=ava'
+QR = 'https://aivoiceagency.ai/book/'   # what the printed QR images open
 LINKS_OK = {'tel:+14142408930', BOOK, 'https://aivoiceagency.ai/', 'mailto:shane@aivoiceagency.ai', 'https://aivoiceagency.ai/#plumbing'}
 JS = r"""(()=>{const out={over:[],clip:[],gap:[]};
 document.querySelectorAll('.page').forEach((s,i)=>{const r=s.getBoundingClientRect();
@@ -116,7 +117,7 @@ for look, dst in OUT.items():
         img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, pix.n)[:, :, :3][:, :, ::-1].copy()
         val, _, _ = cv2.QRCodeDetector().detectAndDecode(img)
         print(f'   QR page {pn} -> {val or "NOT DECODED"}')
-        if val != BOOK:
+        if val != QR:
             ok = False
     shots = []
     for i, page in enumerate(doc, 1):

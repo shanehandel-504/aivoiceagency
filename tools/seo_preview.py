@@ -261,7 +261,7 @@ OFFER = """<div class="split" id="price">
 
 FOOT = """<footer class="foot"><div class="wrap">
 <div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="%s" data-event="book_click_footer">Book My AVA Discovery Call</a></span></div>
-<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
+<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: <span style="display:inline-block">aivoiceagency.ai · aichauffeur.ai · ai100x.ai</span></p>
 </div></footer>""" % BOOK
 
 ORG = BASE + '/#organization'
