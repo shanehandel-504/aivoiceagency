@@ -69,7 +69,7 @@ for (const b of ['ava', 'aic']) {
   const id = IDS[b];
   const home = b === 'aic' ? 'https://aichauffeur.ai/' : 'https://aivoiceagency.ai/';
   add(b, 'What does it cost?', PRICE, home, { core: 1, k: 'cost price pricing much fee monthly 497 pay charge', id: id.cost });
-  add(b, 'Do I keep my number? Is there a contract?', 'You keep your number and forward it to us. Month to month with zero annual contract. Stop with 30 days written notice.', home, { core: 1, k: 'contract cancel commitment month to month turn off keep number phone number forward port', id: id.number });
+  add(b, 'Do I keep my number? Is there a contract?', 'You keep your number and forward it to us. Month to month with zero annual contract. Stop with 30 days’ written notice.', home, { core: 1, k: 'contract cancel commitment month to month turn off keep number phone number forward port', id: id.number });
   add(b, 'What are the three Live Transfer levels?', LT, home, { core: 1, k: 'live transfer person human level 1 2 3 levels connect team heads-up', id: id.lt });
   add(b, 'When are Discovery Calls?', HOURS, b === 'aic' ? 'https://aichauffeur.ai/book/' : 'https://aivoiceagency.ai/book', { core: 1, k: 'discovery call book hours time when schedule meeting appointment talk to team 1:00 7:00 ct' });
   add(b, 'What is the $250 Pro AI Setup Consultation?', 'Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.', home, { core: 1, k: '250 consultation consult plan office ai advice', id: id.consult });
