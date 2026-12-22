@@ -320,13 +320,14 @@ function view(x, now, items) {
 // Over MAX: reviewed cards go first, then the oldest that need nothing, then the oldest. Hot cards and a send in flight go last, and so does a
 // stop card (reviewed or not) while an older reply to that person is still on the board: it is what keeps that reply in. The card that just came in
 // (always the first one) never goes: a full board of open cards must not swallow a new customer. A Gmail draft also waits in Gmail, so it ranks low,
-// and so do a test card and an old stop when the same person sent a newer one.
+// and so do a test card and a stop card that is already taken care of. A stop that still needs a person counts as an open card.
 function trim(list) {
   if (list.length <= MAX) return list;
   // A stop card guards an open reply to the same person. Only the newest stop for that person has to stay for that.
   const now = Date.now(), stops = list.filter(STOPPED), open = list.filter((y) => y.reply && !STOPPED(y) && (!y.reviewed || ['approved', 'claimed'].includes(stateOf(y, now))));
-  const guards = (x) => { if (!STOPPED(x)) return false; const mine = open.filter((y) => boardStop([x], y)); return mine.length > 0 && !stops.some((z) => z !== x && (z.at || 0) > (x.at || 0) && mine.every((y) => boardStop([z], y))); };
-  const rank = (x) => { const st = stateOf(x, now); return x === list[0] && x.kind !== 'gmail-draft' && !x.test ? 5 : st === 'approved' || st === 'claimed' || guards(x) ? 4 : x.reviewed ? 0 : x.test || x.kind === 'gmail-draft' || (STOPPED(x) && stops.some((z) => (z.at || 0) > (x.at || 0) && boardStop([z], x))) ? 0.5 : x.hot || st === 'unsure' ? 3 : x.needs ? 2 : 1; };
+  const newer = (z, x) => (z.at || 0) > (x.at || 0) || ((z.at || 0) === (x.at || 0) && list.indexOf(z) < list.indexOf(x));
+  const guards = (x) => { if (!STOPPED(x)) return false; const mine = open.filter((y) => boardStop([x], y)); return mine.length > 0 && !stops.some((z) => z !== x && newer(z, x) && mine.every((y) => boardStop([z], y))); };
+  const rank = (x) => { const st = stateOf(x, now); return x === list[0] && x.kind !== 'gmail-draft' && !x.test ? 5 : st === 'approved' || st === 'claimed' || guards(x) ? 4 : x.reviewed ? (STOPPED(x) ? 0.2 : 0) : x.test || x.kind === 'gmail-draft' || (STOPPED(x) && !x.needs && !x.hot) ? 0.5 : x.hot || st === 'unsure' ? 3 : x.needs ? 2 : 1; };
   const out = new Set(list.map((x, i) => [rank(x), i]).sort((a, b) => a[0] - b[0] || b[1] - a[1]).slice(0, list.length - MAX).map((x) => x[1]));
   return list.filter((x, i) => !out.has(i));
 }
@@ -348,7 +349,7 @@ async function addCard(f, fields) {
         needs: old.needs || item.needs, hot: !!old.hot || item.hot, label: item.label || old.label || '', pausedUntil: Math.max(old.pausedUntil || 0, item.pausedUntil), url: item.url || old.url || '', name: item.name || old.name || '', call: item.call || old.call || null, chip: item.chip || old.chip || '' });
     }
     const all = [top].concat(list.filter((x) => x.id !== id)), next = trim(all); kept = next.some((x) => x.id === id);
-    pushed = all.filter((x) => x.id !== id && !next.includes(x) && !x.reviewed && !x.test && x.kind !== 'gmail-draft' && !STOPPED(x) && (x.needs || x.reply)).length;
+    pushed = all.filter((x) => x.id !== id && !next.includes(x) && !x.reviewed && !x.test && x.kind !== 'gmail-draft' && (x.needs || (x.reply && !STOPPED(x)))).length;
     return next;
   });
   if (!w.ok) return { ok: false, reason: w.reason };
