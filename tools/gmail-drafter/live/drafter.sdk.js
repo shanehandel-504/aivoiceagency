@@ -2,7 +2,9 @@
 // This is workflow builder code for the automation, not a script to run. Tested offline by tools/tests/mail-desk.test.mjs.
 // It only listens, asks our server, runs the model, saves Gmail DRAFTS and puts an opt-out on the shared stop list. All rules live in api/_hq/mail-desk.js.
 // The model name is not in this file: MODEL_ID_HERE and MODEL_NAME_HERE stand for the one that is set in the workflow itself.
-// It stays OFF while WF-AVA-GMAIL-INBOX-DRAFTER-v1 is on: both would draft the same mail.
+// ON since Dec 22 2026, and WF-AVA-GMAIL-INBOX-DRAFTER-v1 is off. Never run both: they would draft the same mail.
+// The trigger looks every 15 minutes (house rule: no timer faster than that). Its name still says 5, because the gather step reads it by that name.
+// The Primary tab is category:personal in this search. Tested on our inbox Dec 22 2026: category:primary found 0 mails in 7 days, category:personal found 4.
 import { workflow, node, trigger, sticky, newCredential, ifElse, expr } from '@n8n/workflow-sdk';
 
 // A step is only tried again when it reports an error, so an answer like 500 has to count as one here.
@@ -115,12 +117,12 @@ const inboxTrigger = trigger({
     position: [0, 0],
     credentials: { gmailOAuth2: newCredential('Gmail OAuth2 API', '75yoiG46HfIX5VkQ') },
     parameters: {
-      pollTimes: { item: [{ mode: 'everyX', value: 5, unit: 'minutes' }] },
+      pollTimes: { item: [{ mode: 'everyX', value: 15, unit: 'minutes' }] },
       authentication: 'oAuth2',
       event: 'messageReceived',
       simple: false,
       maxResults: 10,
-      filters: { labelIds: ['INBOX'], q: 'category:primary -from:me newer_than:1d', readStatus: 'both' },
+      filters: { labelIds: ['INBOX'], q: '{category:personal label:ai-chauffeur} -from:me newer_than:1d', readStatus: 'both' },
       options: {}
     }
   },

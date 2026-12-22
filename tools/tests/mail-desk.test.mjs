@@ -257,6 +257,12 @@ test('flow · the only Gmail write is "create draft" as plain text; nothing send
   assert.deepEqual(w.settings, { executionOrder: 'v1', errorWorkflow: 'SlnAeMrVRORsF0w7', timezone: 'America/Chicago' });
   assert.ok(!/S\.drafted\[[^\]]+\] = Date/.test(w.nodes.filter((n) => n.p.jsCode && !/^Draft confirmed/.test(n.name)).map((n) => n.p.jsCode).join('\n')), 'only the confirm step marks a thread');
 });
+test('flow · the trigger reads the Primary tab by its search name plus the AI Chauffeur label, and looks every 15 minutes', () => {
+  const w = load(), t = w.nodes.filter((n) => n.type === 'n8n-nodes-base.gmailTrigger'); assert.equal(t.length, 1);
+  assert.equal(t[0].p.filters.q, '{category:personal label:ai-chauffeur} -from:me newer_than:1d'); assert.deepEqual(t[0].p.filters.labelIds, ['INBOX']);
+  assert.deepEqual(t[0].p.pollTimes, { item: [{ mode: 'everyX', value: 15, unit: 'minutes' }] });
+  assert.ok(w.nodes.some((n) => n.p.jsCode && n.p.jsCode.includes("$('" + t[0].name + "')")), 'the gather step reads the trigger by its name');
+});
 const http = (code, body) => ({ statusCode: code, headers: {}, body: JSON.parse(JSON.stringify(body)) });
 function worldOf(mails, o = {}) {
   return Object.assign({ mails, store: {}, shuffle: true, table: o.table, call(n, v, calls) {
