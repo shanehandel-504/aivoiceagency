@@ -158,8 +158,11 @@ def cap(s):
     return int(s + 0.5)
 
 
+ROOM = 'AVA (AI100X Multi-Location Phone Room)'               # the speaker name in every AI100X transcript (Shane, Dec 22 2026)
+
+
 def side(c, w, agent):
-    return {'a': agent, 'c': 'Caller', 't': c.get('team', 'Team')}[w]
+    return {'a': ROOM if c['site'] == 'ai100x' else agent, 'c': 'Caller', 't': c.get('team', 'Team')}[w]
 
 
 def box(c, cls, event, title):
@@ -387,7 +390,7 @@ def watch(s, calls, what):
                 s = s[:i] + step + s[i:]
                 s = s.replace('.wt-grid{grid-template-columns:repeat(3,1fr)}', '.wt-grid{grid-template-columns:repeat(2,1fr)}')
             i = s.rindex('<p class="bs-disclosure">')                     # the last one sits under the calls
-            s = s[:i] + f'<p class="bs-disclosure">{e(LABELS)}. Scripted calls, not customer recordings.</p>' + s[s.index('</p>', i) + 4:]
+            s = s[:i] + f'<p class="bs-disclosure">{e(LABELS)}</p>' + s[s.index('</p>', i) + 4:]
         elif c['id'].startswith('aic-v5-01'):
             if '<article class="wt-fleet" aria-labelledby="wt-fleet-h">' not in s:
                 print(f'NOTE    {what}: no fleet card on this page, {c["id"]} not added there')
