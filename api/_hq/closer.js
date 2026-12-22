@@ -3,7 +3,7 @@
 //
 // Store: a PRIVATE Vercel Blob store ("ava-closer-notes"), token in the hosting env as BLOB_READ_WRITE_TOKEN. One JSON file per
 // prospect at closer/<slug>.json: { slug, notes, lines, setup, unlock, checkout, updated }. The raw notes never leave the server:
-//   owner (passcode token):  list · get · save
+//   owner (passcode token):  list · get · save · deals (the warm deals, read from the private lookup store)
 //   public room:             room  -> { unlock, setup?, checkout?, brain:true|false, call? }   (no notes, no lines)
 //                            ask   -> one or two cleaned lines that answer the question, or { hit:false }
 // "lines" are the notes cleaned into short plain sentences: no phone numbers, emails, links, vendor names, founder last name,
@@ -135,20 +135,21 @@ function money(n) { const x = Math.round(Number(n) || 0); return x > 0 ? '$' + x
 function httpsOk(u) { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href.slice(0, 500) : ''; } catch (e) { return ''; } }
 // Seed notes (Shane, Dec 17 2026 7:25 PM go-to-print order): one private key "closer_seed" ({ <slug>: notes }) in the
 // existing prospect lookup store (PROSPECT_EDGE_CONFIG, never in this repo). Used only until the owner saves notes in /hq/.
+async function seedItem(f, key) {
+  try {
+    const u = new URL(String(process.env.PROSPECT_EDGE_CONFIG || ''));
+    const tk = u.searchParams.get('token'); const id = u.pathname.replace(/^\/+|\/+$/g, '');
+    if (!tk || !/^ecfg_[a-z0-9]+$/i.test(id)) return null;
+    const c = ctl(2500);
+    try { const r = await f(u.origin + '/' + id + '/item/' + key + '?token=' + encodeURIComponent(tk), { signal: c.signal }); return r.ok ? await r.json() : null; }
+    finally { c.done(); }
+  } catch (e) { return null; }
+}
 async function seedNotes(f, slug) {
   const hit = cache.get('seed');
   let all = hit && Date.now() - hit.t < 60000 ? hit.v : undefined;
   if (all === undefined) {
-    all = null;
-    try {
-      const u = new URL(String(process.env.PROSPECT_EDGE_CONFIG || ''));
-      const tk = u.searchParams.get('token'); const id = u.pathname.replace(/^\/+|\/+$/g, '');
-      if (tk && /^ecfg_[a-z0-9]+$/i.test(id)) {
-        const c = ctl(2500);
-        try { const r = await f(u.origin + '/' + id + '/item/closer_seed?token=' + encodeURIComponent(tk), { signal: c.signal }); all = r.ok ? await r.json() : null; }
-        finally { c.done(); }
-      }
-    } catch (e) { all = null; }
+    all = await seedItem(f, 'closer_seed');
     cache.set('seed', { t: Date.now(), v: all });
   }
   const n = all && typeof all === 'object' ? all[slug] : '';
@@ -177,6 +178,14 @@ async function get(f, slug) {
   const r = await rec(f, s, true);
   if (r === undefined) return { ok: false, why: 'store' };
   return { ok: true, ready: !!token(), record: r || { slug: s, notes: '', lines: [], setup: 0, unlock: false, checkout: '' } };
+}
+// Warm deals for the Closer tab (Shane, Dec 21 2026 11:20 PM order): names, addresses, subjects and plain bodies live in one
+// private key "closer_deals" in the same lookup store, never in this repo. Read only, owner token only, never cached here,
+// so an edit in the store shows on the next open.
+async function deals(f) {
+  const v = await seedItem(f, 'closer_deals');
+  if (!v || !Array.isArray(v.deals) || !v.deals.length) return { ok: false, why: 'store', msg: 'The deals did not load. Try again.' };
+  return { ok: true, title: String(v.title || ''), deals: v.deals, hold: Array.isArray(v.hold) ? v.hold : [] };
 }
 async function save(f, body) {
   if (!token()) return { ok: false, why: 'store', msg: 'The notes store is not connected yet.' };
@@ -221,4 +230,4 @@ async function ask(f, body) {
   return { ok: true, hit: true, mode: 'notes', reply: (fromNotes ? (r.seeded ? 'For your business: ' : 'From your talk with Shane: ') : '') + BLACKBOX.guard(got.join(' ')) };
 }
 
-module.exports = { list, get, save, room, ask, linesOf, best, callContext, _cache: cache, SEED };
+module.exports = { list, get, save, deals, room, ask, linesOf, best, callContext, _cache: cache, SEED, seedItem };

@@ -130,8 +130,8 @@ def page(p, b):
 </main>
 <footer><div class="w">
 <b>SERVING ALL 50 U.S. STATES</b>
-<nav aria-label="Our three brands"><a href="https://aivoiceagency.ai/">aivoiceagency.ai</a><a href="https://aichauffeur.ai/">aichauffeur.ai</a><a href="https://ai100x.ai/">ai100x.ai</a></nav>
 <p>© 2026 AI Voice Agency</p>
+<p class="fam" style="font-size:13px;line-height:1.5">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
 </div></footer>
 <script type="application/json" id="walkin-data">{data_json}</script>
 <script>{JS}</script>

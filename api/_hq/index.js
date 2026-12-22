@@ -24,6 +24,7 @@ const crypto = require('crypto');
 const tls = require('tls');
 const cfg = require('./config.js');
 const closer = require('./closer.js');
+const scope = require('./scope.js');
 const visits = require('./visits.js');
 const inbox = require('./inbox.js');
 const checks = require('./checks.js');
@@ -285,10 +286,12 @@ async function handler(req, res, fetchImpl) {
     catch (e) { return send(res, 500, { ok: false, reason: desk ? 'desk-offline' : 'error' }); }   // never the error's own words: they could quote a customer
     return out && out.body && typeof out.code === 'number' ? send(res, out.code, out.body) : send(res, 200, out || { ok: false });
   }
-  if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save') {
+  if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save' || op === 'closer-deals' || op === 'closer-scope') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    if (op === 'closer-scope') return req.method === 'GET' ? send(res, 200, await scope.payload(f)) : send(res, 405, { ok: false });
     if (op === 'closer-list') return send(res, 200, await closer.list(f));
+    if (op === 'closer-deals') return req.method === 'GET' ? send(res, 200, await closer.deals(f)) : send(res, 405, { ok: false });
     if (op === 'closer-get') return send(res, 200, await closer.get(f, new URL(req.url, 'https://x.local').searchParams.get('slug')));
     if (req.method !== 'POST') return send(res, 405, { ok: false });
     let body; try { body = await readJson(req, 40000); } catch (e) { return send(res, 400, { ok: false, msg: 'Notes are too long.' }); }

@@ -1,5 +1,5 @@
 {
- "_note": "Studio explainer slots for /your-call/, /trip/, /your-plan/ (portal.js), /for/<slug>/ Part A (ava key), /watch and /videos. mp4/poster/vtt = 9:16 phone cut; mp4Wide/posterWide/vttWide = 16:9 cut. Empty mp4 = hidden. Dec 21 2026 (Shane, 3:34 PM CT): every slot is empty on purpose. Zero video players on public and post-call pages until the full-studio v10.0 masters are approved. The earlier .mp4 files stay archived in this folder, unlinked. To put a film up, fill its six URLs, then run tools/xv_mount.py --write and scripts/video_schema.py --write and bring the video sitemap line back in robots.txt. captions \"in-picture\" = the words are already burned into the film, so the second caption track stays off until the viewer turns it on. Dec 21 2026 (BOX-001): the post-call pages mount a film only when \"approved\" is true at the top of this file AND \"approved\" is true on that brand's own slot AND the slot names a real https .mp4. Both flags stay false until Shane approves the redo masters, so the pages make 0 video players.",
+ "_note": "Studio explainer slots for /your-call/, /trip/, /your-plan/ (portal.js), /for/<slug>/ Part A (ava key), /watch and /videos. mp4/poster/vtt = 9:16 phone cut; mp4Wide/posterWide/vttWide = 16:9 cut. Empty mp4 = hidden. Dec 21 2026 (Shane, 3:34 PM CT): every slot is empty on purpose. Zero video players on public and post-call pages until the full-studio v10.0 masters are approved. The earlier .mp4 files stay archived in this folder, unlinked. To put a film up, fill its six URLs, then run tools/xv_mount.py --write and scripts/video_schema.py --write and bring the video sitemap line back in robots.txt. captions \"in-picture\" = the words are already burned into the film, so the second caption track stays off until the viewer turns it on. Dec 21 2026 (BOX-001): the post-call pages mount a film only when \"approved\" is true at the top of this file AND \"approved\" is true on that brand's own slot AND the slot names a real https .mp4. Both flags stay false until Shane approves the redo masters, so the pages make 0 video players. Dec 22 2026 (BOX-009 / BOX-018): six closer slots for the live after-call pages, one per brand and outcome: ava_booked, ava_unbooked, aic_booked, aic_unbooked, ai100x_booked, ai100x_unbooked. clean-2027.js picks <brand>_booked when the Discovery Call is booked, else <brand>_unbooked. A film mounts only when \"approved\" is true at the top AND on that slot AND mp4 names an .mp4 on one of our own sites. ?video=preview shows a slot before it is approved. Fill the slots with node tools/wire-v5-audio-and-concierge.mjs. The tool never turns approved on.",
  "approved": false,
  "ava": {
   "approved": false,
@@ -43,5 +43,89 @@
   "note": "Made with AI. The opening callback is a scripted recorded call.",
   "duration": "PT30S",
   "uploadDate": "2026-12-19"
+ },
+ "ava_booked": {
+  "approved": false,
+  "mp4": "",
+  "poster": "",
+  "vtt": "",
+  "mp4Wide": "",
+  "posterWide": "",
+  "vttWide": "",
+  "title": "Your Discovery Call Is Set",
+  "description": "What happens next once your Discovery Call is on the calendar.",
+  "note": "Made with AI.",
+  "duration": "",
+  "uploadDate": ""
+ },
+ "ava_unbooked": {
+  "approved": false,
+  "mp4": "",
+  "poster": "",
+  "vtt": "",
+  "mp4Wide": "",
+  "posterWide": "",
+  "vttWide": "",
+  "title": "Your Next Step With AVA",
+  "description": "How your AI phone agent gets set up, and how to pick a time to talk.",
+  "note": "Made with AI.",
+  "duration": "",
+  "uploadDate": ""
+ },
+ "aic_booked": {
+  "approved": false,
+  "mp4": "",
+  "poster": "",
+  "vtt": "",
+  "mp4Wide": "",
+  "posterWide": "",
+  "vttWide": "",
+  "title": "Your Fleet Call Is Set",
+  "description": "What happens next once your Discovery Call is on the calendar.",
+  "note": "Made with AI.",
+  "duration": "",
+  "uploadDate": ""
+ },
+ "aic_unbooked": {
+  "approved": false,
+  "mp4": "",
+  "poster": "",
+  "vtt": "",
+  "mp4Wide": "",
+  "posterWide": "",
+  "vttWide": "",
+  "title": "Your Fleet's Next Step",
+  "description": "How your fleet's AI phone agent gets set up, and how to pick a time to talk.",
+  "note": "Made with AI.",
+  "duration": "",
+  "uploadDate": ""
+ },
+ "ai100x_booked": {
+  "approved": false,
+  "mp4": "",
+  "poster": "",
+  "vtt": "",
+  "mp4Wide": "",
+  "posterWide": "",
+  "vttWide": "",
+  "title": "Your Plan Call Is Set",
+  "description": "What happens next once your Discovery Call is on the calendar.",
+  "note": "Made with AI.",
+  "duration": "",
+  "uploadDate": ""
+ },
+ "ai100x_unbooked": {
+  "approved": false,
+  "mp4": "",
+  "poster": "",
+  "vtt": "",
+  "mp4Wide": "",
+  "posterWide": "",
+  "vttWide": "",
+  "title": "Your Phone Room's Next Step",
+  "description": "How a phone room for every location gets set up, and how to pick a time to talk.",
+  "note": "Made with AI.",
+  "duration": "",
+  "uploadDate": ""
  }
 }

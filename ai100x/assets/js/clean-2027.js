@@ -8,6 +8,10 @@
       One request per tap. No countdown. "Still waiting? Tap to Call Live" shows at 5.0 s unless ringing is verified.
    5. The thin border sheen runs only while its box is on screen.
    6. Post-call closer pages (/your-call/, /trip/, /your-plan/) are filled from the call data the page carries.
+      The call-page flow runs the same CORE words on the server, so the first paint already shows them.
+   7. The closer film. Six slots in aivoiceagency.ai/assets/video/explainer.json: <ava|aic|ai100x>_<booked|unbooked>.
+      A film mounts only when "approved" is true at the top of that file AND on its own slot. Until then the page makes
+      0 video elements. ?video=preview shows the slot on a closer page before it is approved. It never plays by itself.
    Every word from call data is set with textContent. No HTML is built from call data. */
 (function () {
   'use strict';
@@ -15,32 +19,32 @@
   // ---------- the words: no page access in here, so a plain Node check can test every rule ----------
   var CORE = (function () {
     var BR = {
-      ava: { name: 'AI Voice Agency', line: '(414) 240-8930', tel: '+14142408930', book: 'https://aivoiceagency.ai/book?brand=ava', agent: 'AVA', closer: '/preview-clean/your-call/',
-        m1: ['Keep Your Existing Phone Number', 'Your number stays yours. Your AI phone agent answers on Ring 1.'],
-        m2: ['Connect Your Calendar', 'It books open times on the calendar you use today.'],
-        lt: [2, 'Hot callers reach your team with a 10-second heads-up.'],
+      ava: { name: 'AI Voice Agency', line: '(414) 240-8930', tel: '+14142408930', book: 'https://aivoiceagency.ai/book?brand=ava', agent: 'AVA',
+        m1: ['Keep Your Existing Phone Number', 'It answers your number on Ring 1.'],
+        m2: ['Connect Your Calendar', 'It books the open times you set.'],
+        lt: [2, 'Your team hears who is calling first.'],
         chips: {
-          book: [2, 'Connect Your Calendar', 'You tapped Book the Next Open Time. It books on your calendar.'],
-          transfer: [3, 2, 'You tapped Live Transfer. Your team hears who is calling first.'],
-          message: [2, 'Get Every Message by Text', 'You tapped Take a Message. Each message is texted to you.']
+          book: [2, 'Connect Your Calendar', 'It books the next open time.'],
+          transfer: [3, 2, 'Your team hears who is calling first.'],
+          message: [2, 'Get Every Message by Text', 'Each message is texted to you.']
         } },
-      aic: { name: 'AI Chauffeur', line: '(414) 775-0019', tel: '+14147750019', book: 'https://aichauffeur.ai/book/?brand=aic', agent: 'AI Chauffeur', closer: '/preview-clean/trip/',
-        m1: ['Keep Your Existing Phone Number', 'Your number stays yours. Every ride call gets an answer, day or night.'],
-        m2: ['Connect Your Reservation and Dispatch Software', 'Each trip arrives formatted and ready for your dispatcher.'],
-        lt: [2, 'Multi-stop changes and custom charters reach your team first.'],
+      aic: { name: 'AI Chauffeur', line: '(414) 775-0019', tel: '+14147750019', book: 'https://aichauffeur.ai/book/?brand=aic', agent: 'AI Chauffeur',
+        m1: ['Keep Your Existing Phone Number', 'Every ride call gets an answer.'],
+        m2: ['Connect Your Reservation and Dispatch Software', 'Trips arrive ready for your dispatcher.'],
+        lt: [2, 'Custom charters reach your team first.'],
         chips: {
-          sedan: [2, 'Load Your Rate Sheet', 'You tapped the airport sedan. It quotes from your rates.'],
-          sprinter: [2, 'Load Your Rate Sheet', 'You tapped the Sprinter. It quotes groups from your rates.'],
-          vip: [3, 2, 'You tapped the 2 AM VIP. VIPs reach your team.']
+          sedan: [2, 'Load Your Rate Sheet', 'It quotes airport sedans from your rates.'],
+          sprinter: [2, 'Load Your Rate Sheet', 'It quotes Sprinter groups from your rates.'],
+          vip: [3, 2, 'Your 2 AM VIPs reach your team.']
         } },
-      ai100x: { name: 'AI100X', line: '(414) 240-8930', tel: '+14142408930', book: 'https://aivoiceagency.ai/book?brand=ai100x', agent: 'AVA', closer: '/preview-clean/your-plan/',
-        m1: ['Keep Every Location\u2019s Phone Number', 'Callers say what they need and reach the right location.'],
-        m2: ['Connect Your Lead Forms and Calendars', 'Every consented lead gets a call back in 5 seconds.'],
-        lt: [1, 'Ready buyers go straight to your closers. No hold.'],
+      ai100x: { name: 'AI100X', line: '(414) 240-8930', tel: '+14142408930', book: 'https://ai100x.ai/book?brand=ai100x', agent: 'AVA',
+        m1: ['Keep Every Location\u2019s Phone Number', 'Every caller reaches the right location.'],
+        m2: ['Connect Your Lead Forms and Calendars', 'Consented leads get called in 5 seconds.'],
+        lt: [1, 'Ready buyers go straight to your closers.'],
         chips: {
-          clinic: [1, 'Keep Every Location\u2019s Phone Number', 'You tapped the 3-location clinic. Each office is answered by name.'],
-          home: [3, 2, 'You tapped home services. Urgent callers reach the on-call crew first.'],
-          ads: [2, 'Connect Your Lead Forms and Calendars', 'You tapped paid-ad leads. Consented leads get a call in 5 seconds.']
+          clinic: [1, 'Keep Every Location\u2019s Phone Number', 'Each office is answered by name.'],
+          home: [3, 2, 'Urgent callers reach the on-call crew first.'],
+          ads: [2, 'Connect Your Lead Forms and Calendars', 'Consented leads get called in 5 seconds.']
         } }
     };
     var LT = { 1: 'Level 1 \u00b7 Instant Live Transfer', 2: 'Level 2 \u00b7 Live Transfer With a 10-Second Heads-Up', 3: 'Level 3 \u00b7 Smart AI Live Transfer' };
@@ -54,6 +58,7 @@
 
     // Summaries come from the call system. Shorthand turns into everyday words; the word-for-word transcript is never touched.
     var WORDS = [[/\bSMS\b/g, 'text'], [/\bCRM\b/g, 'customer list'], [/\bIVR\b/g, 'phone menu'], [/\bETA\b/g, 'arrival time'], [/\bPOC\b/g, 'contact'], [/\bPAX\b/gi, 'passengers'], [/\bP\/U\b/gi, 'pickup'], [/\bD\/O\b/gi, 'drop-off'], [/\bAPIs?\b/g, 'software link'], [/\bCTA\b/g, 'next step'], [/\bFAQs?\b/g, 'questions'], [/\bN\/A\b/gi, ''],
+      [/\b(?:warm|live|cold)\s+(?:transfer|hand-?\s?off)(s?)\b/gi, 'Live Transfer$1'], [/\bhand-?off(s?)\b/gi, 'Live Transfer$1'], [/\bAI receptionist\b/gi, 'AI phone agent'],
       [/\s*\((?:LLM|TTS|STT|ASR|DTMF|SIP|JSON|UTC|PII|KB|RAG|GHL|SDR|BDC|ICP|MQL|SQL|KPI|SLA)\)/g, ''], [/\b(?:LLM|TTS|STT|ASR|DTMF|SIP|JSON|PII|RAG|GHL|webhook|payload)\b/gi, ''], [/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, function (m) { return m.replace(/_/g, ' '); }]];
     var plain = function (v) { v = String(v == null ? '' : v); WORDS.forEach(function (w) { v = v.replace(w[0], w[1]); }); return v.replace(/\s+([,.;:])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim(); };
     // A line with nothing real in it never shows: empty, "Unknown", and unfinished filler lines.
@@ -80,7 +85,8 @@
     };
 
     // Three bubbles: What You Asked, What Happened, Next Step. Real call summary first. A bubble with nothing real is left out.
-    // c = { brand, trip, intent, agent, summary: {asked, happened, next} | string, sum: [[label, value]], turns, from, to, total, booked, hasRec, dcBooked }
+    // c = { brand, trip, intent, agent, summary: {asked, happened, next} | string, sum: [[label, value]], turns, from, to, total, booked, hasRec, dcBooked, lead }
+    // lead = the quiet business line under the heading. Its words come out of the bubbles, so the band stays under 60 words.
     var points = function (c) {
       var S = c.summary && typeof c.summary === 'object' ? c.summary : {}, text = typeof c.summary === 'string' ? c.summary : '';
       var sum = c.sum || [], turns = c.turns || [];
@@ -99,8 +105,27 @@
         || (c.intent === 'booked' ? (c.trip ? 'Your trip details go to the team. Call us with changes.' : 'We call you at the time you picked.')
         : c.intent === 'quote' ? 'Your quote is saved. Pick a time for your Discovery Call.'
         : 'Pick a time for your Discovery Call. We map your setup.');
-      var cap = { asked: 11, did: 13, next: 11 };   // every band stays under 60 words
+      var cut = c.lead ? Math.ceil(c.lead.split(/\s+/).filter(function (w) { return /[A-Za-z0-9]/.test(w); }).length / 3) : 0;
+      var cap = { asked: 11 - cut, did: 13 - cut, next: 11 - cut };   // every band stays under 60 words
       return [['asked', asked], ['did', did], ['next', next]].map(function (x) { var v = clip(plain(x[1]), cap[x[0]]); return [x[0], v ? dot(v) : '']; }).filter(function (x) { return !bad(x[1]); });
+    };
+
+    // Seven extra facts a call may carry: caller_business_name, caller_industry, caller_city, unit_or_location_count,
+    // google_check_summary, recommended_3_moves, booked_time_ct. Any can be empty. An empty one shows nothing.
+    var facts = function (brand, D) {
+      D = D || {};
+      var s = function (v, n) { v = clip(plain(typeof v === 'string' || typeof v === 'number' ? v : ''), n); return bad(v) ? '' : v; };
+      var count = s(D.unit_or_location_count, 3);
+      if (/^\d+$/.test(count)) count = brand === 'ava' || +count < 1 ? '' : count + (brand === 'aic' ? ' vehicle' : ' location') + (+count === 1 ? '' : 's');
+      var parts = [s(D.caller_business_name, 5) || s(D.caller_industry, 3), s(D.caller_city, 3), count].filter(Boolean), lead = [], n = 0;
+      parts.forEach(function (x) { var w = x.split(' ').length; if (n + w <= 8) { lead.push(x); n += w; } });
+      var raw = D.recommended_3_moves, list = Object.prototype.toString.call(raw) === '[object Array]' ? raw : String(raw == null ? '' : raw).split(/\r?\n|;|\||(?:^|\s)\d[.)]\s+/);
+      var moves = list.map(function (m) {
+        var t, p; if (m && typeof m === 'object') { t = m.title; p = m.detail || m.text; }
+        else { var v = String(m == null ? '' : m).replace(/^[\s\u2022*-]*(?:\d[.)]\s+)?/, ''), k = v.search(/:\s|\s[\u2014\u2013-]\s/); t = k > 0 ? v.slice(0, k) : v; p = k > 0 ? v.slice(k).replace(/^[:\s\u2014\u2013-]+/, '') : ''; }
+        t = s(t, 6).replace(/[.,;:]+$/, ''); p = s(p, 7); return [t, p ? dot(p) : ''];
+      }).filter(function (m) { return m[0].length > 3; });
+      return { lead: lead.join(' \u00b7 '), google: s(D.google_check_summary, 45), moves: moves.length >= 3 ? moves.slice(0, 3) : null, when: s(D.booked_time_ct, 9) };
     };
 
     // Your 3-Move Setup Game Plan: keep the number, connect what the caller named, the Live Transfer level that fits.
@@ -110,9 +135,9 @@
       var said = turns.filter(function (t) { return t[0] === 'c'; }).map(function (t) { return t[1]; }).join(' \n ');
       var all = turns.map(function (t) { return t[1]; }).join(' \n ');
       var tool = ''; TOOLS.forEach(function (t) { if (!tool && (' ' + t[2] + ' ').indexOf(' ' + brand + ' ') >= 0 && t[1].test(said)) tool = t[0]; });
-      var m1 = B.m1, m2 = tool ? ['Connect ' + tool, 'You named it on your call. We connect it during setup.'] : B.m2, m3;
-      if (URGENT.test(said)) m3 = [LT[3], 'Urgent calls reach your team with a heads-up made for that call.'];
-      else if (XFER.test(all) || turns.some(function (t) { return t[0] === 'o'; })) m3 = [LT[2], 'Your team hears who is calling and why first.'];
+      var m1 = B.m1, m2 = tool ? ['Connect ' + tool, 'You named it. We connect it.'] : B.m2, m3;
+      if (URGENT.test(said)) m3 = [LT[3], 'Urgent calls reach your team first.'];
+      else if (XFER.test(all) || turns.some(function (t) { return t[0] === 'o'; })) m3 = [LT[2], 'Your team hears who is calling first.'];
       else m3 = [LT[B.lt[0]], B.lt[1]];
       var k = B.chips && Object.prototype.hasOwnProperty.call(B.chips, chip) ? B.chips[chip] : null;
       if (k) {
@@ -126,7 +151,22 @@
     // Only our own three sites are ever linked from call data.
     var ownUrl = function (u) { return /^https:\/\/(?:[a-z0-9-]+\.)?(?:aivoiceagency\.ai|aichauffeur\.ai|ai100x\.ai)(?:[/?#]|$)/i.test(String(u || '')) ? String(u) : ''; };
 
-    return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, plan: plan, mmss: mmss, ownUrl: ownUrl, V: 'box008a' };
+    // The closer film slot. Off unless the file says approved twice, or the page was opened with ?video=preview.
+    var MP4 = /\.mp4(?:[?#]|$)/i;
+    var media = function (u) { u = String(u || '').trim(); if (/^\/[^\/]/.test(u)) u = 'https://aivoiceagency.ai' + u; return /[\s"'<>]/.test(u) ? '' : ownUrl(u); };
+    // A slot marked "both": true serves booked and unbooked callers of that brand, as long as the wanted slot has no film of its own.
+    var film = function (m, key, preview, wide) {
+      var has = function (k) { var x = m && typeof m === 'object' && Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; return x && typeof x === 'object' ? x : null; };
+      var s = has(key), k2 = /_booked$/.test(key) ? key.replace(/_booked$/, '_unbooked') : key.replace(/_unbooked$/, '_booked'), t = has(k2);
+      if (t && t.both === true && !(s && MP4.test(media(s.mp4)))) { s = t; key = k2; } if (!s) return null;
+      var live = m.approved === true && s.approved === true; if (!live && !preview) return null;
+      var w = !!wide && MP4.test(media(s.mp4Wide)), mp4 = media(w ? s.mp4Wide : s.mp4); if (!MP4.test(mp4)) mp4 = '';
+      if (!mp4 && !preview) return null;
+      return { key: key, live: live, wide: w, mp4: mp4, poster: media(w ? s.posterWide : s.poster), vtt: media(w ? s.vttWide : s.vtt),
+        title: plain(s.title) || 'Your Next Step', note: plain(s.note) || 'Made with AI.', burned: s.captions === 'in-picture' };
+    };
+
+    return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, facts: facts, plan: plan, film: film, mmss: mmss, ownUrl: ownUrl, V: 'box009b' };
   })();
   if (typeof module !== 'undefined' && module && module.exports) module.exports = CORE;
   if (typeof document === 'undefined' || !document.body || window.__cl27) return;
@@ -137,7 +177,7 @@
   if (!CORE.BR[brand]) brand = 'ava';
   var B = CORE.BR[brand], LINE = B.line, TEL = B.tel;
   var own = /(^|\.)aivoiceagency\.ai$/.test(host) || host === 'localhost' || host === '127.0.0.1';
-  var API = (own ? '' : 'https://aivoiceagency.ai') + '/api/callback';
+  var API = (own ? '' : 'https://aivoiceagency.ai') + '/api/callback', FILMS = (own ? '' : 'https://aivoiceagency.ai') + '/assets/video/explainer.json';
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var Q = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { Q[k] = v; }); } catch (e) {}
   function track(name) { try { if (window.gtag) window.gtag('event', name, { brand: brand, page: path }); if (window.va) window.va('event', { name: name }); } catch (e) {} }
@@ -192,10 +232,11 @@
   each(d.querySelectorAll('[data-chips] .chip[aria-pressed="true"]'), function (c) { var id = String(c.getAttribute('data-chip') || '').toLowerCase(); if (CHIP.test(id)) tapped = id; });
 
   // ---------- 3. recorded call players ----------
-  var players = [];
+  // One sound at a time: any recording or film that starts pauses the rest. A live browser call plays a stream, so it is never touched.
+  d.addEventListener('play', function (e) { var me = e.target; if (me && me.srcObject) return; each(d.querySelectorAll('audio,video'), function (o) { if (o !== me && !o.srcObject && !o.paused) { try { o.pause(); } catch (x) {} } }); }, true);
   function player(box) {
     var a = box.querySelector('audio'), btn = box.querySelector('.cp-b'), time = box.querySelector('.cp-time'), bar = box.querySelector('.cp-bar'), fill = bar ? bar.querySelector('i') : null;
-    if (!a || !btn || box._cp) return; box._cp = 1; players.push(a);
+    if (!a || !btn || box._cp) return; box._cp = 1;
     var known = Number(box.getAttribute('data-len')) || 0, name = btn.getAttribute('aria-label') || 'Play the call';
     function len() { return isFinite(a.duration) && a.duration > 0 ? a.duration : known; }
     function paint() {
@@ -207,7 +248,6 @@
     function state(on) { box.classList.toggle('on', on); btn.setAttribute('aria-label', (on ? 'Pause' : 'Play') + name.replace(/^(Play|Pause)/, '')); }
     btn.addEventListener('click', function () {
       if (a.paused) {
-        players.forEach(function (o) { if (o !== a) { try { o.pause(); } catch (e) {} } });
         var p = a.play(); if (p && p.catch) p.catch(function () { state(false); });
         if (!box._tracked) { box._tracked = 1; track(box.getAttribute('data-event') || 'audio_play'); }
       } else a.pause();
@@ -355,10 +395,17 @@
     var audio = d.querySelector('.cp[data-call] audio'), trip = brand === 'aic';
     var demo = D.preview === true;   // stand-in data: the preview links may flip its states
     var dcBooked = String(D.booking_status || '').toLowerCase() === 'booked' || (demo && Q.booked === '1');
+    var F = CORE.facts(brand, D);
     var c = { brand: brand, trip: trip && !!(D.from || D.to), intent: String(D.intent || ''), first: D.first, agent: D.agent || B.agent, summary: D.summary, sum: sum, turns: turns,
-      from: CORE.plain(D.from), to: CORE.plain(D.to), total: CORE.plain(D.total), booked: CORE.plain(D.booked), hasRec: !!audio, dcBooked: dcBooked };
+      from: CORE.plain(D.from), to: CORE.plain(D.to), total: CORE.plain(D.total), booked: CORE.plain(D.booked) || F.when, hasRec: !!audio, dcBooked: dcBooked, lead: F.lead };
 
-    var h1 = $('h1'); if (h1) h1.textContent = CORE.title(c);
+    var h1 = $('h1'), lead = $('lead'); if (h1) h1.textContent = CORE.title(c);
+    if (F.lead && h1) { if (!lead) { lead = el('p', 'pc-lead'); lead.setAttribute('data-pc', 'lead'); h1.parentNode.insertBefore(lead, h1.nextSibling); } lead.textContent = F.lead; }
+    var con = d.getElementById('d-connect');
+    if (F.google && con && !$('google')) {
+      var gh = el('h3', '', 'What We Found on '), gs = el('span', '', 'Google Maps'), gp = el('p', '', CORE.dot(F.google)); gs.setAttribute('translate', 'no'); gh.appendChild(gs); gp.setAttribute('data-pc', 'google');
+      con.insertBefore(gp, con.firstChild); con.insertBefore(gh, gp);
+    }
     var pts = {}; CORE.points(c).forEach(function (p) { pts[p[0]] = p[1]; });
     ['asked', 'did', 'next'].forEach(function (k) { var n = $(k); if (!n) return; var bub = n.closest('.tm-b') || n; if (pts[k]) { n.textContent = pts[k]; bub.hidden = false; } else bub.hidden = true; });
 
@@ -375,10 +422,10 @@
 
     // the plan follows the call and the scenario the visitor tapped
     function drawPlan(chip) {
-      var moves = CORE.plan(brand, turns, chip);
+      var moves = F.moves || CORE.plan(brand, turns, chip);
       each(d.querySelectorAll('[data-pc="move"]'), function (card, i) {
         var m = moves[i]; if (!m) { card.hidden = true; return; }
-        card.hidden = false; var h = card.querySelector('h3'), p = card.querySelector('p'); if (h) h.textContent = m[0]; if (p) p.textContent = m[1];
+        card.hidden = false; var h = card.querySelector('h3'), p = card.querySelector('p'); if (h) h.textContent = m[0]; if (p) { p.textContent = m[1]; p.hidden = !m[1]; }
       });
     }
     var chip = String(D.chip || '').toLowerCase(); if (!CHIP.test(chip)) chip = '';
@@ -408,6 +455,34 @@
       if (big && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (en) { inView = en.isIntersecting; }); show(); }, { threshold: 0.2 }).observe(big);
       window.addEventListener('scroll', show, { passive: true }); show();
     }
+    film(dcBooked);
+  }
+
+  // ---------- 7. the closer film ----------
+  // The holder is built here and nowhere else, so a page whose slot is off carries no video, no poster and no empty space.
+  function film(booked) {
+    var top = d.getElementById('top'), pv = Q.video === 'preview'; if (!top || !window.fetch) return;
+    fetch(FILMS, { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      var f = CORE.film(m, brand + '_' + (booked ? 'booked' : 'unbooked'), pv, !!(window.matchMedia && window.matchMedia('(min-width:768px)').matches));
+      if (!f || d.getElementById('film')) return;
+      var sec = el('section', 'band cb film-b ' + (brand === 'aic' ? 't-espresso line' : brand === 'ai100x' ? 't-mist' : 't-stone')), w = el('div', 'wrap'), fig = el('figure', 'film' + (f.wide ? ' wide' : ''));
+      sec.id = 'film'; sec.setAttribute('data-film', f.key); sec.setAttribute('data-film-live', f.live ? '1' : '0');
+      if (!f.live) w.appendChild(el('p', 'film-k', 'Preview \u00b7 not public'));
+      w.appendChild(el('h2', '', f.title));
+      if (f.mp4) {
+        var v = el('video'); v.controls = true; v.preload = 'none'; v.crossOrigin = 'anonymous'; v.setAttribute('playsinline', ''); v.setAttribute('aria-label', f.title); v.setAttribute('data-event', 'play_closer_film');
+        if (f.poster) v.poster = f.poster;
+        if (f.vtt) {
+          var k = el('track'); k.kind = 'captions'; k.srclang = 'en'; k.label = 'English'; k.src = f.vtt; k.default = !f.burned; v.appendChild(k);
+          if (!f.burned) v.addEventListener('loadedmetadata', function () { try { if (v.textTracks[0]) v.textTracks[0].mode = 'showing'; } catch (e) {} });
+        }
+        v.src = f.mp4;
+        v.addEventListener('play', function () { if (!v._t) { v._t = 1; track('play_closer_film'); } });
+        fig.appendChild(v);
+      } else { var s = el('div', 'film-slot'); s.appendChild(el('b', '', 'Film slot ready')); s.appendChild(el('span', '', f.key)); fig.appendChild(s); }
+      fig.appendChild(el('figcaption', '', f.note)); w.appendChild(fig); sec.appendChild(w);
+      top.parentNode.insertBefore(sec, top.nextSibling);
+    }).catch(function () {});
   }
 
   function start() {

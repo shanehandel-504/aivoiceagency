@@ -12,8 +12,10 @@
 // from a preset, marked example: true. A preset is a typical example, never a claim about the visitor's
 // real business or roof. With a key, it calls only:
 //   places  Places API autocomplete + Place Details (Essentials field mask)        cap 250 a day
-//   matrix  Geocoding (typed address only) + Routes computeRouteMatrix + Time Zone  cap 45 a day
+//   matrix  Geocoding (typed address only) + Routes computeRouteMatrix + Time Zone  cap 45 matrix ELEMENTS a day
+//           (a hub check asks 7 elements, a four-shop group check asks 4), and 21 elements a visitor a day
 //   solar   Geocoding (typed address only) + Solar buildingInsights:findClosest     cap 150 a day
+// Geocoding (cap 160 a day) and Time Zone (cap 45 a day) are set aside in the same step as the check that needs them.
 // Plus 20 live lookups per IP per 10 minutes. The daily quotas set in Google Cloud Console stay the hard stop.
 //
 // BOX-001 (Dec 21 2026):
@@ -22,25 +24,28 @@
 //   POST { action: 'places', mode: 'pick', placeId, session }   (the same session the typing used)
 //        -> ONE Place Details call: address, city, state, lat, lng. Spends 1 of the places cap.
 //   POST { action: 'solar', lat, lng }  -> the roof at that map point, with no geocode call first.
-// The daily counts for places, matrix and solar are now shared across instances through the same store pattern as
-// api/maps-quote.js (KV_REST_API_URL + KV_REST_API_TOKEN, one key per Pacific day). With no store they count in this
-// instance's memory. A store that is set up but does not answer counts as "no room": the example shows, Google is not called.
+// SHARED COUNT (Dec 22 2026). Every unit is set aside in ONE shared count before Google is called: api/_maps/counter.js,
+// the same count api/maps-quote.js and api/google-pro-suite.js use. The room for a Pacific day is the stricter of the
+// daily cap here and floor(max(0, 5,000 a month - used this month - reserve) / days left in the month). No shared store,
+// a store that does not answer, or no room left all mean the same thing: the example shows and Google is not called.
 // Every Places Autocomplete request (typing, and the one inside the older typed-name lookup) also counts against a
-// separate safety breaker of 300 a day (300 x 30 = 9,000 < 10,000 free a month), plus 6 requests a visit and 24 per IP per 10 minutes.
-// Place Details asks only id, formattedAddress and location. Those are Essentials fields (10,000 free a month; 250 x 30 = 7,500).
+// separate safety breaker of 300 a day, plus 6 requests a visit and 24 per IP per 10 minutes.
+// Place Details asks only id, formattedAddress and location. Those are Essentials fields.
 // The business name and kind come from the autocomplete answer itself. displayName and primaryTypeDisplayName are Pro
-// fields (5,000 free a month), so they are not asked: at 250 a day they would not fit the free tier.
+// fields, so they are not asked.
 // Every input is checked before anything is counted: a bad one answers 400 and spends 0 units.
 // Nothing a visitor types or picks is written to a log or to the store. The store holds daily counts only.
 'use strict';
 
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
-const CAPS = { places: 250, matrix: 45, solar: 150 };  // matrix 45/day x 7 hubs x 30 = 9,450 < 10,000 free Essentials elements a month (v7.1)
+const CAPS = { places: 250, matrix: 45, solar: 150 };  // matrix = 45 ELEMENTS a day (7 a hub check, 4 a four-shop group check)
+const HELPERS = { geocode: 160, timezone: 45 };         // the small lookups that go with a typed address and a hub check
+const MATRIX_IP_DAY = 21;                               // elements one visitor may use a day: 3 hub checks or 5 four-shop checks
 const SUGGEST_CAP = 300;                                // safety breaker for Places Autocomplete requests, not a places cap unit
-const usage = { day: '', places: 0, matrix: 0, solar: 0, suggest: 0 };
 const IP_MAX = 20, IP_WINDOW = 600000;
 const SUG_IP_MAX = 24, SUG_VISIT_MAX = 6;
-const hits = new Map(), sugHits = new Map(), visits = new Map();
+const ZONE_MILES = 25;
+const hits = new Map(), sugHits = new Map(), visits = new Map(), mxHits = new Map();
 const LABEL = 'Typical example';
 const DETAILS_MASK = 'id,formattedAddress,location';
 
@@ -86,40 +91,25 @@ const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the re
 
 function hostOf(v) { try { return new URL(v).hostname; } catch (e) { return ''; } }
 function allowedOrigin(req) { const h = hostOf(req.headers.origin || req.headers.referer || ''); return ALLOW.includes(h) ? h : ''; }
-function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
-// The shared daily count: one script checks every counter first and adds to them only when all of them have room.
-// Returns true, false, or null when the shared store is not set up (then this instance's memory is the count).
-const RESERVE = "for i=1,#KEYS do if (tonumber(redis.call('GET',KEYS[i]) or '0')+tonumber(ARGV[i*2-1]))>tonumber(ARGV[i*2]) then return 0 end end for i=1,#KEYS do redis.call('INCRBY',KEYS[i],ARGV[i*2-1]) redis.call('EXPIRE',KEYS[i],172800) end return 1";
-const capOf = k => (k === 'suggest' ? SUGGEST_CAP : CAPS[k]);
-async function kvReserve(d, need) {
-  const url = process.env.KV_REST_API_URL, tok = process.env.KV_REST_API_TOKEN;
-  if (!url || !tok) return null;
-  const names = Object.keys(need), args = [];
-  names.forEach(k => args.push(String(need[k]), String(capOf(k))));
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
-  try {
-    const r = await fetch(url.replace(/\/$/, ''), {
-      method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify(['EVAL', RESERVE, String(names.length)].concat(names.map(k => 'ava_mtwist:' + d + ':' + k), args))
-    });
-    const j = r.ok ? await r.json() : null;
-    return !!(j && j.result === 1);
-  } catch (e) { return false; } finally { clearTimeout(t); }
-}
-async function take(need) {
-  const d = pacificDay();
-  if (usage.day !== d) { usage.day = d; usage.places = 0; usage.matrix = 0; usage.solar = 0; usage.suggest = 0; }
-  const names = Object.keys(need);
-  if (names.some(k => usage[k] + need[k] > capOf(k))) return false; // this instance alone is at the cap
-  names.forEach(k => { usage[k] += need[k]; });
-  if ((await kvReserve(d, need)) === false) { if (usage.day === d) names.forEach(k => { usage[k] -= need[k]; }); return false; }
-  return true;
-}
+// The ONE shared count (api/_maps/counter.js). take() answers true only when every unit asked for is set aside in the
+// shared store; anything else (no store, no answer, no room) answers false and the caller shows its labeled example.
+// A visit's first typed letter leases the visit's 6 suggestion requests in one store write, and the pick rides along.
+const counter = require('./_maps/counter');
+const meter = counter.create('t',
+  { places: CAPS.places, matrix: CAPS.matrix, solar: CAPS.solar, suggest: SUGGEST_CAP, geocode: HELPERS.geocode, timezone: HELPERS.timezone }, { min: { suggest: SUG_VISIT_MAX } });
+const take = (need, also) => meter.take(need, also);
 function ipOk(ip) {
   const now = Date.now(); const rec = hits.get(ip) || { n: 0, t: now };
   if (now - rec.t > IP_WINDOW) { rec.n = 0; rec.t = now; }
   rec.n += 1; hits.set(ip, rec); if (hits.size > 5000) hits.clear();
   return rec.n <= IP_MAX;
+}
+// Matrix guard: one visitor may use 21 elements a Pacific day, so no single visitor can use up the day's 45.
+function matrixOk(ip, n) {
+  const day = counter.pday(Date.now()); let rec = mxHits.get(ip); if (!rec || rec.day !== day) rec = { day, n: 0 };
+  if (rec.n + n > MATRIX_IP_DAY) return false;
+  rec.n += n; mxHits.set(ip, rec); if (mxHits.size > 5000) mxHits.clear();
+  return true;
 }
 // Typing guard: 6 suggestion requests a visit (one session), 24 per IP per 10 minutes. Returns how many are left, or -1.
 function sugLeft(ip, session) {
@@ -245,12 +235,15 @@ async function liveMatrix(address, key) {
     getJson('https://maps.googleapis.com/maps/api/timezone/json?location=' + g.lat + ',' + g.lng + '&timestamp=' + Math.floor(Date.now() / 1000) + '&key=' + encodeURIComponent(key))
   ]);
   const ranked = (Array.isArray(rows) ? rows : []).filter(r => r.condition === 'ROUTE_EXISTS' || r.distanceMeters)
-    .map(r => ({ name: HUBS[r.destinationIndex].name, miles: ((r.distanceMeters || 0) / 1609.344).toFixed(1), minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }))
+    .map(r => ({ name: HUBS[r.destinationIndex || 0].name, miles: ((r.distanceMeters || 0) / 1609.344).toFixed(1), minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }))
     .sort((a, b) => a.minutes - b.minutes);
   if (!ranked.length) return null;
   return { ok: true, mode: 'live', example: false, live: true, label: g.formatted, closest: ranked[0], backup: ranked[1] || null,
     timeZoneId: (tz && tz.timeZoneId) || 'America/Chicago' };
 }
+// Miles for the screen, one decimal. The 25-mile zone is decided on the raw distance, so a shop just past the line
+// (25.04) rounds up to 25.1 and never reads as 25.0.
+function zoneMiles(raw) { const s = raw.toFixed(1); return raw > ZONE_MILES && Number(s) <= ZONE_MILES ? (Math.ceil(raw * 10) / 10).toFixed(1) : s; }
 async function liveGroup(name, at, address, key) {
   const hubs = GROUPS[name]; const g = at || await geocode(address, key); if (!g) return null;
   const rows = await getJson('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {
@@ -259,8 +252,8 @@ async function liveGroup(name, at, address, key) {
       destinations: hubs.map(h => ({ waypoint: { location: { latLng: { latitude: h.lat, longitude: h.lng } } } })), travelMode: 'DRIVE' })
   });
   const all = (Array.isArray(rows) ? rows : []).filter(r => r.condition === 'ROUTE_EXISTS')
-    .map(r => ({ name: hubs[r.destinationIndex || 0].name, miles: ((r.distanceMeters || 0) / 1609.344).toFixed(1), minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }))
-    .sort((a, b) => a.miles - b.miles);
+    .map(r => { const raw = (r.distanceMeters || 0) / 1609.344; return { raw, name: hubs[r.destinationIndex || 0].name, miles: zoneMiles(raw), inside: raw <= ZONE_MILES, minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }; })
+    .sort((a, b) => a.raw - b.raw).map(({ raw, ...row }) => row);
   return all.length ? { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng, all } : null;
 }
 // at = a map point the page already holds (from a pick): the geocode call is skipped.
@@ -285,8 +278,11 @@ module.exports = async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
   const key = process.env.GOOGLE_MAPS_SERVER_KEY || '';
-  if (req.method === 'GET') return send(res, 200, { ok: true, live: !!key, caps: CAPS, breakers: { suggest: SUGGEST_CAP },
-    sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) });
+  if (req.method === 'GET') {
+    await meter.check();
+    return send(res, 200, { ok: true, live: !!key, caps: CAPS, breakers: { suggest: SUGGEST_CAP }, helpers: HELPERS,
+      matrixUnit: 'elements', sharedCounter: meter.shared(), counterState: meter.state() });
+  }
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   let body;
@@ -309,7 +305,7 @@ module.exports = async function handler(req, res) {
       if (key && origin) {
         const left = sugLeft(ip, session);
         if (left < 0) return send(res, 200, noSuggest('budget'));
-        if (await take({ suggest: 1 })) { const list = await autocomplete(text, key, session); if (list) return send(res, 200, { ok: true, mode: 'live', example: false, live: true, suggestions: list, left }); }
+        if (await take({ suggest: 1 }, { places: 1 })) { const list = await autocomplete(text, key, session); if (list) return send(res, 200, { ok: true, mode: 'live', example: false, live: true, suggestions: list, left }); }
       }
       return send(res, 200, noSuggest('example'));
     }
@@ -335,20 +331,20 @@ module.exports = async function handler(req, res) {
     if (!at && !text) return bad();
     const mk = name + '|' + (at ? at.lat + ',' + at.lng : text.toLowerCase()); const m = groupMemo.get(mk);
     if (origin && m && Date.now() - m.t < 600000) return send(res, 200, m.v);
-    if (key && origin && ipOk(ip) && await take({ matrix: 1 })) {
+    if (key && origin && ipOk(ip) && matrixOk(ip, GROUPS[name].length) && await take(Object.assign({ matrix: GROUPS[name].length }, at ? null : { geocode: 1 }))) {   // one element per shop
       const r = await liveGroup(name, at, text, key);
       if (r) { if (groupMemo.size > 300) groupMemo.clear(); groupMemo.set(mk, { t: Date.now(), v: r }); return send(res, 200, r); }
     }
     return send(res, 200, { ok: false, reason: 'estimate', live: false, example: true, label: LABEL, exampleLabel: LABEL });
   }
   if (action === 'matrix') {
-    if (!preset && text && key && origin && ipOk(ip) && await take({ matrix: 1 })) { const r = await liveMatrix(text, key); if (r) return send(res, 200, r); }
+    if (!preset && text && key && origin && ipOk(ip) && matrixOk(ip, HUBS.length) && await take({ matrix: HUBS.length, geocode: 1, timezone: 1 })) { const r = await liveMatrix(text, key); if (r) return send(res, 200, r); }
     return send(res, 200, presetMatrix(preset));
   }
   if (action === 'solar') {
     const at = pointIn(body.lat, body.lng);
     if (at === false) return bad();
-    if (!preset && (at || text) && key && origin && ipOk(ip) && await take({ solar: 1 })) { const r = await liveSolar(at, text, key); if (r) return send(res, 200, r); }
+    if (!preset && (at || text) && key && origin && ipOk(ip) && await take(at ? { solar: 1 } : { solar: 1, geocode: 1 })) { const r = await liveSolar(at, text, key); if (r) return send(res, 200, r); }
     return send(res, 200, presetSolar(preset));
   }
   return send(res, 400, { ok: false, error: 'unknown action' });

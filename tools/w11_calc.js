@@ -156,14 +156,15 @@
       setTier(val('q-loc'));
       if (!last) return;
       var lg = last.legs, out1 = lg.outboundDeadhead, ld = lg.loadedTrip, bk = lg.returnDeadhead;
-      var tollsOn = $('#q-tolls').checked, tolls = tollsOn ? Number(last.tollsUsd || 0) : 0;
+      var tollsOn = $('#q-tolls').checked;
       var rush = Number(last.rushBufferMinutes || 0);
       var tripMin = ld.minutes + rush, g2gMin = out1.minutes + ld.minutes + bk.minutes + rush;
       var tripMi = ld.miles, g2gMi = out1.miles + ld.miles + bk.miles, dhMi = out1.miles + bk.miles, dhMin = out1.minutes + bk.minutes;
       set('loaded', n1(tripMi) + ' mi'); set('drive', n0(tripMin) + ' min');
       set('dh-out', n1(out1.miles) + ' mi · ' + n0(out1.minutes) + ' min'); set('dh-back', n1(bk.miles) + ' mi · ' + n0(bk.minutes) + ' min');
       set('dh', n1(dhMi) + ' mi · ' + n0(dhMin) + ' min'); set('rushmin', '+' + n0(rush) + ' min');
-      set('tolls', tollsOn ? usd(Number(last.tollsUsd || 0)) : 'Left out');
+      /* the toll is a passenger-car estimate: it shows on its own line and never goes into a quote */
+      set('tolls', !tollsOn ? 'Hidden' : last.tollsKnown === false ? 'Not listed' : usd(Number(last.tollsUsd || 0)));
       var mode = ($('input[name="q-mode"]:checked') || {}).value || 'hour', rate = val('q-rate');
       var lab = mode === 'hour' ? 'hourly' : 'per-mile';
       $$('[data-rate-lab]').forEach(function (el) { el.textContent = mode === 'hour' ? 'Your hourly rate ($)' : 'Your per-mile rate ($)'; });
@@ -171,10 +172,9 @@
       if (rate > 0) {
         if (mode === 'hour') { a = rate * tripMin / 60; b = rate * g2gMin / 60; }
         else { a = rate * tripMi; b = rate * g2gMi; }
-        a += tolls; b += tolls;
       }
       set('q-trip', usd(a)); set('q-g2g', usd(b)); set('q-gap', isFinite(a) ? usd(b - a) : '—');
-      set('q-how', rate > 0 ? 'Your ' + lab + ' rate × ' + (mode === 'hour' ? 'drive time' : 'miles') + (tollsOn ? ', plus tolls' : '') + '.' : 'Type your rate to see your quote.');
+      set('q-how', rate > 0 ? 'Your ' + lab + ' rate × ' + (mode === 'hour' ? 'drive time' : 'miles') + '.' + (tollsOn ? ' Tolls have their own line.' : '') : 'Type your rate to see your quote.');
     }
     function show(j) {
       last = j; var lg = j.legs;
@@ -183,7 +183,7 @@
         '<dl class="w-dl"><div><dt>Loaded passenger miles</dt><dd data-o="loaded"></dd></div><div><dt>Drive time with the rush-hour buffer</dt><dd data-o="drive"></dd></div>' +
         '<div><dt>Rush-hour buffer</dt><dd data-o="rushmin"></dd></div><div><dt>Unpaid outbound deadhead</dt><dd data-o="dh-out"></dd></div>' +
         '<div><dt>Unpaid return deadhead</dt><dd data-o="dh-back"></dd></div><div><dt>Total garage-to-garage deadhead</dt><dd data-o="dh"></dd></div>' +
-        '<div><dt>Electronic bridge and turnpike tolls</dt><dd data-o="tolls"></dd></div></dl>';
+        '<div><dt>Tolls, car-rate estimate</dt><dd data-o="tolls"></dd></div></dl>';
       chip(out, j.attribution || 'Google Maps');
       busy(out, false); quote(); chip($('#w-quote'), j.attribution || 'Google Maps');
       aerial(j.pickup);

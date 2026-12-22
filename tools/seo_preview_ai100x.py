@@ -126,13 +126,9 @@ OFFER = """<div class="split" id="price">
 </div>"""
 
 FOOT = """<footer class="foot"><div class="wrap">
-<nav class="brands" aria-label="Our three brands">
-<a href="https://aivoiceagency.ai/" style="--bc:#E63926"><b>AI Voice Agency</b><span>AI phone agents for any business</span></a>
-<a href="https://aichauffeur.ai/" style="--bc:#C58B2B"><b>AI Chauffeur</b><span>The AI phone agent for limo and car services</span></a>
-<a href="https://ai100x.ai/" style="--bc:#0052FF"><b>AI100X</b><span>100X Your Business With AI</span></a>
-</nav>
-<div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="%(tel)s" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="%(book)s" data-event="book_click_footer">Book My Discovery Call</a></span></div>
+<div class="footl"><span>AI100X · 100% Done-For-You · Serving All 50 U.S. States · <a href="%(tel)s" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="%(book)s" data-event="book_click_footer">Book My Discovery Call</a></span></div>
 <p class="small" style="margin-top:12px;color:var(--haze)">Pick any open time on the calendar. We call you.</p>
+<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
 </div></footer>""" % dict(tel=TEL, book=BOOK)
 
 # shared calculator engine: reads data-in boxes, writes data-out cells. Empty box = empty answer.
