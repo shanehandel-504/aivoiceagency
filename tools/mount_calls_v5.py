@@ -21,7 +21,7 @@ import argparse, html, json, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = json.load(open(os.path.join(HERE, 'calls_v5.json'), encoding='utf-8'))
-LABEL = DATA['label']
+LABEL, LABELS, VOICES = DATA['label'], DATA['labels'], DATA['voices']   # one player, a list of players, a card that already says Recorded call
 VER = 'v5'
 HOST = {'ava': 'https://aivoiceagency.ai', 'aic': 'https://aichauffeur.ai', 'ai100x': 'https://ai100x.ai'}
 NAME = {'ava': 'AVA', 'aic': 'AI Chauffeur', 'ai100x': 'AI100X'}
@@ -158,8 +158,11 @@ def cap(s):
     return int(s + 0.5)
 
 
+ROOM = 'AVA (AI100X Multi-Location Phone Room)'               # the speaker name in every AI100X transcript (Shane, Dec 22 2026)
+
+
 def side(c, w, agent):
-    return {'a': agent, 'c': 'Caller', 't': c.get('team', 'Team')}[w]
+    return {'a': ROOM if c['site'] == 'ai100x' else agent, 'c': 'Caller', 't': c.get('team', 'Team')}[w]
 
 
 def box(c, cls, event, title):
@@ -195,7 +198,7 @@ def drawer(s, did, body, what):
     return swap(s, start, '\n</div>\n', start + body + '\n</div>\n', what)
 
 
-LAB = '<p class="q ai-made">' + e(LABEL) + '</p>'
+LAB, LABS = ('<p class="q ai-made">' + e(t) + '</p>' for t in (LABEL, LABELS))
 
 
 def homes(s, c, what):
@@ -232,11 +235,11 @@ def home(s, c, what, h):
         s = s[:a] + player + s[b:]
         if h.get('drawer'):
             s = drawer(s, h['drawer'], f'<h3>{e(c["title"])}</h3>\n<p class="meta">{e(c["meta"])}</p>\n{words_div(c)}', what)
-        if h.get('label') and LAB not in s[a:a + len(player) + 200]:
-            i = a + len(player)
+        if h.get('label') and not any(t in s[a:a + len(player) + 200] for t in (LAB, LABS)):
+            i, lab = a + len(player), LAB
             if s.startswith('\n</div>\n<div class="tm-pills">', i):          # the last card of a list: label under the list
-                i += len('\n</div>')
-            s = s[:i] + '\n' + LAB + s[i:]
+                i, lab = i + len('\n</div>'), LABS
+            s = s[:i] + '\n' + lab + s[i:]
     if h.get('label_swap'):
         was, now = f'<p class="res-l">{h["label_swap"]}</p>', f'<p class="res-l">{e(h["label_text"])}</p>'
         if now not in s:
@@ -271,7 +274,7 @@ def page_data(s, c, date, what):
     ln = cap(c['len'])
     new = {'@type': 'AudioObject', '@id': f'{host}/#call-{c["id"]}',
            'name': f'{NAME[site]} recorded call. {c["title"]}',
-           'description': f'{LABEL}. {c["trade"]}: {c["meta"]}',
+           'description': f'{VOICES}. {c["trade"]}: {c["meta"]}',
            'contentUrl': f'{host}/audio/calls/{c["id"]}.mp3', 'encodingFormat': 'audio/mpeg',
            'duration': f'PT{ln // 60}M{ln % 60}S', 'inLanguage': 'en-US', 'uploadDate': date,
            'publisher': {'@id': f'{host}/#organization'}, 'transcript': flat(c, NAME[site])}
@@ -299,7 +302,7 @@ def card(c, token):
             f'aria-label="Play the {n} call" data-event="play_call_videos_{c["id"].split("-v5-")[0]}_{c["id"].split("-v5-")[1][:2]}">{PLAY}</button>'
             f'<div class="bar" role="slider" tabindex="0" aria-label="Position in the {n} call" aria-valuemin="0" aria-valuemax="{cap(c["len"])}" '
             f'aria-valuenow="0"><i><b></b></i></div><span class="tm">0:00 / {clock(c["len"], True)}</span></div>'
-            f'<p class="meta ai-made">{e(LABEL)}</p>'
+            f'<p class="meta ai-made">{e(VOICES)}</p>'
             f'<audio preload="metadata" playsinline><source src="/audio/calls/{c["id"]}.m4a?v={token}" type="audio/mp4">'
             f'<source src="/audio/calls/{c["id"]}.mp3?v={token}" type="audio/mpeg"></audio>'
             f'<ol class="pulse" aria-label="What happens on this call">{pulse}</ol>'
@@ -387,7 +390,7 @@ def watch(s, calls, what):
                 s = s[:i] + step + s[i:]
                 s = s.replace('.wt-grid{grid-template-columns:repeat(3,1fr)}', '.wt-grid{grid-template-columns:repeat(2,1fr)}')
             i = s.rindex('<p class="bs-disclosure">')                     # the last one sits under the calls
-            s = s[:i] + f'<p class="bs-disclosure">{e(LABEL)}. Scripted calls, not customer recordings.</p>' + s[s.index('</p>', i) + 4:]
+            s = s[:i] + f'<p class="bs-disclosure">{e(LABELS)}</p>' + s[s.index('</p>', i) + 4:]
         elif c['id'].startswith('aic-v5-01'):
             if '<article class="wt-fleet" aria-labelledby="wt-fleet-h">' not in s:
                 print(f'NOTE    {what}: no fleet card on this page, {c["id"]} not added there')
