@@ -27,7 +27,7 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
     const cors = { 'access-control-allow-origin': '*' };
     if (/^\/_vercel\//.test(u.pathname) || !root) return route.fulfill({ status: 200, headers: cors, contentType: 'application/javascript', body: '' });
     if (/^\/api\//.test(u.pathname)) return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{}' });
-    for (const f of [path.join(root, u.pathname), path.join(root, u.pathname, 'index.html'), path.join(ROOT, u.pathname)]) if (fs.existsSync(f) && fs.statSync(f).isFile()) return route.fulfill({ status: 200, headers: cors, contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+    for (const f of [path.join(root, u.pathname), path.join(root, u.pathname, 'index.html')]) if (fs.existsSync(f) && fs.statSync(f).isFile()) return route.fulfill({ status: 200, headers: cors, contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
     return route.fulfill({ status: 404, headers: cors, body: 'none' });
   });
   const p = await ctx.newPage(); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); }); p.on('pageerror', (x) => errs.push(String(x).slice(0, 160)));
@@ -47,7 +47,7 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
       label: label && see(label) ? label.textContent : '', order: !!box && !!label && !!pill && y(box) <= label.getBoundingClientRect().top + 1 && y(label) <= pill.getBoundingClientRect().top + 1,
       pillEnd: y(pill), barH: bar && getComputedStyle(bar).position === 'fixed' ? Math.round(bar.getBoundingClientRect().height) : 0, taps: [...document.querySelectorAll('#top button')].filter(see).map((b) => Math.round(Math.min(b.getBoundingClientRect().height, 99))), bubbles: [...document.querySelectorAll('#top .tm-b')].filter(see).map((n) => n.querySelector('b').textContent + ': ' + n.querySelector('span').textContent),
       closed: document.getElementById('d-tx').hidden, bands: [...document.querySelectorAll('section.band')].map((b) => (b.innerText.match(/\S+/g) || []).filter((t) => /[A-Za-z0-9]/.test(t)).length), moves: [...document.querySelectorAll('.kc')].filter(see).map((n) => n.textContent.trim()), low, left: Math.min(...text.map((n) => n.getBoundingClientRect().left)),
-      links: [...document.querySelectorAll('a[href]')].map((a) => a.href), book: [...document.querySelectorAll('[data-pc="book"]')].map((a) => a.href), said: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth };
+      links: [...document.querySelectorAll('a[href]')].map((a) => a.href), book: [...document.querySelectorAll('[data-pc="book"]')].map((a) => a.href), said: [...document.querySelectorAll('header,main,footer')].map((n) => n.textContent).join(' '), wide: document.documentElement.scrollWidth - innerWidth };
   });
   ok(V + 'one open headline, 0 names', R.h1 === 'Hear What Your Phone Can Sound Like.', R.h1);
   ok(V + 'line for a caller who lost the link', R.lead === pg.lead, R.lead);
@@ -69,7 +69,8 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
   ok(V + 'text starts 16px in, 0 sideways scroll', R.left >= 16 && R.wide <= 0, `${R.left} / ${R.wide}`);
   ok(V + 'booking goes to this site, 0 codes', R.book.length === 2 && R.book.every((u) => new URL(u).hostname === host && /^\/book/.test(new URL(u).pathname) && !/call_id/.test(u)), R.book[0]);
   ok(V + '0 links to a sister site, one phone line', R.links.every((u) => u.startsWith('tel:') ? u.replace(/\D/g, '').endsWith(pg.phone) : new URL(u).hostname === host), R.links.filter((u) => !u.startsWith('tel:') && new URL(u).hostname !== host).join(' '));
-  if (pg.k !== 'call') ok(V + 'one brand on the page', pg.k === 'plan' ? !/AI Voice Agency|AI Chauffeur/.test(R.said) : !/AI Voice Agency|AI100X|\bAVA\b|\bCRM\b/.test(R.said));
+  const SISTER = { call: /AI100X|AI Chauffeur/, plan: /AI Voice Agency|AI Chauffeur/, trip: /AI Voice Agency|AI100X|\bAVA\b|\bCRM\b/ }[pg.k];
+  ok(V + 'one brand on the page, closed drawers too', R.said.length > 400 && !SISTER.test(R.said), (R.said.match(SISTER) || [''])[0]);
   if (out) await p.screenshot({ path: path.join(out, `${pg.k}-${w}.png`) });
   // the words
   await p.locator('button[aria-controls="d-tx"]').click();
