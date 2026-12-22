@@ -50,7 +50,7 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 let raw = q.body;
 if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = { message: raw }; } }
 if (!isObj(raw)) raw = {};
-if (isObj(raw.body)) raw = raw.body;
+const outer = raw; if (isObj(raw.body)) raw = raw.body;
 // Old field names, the router's names and customData. A filled customData field wins.
 const b = Object.assign({}, raw), extra = isObj(raw.customData) ? raw.customData : {};
 for (const k of Object.keys(extra)) if (extra[k] !== '' && extra[k] != null) b[k] = extra[k];
@@ -67,14 +67,17 @@ const human = !out && !(phone && ours.includes(phone)) && !(owner && contact ===
 // A plain STOP is acted on right here, before any call to our server, so it works even when that is down. A small list only: the whole message, or its
 // first or last line. Every other way to say it is read by the server next. A test is anything that does not plainly say it is not one.
 const said = texts([b.message_text, b.messageText, m.body, m.text, b.message, b.body, b.text, b.comment, b.comment_text, b.form_text, b.formText])[0] || '';
-const plainNo = (v) => v == null || v === false || v === 0 || ['', 'false', '0', 'no', 'n', 'off'].includes(String(v).trim().toLowerCase());
-const test = !plainNo(b.test) || !plainNo(raw.test) || /^ *zz-test/i.test(said);
+// The server reads test, is_test and isTest in the same places.
+const plainNo = (v) => v == null || v === false || v === 0 || ['', 'false', '0', 'no', 'n', 'off', 'null', 'undefined', 'nan'].includes(String(v).trim().toLowerCase());
+const test = [outer, raw].some((x) => [x, isObj(x.customData) ? x.customData : {}].some((y) => ['test', 'is_test', 'isTest'].some((k) => !plainNo(y[k])))) || /^ *zz-test/i.test(said);
 const lines = []; let older = false;
 for (const x of said.slice(0, 20000).replace(/<[/]?(br|p|div|tr|li)[^>]*>/gi, String.fromCharCode(10)).replace(/<[^>]*>/g, ' ').split(new RegExp('[' + String.fromCharCode(10, 13) + ']'))) {
   let t = x.toLowerCase().split(String.fromCharCode(8217)).join("'").trim();
   older = older || t[0] === '>' || (/^on .*[0-9].* wrote:$/).test(t) || (/^(from|sent): /).test(t) || (/^-{3,}/).test(t); if (older) continue;   // the mail under theirs is ours
   if (t.startsWith('zz-test')) { t = t.slice(7).trim(); if (t[0] === '[') t = t.slice(t.indexOf(']') + 1); }
-  t = t.split(': ').pop().replace(/[.,!?;:"*_~()#|-]+/g, ' ').replace(/ +/g, ' ').trim(); if (t) lines.push(t);
+  // "Message: STOP" is a form line. "What happens when a customer replies: STOP?" is a question, and the server reads it whole.
+  const at = t.lastIndexOf(': '); if (at > -1 && t.slice(-1) !== '?' && !/(customer|caller|client|lead|rider|patient|guest|people|person|someone|somebody|anyone|they|words?|commands?)/.test(t.slice(0, at))) t = t.slice(at + 2);
+  t = t.replace(/[.,!?;:"*_~()#|-]+/g, ' ').replace(/ +/g, ' ').trim(); if (t) lines.push(t);
 }
 const word = /^((ok|okay|please|pls|just) ){0,2}(stop|stop all|stopall|stop (texting|messaging|emailing|calling|contacting)( me| us)?|unsubscribe( me| us)?|opt out|optout|opt me out)( (please|pls|now|thanks|thank you)){0,2}$/;
 const ends = lines.length ? [lines[0]].concat(lines.length <= 6 ? [lines[lines.length - 1]] : []) : [];
@@ -415,6 +418,28 @@ const recentRows = node({
   output: [{ contact_key: 'c:contactTest01', kind: 'in', channel: 'SMS', text: 'What does it cost?', at_ms: 1766300000000, until_ms: 0, run: '101', test: true }]
 });
 
+// The newest pause rows on their own: a busy talk can have more than 50 newer rows, and a pause that ended must still be known to have ended.
+const lastPause = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Last pause (table)',
+    position: [2750, 320],
+    executeOnce: true,
+    alwaysOutputData: true,
+    onError: 'continueRegularOutput',
+    parameters: {
+      resource: 'row', operation: 'get', dataTableId: stateTable, matchType: 'allConditions',
+      filters: { conditions: [
+        { keyName: 'contact_key', condition: 'eq', keyValue: expr("{{ ($('Read the message').first().json.body.msg.contactKey || 'none') === 'none' ? 'anon:' + $execution.id : $('Read the message').first().json.body.msg.contactKey }}") },
+        { keyName: 'kind', condition: 'eq', keyValue: 'pause' }
+      ] },
+      returnAll: false, limit: 10, orderBy: true, orderByColumn: 'at_ms', orderByDirection: 'DESC'
+    }
+  },
+  output: [{}]
+});
+
 const settle = node({
   type: 'n8n-nodes-base.httpRequest',
   version: 4.5,
@@ -426,7 +451,7 @@ const settle = node({
     onError: 'continueRegularOutput',
     parameters: {
       method: 'POST', url: expr(deskUrl), authentication: 'none', sendHeaders: true, headerParameters: deskHeaders, sendBody: true, contentType: 'json', specifyBody: 'json',
-      jsonBody: expr("{{ JSON.stringify({ stage: 'settle', msg: $('Read the message').first().json.body.msg, rows: $('Recent messages (table)').all().map((i) => ({ contact_key: i.json.contact_key, kind: i.json.kind, channel: i.json.channel, text: i.json.text, at_ms: i.json.at_ms, until_ms: i.json.until_ms, run: i.json.run, test: i.json.test })).filter((r) => r.contact_key), run: String($execution.id), now: Date.now() }) }}"),
+      jsonBody: expr("{{ JSON.stringify({ stage: 'settle', msg: $('Read the message').first().json.body.msg, rows: $('Recent messages (table)').all().concat($('Last pause (table)').all()).map((i) => ({ contact_key: i.json.contact_key, kind: i.json.kind, channel: i.json.channel, text: i.json.text, at_ms: i.json.at_ms, until_ms: i.json.until_ms, run: i.json.run, test: i.json.test })).filter((r) => r.contact_key), run: String($execution.id), now: Date.now() }) }}"),
       options: web
     }
   },
@@ -658,7 +683,7 @@ return [{ json: {
   calls: rows('Calls by phone', 'call_id', ['call_id', 'booked', 'booked_words', 'booked_slot', 'booked_at', 'updated_at']),
   pages: rows('Call page', 'call_id', ['call_id', 'ticket_json', 'call_start_ms', 'call_end_ms', 'created_at']).map(ticket),
   trips: rows('Trip sheet', 'call_id', ['call_id', 'ticket_json', 'caller_phone', 'call_start_ms', 'call_end_ms', 'created_at']).map(ticket),
-  stops: rows('Stop rows', 'contact_key', ['contact_key', 'phone10', 'email', 'channel', 'reason', 'at']).map((r) => r.error ? r : Object.assign({ contact_key: '', phone10: '', email: '' }, r)),
+  stops: rows('Stop rows', 'contact_key', ['contact_key', 'phone10', 'email', 'channel', 'reason', 'at', 'test']).map((r) => r.error ? r : Object.assign({ contact_key: '', phone10: '', email: '' }, r)),
   client: rows('Client row', 'ghl_contact_id', ['ghl_contact_id', 'status', 'test']),
   vars: { ours: $vars.OUR_NUMBERS || '', owner: $vars.OWNER_ALERT_CONTACT_ID || '', pausedField: $vars.AI_PAUSED_UNTIL_FIELD_ID || '' }
 } }];`
@@ -985,6 +1010,7 @@ export default workflow('ava-live-responder-v22-live-llm', 'WF-AVA-LIVE-LLM-RESP
   .add(keepMessage)
   .to(waitBurst)
   .to(recentRows)
+  .to(lastPause)
   .to(settle)
   .to(newest.onTrue(hasContact).onFalse(alarm))
   .add(hasContact.onTrue(readContact).onFalse(lookupKeys))
@@ -1021,7 +1047,7 @@ export default workflow('ava-live-responder-v22-live-llm', 'WF-AVA-LIVE-LLM-RESP
   .to(alarm)
   .add(about)
   .group('Save the opt-out first', [stopWork, saveStop, ifMute, setDnd, didHold, stopHeld], { description: 'Saves the opt-out, turns on Do Not Disturb and checks that both really worked. Up to three tries.' })
-  .group('One answer per burst', [keepMessage, waitBurst, recentRows, settle], { description: 'Saves the message, waits 4 seconds, then lets only the newest one go on with all the parts.' })
+  .group('One answer per burst', [keepMessage, waitBurst, recentRows, lastPause, settle], { description: 'Saves the message, waits 4 seconds, then lets only the newest one go on with all the parts.' })
   .group('Read the CRM', [readContact, findConversation, lastMessages], { description: 'Reads the contact and the last 15 messages. It changes nothing.' })
   .group('Read the last call and the stop list', [lookupKeys, stopRows, callsByPhone, callPage, tripSheet, clientRow, pack], { description: 'Finds the last call, the opt-outs and the client row, then packs only what the server needs.' })
   .group('One draft', [model, modelWords], { description: 'Writes one draft and keeps finished text only. The server checks every word next.' });

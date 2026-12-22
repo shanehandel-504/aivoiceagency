@@ -176,11 +176,12 @@ function whoOf(b) {
 // items: the stored cards, from cards(f). null (the board did not load) is true, because a guard that cannot look does not say yes.
 // card: a board card. More about the person may ride along: { phone10, email, contact_key }. The time a card was saved here counts too, so a late or
 // wrong clock on the sender's side cannot hide a stop. A stop from before the message does not hold back somebody who wrote again later.
+// A test stop holds back test cards only.
 function boardStop(items, card) {
   if (!Array.isArray(items)) return true;
   if (!card) return false;
   const who = whoOf(card), from = when(card.receivedAt || card.received_at) || when(card.at); if (!who.size) return false;
-  return items.some((s) => !!s && STOPPED(s) && s.id !== card.id && Math.max(Number(s.savedAt) || 0, Number(s.at) || 0, Number(s.receivedAt) || 0) >= from && [...whoOf(s)].some((k) => who.has(k)));
+  return items.some((s) => !!s && STOPPED(s) && s.id !== card.id && (s.test !== true || card.test === true) && Math.max(Number(s.savedAt) || 0, Number(s.at) || 0, Number(s.receivedAt) || 0) >= from && [...whoOf(s)].some((k) => who.has(k)));
 }
 // The older responder knows the bare word STOP only. "ok stop texting me" came in from it as a normal card with a reply, so the words are read here too.
 // Worked out once a card: every pair of cards is compared on every read.

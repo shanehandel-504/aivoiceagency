@@ -82,9 +82,11 @@ function dndOn(contact, channel) {
 // A form came by phone or by email. The channel that counts is the one a reply would use.
 const viaOf = (channel, phone) => (channel === 'FORM' ? (phone ? 'SMS' : 'EMAIL') : channel);
 // The newest opt-out that belongs to this person. Blank cells and the word "none" never match anybody. Any brand counts, and so does a row with no date.
+// A row a test left behind counts for tests only: "ZZ-TEST STOP" from a phone never silences the real person who has it.
 function optedOut(rows, who, now) {
   const keys = [who.contactId && 'c:' + who.contactId, who.phone && 'p:' + who.phone, who.email && 'e:' + who.email].filter(Boolean); let at = 0;
   for (const r of rows) {
+    if (yes(r.test) && who.test !== true) continue;
     const mine = (who.phone && p10(r.phone10) === who.phone) || (who.email && mail(r.email) === who.email) || keys.includes(str(r.contact_key, 200).toLowerCase()) || keys.includes(str(r.contact_key, 200));
     const t = ms(r.at) || now; if (mine && now - t < FIVE_YEARS && t > at) at = t;
   }
@@ -184,7 +186,7 @@ async function brief(b, C, deps) {
   const ctx = { fill, tags, source: str(who.source, 80), history, quotes: quote ? [quote] : [], call: lastCall(phone, calls.rows, pages.rows, trips),
     chip: page && page.chip ? page.chip : '', contactName: str(who.contactName || who.name || [who.firstName, who.lastName].filter(Boolean).join(' '), 60),
     isOwner: !!(owner && msg.contactId === owner), isOurs: [p10(msg.from), msg.phone10, p10(who.phone)].some((p) => p && ours.includes(p)),
-    optedOut: optedOut(stops || [], { contactId: msg.contactId, phone, email }, now), dnd: dndOn(who, viaOf(msg.channel, phone)), activeClient: !!client,
+    optedOut: optedOut(stops || [], { contactId: msg.contactId, phone, email, test: msg.test }, now), dnd: dndOn(who, viaOf(msg.channel, phone)), activeClient: !!client,
     loop: s.loop === true, parts: Math.max(1, Number(s.parts) || 1), pausedUntil: Math.max(ms(s.pausedUntil), pauseCap(msg.pausedUntil), field ? pauseCap(field.value !== undefined ? field.value : field.fieldValue) : 0), gaps };
   if (!msg.brandKnown) {
     if (page && ['ava', 'aic', 'ai100x'].includes(page.brand)) { fill.brand = page.brand; fill.brandKnown = true; }
@@ -246,7 +248,7 @@ async function presend(b, C, deps) {
   if (!type) return no('not-sendable');
   if (dndOn(c, via)) return no('opted-out');
   const stops = stopList(b.stops); if (!stops) return no('stop-check-failed');
-  if (optedOut(stops, { contactId: c.id, phone, email }, now)) return no('opted-out');
+  if (optedOut(stops, { contactId: c.id, phone, email, test: card.test === true }, now)) return no('opted-out');
   // The board is the third guard: a stop card that came after this one, for the same contact, phone or email. A board that does not load is a no.
   if (card.stopped === true || (typeof deps.inbox.boardStop === 'function' && deps.inbox.boardStop(await deps.inbox.cards(deps.f).catch(() => null), Object.assign({}, card, { phone10: phone, email })))) return no('opted-out');
   const closes = ms(card.closesAt); if (closes ? closes <= now : ['WHATSAPP', 'IG_DM', 'FB_DM', 'TIKTOK_DM'].includes(via)) return no('window-closed');

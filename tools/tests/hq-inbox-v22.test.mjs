@@ -408,6 +408,10 @@ test('R3c · a plain open reply outlives test cards and mail drafts, a send in f
   const N = net(); await put(N, stopCard({ contactId: 'one', phone10: '4145550142', needs_shane: true, at: t - 3 * H })); for (let i = 0; i < 48; i++) await put(N, { inbound: 'open ' + i, contactId: 'q' + i, phone10: '41455502' + (10 + i), needs_shane: true, at: t - 2 * H }); await put(N, stopCard({ contactId: 'one', phone10: '4145550142', needs_shane: false, at: t - H }));
   const n1 = await I.addCard(N.f, CARD({ inbound: 'someone else', contactId: 'three', phone10: '4145550144' })); assert.equal(n1.pushed, undefined); assert.equal(N.cards().filter((x) => x.route === 'stop' && x.needs).length, 1, 'the finished stop went, not the one that needs a person'); assert.equal((await I.addCard(N.f, CARD({ inbound: 'and one more', contactId: 'four', phone10: '4145550145' }))).pushed, 1);
 });
+test('V2 · a test stop on the board holds back test cards only', async () => {
+  const now = Date.now(), old = (o) => CARD(Object.assign({ at: now - 5 * min, received_at: now - 5 * min }, o)), hit = (c, s) => I.boardStop([CARD(stopCard(s)), c], c);
+  assert.equal(hit(old({}), { inbound: 'ZZ-TEST STOP' }), false); assert.equal(hit(old({}), { test: true }), false); assert.equal(hit(old({ test: true }), { test: true }), true); assert.equal(hit(old({ test: true }), {}), true); assert.equal(hit(old({}), {}), true);
+});
 test('S3 · the board finds the same person by contact id, phone or email, on any channel and any brand', async () => {
   const now = Date.now(), old = (o) => CARD(Object.assign({ at: now - 5 * min, received_at: now - 5 * min }, o)), hit = (c, s) => I.boardStop([CARD(stopCard(s)), c], c);
   assert.equal(hit(old({}), {}), true); assert.equal(hit(old({}), { brand: 'aic', channel: 'IG_DM' }), true); assert.equal(hit(old({}), { contactId: 'contactTest02' }), false);

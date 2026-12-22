@@ -386,6 +386,9 @@ const WORKISH = /\b(?:miss(?:ed|ing)|calls?|voice ?-?mails?|trips?|rides?|route|
 const PRODUCT_Q = /^(?:can|could|does|do|will|would|is|are|how|what|when|where|if|should|did) (?!you (?:please |just )?(?:remove|delete|take|get|cease|stop))/;
 // small letters, look-alike quotes gone, "S.T.O.P", "stoppp" and "#stop" are "stop", "unsuscribe" is "unsubscribe"
 const tidy = (s) => s.replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}"*_~#`,:()[\]<>/\\.!?;]+/gu, ' ').replace(/(^|\s)['—–-]+(?=\s|$)|(^|\s)'+|'+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+// "Message: STOP" is a form line, so the word after the colon stands alone. "What happens when a customer replies: STOP?" is a question about the words
+// their customers send, so it is read as one sentence. A question our own form asks ("How can we help you") stays a label.
+const ASKS_WORD = /\b(?:customers?|callers?|clients?|leads?|riders?|patients?|passengers?|guests?|people|person|someone|somebody|anyone|they) (?:\w+ ){0,3}(?:says?|said|texts?|texted|sends?|sent|types?|typed|writes?|wrote|repl(?:y|ies|ied)|responds?|answers?)(?: (?:back|us|in|with|the word))*$/, ASK_START = /^(?:(?:hi|hello|hey|so|and|ok|okay|also) )*(?:what|how|when|if|does|do|can|will|would|could|is|are|should)\b(?!.*\b(?:we|us|your|you (?:need|want|prefer|hear|heard|like|agree|consent|interested|looking))\b)/;
 function stopLines(text) {
   const all = plain(text).toLowerCase().slice(0, 8000), news = /\bview (?:this |it )?(?:e-?mail )?in (?:your |a )?browser\b|\ball rights reserved\b|\bprivacy policy\b|\bmanage (?:your )?(?:preferences|subscriptions?)\b/.test(all);
   const cutAt = all.search(/\n\s*(?:on [^\n]{5,160} wrote:|-{2,} ?(?:original|forwarded) message)/), out = [];
@@ -394,7 +397,7 @@ function stopLines(text) {
     let x = raw.replace(/^\s*zz-test\b\s*(?:\[[^\]]{0,80}\])?[\s:·|–-]*/, '').replace(/\bs[ .\-_*]{1,3}t[ .\-_*]{1,3}o[ .\-_*]{1,3}p\b/g, 'stop').replace(/\bs+t+[o0]+p+e?\b(?<!stope)/g, 'stop').replace(/\bun[\s-]?su(?:b|s)[a-z]{0,7}(?:ibe?|ribe?|irbe?)d?\b/g, 'unsubscribe')
       .replace(/\bur\b(?= (?:texts?|txts?|messages?|msgs?|e-?mails?|mails?|calls?|lists?|spam|ads|promos?)\b)/g, 'your').replace(/\bno-?more\b(?= (?:texts?|txts?|messages?|msgs?|e-?mails?|calls?|spam|ads|promos?)\b)/g, 'no more');
     if (news) x = x.replace(/\bunsubscribe\b/g, ' ');
-    let label = ''; const m = x.match(/^\s*([a-z][^:\n]{0,70}?)\s*:\s+(\S.*)$/); if (m) { label = m[1].trim(); x = m[2]; }
+    let label = ''; const m = x.match(/^\s*([a-z][^:\n]{0,70}?)\s*:\s+(\S.*)$/); if (m && !ASKS_WORD.test(tidy(m[1])) && !(/\?\s*$/.test(m[2]) && ASK_START.test(m[1]))) { label = m[1].trim(); x = m[2]; } else if (m) x = m[1] + ' ' + m[2];
     const pieces = x.split(/[.!?;]+(?=\s|$|["')])|[.!?;]{2,}|\s[-–—|]+\s|[-–—]{2,}|\s*[,/\\]+\s*$/).map((raw1) => { const c = raw1.split(/,|\s[/&]\s/).map(tidy).filter(Boolean); return { s: tidy(raw1), c: c.length > 1 ? c : null }; }).filter((p) => p.s);
     if (pieces.length) out.push({ label: label.replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim(), pieces });
   }
