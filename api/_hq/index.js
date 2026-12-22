@@ -7,6 +7,7 @@
 //   GET  /api/hq?op=boot    Authorization: Bearer <token> -> { ok, config }
 //   GET  /api/hq?op=pulse   Authorization: Bearer <token> -> { ok, sites, callback, counters, n8n, at }
 //   POST /api/hq?op=visit   text/plain JSON beacon from the high-intent pages (public, no PII kept) -> { ok, clarity }
+//   GET  /api/hq?op=board   Authorization: Bearer <token> -> { ok, html, at }  (the full Command Board, private store)
 //   GET  /api/hq?op=visits  Authorization: Bearer <token> -> { ok, items, today, stored, clarity }  (LIVE VISITOR & ROOM OPENS)
 //   Inbox (api/_hq/inbox.js). Owner token: GET responder-feed · POST responder-review { id, action } · POST responder-approve { id }
 //     Feed secret: POST responder-ingest (a card) · responder-claim { id, aid } · responder-sent { id, aid, ok, … } · responder-desk { stage, … }
@@ -29,6 +30,7 @@ const scope = require('./scope.js');
 const visits = require('./visits.js');
 const inbox = require('./inbox.js');
 const checks = require('./checks.js');
+const boardStore = require('./board.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
 const LONG = 90 * 86400000;   // "remember this device"
@@ -300,6 +302,13 @@ async function handler(req, res, fetchImpl) {
     try { out = desk ? await require('./responder-desk.js').handle(req, body || {}, { f, inbox }) : await inbox[op === 'responder-claim' ? 'claim' : 'sent'](f, req, body || {}); }
     catch (e) { return send(res, 500, { ok: false, reason: desk ? 'desk-offline' : 'error' }); }   // never the error's own words: they could quote a customer
     return out && out.body && typeof out.code === 'number' ? send(res, out.code, out.body) : send(res, 200, out || { ok: false });
+  }
+  // The full Command Board (private store, owner token only). Dec 22 2026.
+  if (op === 'board') {
+    if (req.method !== 'GET') return send(res, 405, { ok: false });
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    return send(res, 200, await boardStore.get(f));
   }
   if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save' || op === 'closer-deals' || op === 'closer-scope') {
     const auth = String((req.headers && req.headers.authorization) || '');

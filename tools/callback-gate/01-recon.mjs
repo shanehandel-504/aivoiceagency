@@ -15,7 +15,7 @@
  *   3. Every outbound call in the last 72h: destination country, duration, cost.
  *
  * SECRET LAW — no key is ever printed. sip_outbound_trunk_config is redacted.
- * BOARD LAW — any number ending 6562 or 9511 is masked before it can reach stdout.
+ * BOARD LAW — any number on the private list (env OWNER_PRIVATE_SUFFIXES) or ending 6562 is masked before it can reach stdout.
  */
 
 import { get, postList, requireEnv, safe } from '../codex-read/_http.mjs';
@@ -32,7 +32,7 @@ const AGENTS = [
 /* BOARD LAW — two suffixes never appear in output, in any format. Strip the
    separators before testing, or the owner direct line (…6562), written with parentheses and a dash, walks straight past a
    naive endsWith on the formatted string. */
-const FORBIDDEN_SUFFIX = ['6562', '9511'];
+const FORBIDDEN_SUFFIX = ['6562', ...(process.env.OWNER_PRIVATE_SUFFIXES || '').split(',').map((s) => s.trim()).filter(Boolean)];
 const redact = (s) => {
   const d = String(s ?? '').replace(/\D/g, '');
   if (!d) return String(s ?? '');
