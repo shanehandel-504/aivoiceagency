@@ -385,13 +385,7 @@ def page(b):
     w('<article class="lv rv"><p class="k">Level 3</p><h3>Smart AI Live Transfer</h3>%s<p>%s reads the whole conversation and works out what really matters, like an upset caller, a VIP or a tricky problem. Your team gets a heads-up made for that call before it connects. The caller does not have to say it all twice.</p></article>' % (hop([("Caller", 0), ("Full-call summary", 1), ("Your team", 0)]), A))
     w('</div><p class="after">Every level is built so the caller is never left hanging.</p></div>')
     w('</div></section>')
-    # ---- explainer band (Dec 12 night brief): 35s motion-UI explainer, silent autoplay in view, tap for sound
-    med = "/assets/video/" if b["brand"] == "ava" else ""
-    w('<section class="band b-obs on-dark xvb" id="explainer" aria-labelledby="xv-h"><div class="wrap">')
-    w('<div class="head rv"><p class="eye">See it in 35 seconds</p><h2 id="xv-h">One call, start to finish.</h2><p class="lead">The call comes in, %s checks your area, books the job or makes a Live Transfer, and you get the text.</p></div>' % ("AVA" if b["brand"] == "ava" else "the AI"))
-    w('<div class="xvw" data-xv><figure class="xv"><video muted playsinline loop preload="none" poster="%sava-explainer-35s-16x9.webp?v=%s" width="1280" height="720" aria-label="35-second explainer: one call, start to finish"><source src="%sava-explainer-35s-16x9.mp4?v=%s" type="video/mp4"></video></figure>' % (med, V, med, V))
-    w('</div>')  # Dec 13: strictly muted visual loop, no sound button (the call chips carry live audio)
-    w('</div></section>')
+    # ---- explainer band: taken off Dec 22 2026 (BOX-018 line 5, no video player on a served page). The media files stay.
     # ---- band 4
     w('<section class="band b-white" id="price"><div class="wrap">')
     w('<div class="pgrid"><div class="rv"><p class="eye">%s</p><p class="big"><b>$497</b><span>/ month + talk time</span></p><ul class="terms"><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li></ul>%s<p class="fine">Full price in writing before you start.</p></div>' % (E(b["price_eye"]), cta("price")))
