@@ -438,6 +438,7 @@ test('V1 V2 · a test STOP under any of the test names mutes nobody, and never s
     const E = world({ core: REAL }); await run(RW, hook(Object.assign({ message_text: 'STOP' }, o)), E); assert.equal(puts(E), 0, J(o)); assert.deepEqual(newRows(E).map((x) => x.test), [true], J(o)); assert.deepEqual(writes(E), [], J(o));
     E.tables[STATE].forEach((x) => { x.at_ms -= 60000; }); await run(RW, hook({ message_text: 'What does it cost?' }), Object.assign(E, { run: 2 })); const c = E.store.items.find((x) => !x.test); assert.equal(c.route, 'answer', J(o)); assert.match(c.reply, /497/);
   }
+  { const E = world({ core: REAL }), h = hook({ message_text: 'STOP' }); h.body = { body: h.body, test: true }; await run(RW, h, E); assert.equal(puts(E), 0); assert.deepEqual(newRows(E).map((x) => x.test), [true]); assert.deepEqual(E.store.items.map((x) => x.test), [true]); }      // the flag beside a wrapped body reaches the server too
   const L = world({ core: REAL }); await run(RW, hook({ message_text: 'STOP', is_test: 'false', isTest: 0, test: '' }), L); assert.equal(puts(L), 1); assert.equal(newRows(L)[0].test, false);      // a plain "no" is a real STOP
   const who = { contactId: 'c1', phone: '4145550123', email: '' }, mine = (o) => Object.assign({ contact_key: 'p:4145550123', phone10: '4145550123', email: '', at: new Date().toISOString() }, o);
   for (const v of [true, 'true', 1]) { assert.equal(D.optedOut([mine({ test: v })], who, Date.now()), 0); assert.ok(D.optedOut([mine({ test: v })], Object.assign({ test: true }, who), Date.now()) > 0); }

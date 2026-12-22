@@ -91,7 +91,7 @@ const stopRow = stop && stopKey ? { contact_key: stopKey, phone10: phone, email,
 // Very long fields are cut, so one huge email cannot be too big for the server.
 const slim = (v, n) => typeof v === 'string' ? v.slice(0, 6000) : Array.isArray(v) ? (n > 5 ? [] : v.slice(0, 40).map((x) => slim(x, n + 1))) : isObj(v) ? (n > 5 ? {} : Object.fromEntries(Object.keys(v).slice(0, 120).map((k) => [k, slim(v[k], n + 1)]))) : v;
 // A blank key is the word none, never an empty cell: an empty cell would match every blank row.
-return [{ json: { ok: true, capped, human, test, stop, stop_row: stopRow, phone10: human && phone ? phone : 'none', email: human && email ? email : 'none', contact_id: human && contact ? contact : 'none', at_ms: now, raw: slim(raw, 0) } }];`
+return [{ json: { ok: true, capped, human, test, stop, stop_row: stopRow, phone10: human && phone ? phone : 'none', email: human && email ? email : 'none', contact_id: human && contact ? contact : 'none', at_ms: now, raw: slim(test ? Object.assign({}, raw, { test: true }) : raw, 0) } }];`
     }
   },
   output: [{ ok: true, capped: false, human: true, test: true, stop: false, stop_row: null, phone10: '4145550123', email: 'none', contact_id: 'contactTest01', at_ms: 1766300000000, raw: { channel: 'sms', message_text: 'ZZ-TEST What does it cost?' } }]
