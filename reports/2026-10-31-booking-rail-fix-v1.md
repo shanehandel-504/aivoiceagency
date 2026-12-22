@@ -25,7 +25,7 @@ DONE
 | D4 Discovery Call | email subject + body, owner text first line, event title, caller text, link text | SHANE-SLOTS v198bd938 + RAIL vef0e7d46 | #18354: "BOOKED · Discovery Call · Shane Handle, Maxim Limo · Tue, Nov 3 · 8:00 AM CT" / "BOOKED - AI Chauffeur Discovery Call, Tuesday, November 3 at 8 AM Central. …" / event "AI Chauffeur Discovery Call — Maxim Limo" | publish 37590140 / 3d53d0ec |
 | D5 footer | retired line out; "Right after the call, your dispatcher has the trip sheet, the recording and the transcript." + "Hear it take a call: 414-775-0019 · aichauffeur.ai" | RAIL vef0e7d46 | probe html: line absent, footer present | publish 3d53d0ec |
 | Email look | black card, one thin border, Signal mark, green only on BOOKED | RAIL vef0e7d46 | rendered 390 + 600 px: no overflow, smallest 12px, contrast 8.03+ | publish 3d53d0ec |
-| D6 add-ons | exactly "More than 50 languages" + "Flight tracking" | WF-TRIP-SHEET 3PfmC7sxOjUHI0rE v3e5e8345 | live aichauffeur.ai/trip/AIC-5BF1A150-9511: 2 add-ons, no reminder texts, no talk button | publish 2b0bbab6 |
+| D6 add-ons | exactly "More than 50 languages" + "Flight tracking" | WF-TRIP-SHEET 3PfmC7sxOjUHI0rE v3e5e8345 | live aichauffeur.ai/trip/AIC-5BF1A150-XXXX: 2 add-ons, no reminder texts, no talk button | publish 2b0bbab6 |
 | Privacy AVA | the two sentences + date Oct 31 | af0796b -> dpl_5Rvq3XtnqqPZkMDUN2nXPmoVvq1n | live 200, both sentences; IndexNow 200 | git revert af0796b, push |
 | Privacy AIC | second sentence + date Oct 31 | aichauffeur 6f62f5b -> dpl_DxCL3WLsVXLHucASu7Sfnw958veG | live 200, both sentences | git revert 6f62f5b, push |
 | A2P report | brand, campaign words, opt-in per number, samples, STOP/HELP, URLs | reports/2026-10-31-a2p-resubmission.md | in repo | n/a |

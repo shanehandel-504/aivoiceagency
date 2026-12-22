@@ -26,7 +26,7 @@ byte-exact; `{braces}` are filled by code. The phone agent `agent_e41b2e957f1de4
 | Surface | Live | Evidence |
 |---|---|---|
 | Owner email | **YES** | rail `cb2be407` · live execution 11221 · Gmail `1a0e8daf1d518ff8` SENT · live gate 39/39 · footer byte-equal to PICK A · receipt line "Came in at 11:27 AM CT · 2 min 48 s on the phone · sheet sent 10 s after hang-up" = the payload's own timestamps |
-| Caller trip sheet (page) | **YES** | WF-TRIP-SHEET `fba68670` · `aichauffeur.ai/trip/AIC-A6POLISH-9511` GET 200 · og:title "Your trip sheet — AI Chauffeur" + og:image = the card · footer byte-equal · "sheet sent 15 s after hang-up" (measured from the stamped text send) · no RATE tile · no Email row (none captured) |
+| Caller trip sheet (page) | **YES** | WF-TRIP-SHEET `fba68670` · `aichauffeur.ai/trip/AIC-A6POLISH-XXXX` GET 200 · og:title "Your trip sheet — AI Chauffeur" + og:image = the card · footer byte-equal · "sheet sent 15 s after hang-up" (measured from the stamped text send) · no RATE tile · no Email row (none captured) |
 | Caller email | **YES** | /try submit, execution 11230 · Gmail SENT · subject "Your AI Chauffeur trip sheet — Fri, Oct 2" · live gate 10/10 · Email row masked |
 | Caller text (MMS) | **YES** | GHL message `RdXr6tprhODeMdLXsuhO` · **delivered** · attachment `trip-text-card.jpg` · 259 characters · approved lines in order |
 | Owner-alert text | **YES** | GHL message `1iZL8uKg0Bvgpm2uo1fI` (201) · "New trip request · Tue, Sep 29 · 6:00 PM" |
@@ -77,7 +77,7 @@ reservation desk · sounds human · locked in · 100 free.
 ## Live proof (Step 8)
 
 - **Rail:** Shane's Sep 28 call replayed through the LIVE rail as `call_49730de880ddf302d94d2ad2ca6-polish` (trip sheet
-  `AIC-A6POLISH-9511`). Its start and end were moved by one offset so it "ended" 5 s before the post (duration kept, 2 min
+  `AIC-A6POLISH-XXXX`). Its start and end were moved by one offset so it "ended" 5 s before the post (duration kept, 2 min
   48 s), so the live send-time clause could be measured. 41 nodes, all success. The MMS went to the phone that made the call
   (its existing GHL contact); owner alert, owner email and setup-call alert went to the normal owner contact. Live gate 39/39.
 - **/try:** one real web call on the live page (desk v3, 90 s, agent hang-up), then the email field → the owner-alert
@@ -91,7 +91,7 @@ AI Chauffeur — trip request received
 Tue, Sep 29 · 6:00 PM
 Milwaukee Mitchell International → •••• •••• Road
 Southwest 2468 · 2 passengers · Executive Sedan
-Trip sheet + recording: https://aichauffeur.ai/trip/AIC-A6POLISH-9511
+Trip sheet + recording: https://aichauffeur.ai/trip/AIC-A6POLISH-XXXX
 Questions? Call 414-775-0019
 ```
 
@@ -100,7 +100,7 @@ New trip request · Tue, Sep 29 · 6:00 PM
 Milwaukee Mitchell International → •••• •••• Road
 Southwest 2468 · 2 passengers · Executive Sedan
 Caller: Shane Handel (•••) •••-••11
-Sheet: https://aichauffeur.ai/trip/AIC-A6POLISH-9511
+Sheet: https://aichauffeur.ai/trip/AIC-A6POLISH-XXXX
 ```
 
 Setup call: `Testing Andy, Limousine, (•••) •••-••11 — asked for a setup call. Booked: Tue, Sep 29 · 1:00 PM CT. Recording + transcript: …`
@@ -135,7 +135,7 @@ own output for the Sep 28 call; afters are the live proof. All at 0 px horizonta
 2. **Filter:** none — the n8n handler decides; anything that isn't an email reply to an AI Chauffeur text passes through untouched.
 3. **Action:** Webhook (POST) with custom data `contact_id` = `{{contact.id}}` and `message` = `{{message.body}}`.
 4. **Webhook URL:** `https://circulant.app.n8n.cloud/webhook/aic-text-reply`
-5. **Test:** publish, then reply to the `AIC-A6POLISH-9511` text with your email (before 11:31 AM CT Sep 29 — the 24-hour
+5. **Test:** publish, then reply to the `AIC-A6POLISH-XXXX` text with your email (before 11:31 AM CT Sep 29 — the 24-hour
    window) → expect the text "Trip sheet sent to …" and the trip sheet in your inbox → then set n8n Variable
    `AIC_REPLY_LINE` = `on` so every caller text carries "Reply with your email and we'll send the trip sheet to your inbox too."
 
@@ -246,7 +246,7 @@ the owner email and alerts went out. One real /try call and email submit worked.
 DONE
 | Surface          | Live             | Proof                                              |
 | Owner email      | yes              | exec 11221, gate 39/39, receipt line = timestamps  |
-| Caller sheet     | yes              | /trip/AIC-A6POLISH-9511 200, og card, footer A     |
+| Caller sheet     | yes              | /trip/AIC-A6POLISH-XXXX 200, og card, footer A     |
 | Caller email     | yes              | /try exec 11230 SENT, gate 10/10, email masked     |
 | Caller text      | yes (MMS)        | GHL RdXr6tprhODeMdLXsuhO delivered + card          |
 | Owner-alert text | yes              | GHL 1iZL8uKg0Bvgpm2uo1fI                           |
@@ -267,7 +267,7 @@ VERSIONS + ONE-LINE ROLLBACK
 
 WHAT'S NEXT
 1. Build the GHL "Customer Replied" trigger (5-line card in the report), reply to the
-   AIC-A6POLISH-9511 text with your email before 11:31 AM CT tomorrow, then set
+   AIC-A6POLISH-XXXX text with your email before 11:31 AM CT tomorrow, then set
    AIC_REPLY_LINE = on.
 2. Decide the /try "texted to the number you gave" fix (one line, below).
 3. Decide the AVA owner-row upsert fix (below).
