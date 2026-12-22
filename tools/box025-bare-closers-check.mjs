@@ -46,7 +46,7 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
       video: document.querySelectorAll('video,iframe,canvas,gmp-map,.gm-style,input,form').length, players: document.querySelectorAll('[data-call]').length, name: (q('.cp-t span') || {}).textContent, time: (q('.cp-time') || {}).textContent, src: [...document.querySelectorAll('.cp source')].map((s) => s.getAttribute('src')),
       label: label && see(label) ? label.textContent : '', order: !!box && !!label && !!pill && y(box) <= label.getBoundingClientRect().top + 1 && y(label) <= pill.getBoundingClientRect().top + 1,
       pillEnd: y(pill), barH: bar && getComputedStyle(bar).position === 'fixed' ? Math.round(bar.getBoundingClientRect().height) : 0, taps: [...document.querySelectorAll('#top button')].filter(see).map((b) => Math.round(Math.min(b.getBoundingClientRect().height, 99))), bubbles: [...document.querySelectorAll('#top .tm-b')].filter(see).map((n) => n.querySelector('b').textContent + ': ' + n.querySelector('span').textContent),
-      closed: document.getElementById('d-tx').hidden, bands: [...document.querySelectorAll('section.band')].map((b) => (b.innerText.match(/\S+/g) || []).filter((t) => /[A-Za-z0-9]/.test(t)).length), moves: [...document.querySelectorAll('.kc h3')].filter(see).length, low, left: Math.min(...text.map((n) => n.getBoundingClientRect().left)),
+      closed: document.getElementById('d-tx').hidden, bands: [...document.querySelectorAll('section.band')].map((b) => (b.innerText.match(/\S+/g) || []).filter((t) => /[A-Za-z0-9]/.test(t)).length), moves: [...document.querySelectorAll('.kc')].filter(see).map((n) => n.textContent.trim()), low, left: Math.min(...text.map((n) => n.getBoundingClientRect().left)),
       links: [...document.querySelectorAll('a[href]')].map((a) => a.href), book: [...document.querySelectorAll('[data-pc="book"]')].map((a) => a.href), said: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth };
   });
   ok(V + 'one open headline, 0 names', R.h1 === 'Hear What Your Phone Can Sound Like.', R.h1);
@@ -63,7 +63,8 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
   ok(V + 'buttons 48px or more', R.taps.length >= 2 && Math.min(...R.taps) >= 48, R.taps.join(' '));
   ok(V + 'three points about the call, not "you"', R.bubbles.length === 3 && R.bubbles[0].startsWith('What the Caller Asked For: ') && R.bubbles[1].startsWith(`What ${pg.did} Did: `) && R.bubbles[2] === 'What Happens Next: Book your Discovery Call.', R.bubbles.join(' / '));
   ok(V + 'words closed at first, each band under 60', R.closed && R.bands.length === 3 && R.bands.every((n) => n < 60), R.bands.join(' '));
-  ok(V + 'three setup moves', R.moves === 3, R.moves);
+  const wrote = [...html.matchAll(/<article class="kc"[^>]*>(.*?)<\/article>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim());
+  ok(V + 'three setup moves, the file and the screen say the same', R.moves.length === 3 && R.moves.join(' / ') === wrote.join(' / '), R.moves.join(' / ') + ' <> ' + wrote.join(' / '));
   ok(V + 'text contrast 5.2 or better', R.low[0] >= 5.2, R.low.join(' '));
   ok(V + 'text starts 16px in, 0 sideways scroll', R.left >= 16 && R.wide <= 0, `${R.left} / ${R.wide}`);
   ok(V + 'booking goes to this site, 0 codes', R.book.length === 2 && R.book.every((u) => new URL(u).hostname === host && /^\/book/.test(new URL(u).pathname) && !/call_id/.test(u)), R.book[0]);

@@ -9,7 +9,7 @@ its own words behind one pill. The recording, its length, its words and the labe
 tool (tools/mount_calls_v5.py, tools/calls_v5.json, audio/calls/calls.json), so one change there reaches these pages
 on the next run. Without --write it prints which page would change and exits 1 if one would.
 """
-import argparse, json, os, re, sys
+import argparse, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -79,17 +79,27 @@ def screen1(p, c):
         f'<p class="tm-b out"><b>What Happens Next</b><span>{e(NEXT)}</span></p>', '</div>'])
 
 
+def moves(site):
+    """The three setup cards as the page's own script fills them when there is no caller, so the file and the screen say the same."""
+    js = f'console.log(JSON.stringify(require({json.dumps(os.path.join(ROOT, "assets/js/clean-2027.js"))}).plan({json.dumps(site)}, [], "")))'
+    got = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, encoding='utf-8', check=True).stdout)
+    if len(got) != 3:
+        raise Stop(f'{site}: {len(got)} setup cards, 3 wanted')
+    return '\n'.join(f'<article class="kc" data-pc="move"><span class="n" aria-hidden="true"></span><h3>{e(h)}</h3><p>{e(t)}</p></article>' for h, t in got)
+
+
 def one(s, start, stop, new, what):
     return M.swap(s, start, stop, start + new + stop, what)
 
 
-def build(p, s, c):
+def build(site, p, s, c):
     f, name = p['file'], ea(f'{SAY} | {p["brand"]}')
     s = one(s, '<title>', '</title>', name, f)
     for key, val in (('name="description"', p['about']), ('property="og:title"', None), ('property="og:description"', p['about']),
                      ('property="og:image"', p['card']), ('property="og:image:alt"', p['alt'])):
         s = one(s, f'<meta {key} content="', '">', name if val is None else ea(val), f)
     s = one(s, f'<section class="band cb {p["band"]} first" id="top"><div class="wrap">\n', '\n</div></section>\n', screen1(p, c), f)
+    s = one(s, '<div class="kcs">\n', '\n</div>\n', moves(site), f)
     s = re.sub(r'call_id=PREVIEW-[A-Z0-9]+&amp;', '', s)                      # two booking links, no made-up code on them
     mark = '<script type="application/json" id="mp-data">'                   # a caller's record: this page has none
     if mark in s:
@@ -111,7 +121,7 @@ def main():
         path = os.path.join(base, p['file'])
         c = call(p['call'], os.path.join(ROOT, 'ai100x') if site == 'ai100x' else base)
         was = open(path, encoding='utf-8', newline='').read()
-        out.append((site, p['file'], path, was, build(p, was, c)))
+        out.append((site, p['file'], path, was, build(site, p, was, c)))
     stale = 0
     for site, name, path, was, now in out:                                   # nothing is written unless all three build
         same = was == now
