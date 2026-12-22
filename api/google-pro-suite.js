@@ -13,6 +13,9 @@
 //   { action: 'routes', garage, pickup, drop }  (addresses)  or  { action: 'routes', preset: 'phoenix' }
 //       -> garage -> pickup -> drop -> garage miles and minutes per leg, deadhead miles, rush buffer, tolls
 //          Routes API computeRoutes, TRAFFIC_AWARE_OPTIMAL, extraComputations ["TOLLS"] (one call, 3 legs)
+//          TOLL RULE (Dec 22 2026): tollsUsd is Google's estimate for a passenger car. It is not a fleet or commercial
+//          rate. Every routes answer says so (tollsBasis, tollsInFare: false, tollsNote). A page may show it on its own
+//          labeled line. No page and no caller of this file may add it into a fare or a quote.
 //   { action: 'aerial', address }
 //       -> a ready-made aerial video of the place, if one exists. Aerial View lookupVideo ONLY.
 //          This file never calls renderVideo (that starts a paid render job).
@@ -34,9 +37,12 @@
 // $0 by default. With no GOOGLE_MAPS_SERVER_KEY it never calls Google and answers at once from a preset,
 // marked example: true with a 'Typical example' note. A preset is never a claim about a real place or site.
 // With the key, live calls are capped per Pacific day (CAPS, in Google requests) and 20 per IP per 10 min.
-// If KV_REST_API_URL + KV_REST_API_TOKEN exist, the daily count is shared through Upstash REST (INCRBY +
-// EXPIRE); otherwise it counts in this instance's memory. Hard daily quotas in Google Cloud Console stay the
-// real stop. The key is only read from env; it is never logged, echoed or sent anywhere but Google.
+// SHARED COUNT (Dec 22 2026): every Google request is set aside in ONE shared count first (api/_maps/counter.js, the
+// same count api/maps-quote.js and api/maps-twist.js use). The room for a day is the stricter of the daily cap and
+// floor(max(0, free a month - used this month - reserve) / days left in the month). No shared store, a store that does
+// not answer, or no room left all mean the same thing: the labeled example (or the $0 weather backup) answers and
+// Google is not called. Hard daily quotas in Google Cloud Console stay the real stop.
+// The key is only read from env; it is never logged, echoed or sent anywhere but Google.
 //
 // Every answer carries `attribution`. The page that shows it must print it in the same box
 // (assets/js/google-attribution-kit.js), and print `caption` under any aerial video.
@@ -56,10 +62,9 @@ const crypto = require('crypto');
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
 // Daily caps in Google requests (Worker 11 numbers; speed held to 250, inside the 30-250 house range).
 const CAPS = { weather: 250, routes: 30, aerial: 150, speed: 250 };
-const UNITS = { weather: 2, routes: 1, aerial: 1, speed: 1 }; // weather = current conditions + alerts
+const UNITS = { weather: 2, routes: 1, aerial: 1, speed: 1 }; // weather = current conditions + alerts · speed = one check, one request to each of two free Google services that are not on the Maps bill
 const TTL = { weather: 20 * 60000, aerial: 30 * 60000, speed: 6 * 3600000 };
 const IP_MAX = 20, IP_WINDOW = 600000;
-const usage = { day: '', weather: 0, routes: 0, aerial: 0, speed: 0 };
 const hits = new Map();
 const cache = new Map();
 
@@ -86,8 +91,8 @@ const ALIASES = { aerial_drone_view: 'aerial', tolls_and_deadhead: 'routes', wea
 const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the real place once the map service is switched on.';
 
 // ---- small helpers
+const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined); // a typed name only ever finds our own rows
 function hostOf(v) { try { return new URL(v).hostname; } catch (e) { return ''; } }
-function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
 function ipOk(ip) {
   const now = Date.now(); const rec = hits.get(ip) || { n: 0, t: now };
   if (now - rec.t > IP_WINDOW) { rec.n = 0; rec.t = now; }
@@ -112,25 +117,13 @@ async function getJson(url, opts, ms) {
   catch (e) { return { status: 0, json: null }; } finally { clearTimeout(t); }
 }
 
-// Shared daily counter. Upstash REST pipeline when KV env exists; else this instance's memory.
-async function kvIncr(name, units) {
-  const url = process.env.KV_REST_API_URL, tok = process.env.KV_REST_API_TOKEN;
-  if (!url || !tok) return null;
-  const r = await getJson(url.replace(/\/$/, '') + '/pipeline', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-    body: JSON.stringify([['INCRBY', name, String(units)], ['EXPIRE', name, '172800']])
-  }, 1500);
-  const n = r.json && r.json[0] && Number(r.json[0].result);
-  return Number.isFinite(n) ? n : null;
-}
-async function take(sku) {
-  const day = pacificDay(); const units = UNITS[sku];
-  if (usage.day !== day) { usage.day = day; Object.keys(CAPS).forEach(k => { usage[k] = 0; }); }
-  if (usage[sku] + units > CAPS[sku]) return false; // this instance alone has already hit the cap
-  usage[sku] += units;
-  const shared = await kvIncr('ava_gpro:' + day + ':' + sku, units);
-  return shared === null ? true : shared <= CAPS[sku];
-}
+// The ONE shared count (api/_maps/counter.js). take('weather') answers true only when every Google request the lookup
+// needs is set aside in the shared store. Anything else answers false and the caller uses its example or $0 backup.
+const meter = require('./_maps/counter').create('p', CAPS);
+const take = sku => meter.take({ [sku]: UNITS[sku] });
+// What every routes answer says about its toll number, so no page or caller folds it into a fare.
+const TOLL_FACTS = { tollsBasis: 'passenger-car estimate', tollsInFare: false,
+  tollsNote: 'Car-rate toll estimate. Shown on its own line. Your fare comes from your own rate.' };
 
 // ---- weather
 function weatherSay(r) {
@@ -141,7 +134,7 @@ function weatherSay(r) {
   return parts.join(' ');
 }
 function presetWeather(metroKey, label) {
-  const m = METROS[metroKey] || METROS.milwaukee; const cold = m.cold;
+  const m = own(METROS, metroKey) || METROS.milwaukee; const cold = m.cold;
   const r = { ok: true, action: 'weather', mode: 'preset', live: false, example: true, source: 'preset', note: EXAMPLE_NOTE, attribution: 'Google Maps',
     label: label || m.label, temperatureF: cold ? 24 : 71, feelsLikeF: cold ? 15 : 71,
     conditionType: cold ? 'LIGHT_SNOW' : 'CLEAR', conditionText: cold ? 'Light snow' : 'Clear',
@@ -240,9 +233,9 @@ function routeShape(legs, extra) {
   }, extra);
 }
 function presetRoutes(key) {
-  const p = ROUTE_PRESETS[key] || ROUTE_PRESETS.phoenix;
-  return routeShape(p.legs, { ok: true, action: 'routes', mode: 'preset', live: false, example: true, note: EXAMPLE_NOTE, attribution: 'Google Maps',
-    garage: p.garage, pickup: p.pickup, drop: p.drop, rushBufferMinutes: p.rushMinutes, tollsUsd: p.tollsUsd, tollsKnown: true });
+  const p = own(ROUTE_PRESETS, key) || ROUTE_PRESETS.phoenix;
+  return routeShape(p.legs, Object.assign({ ok: true, action: 'routes', mode: 'preset', live: false, example: true, note: EXAMPLE_NOTE, attribution: 'Google Maps',
+    garage: p.garage, pickup: p.pickup, drop: p.drop, rushBufferMinutes: p.rushMinutes, tollsUsd: p.tollsUsd, tollsKnown: true }, TOLL_FACTS));
 }
 async function liveRoutes(garage, pickup, drop, key) {
   const r = await getJson('https://routes.googleapis.com/directions/v2:computeRoutes', {
@@ -259,8 +252,8 @@ async function liveRoutes(garage, pickup, drop, key) {
   const toll = route.travelAdvisory && route.travelAdvisory.tollInfo;
   const price = toll && toll.estimatedPrice && toll.estimatedPrice[0];
   const tollsUsd = price ? Math.round((Number(price.units || 0) + Number(price.nanos || 0) / 1e9) * 100) / 100 : 0;
-  return routeShape(legs, { ok: true, action: 'routes', mode: 'live', live: true, example: false, attribution: 'Google Maps', garage, pickup, drop,
-    rushBufferMinutes: Math.max(0, mins(route.duration) - mins(route.staticDuration || route.duration)), tollsUsd, tollsKnown: !!toll });
+  return routeShape(legs, Object.assign({ ok: true, action: 'routes', mode: 'live', live: true, example: false, attribution: 'Google Maps', garage, pickup, drop,
+    rushBufferMinutes: Math.max(0, mins(route.duration) - mins(route.staticDuration || route.duration)), tollsUsd, tollsKnown: !!price }, TOLL_FACTS));
 }
 
 // ---- aerial (lookupVideo only)
@@ -325,13 +318,13 @@ function send(res, code, obj) { res.statusCode = code; res.setHeader('Content-Ty
 
 async function run(body, ctx) {
   const asked = String(body.action || '');
-  const action = ALIASES[asked] || asked;
+  const action = own(ALIASES, asked) || asked;
   const { key, canLive, ip } = ctx;
   const live = sku => key && canLive && ipOk(ip) && take(sku);
 
   if (action === 'weather') {
     const metroKey = clean(body.metro || body.preset, 20).toLowerCase();
-    const metro = METROS[metroKey];
+    const metro = own(METROS, metroKey);
     const lat = metro ? metro.lat : num(body.lat), lng = metro ? metro.lng : num(body.lng);
     const hasPoint = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
     if (!hasPoint) return presetWeather(metroKey);
@@ -395,9 +388,10 @@ module.exports = async function handler(req, res) {
     const q = new URL(req.url || '/', 'http://x').searchParams; body = {};
     q.forEach((v, k) => { body[k] = v; });
     if (!body.action) {
+      await meter.check();
       const browserKey = process.env.GOOGLE_MAPS_BROWSER_KEY || '';
       const status = { ok: true, live: !!key, caps: CAPS, actions: Object.keys(CAPS), aliases: ALIASES, weatherBackup: 'nws',
-        sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN), browserMaps: !!browserKey };
+        sharedCounter: meter.shared(), counterState: meter.state(), browserMaps: !!browserKey };
       if (browserKey) status.browserKey = browserKey;
       return send(res, 200, status);
     }
@@ -409,7 +403,7 @@ module.exports = async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   const out = await run(body, { key, canLive: !!siteHost || agent, ip });
   if (!out) return send(res, 400, { ok: false, error: 'unknown action' });
-  return send(res, 200, ALIASES[body.action] ? Object.assign({}, out, { pill: body.action }) : out);
+  return send(res, 200, own(ALIASES, String(body.action)) ? Object.assign({}, out, { pill: body.action }) : out);
 };
 module.exports.CAPS = CAPS;
 module.exports.ALIASES = ALIASES;

@@ -9,9 +9,9 @@
 //   the 300 route cap (150 x 30 = 4,500 a month < 5,000 free). Past it the answer is the typical drive time.
 //   Address Validation (zone mode only)                       -> one call per check
 // Guards: origin allow-list, 15 live checks per IP per hour (per server instance),
-// 120-character inputs, an in-code daily breaker per Pacific day (CAPS, in Google
-// requests: routes 300, validate 160, inside the free monthly calls), and the
-// daily quota caps set in Google Cloud Console, which stay the hard stop.
+// 120-character inputs, ONE shared daily count per Pacific day across every server instance (CAPS, in Google
+// requests: routes 300, validate 160, live-traffic routes 150) held to the monthly free calls by
+// api/_maps/counter.js, and the daily quota caps set in Google Cloud Console, which stay the hard stop.
 //
 // BOX-001 (Dec 21 2026), zone mode:
 //   miles to one decimal · drive time asked with live traffic when a traffic unit is free (the same 150 a day,
@@ -25,44 +25,18 @@
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
 const LIMIT = 15, WINDOW = 3600e3;
 const hits = new Map();
-// Daily $0 breaker: 300 x 30 = 9,000 route calls a month (< 10,000 free Essentials),
-// 160 x 30 = 4,800 address checks a month (< 5,000 free Pro). Over the cap -> 429, no Google call.
+// Daily $0 breaker, in Google requests per Pacific day: routes 300, address checks 160, live-traffic routes 150 (inside the 300).
 const CAPS = { routes: 300, validate: 160 };
 const TRAFFIC_CAP = 150;
-const usage = { day: '', routes: 0, validate: 0, traffic: 0 };
 const memo = new Map(); // quick-trip answers, ten minutes per warm instance
-function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
-// Dec 20 2026: the daily count is shared across instances through the same Upstash REST pattern as
-// api/google-pro-suite.js (KV_REST_API_URL + KV_REST_API_TOKEN). Without KV it falls back to this instance's memory.
-// One script checks every counter first and adds to them only when all of them have room, so a check the address cap turns away
-// never uses up a route. Returns true, false, or null when the shared store is not set up.
-// Dec 21 2026: a store that is set up but does not answer counts as false (no Google call, the example shows),
-// so a counter outage can never let the instances run past the daily caps between them.
-const RESERVE = "for i=1,#KEYS do if (tonumber(redis.call('GET',KEYS[i]) or '0')+tonumber(ARGV[i*2-1]))>tonumber(ARGV[i*2]) then return 0 end end for i=1,#KEYS do redis.call('INCRBY',KEYS[i],ARGV[i*2-1]) redis.call('EXPIRE',KEYS[i],172800) end return 1";
-async function kvReserve(d, need, cap) {
-  const url = process.env.KV_REST_API_URL, tok = process.env.KV_REST_API_TOKEN;
-  if (!url || !tok) return null;
-  const names = Object.keys(need), args = [];
-  names.forEach(k => args.push(String(need[k]), String(cap(k))));
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
-  try {
-    const r = await fetch(url.replace(/\/$/, ''), {
-      method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify(['EVAL', RESERVE, String(names.length)].concat(names.map(k => 'ava_mquote:' + d + ':' + k), args))
-    });
-    const j = r.ok ? await r.json() : null;
-    return !!(j && j.result === 1);
-  } catch (e) { return false; } finally { clearTimeout(t); }
-}
-async function take(need) {
-  const d = pacificDay();
-  if (usage.day !== d) { usage.day = d; usage.routes = 0; usage.validate = 0; usage.traffic = 0; }
-  const cap = k => (k === 'traffic' ? TRAFFIC_CAP : CAPS[k]), names = Object.keys(need);
-  if (names.some(k => usage[k] + need[k] > cap(k))) return false; // this instance alone is at the cap
-  names.forEach(k => { usage[k] += need[k]; });
-  if ((await kvReserve(d, need, cap)) === false) { if (usage.day === d) names.forEach(k => { usage[k] -= need[k]; }); return false; }
-  return true;
-}
+// Dec 22 2026: ONE shared count across every server instance, kept by api/_maps/counter.js in the private file store
+// hosting already runs (counts only). A unit is set aside there before Google is asked, all of a request or none of it.
+// The room for a day is the stricter of the cap above and
+//   floor(max(0, free a month - used so far this month - reserve) / days left in the month)   (Pacific days and months).
+// No store, a store that does not answer, a used-up cap or a used-up month: take() answers false, the labeled
+// "Typical example" shows and Google is not called. There is no per-instance fallback count any more.
+const meter = require('./_maps/counter').create('q', { routes: CAPS.routes, validate: CAPS.validate, traffic: TRAFFIC_CAP });
+const take = (need, also) => meter.take(need, also);
 
 const RATE = { base: 60, perMile: 4, min: 95, vehicle: 'Sedan' };
 const SHOP = { label: 'Milwaukee, WI', address: 'Milwaukee, WI 53202', radius: 25 };
@@ -163,8 +137,18 @@ function point(v) {
   return m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 ? { location: { latLng: { latitude: +m[1], longitude: +m[2] } } } : { address: v };
 }
 
+// One Google request, 6 seconds at most (the same limit as the other two helpers), so a stalled answer still ends in the labeled example.
+async function google(name, url, init) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal }, init));
+    if (!r.ok) throw new Error(name + ' ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
 async function route(key, from, to, traffic) {
-  const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+  const j = await google('route', 'https://routes.googleapis.com/directions/v2:computeRoutes', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -173,8 +157,6 @@ async function route(key, from, to, traffic) {
     },
     body: JSON.stringify({ origin: point(from), destination: point(to), travelMode: 'DRIVE', routingPreference: traffic ? 'TRAFFIC_AWARE' : 'TRAFFIC_UNAWARE', units: 'IMPERIAL' })
   });
-  if (!r.ok) throw new Error('route ' + r.status);
-  const j = await r.json();
   const x = j.routes && j.routes[0];
   if (!x) throw new Error('no route');
   return {
@@ -188,13 +170,11 @@ async function route(key, from, to, traffic) {
 }
 
 async function validate(key, addr) {
-  const r = await fetch('https://addressvalidation.googleapis.com/v1:validateAddress?key=' + encodeURIComponent(key), {
+  const j = await google('validate', 'https://addressvalidation.googleapis.com/v1:validateAddress?key=' + encodeURIComponent(key), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address: { regionCode: 'US', addressLines: [addr] } })
   });
-  if (!r.ok) throw new Error('validate ' + r.status);
-  const j = await r.json();
   const res = j.result || {};
   const v = res.verdict || {};
   return {
@@ -226,8 +206,9 @@ module.exports = async (req, res) => {
   const key = process.env.GOOGLE_MAPS_SERVER_KEY || '';
 
   if (q.config) {
+    await meter.check();
     const out = { ok: true, live: !!key, caps: { routes: CAPS.routes, validate: CAPS.validate, traffic: TRAFFIC_CAP }, shop: SHOP, rate: RATE,
-      sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) };
+      sharedCounter: meter.shared(), counterState: meter.state() };
     if (origin && process.env.GOOGLE_MAPS_BROWSER_KEY) {
       out.browserKey = process.env.GOOGLE_MAPS_BROWSER_KEY; // restricted to our three sites in Google Cloud
       out.mapId = process.env.GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID';
@@ -250,13 +231,15 @@ module.exports = async (req, res) => {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) return res.status(429).json(example(mode, 'rate', { limit: 'visitor' }));
   // A zone check from the owner's own shop is two address checks. All of it is set aside in one step, or none of it.
-  if (!(await take(mode === 'trip' ? { routes: 1 } : { routes: 1, validate: shop ? 2 : 1 }))) return res.status(200).json(example(mode, 'rate', { limit: 'day' }));
+  // The live-traffic unit the same check is about to ask for is leased in the same store write (it is spent only when a route is asked).
+  if (!(await take(mode === 'trip' ? { routes: 1 } : { routes: 1, validate: shop ? 2 : 1 }, mode === 'zone' || wantTraffic ? { traffic: 1 } : null))) return res.status(200).json(example(mode, 'rate', { limit: 'day' }));
 
   try {
     if (mode === 'trip') {
       const traffic = wantTraffic && await take({ traffic: 1 });
       const r = await route(key, from, to, traffic);
-      const out = { ok: true, mode, live: true, from, to, miles: r.miles, minutes: r.minutes, polyline: r.polyline, quote: quote(r.miles) };
+      const out = { ok: true, mode, live: true, from, to, miles: r.miles, minutes: r.minutes, polyline: r.polyline, quote: quote(r.miles),
+        inZone: r.milesRaw <= SHOP.radius };  // decided on the raw distance, before any rounding (24.99 in, 25.01 out)
       if (wantTraffic) {
         out.traffic = traffic; if (r.typical) out.typical = r.typical;
         if (memo.size > 300) memo.clear(); memo.set(mk, { t: Date.now(), v: out });
