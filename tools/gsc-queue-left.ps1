@@ -1,11 +1,13 @@
 # gsc-queue-left.ps1 - Left PC helper for the daily Search Console "Request Indexing" quota.
-# Opens each URL from tools/gsc-priority-queue-2026-12-22.json in the signed-in Chrome, one at a time.
+# Opens each URL from tools/gsc-priority-queue-<date>.json in the signed-in Chrome, one at a time.
+# Uses today's list. Pass -Date 2026-12-23 for another day.
 # You click "Request Indexing" on each page, then press Enter here for the next one.
 # Stop when Google says "Quota exceeded" and carry the rest to the next day.
-# Usage:  powershell -ExecutionPolicy Bypass -File gsc-queue-left.ps1 [-Start 1] [-Dry]
-param([int]$Start = 1, [switch]$Dry)
+# Usage:  powershell -ExecutionPolicy Bypass -File gsc-queue-left.ps1 [-Date yyyy-MM-dd] [-Start 1] [-Dry]
+param([int]$Start = 1, [switch]$Dry, [string]$Date = (Get-Date -Format 'yyyy-MM-dd'))
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$qf = Join-Path $here 'gsc-priority-queue-2026-12-22.json'
+$qf = Join-Path $here "gsc-priority-queue-$Date.json"
+if (-not (Test-Path $qf)) { Write-Host "No list for $Date in $here"; exit 1 }
 $q = Get-Content $qf -Raw -Encoding UTF8 | ConvertFrom-Json
 $n = 0
 foreach ($g in $q.queue) {

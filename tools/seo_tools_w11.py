@@ -323,7 +323,7 @@ def leak():
     slug = 'shop-speed-and-missed-call-leak-audit'
     url = 'https://ai100x.ai/tools/%s/' % slug
     ev = 'ai100x_speed_leak'
-    book = 'https://aivoiceagency.ai/book?brand=ai100x'
+    book = '/book/?brand=ai100x'
     whale = book + '&utm_term=whale-2-4'
     title = 'Website Mobile Speed, Google Maps & Phone-Leak Scorecard'
     desc = 'Free scorecard for owners: check your website’s phone speed (LCP and INP), tick a Google Maps checklist, and see your own missed-call and lead leak math.'

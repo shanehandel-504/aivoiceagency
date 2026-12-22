@@ -1,6 +1,6 @@
 /* book-energy-2027.css · Dec 20 2026, BOX-021 Dec 22 2026 · the three /book views. No gradients, no glow.
    Band 1 white: headline + three quick taps. Band 2: the calendar in one 2px brand frame. Band 3 dark: call now. Then a two-line footer.
-   Brand comes from <html data-brand="ava|aic|ai100x">. Same file in aivoiceagency and aichauffeur. */
+   Brand comes from <html data-brand="ava|aic|ai100x">. Same file in aivoiceagency and aichauffeur; tools/book_ai100x.py carries it to ai100x.ai/book/. */
 html[data-brand]{--k1:#FFFFFF;--k2:#0B0F17;--k3:#F4F6F9;--ki:#0B0F17;--ks:#333D4B;--ko:#F8FAFC;--kos:#C9D1DC;--kl:#C9CFD8;--kdl:#333C4B;--ka:#C41C1C;--kah:#A31515;--kon:#FFFFFF;--cb:#F7F8FA;--cr:#C41C1C}
 html[data-brand="aic"]{--k1:#FAF8F5;--k2:#0D1015;--k3:#F2ECE1;--ks:#3B382F;--ko:#FAF8F5;--kos:#D6D0C5;--kl:#CFC6B5;--kdl:#3A3B3D;--ka:#C9933B;--kah:#DBAA57;--kon:#0A0D12;--cb:#0A0D12;--cr:#C9933B}
 html[data-brand="ai100x"]{--k2:#0A101D;--k3:#F1F5FB;--ks:#303C50;--kos:#C6D1E3;--kl:#C3CEDF;--kdl:#2E3B54;--ka:#0052FF;--kah:#0043D1;--cr:#0052FF}
@@ -60,9 +60,17 @@ html[data-brand] body .cal-card .cal-bar{margin:0;padding:16px;border-bottom:2px
 html[data-brand] body .cal-body{padding:6px}
 html[data-brand] body .cal-frame :is(.shell,.cal-shell){margin:0;border:0;border-radius:2px;box-shadow:none;background:#fff}
 html[data-brand] body .cal-say{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* a phone shows one 757px month until a day is tapped; the calendar asks for more room itself after that */
-@media(max-width:699px){html[data-brand] body .cal-frame iframe{min-height:760px!important}html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]){min-height:760px}}
+/* BOX-024 (Shane, Dec 22 2026): zero blank strip under the calendar. The room held while it loads is the height it opens
+   at (707 phone, 734 tablet, 883 wide). Once it reports its drawn height the frame is that tall: --cal-h is set by the
+   script above the frame, and this rule outranks the taller number the embed helper writes on the frame. */
+html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]),html[data-brand] body .cal-frame [data-cal-shell] iframe{min-height:707px!important}
+@media(min-width:500px){html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]),html[data-brand] body .cal-frame [data-cal-shell] iframe{min-height:734px!important}}
+@media(min-width:820px){html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]),html[data-brand] body .cal-frame [data-cal-shell] iframe{min-height:883px!important}}
+html[data-brand] body .cal-frame [data-cal-shell][data-cal-fit]:not([data-cal-state="fallback"]){min-height:0!important}
+html[data-brand] body .cal-frame [data-cal-shell][data-cal-fit] iframe{height:var(--cal-h)!important;min-height:0!important}
 @media(min-width:700px){html[data-brand] body .cal-frame{padding-top:40px;padding-bottom:40px}html[data-brand] body .cal-card .cal-bar{padding:20px 24px;font-size:22px}html[data-brand] body .cal-body{padding:16px}}
+/* the calendar ignores a mouse click on a day when its frame is about 641 to 733px wide, so at those window widths the frame stays 620 and centered */
+@media(min-width:672px) and (max-width:806px){html[data-brand] body .cal-body{padding-left:max(6px,calc(50% - 310px));padding-right:max(6px,calc(50% - 310px))}}
 
 /* under the calendar */
 html[data-brand] body .bk-after{max-width:none;margin:0;padding:0;background:var(--k3)}

@@ -27,7 +27,7 @@ const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'ht
   'https://aichauffeur.ai', 'https://www.aichauffeur.ai'];
 const NAMES = { ava: 'AI Voice Agency', ai100x: 'AI100X', aic: 'AI Chauffeur' };
 const LINES = { ava: '414-240-8930', ai100x: '414-240-8930', aic: '(414) 775-0019' };
-const BOOK = { ava: 'https://aivoiceagency.ai/book', ai100x: 'https://aivoiceagency.ai/book', aic: 'https://aichauffeur.ai/book/' };
+const BOOK = { ava: 'https://aivoiceagency.ai/book', ai100x: 'https://ai100x.ai/book/', aic: 'https://aichauffeur.ai/book/' };
 
 function allowed(ip) {
   const now = Date.now();
