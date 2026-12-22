@@ -682,7 +682,7 @@ Six standing rules from Shane's Dec 12 brief. Shane's word in the session still 
 1. **Can-do-only replies.** Replies to Shane lead with what we can build, what ships next and how we win. No "what we can't do" or STOP sections. Every technical, compliance and brand guardrail in this file is still enforced, quietly, inside the build and its checks.
 2. **Plan complete first, then up to 5 parallel threads.** Write the full spec before any code. Then run up to 5 isolated `git worktree` sessions at once, one lane each, with no two lanes touching the same file. Never remove or reuse a worktree another session is using. Each lane ends as its own draft PR; merging still waits on Shane's typed go.
 3. **Plain business English on live pages.** Visible customer copy says **Live Transfer** (all three levels, see WEBSITE WORDING RULE) and everyday owner words: "Built around how your business runs", "Your hours, your service area, your prices". No visible "handoff" and no visible "set rules" / "your rules" style wording. Rich SEO and AEO phrases go in `<title>`/`<meta>`, JSON-LD schema and `/llms.txt` + `/llms-full.txt`, never in visible copy. llms lines that quote a page still match that page word for word.
-4. **One 3-brand footer and one funnel.** Every page on aivoiceagency.ai, aichauffeur.ai and ai100x.ai carries the same 3-brand footer bar linking all three sites, the same `Organization` + `LocalBusiness` + `sameAs` schema graph (no `Person` node: Dec 16 2026 privacy rule in CLAUDE.md), and points to ONE shared AVA Discovery Call calendar and CRM funnel. Footer markup stays stamp-owned (`tools/stamp.py` / the AIC stamp tool), never hand-edited per page.
+4. **One footer per brand and one funnel.** **Replaced Dec 22 2026 (Shane, BOX-021):** visitors stay on the site they landed on. No "I run…" row and no cross-brand cards. Each footer names the active brand only and ends with at most one 13px plain-text line, `Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai` (no links). `/book` and the post-call text pages carry no family line and no link to a sister site. The shared schema graph and the one shared calendar and CRM stay. Older text: Every page on aivoiceagency.ai, aichauffeur.ai and ai100x.ai carries the same 3-brand footer bar linking all three sites, the same `Organization` + `LocalBusiness` + `sameAs` schema graph (no `Person` node: Dec 16 2026 privacy rule in CLAUDE.md), and points to ONE shared AVA Discovery Call calendar and CRM funnel. Footer markup stays stamp-owned (`tools/stamp.py` / the AIC stamp tool), never hand-edited per page.
 5. **Address check = Box #2.** The Google Maps route / place / address check sits right under the hero and the `$497/month + talk time` price bar on aichauffeur.ai, and is a featured block on aivoiceagency.ai and ai100x.ai. No key = $0 preset mode; live keys stay inside the free-tier guard.
 6. **One URL, adaptive design, no smoked-glass haze.** Single-URL responsive CSS with 100% content, heading and schema parity between phone and desktop (Google indexes the phone view). Under 768px: bright daylight, thumb-first, 48px touch targets. 1024px and up: bold full-bleed architectural layout. No glass blur or haze layers.
 
@@ -697,7 +697,7 @@ From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoi
    4. Pure White: pricing + 3-tier dashboards
    5. Bold Signature Accent: 20-minute call closer
    6. Pure White: `$250 Pro AI Setup Consultation` Office-AI bar
-   7. Solid Obsidian: universal 3-brand footer
+   7. Solid Obsidian: one-brand footer (BOX-021, Dec 22 2026)
 2. **One signature palette per site. Never cross them.**
 
    | Site | Name | Daylight | Tint | Obsidian | Accent |
@@ -772,8 +772,9 @@ before a push; the Left-PC render gate counts again in a real browser). Copy is 
 developer words in bubbles, pills and drawers. Drawers name customer tools freely.
 
 **Screen 1.** Hero band 680px or less at 390 wide. Order: slim header, two-line headline, the site's one focal capsule, the quiet line
-`$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number`, the "I run…" row (own pill pressed and not a
-link, two cross-brand links with `?utm_source=<ava|aic|ai100x>&utm_medium=cross_brand&utm_campaign=box001`).
+`$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number`, nothing after it.
+The "I run…" row came off all three homepages on Dec 22 2026 (Shane, BOX-021). AI100X Screen 1 is now: headline, one plain subhead, three scenario
+pills, one two-bubble outcome card, one recorded call bar with its real length, and the morphing `Call My Phone in 5 Seconds` button.
 
 **The client-only $250 rule.** The only public door is `Book Your Discovery Call` for `$497/month + talk time`. The `$250 Pro AI Setup
 Consultation` shows once, as a client-gated FAQ answer on `/pricing`, in the llms files and in the two repo `CLAUDE.md` files.

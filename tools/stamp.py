@@ -48,8 +48,8 @@ PILL_CSS = '<link rel="stylesheet" href="/css/demo-pill.css">'
 
 # WAVE 1 · theme-2027 (Dec 13 2026, from the Drive "GLOBAL SUBPAGE CONVERSION PLAN").
 # Pages listed here load the 2027 token file plus the subpage bridge layer LAST in
-# BRIDGE:HEAD, carry data-theme="light" data-t27="wave1" on <html>, and get the 3-brand
-# colour-bar footer band above the shared link footer. One revert of this list (and a
+# BRIDGE:HEAD, carry data-theme="light" data-t27="wave1" on <html>, and get the shared
+# single-brand link footer. One revert of this list (and a
 # stamp run) puts every page back. URLs, titles, metas, JSON-LD and body copy are not touched.
 THEME27_CSS = ('<link rel="stylesheet" href="/css/theme-2027.css">\n'
                '<link rel="stylesheet" href="/css/theme-2027-sub.css">')
@@ -107,6 +107,10 @@ NAV = '''<!-- BRIDGE:NAV -->
 </div></header>
 <!-- /BRIDGE:NAV -->'''
 
+# Dec 22 2026 (BOX-021, Shane): single-brand footers. The 3-card brand band (BRAND3) and the two
+# cross-site links in this footer are gone, so a visitor stays on the site they landed on. One
+# quiet plain-text line, no links, is the last thing in the footer. /book carries its own footer.
+FAMILY = '    <p class="fam">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>'
 FOOTER = '''<!-- BRIDGE:FOOTER -->
 <footer class="bfoot">
   <div class="bfoot-wrap">
@@ -179,7 +183,6 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/backstage">Backstage: one call, start to finish</a>
           <a href="/answers/ai-phone-agent-cost-for-small-business/">AI phone agent cost for small business</a>
           <a href="/answers/done-for-you-ai-phone-agent-for-plumbers-hvac-electricians/">AI phone agent for plumbers, HVAC &amp; electricians</a>
-          <a href="https://ai100x.ai/answers/multi-location-ai-phone-room-cost-and-setup/">Multi-location AI phone room cost</a>
         </div>
       </details>
       <details class="bfoot-col" open>
@@ -193,7 +196,6 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
           <a href="/privacy">Privacy</a>
           <a href="/terms.html">Terms</a>
           <a href="/sms-policy.html">SMS Policy</a>
-          <a href="https://aichauffeur.ai/?utm_source=ava&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_aic_footer">AI Chauffeur · limo and black car</a>
         </div>
       </details>
     </div>
@@ -204,22 +206,14 @@ FOOTER = '''<!-- BRIDGE:FOOTER -->
     <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
     <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
     <p class="bfoot-legal bfoot-tm"><span translate="no">Google Maps</span>™ and <span translate="no">Google Calendar</span>™ are trademarks of Google LLC.</p>
+''' + FAMILY + '''
   </div>
 </footer>
 <!-- /BRIDGE:FOOTER -->'''
 
-# The universal 3-brand colour-bar band (DEC 12 RULES 4). Same three cards, words and
-# links as the 2027 homepage footer; the brand signature bars come from theme-2027.css.
-# WAVE1 pages get it directly above the shared link footer, inside BRIDGE:FOOTER.
-BRAND3 = '''<div class="t27 t27f">
-<section class="band b-obs on-dark f360" aria-label="AI Voice Agency 3-brand footer"><div class="wrap">
-<div class="f360-label">SERVING ALL 50 U.S. STATES · THREE DONE-FOR-YOU AI PHONE PLATFORMS</div><nav class="f360-brands" aria-label="Our platforms"><a class="f360-card" href="https://aivoiceagency.ai/" aria-current="page" data-here><strong>AI Voice Agency</strong><span>Service Businesses, Trades &amp; Offices Nationwide → 100% Done-For-You 24/7 AI phone system that answers missed calls, sets appointments &amp; closes deals.</span><em>You are here</em></a><a class="f360-card" href="https://aichauffeur.ai/?utm_source=ava&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_aic_footer"><strong>AI Chauffeur</strong><span>Limo, Black Car, Charter, Towing &amp; Trucking Fleets Nationwide → Live <span translate="no" style="display:inline">Google Maps</span> mileage, tolls &amp; 24/7 rate-sheet reservations.</span></a><a class="f360-card" href="https://ai100x.ai/?utm_source=ava&amp;utm_medium=cross_brand&amp;utm_campaign=box001" data-event="route_ai100x_footer"><strong>AI100X</strong><span>For Larger Businesses, Multi-Location Franchises &amp; Call Centers → Appointment-Setting Phone Rooms, AI Auto-Dialers, AI Auto-Attendant &amp; 5-Second Lead Callbacks.</span></a></nav>
-</div></section>
-</div>'''
-# Dec 18 2026: one locked offer band per subpage, right above the 3-brand band.
+# Dec 18 2026: one locked offer band per subpage, right above the footer.
 # Dec 21 2026 (BOX-001): the $250 planning-session strip left the band (client-only add-on
-# now, one FAQ answer on /pricing). The 3-brand band carries a real "You are here" label
-# and cross-brand links with the box001 utm tail and route_*_footer events.
+# now, one FAQ answer on /pricing).
 # /pricing and /book carry the full offer in their own body, so they skip it.
 OFFER27 = '''<section class="o27" aria-label="AVA price"><div class="o27-c">
 <p class="o27-k">100% Done-For-You</p>
@@ -229,8 +223,8 @@ OFFER27 = '''<section class="o27" aria-label="AVA price"><div class="o27-c">
 <div class="o27-b"><a class="o27-go" href="/book?brand=ava" data-event="book_click_offer27">Book Your Discovery Call</a><a class="o27-tel" href="tel:+14142408930" data-event="tel_tap_offer27">Call Live &mdash; (414) 240-8930</a></div>
 </div></section>'''
 NO_OFFER = {'pricing/index.html', 'book/index.html'}
-FOOTER27 = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + BRAND3 + '\n', 1)
-FOOTER27_OFFER = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + OFFER27 + '\n' + BRAND3 + '\n', 1)
+FOOTER27 = FOOTER
+FOOTER27_OFFER = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + OFFER27 + '\n', 1)
 
 
 def footer_block(page):
@@ -570,7 +564,7 @@ def stamp(page):
             else:
                 c = re.sub(r'<body>', lambda m: '<body>\n' + navblock, c, count=1)
 
-    # --- footer (WAVE1 pages: 3-brand colour-bar band + the shared link footer) ---
+    # --- footer (WAVE1 pages: the offer band + the shared link footer) ---
     fb = footer_block(page)
     done = between(c, 'FOOTER', fb)
     if done is not None:

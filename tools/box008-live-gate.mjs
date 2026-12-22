@@ -160,6 +160,13 @@ async function homePass(browser, w, h, pg) {
       if (scen === 'ring') {
         const chips = await p.$$('.hero [data-chips] .chip'); const chipWords = []; const seen = new Set();
         for (const c of chips) { await c.click(); await p.waitForTimeout(150); const s3 = await p.evaluate(() => { const band = document.querySelector('.cb.first'); const vis = n => { if (n.nodeType === 3) return n.textContent; if (n.nodeType !== 1) return ''; const cs = getComputedStyle(n); if (n.hidden || cs.display === 'none' || cs.visibility === 'hidden' || /^(SCRIPT|STYLE|TEMPLATE|SVG|svg|AUDIO|NOSCRIPT)$/.test(n.tagName)) return ''; return [...n.childNodes].map(vis).join(' '); }; return { text: vis(band).replace(/\s+/g, ' ').trim(), k: [...band.querySelectorAll('[data-k]')].map(n => n.textContent.trim()).join('|'), pressed: band.querySelectorAll('.chip[aria-pressed=true]').length }; }); chipWords.push(words(s3.text)); seen.add(s3.k); ok(`${T} one chip pressed`, s3.pressed === 1); }
+        // BOX-021 (Dec 22 2026): visitors stay on the site they landed on
+        const stay = await p.evaluate(() => { const site = h => (h.replace(/^www\./, '').match(/^(aivoiceagency|aichauffeur|ai100x)\.ai$/) || [])[1]; const here = site(location.hostname);
+          return { irun: /I run\s*(…|\.\.\.)/.test(document.body.innerText) || !!document.querySelector('.irun'), cards: document.querySelectorAll('footer .brands,.f360-brands').length,
+            sister: [...document.querySelectorAll('a[href]')].filter(n => { const u = new URL(n.href, location); return site(u.hostname) && site(u.hostname) !== here && !/^\/book\/?$/.test(u.pathname); }).map(n => n.href),
+            fam: [...document.querySelectorAll('footer')].pop()?.querySelectorAll('.fam').length, video: document.querySelectorAll('video').length }; });
+        ok(`${T} no "I run" row`, !stay.irun); ok(`${T} no cross-brand cards`, stay.cards === 0); ok(`${T} no links to a sister site`, stay.sister.length === 0, stay.sister.slice(0, 2).join(' '));
+        ok(`${T} one plain family line`, stay.fam === 1); ok(`${T} no video on the page by default`, stay.video === 0);
         ok(`${T} chips change the words`, seen.size === chips.length && chips.length === 3, `${seen.size} states`);
         ok(`${T} first band under 60 words on every chip`, chipWords.every(n => n < 60), chipWords.join('/'));
         const pills = await p.$$('.tm-pills button[aria-controls]'); let maxSW = 0, multi = 0, opened = 0; const badWords = [];
