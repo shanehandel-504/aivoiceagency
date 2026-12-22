@@ -24,13 +24,13 @@ const P = { weather: 250, routes: 30, aerial: 150, speed: 250 };
 function mk(ns, caps, S, clock, more) { return C.create(ns, caps, Object.assign({ fetch: S.fetch, now: () => clock.t }, more || {})); }
 function on() { process.env.BLOB_READ_WRITE_TOKEN = TOKEN; }
 function off() { delete process.env.BLOB_READ_WRITE_TOKEN; }
-const doc0 = (day, today, used, extra) => Object.assign({ v: 1, month: day.slice(0, 7), day, seq: 0, used: used || {}, today: today || {}, proof: day }, extra || {});
+const doc0 = (day, today, used, extra) => Object.assign({ v: 1, id: 'seeded', from: '2026-11-30', month: day.slice(0, 7), day, seq: 0, used: used || {}, today: today || {}, proof: day }, extra || {});
 async function drain(m, need, max) { let n = 0; for (let i = 0; i < max; i++) if (await m.take(need)) n++; return n; }
 
 // ───────────────────────── 1 · the formula ─────────────────────────
 say('— the room for a day = the stricter of the daily cap and the monthly formula');
 {
-  const jan1 = C.fresh('2027-01-01'), feb1 = C.fresh('2027-02-01'), dec22 = C.fresh('2026-12-22');
+  const jan1 = doc0('2027-01-01'), feb1 = doc0('2027-02-01'), dec22 = C.fresh('2026-12-22');
   const A = (k, cap, d) => C.allowance(k, cap, d);
   check('Jan 1 (31 days) · routes: floor((5000 - 0 - 250) / 31) = 153, under the cap of 300', A('q.routes', 300, jan1) === 153);
   check('Jan 1 · address checks 153 (cap 160) · places 153 (cap 250) · typing 153 (cap 300) · weather 153 (cap 250)', A('q.validate', 160, jan1) === 153 && A('t.places', 250, jan1) === 153 && A('t.suggest', 300, jan1) === 153 && A('p.weather', 250, jan1) === 153);
@@ -43,7 +43,9 @@ say('— the room for a day = the stricter of the daily cap and the monthly form
   check('the reserve of 250 is never touched: 4,750 used leaves 0, and so does anything above it', A('q.routes', 300, spent) === 0 && A('q.routes', 300, over) === 0);
   const last = doc0('2027-01-31', {}, { 'q.routes': 4600 });
   check('last day of the month · what is left above the reserve, never more than the cap', A('q.routes', 300, last) === 150 && C.daysLeft('2027-01-31') === 1 && C.daysLeft('2028-02-01') === 29);
-  check('Dec 22 2026 · the 4 days before this counter existed are booked as full-cap days: routes floor((5000 - 1200 - 250) / 10) = 355, so the cap of 300 rules', A('q.routes', 300, dec22) === 300 && C.UNCOUNTED_DAYS['2026-12'] === 4);
+  check('Dec 22 2026 · the 4 days before this counter existed are booked as full-cap days: routes floor((5000 - 1200 - 250) / 10) = 355, so the cap of 300 rules', A('q.routes', 300, dec22) === 300 && C.uncounted(dec22) === 4);
+  const lost = C.fresh('2027-01-20');
+  check('a file made on Jan 20 (the old one was lost) books 20 full-cap days: routes 20 x 300 leaves 0, matrix 20 x 45 still leaves 45 a day, and Feb 1 starts clean', C.uncounted(lost) === 20 && A('q.routes', 300, lost) === 0 && A('t.matrix', 45, lost) === 45 && A('q.routes', 300, C.advance(lost, '2027-02-01')) === 169 && C.uncounted(C.advance(lost, '2027-02-01')) === 0, [C.uncounted(lost), A('q.routes', 300, lost)]);
   check('Dec 22 2026 · toll routes floor((1000 - 120 - 50) / 10) = 83, so the cap of 30 rules', A('p.routes', 30, dec22) === 30);
   check('store writes · 160 a day, 5,000 a month, by the same formula', A('_w', C.WRITES_A_DAY, jan1) === 160 && C.WRITES_A_DAY === 160 && C.BUDGET._w[0] === 5000 && A('_w', 160, doc0('2027-01-31', {}, { _w: 4990 })) === 10);
   const all = Object.keys(C.BUDGET).filter((k) => k !== '_w');
@@ -92,7 +94,7 @@ say('— one server');
 // ───────────────────────── 3 · the month ─────────────────────────
 say('— a whole month, day by day');
 {
-  on(); const S = standIn(), clock = { t: noon(2027, 1, 1) }; let total = 0; const perDay = [];
+  on(); const S = standIn(), clock = { t: noon(2027, 1, 1) }; let total = 0; const perDay = []; S.seed(doc0('2026-12-31'));
   for (let day = 1; day <= 31; day++) {
     clock.t = noon(2027, 1, day);
     const m = mk('q', Q, S, clock);                       // a new server each day, asking far more than the room
@@ -148,11 +150,12 @@ for (const mode of ['down', 'throw', 'garbage']) {
   for (const [name, d] of [
     ['a file dated two days ahead', doc0('2026-12-24')], ['a negative count', doc0('2026-12-22', { 'q.routes': -5 })], ['a count that is not a number', doc0('2026-12-22', { 'q.routes': '12' })],
     ['a month that does not match its day', Object.assign(doc0('2026-12-22'), { month: '2026-11' })], ['a wrong version', Object.assign(doc0('2026-12-22'), { v: 2 })],
-    ['a list where the counts belong', Object.assign(doc0('2026-12-22'), { today: [] })], ['a day that is not a date', Object.assign(doc0('2026-12-22'), { day: 'tomorrow' })]]) {
+    ['a list where the counts belong', Object.assign(doc0('2026-12-22'), { today: [] })], ['a day that is not a date', Object.assign(doc0('2026-12-22'), { day: 'tomorrow' })],
+    ['a file made after its own day', doc0('2026-12-22', {}, {}, { from: '2026-12-23' })], ['a file with no making day', doc0('2026-12-22', {}, {}, { from: undefined })], ['a file with no name', doc0('2026-12-22', {}, {}, { id: 7 })]]) {
     const S = standIn(); S.seed(d); const m = mk('q', Q, S, clock);
     if ((await m.take({ routes: 1 })) !== false || S.log.writes !== 0) bad.push(name);
   }
-  check('a file this code cannot trust (7 kinds) · no, and it is never written over', bad.length === 0, bad);
+  check('a file this code cannot trust (10 kinds) · no, and it is never written over', bad.length === 0, bad);
   const S = standIn(); S.seed(doc0('2026-12-23')); const m = mk('q', Q, S, clock);
   check('a file one day ahead (another server\'s clock just passed midnight) is followed, not fought', (await m.take({ routes: 1 })) === true && S.doc().day === '2026-12-23' && S.doc().today['q.routes'] === 1);
 }
@@ -177,9 +180,13 @@ for (const mode of ['down', 'throw', 'garbage']) {
   check('an old file (12 days) · the weekly proof runs again before the first lease', (await m2.take({ routes: 1 })) === true && S2.doc().proof === '2026-12-22' && S2.log.refused >= 1);
 }
 {
-  on(); const S = standIn({ mode: 'no-tag' }), clock = { t: noon(2026, 12, 22) }, m = mk('q', Q, S, clock);
-  const a = await m.take({ routes: 1 }), b = await drain(m, { routes: 1 }, 30);
-  check('a store whose file answer carries no version tag · the tag is asked for on its own, and leases still work', a === true && b === 30 && S.log.tags > 0 && S.doc().today['q.routes'] >= 31);
+  on(); const clock = { t: noon(2026, 12, 22) };
+  const S = standIn({ mode: 'no-tag' }); S.seed(doc0('2026-12-22')); const m = mk('q', Q, S, clock); const a = await m.take({ routes: 1 });
+  check('a file answer with no version tag · no, and nothing is written', a === false && S.log.writes === 0 && m.state() === 'retry' && (await m.check()) === false);
+  const S2 = standIn({ mode: 'weak-tag' }); S2.seed(doc0('2026-12-22')); const m2 = mk('q', Q, S2, clock); const b = await drain(m2, { routes: 1 }, 30);
+  check('a tag marked weak (W/"...", what a compressed answer carries) · its strong form is used, 30 of 30 leased', b === 30 && S2.log.refused === 0);
+  const S3 = standIn({ mode: 'other-tag' }); S3.seed(doc0('2026-12-22', { 'q.routes': 3 })); const m3 = mk('q', Q, S3, clock); const c = await m3.take({ routes: 1 }), w = S3.log.writes; const again = await m3.take({ routes: 1 });
+  check('a store that refuses the very tag it hands out · no after one try, sharedCounter false, then left alone', c === false && again === false && w === 1 && S3.log.writes === 1 && m3.shared() === false && m3.state() === 'retry' && S3.doc().today['q.routes'] === 3, { w, s: m3.state() });
 }
 
 // ───────────────────────── 5 · many servers at once ─────────────────────────
@@ -197,7 +204,7 @@ say('— many servers at once (one process, real interleaving through a slow sta
   check('the store refused the racing writes (' + S.log.refused + ') and every write is on the meter', S.log.refused > 1 && d.today._w <= S.log.writes && d.today._w >= S.log.bodies.filter((b) => b.path === C.DOC).length, { w: d.today._w, writes: S.log.writes });
 }
 {
-  on(); const S = standIn({ delay: () => Math.floor(Math.random() * 4) }), clock = { t: noon(2027, 1, 5) };
+  on(); const S = standIn({ delay: () => Math.floor(Math.random() * 4) }), clock = { t: noon(2027, 1, 5) }; S.seed(doc0('2027-01-04'));
   const quote = [0, 1, 2].map(() => mk('q', Q, S, clock)), twist = [0, 1, 2].map(() => mk('t', T, S, clock)), suite = [0, 1].map(() => mk('p', P, S, clock));
   const given = {}; const add = (k, n) => { given[k] = (given[k] || 0) + n; };
   const jobs = [];
@@ -226,10 +233,13 @@ say('— the points an independent review raised, each with its own test');
   check('the store goes down · the next look says false, state "retry"', (await m.check()) === false && m.state() === 'retry');
   S.mode = 'ok'; clock.t += 61000;
   check('...and true again by itself once it answers', (await m.check()) === true && m.state() === 'ok');
-  for (let i = 0; i < 200; i++) { clock.t += 61000; if (C.pday(clock.t) !== '2026-12-22') break; await m.check(); }
-  const S2 = standIn(), c2 = { t: noon(2026, 12, 22) - 11 * 36e5 }; S2.seed(doc0('2026-12-22')); const m2 = mk('q', Q, S2, c2);
-  for (let i = 0; i < 140; i++) { c2.t += 6e5 / 1.1; if (C.pday(c2.t) !== '2026-12-22') break; await m2.check(); }
-  check('a server never makes more than ' + C.LOOKS_A_DAY + ' status reads in a day', S.log.reads <= C.LOOKS_A_DAY + 1 && S2.log.reads <= C.LOOKS_A_DAY, [S.log.reads, S2.log.reads]);
+  const S2 = standIn(), c2 = { t: noon(2026, 12, 22) - 12 * 36e5 + 1000 }, m2 = mk('q', Q, S2, c2); S2.seed(doc0('2026-12-22')); let oldest = 0, day = 0;
+  for (; C.pday(c2.t) === '2026-12-22'; c2.t += 30000, day++) { await m2.check(); oldest = Math.max(oldest, c2.t - m2._st.seenAt); }
+  check('a status page asked every 30 seconds all day (' + day + ' times) · ' + S2.log.reads + ' reads, 0 writes, and the evidence is never more than 5 minutes old', day === 2880 && S2.log.reads <= 340 && S2.log.writes === 0 && oldest <= 300000, { reads: S2.log.reads, oldest });
+  const S4 = standIn({ delay: 5 }), m4 = mk('q', Q, S4, { t: noon(2026, 12, 22) }); S4.seed(doc0('2026-12-22')); const all = await Promise.all(Array.from({ length: 200 }, () => m4.check()));
+  check('200 status requests at the same moment share 1 read, and all 200 say true', all.every(Boolean) && S4.log.reads === 1, S4.log.reads);
+  const aged = async (proof) => { const s = standIn(); s.seed(doc0('2027-03-24', {}, {}, { proof })); const x = mk('q', Q, s, { t: noon(2027, 3, 24) }); return [await x.check(), x.state()].join(); };
+  check('the weekly proof has to be recent · 14 days old still counts, 15 days or 82 days or none does not', (await aged('2027-03-10')) === 'true,ok' && (await aged('2027-03-09')) === 'false,new' && (await aged('2027-01-01')) === 'false,new' && (await aged('')) === 'false,new');
   const S3 = standIn({ mode: 'down' }), m3 = mk('q', Q, S3, { t: noon(2026, 12, 22) }); await m3.take({ routes: 1 });
   check('a lookup that found the store down also turns sharedCounter false', m3.shared() === false && m3.state() === 'retry');
 }
@@ -254,16 +264,35 @@ say('— the points an independent review raised, each with its own test');
   on(); const S = standIn(), clock = { t: noon(2026, 12, 22) }; S.failWrites = 99; const m = mk('q', Q, S, clock);
   const a = await m.take({ routes: 1 }), w = S.log.writes, b = await m.take({ routes: 1 });
   check('the first file cannot be made · one write tried, then 15 quiet seconds', a === false && b === false && w === 1 && S.log.writes === 1 && m.state() === 'retry', { w, now: S.log.writes });
-  for (let i = 0; i < 30; i++) { clock.t += 16000; await m.take({ routes: 1 }); }
+  for (let i = 0; i < 30; i++) { clock.t += 121000; await m.take({ routes: 1 }); }
   check('30 failed writes · at most 8 are carried over to the meter', m._st.extra === 8, m._st.extra);
-  S.failWrites = 0; clock.t += 16000; check('...and the next good write books them', (await m.take({ routes: 1 })) === true && S.doc().today._w >= 9 && m._st.extra === 0, S.doc() && S.doc().today);
-  const S2 = standIn(), c2 = { t: noon(2026, 12, 22) }; S2.seed(doc0('2026-12-22')); S2.failWrites = 3; const m2 = mk('q', Q, S2, c2); for (let i = 0; i < 3; i++) { await m2.take({ routes: 1 }); c2.t += 16000; }
+  S.failWrites = 0; clock.t += 121000; check('...and the next good write books them', (await m.take({ routes: 1 })) === true && S.doc().today._w >= 9 && m._st.extra === 0, S.doc() && S.doc().today);
+  const S2 = standIn(), c2 = { t: noon(2026, 12, 22) }; S2.seed(doc0('2026-12-22')); S2.failWrites = 3; const m2 = mk('q', Q, S2, c2); for (let i = 0; i < 3; i++) { await m2.take({ routes: 1 }); c2.t += 121000; }
   const had = m2._st.extra; c2.t += DAYMS; await m2.take({ routes: 1 }); check('carried writes do not cross midnight', had === 3 && S2.doc().today._w === 1, { had, w: S2.doc().today._w });
 }
 { // never build on an older copy of the file than one already seen
   on(); const S = standIn(), clock = { t: noon(2026, 12, 22) }, m = mk('q', Q, S, clock); await m.take({ routes: 1 }); const old = S.doc(); await m.take({ routes: 1 }); const w = S.log.writes;
   for (let i = 0; i < 4; i++) await m.take({ routes: 1 }); S.seed(old); const no = await m.take({ routes: 60 });
   check('the store hands back an older copy of the file · no, and it is not written over', no === false && S.log.writes <= w + 1 && S.doc().seq === old.seq && m.state() === 'retry', { no, s: m.state() });
+}
+
+{ // a long outage does not use up the day
+  on(); const S = standIn({ mode: 'down' }), clock = { t: noon(2026, 12, 22) }, m = mk('q', Q, S, clock); S.seed(doc0('2026-12-22'));
+  for (let i = 0; i < 456; i++) { await m.take({ routes: 1 }); clock.t += 10000; }      // 76 minutes, one visitor every 10 seconds
+  const tries = S.log.reads + S.log.urls.length; S.mode = 'ok'; let wait = 0; while (!(await m.take({ routes: 1 })) && wait < 600) { clock.t += 5000; wait += 5; }
+  check('the store is down for 76 minutes · tried ' + S.log.urls.length + ' times, never hammered, and live again within 2 minutes of its return (' + wait + ' seconds)', tries < 100 && wait <= 120 && m.state() === 'ok', { tries, wait });
+}
+{ // a slow but healthy store is never called down by requests that ran out of time
+  on(); const S = standIn({ delay: (method) => (method === 'PUT' ? 350 : 120) }), m = C.create('q', Q, { fetch: S.fetch }); const today = C.pday(Date.now()); S.seed(doc0(today, {}, {}, { from: today.slice(0, 7) + '-01', proof: '' }));
+  const rs = await Promise.all(Array.from({ length: 12 }, () => m.take({ routes: 12 }))); const n = rs.filter(Boolean).length;
+  check('12 requests wait in line at a slow, healthy store with the proof due · ' + n + ' go live, the rest get the example, and the store is never marked down', n >= 1 && n < 12 && m._st.downUntil === 0 && m._st.fails === 0 && m.shared() === true, { n, st: m.state(), note: m._st.note });
+}
+{ // the count file disappears in the middle of a month
+  on(); const S = standIn(), clock = { t: noon(2027, 1, 10) }; S.seed(doc0('2027-01-10', { 't.matrix': 20 }, { 't.matrix': 300, 't.solar': 900 }, { seq: 500 }));
+  const a = mk('t', T, S, clock), b = mk('t', T, S, clock); await a.take({ matrix: 1 }); await b.take({ matrix: 1 }); S.files.delete(C.DOC);
+  const ra = await a.take({ matrix: 6 }), rb = await b.take({ matrix: 6 }), rs = await b.take({ solar: 1 }), d = S.doc();
+  check('the count file is lost on Jan 10 · a new one books 10 full-cap days, and both warm servers carry on with it', ra && rb && d.from === '2027-01-10' && d.id !== 'seeded' && C.uncounted(d) === 10 && d.today['t.matrix'] >= 12 && C.allowance('t.matrix', 45, d) === 45 && rs === true && C.allowance('t.solar', 150, d) === 147, { ra, rb, rs, d, solar: C.allowance('t.solar', 150, d) });
+  const c = mk('t', T, S, clock); check('...while the lines whose full-cap days fill the month stay on the example until the 1st', C.allowance('t.suggest', 300, C.advance(d, '2027-01-25')) === Math.floor((5000 - 3000 - 250) / 7) && (await c.take({ matrix: 1 })) === true);
 }
 
 // ───────────────────────── 6 · what the store holds ─────────────────────────
@@ -273,12 +302,12 @@ say('— the store holds counts only');
   const q = mk('q', Q, S, clock), t = mk('t', T, S, clock), p = mk('p', P, S, clock);
   for (let i = 0; i < 40; i++) { await q.take({ routes: 1, validate: 1 }, { traffic: 1 }); await t.take({ suggest: 1 }, { places: 1 }); await t.take({ matrix: 7, geocode: 1, timezone: 1 }); await t.take({ solar: 1 }); await p.take({ weather: 2 }); await p.take({ routes: 1 }); await p.take({ aerial: 1 }); await p.take({ speed: 1 }); }
   const KEY = /^(q\.(routes|validate|traffic)|t\.(places|matrix|solar|suggest|geocode|timezone)|p\.(weather|routes|aerial|speed)|_w)$/;
-  const okDoc = (j) => Object.keys(j).every((k) => ['v', 'month', 'day', 'seq', 'used', 'today', 'proof', 'last'].includes(k)) && j.v === 1 && /^\d{4}-\d\d$/.test(j.month) && /^\d{4}-\d\d-\d\d$/.test(j.day) && Number.isInteger(j.seq) &&
+  const okDoc = (j) => Object.keys(j).every((k) => ['v', 'id', 'from', 'month', 'day', 'seq', 'used', 'today', 'proof', 'last'].includes(k)) && j.v === 1 && /^[a-z0-9]{1,12}$/.test(j.id) && /^\d{4}-\d\d-\d\d$/.test(j.from) && /^\d{4}-\d\d$/.test(j.month) && /^\d{4}-\d\d-\d\d$/.test(j.day) && Number.isInteger(j.seq) &&
     ['used', 'today'].every((g) => Object.keys(j[g]).every((k) => KEY.test(k) && Number.isInteger(j[g][k]) && j[g][k] >= 0)) && (j.proof === '' || /^\d{4}-\d\d-\d\d$/.test(j.proof));
   const docs = S.log.bodies.filter((b) => b.path === C.DOC), other = S.log.bodies.filter((b) => b.path !== C.DOC);
-  check('every write to the count file (' + docs.length + ') is version, month, day, a sequence number and whole-number counts by price line, nothing else', docs.length > 10 && docs.every((b) => okDoc(JSON.parse(b.body))));
+  check('every write to the count file (' + docs.length + ') is version, a random file name, dates, a sequence number and whole-number counts by price line, nothing else', docs.length > 10 && docs.every((b) => okDoc(JSON.parse(b.body))));
   check('the only other file is the proof stand-in, and it holds {"v":1}', other.every((b) => b.path === C.PROOF && b.body === '{"v":1}'));
-  check('store addresses carry the two fixed file names only (no query text from a visitor)', S.log.urls.every((u) => /^(GET https:\/\/standin0store\.private\.blob\.vercel-storage\.com\/gcounters\/v1\/state\.json\?cache=0|PUT https:\/\/vercel\.com\/api\/blob\/\?pathname=gcounters%2Fv1%2F(state|proof)\.json|GET https:\/\/vercel\.com\/api\/blob\/\?url=gcounters%2Fv1%2Fstate\.json)$/.test(u)), S.log.urls.find((u) => !/gcounters/.test(u)));
+  check('store addresses carry the two fixed file names only (no query text from a visitor)', S.log.urls.every((u) => /^(GET https:\/\/standin0store\.private\.blob\.vercel-storage\.com\/gcounters\/v1\/state\.json\?cache=0|PUT https:\/\/vercel\.com\/api\/blob\/\?pathname=gcounters%2Fv1%2F(state|proof)\.json)$/.test(u)), S.log.urls.find((u) => !/gcounters/.test(u)));
 }
 
 say('');

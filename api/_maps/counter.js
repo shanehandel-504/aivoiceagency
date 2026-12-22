@@ -20,6 +20,8 @@
 //   "free a month" is 5,000 units a line (Shane's ceiling, Dec 21 2026), or Google's own free amount where that is lower.
 //   "used so far this month" = units set aside on the earlier days of this Pacific month. Units a server set aside
 //   and never spent still count as used, so the count can only run high, never low.
+//   A count file made in the middle of a month (the first one ever, or a new one after the old one was lost) books every
+//   earlier day of that month as a full-cap day, so a lost file can only lower the room, never hand a month out twice.
 //
 // FAIL CLOSED. No store, a store that does not answer, a file that cannot be read, a refused write, a used-up cap or
 // a used-up store-write budget all mean take() answers false. The relay then shows its labeled "Typical example" and
@@ -30,15 +32,18 @@
 // 2.5 cents. The day's writes are shared out: the address and trip checks a phone call leans on may use all of them,
 // typing, roofs and hubs stop at 70 of every 100, weather and tolls at 50, so page traffic can never switch a call's check
 // off. A write the store refused in a race is booked with that server's next good write (8 at most), so on a very busy
-// day the true number can sit a little above the meter; 300 reads a server a day is the hard stop.
+// day the true number can sit a little above the meter; 300 good reads a server a day is the hard stop.
 // A server's first lease is what the request needs (or the small block its relay names). Each later lease by the same warm server is 4 times its last one, never more than an
 // eighth of the daily cap and never past the room left, so a busy day needs few writes and strands few units.
 // Every lease starts with a fresh read of the file, so a write is refused only when two servers truly race.
 //
 // TIME. A request waits 2.5 seconds at most for its units, the wait behind other requests included. After that it is a "no".
+// No store call is started with less than 0.7 seconds left, so a request that ran out of time never makes a good store look
+// down. A store that really fails is left alone for 15 seconds, then 30, 60 and 120, until it answers again.
 //
 // WHAT "SHARED" MEANS. shared() is true only on evidence: this server reached the count file, the file is good and the
-// weekly proof in it has passed. The status answers call check() first, one plain read a minute at most and never a write.
+// weekly proof in it has passed in the last 14 days. The status answers call check() first, one plain read a minute at
+// most (one every 5 minutes after the first 60 in a day) and never a write.
 //
 // WEEKLY PROOF. Once every 7 days the store has to refuse a write that carries a wrong version tag. If it ever
 // accepts one, conditional writes cannot be trusted, and this server stops going live until it restarts.
@@ -70,37 +75,44 @@ const BUDGET = {
 const WRITES_A_DAY = 160;
 const WRITE_SHARE = { q: 1, t: 0.7, p: 0.5 }; // how much of the day's write room each relay may see used before it stops
 const READS_A_DAY = 300;       // store reads one server may make in a day
-const LOOKS_A_DAY = 96;        // plain reads one server may make in a day for the status answers, 60 seconds apart
+const LOOKS_FAST = 60;         // status answers: the first 60 plain reads of a day are 1 minute apart, the rest 5 minutes
 const TAKE_MS = 2500;          // the longest a request waits for its units
+const START_MS = 700;          // no store call is started with less time than this left
 const EXTRA_MAX = 8;           // the most unbooked writes one server carries over
 const GROW = 4;
 const PROOF_EVERY_DAYS = 7;
-// Days of a month when Google keys were live but this counter was not yet counting. They are booked as full-cap days.
-// (Keys went live Dec 19 2026; this counter went live Dec 22 2026.)
-const UNCOUNTED_DAYS = { '2026-12': 4 };
+const KEYS_LIVE = '2026-12-19'; // the first day Google could be asked at all. Days before it need no booking.
 
 function pday(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(ms)); }
 function utc(day) { return Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)); }
 function dayAfter(day) { return new Date(utc(day) + 864e5).toISOString().slice(0, 10); }
 function daysLeft(day) { return new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7), 0)).getUTCDate() - (+day.slice(8, 10)) + 1; }
+// Days of doc.month this file did not see: from the 1st (or the day the keys went live) to the day the file was made,
+// that day included. They are booked as full-cap days. 0 from the next month on.
+function uncounted(doc) {
+  if (doc.from.slice(0, 7) !== doc.month) return 0;
+  const first = doc.month + '-01', start = KEYS_LIVE > first ? KEYS_LIVE : first;
+  return doc.from < start ? 0 : Math.round((utc(doc.from) - utc(start)) / 864e5) + 1;
+}
 function isDay(s) { return typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(utc(s)); }
 
 // The room a price line has on doc.day: the stricter of the daily cap and the monthly free-tier formula.
 function allowance(key, cap, doc) {
   const b = BUDGET[key];
   if (!b) return cap;
-  const before = (doc.used[key] || 0) + (key.charAt(0) === '_' ? 0 : (UNCOUNTED_DAYS[doc.month] || 0) * cap);
+  const before = (doc.used[key] || 0) + (key.charAt(0) === '_' ? 0 : uncounted(doc) * cap);
   return Math.min(cap, Math.floor(Math.max(0, b[0] - before - b[1]) / daysLeft(doc.day)));
 }
 
-function fresh(day) { return { v: 1, month: day.slice(0, 7), day, seq: 0, used: {}, today: {}, proof: '' }; }
+// from = the day this file was made · id = a random name for this file, so its sequence is never compared with another file's
+function fresh(day) { return { v: 1, id: Math.random().toString(36).slice(2, 10) || 'a', from: day, month: day.slice(0, 7), day, seq: 0, used: {}, today: {}, proof: '' }; }
 function counts(o) { return !!o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => Number.isFinite(o[k]) && o[k] >= 0); }
 // A file this code can trust: the right shape, counts only, and a day that is not ahead of this server's clock by more than one.
-function valid(j, day) { return !!j && j.v === 1 && isDay(j.day) && j.month === j.day.slice(0, 7) && counts(j.used) && counts(j.today) && j.day <= dayAfter(day); }
+function valid(j, day) { return !!j && j.v === 1 && isDay(j.day) && j.month === j.day.slice(0, 7) && isDay(j.from) && j.from <= j.day && typeof j.id === 'string' && /^[a-z0-9]{1,12}$/.test(j.id) && counts(j.used) && counts(j.today) && j.day <= dayAfter(day); }
 // A copy of the file moved forward to `day` (never back): yesterday's units join the month, a new month starts at zero.
 function advance(old, day) {
   const d = old.day > day ? old.day : day;
-  const doc = { v: 1, month: old.month, day: old.day, seq: old.seq || 0, used: Object.assign({}, old.used), today: Object.assign({}, old.today), proof: isDay(old.proof) ? old.proof : '' };
+  const doc = { v: 1, id: old.id, from: old.from, month: old.month, day: old.day, seq: old.seq || 0, used: Object.assign({}, old.used), today: Object.assign({}, old.today), proof: isDay(old.proof) ? old.proof : '' };
   if (old.last) doc.last = old.last;
   if (d !== doc.day) {
     Object.keys(doc.today).forEach(k => { doc.used[k] = (doc.used[k] || 0) + doc.today[k]; });
@@ -121,7 +133,7 @@ function create(ns, caps, opts) {
   const fetchFn = (url, init) => (opts.fetch || globalThis.fetch)(url, init);
   const min = opts.min || {};
   const full = k => ns + '.' + k;
-  const st = { day: '', lease: {}, last: {}, room: {}, noWrites: false, reads: 0, looks: 0, viaHead: false, downUntil: 0, held: false, provedAt: 0, extra: 0, seq: 0, seen: '', seenAt: 0, note: '', chain: Promise.resolve() };
+  const st = { day: '', lease: {}, last: {}, room: {}, noWrites: false, reads: 0, looks: 0, looking: null, downUntil: 0, fails: 0, held: false, provedAt: 0, proofFile: false, extra: 0, id: '', seq: 0, seen: '', seenAt: 0, note: '', chain: Promise.resolve() };
 
   function setDay(d) { if (d > st.day) { st.day = d; st.lease = {}; st.last = {}; st.room = {}; st.noWrites = false; st.reads = 0; st.looks = 0; st.extra = 0; } }
   // Spend from this server's own lease. All of the request or none of it, in one step with no await.
@@ -135,6 +147,8 @@ function create(ns, caps, opts) {
   // What the last contact with the store showed: 'ok' a good, proven count file · 'new' it answers, no file yet · 'bad'.
   function saw(what) { st.seen = what; st.seenAt = now(); }
   function down(ms, note) { st.downUntil = now() + ms; st.note = note; saw('bad'); return false; }
+  // The store did not do its job: leave it alone for 15 seconds, longer each time in a row (2 minutes at most).
+  function fail(note) { st.fails++; return down(Math.min(120000, 15000 * Math.pow(2, Math.min(st.fails, 5) - 1)), note); }
   function owe(n) { st.extra = Math.min(EXTRA_MAX, st.extra + n); }
 
   async function http(url, init, ms, until) {
@@ -148,31 +162,21 @@ function create(ns, caps, opts) {
   }
   function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
 
-  // -> { doc, etag } · null when the file is not there yet · undefined when the store did not give a usable answer
+  // -> { doc, etag } · null when the file is not there · undefined when the store did not give a usable answer
   async function read(t, until, look) {
-    const spend = () => { if (!look) st.reads++; }, seq = st.seq;
+    const had = { id: st.id, seq: st.seq };
     if (!look && st.reads >= READS_A_DAY) { st.note = 'read budget'; return undefined; }
-    const auth = { authorization: 'Bearer ' + t };
     try {
-      let tag = '';
-      if (st.viaHead) { // this store's file answer carries no version tag: ask the store for the tag first, then the file
-        spend();
-        const h = await http(API + '?' + new URLSearchParams({ url: DOC }).toString(), { headers: Object.assign({ 'x-api-version': '13' }, auth) }, 1500, until);
-        if (h.status === 404) { st.seq = 0; return null; }
-        const hj = h.ok ? parse(h.text) : null;
-        if (!hj || !hj.etag) { st.note = 'tag ' + h.status; return undefined; }
-        tag = String(hj.etag);
-      }
-      spend();
-      const r = await http('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + DOC + '?cache=0', { headers: auth }, 1500, until);
-      if (r.status === 404) { st.seq = 0; return null; }
+      const r = await http('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + DOC + '?cache=0', { headers: { authorization: 'Bearer ' + t, 'accept-encoding': 'identity' } }, 1500, until);
+      if (r.status === 404) { if (!look) st.reads++; return null; }
       if (!r.ok) { st.note = 'read ' + r.status; return undefined; }
-      const doc = parse(r.text);
+      if (!look) st.reads++;                                                   // only a read the store answered counts toward the day's 300
+      const doc = parse(r.text), tag = r.etag.replace(/^W\//, '');              // the store compares the strong form of the tag
       if (!valid(doc, pday(now()))) { st.note = 'file'; return undefined; }
-      if ((doc.seq || 0) < seq) { st.note = 'old copy'; return undefined; }       // older than a copy this server already had: never build on it
-      st.seq = Math.max(st.seq, doc.seq || 0);
-      if (!tag && !r.etag) { st.viaHead = true; return read(t, until, look); }
-      return { doc, etag: tag || r.etag };
+      if (!tag) { st.note = 'no tag'; return undefined; }                      // a file without its own version tag cannot be written safely
+      if (doc.id === had.id && (doc.seq || 0) < had.seq) { st.note = 'old copy'; return undefined; }   // older than a copy this server already had: never build on it
+      if (doc.id !== st.id) { st.id = doc.id; st.seq = doc.seq || 0; } else st.seq = Math.max(st.seq, doc.seq || 0);
+      return { doc, etag: tag };
     } catch (e) { st.note = 'read timeout'; return undefined; }
   }
   // cond.etag = write only if the file still carries this tag · cond.create = write only if there is no file yet
@@ -191,35 +195,40 @@ function create(ns, caps, opts) {
   }
   // The weekly proof. true = the store refused the wrong tag, as it must.
   async function proof(t, until) {
-    await write(t, PROOF, '{"v":1}', { create: true }, until);                       // makes the stand-in file the first time; refused after that
+    if (!st.proofFile) {                                                       // makes the stand-in file the first time; the store says no after that
+      const c = await write(t, PROOF, '{"v":1}', { create: true }, until);
+      owe(1); st.proofFile = c.note !== 'write timeout';
+    }
     const r = await write(t, PROOF, '{"v":1}', { etag: '"0-this-tag-never-matches"' }, until);
-    owe(2);
+    owe(1);
     if (r.ok) { st.held = true; st.note = 'proof failed'; return false; }      // the store took a write it had to refuse
-    if (!r.conflict) { down(60000, 'proof ' + (r.note || '')); return false; }
+    if (!r.conflict) { if (r.note !== 'write timeout') st.proofFile = false; return fail('proof ' + (r.note || '')); }
     return true;
   }
 
   async function refill(t, need, also, until) {
-    const names = Object.keys(need), late = () => until - now() < 100;
-    let refused = 0, tried = '', mine = null;                                              // mine: the empty file this call just made (needs no read)
+    const names = Object.keys(need), left = () => until - now(), late = () => left() < START_MS;
+    let refusedTag = '', tried = '', mine = null;                               // mine: the empty file this call just made (needs no read)
     for (let i = 0; i < 4; i++) {
       if (grab(need)) return true;                                             // an earlier request on this server already topped up
       if (st.held || st.noWrites || now() < st.downUntil || late()) return false;
       // Known since the last look at the file: room only shrinks during a day, so a "no" needs no store call.
       if (names.some(k => st.room[k] !== undefined && need[k] - (st.lease[k] || 0) > st.room[k])) return false;
       let snap = mine; mine = null;
-      const fromStore = !snap;
       if (!snap) {
         snap = await read(t, until);
-        if (snap === undefined) return down(15000, st.note);
-        if (snap === null) {                                                   // first run ever: make an empty file, then go round again
-          if (tried) return down(15000, tried);                                // tried once and it is still not there
+        if (snap === undefined) return fail(st.note);
+        if (snap === null) {                                                   // no file: make an empty one, then go round again
+          if (tried) return fail(tried);                                       // tried once and it is still not there
+          if (late()) return false;
           const first = fresh(pday(now()));
           const c = await write(t, DOC, JSON.stringify(first), { create: true }, until);
           owe(1); tried = c.note || 'create';
-          if (c.ok && c.etag) mine = { doc: first, etag: c.etag };
+          if (c.ok && c.etag) { mine = { doc: first, etag: c.etag }; st.id = first.id; st.seq = 0; }
           continue;
         }
+        // The store refused this very tag a moment ago, and no other server has written since: its tags do not work here.
+        if (snap.etag === refusedTag) return fail('tag');
       }
       const doc = advance(snap.doc, pday(now()));
       setDay(doc.day);
@@ -235,6 +244,7 @@ function create(ns, caps, opts) {
       const due = !doc.proof || utc(doc.day) - utc(doc.proof) >= PROOF_EVERY_DAYS * 864e5;
       if (due && !(st.provedAt && now() - st.provedAt < 864e5)) {
         if (wroom < 3 + st.extra) { st.noWrites = true; return false; }
+        if (left() < 2 * START_MS) return false;
         if (!(await proof(t, until))) return false;
         st.provedAt = now();
         if (pday(now()) > doc.day) continue;                                   // midnight passed while the proof ran: start over on the new day
@@ -256,21 +266,20 @@ function create(ns, caps, opts) {
       Object.keys(add).forEach(k => { doc.today[full(k)] = (doc.today[full(k)] || 0) + add[k]; });
       doc.today._w = (doc.today._w || 0) + ops; doc.seq++;
       // Never store a file this code would later refuse to read, and never start a write there is no time to finish.
-      if (!valid(doc, pday(now())) || Object.keys(add).some(k => !(Number.isInteger(add[k]) && add[k] > 0))) return down(15000, 'sum');
+      if (!valid(doc, pday(now())) || Object.keys(add).some(k => !(Number.isInteger(add[k]) && add[k] > 0))) return fail('sum');
       if (late()) return false;
       const r = await write(t, DOC, JSON.stringify(doc), { etag: snap.etag }, until);
       if (r.ok) {
-        st.extra = 0; st.note = ''; st.seq = Math.max(st.seq, doc.seq); saw('ok');
+        st.extra = 0; st.fails = 0; st.note = ''; st.seq = Math.max(st.seq, doc.seq); saw('ok');
         if (st.day === doc.day) Object.keys(add).forEach(k => { st.lease[k] = (st.lease[k] || 0) + add[k]; st.last[k] = add[k]; st.room[k] -= add[k]; });
         continue;                                                              // the top of the loop spends it
       }
       owe(1);                                                                  // a refused or unsure write may still be billed by the store: book it with the next one
       if (r.conflict) {
-        // Another server wrote first. Two refusals in a row on a freshly read tag: ask the store itself for the tag from now on.
-        if (fromStore && ++refused >= 2) st.viaHead = true;
+        refusedTag = snap.etag;                                                // another server wrote first: read again
         st.note = 'busy'; await new Promise(res => setTimeout(res, 25 + Math.floor(Math.random() * 100))); continue;
       }
-      return down(15000, r.note || 'write');                                   // not known whether it landed: nothing is added to the lease
+      return fail(r.note || 'write');                                          // not known whether it landed: nothing is added to the lease
     }
     return grab(need);
   }
@@ -286,28 +295,34 @@ function create(ns, caps, opts) {
     const until = now() + TAKE_MS;                                             // the wait behind other requests counts too
     const run = st.chain.then(() => refill(t, need, also, until));             // one refill at a time per server
     st.chain = run.then(() => {}, () => {});
-    try { return await run; } catch (e) { return down(15000, 'error'); }
+    try { return await run; } catch (e) { return fail('error'); }
   }
   function shared() { return !!token() && !st.held && st.seen === 'ok' && now() >= st.downUntil; }
   // For the status answers: look at the count file when this server has not touched the store in the last minute, then
   // answer shared(). It reads only. It never writes, never sets a unit aside and never holds up a lookup.
+  // Many status requests at once share one read.
   async function check() {
     const t = token();
     if (!t || st.held || now() < st.downUntil) return shared();
     setDay(pday(now()));
-    if ((st.seen && now() - st.seenAt < 60000) || st.looks >= LOOKS_A_DAY) return shared();
+    if (st.looking) { await st.looking; return shared(); }
+    if (st.seen && now() - st.seenAt < (st.looks < LOOKS_FAST ? 60000 : 300000)) return shared();
     st.looks++;
-    const snap = await read(t, now() + 1000, true);
-    if (now() >= st.downUntil) saw(snap === undefined ? 'bad' : snap && snap.doc.proof ? 'ok' : 'new');
+    st.looking = read(t, now() + 1000, true).then(snap => {
+      if (now() < st.downUntil) return;                                        // a lookup found the store down in the meantime
+      const day = pday(now()), proven = !!snap && !!snap.doc.proof && utc(day) - utc(snap.doc.proof) <= 2 * PROOF_EVERY_DAYS * 864e5;
+      saw(snap === undefined ? 'bad' : proven ? 'ok' : 'new');
+    }).catch(() => { saw('bad'); });
+    try { await st.looking; } finally { st.looking = null; }
     return shared();
   }
   // off = no store · held = the weekly proof failed · retry = the store did not answer, trying again shortly ·
   // budget = today's store writes are used up · ok = the count file is good and proven · new = the store answers, the
-  // first lookup will make the file · ready = nothing asked yet
+  // next lookup will make or prove the file · ready = nothing asked yet
   function state() {
     return !token() ? 'off' : st.held ? 'held' : (now() < st.downUntil || st.seen === 'bad') ? 'retry' : st.noWrites ? 'budget' : st.seen === 'ok' ? 'ok' : st.seen === 'new' ? 'new' : 'ready';
   }
   return { take, check, shared, state, _st: st };
 }
 
-module.exports = { create, allowance, advance, valid, fresh, daysLeft, pday, BUDGET, CEILING, WRITES_A_DAY, WRITE_SHARE, LOOKS_A_DAY, TAKE_MS, UNCOUNTED_DAYS, DOC, PROOF };
+module.exports = { create, allowance, advance, valid, fresh, daysLeft, pday, BUDGET, CEILING, WRITES_A_DAY, WRITE_SHARE, LOOKS_FAST, TAKE_MS, KEYS_LIVE, uncounted, DOC, PROOF };

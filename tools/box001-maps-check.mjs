@@ -26,7 +26,7 @@ const say = (s) => process.stdout.write(s + '\n');
 
 function world(o) {
   opt = Object.assign({ kv: 'ok', google: 'ok', meters: 22853 }, o || {});
-  S = standIn({ mode: opt.kv }); S.seed({ v: 1, month: DAY.slice(0, 7), day: DAY, seq: 0, used: {}, today: {}, proof: DAY });
+  S = standIn({ mode: opt.kv }); S.seed({ v: 1, id: 'seeded', from: '2026-11-30', month: DAY.slice(0, 7), day: DAY, seq: 0, used: {}, today: {}, proof: DAY });
   calls = { kv: 0, trafficRoutes: 0, validate: 0, routes: 0, autocomplete: 0, details: 0, geocode: 0, solar: 0, matrix: 0, timezone: 0, googleWeather: 0, aerial: 0, other: 0 };
   seen = { route: null, autocomplete: null, detailsUrl: '', detailsMask: '' };
   process.env.BLOB_READ_WRITE_TOKEN = TOKEN; process.env.GOOGLE_MAPS_SERVER_KEY = 'test-key-not-real';
@@ -50,11 +50,13 @@ globalThis.fetch = async (url, init = {}) => {
   if (S.is(url)) { calls.kv++; kvBodies.push(url + ' ' + body); return S.fetch(url, init); }
   if (url.includes('addressvalidation.googleapis.com')) {
     calls.validate++; if (opt.google === 'down') return DOWN;
+    if (opt.google === 'stall') return new Promise((_, no) => { if (init.signal) init.signal.addEventListener('abort', () => no(new Error('aborted'))); });
     const addr = JSON.parse(body).address.addressLines[0];
     return J({ result: { verdict: { addressComplete: !/nowhere/i.test(addr) }, address: { formattedAddress: addr + ', USA' } } });
   }
   if (url.includes('directions/v2:computeRoutes')) {
     calls.routes++; seen.route = JSON.parse(body); if (seen.route.routingPreference === 'TRAFFIC_AWARE') calls.trafficRoutes++; if (opt.google === 'down' || opt.routeDown) return DOWN;
+    if (opt.google === 'stall') return new Promise((_, no) => { if (init.signal) init.signal.addEventListener('abort', () => no(new Error('aborted'))); });
     if (seen.route.intermediates) return J({ routes: [{ duration: '6000s', staticDuration: '5400s', legs: [1, 2, 3].map((i) => ({ distanceMeters: 16093 * i, duration: 900 * i + 's' })), travelAdvisory: { tollInfo: { estimatedPrice: [{ currencyCode: 'USD', units: '4', nanos: 100000000 }] } } }] });
     const x = { distanceMeters: opt.meters, duration: '1140s', polyline: { encodedPolyline: 'abc' } };
     if (String((init.headers || {})['X-Goog-FieldMask']).includes('staticDuration')) x.staticDuration = '1020s';
@@ -179,6 +181,9 @@ say('— api/maps-quote.js');
   check('no counter store set up · example:true, 0 Google calls (no count kept in memory any more)', c.body.example === true && c.body.live === false && c.body.label === 'Typical example' && calls.kv === 0 && google() === 0, c.body);
   const off = (await call(h4, { query: { config: '1' } })).body;
   check('  ...and the read-back says sharedCounter false', off.sharedCounter === false && off.counterState === 'off', off);
+  world({ google: 'stall' }); const hs = load('maps-quote.js'); const ts = performance.now();
+  const [s1, s2] = await Promise.all([post(hs, { from: '1 A St, Milwaukee, WI', to: '2 B St, Racine, WI' }, { ip: '10.7.0.1' }), zone(hs, { addr: '3 C St, Racine, WI' })]); const took = (performance.now() - ts) / 1000;
+  check('Google never answers · a trip and an address check both end inside 7 seconds (' + took.toFixed(1) + ') with nothing called live', took > 5 && took < 7 && calls.routes === 1 && calls.validate >= 1 && s1.body.live !== true && s2.body.live !== true && s2.body.mode !== 'live', [s1.status, s1.body, s2.status, s2.body]);
   world({ routeDown: true }); const h5 = load('maps-quote.js');
   const d = await zone(h5, { addr: '12 Main St, Racine, WI' });
   check('Google error · example:true, reason "lookup"', d.status === 200 && d.body.ok === false && d.body.reason === 'lookup' && d.body.example === true && d.body.label === 'Typical example', d);
@@ -353,6 +358,12 @@ say('— api/maps-twist.js');
   world({ noStore: true }); const C = load('maps-twist.js'); live = 0;
   for (let i = 0; i < 5; i++) { const r = await post(C, { action: 'matrix', group: 'sewi', lat: 43 + i / 100, lng: -88 }, { ip: '10.2.0.' + i }); if (r.body.live) live++; }
   check('no counter store set up · 0 live, 0 Google calls', live === 0 && calls.kv === 0 && google() === 0, { live });
+}
+{ // Google leaves a zero out of its answer: the first hub or shop in the list then has no destinationIndex
+  const near = globalThis.fetch; world(); const Z = load('maps-twist.js');
+  globalThis.fetch = async (u, i) => (String(u).includes('computeRouteMatrix') ? J(JSON.parse(i.body).destinations.map((_, k) => Object.assign({ condition: 'ROUTE_EXISTS', distanceMeters: 8000 * (k + 1), duration: 600 * (k + 1) + 's' }, k ? { destinationIndex: k } : {}))) : near(u, i));
+  const hub = (await post(Z, { action: 'matrix', address: 'Racine, WI' }, { ip: '10.6.0.1' })).body, shops = (await post(Z, { action: 'matrix', group: 'sewi', lat: 43.03, lng: -87.9 }, { ip: '10.6.0.2' })).body; globalThis.fetch = near;
+  check('Google leaves out a zero index · both the hub check and the four-shop check stay live and name the first place', hub.live === true && !!hub.closest.name && hub.closest.miles === '5.0' && shops.live === true && shops.all.length === 4, [hub, shops.live]);
 }
 {
   world({ noKey: true }); const h = load('maps-twist.js');

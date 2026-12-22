@@ -34,7 +34,7 @@ if (process.argv[2] === 'child') {
 
 async function race(strip) {
   const S = standIn({ delay: () => Math.random() * 8 });
-  S.seed({ v: 1, month: DAY.slice(0, 7), day: DAY, seq: 0, used: {}, today: {}, proof: DAY });
+  S.seed({ v: 1, id: 'seeded', from: '2026-11-30', month: DAY.slice(0, 7), day: DAY, seq: 0, used: {}, today: {}, proof: DAY });
   const srv = createServer(async (req, res) => {
     let s = ''; for await (const c of req) s += c; const m = JSON.parse(s);
     const r = await S.fetch(m.url, { method: m.method, headers: m.headers, body: m.body });

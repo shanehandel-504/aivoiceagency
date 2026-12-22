@@ -137,8 +137,18 @@ function point(v) {
   return m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 ? { location: { latLng: { latitude: +m[1], longitude: +m[2] } } } : { address: v };
 }
 
+// One Google request, 6 seconds at most (the same limit as the other two helpers), so a stalled answer still ends in the labeled example.
+async function google(name, url, init) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal }, init));
+    if (!r.ok) throw new Error(name + ' ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
 async function route(key, from, to, traffic) {
-  const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+  const j = await google('route', 'https://routes.googleapis.com/directions/v2:computeRoutes', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -147,8 +157,6 @@ async function route(key, from, to, traffic) {
     },
     body: JSON.stringify({ origin: point(from), destination: point(to), travelMode: 'DRIVE', routingPreference: traffic ? 'TRAFFIC_AWARE' : 'TRAFFIC_UNAWARE', units: 'IMPERIAL' })
   });
-  if (!r.ok) throw new Error('route ' + r.status);
-  const j = await r.json();
   const x = j.routes && j.routes[0];
   if (!x) throw new Error('no route');
   return {
@@ -162,13 +170,11 @@ async function route(key, from, to, traffic) {
 }
 
 async function validate(key, addr) {
-  const r = await fetch('https://addressvalidation.googleapis.com/v1:validateAddress?key=' + encodeURIComponent(key), {
+  const j = await google('validate', 'https://addressvalidation.googleapis.com/v1:validateAddress?key=' + encodeURIComponent(key), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address: { regionCode: 'US', addressLines: [addr] } })
   });
-  if (!r.ok) throw new Error('validate ' + r.status);
-  const j = await r.json();
   const res = j.result || {};
   const v = res.verdict || {};
   return {

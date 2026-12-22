@@ -235,7 +235,7 @@ async function liveMatrix(address, key) {
     getJson('https://maps.googleapis.com/maps/api/timezone/json?location=' + g.lat + ',' + g.lng + '&timestamp=' + Math.floor(Date.now() / 1000) + '&key=' + encodeURIComponent(key))
   ]);
   const ranked = (Array.isArray(rows) ? rows : []).filter(r => r.condition === 'ROUTE_EXISTS' || r.distanceMeters)
-    .map(r => ({ name: HUBS[r.destinationIndex].name, miles: ((r.distanceMeters || 0) / 1609.344).toFixed(1), minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }))
+    .map(r => ({ name: HUBS[r.destinationIndex || 0].name, miles: ((r.distanceMeters || 0) / 1609.344).toFixed(1), minutes: Math.max(1, Math.round(parseInt(String(r.duration || '0s'), 10) / 60)) }))
     .sort((a, b) => a.minutes - b.minutes);
   if (!ranked.length) return null;
   return { ok: true, mode: 'live', example: false, live: true, label: g.formatted, closest: ranked[0], backup: ranked[1] || null,

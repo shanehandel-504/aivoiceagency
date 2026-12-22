@@ -62,7 +62,7 @@ const crypto = require('crypto');
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
 // Daily caps in Google requests (Worker 11 numbers; speed held to 250, inside the 30-250 house range).
 const CAPS = { weather: 250, routes: 30, aerial: 150, speed: 250 };
-const UNITS = { weather: 2, routes: 1, aerial: 1, speed: 1 }; // weather = current conditions + alerts
+const UNITS = { weather: 2, routes: 1, aerial: 1, speed: 1 }; // weather = current conditions + alerts · speed = one check, one request to each of two free Google services that are not on the Maps bill
 const TTL = { weather: 20 * 60000, aerial: 30 * 60000, speed: 6 * 3600000 };
 const IP_MAX = 20, IP_WINDOW = 600000;
 const hits = new Map();
