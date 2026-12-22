@@ -43,7 +43,9 @@ Inputs are checked before a cap unit is spent. Typed text goes by POST. `node to
   pages with "$250 to $400" repair-price examples.
 - Duet 5:23 PM residuals: limoexpress wording, the AI Chauffeur pricing FAQ heading, both titles, `/watch` wording,
   the AI100X research page line, `/overview` and its PDF source, `/book` keeps "2–4 Locations".
-- Sitemap `<lastmod>` changed only on the 36 URLs whose content changed (18 AVA, 8 AI100X, 10 AI Chauffeur).
+- Sitemap `<lastmod>` comes from the repo's commit hook: every page whose HTML changed in this build carries tonight's date
+  (the footer stamp touched most pages), and untouched URLs keep their old date. 36 URLs had content changes beyond the footer
+  (18 AVA, 8 AI100X, 10 AI Chauffeur); those are the ones sent to IndexNow.
 
 ## Post-call pages and emails
 
