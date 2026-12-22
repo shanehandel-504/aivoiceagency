@@ -60,6 +60,7 @@ export const PAGES_LANDERS = [
   '/plumber-answering-service/index.html',
   '/hvac-answering-service/index.html',
   '/electrician-answering-service/index.html',
+  '/roofing-answering-service/index.html',
   '/24-hour-answering-service/index.html',
   // named extras
   '/roi/index.html',

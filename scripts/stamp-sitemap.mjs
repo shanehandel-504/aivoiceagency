@@ -415,11 +415,18 @@ function formatterFor(entries) {
 // ---------------------------------------------------------------------------
 // <loc> -> the file Vercel serves for it
 // ---------------------------------------------------------------------------
+// The config in this text, or null where the host would refuse to deploy it: it does
+// not parse, or it parses to something that is no config (null, "rewrites": {}).
 function parseVercel(text) {
-  try { return JSON.parse(text); } catch { return {}; }
+  const plain = (x) => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const listed = (x) => x === undefined || (Array.isArray(x) && x.every(plain));
+  try {
+    const cfg = JSON.parse(text);
+    return plain(cfg) && listed(cfg.rewrites) && (cfg.rewrites ?? []).every((r) => listed(r.has)) ? cfg : null;
+  } catch { return null; }
 }
 function readVercel(site) {
-  try { return parseVercel(readFileSync(site.vercel, 'utf8')); } catch { return {}; }
+  try { return parseVercel(readFileSync(site.vercel, 'utf8')) ?? {}; } catch { return {}; }
 }
 
 // Static rewrites only (no params), and only those that apply to this host.
@@ -504,7 +511,7 @@ function loadFingerprints(wanted /* Map blob id -> file path */) {
 }
 
 // The rewrites a commit had. vercel.json is read once per version ({} where there is none,
-// `broken` where it does not parse).
+// `broken` where it is no config the host would deploy).
 const routingByBlob = new Map();
 function routingAt(asks /* [{ rev, site }] */) {
   const ids = blobIds(asks.map(({ rev, site }) => `${rev}:${site.vercel}`));
@@ -512,8 +519,8 @@ function routingAt(asks /* [{ rev, site }] */) {
   const todo = [...new Map(ids.map((id, i) => [key(i), { id, site: asks[i].site }]))].filter(([k]) => !routingByBlob.has(k));
   const texts = catFile(todo.map(([, { id }]) => id ?? 'none'));
   todo.forEach(([k, { site }], i) => {
-    let cfg = {}, broken = false;
-    try { if (texts[i]) cfg = JSON.parse(texts[i].toString('utf8')); } catch { broken = true; }
+    const read = texts[i] ? parseVercel(texts[i].toString('utf8')) : {};
+    const cfg = read ?? {}, broken = read === null;
     const rewrites = staticRewrites(site, cfg);
     routingByBlob.set(k, { cfg, rewrites, broken, print: JSON.stringify([!!cfg.cleanUrls, rewrites.map((r) => [r.source, r.destination])]) });
   });
@@ -605,9 +612,9 @@ function loadHistory() {
 // then, null when it served nothing). Only the commits that touch the site's
 // vercel.json are read, and most of those change a header or a redirect and drop
 // out at the first comparison. At the edge of a shallow clone the rewrites before
-// are not known, so that commit is never called a switch. Nor is a vercel.json that
-// does not parse: the host refuses to deploy it, and the site keeps the rewrites it
-// had, so the next one that parses is compared with the last one that did.
+// are not known, so that commit is never called a switch. Nor is a broken
+// vercel.json: the host refuses to deploy it, and the site keeps the rewrites it
+// had, so the next good one is compared with the last good one.
 function routeSwitches(targets, history) {
   const switches = new Map(targets.map((t) => [t.loc, new Map()]));
   const asks = [];
@@ -933,12 +940,18 @@ function contentDates(targets /* [{ loc, file, site? }] */) {
   // them, however many footer runs came after it.
   const older = new Map([...changes].map(([loc, i]) => [loc, versions.get(loc).slice(i + 1)]));
   const olderChange = lastChange([...older.keys()], older);
+  // A route switch: the new file has edits of its own from before the URL served it, and the date
+  // of the last one that changed its words is too old as well. A footer run is no such edit.
+  const own = new Map([...changes].map(([loc, i]) => [versions.get(loc)[i], loc]).filter(([v]) => v.was !== undefined)
+    .map(([v, loc]) => [loc, versionsOf(v.path, { ...history, commits: history.commits.slice(v.at + 1) })]));
+  const owned = [...own.values()].flat();
+  blobIds(owned.map((v) => `${v.hash}:${v.path}`)).forEach((id, i) => { owned[i].blob = id; });
+  const ownChange = lastChange([...own.keys()], own);
   for (const [loc, i] of changes) {
     const v = versions.get(loc);
     let before = older.get(loc)[olderChange.get(loc)] ?? v[i].parent;
-    // A route switch: the new file has edits of its own from before the URL served it. Their date is too old as well.
-    const own = v[i].was === undefined ? undefined : history.commits.slice(v[i].at + 1).find((c) => c.changes.has(v[i].path));
-    if (own && Date.parse(own.date) > Date.parse(before.date)) before = own;
+    const mine = own.get(loc)?.[ownChange.get(loc)];
+    if (mine && Date.parse(mine.date) > Date.parse(before.date)) before = mine;
     out.set(loc, {
       date: v[i].date, authored: v[i].authored, hash: v[i].hash, blob: v[i].blob, edge: v[i].edge && i === v.length - 1, at: i, versions: v,
       floor: before?.date ?? null, floorLag: before && rewritten(before) ? HOOK_LAG_S : 0,
