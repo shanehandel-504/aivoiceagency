@@ -92,12 +92,11 @@ r = await hit('POST', { body: { phone: '800-555-0199', consent: true, brand: 'av
 ok('toll-free number answers 400', r.code === 400);
 ok('shielded requests ring nobody', rings().length === n0, 'rings ' + (rings().length - n0));
 
-// 6. zero duplicate dials: the third request for one number gets the tap-to-call answer
+// 6. the daily limit: four demo calls for one number, then the tap-to-call answer (Dec 22 2026, Shane, BOX-027 2B: was two)
 n0 = rings().length;
-await hit('POST', { body: { phone: num(8), consent: true, brand: 'ava', hp: '', ms: 4000 } });
-await hit('POST', { body: { phone: num(8), consent: true, brand: 'ava', hp: '', ms: 4000 } });
+for (let i = 0; i < 4; i++) await hit('POST', { body: { phone: num(8), consent: true, brand: 'ava', hp: '', ms: 4000 } });
 r = await hit('POST', { body: { phone: num(8), consent: true, brand: 'ava', hp: '', ms: 4000 } });
-ok('third request for one number is not dialed', r.json.mode === 'ring' && rings().length === n0 + 2, r.json.mode + ' rings ' + (rings().length - n0));
+ok('fifth request for one number is not dialed', r.json.mode === 'ring' && rings().length === n0 + 4, r.json.mode + ' rings ' + (rings().length - n0));
 
 // 7. with the status lane and a secret: verified Ringing, then Connected, read from the lane only
 process.env.CALLBACK_WEBHOOK_SECRET = 'standin-secret\r\n'; process.env.CALLBACK_STATUS_URL = 'https://status.standin.invalid/callback-status';

@@ -271,24 +271,6 @@ async function handler(req, res, fetchImpl) {
     const part = new URL(req.url, 'https://x.local').searchParams.get('part');
     return send(res, 200, part === 'links' ? await boardStore.links(f) : await boardStore.get(f));
   }
-  // TEMP-SEED
-  if (op === 'links-seed') {
-    if (process.env.VERCEL_ENV !== 'preview') return send(res, 404, { ok: false });
-    let b = await closer.blobGet(f, boardStore.LINKS), wrote = false;
-    if (b === null) {
-      const r = await f('https://aivoiceagency.ai/look/', { headers: { 'User-Agent': 'ava-hq-board-copy/1' } });
-      const html = await r.text(), un = t => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&middot;/g, '\u00b7').trim();
-      const all = [...html.matchAll(/<li><a class="go" href="([^"]+)"[^>]*><span><b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span>/g)].map(m => [un(m[2]), un(m[3]), m[1]])
-        .filter(x => closer.SEED.some(k => x[2].indexOf('/' + k) > 0));
-      const out = { rooms: all.filter(x => /\/for\//.test(x[2])), deals: all.filter(x => !/\/for\/|audio-check/.test(x[2])), more: all.filter(x => /audio-check/.test(x[2])), at: new Date().toISOString() };
-      if (!r.ok || out.rooms.length !== 6) return send(res, 200, { ok: false, why: 'source', status: r.status, n: out.rooms.length });
-      wrote = await closer.blobPut(f, boardStore.LINKS, out);
-      b = await closer.blobGet(f, boardStore.LINKS);
-    }
-    const g = await boardStore.links(f);
-    return send(res, 200, { ok: !!g.ok, wrote, rooms: (g.rooms || []).length, deals: (g.deals || []).length, more: (g.more || []).length, hash: crypto.createHash('sha256').update(JSON.stringify([g.rooms, g.deals, g.more])).digest('hex') });
-  }
-  // END TEMP-SEED
   if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save' || op === 'closer-deals' || op === 'closer-scope') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });

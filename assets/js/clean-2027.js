@@ -241,6 +241,9 @@
         else t.textContent = String(v);
       });
     });
+    // the chip's own recorded call: the player on the same screen loads it and stops, ready for the tap (BOX-027)
+    var rec = null; try { rec = JSON.parse(c.getAttribute('data-rec') || 'null'); } catch (e) { rec = null; }
+    var cp = rec && scope.querySelector('.cp[data-call]'); if (cp && cp._load) cp._load(rec);
   }
   d.addEventListener('click', function (e) {
     var c = e.target && e.target.closest ? e.target.closest('[data-chips] .chip') : null; if (!c) return;
@@ -256,8 +259,8 @@
   function player(box) {
     var a = box.querySelector('audio'), btn = box.querySelector('.cp-b'), time = box.querySelector('.cp-time'), bar = box.querySelector('.cp-bar'), fill = bar ? bar.querySelector('i') : null;
     if (!a || !btn || box._cp) return; box._cp = 1;
-    var known = Number(box.getAttribute('data-len')) || 0, name = btn.getAttribute('aria-label') || 'Play the call';
-    function len() { return isFinite(a.duration) && a.duration > 0 ? a.duration : known; }
+    var known = Number(box.getAttribute('data-len')) || 0, name = btn.getAttribute('aria-label') || 'Play the call', swap = false;
+    function len() { return !swap && isFinite(a.duration) && a.duration > 0 ? a.duration : known; }
     function paint() {
       var L = len(), t = a.currentTime || 0;
       if (time) time.textContent = CORE.mmss(t) + (L ? ' / ' + CORE.mmss(Math.round(L)) : '');
@@ -283,6 +286,20 @@
         e.preventDefault(); try { a.currentTime = Math.max(0, Math.min(len() - 0.2, (a.currentTime || 0) + step)); } catch (x) {} paint();
       });
     }
+    // Swap in another of our own recordings: sound, length, title and labels move together, so the words and the call always match.
+    box._load = function (rec) {
+      var src = String(rec && rec.src || ''), L = Number(rec && rec.len) || 0, t = String(rec && rec.t || '').slice(0, 60), ev = String(rec && rec.e || '');
+      var list = a.querySelectorAll('source'); if (!list.length || !/^\/audio\/calls\/[a-z0-9-]+$/.test(src) || !L || !t) return;
+      if (String(list[0].getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === src) return;   // already in the player: a second tap never restarts it
+      try { a.pause(); } catch (e) {}
+      each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=v5'); });
+      box.setAttribute('data-len', String(L)); if (/^[a-z0-9_]{1,40}$/.test(ev)) box.setAttribute('data-event', ev);
+      known = L; swap = true; box._tracked = 0;
+      var h = box.querySelector('[data-call-t]'); if (h) h.textContent = t;
+      t = t.replace(/ call$/i, ''); name = 'Play the ' + t + ' call'; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + ' call');
+      a.load(); state(false); paint();
+    };
+    a.addEventListener('loadedmetadata', function () { swap = false; paint(); });
     // The closer page asks for the recording's length up front so "0:00 / 4:24" shows before the first tap.
     if (a.getAttribute('preload') === 'metadata' && a.readyState < 1) { try { a.load(); } catch (e) {} }
     paint();
@@ -460,7 +477,7 @@
 
     // booking buttons: one link, and it flips when the Discovery Call is already booked
     var code = String(D.code || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
-    var bookUrl = B.book + (code ? '&call_id=' + encodeURIComponent(code) : '') + '&utm_source=sms&utm_medium=post_call&utm_campaign=box008';
+    var bookUrl = B.book + (code ? '&call_id=' + encodeURIComponent(code) + '&utm_source=sms&utm_medium=post_call' : '&utm_source=site&utm_medium=open_call_page') + '&utm_campaign=box008';
     var seen = CORE.ownUrl(D.booking_url) || bookUrl;
     each(d.querySelectorAll('[data-pc="book"]'), function (a) {
       if (dcBooked) { a.textContent = 'Discovery Call Booked \u00b7 View or Change Time'; a.href = seen; a.classList.add('booked'); a.classList.remove('sheen', 'lit'); a.setAttribute('data-event', 'booked_view_change'); }
