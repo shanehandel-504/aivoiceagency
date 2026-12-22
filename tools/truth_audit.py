@@ -67,7 +67,8 @@ def host_of(relpath):
 
 BANNED_NUMBERS = [
     # Owner direct line (…6562): private; never in the repo, the board or public copy. Caught by its last four (BANNED_SUFFIXES).
-    "480-800-9511", "4808009511",
+    # The owner cell is matched by its first six, so the full number never has to be written in this file.
+    "480-800-", "480800", "(480) 800",
     "786-937-1218", "7869371218",
     "350-220-5305", "3502205305",
 ]

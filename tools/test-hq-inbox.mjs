@@ -20,7 +20,7 @@ const server = http.createServer(async (req, res) => {
   }
   let p = u.pathname === '/hq/' || u.pathname === '/hq' ? '/hq/index.html' : u.pathname;
   const file = path.join(ROOT, p);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = p === '/command-board/' ? 200 : 404; return res.end(''); }
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(''); }
   res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream'); res.end(fs.readFileSync(file));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));

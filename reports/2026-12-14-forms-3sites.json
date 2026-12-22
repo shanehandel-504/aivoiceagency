@@ -4,37 +4,37 @@
  "results": [
   {
    "site": "api",
-   "name": "clean \"4808009511\"",
+   "name": "clean \"4145550123\"",
    "pass": true,
    "info": ""
   },
   {
    "site": "api",
-   "name": "clean \"14808009511\"",
+   "name": "clean \"14145550123\"",
    "pass": true,
    "info": ""
   },
   {
    "site": "api",
-   "name": "clean \"+1 480 800 9511\"",
+   "name": "clean \"+1 414 555 0123\"",
    "pass": true,
    "info": ""
   },
   {
    "site": "api",
-   "name": "clean \"(480) 800-9511\"",
+   "name": "clean \"(414) 555-0123\"",
    "pass": true,
    "info": ""
   },
   {
    "site": "api",
-   "name": "clean \"1-480-800-9511\"",
+   "name": "clean \"1-414-555-0123\"",
    "pass": true,
    "info": ""
   },
   {
    "site": "api",
-   "name": "clean \"+1 (480) 800-9511\"",
+   "name": "clean \"+1 (414) 555-0123\"",
    "pass": true,
    "info": ""
   },
@@ -46,13 +46,13 @@
   },
   {
    "site": "api",
-   "name": "reject \"0808009511\"",
+   "name": "reject \"0145550123\"",
    "pass": true,
    "info": ""
   },
   {
    "site": "api",
-   "name": "reject \"148080095111\"",
+   "name": "reject \"141455501231\"",
    "pass": true,
    "info": ""
   },
@@ -72,7 +72,7 @@
    "site": "api",
    "name": "no webhook -> ring mode with AIC line",
    "pass": true,
-   "info": "{\"ok\":true,\"mode\":\"ring\",\"phone\":\"(480) 800-9511\",\"msg\":\"Thanks. The fastest way to hear it: tap below and AI Chauffeur picks up on the first ring.\",\"line\":\"(414) 775-0019\",\"tel\":\"+14147750019\"}"
+   "info": "{\"ok\":true,\"mode\":\"ring\",\"phone\":\"(414) 555-0123\",\"msg\":\"Thanks. The fastest way to hear it: tap below and AI Chauffeur picks up on the first ring.\",\"line\":\"(414) 775-0019\",\"tel\":\"+14147750019\"}"
   },
   {
    "site": "api",
@@ -84,7 +84,7 @@
    "site": "api",
    "name": "webhook set -> queued, E.164 handed off (mock)",
    "pass": true,
-   "info": "{\"ok\":true,\"mode\":\"queued\",\"phone\":\"(480) 800-9511\",\"msg\":\"Got it. AVA is calling (480) 800-9511 now. Keep your phone close.\",\"line\":\"414-240-8930\",\"tel\":\"+14142408930\"}"
+   "info": "{\"ok\":true,\"mode\":\"queued\",\"phone\":\"(414) 555-0123\",\"msg\":\"Got it. AVA is calling (414) 555-0123 now. Keep your phone close.\",\"line\":\"414-240-8930\",\"tel\":\"+14142408930\"}"
   },
   {
    "site": "api",
@@ -2272,31 +2272,13 @@
   },
   {
    "site": "ava",
-   "name": "Call Me Now fires for 4808009511",
+   "name": "Call Me Now fires for 4145550123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
   },
   {
    "site": "ava",
-   "name": "Call Me Now shows a clear result for 4808009511",
-   "pass": true,
-   "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
-  },
-  {
-   "site": "ava",
-   "name": "ring button dials the AVA line",
-   "pass": true,
-   "info": "tel:+14142408930"
-  },
-  {
-   "site": "ava",
-   "name": "Call Me Now fires for 14808009511",
-   "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
-  },
-  {
-   "site": "ava",
-   "name": "Call Me Now shows a clear result for 14808009511",
+   "name": "Call Me Now shows a clear result for 4145550123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2308,13 +2290,13 @@
   },
   {
    "site": "ava",
-   "name": "Call Me Now fires for +1 480 800 9511",
+   "name": "Call Me Now fires for 14145550123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
   },
   {
    "site": "ava",
-   "name": "Call Me Now shows a clear result for +1 480 800 9511",
+   "name": "Call Me Now shows a clear result for 14145550123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2326,13 +2308,31 @@
   },
   {
    "site": "ava",
-   "name": "Call Me Now fires for (480) 800-9511",
+   "name": "Call Me Now fires for +1 414 555 0123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
   },
   {
    "site": "ava",
-   "name": "Call Me Now shows a clear result for (480) 800-9511",
+   "name": "Call Me Now shows a clear result for +1 414 555 0123",
+   "pass": true,
+   "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
+  },
+  {
+   "site": "ava",
+   "name": "ring button dials the AVA line",
+   "pass": true,
+   "info": "tel:+14142408930"
+  },
+  {
+   "site": "ava",
+   "name": "Call Me Now fires for (414) 555-0123",
+   "pass": true,
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ava\",\"page\":\"/\"}"
+  },
+  {
+   "site": "ava",
+   "name": "Call Me Now shows a clear result for (414) 555-0123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2452,31 +2452,13 @@
   },
   {
    "site": "ai100x",
-   "name": "Call Me Now fires for 4808009511",
+   "name": "Call Me Now fires for 4145550123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
   },
   {
    "site": "ai100x",
-   "name": "Call Me Now shows a clear result for 4808009511",
-   "pass": true,
-   "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
-  },
-  {
-   "site": "ai100x",
-   "name": "ring button dials the AVA line",
-   "pass": true,
-   "info": "tel:+14142408930"
-  },
-  {
-   "site": "ai100x",
-   "name": "Call Me Now fires for 14808009511",
-   "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
-  },
-  {
-   "site": "ai100x",
-   "name": "Call Me Now shows a clear result for 14808009511",
+   "name": "Call Me Now shows a clear result for 4145550123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2488,13 +2470,13 @@
   },
   {
    "site": "ai100x",
-   "name": "Call Me Now fires for +1 480 800 9511",
+   "name": "Call Me Now fires for 14145550123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
   },
   {
    "site": "ai100x",
-   "name": "Call Me Now shows a clear result for +1 480 800 9511",
+   "name": "Call Me Now shows a clear result for 14145550123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2506,13 +2488,31 @@
   },
   {
    "site": "ai100x",
-   "name": "Call Me Now fires for (480) 800-9511",
+   "name": "Call Me Now fires for +1 414 555 0123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
   },
   {
    "site": "ai100x",
-   "name": "Call Me Now shows a clear result for (480) 800-9511",
+   "name": "Call Me Now shows a clear result for +1 414 555 0123",
+   "pass": true,
+   "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
+  },
+  {
+   "site": "ai100x",
+   "name": "ring button dials the AVA line",
+   "pass": true,
+   "info": "tel:+14142408930"
+  },
+  {
+   "site": "ai100x",
+   "name": "Call Me Now fires for (414) 555-0123",
+   "pass": true,
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"ai100x\",\"page\":\"/\"}"
+  },
+  {
+   "site": "ai100x",
+   "name": "Call Me Now shows a clear result for (414) 555-0123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2668,31 +2668,13 @@
   },
   {
    "site": "aic",
-   "name": "Call Me Now fires for 4808009511",
+   "name": "Call Me Now fires for 4145550123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
   },
   {
    "site": "aic",
-   "name": "Call Me Now shows a clear result for 4808009511",
-   "pass": true,
-   "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
-  },
-  {
-   "site": "aic",
-   "name": "ring button dials the AI Chauffeur line",
-   "pass": true,
-   "info": "tel:+14147750019"
-  },
-  {
-   "site": "aic",
-   "name": "Call Me Now fires for 14808009511",
-   "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
-  },
-  {
-   "site": "aic",
-   "name": "Call Me Now shows a clear result for 14808009511",
+   "name": "Call Me Now shows a clear result for 4145550123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2704,13 +2686,13 @@
   },
   {
    "site": "aic",
-   "name": "Call Me Now fires for +1 480 800 9511",
+   "name": "Call Me Now fires for 14145550123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
   },
   {
    "site": "aic",
-   "name": "Call Me Now shows a clear result for +1 480 800 9511",
+   "name": "Call Me Now shows a clear result for 14145550123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },
@@ -2722,13 +2704,31 @@
   },
   {
    "site": "aic",
-   "name": "Call Me Now fires for (480) 800-9511",
+   "name": "Call Me Now fires for +1 414 555 0123",
    "pass": true,
-   "info": "{\"phone\":\"4808009511\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
   },
   {
    "site": "aic",
-   "name": "Call Me Now shows a clear result for (480) 800-9511",
+   "name": "Call Me Now shows a clear result for +1 414 555 0123",
+   "pass": true,
+   "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
+  },
+  {
+   "site": "aic",
+   "name": "ring button dials the AI Chauffeur line",
+   "pass": true,
+   "info": "tel:+14147750019"
+  },
+  {
+   "site": "aic",
+   "name": "Call Me Now fires for (414) 555-0123",
+   "pass": true,
+   "info": "{\"phone\":\"4145550123\",\"consent\":true,\"brand\":\"aic\",\"page\":\"/\"}"
+  },
+  {
+   "site": "aic",
+   "name": "Call Me Now shows a clear result for (414) 555-0123",
    "pass": true,
    "info": "Thanks. The fastest way to hear it: tap below and it picks up on the first ring."
   },

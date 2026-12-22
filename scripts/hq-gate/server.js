@@ -8,6 +8,8 @@ const calls=[];
 hq._fetch=async(url,opt)=>{calls.push((opt&&opt.method||'GET')+' '+url);
   if(/api\/callback/.test(url))return{ok:true,status:200,json:async()=>({ok:true,live:true})};
   return{ok:true,status:200,json:async()=>({})};};
+// The full board is private data, so the gate serves a made-up one (HQ_BOARD_FIXTURE=<file> tests a private copy by hand).
+require(ROOT+'/api/_hq/board.js').get=async()=>({ok:true,at:'',html:process.env.HQ_BOARD_FIXTURE?fs.readFileSync(process.env.HQ_BOARD_FIXTURE,'utf8'):require('./board-fixture.js')});
 hq._cert=async h=>({days:h.includes('100x')?12:71,until:'2027-02-26',trusted:true});
 // Seed the LIVE VISITOR feed (memory only, no store token here).
 const V=require(ROOT+'/api/_hq/visits.js');
