@@ -65,7 +65,7 @@ A line the caller must hear every time belongs in the mechanism (hold audio, sta
    Retiring it needs those moved to WF-SHANE-SLOTS (or a new alert path) first.
 2. The ruling is on the answer gap. Retell's own e2e, which covers one turn per AI Chauffeur call, reads v14.3 2,515 ms vs v13 2,217 ms
    (from only 2 v13 calls that carry it).
-3. The owner cell (…9511) is still spelled in full in three public files: the two July 17 reports and `tools/truth_audit.py`. Not in
+3. The owner cell (…XXXX) is still spelled in full in three public files: the two July 17 reports and `tools/truth_audit.py`. Not in
    this ask; the same treatment would take it out.
 4. The AVA calendar's booking-page slug is still "ava-strategy-call"; only the name changed (a new slug would break existing links).
 5. The lines switched at 12:57 PM Central on a Thursday; a call already in progress finished on the old version.
@@ -115,7 +115,7 @@ WHAT'S NEXT
 3. Later: the faster AI Chauffeur flow (rebuild), and the SHOULD items D11–D14 after twenty real calls.
 
 GOTCHAS
-1. The owner cell (…9511) is still spelled in full in three public files (the two July 17 reports and tools/truth_audit.py).
+1. The owner cell (…XXXX) is still spelled in full in three public files (the two July 17 reports and tools/truth_audit.py).
 2. Retell's own e2e number for AI Chauffeur covers one turn per call and reads v14.3 2.5 s vs v13 2.2 s; the ruling uses the answer gap.
 3. The lines switched at 12:57 PM Central; a call already in progress finished on the old version.
 4. The AVA booking page address still says "ava-strategy-call"; only the calendar name changed.

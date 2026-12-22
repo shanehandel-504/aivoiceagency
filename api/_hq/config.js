@@ -57,7 +57,7 @@ module.exports = {
   recordedNote: 'Recorded line. Callers hear a spoken notice first. Use it from the LeadConnector app for your own sales calls.',
   previews: [
     { label: 'AI Voice Agency · Your Call', sub: 'aivoiceagency.ai/your-call/', url: AVA + '/your-call/8CR6JWSC9P' },
-    { label: 'AI Chauffeur · Trip Sheet', sub: 'aichauffeur.ai/trip/', url: AIC + '/trip/AIC3-5246A2FE-9511' },
+    { label: 'AI Chauffeur · Trip Sheet', sub: 'aichauffeur.ai/trip/', url: AIC + '/trip/' },
     { label: 'AI100X · Your Plan', sub: 'ai100x.ai/your-plan/', url: X + '/your-plan/8CR6JWSC9P' }
   ],
   earCheck: { label: 'Calm vet ear check page', sub: 'The slow take, waiting on your yes', url: AVA + '/proposal/kewaskum-vet/audio-check/',

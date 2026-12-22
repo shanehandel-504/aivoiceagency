@@ -145,7 +145,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("#views video, #views audio"), function (m) { try { m.pause(); } catch (e) {} });
   }
   function board() {
-    if (!boardP) boardP = fetch("/command-board/", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("board"); return r.text(); })
+    /* Dec 22 2026: the full board is private data. It comes from the passcode API, never from a public page. */
+    if (!boardP) boardP = api("board").then(function (x) { if (x.status !== 200 || !x.j.ok || !x.j.html) throw new Error("board"); return x.j.html; })
       .then(function (t) { return new DOMParser().parseFromString(t, "text/html"); })
       .catch(function (e) { boardP = null; throw e; });
     return boardP;

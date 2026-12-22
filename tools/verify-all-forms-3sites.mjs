@@ -28,9 +28,9 @@ const ok = (site, name, pass, info = '') => { results.push({ site, name, pass: !
 // ---------- 1. server handler dry run (no network) ----------
 {
   const cb = require(path.join(ROOT, 'api', 'callback.js'));
-  for (const v of ['4808009511', '14808009511', '+1 480 800 9511', '(480) 800-9511', '1-480-800-9511', '+1 (480) 800-9511'])
-    ok('api', 'clean ' + JSON.stringify(v), cb.clean(v) && cb.clean(v).e164 === '+14808009511');
-  for (const v of ['480800951', '0808009511', '148080095111', '', 'abc'])
+  for (const v of ['4145550123', '14145550123', '+1 414 555 0123', '(414) 555-0123', '1-414-555-0123', '+1 (414) 555-0123'])
+    ok('api', 'clean ' + JSON.stringify(v), cb.clean(v) && cb.clean(v).e164 === '+14145550123');
+  for (const v of ['480800951', '0145550123', '141455501231', '', 'abc'])
     ok('api', 'reject ' + JSON.stringify(v), cb.clean(v) === null);
   const run = async (body, env) => {
     const prev = process.env.CALLBACK_WEBHOOK_URL;
@@ -42,12 +42,12 @@ const ok = (site, name, pass, info = '') => { results.push({ site, name, pass: !
     cb._fetch = null;
     return { code: res.statusCode, j: JSON.parse(res.body), sent, cors: res.h['Access-Control-Allow-Origin'] };
   };
-  let r = await run({ phone: '14808009511', consent: true, brand: 'aic' }, null);
-  ok('api', 'no webhook -> ring mode with AIC line', r.code === 200 && r.j.mode === 'ring' && r.j.tel === '+14147750019' && r.j.phone === '(480) 800-9511', JSON.stringify(r.j));
+  let r = await run({ phone: '14145550123', consent: true, brand: 'aic' }, null);
+  ok('api', 'no webhook -> ring mode with AIC line', r.code === 200 && r.j.mode === 'ring' && r.j.tel === '+14147750019' && r.j.phone === '(414) 555-0123', JSON.stringify(r.j));
   ok('api', 'CORS header for aichauffeur.ai', r.cors === 'https://aichauffeur.ai');
-  r = await run({ phone: '14808009511', consent: true, brand: 'ava' }, 'https://example.invalid/mock');
-  ok('api', 'webhook set -> queued, E.164 handed off (mock)', r.j.mode === 'queued' && r.sent && r.sent.body.phone === '+14808009511' && r.j.tel === '+14142408930', JSON.stringify(r.j));
-  r = await run({ phone: '14808009511', consent: false, brand: 'ava' }, null);
+  r = await run({ phone: '14145550123', consent: true, brand: 'ava' }, 'https://example.invalid/mock');
+  ok('api', 'webhook set -> queued, E.164 handed off (mock)', r.j.mode === 'queued' && r.sent && r.sent.body.phone === '+14145550123' && r.j.tel === '+14142408930', JSON.stringify(r.j));
+  r = await run({ phone: '14145550123', consent: false, brand: 'ava' }, null);
   ok('api', 'no consent -> 400 with plain message', r.code === 400 && /Tick the box/.test(r.j.msg));
   r = await run({ phone: '555', consent: true, brand: 'ai100x' }, null);
   ok('api', 'bad number -> 400 with plain message', r.code === 400 && /10-digit/.test(r.j.msg));
@@ -111,7 +111,7 @@ function mockApi(route, u, site) {
   if (/\/api\/callback/.test(u)) {
     calls.push({ site, body });
     const tel = site === 'aic' ? '+14147750019' : '+14142408930';
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, mode: 'ring', phone: '(480) 800-9511', tel, msg: 'Thanks. The fastest way to hear it: tap below and it picks up on the first ring.' }) });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, mode: 'ring', phone: '(414) 555-0123', tel, msg: 'Thanks. The fastest way to hear it: tap below and it picks up on the first ring.' }) });
   }
   if (/\/api\/ask/.test(u)) {
     const BRAIN = require(path.join(ROOT, 'api', '_ask', 'brain.js'));
@@ -151,7 +151,7 @@ for (const site of Object.keys(SITES)) {
 }
 
 // 3b. the three Ask boxes: pills, pains, 1-tap Ask, Call Me Now with every phone format
-const FORMATS = ['4808009511', '14808009511', '+1 480 800 9511', '(480) 800-9511'];
+const FORMATS = ['4145550123', '14145550123', '+1 414 555 0123', '(414) 555-0123'];
 async function homeFlows(site) {
   const { ctx, page, errs } = await newPage(site, 390);
   await page.goto(SITES[site].base + '/', { waitUntil: 'load' });
@@ -198,7 +198,7 @@ async function homeFlows(site) {
   const tel = page.locator(isAic ? '#cb-tel' : '#eb-tel'), consent = page.locator(isAic ? '#cb-ok' : '#eb-consent');
   const go = page.locator(isAic ? '[data-cb-go]' : '#eb-cb-go'), note = page.locator(isAic ? '.ebx-cbmsg' : '#eb-cb-note');
   const ring = page.locator(isAic ? '.ebx-ringcall' : '.eb-ring');
-  await tel.fill('4808009511');
+  await tel.fill('4145550123');
   if (!isAic) { await go.click({ force: true }); ok(site, 'Call Me Now without consent says tick the box', /Tick the box/.test(await note.innerText())); }
   await page.locator(isAic ? 'label.ebx-consent' : 'label.consent').click();
   for (const f of FORMATS) {
@@ -206,7 +206,7 @@ async function homeFlows(site) {
     await tel.fill(f); await page.waitForTimeout(100);
     await go.click({ force: true }); await page.waitForTimeout(800);
     const msg = await note.innerText(), sent = calls[0] && calls[0].body;
-    ok(site, `Call Me Now fires for ${f}`, sent && /^\d{10}$/.test(sent.phone) && sent.phone === '4808009511' && sent.consent === true, JSON.stringify(sent));
+    ok(site, `Call Me Now fires for ${f}`, sent && /^\d{10}$/.test(sent.phone) && sent.phone === '4145550123' && sent.consent === true, JSON.stringify(sent));
     ok(site, `Call Me Now shows a clear result for ${f}`, msg.length > 20 && await ring.isVisible(), msg);
     const href = await ring.getAttribute('href');
     ok(site, `ring button dials the ${isAic ? 'AI Chauffeur' : 'AVA'} line`, href === (isAic ? 'tel:+14147750019' : 'tel:+14142408930'), href);

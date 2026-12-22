@@ -269,21 +269,6 @@ async function handler(req, res, fetchImpl) {
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
     return send(res, 200, await boardStore.get(f));
   }
-  // TEMP-SEED
-  if (op === 'board-seed') {
-    if (process.env.VERCEL_ENV !== 'preview') return send(res, 404, { ok: false });
-    const hash = x => crypto.createHash('sha256').update(x).digest('hex');
-    let b = await closer.blobGet(f, boardStore.PATH), wrote = false;
-    if (b === null) {
-      const r = await f('https://aivoiceagency.ai/command-board/', { headers: { 'User-Agent': 'ava-hq-board-copy/1' } });
-      const html = await r.text();
-      if (!r.ok || html.length < 100000) return send(res, 200, { ok: false, why: 'source', status: r.status, bytes: html.length });
-      wrote = await closer.blobPut(f, boardStore.PATH, { html, bytes: Buffer.byteLength(html), sha256: hash(html), at: new Date().toISOString() });
-      b = await closer.blobGet(f, boardStore.PATH);
-    }
-    return send(res, 200, b && b.html ? { ok: true, wrote, bytes: Buffer.byteLength(b.html), sha256: hash(b.html), at: b.at } : { ok: false, wrote, why: b === null ? 'empty' : 'store' });
-  }
-  // END TEMP-SEED
   if (op === 'closer-list' || op === 'closer-get' || op === 'closer-save' || op === 'closer-deals' || op === 'closer-scope') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });

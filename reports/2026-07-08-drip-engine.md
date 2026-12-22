@@ -74,8 +74,8 @@ Pause the legacy **"AVA 7-Day Drip" (GHL)** workflow in the GHL UI. Per prior fi
 
 | Workflow | ID | Published | Proof |
 |---|---|---|---|
-| send_link | `CteKZ4wdebtbkBmh` | `ce863849` | Live outbound POST (args.cell="0000000000") → SMS delivered, **message_id `RwoFqXKvk0yDMLiEACal`**; upsert wrote **+1 480…9511** (real), not zeros (exec 259) |
-| book_appointment | `c5GPBkma1HyvonEa` | `5a1d3415` | Live outbound POST → appointment created, contact phone **+1 480…9511** (real), name fixed to "Outbound Test" (exec 260); test appointment then deleted |
+| send_link | `CteKZ4wdebtbkBmh` | `ce863849` | Live outbound POST (args.cell="0000000000") → SMS delivered, **message_id `RwoFqXKvk0yDMLiEACal`**; upsert wrote **+1 480…XXXX** (real), not zeros (exec 259) |
+| book_appointment | `c5GPBkma1HyvonEa` | `5a1d3415` | Live outbound POST → appointment created, contact phone **+1 480…XXXX** (real), name fixed to "Outbound Test" (exec 260); test appointment then deleted |
 | write_to_crm | `Ff21U4lxAHuqgDMx` | `a52299f6` | Same resolver + upsert pattern as the two above (validated, published, no warnings) |
 
 **Cleanup / safety:** the test targeted OWNER_CELL (the +1-480 internal-identity contact `YrynHxqMzKp71C8zojNp`). Test appointment deleted. Contact re-protected — tags now `drip-complete, do-not-drip, internal-identity` (drip alias stripped) so it can never be enrolled.
