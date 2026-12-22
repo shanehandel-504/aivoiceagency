@@ -57,7 +57,9 @@ const ringUrl = () => { const e = String(process.env.CALLBACK_WEBHOOK_URL || '')
 const STATUS_TTL = 180000;  // a status token is good for 3 minutes (one demo call is capped at 3)
 const CTX_TTL = 1800000;    // a ctx token is good for 30 minutes
 const CHIPS = /^[a-z0-9][a-z0-9-]{0,39}$/;
-const polls = new Map();    // token id -> { n, t, state } per instance: at most 90 polls and one lane read a second
+const polls = new Map();    // token id -> { n, reads, at, state } per instance: at most 90 polls
+// The status lane takes 12 reads a ring. They are spread over the first 42 seconds, so a phone picked up late still shows Connected.
+const READ_MAX = 12, readGap = (reads) => (reads < 4 ? 900 : reads < 9 ? 2800 : 7800);
 const hits = new Map(); // soft limit: 2 demo calls per IP and 2 per number per 24 hours, per instance (the automation holds the hard one)
 const BLOCKED_AREA = /^(?:[2-9]11|800|833|844|855|866|877|888|822|880|881|882|883|884|885|886|887|889|900|456|500|521|522|523|524|525|526|527|528|529|530|531|532|533|544|566|577|588|600|622|700|710)$/;
 
@@ -89,6 +91,7 @@ function secretOf() {
   return String(e.CALLBACK_TOKEN_SECRET || e.CALLBACK_WEBHOOK_SECRET || e.HQ_FEED_SECRET || e.BLOB_READ_WRITE_TOKEN || '').trim();
 }
 // With no secret in the project the key is a fixed label: the token is then tamper-evident only, and no call reference is sealed.
+const laneSecret = () => String(process.env.CALLBACK_WEBHOOK_SECRET || '').trim();   // a line end saved with the value never travels
 const keyOf = () => crypto.createHash('sha256').update('box008|callback-token|' + (secretOf() || 'site-lane')).digest();
 function sign(obj) {
   const body = b64u(JSON.stringify(obj));
@@ -170,18 +173,18 @@ const statusUrl = () => { const e = String(process.env.CALLBACK_STATUS_URL || ''
 async function statusOf(tok, fetchImpl) {
   const t = unseal(tok), now = Date.now();
   if (!t || !t.id || !Number.isFinite(t.t) || now - t.t > STATUS_TTL || now < t.t - 5000) return { code: 410, body: { ok: false, state: 'expired' } };
-  const rec = polls.get(t.id) || { n: 0, at: 0, state: 'dialing', verified: false };
+  const rec = polls.get(t.id) || { n: 0, reads: 0, at: 0, state: 'dialing', verified: false };
   rec.n += 1; polls.set(t.id, rec);
   if (polls.size > 5000) polls.clear();
   const age = now - t.t;
   if (rec.n > 90) return { code: 429, body: { ok: false, state: rec.state, verified: rec.verified, age_ms: age } };
   const url = statusUrl(), secret = secretOf();
-  if (url && secret && t.r && now - rec.at >= 900 && rec.state !== 'ended' && rec.state !== 'unreached') {
-    rec.at = now;
+  if (url && secret && t.r && rec.reads < READ_MAX && now - rec.at >= readGap(rec.reads) && rec.state !== 'ended' && rec.state !== 'unreached') {
+    rec.at = now; rec.reads += 1;
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), 2500) : null;
     try {
-      const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AVA-Callback-Secret': process.env.CALLBACK_WEBHOOK_SECRET || secret },
+      const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AVA-Callback-Secret': laneSecret() || secret },
         body: JSON.stringify({ ref: t.r }), signal: ctl ? ctl.signal : undefined });
       const j = r && r.ok ? await r.json().catch(() => null) : null;
       const s = j && LANE_STATES[String(j.state || '')];
@@ -287,7 +290,7 @@ async function handler(req, res) {
     const receipt = cleanReceipt(body.consent_receipt, { brand, line: L.line, phone: p.e164, followup: body.consent_followup,
       source_domain: payload.source_domain, visitor, ua: req.headers['user-agent'] });
     if (receipt) payload.consent_receipt = receipt;
-    const [ok] = await Promise.all([handOff(url, payload, f, process.env.CALLBACK_WEBHOOK_SECRET || '', origin), saveReceipt(receipt, f)]);
+    const [ok] = await Promise.all([handOff(url, payload, f, laneSecret(), origin), saveReceipt(receipt, f)]);
     if (ok) return queued(ok.ref);
   }
   return ring('Thanks. The fastest way to hear it: tap below and ' + L.name + ' picks up on the first ring.');

@@ -58,7 +58,7 @@
       var row = function (re) { for (var i = 0; i < sum.length; i++) if (re.test(sum[i][0])) return sum[i][1]; return ''; };
       var asked = row(/need|asked|reason|about|request|^trip|route|^plan|goal/i)
         || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '')
-        || (c.hasTx ? 'Every word you said is saved in the transcript below' : 'Your call is saved on this page');
+        || 'You called and ' + (c.agent || 'AVA') + ' answered';
       var total = c.total || row(/quote|total|\brate\b/i);
       var did = row(/\bdid\b|action|outcome|result|on this call/i);
       if (!did) {
@@ -70,6 +70,18 @@
         : (c.intent === 'quote' ? 'No trip was booked on this call. Pick a time for your Discovery Call to see it on your number.' : 'Your Discovery Call is not booked yet. Pick a time and we map your setup with you.');
       return [['What You Asked For', asked], ['What ' + (c.agent || 'AVA') + ' Did', did], ['What Happens Next', next]]
         .map(function (x) { return [x[0], dot(plain(x[1]))]; }).filter(function (x) { return !bad(x[1]); });
+    };
+
+    // Trip details from the summary rows (dl.mp-sum). The table's own value wins; a row fills in what the table leaves out,
+    // so the pickup time, the flight and the vehicle stay on the page. Labels match whole: "Pickup" is a place, never a time.
+    var ROWS = [['Date', /^(?:pick-?\s?up |trip )?date$/i], ['Time', /^(?:pick-?\s?up )?time$/i], ['When', /^when$/i], ['Flight', /^flight$/i], ['Vehicle', /^vehicle$/i], ['Passengers', /^passengers?$/i], ['Bags', /^bags?$/i]];
+    var details = function (sum, R) {
+      var out = {}; Object.keys(R || {}).forEach(function (k) { out[k] = R[k]; });
+      (sum || []).forEach(function (r) {
+        var label = String(r[0]).replace(/\s*:$/, ''), v = plain(r[1]);
+        ROWS.forEach(function (x) { if (x[1].test(label) && !bad(v) && bad(plain(out[x[0]]))) out[x[0]] = v; });
+      });
+      return out;
     };
 
     // Your 3-Move Setup Game Plan: keep the number, connect what the caller named, the Live Transfer level that fits.
@@ -94,7 +106,7 @@
       return MP4.test(String(v.mp4 || '')) ? v : null;
     };
 
-    return { BR: BR, LT: LT, MP4: MP4, plain: plain, bad: bad, dot: dot, title: title, points: points, plan: plan, film: film, V: '1221b' };
+    return { BR: BR, LT: LT, MP4: MP4, plain: plain, bad: bad, dot: dot, title: title, points: points, details: details, plan: plan, film: film, V: '1221b' };
   })();
   if (typeof module !== 'undefined' && module && module.exports) module.exports = CORE;
   if (typeof document === 'undefined' || !document.body || document.getElementById('p12')) return;
@@ -146,6 +158,7 @@
     var given = function (v) { v = plain(v); return bad(v) ? '' : v; };
     var from = given(D.from || R.Airport || R.From || ''), to = given(D.to || R.To || ''), miles = given(D.miles || R.Miles || '');
     sum = sum.map(function (r) { return [plain(r[0]), plain(r[1])]; }).filter(function (r) { return !bad(r[1]); });
+    R = CORE.details(sum, R);
     // The call record names the outcome (intent). An older page without one is read from what it shows.
     var INTENT = ['call', 'quote', 'booked', 'plan'].indexOf(D.intent) >= 0 ? D.intent
       : (brand === 'ai100x' ? 'plan' : (booked ? 'booked' : (TRIP && given(R['Trip total']) ? 'quote' : 'call')));
@@ -300,7 +313,7 @@
       }, 1200);
     } catch (e) { mc.hidden = true; }
     g2.appendChild(mc);
-    var tFacts = TRIP ? [['Rate quoted', given(R['Trip total'])], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Bags', given(R.Bags)], ['Date', given(R.Date)], ['Time', given(R.Time)], ['Flight', given(R.Flight)]].filter(function (x) { return x[1]; }) : [];
+    var tFacts = TRIP ? [['Rate quoted', given(R['Trip total'])], ['Vehicle', given(R.Vehicle)], ['Passengers', given(R.Passengers)], ['Bags', given(R.Bags)], ['When', given(R.When)], ['Date', given(R.Date)], ['Time', given(R.Time)], ['Flight', given(R.Flight)]].filter(function (x) { return x[1]; }) : [];
     if (tFacts.length) {
       var tc = el('div', 'card trip'); tc.appendChild(el('h2', '', 'Your Trip Details'));
       var dl = el('dl', 'facts'); tFacts.forEach(function (x) { var d = el('div'); add(d, el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(d); }); tc.appendChild(dl);
