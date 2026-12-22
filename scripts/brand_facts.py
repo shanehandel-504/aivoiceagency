@@ -7,7 +7,8 @@
 
 The file is plain static JSON at each site root: no api route, no founder name, no office hours.
 aichauffeur.ai prints only its own phone number, so the other two brands carry no phone there.
-sameAs links are read from the homepage graph so this file never drifts from it.
+sameAs links are read from the graph of that site's own homepage, so this file never drifts from it,
+and each site lists only its own profiles (BOX-027 Row 18, Dec 22 2026).
 """
 import json, os, re, sys
 
@@ -19,8 +20,8 @@ OFFER_WORDS = ('$497/month + talk time · 100% Done-For-You · Month to month ·
                'Keep your existing phone number · One-time setup scoped on your call')
 
 
-def same_as():
-    s = open(os.path.join(HERE, 'index.html'), encoding='utf-8').read()
+def same_as(root):
+    s = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
     out = {}
     for b in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', s, flags=re.S):
         d = json.loads(b)
@@ -30,8 +31,8 @@ def same_as():
     return out
 
 
-def facts(host):
-    links = same_as()
+def facts(host, root):
+    links = same_as(root)
     lines = {AVA: '+1-414-240-8930', AIC: '+1-414-775-0019', X: '+1-414-240-8930'}
     # aichauffeur.ai shows one phone number: its own
     phone = lambda b: lines[b] if host != AIC or b == AIC else None
@@ -40,7 +41,7 @@ def facts(host):
         d = {'id': url + '/#organization', 'name': name, 'url': url + '/', 'role': role, 'what': what, 'builtFor': who}
         if phone(url):
             d['phone'] = phone(url)
-        if links.get(url):
+        if url == host and links.get(url):
             d['sameAs'] = links[url]
         return d
 
@@ -96,7 +97,7 @@ def main():
         todo.append((AIC, os.path.join(a[a.index('--aic') + 1], 'brand-facts.json')))
     bad = 0
     for host, path in todo:
-        text = json.dumps(facts(host), ensure_ascii=False, indent=2) + '\n'
+        text = json.dumps(facts(host, os.path.dirname(path)), ensure_ascii=False, indent=2) + '\n'
         if host == AIC and '8930' in text:
             sys.exit('aichauffeur.ai must print only its own phone number')
         if '--write' in a:
