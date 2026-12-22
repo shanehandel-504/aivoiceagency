@@ -6,6 +6,9 @@
 // software-name lock, VIP escalation for /proposal/, fleet whales, partners, custom dashboards and ready-to-pay asks.
 // v2.1 (Dec 17 compliance): no visible calendar-hours text, founder last name blocked, price lock also blocks wallet /
 // deposit / free-minute words and per-minute cents, Stage-A note tag "[STAGED AI REPLY]" + /hq/ feed payload, STAGE lock.
+// BOX-008 (Dec 21 2026): the router's own field names are read (channel, brand, form_text, ctx_id). A channel that is missing
+// or not known stays UNKNOWN: it is drafted for a person, flagged, and can never be sent as a text. The 24-hour pause is one end
+// time (ai_paused_until): it is honored from the router or the stored clock, capped at 24 hours, and gone when it ends.
 // The same text is pasted into the n8n Code node "Responder v2 core"; tools/test-llm-responder-v2.mjs runs it offline.
 // Pipeline: 6 channels -> one shape -> 3-second burst buffer -> pause / owner / our-number / STOP guards ->
 // grounding (CRM history + ?call_id= transcript + the 210-pair site brain) -> Smart Shane Escalation or brain answer ->
@@ -88,21 +91,47 @@ const DM = ['IG_DM', 'FB_DM', 'GBP', 'WHATSAPP'];
 function clip(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 function digits10(v) { return String(v || '').replace(/\D/g, '').slice(-10); }
 
+// BOX-008 · channel names from any sender -> one of CHANNELS, or UNKNOWN. Never a guess. Kept self-contained: the build pastes
+// these three functions into the n8n Guard node, and api/_hq/inbox.js carries the same table (a test checks the two agree).
+function channelOf(v) {
+  const c = String(v == null ? '' : v).trim().toLowerCase();
+  if (!c) return 'UNKNOWN';
+  const T = [[/whats ?app|^wa$/, 'WHATSAPP'], [/^ig$|^ig[ _-]?dm$|instagram/, 'IG_DM'], [/^fb$|^fb[ _-]?dm$|facebook|messenger/, 'FB_DM'],
+    [/^gbp$|^gmb$|_gmb$|^google$|google[ _-]?(my[ _-]?)?business|business[ _-]?profile/, 'GBP'], [/(^|[^a-z])forms?($|[^a-z])|webform/, 'FORM'],
+    [/(^|[^a-z])e-?mail|^gmail$|^mail$/, 'EMAIL'], [/^sms$|^mms$|^text$|^texts$|text[ _-]?message|_sms$/, 'SMS']];
+  for (const [re, name] of T) if (re.test(c)) return name;
+  return 'UNKNOWN';
+}
+function brandOf(v) {
+  const c = String(v == null ? '' : v).toLowerCase();
+  return /chauffeur|limo|\baic\b/.test(c) ? 'aic' : /100x/.test(c) ? 'ai100x' : 'ava';
+}
+// BOX-008 · a pause end time (ms, seconds or an ISO date) -> ms. It never runs past 24 hours from "from".
+function pauseEnd(v, from) {
+  if (v == null || v === '' || v === false) return 0;
+  let n = typeof v === 'number' ? v : /^\d+(\.\d+)?$/.test(String(v).trim()) ? Number(v) : Date.parse(String(v));
+  if (!isFinite(n) || n <= 0) return 0;
+  if (n < 1e11) n *= 1000;
+  return Math.min(Math.round(n), from + 24 * 3600 * 1000);
+}
+
 // 1 · one shape for every channel (GHL inbound webhook, WhatsApp, IG/FB DM, Google Business Profile, site form, email)
 function normalize(raw) {
   const b = (raw && raw.body && typeof raw.body === 'object') ? raw.body : (raw || {});
-  const c = String(b.channel || b.messageType || b.type || 'SMS').toUpperCase();
-  const channel = /WHATSAPP|WA\b/.test(c) ? 'WHATSAPP' : /IG|INSTAGRAM/.test(c) ? 'IG_DM' : /FB|FACEBOOK|MESSENGER/.test(c) ? 'FB_DM'
-    : /GBP|GMB|GOOGLE/.test(c) ? 'GBP' : /FORM/.test(c) ? 'FORM' : /EMAIL|MAIL/.test(c) ? 'EMAIL' : 'SMS';
-  const brandRaw = String(b.brand || b.locationName || b.site || '');
-  const brand = /chauffeur|limo|\baic\b/i.test(brandRaw) ? 'aic' : /100x/i.test(brandRaw) ? 'ai100x' : 'ava';
+  const formText = b.form_text || b.formText || '';
+  const chRaw = b.channel || b.messageType || b.type || '';
+  // A typed form with no channel name is a site form. Any other missing or strange name stays UNKNOWN (never a text by default).
+  const channel = !chRaw && formText ? 'FORM' : channelOf(chRaw);
+  const brand = brandOf(b.brand || b.locationName || b.site || '');
+  const ctxId = String(b.ctx_id || b.ctxId || '').replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 64);
   const callId = clip(b.call_id || (String(b.url || b.page || '').match(/[?&]call_id=([A-Za-z0-9_-]{6,64})/) || [])[1] || '', 64);
   // v2.2 · outbound echoes (our own sends coming back through the Customer Replied trigger) are marked and dropped
   const dir = String(b.direction || b.messageDirection || (b.message && b.message.direction) || '').toLowerCase();
   const outbound = dir === 'outbound' || b.fromMe === true || b.isOutbound === true;
   const m = (b.message && typeof b.message === 'object') ? (b.message.body || '') : b.message;
   return { channel, brand, contactId: clip(b.contactId || b.contact_id, 40), from: clip(b.phone || b.from || b.email, 120),
-    text: clip(m || b.body || b.text || b.comment, 1200), callId, at: Number(b.at) || 0, outbound,
+    text: clip(m || b.body || b.text || b.comment || formText, 1200), callId, ctxId, at: Number(b.at) || 0, outbound,
+    pausedUntil: b.ai_paused_until != null ? b.ai_paused_until : 0,
     personalProfile: /personal/i.test(String(b.pageType || b.accountType || '')) };
 }
 // v2.2 · bot-loop shield: more than LOOP_MAX inbound messages from one contact inside LOOP_MS
@@ -216,7 +245,8 @@ function shape(reply, msg, route, book) {
 function decide(msg, ctx) {
   const now = ctx.now || Date.now();
   const stage = ctx.stageMode !== false;
-  const base = { stage_mode: stage, channel: msg.channel, brand: msg.brand, contactId: msg.contactId, callId: msg.callId || null, inbound: clip(msg.text, 600) };
+  const base = { stage_mode: stage, channel: msg.channel, brand: msg.brand, contactId: msg.contactId, callId: msg.callId || null, ctxId: msg.ctxId || null,
+    inbound: clip(msg.text, 600) };
   const trips = [];
   const out = (o) => Object.assign(base, { reply: null, owner_sms: null, tags: [], note: null, pause_until: null, send: false, dnd: false, cards: [],
     guardrail: { passed: trips.length === 0, trips: Array.from(new Set(trips)) } }, o);
@@ -230,9 +260,11 @@ function decide(msg, ctx) {
   if (tags.includes('do_not_ai_reply')) return out({ route: 'skip', why: 'do-not-ai-reply' });
   // The 24-hour pause ends at its own time stamp. The tag can stay on the contact after that, so the tag alone never pauses for good.
   // A tag with no stored end time (added by hand, or before this flow kept one) starts one 24-hour clock. do_not_ai_reply above is the permanent stop.
-  const until = Number(ctx.pausedUntil) || 0;
-  if (until > now) return out({ route: 'skip', why: 'paused' });
-  if (!until && tags.includes('ai_paused_24h')) return out({ route: 'skip', why: 'paused', pause_until: now + PAUSE_MS });
+  // BOX-008: the end time is read from the stored clock (ctx.pausedUntil) or the router's ai_paused_until, whichever is later.
+  // Each is capped at 24 hours from now, so no pause can outlive a day, and a past end time means the pause is over.
+  const until = Math.max(pauseEnd(ctx.pausedUntil, now), pauseEnd(msg.pausedUntil, now));
+  if (until > now) return out({ route: 'skip', why: 'paused', paused_until: until });
+  if (!until && tags.includes('ai_paused_24h')) return out({ route: 'skip', why: 'paused', pause_until: now + PAUSE_MS, paused_until: now + PAUSE_MS });
   const t = msg.text;
   const book = msg.brand === 'aic' ? 'https://aichauffeur.ai/book/?brand=aic' : 'https://aivoiceagency.ai/book?brand=' + msg.brand;
   const BR = { ava: 'AVA', aic: 'AI CHAUFFEUR', ai100x: 'AI100X' }[msg.brand];
@@ -274,24 +306,27 @@ function finish(plan, now, extra) {
   extra = extra || {};
   const staged = STAGE_LOCK || plan.stage_mode;
   plan.stage_mode = staged;
-  plan.send = !staged && plan.route !== 'skip' && !!plan.reply;
+  // BOX-008: a reply on a channel nobody could name is a draft for a person. It is never marked to send, in any stage.
+  const known = CHANNELS.includes(plan.channel);
+  plan.send = !staged && known && plan.route !== 'skip' && !!plan.reply;
   plan.owner_send = !staged && !!plan.owner_sms;
   // Meta 24h window: one +18h nudge is allowed only while the window is open; recorded, never sent in Stage-A
   const nowMs = now || Date.now();
   plan.window = DM.includes(plan.channel) && plan.route !== 'skip' ? { opened_at: new Date(nowMs).toISOString(),
     nudge_eligible_at: new Date(nowMs + 18 * 3600000).toISOString(), closes_at: new Date(nowMs + 24 * 3600000).toISOString(), nudges_max: 1 } : null;
   if (staged && (plan.reply || plan.owner_sms)) {
-    plan.note = STAGE_TAG + ' · not sent · ' + plan.channel + ' · ' + plan.route + (plan.why ? ' (' + plan.why + ')' : '') +
+    plan.note = STAGE_TAG + ' · not sent · ' + (known ? plan.channel : 'UNKNOWN CHANNEL (held for a person)') + ' · ' + plan.route + (plan.why ? ' (' + plan.why + ')' : '') +
       (plan.reply ? '\nReply: ' + plan.reply : '') + (plan.owner_sms ? '\nOwner alert (held): ' + plan.owner_sms.split('\n').join(' | ') : '') +
       (plan.guardrail && !plan.guardrail.passed ? '\nGuardrail: ' + plan.guardrail.trips.join(', ') : '');
   }
   plan.hq_feed = (plan.reply || plan.owner_sms) ? { feed: 'responder', kind: 'staged-reply', stage: 'A', version: VERSION, tag: STAGE_TAG, sent: false,
     at: new Date(nowMs).toISOString(), brand: plan.brand, channel: plan.channel, contactId: plan.contactId, route: plan.route,
-    why: plan.why, inbound: plan.inbound, reply: plan.reply, needs_shane: plan.route === 'escalate', owner_alert: plan.owner_sms,
+    why: plan.why, inbound: plan.inbound, reply: plan.reply, needs_shane: plan.route === 'escalate' || !known, owner_alert: plan.owner_sms,
+    ctx_id: plan.ctxId || null, ai_paused_until: plan.pause_until ? new Date(Math.min(plan.pause_until, nowMs + PAUSE_MS)).toISOString() : null,
     cards: (plan.cards || []).map((c) => c.id), window: plan.window, thread_url: extra.threadUrl || null,
     guardrail: plan.guardrail || { passed: true, trips: [] } } : null;
   return plan;
 }
 
-module.exports = { CHANNELS, FALLBACK, PRICE_LINE, STAGE_LOCK, STAGE_TAG, HOURS, LAST_RE, WALLET, CENTS, VERSION, BURST_MS, LOOP_MS, LOOP_MAX,
-  spelledToDigits, brandFallback, normalize, burst, settle, loopCheck, lock, shape, matchBrain, topCards, decide, finish, DENY, HOLD, INJECT };
+module.exports = { CHANNELS, FALLBACK, PRICE_LINE, STAGE_LOCK, STAGE_TAG, HOURS, LAST_RE, WALLET, CENTS, VERSION, BURST_MS, LOOP_MS, LOOP_MAX, PAUSE_MS,
+  spelledToDigits, brandFallback, channelOf, brandOf, pauseEnd, normalize, burst, settle, loopCheck, lock, shape, matchBrain, topCards, decide, finish, DENY, HOLD, INJECT };

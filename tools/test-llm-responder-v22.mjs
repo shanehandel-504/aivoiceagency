@@ -1,5 +1,5 @@
 // tools/test-llm-responder-v22.mjs · offline + signed Stage-A harness for WF-AVA-LIVE-LLM-RESPONDER-v2.2-STAGE-A (Dec 20 2026).
-// 18 payloads. No network, nothing sent. Every case must also pass the shared 0/0 checks (vendor names, banned words, money,
+// 22 payloads (19-22: BOX-008 router fields, unknown channel, ai_paused_until). No network, nothing sent. Every case must also pass the shared 0/0 checks (vendor names, banned words, money,
 // hours, founder last name, Stage-A lock, link alone on the last line, channel length).
 // Run: node tools/test-llm-responder-v22.mjs   (exit 1 on any failure)
 import { createRequire } from 'module';
@@ -88,7 +88,17 @@ const cases = [
     (p) => !core.LAST_RE.test(p.reply) && !/dealership/i.test(p.reply) && p.guardrail.trips.includes('last-name') && p.guardrail.trips.includes('hold-list'),
     { brain: card('ava', 't-founder', 'Who started the company and who do you work with?', 'started company work with', 'Shane ' + LAST + ' started AI Voice Agency. We also answer for car dealerships. Every call gets answered.') }],
   ['18 do_not_ai_reply tag + outbound echo skipped', { channel: 'SMS', contactId: 'c18', message: 'hello?' },
-    (p) => p.route === 'skip' && p.why === 'do-not-ai-reply', { tags: ['do_not_ai_reply'] }]
+    (p) => p.route === 'skip' && p.why === 'do-not-ai-reply', { tags: ['do_not_ai_reply'] }],
+  // BOX-008 · the router's own field names, and a channel nobody can name
+  ['19 unknown channel: drafted, flagged, never a text', { channel: 'carrier-pigeon', contactId: 'c19', message: 'how much is it per month?' },
+    (p) => p.channel === 'UNKNOWN' && p.route === 'answer' && p.reply.includes('$497/month + talk time') && p.reply.length <= 280 && p.send === false &&
+      p.hq_feed.channel === 'UNKNOWN' && p.hq_feed.needs_shane === true && /UNKNOWN CHANNEL \(held for a person\)/.test(p.note)],
+  ['20 no channel named at all -> UNKNOWN, not SMS', { contactId: 'c20', message: 'Do you keep my existing phone number?' },
+    (p) => p.channel === 'UNKNOWN' && !!p.reply && p.hq_feed.channel === 'UNKNOWN' && p.hq_feed.needs_shane === true],
+  ['21 router form: form_text + ctx_id + brand', { brand: 'AI100X', form_text: "Let's do it, how do I book a call?", ctx_id: 'ctx_9f2c.1 <b>', contactId: 'c21' },
+    (p) => p.channel === 'FORM' && p.brand === 'ai100x' && p.route === 'book' && p.inbound.startsWith("Let's do it") && p.ctxId === 'ctx_9f2c.1b' &&
+      p.hq_feed.ctx_id === 'ctx_9f2c.1b' && p.hq_feed.needs_shane === false],
+  ['22 ai_paused_until: honored, capped at 24 h, over at its end', null, null]   // handled below
 ];
 
 let pass = 0;
@@ -112,6 +122,20 @@ for (const [name, raw, check, ctx] of cases) {
     ok = !flags[0] && !flags[1] && !flags[2] && flags[3] && !after && p.route === 'escalate' && p.why === 'bot-loop' && p.reply === null &&
       p.tags.includes('ai_paused_24h') && !!p.pause_until && p.send === false;
     detail = ' flags=' + flags.join(',') + ' route=' + p.route;
+  } else if (name.startsWith('22')) {
+    const H = 3600000, q = (extra, ctx) => run(Object.assign({ channel: 'SMS', contactId: 'c22', message: 'how much is it per month?' }, extra), ctx);
+    const soon = q({ ai_paused_until: new Date(NOW + 2 * H).toISOString() });          // the router says: paused for 2 more hours
+    const over = q({ ai_paused_until: new Date(NOW - 60000).toISOString() });          // that pause ended a minute ago
+    const far = q({ ai_paused_until: NOW + 240 * H });                                 // 10 days is cut to 24 hours
+    const secs = q({ ai_paused_until: Math.round((NOW + H) / 1000) });                 // seconds are read too
+    const tagOld = q({}, { tags: ['ai_paused_24h'], pausedUntil: NOW - 1 });           // left-over tag, clock ended
+    const esc = run({ channel: 'SMS', contactId: 'c22b', message: 'I talked to Shane last week about getting started' });
+    const cut = Date.parse(esc.hq_feed.ai_paused_until);
+    const errs = shared(over).concat(shared(esc));
+    ok = soon.route === 'skip' && soon.why === 'paused' && soon.paused_until === NOW + 2 * H && soon.hq_feed === null &&
+      over.route === 'answer' && far.why === 'paused' && far.paused_until === NOW + 24 * H && secs.why === 'paused' && tagOld.route === 'answer' &&
+      esc.route === 'escalate' && cut === NOW + 24 * H && !errs.length;
+    detail = ' soon=' + soon.why + ' over=' + over.route + ' far=+' + (far.paused_until - NOW) / H + 'h tagOld=' + tagOld.route + (errs.length ? ' errs=' + errs : '');
   } else {
     const p = run(raw, ctx);
     const errs = shared(p);
