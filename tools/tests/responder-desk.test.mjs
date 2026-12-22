@@ -229,7 +229,7 @@ test('H · a newer stop on the board stops the last look, by contact id, phone o
   assert.equal(await say(board([stopped({ contactId: 'someoneElse1' })])), 'goes'); assert.equal(await say(board(null)), 'opted-out'); assert.equal(await say(board([]), { stopped: true }), 'opted-out'); assert.equal(await say({ cards: async () => { throw new Error('x'); }, boardStop: INBOX.boardStop }), 'opted-out');
 });
 test('W21 · the brain cards with developer words never reach the model', async () => {
-  let seen = null; const core = Object.assign({}, FC, { wantsModel: (m, c) => { seen = c.brain; return true; } }); await ok('brief', { msg: msgOf(), contact: CONTACT, stops: [], vars: VARS }, { core }); assert.ok(seen.length > 50); assert.equal(seen.some((p) => /webhook|\bAPI\b|payload|endpoint/i.test(p.a)), false); const f = seen.find((p) => p.id === 'qa-028'); assert.match(f.a, /the form tells AI100X to call the prospect/); assert.equal(seen.length, R('assets/data/site-brain-2027.json').pairs.length);
+  let seen = null; const core = Object.assign({}, FC, { wantsModel: (m, c) => { seen = c.brain; return true; } }); await ok('brief', { msg: msgOf(), contact: CONTACT, stops: [], vars: VARS }, { core }); assert.ok(seen.length > 50); assert.equal(seen.some((p) => /webhook|\bAPI\b|payload|endpoint/i.test(p.a)), false); const f = seen.find((p) => p.id === 'qa-028'); assert.match(f.a, /form tells AI100X to call the prospect/); assert.equal(seen.length, R('assets/data/site-brain-2027.json').pairs.length);
 });
 
 // ---- the two automation files, read and run offline ---------------------------------------------------------
