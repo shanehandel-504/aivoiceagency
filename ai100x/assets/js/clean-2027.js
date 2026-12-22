@@ -12,6 +12,7 @@
    7. The closer film. Six slots in aivoiceagency.ai/assets/video/explainer.json: <ava|aic|ai100x>_<booked|unbooked>.
       A film mounts only when "approved" is true at the top of that file AND on its own slot. Until then the page makes
       0 video elements. ?video=preview shows the slot on a closer page before it is approved. It never plays by itself.
+   8. Named clicks on aichauffeur.ai: every [data-event] tap is counted once under its own name.
    Every word from call data is set with textContent. No HTML is built from call data. */
 (function () {
   'use strict';
@@ -162,11 +163,11 @@
       var live = m.approved === true && s.approved === true; if (!live && !preview) return null;
       var w = !!wide && MP4.test(media(s.mp4Wide)), mp4 = media(w ? s.mp4Wide : s.mp4); if (!MP4.test(mp4)) mp4 = '';
       if (!mp4 && !preview) return null;
-      return { key: key, live: live, wide: w, mp4: mp4, poster: media(w ? s.posterWide : s.poster), vtt: media(w ? s.vttWide : s.vtt),
+      return { key: key, live: live, wide: w, mp4: mp4, poster: media(w ? s.posterWide : s.poster), vtt: (w && media(s.vttWide)) || media(s.vtt),
         title: plain(s.title) || 'Your Next Step', note: plain(s.note) || 'Made with AI.', burned: s.captions === 'in-picture' };
     };
 
-    return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, facts: facts, plan: plan, film: film, mmss: mmss, ownUrl: ownUrl, V: 'box009b' };
+    return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, facts: facts, plan: plan, film: film, mmss: mmss, ownUrl: ownUrl, V: 'box023a' };
   })();
   if (typeof module !== 'undefined' && module && module.exports) module.exports = CORE;
   if (typeof document === 'undefined' || !document.body || window.__cl27) return;
@@ -308,7 +309,7 @@
         if (x.length !== 10) return say('Add your 10-digit cell number.', tel);
         if (!c1.i.checked) return say('Check the first box so we can call you.', c1.i);
         if (dialed[x]) return say('Your call to that number is already on its way.');
-        busy = true; dialed[x] = 1; say(''); go.disabled = true; go.setAttribute('aria-busy', 'true');
+        busy = true; dialed[x] = 1; if (brand === 'aic') track(go.getAttribute('data-event')); say(''); go.disabled = true; go.setAttribute('aria-busy', 'true');
         var pretty = '(' + x.slice(0, 3) + ') ' + x.slice(3, 6) + '-' + x.slice(6);
         var card = status(box, f, pretty);
         var body = { phone: x, consent: true, consent_followup: !!c2.i.checked, brand: brand, page: path, hp: hp.value, ms: 0,
@@ -484,6 +485,14 @@
       top.parentNode.insertBefore(sec, top.nextSibling);
     }).catch(function () {});
   }
+
+  // ---------- 8. named clicks (aichauffeur.ai) ----------
+  // Players, the film and the callback box send their own names, so they are skipped here: one tap, one count.
+  // The other two sites count their clicks in /js/tracking.js.
+  if (brand === 'aic') d.addEventListener('click', function (e) {
+    var n = e.target && e.target.closest ? e.target.closest('[data-event]') : null;
+    if (n && !n.matches('[data-call],[data-cb],video,[type="submit"]')) track(n.getAttribute('data-event'));
+  });
 
   function start() {
     if (d.body.classList.contains('pc')) { try { closer(); } catch (e) {} }

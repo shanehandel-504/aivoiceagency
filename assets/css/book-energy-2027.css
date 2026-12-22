@@ -1,9 +1,9 @@
-/* book-energy-2027.css · Dec 20 2026 (solid bands) · the three /book views. No gradients, no glow.
-   Band 1 white: headline + three quick taps. Band 2 dark: the calendar. Band 3 stone: multi-location card. Band 4 dark: call now.
+/* book-energy-2027.css · Dec 20 2026, BOX-021 Dec 22 2026 · the three /book views. No gradients, no glow.
+   Band 1 white: headline + three quick taps. Band 2: the calendar in one 2px brand frame. Band 3 dark: call now. Then a two-line footer.
    Brand comes from <html data-brand="ava|aic|ai100x">. Same file in aivoiceagency and aichauffeur. */
-html[data-brand]{--k1:#FFFFFF;--k2:#0B0F17;--k3:#F4F6F9;--ki:#0B0F17;--ks:#333D4B;--ko:#F8FAFC;--kos:#C9D1DC;--kl:#C9CFD8;--kdl:#333C4B;--ka:#D92D20;--kah:#B42318;--kon:#FFFFFF}
-html[data-brand="aic"]{--k1:#FAF8F5;--k2:#0D1015;--k3:#F2ECE1;--ks:#3B382F;--ko:#FAF8F5;--kos:#D6D0C5;--kl:#CFC6B5;--kdl:#3A3B3D;--ka:#B8862D;--kah:#D3A047;--kon:#0B0F17}
-html[data-brand="ai100x"]{--k2:#0A101D;--k3:#F1F5FB;--ks:#303C50;--kos:#C6D1E3;--kl:#C3CEDF;--kdl:#2E3B54;--ka:#0046E5;--kah:#0038B8}
+html[data-brand]{--k1:#FFFFFF;--k2:#0B0F17;--k3:#F4F6F9;--ki:#0B0F17;--ks:#333D4B;--ko:#F8FAFC;--kos:#C9D1DC;--kl:#C9CFD8;--kdl:#333C4B;--ka:#C41C1C;--kah:#A31515;--kon:#FFFFFF;--cb:#F7F8FA;--cr:#C41C1C}
+html[data-brand="aic"]{--k1:#FAF8F5;--k2:#0D1015;--k3:#F2ECE1;--ks:#3B382F;--ko:#FAF8F5;--kos:#D6D0C5;--kl:#CFC6B5;--kdl:#3A3B3D;--ka:#C9933B;--kah:#DBAA57;--kon:#0A0D12;--cb:#0A0D12;--cr:#C9933B}
+html[data-brand="ai100x"]{--k2:#0A101D;--k3:#F1F5FB;--ks:#303C50;--kos:#C6D1E3;--kl:#C3CEDF;--kdl:#2E3B54;--ka:#0052FF;--kah:#0043D1;--cr:#0052FF}
 html[data-brand] body{background:var(--k1)!important;overflow-x:clip}
 html[data-brand] body .nb{white-space:nowrap}
 
@@ -16,6 +16,10 @@ html[data-brand] body header.bkb .bkb-btn{border:1.5px solid var(--ki);border-ra
 html[data-brand] body header.bkb .bkb-btn.bkb-gold,html[data-brand] body header.h27 .h27-bk{background:var(--ki)!important;border-color:var(--ki)!important;border-radius:6px!important;color:#fff!important}
 html[data-brand] body header.bkb :focus-visible{outline-color:var(--ki)}
 html[data-brand] body .bcrumb{display:none}
+/* 375 wide phones get the small top bar too; under 360 it tightens once more */
+@media(max-width:383px){html[data-brand] body header.h27 .h27-w{gap:4px;padding:0 8px}html[data-brand] body header.h27 .h27-mark{font-size:11px;letter-spacing:.03em}html[data-brand] body header.h27 .h27-live{font-size:10.5px}html[data-brand] body header.h27 .h27-tel{padding:0 2px;font-size:12.5px}html[data-brand] body header.h27 .h27-bk{padding:0 10px;font-size:12px}}
+@media(max-width:339px){html[data-brand] body header.h27 .h27-bk span{display:none}}
+@media(max-width:359px){html[data-brand] body header.bkb .bkb-in{gap:8px;padding:0 8px}html[data-brand] body header.bkb .bkb-wm{font-size:11px;letter-spacing:.06em}html[data-brand] body header.bkb .bkb-live{font-size:10.5px;letter-spacing:.04em}html[data-brand] body header.bkb .bkb-btn{padding:8px 7px;font-size:12px}}
 
 /* full-width bands drawn from the page's own blocks */
 html[data-brand] body main{padding-bottom:0;padding-top:0;max-width:none}
@@ -47,21 +51,22 @@ html[data-brand] body .pre-cal .pre-saved.is-on{color:#0B4F2E}
 html[data-brand] body .bk-multi{margin:0;padding:14px 16px;border-radius:6px;background:var(--ki);color:#fff;font-size:16px;font-weight:700;line-height:1.35;grid-column:1/-1}
 html[data-brand] body .bk-multi[hidden]{display:none}
 
-/* calendar band */
-html[data-brand] body .cal-frame{max-width:none;margin:0;padding:24px max(12px,calc(50vw - 500px));border:0;border-top:1px solid var(--kdl);border-radius:0;background:var(--k2);box-shadow:none;scroll-margin-top:60px}
-html[data-brand] body .cal-frame :is(.shell,.cal-shell){margin:0;border:0;border-radius:6px;box-shadow:none;background:#fff}
-html[data-brand] body .cal-frame:focus{outline:0}
-/* the widget's own logo square is trimmed on phones; the title under it stays whole */
-@media(max-width:767px){html[data-brand] body .cal-frame iframe#aCIv7rUnCGrysobt6Mlg_booking{margin-top:-106px!important}}
+/* calendar band · BOX-021 (Shane, Dec 22 2026): one sharp 2px frame in the brand's color, an obsidian bar, white calendar on stone.
+   --cb is the band behind the card, --cr is the frame. Gold needs the dark band to read, so AI Chauffeur's band is obsidian. */
+html[data-brand] body .cal-frame{max-width:none;margin:0;padding:24px max(8px,calc(50vw - 500px));border:0;border-top:1px solid var(--kl);border-radius:0;background:var(--cb);box-shadow:none;scroll-margin-top:60px}
+html[data-brand="aic"] body .cal-frame{border-top-color:var(--kdl)}
+html[data-brand] body .cal-card{border:2px solid var(--cr);border-radius:4px;background:#F7F8FA;overflow:hidden}
+html[data-brand] body .cal-card .cal-bar{margin:0;padding:16px;border-bottom:2px solid var(--cr);background:#0A0D12;color:#FFFFFF!important;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-align:center;text-wrap:balance}
+html[data-brand] body .cal-body{padding:6px}
+html[data-brand] body .cal-frame :is(.shell,.cal-shell){margin:0;border:0;border-radius:2px;box-shadow:none;background:#fff}
+html[data-brand] body .cal-say{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* a phone shows one 757px month until a day is tapped; the calendar asks for more room itself after that */
+@media(max-width:699px){html[data-brand] body .cal-frame iframe{min-height:760px!important}html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]){min-height:760px}}
+@media(min-width:700px){html[data-brand] body .cal-frame{padding-top:40px;padding-bottom:40px}html[data-brand] body .cal-card .cal-bar{padding:20px 24px;font-size:22px}html[data-brand] body .cal-body{padding:16px}}
 
-/* multi-location band */
-html[data-brand] body .bk-after{max-width:none;margin:0;padding:40px max(16px,calc(50vw - 380px)) 0;background:var(--k3);border-top:1px solid var(--kl)}
-html[data-brand] body .bk-after .priority{margin:0;padding:22px 18px;border:1px solid var(--ki);border-radius:6px;background:#fff;color:var(--ks);font-size:17px;line-height:1.5;box-shadow:none}
-html[data-brand] body .bk-after .priority :is(.priority-h,b,.priority-hot){color:var(--ki)}
-html[data-brand] body .bk-after .priority .priority-h{font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
-html[data-brand] body .bk-after .priority p+p{margin-top:10px}
-html[data-brand] body .bk-fullrow{display:block;max-width:none;margin:0;padding:12px max(16px,calc(50vw - 380px)) 0;background:var(--k3)}
-html[data-brand] body .bk-after .bk-fullrow{padding:12px 0 0}
+/* under the calendar */
+html[data-brand] body .bk-after{max-width:none;margin:0;padding:0;background:var(--k3)}
+html[data-brand] body .bk-fullrow{display:block;max-width:none;margin:0;padding:24px max(16px,calc(50vw - 380px)) 0;background:var(--k3)}
 html[data-brand] body .bk-fullrow:last-of-type{padding-bottom:40px}
 html[data-brand] body .bk-after:has(+.trust-line) .bk-fullrow{padding-bottom:0}
 html[data-brand] body .trust-line{max-width:none;margin:0;padding:18px max(16px,calc(50vw - 380px)) 40px;background:var(--k3);color:var(--ks);font-size:15px;line-height:1.5;text-align:left}
@@ -76,7 +81,7 @@ html[data-brand] body .bk-b4 .bk-links a{display:inline-flex;align-items:center;
 
 /* buttons */
 .bk-acts{display:grid;gap:10px;margin-top:18px}
-@media(min-width:700px){html[data-brand] body .bk-b4 .bk-acts{grid-template-columns:1fr 1fr}html[data-brand] body .bk-after .priority{padding:28px}}
+@media(min-width:700px){html[data-brand] body .bk-b4 .bk-acts{grid-template-columns:1fr 1fr}}
 html[data-brand] body .bk-btn{display:flex;align-items:center;justify-content:center;gap:.35em;width:100%;min-height:54px;padding:12px 18px;border:1.5px solid var(--ki);border-radius:6px;background:transparent;color:var(--ki);font:inherit;font-size:17px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
 html[data-brand] body .bk-btn:hover{background:var(--ki);color:#fff}
 html[data-brand] body .bk-btn.go{background:var(--ka);border-color:var(--ka);color:var(--kon);font-size:18.7px}
@@ -87,11 +92,11 @@ html[data-brand="ai100x"] body .bk-b4 .bk-btn.go{border-color:#8FB0FF}
 html[data-brand] body .bk-btn:focus-visible{outline:3px solid var(--ki);outline-offset:3px}
 html[data-brand] body .bk-b4 :is(.bk-btn,a):focus-visible{outline-color:var(--ko)}
 
-/* footer */
-html[data-brand] body :is(.bfoot,.bkf){background:#0B0F17!important;color:#C9D1DC;border-color:#333C4B!important}
-html[data-brand] body :is(.bfoot,.bkf) :is(p,span,i,summary){color:#C9D1DC!important}
-html[data-brand] body :is(.bfoot,.bkf,.foot-oneline) a{display:inline-flex;align-items:center;min-height:48px;color:#F1F4F8!important}
-html[data-brand] body :is(section.f360,footer.f360){margin-top:0!important}
+/* footer: two short lines, same site only (markup is stamp-owned: FOOTER_BOOK / FOOTER_BOOK_AIC) */
+html[data-brand] body :is(.bfoot,.bkf){margin:0;padding:20px 16px 28px;background:#0B0F17!important;color:#C9D1DC;border-top:1px solid #333C4B!important;font-size:15px;line-height:1.5;text-align:center}
+html[data-brand] body :is(.bfoot,.bkf) p{max-width:none;margin:0;color:#C9D1DC!important;font-size:15px;text-wrap:balance}
+html[data-brand] body :is(.bfoot,.bkf) :is(span,i){color:#C9D1DC!important;font-style:normal}
+html[data-brand] body :is(.bfoot,.bkf) a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:#F1F4F8!important;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 @media(max-width:480px){html[data-brand] body .pre-cal .scale-opt span{font-size:14px;letter-spacing:-.01em;padding:6px 3px}}
 /* the last band never waits for a scroll fade */
 html body .bk-b4,html body .bk-b4 *{opacity:1!important;transform:none!important}
