@@ -27,7 +27,7 @@ const PAGES = [
   { label: 'aic-limoexpress', url: C + '/integrations/limoexpress/' }, { label: 'aic-charter', url: C + '/for/charter-bus-and-shuttle-fleets/' }, { label: 'aic-toll-tool', url: C + '/tools/limo-toll-and-deadhead-quote-calculator/' },
   { label: 'ava-simple', url: A + '/preview-simple/' }, { label: 'aic-simple', url: C + '/preview-simple/' }, { label: 'x-simple', url: X + '/preview-simple/' },
   { label: 'ava-unified', url: A + '/preview-unified/' }, { label: 'aic-unified', url: C + '/preview-unified/' }, { label: 'x-unified', url: X + '/preview-unified/' },
-  { label: 'hq', url: A + '/hq/' },
+  { label: 'hq', url: A + '/hq/' }, { label: 'ava-booked', url: A + '/booked' },
   // the overnight brief (Dec 22, 2:34 AM CT): money, trade, city, answer, tool and research pages from every template
   ...['home-services', 'plumber-answering-service', 'hvac-answering-service', 'electrician-answering-service', 'overview', 'west-bend', 'milwaukee', 'west-bend-roofing', 'live', 'answers/', 'answers/can-an-electrician-answering-service-book-the-job/', 'tools/5-second-callback-calculator/', 'privacy', 'sms-policy.html'].map(r => ({ label: 'in-ava-' + r.replace(/\W+/g, '-'), url: A + '/' + r })),
   ...['limo-answering-service/', 'madison-limo-answering-service/', 'after-hours-limo-dispatch/', 'what-it-does/', 'integrations/limo-anywhere/'].map(r => ({ label: 'in-aic-' + r.replace(/\W+/g, '-'), url: C + '/' + r })),
