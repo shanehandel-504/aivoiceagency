@@ -94,11 +94,16 @@ const ZONE_WORDS = {
   outside: { zoneLabel: 'Outside the zone', ruleChip: 'Take a Message', rule: 'AVA tells the caller plainly. Then it takes a message or makes a Live Transfer.' }
 };
 // traffic is true only when the drive time in the answer was asked from Google with live traffic and came back.
-function zoneFields(miles, minutes, traffic, radius) {
-  const inside = miles <= radius, w = ZONE_WORDS[inside ? 'inside' : 'outside'];
-  const milesText = (Math.round(miles * 10) / 10).toFixed(1), timeLabel = traffic ? 'in current traffic' : 'typical drive time';
+// Dec 22 2026: the zone is decided on the raw distance, before any rounding (25.04 miles is outside a 25.00-mile zone).
+// The miles are rounded for the screen after that. A drive just past the line rounds up, so the words and the number agree.
+function zoneFields(miles, minutes, traffic, radius, rawMiles) {
+  const exact = typeof rawMiles === 'number' && isFinite(rawMiles) ? rawMiles : miles;
+  const inside = exact <= radius, w = ZONE_WORDS[inside ? 'inside' : 'outside'];
+  let shown = Math.round(exact * 10) / 10;
+  if (!inside && shown <= radius) shown = Math.ceil(exact * 10) / 10;
+  const milesText = shown.toFixed(1), timeLabel = traffic ? 'in current traffic' : 'typical drive time';
   return {
-    milesText, traffic: !!traffic, timeLabel, radius, inside, zoneLabel: w.zoneLabel, ruleChip: w.ruleChip, rule: w.rule,
+    miles: shown, milesText, traffic: !!traffic, timeLabel, radius, inside, zoneLabel: w.zoneLabel, ruleChip: w.ruleChip, rule: w.rule,
     line: milesText + ' miles · ' + minutes + (minutes === 1 ? ' min ' : ' mins ') + timeLabel + ' · ' + w.zoneLabel
   };
 }
@@ -175,6 +180,7 @@ async function route(key, from, to, traffic) {
   return {
     miles: Math.round((x.distanceMeters || 0) / 1609.344),
     miles1: Math.round((x.distanceMeters || 0) / 160.9344) / 10,
+    milesRaw: (x.distanceMeters || 0) / 1609.344,
     minutes: Math.max(1, Math.round(parseInt(String(x.duration || '0').replace('s', ''), 10) / 60)),
     typical: x.staticDuration ? Math.max(1, Math.round(parseInt(x.staticDuration, 10) / 60)) : undefined,
     polyline: x.polyline && x.polyline.encodedPolyline
@@ -265,7 +271,7 @@ module.exports = async (req, res) => {
     const traffic = await take({ traffic: 1 });
     const r = await route(key, s ? s.formatted : SHOP.address, v.formatted, traffic);
     const out = Object.assign({ ok: true, mode, live: true, example: false, shop: s ? s.formatted : SHOP.label, shopCustom: !!s, addr, formatted: v.formatted, verified: true,
-      miles: r.miles1, minutes: r.minutes, polyline: r.polyline }, zoneFields(r.miles1, r.minutes, traffic, SHOP.radius));
+      miles: r.miles1, minutes: r.minutes, polyline: r.polyline }, zoneFields(r.miles1, r.minutes, traffic, SHOP.radius, r.milesRaw));
     if (s) out.shopVerified = true;
     if (traffic && r.typical) out.typical = r.typical;
     if (memo.size > 300) memo.clear(); memo.set(mk, { t: Date.now(), v: out });
