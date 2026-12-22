@@ -11,7 +11,8 @@
      calls  audio-manifest-v5-2027.json · audio-manifest*.json · calls.json
      films  explainer-handoff-v10.json · explainer-handoff*.json
    Every file found is read for BOTH halves: "calls" (or "recordings") and "films" (or "slots"). One file may hold both, so may two.
-   The same call or film in two files lands once. Two different versions of it stop the run.
+   The same call or film in two files lands once. Two different versions of it stop the run: other bytes, another title, or for a film
+   another "both", description, note, captions or sha256. The line names what differs.
    --only calls (or --only films) lands one half while the other half still waits for a fix.
    Paths inside a manifest are read from that manifest's own folder.
 
@@ -145,8 +146,13 @@ export function main(argv) {
 
   // Each file is read for both halves, once, from its own folder.
   const parts = [...new Set([mA, mF].filter(Boolean))].map(f => ({ f, base: path.dirname(f), ...halves(read(f)) })), seen = new Map();
-  // The same item in two files: true = skip the copy, false = first time seen. Two versions are a failed check.
-  const twice = (name, files) => { const print = files.map(f => existsSync(f) ? sha(f) : f).join(' '), was = seen.get(name); if (was === undefined) { seen.set(name, print); return false; } if (was !== print) no(name + ': named in two files, and they are not the same'); return true; };
+  // The same item in two files: true = skip the copy, false = first time seen. Two versions, in the bytes or in the details, are a failed check.
+  const twice = (name, files, details) => {
+    const now = { files: files.map(f => existsSync(f) ? sha(f) : f).join(' '), ...details }, was = seen.get(name); if (!was) { seen.set(name, now); return false; }
+    const off = Object.keys(now).filter(k => now[k] !== was[k]); if (off.length) no(name + ': named in two files, and they are not the same (' + off.join(', ') + ')'); return true; };
+  const text = t => String(t || '').replace(/\s+/g, ' ').trim();
+  // The checksums a manifest expects, by key. One it leaves out counts as the file's own, so only a different one is a conflict.
+  const sums = (S, files) => Object.entries(files).filter(([, f]) => f).map(([k, f]) => k + ':' + String(S[k] || (existsSync(f) ? sha(f) : '')).toLowerCase()).join(' ');
   for (const p of parts) if (p.strays.length) say('NOTE  ' + path.basename(p.f) + ': left out, not a closer film: ' + p.strays.join(', ') + '. Slot keys: ' + SLOTS.join(', '));
   if (only) say('NOTE  --only ' + only + ': the ' + (only === 'calls' ? 'films' : 'calls') + ' are left out on purpose');
   if (!parts.some(p => p.calls.length || p.films.length)) no('no calls and no films in ' + parts.map(p => path.basename(p.f)).join(' and '));
@@ -158,8 +164,8 @@ export function main(argv) {
       if (!/^[a-z0-9][a-z0-9-]{2,60}$/i.test(id)) { no(name + ': the id needs letters, digits and dashes'); continue; }
       if (!PAGES[site]) { no(name + ': site must be ava, aic or ai100x'); continue; }
       if (!fl.m4a || !fl.mp3) { no(name + ': needs both an .m4a and an .mp3'); continue; }
-      const A = path.resolve(base, fl.m4a), M = path.resolve(base, fl.mp3); if (!existsSync(A) || !existsSync(M)) { no(name + ': file not found'); continue; } if (twice(name, [A, M, '#' + site + '#' + (raw.replaces || '')])) continue;
-      const S = raw.sha256 || {}, ha = checkSha(name + ' m4a', A, S.m4a), hm = checkSha(name + ' mp3', M, S.mp3), info = mp4Info(A); let secs = info.secs;
+      const A = path.resolve(base, fl.m4a), M = path.resolve(base, fl.mp3); if (!existsSync(A) || !existsSync(M)) { no(name + ': file not found'); continue; } const S = raw.sha256 || {}; if (twice(name, [A, M], { site, replaces: String(raw.replaces || ''), title: text(raw.title), sha256: sums(S, { m4a: A, mp3: M }) })) continue;
+      const ha = checkSha(name + ' m4a', A, S.m4a), hm = checkSha(name + ' mp3', M, S.mp3), info = mp4Info(A); let secs = info.secs;
       if (!info.ok) no(name + ': the .m4a is not a real m4a file'); if (info.ok && !info.front) no(name + ': the .m4a index sits at the end, so it loads slowly');
       if (canProbe) {
         const pa = probe(A), pm = probe(M), l = loud(A);
@@ -178,10 +184,12 @@ export function main(argv) {
   }
   if (only !== 'calls') for (const { f: from, base, films } of parts) {
     if (!films.length) continue;
-    const exp = path.join(root, 'assets/video/explainer.json'), E = JSON.parse(load(exp)), dir = path.join(root, 'assets', 'video', 'closer'), KEYS = ['mp4', 'poster', 'vtt', 'mp4Wide', 'posterWide', 'vttWide']; let n = 0; say('films  ' + from + ' · ' + films.length);
+    const exp = path.join(root, 'assets/video/explainer.json'), E0 = JSON.parse(readFileSync(exp, 'utf8')), E = JSON.parse(load(exp)), dir = path.join(root, 'assets', 'video', 'closer'), KEYS = ['mp4', 'poster', 'vtt', 'mp4Wide', 'posterWide', 'vttWide']; let n = 0; say('films  ' + from + ' · ' + films.length);
     const at = u => path.resolve(base, path.basename(String(u)) === String(u) ? u : existsSync(path.resolve(base, String(u))) ? u : path.basename(String(u)));
     for (const [key, s] of films) {
-      if (!s.mp4) { if (s.mp4Wide) no('film ' + key + ': a wide film needs the phone film too'); continue; } const name = 'film ' + key, set = {}, S = s.sha256 || {}, b0 = bad.length; if (twice(name, KEYS.map(k => s[k] ? at(s[k]) : ''))) continue;
+      if (!s.mp4) { if (s.mp4Wide) no('film ' + key + ': a wide film needs the phone film too'); continue; } const name = 'film ' + key, set = {}, S = s.sha256 || {}, b0 = bad.length, F = Object.fromEntries(KEYS.map(k => [k, s[k] ? at(s[k]) : ''])), old = E0[key] || {}, both = s.both ?? old.both;
+      // What the page would show or do with this entry, read against the slot as it was before this run.
+      if (twice(name, Object.values(F), { both: both === true, title: text(s.title || old.title), description: text(s.description || old.description), note: text(s.note || 'Made with AI.'), captions: String(s.captions || old.captions || ''), sha256: sums(S, F) })) continue;
       for (const k of KEYS) {
         set[k] = ''; if (!s[k]) continue; const f = at(s[k]);
         if (!existsSync(f)) { no(name + ': ' + k + ' file not found'); continue; } const h = checkSha(name + ' ' + k, f, S[k]), ext = path.extname(f).toLowerCase();
