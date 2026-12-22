@@ -57,6 +57,7 @@ for (const [w, h] of [[390, 844], [360, 800], [375, 667], [1440, 900]]) for (con
   ok(V + '0 video, map, address box or form', R.video === 0, R.video);
   ok(V + 'one player, this site\'s own two files', R.players === 1 && R.src.length === 2 && R.src.every((s) => s.startsWith(`/audio/calls/${pg.id}.`)), R.src.join(' '));
   ok(V + 'real length on the player', R.time === `0:00 / ${Math.floor(Math.round(call.duration) / 60)}:${String(Math.round(call.duration) % 60).padStart(2, '0')}`, R.time);
+  ok(V + 'the player names its call, not the label again', !!R.name && R.name !== R.label, R.name);
   ok(V + 'the label sits right under the player', R.label === WORDS.label && R.order, R.label);
   ok(V + 'player and pill end above the booking bar', w > 767 || R.pillEnd <= h - R.barH, `${R.pillEnd} of ${h} - ${R.barH}`);
   ok(V + 'buttons 48px or more', R.taps.length >= 2 && Math.min(...R.taps) >= 48, R.taps.join(' '));

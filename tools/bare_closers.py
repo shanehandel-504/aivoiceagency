@@ -59,14 +59,6 @@ def call(cid, folder):
     return dict(c, len=r['duration'], cues=r['cues'])
 
 
-def title(c):
-    """The name its homepage player shows (a player titled "call back" for the callback)."""
-    for h in [c['home']] + c.get('also', []):
-        if h.get('title'):
-            return h['title']
-    return c['title']
-
-
 def screen1(p, c):
     said = ' '.join(q['text'] for q in c['cues'])
     pill, trip = '<button type="button" aria-expanded="false" aria-controls="d-tx">Tap to Unfold Full Transcript</button>', ''
@@ -79,7 +71,7 @@ def screen1(p, c):
                 + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v, _ in p['trip']) + '</dl>\n</div>\n')
     tx = '<div class="tx">' + ''.join(f'<p><b>{e(M.side(c, q["who"], p["agent"]))}</b>{spoken(q["text"])}</p>' for q in c['cues']) + '</div>'
     return '\n'.join([
-        f'<h1>{e(H1)}</h1>', f'<p class="pc-lead">{e(p["lead"])}</p>', M.box(c, 'cp cap sheen', 'portal_listen', title(c)), M.LAB,
+        f'<h1>{e(H1)}</h1>', f'<p class="pc-lead">{e(p["lead"])}</p>', M.box(c, 'cp cap sheen', 'portal_listen', c['home'].get('title') or c['title']), M.LAB,
         f'<div class="tm-pills" data-pc="txpill">{pill}</div>',
         f'{trip}<div class="tm-drawer" id="d-tx" hidden>\n<h3>{e(c["title"])}</h3>\n{tx}\n</div>',
         '<div class="tm">', f'<p class="tm-b in"><b>What the Caller Asked For</b><span>{e(p["asked"])}</span></p>',
