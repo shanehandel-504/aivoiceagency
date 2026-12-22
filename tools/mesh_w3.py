@@ -51,9 +51,9 @@ def ava():
     city = lambda c: c.replace('-', ' ').title()
     trades = {'plumbing': 'plumbing', 'hvac': 'HVAC', 'electrical': 'electrician', 'roofing': 'roofing', 'dental': 'dental office'}
     hub = {'plumbing': '/plumber-answering-service', 'hvac': '/hvac-answering-service', 'electrical': '/electrician-answering-service',
-           'roofing': '/home-services', 'dental': '/medical-practices'}
+           'roofing': '/roofing-answering-service', 'dental': '/medical-practices'}
     label = {'/plumber-answering-service': 'Plumber answering service', '/hvac-answering-service': 'HVAC answering service',
-             '/electrician-answering-service': 'Electrician answering service', '/home-services': 'AI phone agent for home services',
+             '/electrician-answering-service': 'Electrician answering service', '/roofing-answering-service': 'Roofing answering service', '/home-services': 'AI phone agent for home services',
              '/medical-practices': 'AI phone agent for medical and dental offices', '/24-hour-answering-service': '24-hour answering service',
              '/wisconsin/': 'Wisconsin service area', '/hospitality': 'AI phone agent for hotels and restaurants',
              '/professional-services': 'AI phone agent for law, tax and other offices', '/pricing': 'Pricing and talk time',
@@ -121,7 +121,7 @@ def ava():
     for i, u in enumerate(tools):
         P[u] = ('Free tools and answers for owners', [('Free tools', ring(tools, u, 3) + pick(stool, i, 1)), ('Questions owners ask', toolq[u]), ('Pages for your trade', pick(hubs, i, 3) + [study])])
     for i, (t, cs) in enumerate(ans.items()):
-        if t in ('plumbing', 'hvac', 'electrical'):
+        if t in ('plumbing', 'hvac', 'electrical', 'roofing'):
             P[hub[t]] = ('Free tools and answers for ' + word[t], [('Questions owners ask', cs), ('Pages by city', ['/%s-%s' % (c, t) for c in cities]),
                                                                    ('Free tools', helper[t] + stool[:3] + (guides if t == 'hvac' else []))])
         for j, c in enumerate(cities):
@@ -133,7 +133,7 @@ def ava():
         P['/' + c] = ('Pages and tools for %s owners' % city(c), [('By trade in ' + city(c), ['/%s-%s' % (c, t) for t in trades]),
                       ('Nearby cities', ['/' + x for x in cities if x != c] + ['/wisconsin/']), ('Free tools and answers', pick(tools, j, 2) + pick(calls, j, 2))])
     P['/wisconsin/'] = ('Pages and tools for Wisconsin owners', [('By city', ['/' + c for c in cities]), ('By trade', hubs), ('Free tools', tools[:3] + [study])])
-    P['/home-services'] = ('Free tools and answers for owners', [('By trade', hubs[:3] + ['/24-hour-answering-service']), ('Questions roofers ask', ans['roofing']),
+    P['/home-services'] = ('Free tools and answers for owners', [('By trade', hubs[:3] + [hub['roofing'], '/24-hour-answering-service']), ('Questions roofers ask', ans['roofing']),
                            ('Free tools', tools[:3] + stool), ('Good reads', [study, '/blog/home-services-30-percent-missed', '/lsa/'] + guides)])
     P['/24-hour-answering-service'] = ('More on nights, weekends and holidays', [('Questions owners ask', [ans['plumbing'][2], ans['hvac'][3], ans['electrical'][1], calls[0], calls[1], calls[2]]),
                                        ('By trade', hubs[:4]), ('Free tools', [tools[0], tools[1], study])])
