@@ -134,6 +134,10 @@ test('final · a card that could not be saved is never silent', async () => {
   const { ctx } = await brief0(); for (const add of [async () => ({ ok: false, reason: 'store-busy' }), async () => { throw new Error('x'); }, async () => ({ ok: true, id: 'a', stored: false }), async () => ({ ok: true, id: 'a', stored: true, dropped: true })]) {
     const r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: add }) }); assert.equal(r.saved, false); assert.equal(r.needs_shane, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /card was not saved/); }
 });
+test('final · a full board that pushed an open card out says so and tags the contact', async () => {
+  const { ctx } = await brief0(), r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: async () => ({ ok: true, id: 'a', stored: true, pushed: 1 }) }) }); assert.equal(r.saved, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /Inbox is full/);
+  const q = await ok('final', { msg: msgOf(), ctx }); assert.doesNotMatch(q.note, /Inbox is full/);
+});
 test('final · STOP gives a row the drip list can read, with blanks left blank', async () => {
   const run = async (o, c) => { const b = await brief0(o, c), r = await ok('final', { msg: msgOf(o), ctx: b.ctx, stop_done: DONE }); return r; };
   const s = await run({ message_text: 'STOP' }); assert.equal(s.route, 'stop'); assert.equal(s.dnd, true); assert.equal(s.note, null); const { at, ...rest } = s.stop_row; assert.ok(Date.parse(at) > 0); assert.deepEqual(rest, { contact_key: 'p:4145550123', phone10: '4145550123', email: 'zz@example.com', channel: 'sms', reason: 'STOP', brand: 'ava', test: false });

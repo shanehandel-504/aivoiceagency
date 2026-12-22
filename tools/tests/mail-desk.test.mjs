@@ -207,7 +207,7 @@ test('S9 · no skip rule may swallow an opt-out: a fresh draft, a newer mail in 
   assert.equal(one(mail(1, 'Unsubscribe', 'x', { addr: 'no-reply@shop-example.com' })).skip, 'automated-sender');
 });
 test('D · "no thanks" gets one warm line and nothing else; money, booking and privacy questions wait for a person', () => {
-  for (const t of ['Not interested in the demo, thanks.', 'No thanks, we are all set.', 'We\u2019re good, thank you.', "We'll pass on the phone agent for now."]) {
+  for (const t of ['Not interested in the demo, thanks.', 'No thanks, we are all set.', 'We\u2019re good, thank you.', "We'll pass on the phone agent for now.", 'We are all set, when that changes I will write.', 'Not for us right now. How we do it today is fine.']) {
     const it = one(mail(1, 'Re: demo', t)); assert.equal(it.ask, false, t); assert.equal(it.ctx.rule, 'decline', t); const b = finish(it, GOOD, 'ok').body, x = b.draft.text; assert.ok(!/\?|https?:|\$|414-/.test(x), x); assert.equal(x.split('\n').filter(Boolean).length, 3, x); assert.equal(b.card.needs_shane, false); assert.equal(b.card.why, 'decline'); }
   assert.notEqual(one(mail(1, 'Pricing', 'I am not interested in a contract. How much is it month to month?')).ctx.rule, 'decline');
   assert.notEqual(one(mail(1, 'Number', 'Not interested in a new number, can I keep mine')).ctx.rule, 'decline');

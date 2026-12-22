@@ -391,6 +391,12 @@ test('R3 · on a full board of open cards the new customer still lands, and a Gm
   const next = await put(S, { inbound: 'another plain one' }); assert.ok(S.card(next)); assert.equal(S.cards().length, 50); assert.equal(S.card(plain), undefined); assert.ok(S.card(first));
   const T = net(); for (let i = 0; i < 50; i++) await put(T, { inbound: 'hot ' + i, hot: true, needs_shane: true, at: t - 1000 * (60 - i) }); const n = await put(T, { inbound: 'new here' }); assert.ok(T.card(n)); assert.equal(T.cards().length, 50);
 });
+test('R3b · on a full board of hot cards a Gmail draft or a test card gives way, and a pushed-out open card is counted', async () => {
+  const t = Date.now(), full = async () => { const S = net(); for (let i = 0; i < 50; i++) await put(S, { inbound: 'hot ' + i, hot: true, needs_shane: true, at: t - 1000 * (60 - i) }); assert.equal(S.cards().length, 50); return S; };
+  for (const o of [{ kind: 'gmail-draft', channel: 'EMAIL', inbound: 'mail' }, { inbound: 'ZZ-TEST card', test: true }]) { const S = await full(), before = S.cards().map((x) => x.id).sort(), r = await I.addCard(S.f, CARD(o)); assert.equal(r.dropped, true, o.inbound); assert.equal(r.pushed, undefined); assert.deepEqual(S.cards().map((x) => x.id).sort(), before, 'no hot card left the board'); }
+  const S = await full(), r = await I.addCard(S.f, CARD({ inbound: 'a new customer' })); assert.equal(r.dropped, undefined); assert.equal(r.pushed, 1); assert.ok(S.card(r.id));
+  const T = net(); for (let i = 0; i < 49; i++) await put(T, { inbound: 'hot ' + i, hot: true, needs_shane: true, at: t - 1000 * (60 - i) }); await put(T, { kind: 'gmail-draft', channel: 'EMAIL', inbound: 'mail', at: t - H }); assert.equal((await I.addCard(T.f, CARD({ inbound: 'new here' }))).pushed, undefined, 'a Gmail draft also waits in Gmail');
+});
 test('S3 · the board finds the same person by contact id, phone or email, on any channel and any brand', async () => {
   const now = Date.now(), old = (o) => CARD(Object.assign({ at: now - 5 * min, received_at: now - 5 * min }, o)), hit = (c, s) => I.boardStop([CARD(stopCard(s)), c], c);
   assert.equal(hit(old({}), {}), true); assert.equal(hit(old({}), { brand: 'aic', channel: 'IG_DM' }), true); assert.equal(hit(old({}), { contactId: 'contactTest02' }), false);

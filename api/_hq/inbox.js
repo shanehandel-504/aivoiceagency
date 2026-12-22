@@ -322,7 +322,7 @@ function view(x, now, items) {
 // (always the first one) never goes: a full board of open cards must not swallow a new customer. A Gmail draft also waits in Gmail, so it ranks low.
 function trim(list) {
   if (list.length <= MAX) return list;
-  const now = Date.now(), rank = (x) => { const st = stateOf(x, now); return x === list[0] ? 5 : st === 'approved' || st === 'claimed' || (STOPPED(x) && list.some((y) => y.reply && !y.reviewed && !STOPPED(y) && boardStop([x], y))) ? 4 : x.reviewed ? 0 : x.hot || st === 'unsure' ? 3 : x.needs && x.kind !== 'gmail-draft' ? 2 : 1; };
+  const now = Date.now(), rank = (x) => { const st = stateOf(x, now); return x === list[0] && x.kind !== 'gmail-draft' && !x.test ? 5 : st === 'approved' || st === 'claimed' || (STOPPED(x) && list.some((y) => y.reply && !y.reviewed && !STOPPED(y) && boardStop([x], y))) ? 4 : x.reviewed ? 0 : x.hot || st === 'unsure' ? 3 : x.needs && x.kind !== 'gmail-draft' ? 2 : 1; };
   const out = new Set(list.map((x, i) => [rank(x), i]).sort((a, b) => a[0] - b[0] || b[1] - a[1]).slice(0, list.length - MAX).map((x) => x[1]));
   return list.filter((x, i) => !out.has(i));
 }
@@ -332,7 +332,7 @@ function trim(list) {
 async function addCard(f, fields) {
   const item = clean(fields);
   if (!item.reply && !item.owner && !item.inbound) return { ok: false, reason: 'empty' };
-  let id = item.id, merged = false, kept = true;
+  let id = item.id, merged = false, kept = true, pushed = 0;
   const w = await inbox.change(f, (list) => {
     id = item.id; merged = false;
     // More words from a contact whose AI is paused join the open card for that contact. A card with a reply is never folded away.
@@ -343,11 +343,12 @@ async function addCard(f, fields) {
       top = Object.assign({}, old, { inbound: all.length > 800 ? '…' + all.slice(-799) : all, at: Math.max(old.at || 0, item.at), parts: (Number(old.parts) || 1) + 1, savedAt: item.savedAt, keys: [...new Set((old.keys || []).concat(item.keys))], receivedAt: item.receivedAt, closesAt: item.closesAt,
         needs: old.needs || item.needs, hot: !!old.hot || item.hot, label: item.label || old.label || '', pausedUntil: Math.max(old.pausedUntil || 0, item.pausedUntil), url: item.url || old.url || '', name: item.name || old.name || '', call: item.call || old.call || null, chip: item.chip || old.chip || '' });
     }
-    const next = trim([top].concat(list.filter((x) => x.id !== id))); kept = next.some((x) => x.id === id);
+    const all = [top].concat(list.filter((x) => x.id !== id)), next = trim(all); kept = next.some((x) => x.id === id);
+    pushed = all.filter((x) => x.id !== id && !next.includes(x) && !x.reviewed && !x.test && x.kind !== 'gmail-draft' && !STOPPED(x) && (x.needs || x.reply)).length;
     return next;
   });
   if (!w.ok) return { ok: false, reason: w.reason };
-  return Object.assign({ ok: true, id, stored: w.stored }, merged ? { merged: true } : {}, kept ? {} : { dropped: true });
+  return Object.assign({ ok: true, id, stored: w.stored }, merged ? { merged: true } : {}, kept ? {} : { dropped: true }, pushed ? { pushed } : {});
 }
 async function ingest(f, req, body, ip) {
   if (!prints().length) return { code: 503, body: { ok: false, reason: 'unset' } };

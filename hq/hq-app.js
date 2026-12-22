@@ -452,9 +452,9 @@
     var now = Date.now(), quick = now - (ibLast[id] || 0) < TAP_MS, x = ibBy[id], a = x && ibState(x);
     ibLast[id] = now;
     if (!x || quick) return;                                   /* the second half of a double tap, on Send or on Undo, does nothing */
-    if (a && a.s === "count") { delete ibAct[id]; ibDraw(id); toast("Stopped. Nothing was sent."); return; }
+    if (a && a.s === "count") { delete ibAct[id]; ibDraw(id); ibRender(); toast("Stopped. Nothing was sent."); return; }
     if ((a && a.s !== "fail") || !ibCan(x)) return;
-    ibAct[id] = { s: "count", at: now, reply: x.reply }; ibPin[id] = ibGroup(x); ibDraw(id); ibSay("Sending in 4 seconds. Press again to undo.");
+    ibAct[id] = { s: "count", at: now, reply: x.reply }; ibPin[id] = ibGroup(x); ibDraw(id); ibRender(); ibSay("Sending in 4 seconds. Press again to undo.");
     if (!ibTicker) ibTicker = setInterval(ibTick, 200);
   }
   function ibTick() {
