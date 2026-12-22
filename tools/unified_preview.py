@@ -163,7 +163,7 @@ BRANDS = {
         eye="LIVE 24/7 · AI100X MULTI-LOCATION PHONE ROOM & 5-SEC CALLBACK", spin="x",
         h1="Every location answered. Every ad lead called back in 5 seconds.",
         lead="Multi-Location Phone Rooms: one shared AI brain answers every store line 24/7. 5-Second Ad-Lead Callbacks: new web and ad leads who ask for a call get one in about 5 seconds. One $497/month + talk time plan.",
-        book="https://aivoiceagency.ai/book?brand=ai100x", book_label="Book My AVA Discovery Call",
+        book="/book/?brand=ai100x", book_label="Book My AVA Discovery Call",
         pills=[("4–15 Store Dealership", "I run a dealership group with 4 to 15 stores. How would this work?", "agents"), ("5-Second Ad-Lead Callback", "How does the 5-second ad-lead callback work?", "leads"), ("Multi-Location Trades", "I run a trades company with several locations. How would this work?", "agents"), ("Executive Command Dashboard", "What is the Executive Command Dashboard?", "office")],
         config=True,
         map_h2="See how one shared brain routes callers to the nearest location.",

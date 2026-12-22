@@ -62,11 +62,11 @@ for (const [src, want] of [['chatgpt.com', 'chatgpt'], ['claude.ai', 'claude'], 
 /* 2 · utm append on /book links, existing params kept, other links untouched */
 {
   const r = run({ referrer: 'https://chatgpt.com/', test: { bot: false }, links: [
-    '/book?brand=ava', 'https://aivoiceagency.ai/book?brand=ai100x', 'https://aichauffeur.ai/book/',
+    '/book?brand=ava', 'https://ai100x.ai/book/?brand=ai100x', 'https://aichauffeur.ai/book/',
     '/book?utm_source=newsletter&utm_term=whale-2-4', '/booked', '/book/thanks/', 'https://example.com/book', '/pricing'] });
   const h = r.links.map((a) => a.attrs.href);
   ok(h[0] === '/book?brand=ava&utm_source=chatgpt&utm_medium=ai_referral&ai_referral_engine=chatgpt', 'relative /book?brand=ava tagged, stays relative: ' + h[0]);
-  ok(h[1] === 'https://aivoiceagency.ai/book?brand=ai100x&utm_source=chatgpt&utm_medium=ai_referral&ai_referral_engine=chatgpt', 'cross-host /book?brand=ai100x tagged');
+  ok(h[1] === 'https://ai100x.ai/book/?brand=ai100x&utm_source=chatgpt&utm_medium=ai_referral&ai_referral_engine=chatgpt', 'cross-host /book?brand=ai100x tagged');
   ok(h[2] === 'https://aichauffeur.ai/book/?utm_source=chatgpt&utm_medium=ai_referral&ai_referral_engine=chatgpt', 'aichauffeur.ai /book/ tagged');
   ok(h[3] === '/book?utm_source=newsletter&utm_term=whale-2-4&ai_referral_engine=chatgpt', 'existing utm_source/campaign kept (only ai_referral_engine added)');
   ok(h[4] === '/booked' && h[5] === '/book/thanks/' && h[6] === 'https://example.com/book' && h[7] === '/pricing', 'non-booking links untouched');

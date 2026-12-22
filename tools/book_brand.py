@@ -8,9 +8,9 @@
 #   1. Every booking link becomes a brand-tagged link:
 #        aivoiceagency.ai   /book                        ->  /book?brand=ava
 #        aichauffeur.ai     /book/                       ->  /book/?brand=aic
-#        ai100x.ai          https://aivoiceagency.ai/book ->  ...book?brand=ai100x
+#        ai100x.ai          /book/                       ->  /book/?brand=ai100x
 #      Only <a href> is touched. <link rel=canonical>, og:url, sitemap and llms
-#      lines keep the clean URL, so search engines still see one booking page.
+#      lines keep the clean URL, so search engines see one booking page a site.
 #   2. The booking page of the site embeds SHARED_CALENDAR (below), and passes
 #      brand + utm_source / utm_medium / utm_campaign / utm_content to it.
 #      A visitor's own ?brand= (ava | aic | ai100x) wins over the site default.
@@ -75,9 +75,9 @@ def relink(text, host, rel):
 
     def fix(m):
         tag = m.group(0)
-        if in_100x:   # ai100x.ai has no booking page of its own: it books on aivoiceagency.ai
-            return re.sub(r'(href=\\?["\'])https://aivoiceagency\.ai/book/?(\?brand=[a-z0-9]+)?(\\?["\'])',
-                          r"\1https://aivoiceagency.ai/book?brand=ai100x\3", tag)
+        if in_100x:   # BOX-024: ai100x.ai books on its own page, built by tools/book_ai100x.py
+            return re.sub(r'(href=\\?["\'])(?:https://(?:aivoiceagency|ai100x)\.ai)?/book/?(\?brand=[a-z0-9]+)?(\\?["\'])',
+                          r"\1/book/?brand=ai100x\3", tag)
         return re.sub(r'(href=\\?["\'])(%s)?/book/?(\?brand=[a-z0-9]+)?(\\?["\'])' % own,
                       lambda h: h.group(1) + (h.group(2) or "") + site["link"] + h.group(4), tag)
 

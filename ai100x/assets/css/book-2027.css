@@ -1,0 +1,2049 @@
+/* book-2027.css · built by tools/book_ai100x.py for https://ai100x.ai/book/. Do not edit: change the source files and run the tool. */
+
+/* ==== assets/circulant.css ==== */
+/* ============================================================================
+   CIRCULANT — AI Voice Agency design tokens & shared recipes
+   ----------------------------------------------------------------------------
+   SINGLE SOURCE OF TRUTH for the AVA parent brand.
+   Linked in every page <head> BEFORE that page's own styles, so every page can
+   consume the tokens and inherits the shared polish (focus, glass, LIVE dot).
+
+   This file only defines :root tokens + OPT-IN utility classes + a global
+   keyboard-focus rule. It sets NO base/body styles, so linking it onto an
+   existing page can never cause a visual regression.
+   ============================================================================ */
+
+/* ============================================================================
+   SEMANTIC LAW — RUN 3 · FINAL SKIN (2026-07-23)
+   ----------------------------------------------------------------------------
+   Enforced on every page this run touches. Supersedes the pre-X accent law
+   (cyan=brand · green=live · gold=money · violet=badge), which remains an
+   accurate description of untouched legacy surfaces only.
+
+   CYAN    = INSPECT THE SYSTEM.
+             Focus rings, links, technical states, the idle waveform.
+
+   GREEN   = ADVANCE THE SALE.
+             MAX ONE solid green CTA per viewport, sitewide. Selected slot,
+             final confirmation, result chip. Never decoration.
+
+   AMBER   = THE COST OF THE MISS.
+             Loss stats, pending states, urgency.
+
+   RED     = THE MISS ITSELF.
+             Missed calls, voicemail, validation errors.
+             NEVER adjacent to a primary CTA. NEVER a background wash.
+             Text on any solid red fill = #0A0A0F (never #EEF0F4 — fails AA).
+
+   NEUTRAL = inactive · not-yet · n/a. Never counts toward the
+             max-2-signal-colors-per-section cap.
+
+   Problem zone lives UPSTREAM (red/amber). Resolution zone lives DOWNSTREAM
+   (green/cyan). They do not share a viewport band.
+   ============================================================================ */
+
+/* ============================================================================
+   RUN 3.5 · SELF-HOSTED MONO. `--font-mono` / `--g-mono` / `--mono` have named
+   'JetBrains Mono' sitewide since the first build, but the homepage and every
+   other self-hosted-font page never LOADED it — the family silently fell
+   through to ui-monospace, so the whole technical voice of the site (rail,
+   chips, timestamps, agent names, eyebrows) rendered in whatever mono the OS
+   happened to ship. This is the latin subset, variable 400-700, from the
+   upstream OFL release. font-display:swap; no external round-trip.
+   ============================================================================ */
+@font-face{
+  font-family:'JetBrains Mono';
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+  src:url('/preview-unified/fonts/jetbrains-mono.woff2') format('woff2');
+}
+
+:root {
+  /* ---- RUN 3 · FINAL SKIN TOKENS (law) --------------------------------- */
+  --canvas:     #0A0A0F;   /* page void                                    */
+  --panel:      #12121A;   /* panel surface on void                        */
+  --text:       #EEF0F4;   /* primary text            17.31:1 on canvas ✓ */
+  --body-dim:   #B7BFCE;   /* body copy / inclusions  11.19:1 on canvas ✓ */
+  --neutral:    #8A93A6;   /* inactive · not-yet · n/a  6.40:1 ✓          */
+
+  --cyan:       #00D4FF;   /* inspect the system      11.16:1 ✓           */
+  --green:      #00D4FF;   /* general actions use the one cyan accent      */
+  --status-booked:#2EE6A8; /* BOOKED outcome only      12.23:1 ✓           */
+  --amber:      #FFB020;   /* the cost of the miss    10.80:1 ✓           */
+  --red:        #FF3B4E;   /* the miss itself          5.63:1 ✓           */
+
+  --paper:      #F7F8FA;   /* the ONLY light surface — Google's own words  */
+  --paper-ink:  #14161C;   /* text on paper           17.02:1 ✓           */
+  --light-link: #00688F;   /* body links on paper      5.51:1 ✓           */
+                           /* #0090C8 is 3.39:1 — LARGE TEXT (>=24px) ONLY */
+
+  /* NAME NOTE — RUN 3's spec calls the paper text colour `--ink`. `--ink` is
+     already load-bearing sitewide as CURRENT-THEME body text (#EEF0F4 dark /
+     #10131A light, remapped by assets/guide.css). Redefining it here would
+     paint near-black text on the dark void across 184 pages. The RUN 3 value
+     therefore ships as `--paper-ink`; the semantics are identical. */
+
+  /* ---- Legacy palette (untouched surfaces) ----------------------------- */
+  /* ---- Palette --------------------------------------------------------- */
+  --void:        #0A0A0F;   /* background — never pure black            */
+  --void-raise:  #14141C;   /* raised surface (card on void)           */
+  --ink:         #EEF0F4;   /* body text — never pure white            */
+  --matter:      #EEF0F4;   /* alias (standalone pages use --matter)   */
+  --ink-mute:    #808088;   /* secondary text                          */
+  --dim:         rgba(238,240,244,0.64);
+
+  --cyan:         #00D4FF;  /* PRIMARY — CTAs, links, everything else   */
+  --cyan-bright:  #00E5FF;  /* hover / active                           */
+  --cyan-active:  #00E5FF;  /* alias                                    */
+
+  --live-green:        #00D4FF;  /* non-BOOKED status uses cyan         */
+  --live-green-bright: #00E5FF;
+
+  --gold:        #FFB800;   /* MONEY — pricing links & figures ONLY     */
+  --gold-bright: #FFC94D;
+
+  --violet:        #8B5CF6; /* FEATURED / flagship ONLY                 */
+  --violet-bright: #A78BFA;
+
+  --danger: #FF6B6B;
+
+  /* ---- Lines & surfaces ------------------------------------------------ */
+  --line:        rgba(255,255,255,0.10);
+  --line-strong: rgba(0,212,255,0.40);
+
+  /* ---- Type families --------------------------------------------------- */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  /* ---- Spacing scale (8px base) --------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 80px;
+  --space-9: 128px;
+
+  /* ---- Fluid type scale ------------------------------------------------ */
+  --text-xs:      11px;
+  --text-sm:      13px;
+  --text-base:    clamp(15px, 1.2vw, 16px);
+  --text-lg:      clamp(17px, 2.5vw, 21px);
+  --text-xl:      clamp(20px, 3vw,   26px);
+  --text-2xl:     clamp(24px, 4vw,   34px);
+  --text-3xl:     clamp(28px, 5vw,   44px);
+  --text-display: clamp(32px, 6vw,   56px);
+
+  /* ---- Radii ----------------------------------------------------------- */
+  --radius-sm:   4px;
+  --radius-md:   12px;
+  --radius-lg:   20px;
+  --radius-pill: 999px;
+
+  /* ---- Prose measure (readable line length) --------------------------- */
+  --measure: 70ch;   /* sits inside the 65–75ch target band */
+
+  /* ---- Glass recipe (values consumed by .glass below) ----------------- */
+  --glass-fill:     linear-gradient(165deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+  --glass-border:   1px solid rgba(0,212,255,0.20);
+  --glass-blur:     18px;
+  --glass-shadow:   0 18px 60px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.07);
+  --glass-fallback: rgba(17,19,27,0.93);
+
+  /* ---- Glow recipe ----------------------------------------------------- */
+  --glow-cyan:   0 0 32px rgba(0,212,255,0.40);
+  --glow-violet: 0 0 40px rgba(139,92,246,0.35);
+  --glow-gold:   0 0 30px rgba(255,184,0,0.30);
+  --glow-green:  0 0 14px rgba(0,212,255,0.55);
+
+  /* ============================================================
+     RUN 3.5 · GLASS-X — the ONE glass recipe for new surfaces.
+     ------------------------------------------------------------
+     The legacy `--glass-*` set above is a CYAN-bordered, drop-shadowed
+     card and stays exactly where it already ships. GLASS-X is the
+     RUN 3.5 recipe: a smoked panel over the void, a hairline that is
+     LIGHT not accent, and a single 1px top edge highlight. No outer
+     shadow — depth comes from the blur and the top edge, never from
+     an elevation ladder (CLAUDE.md § 3).
+     `--gx-solid` is the fallback painted where backdrop-filter is
+     unsupported; it is the composite of --gx-fill over --canvas, so
+     the surface never changes contrast between the two paths.
+     ============================================================ */
+  --gx-fill:  rgba(18,18,26,0.70);
+  --gx-solid: #0F0F16;                        /* rgba(18,18,26,.7) over #0A0A0F */
+  --gx-blur:  12px;
+  --gx-line:  rgba(255,255,255,0.05);
+  --gx-edge:  inset 0 1px 0 rgba(255,255,255,0.04);
+  /* the one accent a glass surface may take, on hover / focus only */
+  --gx-line-hot: rgba(0,212,255,0.42);
+  /* RUN 3.5 · SEPARATORS. Structure carried by LIGHT, not by boxes: a 1px rule
+     that is fully opaque through the middle and fades to nothing at both ends,
+     so a column division never terminates in a hard corner. --gx-line-mid is
+     deliberately stronger than --gx-line: a separator has to be READ, a panel
+     hairline only has to be felt. */
+  --gx-line-mid: rgba(255,255,255,0.12);
+  --gx-sep-v: linear-gradient(180deg,transparent 0%,var(--gx-line-mid) 14%,var(--gx-line-mid) 86%,transparent 100%);
+  --gx-sep-h: linear-gradient(90deg,transparent 0%,var(--gx-line-mid) 14%,var(--gx-line-mid) 86%,transparent 100%);
+}
+
+/* Light twins. On paper the smoked panel becomes frosted white and the top
+   edge flips from a highlight to a bright rim; the hairline becomes ink.
+   Measured on #F4F6FA: --neutral 5.86:1 on the composite ✓ */
+html[data-theme="light"]{
+  --gx-fill:  rgba(255,255,255,0.72);
+  --gx-solid: #FBFCFD;                        /* rgba(255,255,255,.72) over #F4F6FA */
+  --gx-line:  rgba(16,19,26,0.10);
+  --gx-edge:  inset 0 1px 0 rgba(255,255,255,0.90);
+  --gx-line-hot: rgba(0,116,156,0.45);
+  --gx-line-mid: rgba(16,19,26,0.16);
+}
+
+/* ---- GLASS-X utility (opt-in) ----------------------------------------- */
+.glass-x{
+  background: var(--gx-fill);
+  -webkit-backdrop-filter: blur(var(--gx-blur));
+          backdrop-filter: blur(var(--gx-blur));
+  border: 1px solid var(--gx-line);
+  box-shadow: var(--gx-edge);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .glass-x{ background: var(--gx-solid); }
+}
+
+/* ---- Glass card recipe (opt-in) --------------------------------------- */
+.glass {
+  background: var(--glass-fallback);
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-fallback); }
+}
+
+/* ---- Glow utilities (opt-in) ------------------------------------------ */
+.glow-cyan   { box-shadow: var(--glow-cyan); }
+.glow-violet { box-shadow: var(--glow-violet); }
+.glow-gold   { box-shadow: var(--glow-gold); }
+
+/* ---- Semantic accent helpers (color law) ------------------------------ */
+.accent-cyan     { color: var(--cyan); }
+.accent-live     { color: var(--live-green); }
+.accent-money    { color: var(--gold); }
+.accent-featured { color: var(--violet); }
+
+/* ---- Readable prose measure ------------------------------------------- */
+.prose { max-width: var(--measure); }
+
+/* ---- LIVE status dot — cyan, pulsing, reduced-motion safe ------------- */
+.circ-live-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--live-green);
+  margin-right: 8px;
+  box-shadow: var(--glow-green);
+  animation: circLivePulse 2s ease-in-out infinite;
+}
+@keyframes circLivePulse {
+  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb,var(--live-green) 50%,transparent); opacity: 0.85; }
+  50%      { box-shadow: 0 0 14px color-mix(in srgb,var(--live-green) 95%,transparent); opacity: 1; }
+}
+
+/* ---- Featured badge — violet (FLAGSHIP / MOST POPULAR) ---------------- */
+.circ-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--violet);
+  color: var(--void);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 0 24px rgba(139,92,246,0.55);
+}
+
+/* ============================================================================
+   RUN 3 · BUTTON SYSTEM — the canonical CTA pair. Sitewide.
+   ----------------------------------------------------------------------------
+   .cta        = ADVANCE THE SALE. Solid green. MAX ONE per viewport.
+   .cta--quiet = every other action. Never green fill; green only on hover
+                 border, which reads as "this could become the next step".
+   Both are 52px min-height (>=44px touch law) and carry a cyan focus ring.
+   ============================================================================ */
+/* RUN 3.5 · BUTTON PHYSICS. The old build lifted on hover and threw a green
+   DROP SHADOW onto the void — an outer ring, which is an elevation cue and is
+   banned. The lift stays; the light moves INSIDE. A green button glows green
+   from within, the quiet button takes a faint cyan edge (cyan = inspect the
+   system, which is what a secondary action does). :active presses down through
+   the resting plane. Nothing paints outside the button's own box, ever. */
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--green);color:var(--canvas);font:700 15px/1 "Space Grotesk",sans-serif;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.cta:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 26px rgba(216,255,240,.50)}
+.cta:active{transform:translateY(1px);
+  box-shadow:inset 0 2px 9px rgba(0,44,30,.34),inset 0 1px 0 rgba(255,255,255,.10);transition-duration:.09s}
+.cta:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+/* REFINEMENT (C1 self-review): a PANEL hairline is 0.05 because a panel is
+   scenery. A BUTTON is a control and has to read as one at rest — at 0.05 the
+   quiet pill dissolved into the void and looked like a floating label. Controls
+   get 0.12; panels keep 0.05. Same glass, different job. */
+.cta--quiet{background:var(--gx-fill);color:var(--text);border:1px solid rgba(255,255,255,.12);box-shadow:var(--gx-edge);
+  -webkit-backdrop-filter:blur(var(--gx-blur));backdrop-filter:blur(var(--gx-blur))}
+.cta--quiet:hover{border-color:var(--gx-line-hot);
+  box-shadow:var(--gx-edge),inset 0 0 0 1px rgba(0,212,255,.20),inset 0 0 20px rgba(0,212,255,.10)}
+.cta--quiet:active{transform:translateY(1px);
+  box-shadow:inset 0 2px 9px rgba(0,0,0,.30);transition-duration:.09s}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cta--quiet{background:var(--gx-solid)}
+}
+
+/* Shared geometry. .cta--quiet is usable BOTH as a modifier (class="cta cta--quiet")
+   and standalone (class="cta--quiet") — the sitewide sweep uses it standalone, so
+   it has to carry the box on its own or it collapses to an inline link. */
+.cta,.cta--quiet{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  gap:10px;min-height:52px;padding:0 28px;border-radius:999px;max-width:100%;
+  font:700 15px/1 "Space Grotesk",sans-serif;letter-spacing:.02em;text-align:center;
+  text-decoration:none;cursor:pointer}
+.cta--quiet{transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .18s ease}
+.cta--quiet:hover{transform:translateY(-2px)}
+.cta--quiet:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.cta svg,.cta--quiet svg{flex:none}
+
+/* Light theme. rgba(18,18,26,.72) is a DARK-theme fill — on paper it renders as a
+   grey slab with a near-invisible label. Measured: ink on white pill = 18.58:1 ✓,
+   white on the light-green fill = 5.08:1 ✓ (ink on that green is 3.66:1 — FAILS,
+   so the green label stays white in light, unlike dark where it is --canvas). */
+html[data-theme="light"] .cta--quiet{background:#FFFFFF;color:var(--text);border-color:rgba(16,19,26,.20)}
+html[data-theme="light"] .cta--quiet:hover{border-color:var(--gx-line-hot);
+  box-shadow:inset 0 0 0 1px rgba(0,116,156,.22),inset 0 0 20px rgba(0,116,156,.08)}
+html[data-theme="light"] .cta,
+html[data-theme="light"] .cta:hover{color:#FFFFFF}
+/* RUN 3.5 · the inner glow INVERTS on paper. Dark-theme green carries a near-black
+   label, so a light inner bloom raises contrast. Light-theme green (#0B7E56)
+   carries a WHITE label at 5.08:1 — a light bloom would eat that margin, so the
+   light theme glows green by going DEEPER, not brighter. Same gesture, measured. */
+html[data-theme="light"] .cta:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 26px rgba(3,54,35,.55)}
+html[data-theme="light"] .cta:active{
+  box-shadow:inset 0 2px 9px rgba(2,40,26,.46)}
+@media(prefers-reduced-motion:reduce){
+  .cta,.cta--quiet{transition:none}
+  .cta:hover,.cta--quiet:hover,.cta:active,.cta--quiet:active{transform:none}
+}
+
+/* ---- Global keyboard focus (a11y) ------------------------------------- */
+/* Matches the proven rule in styles.css; extends it to standalone pages   */
+/* that do not link styles.css. Only visible on keyboard focus.            */
+*:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* ---- Motion safety ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .circ-live-dot { animation: none; }
+}
+
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live check, a call) is left alone. */
+.circ-live-dot{animation:none}
+
+/* ==== assets/guide.css ==== */
+/* ============================================================
+   THE MINE — guide.css
+   Shared component system for the 16 Wave-3 pages (guides, city
+   hubs, statewide trade). Built ON the existing CIRCULANT tokens
+   (--void/--ink/--cyan from circulant.css) — NOT a second design
+   language. Loaded AFTER circulant.css + bridge.css.
+   Animations: transform/opacity only. Tables collapse to cards
+   <=700px. Reduced-motion safe.
+   ============================================================ */
+:root{
+  --g-line: rgba(255,255,255,.07);
+  --g-line-cyan: rgba(0,212,255,.16);
+  --g-panel: #0E0F16;
+  --g-term: #07080D;
+  --g-read: #C9CEDA;
+  --g-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---- reading column + typography (guide pages are long) ---- */
+.g-wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.g-read{max-width:68ch;margin-left:auto;margin-right:auto}
+.g-read p, .g-read li{font-size:19px;line-height:1.75;color:var(--g-read)}
+.g-read h2{font-size:clamp(26px,4vw,34px);line-height:1.15;letter-spacing:-.01em;margin:3.2rem 0 1rem;color:var(--ink)}
+.g-read h3{font-size:20px;margin:2rem 0 .6rem;color:var(--ink)}
+.g-read ul{list-style:none;padding:0;margin:1rem 0}
+.g-read ul li{position:relative;padding-left:22px;margin:8px 0}
+.g-read ul li::before{content:"▸";position:absolute;left:0;color:var(--cyan)}
+.g-eyebrow{font-family:var(--g-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-bottom:14px}
+@media(max-width:700px){ .g-read p,.g-read li{font-size:18px;line-height:1.7} }
+
+/* ---- hero ---- */
+.g-hero{padding:112px 0 8px;position:relative;overflow:hidden}
+.g-hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;letter-spacing:-.02em;margin:.2em 0 .1em;color:var(--ink);max-width:20ch}
+.g-hero h1 .cy{color:var(--cyan);text-shadow:0 0 24px rgba(0,212,255,.35)}
+.g-hero .g-sub{color:var(--ink-mute);font-size:19px;max-width:60ch;margin-top:14px}
+/* ambient dot glow behind hero — 40% strength, decorative, gated */
+.g-hero::before{content:"";position:absolute;top:-120px;left:8%;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,.14),transparent 70%);pointer-events:none;z-index:0;opacity:.4}
+.g-hero > *{position:relative;z-index:1}
+
+/* ---- THE ANSWER CARD (one per guide page; AEO lift target) ---- */
+.answer-card{background:var(--g-panel);border:1px solid var(--g-line);border-left:3px solid var(--cyan);
+  border-radius:0 14px 14px 0;padding:24px 26px;font-size:19px;line-height:1.6;color:var(--ink);margin:28px 0 40px;max-width:70ch}
+.answer-card::before{content:'THE SHORT ANSWER';display:block;font-family:var(--g-mono);font-size:11px;
+  letter-spacing:.14em;color:var(--cyan);margin-bottom:10px}
+.answer-card p{margin:0;color:var(--ink)}
+
+/* ---- comparison / cost tables ---- */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--g-line);
+  border-radius:14px;overflow:hidden;font-size:15px;margin:24px 0}
+.cmp thead th{background:var(--g-panel);color:var(--cyan);font-family:var(--g-mono);font-size:11px;
+  letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:14px 16px;border-bottom:1px solid var(--g-line-cyan)}
+.cmp td{padding:16px;border-bottom:1px solid var(--g-line);color:var(--g-read);vertical-align:top}
+.cmp tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
+.cmp tbody tr:last-child td{border-bottom:0}
+.cmp td:first-child{color:var(--ink);font-weight:500}
+.cmp .ava{background:rgba(0,212,255,.04)}
+@media(max-width:700px){
+  .cmp thead{display:none}
+  .cmp tr{display:block;border:1px solid var(--g-line);border-radius:12px;margin-bottom:14px;padding:6px 0}
+  .cmp td{display:flex;justify-content:space-between;gap:16px;border:0;padding:10px 14px}
+  .cmp td::before{content:attr(data-label);color:var(--cyan);font-family:var(--g-mono);font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;flex:0 0 42%}
+  .cmp .ava{border-radius:12px}
+}
+
+/* ---- decision block (two cards) ---- */
+.decision{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+.decision .dc{background:var(--g-panel);border:1px solid var(--g-line);border-radius:14px;padding:22px}
+.decision .dc.ava{border-color:var(--g-line-cyan)}
+.decision .dc h3{font-family:var(--g-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--cyan);margin:0 0 12px}
+.decision .dc ul{list-style:none;padding:0;margin:0}
+.decision .dc li{position:relative;padding-left:20px;margin:8px 0;font-size:15px;color:var(--g-read)}
+.decision .dc li::before{content:"▸";position:absolute;left:0;color:var(--cyan)}
+@media(max-width:700px){ .decision{grid-template-columns:1fr} }
+
+/* ---- FAQ accordion (answers stay in DOM for schema + crawlers) ---- */
+.g-faq details{border-bottom:1px solid var(--g-line)}
+.g-faq summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;padding:14px 0;font-size:17px;font-weight:600;color:var(--ink)}
+.g-faq summary::-webkit-details-marker{display:none}
+.g-faq summary::after{content:"+";color:var(--cyan);font-size:22px;line-height:1;transition:transform .2s ease}
+.g-faq details[open] summary::after{transform:rotate(45deg)}
+.g-faq details[open]{border-left:1px solid var(--cyan);padding-left:14px}
+.g-faq .g-faq-a{padding:0 0 16px;color:var(--g-read);font-size:16px;line-height:1.7;max-width:68ch}
+@media(prefers-reduced-motion:reduce){ .g-faq summary::after{transition:none} }
+
+/* ---- sticky TOC (desktop only) ---- */
+.g-layout{display:block}
+@media(min-width:1100px){
+  .g-layout{display:grid;grid-template-columns:1fr 220px;gap:48px;align-items:start;max-width:1160px;margin:0 auto;padding:0 20px}
+  .g-layout .g-read{margin:0}
+  .g-toc{position:sticky;top:96px;font-family:var(--g-mono);font-size:13px;line-height:1.5}
+  .g-toc a{display:block;padding:6px 0;color:var(--ink-mute);text-decoration:none;border-left:2px solid transparent;padding-left:12px}
+  .g-toc a.active,.g-toc a:hover{color:var(--cyan);border-left-color:var(--cyan)}
+}
+.g-toc{display:none}
+@media(min-width:1100px){ .g-toc{display:block} }
+
+/* ---- THE TERMINAL CALL COMPONENT (the signature move) ---- */
+.term{background:var(--g-term);border:1px solid var(--g-line);border-radius:12px;padding:20px 22px;
+  font-family:var(--g-mono);font-size:13.5px;line-height:1.9;color:var(--g-read);margin:24px 0;max-width:70ch;overflow-x:auto}
+.term .term-label{color:var(--ink-mute);font-size:11px;letter-spacing:.14em;display:block;margin-bottom:10px}
+.term .l{white-space:pre-wrap}
+.term .l::before{content:"> ";color:var(--cyan)}
+.term .l.head::before{content:"// ";color:var(--ink-mute)}
+.term .cursor{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;margin-left:2px;
+  animation:term-blink 1.1s steps(1) infinite}
+@keyframes term-blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){ .term .cursor{animation:none} }
+
+/* ---- local fact bar (city hubs) ---- */
+.factbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.factbar .chip{font-family:var(--g-mono);font-size:12px;letter-spacing:.04em;color:var(--g-read);
+  border:1px solid var(--g-line-cyan);border-radius:999px;padding:6px 12px}
+.factbar .chip b{color:var(--cyan);font-weight:600}
+
+/* ---- four-season call map (city hubs) ---- */
+.seasons{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
+.seasons .sc{background:var(--g-panel);border:1px solid var(--g-line);border-radius:14px;padding:18px}
+.seasons .sc.winter{border-color:var(--g-line-cyan)}
+.seasons .sc h3{font-family:var(--g-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:0 0 6px}
+.seasons .sc .sc-line{color:var(--ink);font-size:15px;margin:0 0 10px}
+.seasons .sc ul{list-style:none;padding:0;margin:0}
+.seasons .sc li{position:relative;padding-left:18px;margin:5px 0;font-size:14px;color:var(--g-read)}
+.seasons .sc li::before{content:"▸";position:absolute;left:0;color:var(--cyan)}
+@media(max-width:700px){ .seasons{grid-template-columns:1fr} }
+
+/* ---- intake card + urgent/routine (statewide trade) ---- */
+.intake{background:var(--g-panel);border:1px solid var(--g-line);border-radius:14px;padding:22px;margin:24px 0;max-width:70ch}
+.intake h3{font-family:var(--g-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:0 0 12px}
+.intake ul{list-style:none;padding:0;margin:0}
+.intake li{position:relative;padding-left:26px;margin:9px 0;font-size:16px;color:var(--g-read)}
+.intake li::before{content:"✓";position:absolute;left:0;color:var(--cyan);font-weight:700}
+.ur{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.ur .uc{background:var(--g-panel);border:1px solid var(--g-line);border-radius:14px;padding:20px}
+.ur .uc.urgent{border-color:var(--g-line-cyan)}
+.ur .uc h3{font-family:var(--g-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:0 0 10px}
+@media(max-width:700px){ .ur{grid-template-columns:1fr} }
+
+/* ---- call-flow timeline (statewide trade) ---- */
+.flow{list-style:none;padding:0;margin:24px 0;max-width:70ch}
+.flow li{position:relative;padding:0 0 22px 28px;border-left:1px solid var(--g-line-cyan);margin-left:6px}
+.flow li:last-child{border-left-color:transparent}
+.flow li::before{content:"";position:absolute;left:-6px;top:2px;width:11px;height:11px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 10px rgba(0,212,255,.5)}
+.flow li b{color:var(--ink)}
+.flow li{color:var(--g-read);font-size:16px}
+/* scroll reveal — class toggled by a tiny inline observer; backwards-safe (visible if JS off) */
+.reveal{opacity:1;transform:none}
+body.g-ready .reveal{opacity:0;transform:translateY(18px)}
+body.g-ready .reveal.in{opacity:1;transform:none;transition:opacity .5s var(--ease,ease),transform .5s var(--ease,ease)}
+@media(prefers-reduced-motion:reduce){ body.g-ready .reveal{opacity:1;transform:none} }
+
+/* ---- source notes ---- */
+.g-sources{font-family:var(--g-mono);font-size:13px;color:var(--ink-mute);line-height:1.7;margin:40px 0 0;
+  padding-top:18px;border-top:1px solid var(--g-line)}
+.g-sources a{color:var(--ink-mute);text-decoration:underline}
+.g-sources a:hover{color:var(--cyan)}
+
+/* ---- closing CTA band ---- */
+.g-cta{border-top:1px solid var(--g-line-cyan);margin-top:56px;padding:44px 0;text-align:center;position:relative}
+.g-cta .g-dot{width:12px;height:12px;border-radius:50%;background:var(--cyan);margin:0 auto 16px;
+  box-shadow:0 0 14px rgba(0,212,255,.5)}
+.g-cta h2{font-size:clamp(24px,4vw,32px);color:var(--ink);margin:0 0 18px}
+.g-cta .g-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.g-note{font-size:12.5px;color:var(--ink-mute);margin-top:16px}
+
+/* ============================================================
+   BACKSTAGE TOKENS — Run 1 (AVA Backstage · Wave 0 foundation)
+   Merged HERE per the one-system law: same design language as the
+   CIRCULANT/guide tokens above. Components live in css/backstage.css.
+   Dark is the default; light twins flip via <html data-theme="light">
+   — instant, no transition. Curves: these five are the ONLY curves.
+   ============================================================ */
+:root{
+  /* RUN 3 · TEMPORAL LANE COLOURS. These four used to be a decorative rainbow
+     (cyan / amber / PURPLE / green) shown all at once, so a 16-agent theater
+     lit up like a christmas tree and told you nothing about where the call
+     actually was. The purple dot-avatar is dead. What remains maps onto the
+     semantic law and onto TIME:
+       intake  = cyan    · the system is being inspected (incoming)
+       triage  = amber   · in progress, nothing resolved yet
+       tools   = cyan    · still working the system
+       output  = cyan    · complete, still part of the system trace
+     States change WITH the call, they are not all shown simultaneously. */
+  --lane-intake:#00D4FF; --lane-triage:#FFB020; --lane-tools:#00D4FF; --lane-output:#00D4FF;
+  /* elevations e0–e3 + inset top-edge highlight */
+  --e0:#0A0A0F; --e1:#10121A; --e2:#161926; --e3:#1C2030;
+  --e-edge:inset 0 1px 0 rgba(255,255,255,.06);
+  --e1-sh:var(--e-edge);
+  --e2-sh:var(--e-edge),0 10px 30px rgba(0,0,0,.35);
+  --e3-sh:var(--e-edge),0 18px 48px rgba(0,0,0,.5);
+  --key-light:rgba(0,212,255,.07);
+  /* motion curves — HARD-DOCK arrivals · QUIET-SETTLE states ·
+     RECEIPT-POP chips/check · GLIDE crossfades · METRONOME = linear */
+  --hard-dock:cubic-bezier(.16,1,.3,1);
+  --quiet-settle:cubic-bezier(.22,.61,.36,1);
+  --receipt-pop:cubic-bezier(.34,1.56,.64,1);
+  --glide:cubic-bezier(.65,0,.35,1);
+}
+html[data-theme="light"]{
+  /* twins darkened past the spec draft (#0087BE/#A66A00/#0E9D6B) to clear
+     WCAG AA 4.5:1 both as text-on-white and under white button text */
+  --lane-intake:#00749C; --lane-triage:#8A5A00; --lane-tools:#00749C; --lane-output:#00749C;
+  --e0:#F4F6FA; --e1:#FFFFFF; --e2:#FFFFFF; --e3:#FFFFFF;
+  --e1-sh:0 1px 3px rgba(16,19,26,.08);
+  --e2-sh:0 4px 14px rgba(16,19,26,.10);
+  --e3-sh:0 10px 32px rgba(16,19,26,.16);
+  --key-light:rgba(0,135,190,.06);
+  /* re-map the shared CIRCULANT / guide / bridge tokens so the whole
+     page flips with one attribute (ink never pure black/white) */
+  --void:#F4F6FA; --void-raise:#FFFFFF; --ink:#10131A; --matter:#10131A;
+  --ink-mute:#5A6272; --dim:rgba(16,19,26,.64);
+  --line:rgba(16,19,26,.12); --line-strong:rgba(0,116,156,.4);
+  --cyan:#00749C; --cyan-bright:#005E80; --cyan-active:#005E80;
+  --live-green:#00749C; --live-green-bright:#005E80;
+  --gold:#9A6200; --gold-bright:#9A6200;
+  --g-line:rgba(16,19,26,.10); --g-line-cyan:rgba(0,116,156,.28);
+  --g-panel:#FFFFFF; --g-term:#EDF0F6; --g-read:#3A4150;
+  --bz-void:#F4F6FA; --bz-ink:#10131A; --bz-cyan:#00749C;
+  --bz-line:rgba(0,135,190,.28); --bz-surface:rgba(255,255,255,.88);
+  --ink-2:#5A6272;
+  /* RUN 3 · FINAL SKIN light twins. Without these the RUN 3 tokens stay at their
+     dark values and any token-driven component (the 3AM strip, the status rail,
+     the .cta pair) paints black-on-white when the toggle flips. Every value below
+     is MEASURED on the #F4F6FA canvas — lowest is green at 4.70:1. */
+  --canvas:#F4F6FA;    /* —                        */
+  --panel:#FFFFFF;     /* —                        */
+  --text:#10131A;      /* 17.17:1 ✓                */
+  --body-dim:#3A4150;  /*  9.46:1 ✓                */
+  --neutral:#5A6272;   /*  5.67:1 ✓                */
+  --green:#00749C;     /*  5.07:1 ✓  one accent    */
+  --amber:#8A5A00;     /*  5.48:1 ✓  cost of miss  */
+  --red:#C2182A;       /*  5.61:1 ✓  the miss      */
+  /* --cyan is already remapped to #00749C (4.88:1 ✓) above.
+     --paper / --paper-ink / --light-link do NOT flip: the paper document card is
+     a deliberate light surface in BOTH themes (it is Google's own words). */
+}
+
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live check, a call) is left alone. */
+.term .cursor{animation:none}
+
+/* ==== book/index.html <style> ==== */
+/* /book runs on the shared token stack (circulant + guide) so the theme
+     toggle in the shared header flips this page too. B2: no phone chassis,
+     themed dark shell (var(--e0)), correct min-height, no black void. */
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ background:var(--e0); }
+  body{
+    color:var(--ink); font-family:'Space Grotesk',system-ui,-apple-system,Segoe UI,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh; min-height:100dvh; overflow-x:hidden;
+    display:flex; flex-direction:column; overscroll-behavior-y:none; padding-bottom:0;
+  }
+  main{ flex:1; width:100%; max-width:1000px; margin:0 auto; padding:24px 16px 8px; position:relative; }
+  .lead{ text-align:center; margin:4px 0 18px; }
+  .lead h1{ font-size:clamp(24px,5.4vw,32px); font-weight:700; letter-spacing:-.02em; line-height:1.12; color:var(--ink); }
+  .lead p{ margin-top:10px; color:var(--ink-mute); font-size:15px; max-width:540px; margin-left:auto; margin-right:auto; }
+  .lead strong{ color:var(--ink); font-weight:600; }
+
+  .shell{
+    position:relative; border-radius:16px; overflow:hidden; background:var(--e1);
+    box-shadow:var(--e1-sh,0 18px 48px rgba(0,0,0,.5)); min-height:920px; height:auto;
+    border:1px solid var(--g-line-cyan,rgba(0,212,255,.22));
+  }
+  .shell iframe{ position:relative; display:block; width:100%; border:none; min-height:920px; height:auto; background:#FFFFFF; }
+  /* branded skeleton — dark panel + breathing cyan dot, gone the moment the iframe loads */
+  .cal-skel{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px;
+    background:var(--e1); color:var(--ink-mute); font-size:15px; transition:opacity .3s; }
+  .cal-skel.gone{ opacity:0; pointer-events:none; visibility:hidden; } /* leaves the a11y tree so SR stops reading "Loading" */
+  .hatch{ margin:0 auto 14px; }
+  @media(max-width:820px){ .shell{ min-height:100svh; } .shell iframe{ min-height:100svh; } }
+
+  /* Oct 1 2026 · Shane: "there's no way to get back to the home". Focus mode hides the menu, so the way home is said out loud. */
+  .home-back{ display:flex; align-items:center; gap:8px; width:max-content; min-height:44px; margin:0 auto 6px 0; padding:0 2px;
+    color:var(--text); font-size:15px; font-weight:600; text-decoration:none; }
+  .home-back:hover{ color:var(--cyan); }
+  .home-back:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; }
+  .alt{ text-align:center; color:var(--ink-mute); font-size:14px; margin:16px auto 0 0; max-width:520px; margin-left:auto; margin-right:auto; }
+  .alt a{ color:var(--cyan); font-weight:600; text-decoration:none; white-space:nowrap; }
+
+  @media(min-width:768px){ .shell,.shell iframe{ min-height:920px; } }
+
+  /* BOOK:CROP is retired (Dec 22 2026). The calendar widget no longer has a logo square
+     on top, so the old phone trim cut the calendar's own title, the picked day and its
+     Back control. The frame now shows whole at every width. This one line also undoes
+     the trim in a copy of book-energy-2027.css a returning phone may still hold. */
+  @media(max-width:767px){ html[data-brand] body .cal-frame [data-cal-shell] iframe#aCIv7rUnCGrysobt6Mlg_booking{ margin-top:0 !important; } }
+
+  /* BOOK:BAR (Dec 22 2026). Top-bar links on this page are 48px tall with an 8px gap.
+     The shared bar keeps its own sizes on every other page. */
+  .h27 :is(.h27-l,.h27-tel,.h27-bk){ min-height:48px; }
+  .h27 .h27-r{ gap:8px; }
+
+  /* BOOK:COVER (Dec 22 2026). The loading cover has one owner (the script above the
+     calendar frame). Once it is off, nothing in it keeps moving. If the calendar has
+     not shown, two plain buttons take its place and the box shrinks to fit them. */
+  .cal-skel.gone :is(.skel-line,.skel-cell,.skel-slot){ animation:none; }
+  @media(prefers-reduced-motion:reduce){ .cal-skel{ transition:none; } }
+  .cal-fb{ padding:16px; background:#FFFFFF; }
+  .cal-fb[hidden]{ display:none; }
+  .cal-fb .bk-btn + .bk-btn{ margin-top:10px; }
+  .cal-frame [data-cal-shell][data-cal-state="fallback"]{ min-height:0; }
+  .cal-frame [data-cal-shell][data-cal-state="fallback"] iframe{ position:absolute !important; left:0; top:0; visibility:hidden !important; pointer-events:none !important; }
+
+  /* BOOK:FOLD (Dec 13 2026) · compact head + pill row, calendar on screen 1 at 390x844 */
+  main{ padding-top:14px; }
+  .bk-head{ margin:0 0 10px; }
+  .bk-h{ display:flex; align-items:center; gap:10px; font-size:clamp(20px,5.2vw,28px); font-weight:700; letter-spacing:-.02em; line-height:1.15; color:#0A0A0F; }
+  .bk-orb{ flex:none; width:28px; height:28px; display:inline-block; border-radius:50%; background:radial-gradient(circle at 35% 30%,#F4F5F7,#A9AEB8 55%,#4B505A); }
+  .bk-orb .sg-orb{ display:block; width:28px; height:28px; }
+  .bk-meta{ display:flex; flex-wrap:wrap; gap:4px 8px; margin:6px 0 0 38px; font-size:15px; font-weight:600; color:#3A4150; }
+  .bk-meta i{ font-style:normal; color:#E63926; }
+  .scale-panel .scale-set{ padding:9px 10px 10px; }
+  .scale-panel .scale-set legend{ font-size:14px; margin-bottom:8px; }
+  .scale-panel .scale-set legend span{ font-weight:400; color:var(--ink-mute); }
+  .scale-panel .scale-opts{ grid-template-columns:repeat(3,1fr); gap:6px; clear:both; }
+  .scale-panel .scale-opt span{ min-height:44px; padding:5px 6px; font-size:13.5px; border-radius:999px; }
+  @media(min-width:700px){ .scale-panel .scale-opts{ grid-template-columns:repeat(3,1fr); } .scale-panel .scale-opt span{ font-size:15px; } }
+  .bk-after{ max-width:760px; margin:14px auto 0; }
+  /* BOOK:PRECAL (Dec 16 2026) · one strip above the calendar: size, website, how you found us, saved line */
+  .pre-cal{ display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:10px; border:1px solid var(--gx-line,rgba(0,212,255,.22)); border-radius:14px; background:var(--e1); }
+  .pre-cal .scale-set{ border:0; padding:0; background:none; margin:0; }
+  .pre-cal .scale-set legend{ margin-bottom:6px; }
+  .pre-cal .scale-opt span{ min-height:48px; }
+  .pre-cal .scale-site{ margin-top:0; font-size:14px; }
+  .pre-cal .scale-site input{ margin-top:4px; }
+  .found-h{ margin:0 0 6px; font-size:14px; font-weight:700; color:var(--ink); line-height:1.25; }
+  .found-h i,.pre-cal .scale-site i{ font-style:normal; font-weight:400; color:#3A4150; }
+  .found-opts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .found-opt{ min-height:48px; padding:5px 6px; border-radius:999px; border:2px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0);
+    color:var(--ink); font:inherit; font-size:13.5px; font-weight:600; line-height:1.2; cursor:pointer; transition:border-color .15s, background-color .15s; }
+  .found-opt:hover{ border-color:var(--cyan); }
+  .found-opt:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+  .found-opt[aria-pressed="true"],.pre-cal .scale-opt input:checked + span{ border-color:#A3190E; background:#A3190E; color:#FFFFFF; }
+  .pre-saved{ margin:0; min-height:20px; font-size:14px; font-weight:600; line-height:20px; color:#3A4150; text-align:center; }
+  .pre-saved.is-on{ color:#065F46; font-weight:700; }
+  @media(min-width:700px){
+    .pre-cal{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px 14px; padding:12px 14px; }
+    .pre-cal .found-us,.pre-cal .pre-saved{ grid-column:1 / -1; }
+    .found-opts{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .found-opt{ font-size:15px; }
+    .pre-cal .scale-site{ align-self:end; }
+  }
+  @media(prefers-reduced-motion:reduce){ .found-opt{ transition:none; } }
+  .bk-after .alt{ margin-top:12px; }
+  @media(max-width:820px){ body.focus .bprice{ display:none; } }
+
+  /* ======================================================================
+     RUN 3 · FOCUS MODE. /book has exactly one job. Every competing exit is
+     stripped back. BOX-021 (Shane, Dec 22 2026): the footer is two short lines
+     and nothing here links to another site.
+     ====================================================================== */
+
+  /* --- nav collapses to logo + the phone number --- */
+  body.focus .bnav-menu > .bnav-group,
+  body.focus .bnav-menu > .bnav-top,
+  body.focus .bnav-menu > .bnav-cta,
+  body.focus .bnav-burger,
+  body.focus .bcrumb{ display:none; }
+  body.focus .bnav-menu{ display:flex; align-items:center; justify-content:flex-end;
+    position:static; inset:auto; background:none; border:none; box-shadow:none;
+    padding:0; height:auto; min-width:0; overflow:visible; transform:none; visibility:visible; }
+  body.focus .bnav-tel{ display:inline-flex; flex:none; white-space:nowrap; }
+  /* at 390 the mobile nav sizes the tel at 18px and centres it, which overran
+     the bar once the burger was gone — clamp it so the number always fits */
+  @media(max-width:820px){
+    body.focus .bnav{ gap:8px; padding-left:14px; padding-right:14px; }
+    body.focus .bnav-brand{ min-width:0; font-size:14px; }
+    body.focus .bnav-tel{ justify-content:flex-end; min-height:44px; font-size:15px; padding:0 2px; }
+  }
+  @media(max-width:380px){
+    body.focus .bnav-brand span:not(.bdot){ display:none; }   /* mark only */
+  }
+
+  /* --- proof rail: what they are actually agreeing to, before the embed --- */
+  /* RUN 3.5 · the proof rail is glass — it is the last surface before the
+     calendar, so it gets the same physical treatment as the hero chips. */
+  .proof-rail{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    gap:10px 22px; margin:0 auto 14px; padding:11px 18px; max-width:640px;
+    background:var(--gx-fill); border:1px solid var(--gx-line); border-radius:14px;
+    -webkit-backdrop-filter:blur(var(--gx-blur)); backdrop-filter:blur(var(--gx-blur));
+    box-shadow:var(--gx-edge);
+    font-family:var(--g-mono); font-size:11.5px; letter-spacing:.14em; font-weight:600;
+    color:var(--neutral); text-transform:uppercase; }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .proof-rail{ background:var(--gx-solid); }
+  }
+  .proof-rail b{ color:var(--text); font-weight:700; }
+
+  /* --- branded skeleton, sized to the FINAL calendar so the swap is silent.
+         Neutral, not cyan: nothing is happening yet, and a pulsing accent on
+         a loading state reads as activity that does not exist. --- */
+  .cal-skel{ display:block; padding:0; background:var(--e1); }
+  .skel-head{ height:64px; border-bottom:1px solid var(--line,rgba(255,255,255,.08));
+    display:flex; align-items:center; gap:12px; padding:0 20px; }
+  .skel-line{ background:var(--neutral); opacity:.14; border-radius:3px; }
+  .skel-head .skel-line:first-child{ width:132px; height:13px; }
+  .skel-head .skel-line:last-child{ width:76px;  height:11px; }
+  .skel-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:10px; padding:22px 20px; }
+  .skel-cell{ height:38px; border-radius:6px; background:var(--neutral); opacity:.09; }
+  .skel-slots{ display:grid; gap:10px; padding:4px 20px 24px; }
+  .skel-slot{ height:44px; border-radius:8px; background:var(--neutral); opacity:.12; }
+  .skel-note{ font-family:var(--g-mono); font-size:11.5px; letter-spacing:.12em;
+    color:var(--neutral); text-align:center; padding:0 20px 22px; }
+  @media(prefers-reduced-motion:no-preference){
+    .skel-line,.skel-cell,.skel-slot{ animation:skel-settle 1.9s ease-in-out infinite; }
+    @keyframes skel-settle{ 0%,100%{ opacity:.09 } 50%{ opacity:.17 } }
+  }
+
+  /* --- trust line: one exit wording, same as /pricing (Dec 16 2026). --- */
+  .trust-line{ text-align:center; font-size:14px; color:var(--body-dim); margin:14px auto 0; max-width:520px; }
+  .trust-line b{ color:var(--text); font-weight:600; }
+
+  /* Oct 1 rev c: on the booking page, the "book" button in the sticky bar points at this page; hide it */
+  body.focus .bcallbar .bbook{ display:none; }
+
+  /* Dec 13 2026 · WHALE FILTER. One tap tells us the size of the phone
+     operation before a slot is picked; the pick rides into the calendar as
+     utm_term (scale-1 | whale-2-4 | whale-5plus) and the website as website=.
+     Nothing picked = the calendar loads exactly as before. */
+  .scale-panel{ max-width:760px; margin:0 auto 14px; }
+  .scale-set{ border:1px solid var(--gx-line,rgba(0,212,255,.22)); border-radius:14px; padding:14px 14px 12px;
+    background:var(--e1); min-width:0; }
+  .scale-set legend{ float:left; width:100%; font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--ink); line-height:1.25; }
+  .scale-help{ clear:both; margin:4px 0 10px; font-size:14px; color:var(--ink-mute); }
+  .scale-opts{ display:grid; grid-template-columns:1fr; gap:8px; }
+  @media(min-width:700px){ .scale-opts{ grid-template-columns:1fr 1fr 1.35fr; } }
+  .scale-opt{ position:relative; display:block; cursor:pointer; }
+  .scale-opt input{ position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none; }
+  .scale-opt span{ display:flex; align-items:center; justify-content:center; text-align:center; min-height:52px; height:100%;
+    padding:8px 12px; border-radius:12px; border:2px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0);
+    color:var(--ink); font-size:15px; font-weight:600; line-height:1.25; transition:border-color .15s, background-color .15s; }
+  .scale-opt:hover span{ border-color:var(--cyan); }
+  .scale-opt input:focus-visible + span{ outline:2px solid var(--cyan); outline-offset:2px; }
+  .scale-opt input:checked + span{ border-color:var(--cyan); background:var(--cyan); color:#0A0A0F; }
+  .scale-site{ display:block; margin-top:10px; font-size:14px; font-weight:600; color:var(--ink); }
+  .scale-site i{ font-style:normal; font-weight:400; color:var(--ink-mute); }
+  .scale-site input{ display:block; width:100%; margin-top:6px; min-height:48px; padding:0 14px; border-radius:10px;
+    border:1px solid var(--gx-line,rgba(0,212,255,.28)); background:var(--e0); color:var(--ink);
+    font:inherit; font-size:16px; font-weight:400; }
+  .scale-site input:focus-visible{ outline:2px solid var(--cyan); outline-offset:1px; }
+  @media(prefers-reduced-motion:reduce){ .scale-opt span{ transition:none; } }
+
+  /* BOX-021 (Shane, Dec 22 2026): the 2px framed calendar card lives in book-energy-2027.css. The loading cover is plain white under it. */
+  .shell{ background:#FFFFFF; border:0; box-shadow:none; }
+  .cal-skel{ background:#FFFFFF; color:#0A0D12; }
+  .cal-skel .skel-line,.cal-skel .skel-cell,.cal-skel .skel-slot{ background:#0A0D12; }
+  /* BOOK:COLOR-POP (Dec 16 2026). Brand top band, dark frame round the white calendar, solid active pills. Layout unchanged. */
+  html{ --bk-k:#090B0F; --bk-rule:#F0281D; --bk-ink:#FFFFFF; --bk-pill:#A3190E; --bk-pill-ink:#FFFFFF; --bk-rim:rgba(240,40,29,.6); }
+  html[data-bk-brand="aic"]{ --bk-k:#110E0B; --bk-rule:#F5A623; --bk-ink:#FAF6EE; --bk-pill:#F5A623; --bk-pill-ink:#110E0B; --bk-rim:rgba(245,166,35,.6); }
+  html[data-bk-brand="ai100x"]{ --bk-k:#071122; --bk-rule:#0052FF; --bk-ink:#F0F5FC; --bk-pill:#0043D1; --bk-pill-ink:#FFFFFF; --bk-rim:rgba(0,82,255,.75); }
+  .bk-head{ position:relative; margin:-14px 0 13px; padding:14px 0 13px; background:var(--bk-k); box-shadow:0 0 0 100vmax var(--bk-k); clip-path:inset(0 -100vmax -3px); }
+  .bk-head::after{ content:""; position:absolute; left:0; right:0; bottom:-3px; height:3px; background:var(--bk-rule); box-shadow:0 0 0 100vmax var(--bk-rule); clip-path:inset(0 -100vmax); }
+  .bk-head .bk-h{ color:var(--bk-ink); }
+  .bk-head .bk-meta{ display:inline-flex; gap:4px 8px; margin:8px 0 0 38px; padding:6px 14px; border-radius:999px; background:var(--bk-pill); color:var(--bk-pill-ink); font-weight:700; }
+  .bk-head .bk-meta i{ color:var(--bk-pill-ink); }
+  @media(max-width:420px){ .bk-head .bk-meta{ margin-left:0; font-size:14.5px; } }
+  @media(max-width:420px){.bk-head .bk-meta{border-radius:16px}.bk-head .bk-meta i{display:none}}
+  .found-opt[aria-pressed="true"],.pre-cal .scale-opt input:checked + span{ border-color:var(--bk-pill); background:var(--bk-pill); color:var(--bk-pill-ink); font-weight:700; }
+
+/* ==== assets/bridge.css ==== */
+/* ============================================================
+   THE BRIDGE — global nav · footer · breadcrumbs · call bar
+   Loaded on every indexable page AFTER the page's base stylesheet.
+   Tokens are bz-prefixed: --ink/--line/--void already mean different
+   things in funnel.css and circulant.css, and redefining them would
+   repaint every existing border and paper card on the site.
+   ============================================================ */
+:root{
+  --bz-void:#0A0A0F; --bz-ink:#EEF0F4; --bz-cyan:#00D4FF;
+  --bz-pulse:#00D4FF;  /* AVA PULSE — single hue. RUN 3 retired --bz-pulse-2 (violet)
+                          and --bz-pulse-3 (gold): they existed only to paint a
+                          multi-hue tail on the shared button ring (banned, § 3). */
+  --ink-2:#9499A3;               /* contrast floor — replaces every gray darker than this */
+  --bz-line:rgba(0,212,255,.16);
+  --bz-surface:rgba(14,15,22,.82);
+  --tap:44px;                    /* minimum touch target — law */
+  --ease-brand:cubic-bezier(.22,1,.36,1);
+  --ink-mute:#9499A3;            /* lifts circulant's #808088 to the floor */
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+:where(a,button,summary,input,[tabindex]):focus-visible{
+  outline:2px solid var(--bz-cyan); outline-offset:3px; border-radius:4px;
+}
+html{scroll-padding-top:84px}
+
+/* ---- Phase 4 · readability floor (bump only, never shrink) ---- */
+body{font-size:18px;line-height:1.65}
+@media(max-width:820px){body{font-size:19px;line-height:1.6}}
+
+/* ---- Phase 4 · ROI slider ergonomics ---- */
+input[type=range]{height:6px;border-radius:3px;accent-color:var(--bz-cyan)}
+
+/* ============================================================
+   SHARED THEME TOGGLE + LIGHT-TWIN TOKENS (Run 1.5 · B6)
+   bridge.css loads on every stamped page, so this is the ONE
+   site-wide light theme. Values are AA-safe and match guide.css's
+   homepage remap. Default (dark) is untouched — light only flips
+   under html[data-theme="light"], set by the shared toggle.
+   ============================================================ */
+.bs-theme{margin-left:8px;min-width:44px;min-height:44px;border-radius:10px;
+  border:1px solid var(--bz-line);background:transparent;color:var(--bz-ink);
+  cursor:pointer;font-size:17px;line-height:1;flex:none}
+.bs-theme:hover{border-color:var(--bz-cyan)}
+.bs-theme:focus-visible{outline:2px solid var(--bz-cyan);outline-offset:3px}
+/* group the toggle with the burger on the right (theme's auto pushes the pair;
+   drop the burger's own auto so they don't both grab free space = mid-bar float) */
+/* ONE RUN v1 (2026-11-02): the nav row needs ~1076px, so 821-1100 clipped the phone number (trade pages) or
+   scrolled the page sideways (homepage). The nav goes to the burger at 1100; footer, call bar and type stay at 820. */
+@media(max-width:1100px){.bs-theme{margin-left:auto}.bnav-burger{margin-left:8px}}
+
+html[data-theme="light"]{
+  /* CIRCULANT tokens (token-driven pages flip with these) */
+  --void:#F4F6FA; --void-raise:#FFFFFF; --ink:#10131A; --matter:#10131A;
+  --ink-mute:#5A6272; --dim:rgba(16,19,26,.64);
+  --cyan:#00749C; --cyan-bright:#005E80; --cyan-active:#005E80;
+  --live-green:#00749C; --live-green-bright:#005E80;
+  --gold:#9A6200; --gold-bright:#9A6200; --violet:#6355E6;
+  --line:rgba(16,19,26,.12); --line-strong:rgba(0,116,156,.4);
+  /* BRIDGE chrome tokens */
+  --bz-void:#F4F6FA; --bz-ink:#10131A; --bz-cyan:#00749C;
+  --bz-line:rgba(0,116,156,.28); --bz-surface:rgba(255,255,255,.88);
+  --ink-2:#5A6272;
+  --bz-pulse:#00A6CC;  /* deeper cyan — reads on paper */
+  /* RUN 3.5 · the RUN 3 FINAL SKIN twins. guide.css already carried these, but
+     guide.css only loads on the homepage and the guide family — the 40 city x
+     trade pages and the vertical hubs link bridge.css WITHOUT it, so on those
+     pages --canvas/--panel/--text/--body-dim/--neutral/--green/--amber/--red
+     all stayed at their DARK values when the toggle flipped. bridge.css is the
+     ONE site-wide light theme (see the header above), so they belong here.
+     Values are the measured ones from guide.css; lowest is green at 4.70:1. */
+  --canvas:#F4F6FA;    /* —                        */
+  --panel:#FFFFFF;     /* —                        */
+  --text:#10131A;      /* 17.17:1 ✓                */
+  --body-dim:#3A4150;  /*  9.46:1 ✓                */
+  --neutral:#5A6272;   /*  5.67:1 ✓                */
+  --green:#00749C;     /*  5.07:1 ✓  one accent    */
+  --status-booked:#0B7E56; /* 5.08:1 ✓ BOOKED only */
+  --amber:#8A5A00;     /*  5.48:1 ✓  cost of miss  */
+  --red:#C2182A;       /*  5.61:1 ✓  the miss      */
+  color-scheme:light;
+}
+html[data-theme="light"] body{background:var(--bz-void)}
+/* bridge chrome fixes for hardcoded colors under light */
+html[data-theme="light"] .bnav-tel:hover{color:#005E80}
+html[data-theme="light"] .bnav-drop{background:rgba(255,255,255,.98)}
+html[data-theme="light"] .bnav-drop a:hover{background:rgba(0,116,156,.08)}
+/* RUN 3 light twins for the rebuilt CTA chrome. The quiet pill's dark fill
+   (rgba(18,18,26,.72)) is a DARK-theme value — on paper it must become a white
+   pill with an ink label, or the label vanishes. Measured, not assumed:
+   ink on white pill 18.58:1 ✓ · white on the light-green fill 5.08:1 ✓
+   (ink on that same green is 3.66:1 — FAILS, so the label stays white). */
+html[data-theme="light"] .bfoot-action .bf-tel,
+html[data-theme="light"] .bcallbar .bcall{background:transparent;color:var(--bz-ink);border-color:rgba(16,19,26,.28)}
+html[data-theme="light"] .bfoot-action .bf-tel:hover,
+html[data-theme="light"] .bcallbar .bcall:hover{border-color:var(--bz-cyan);color:var(--bz-ink)}
+html[data-theme="light"] .bcallbar{background:#FFFFFF}
+/* AA: white label on the darkened light-theme green fill (#0B7E56) = 5.08:1.
+   Near-black on that same green is 3.66:1 and FAILS, so light stays white. */
+@supports not (backdrop-filter:blur(12px)){html[data-theme="light"] .bnav{background:rgba(255,255,255,.97)}}
+@media(max-width:1100px){html[data-theme="light"] .bnav,html[data-theme="light"] .bnav-menu{background:rgba(244,246,250,.98)}}
+input[type=range]::-webkit-slider-thumb{width:32px!important;height:32px!important;border-radius:50%;
+  background:var(--bz-cyan);border:2px solid var(--bz-void);-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:32px!important;height:32px!important;border-radius:50%;
+  background:var(--bz-cyan);border:2px solid var(--bz-void);cursor:pointer}
+.roi-slider,.slider-block,.calc-row{touch-action:pan-y}
+
+/* ---- Phase 4 · motion pack (scroll reveal — class added by bridge.js only) ---- */
+.brv{opacity:0;transform:translateY(24px)}
+.brv-in{opacity:1;transform:none;transition:opacity .6s var(--ease-brand),transform .6s var(--ease-brand)}
+@media (prefers-reduced-motion: reduce){.brv{opacity:1;transform:none}}
+
+/* ============================ NAV ============================ */
+.bnav{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:14px;
+  padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right));
+  min-height:64px;background:var(--bz-surface);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--bz-line)}
+@supports not (backdrop-filter:blur(12px)){.bnav{background:rgba(14,15,22,.97)}}
+.bnav a,.bnav button{font-family:inherit;text-decoration:none}
+.bnav-brand{display:inline-flex;align-items:center;gap:10px;color:var(--bz-ink);
+  font-weight:700;font-size:14.5px;letter-spacing:.14em;min-height:var(--tap);white-space:nowrap}
+/* brand dot: flat, no glow, no pulse (Dec 2026). The nav no longer carries it; the footer mark does. */
+.bdot{width:8px;height:8px;border-radius:50%;background:var(--bz-cyan);flex:none}
+.bnav-burger{display:none;margin-left:auto;min-width:48px;min-height:48px;background:transparent;
+  border:1px solid var(--bz-line);border-radius:10px;color:var(--bz-ink);
+  font-weight:700;font-size:12px;letter-spacing:.12em;cursor:pointer;padding:0 14px}
+.bnav-menu{display:flex;align-items:center;gap:4px;margin-left:auto}
+.bnav-top{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 14px;
+  background:transparent;border:none;border-radius:10px;color:var(--bz-ink);
+  font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.bnav-top:hover{color:var(--bz-cyan)}
+.bnav-group{position:relative}
+.bnav-group>.bnav-top::after{content:"▾";font-size:11px;opacity:.7}
+.bnav-drop{position:absolute;top:calc(100% + 6px);left:0;min-width:290px;display:none;
+  flex-direction:column;padding:8px;background:rgba(14,15,22,.97);
+  border:1px solid var(--bz-line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.bnav-group.open>.bnav-drop{display:flex}
+@media(min-width:1101px){.bnav-group:focus-within>.bnav-drop{display:flex}}
+.bnav-drop a{display:flex;align-items:center;min-height:var(--tap);padding:0 14px;border-radius:9px;
+  color:var(--bz-ink);font-size:14.5px;font-weight:500}
+.bnav-drop a:hover{background:rgba(0,212,255,.1);color:var(--bz-cyan)}
+/* RUN 3: the nav CTA is QUIET. It shares the first viewport with every page's
+   hero, and the hero owns the one solid green. A filled button here was the
+   second-loudest thing on every page while saying nothing green means. */
+.bnav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);
+  padding:0 18px;margin-left:8px;border-radius:0;
+  background:var(--bz-cyan);color:var(--bz-void);border:1px solid var(--bz-cyan);
+  font-weight:700;font-size:14.5px;white-space:nowrap;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.bnav-cta:hover{background:var(--bz-ink);border-color:var(--bz-ink);color:var(--bz-void)}
+.bnav-tel{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 12px;
+  color:var(--bz-cyan);font-weight:700;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bnav-tel:hover{color:#5ee6ff}
+/* RUN 7-CODE: raised 1120 -> 1200. The canonical CTA "Book the AVA strategy call"
+   is 32px wider than the old "Book a 30-minute call", so the full-width nav row
+   needs ~1170px. At the old breakpoint, 1121-1170 pushed the phone number off
+   the right edge. Measured, not guessed. */
+@media(max-width:1200px){.bnav-top{padding:0 10px;font-size:14px}.bnav-cta{padding:0 13px;font-size:13.5px}}
+@media(max-width:1100px){
+  /* B1 ROOT FIX: backdrop-filter on .bnav made it the containing block for its
+     fixed child menu, trapping the overlay inside the 60px nav bar (so it never
+     covered the screen and outside-taps hit the page/iframe behind it). Drop the
+     filter on mobile so the fixed menu resolves against the viewport = full height. */
+  .bnav{min-height:60px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,10,15,.96)}
+  .bnav-burger{display:inline-flex;align-items:center;justify-content:center;margin-left:8px}  /* ONE RUN v1: the base rule's margin-left:auto came later and won, floating the theme toggle mid-bar */
+  .bnav-menu{display:none;position:fixed;inset:60px 0 0 0;z-index:899;margin:0;
+    flex-direction:column;align-items:stretch;gap:2px;padding:18px 20px 40px;overflow-y:auto;
+    background:rgba(10,10,15,.98)}
+  .bnav-menu.open{display:flex}
+  .bnav-group{position:static}
+  .bnav-top{width:100%;justify-content:space-between;min-height:52px;font-size:19px;padding:0 6px}
+  .bnav-drop{position:static;display:none;min-width:0;border:none;box-shadow:none;
+    background:transparent;padding:0 0 8px 14px}
+  .bnav-group.open>.bnav-drop{display:flex}
+  .bnav-drop a{min-height:48px;font-size:16.5px}
+  .bnav-cta{margin:14px 6px 4px;min-height:54px;font-size:17px}
+  .bnav-tel{justify-content:center;min-height:52px;font-size:18px}
+}
+
+/* ========================= BREADCRUMBS ========================= */
+.bcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;
+  padding:12px max(20px,env(safe-area-inset-left));max-width:1160px;margin:0 auto;
+  font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13.5px;color:var(--ink-2)}
+.bcrumb a{display:inline-flex;align-items:center;min-height:32px;padding:0 3px;
+  color:var(--ink-2);text-decoration:none}
+.bcrumb a:hover,.bcrumb a:focus-visible{color:var(--bz-cyan)}
+.bcrumb .bc-sep{opacity:.5}
+.bcrumb .bc-here{color:var(--bz-ink)}
+
+/* =========================== FOOTER =========================== */
+.bfoot{border-top:1px solid var(--bz-line);background:var(--bz-void);color:var(--ink-2);
+  padding:56px 0 28px;font-size:14.5px;line-height:1.6}
+.bfoot *{box-sizing:border-box}
+.bfoot-wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.bfoot-grid{display:grid;grid-template-columns:1.3fr repeat(5,1fr);gap:28px 22px}
+@media(max-width:1120px){.bfoot-grid{grid-template-columns:repeat(3,1fr)}}
+.bfoot-brand{display:flex;flex-direction:column;gap:10px}
+.bfoot-brand .bmark{display:inline-flex;align-items:center;gap:9px;color:var(--bz-ink);
+  font-weight:700;letter-spacing:.12em;font-size:13.5px}
+.bfoot-tag{max-width:30ch}
+.bfoot-built{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.bfoot-col summary,.bfoot-head{list-style:none;font-weight:700;font-size:12.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--bz-ink);margin:0 0 10px}
+.bfoot-col summary::-webkit-details-marker{display:none}
+.bfoot-col summary::after{content:"";margin-left:8px}
+.bfoot-items{display:flex;flex-direction:column;gap:2px}
+.bfoot-items a{display:inline-flex;align-items:center;min-height:36px;color:var(--ink-2);
+  text-decoration:none;font-size:14px}
+.bfoot-items a:hover,.bfoot-items a:focus-visible{color:var(--bz-cyan)}
+.bfoot-sub{font-weight:600;color:var(--bz-ink);font-size:13px;margin:10px 0 2px}
+.bfoot-sub:first-child{margin-top:0}
+
+/* ============================================================
+   RUN 3 · FOOTER SUPPRESSION
+   ------------------------------------------------------------
+   The footer carries 40+ links and every one of them stays in
+   the DOM — this is a crawl spine and nothing is removed. What
+   changes is its VOLUME: it was competing with the page for
+   attention at full text colour and full scale. Now it reads as
+   what it is — a directory you go to when you want it.
+   Group headings keep the hierarchy; the links go neutral and
+   drop a size. On mobile the groups collapse behind their own
+   <summary> disclosure, which the markup already supports.
+   ============================================================ */
+.bfoot-items a{color:var(--neutral);font-size:13.5px}
+.bfoot-items a:hover,.bfoot-items a:focus-visible{color:var(--bz-cyan)}
+.bfoot-col>summary{color:var(--bz-ink);font-size:12px;letter-spacing:.14em}
+.bfoot-sub{color:var(--neutral);font-size:12px;letter-spacing:.06em}
+.bfoot-tag,.bfoot-built,.bfoot-legal{color:var(--neutral)}
+.bfoot-action{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;
+  margin-top:40px;padding-top:26px;border-top:1px solid var(--bz-line)}
+/* RUN 3: the footer action row IS the footer viewport's one green moment.
+   .bf-book = the solid green .cta. .bf-tel = quiet. The sticky mobile callbar
+   hides at the footer intersection so it can never add a second green. */
+.bfoot-action a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;
+  padding:0 24px;border-radius:0;font-weight:700;font-size:16px;text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.bfoot-action .bf-tel{background:transparent;color:var(--bz-ink);border:1px solid rgba(238,240,244,.28)}
+.bfoot-action .bf-tel:hover{border-color:var(--bz-cyan);color:var(--bz-ink)}
+.bfoot-action .bf-book{background:var(--bz-cyan);color:var(--bz-void);border:1px solid var(--bz-cyan)}
+.bfoot-action .bf-book:hover{background:var(--bz-ink);border-color:var(--bz-ink);color:var(--bz-void)}
+.bfoot-action a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+/* Dec 11 2026: the "Areas we serve" row (five Wisconsin city hubs) and the name, city and phone line. */
+.bfoot-areas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 24px;
+  margin-top:40px;padding-top:24px;border-top:1px solid var(--bz-line)}
+.bfoot-areas-h{flex:0 0 100%;text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--bz-ink);margin:0 0 4px}
+.bfoot-areas a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);
+  font-size:15px;text-decoration:none;transition:color .15s ease}
+.bfoot-areas a:hover{color:var(--bz-cyan)}
+.bfoot-areas a:focus-visible,.bfoot-nap a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.bfoot-areas + .bfoot-action{margin-top:24px}
+.bfoot-nap{margin-top:26px;text-align:center;font-size:14px;color:var(--bz-ink)}
+.bfoot-nap a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.bfoot-nap + .bfoot-legal{margin-top:4px}
+.bfoot-legal{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-2)}
+.bfoot .fam{margin:10px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--neutral)}
+@media(max-width:820px){
+  .bfoot{padding:40px 0 24px}
+  .bfoot-grid{grid-template-columns:1fr;gap:6px}
+  .bfoot-brand{margin-bottom:14px}
+  .bfoot-col{border-bottom:1px solid rgba(238,240,244,.08)}
+  .bfoot-col summary{display:flex;align-items:center;justify-content:space-between;
+    min-height:48px;margin:0;cursor:pointer}
+  .bfoot-col summary::after{content:"+";color:var(--bz-cyan);font-size:18px}
+  .bfoot-col[open] summary::after{content:"–"}
+  .bfoot-col .bfoot-items{padding-bottom:12px}
+  .bfoot-items a{min-height:44px}
+}
+
+/* ========================= CALL BAR ========================= */
+.bcallbar{display:none}
+@media(max-width:820px){
+  .bcallbar{position:fixed;left:0;right:0;bottom:0;z-index:880;display:flex;gap:10px;
+    height:calc(60px + env(safe-area-inset-bottom));padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:#0B0C12;border-top:1px solid var(--bz-line);
+    transform:translateY(110%);transition:transform .3s var(--ease-brand)}
+  .bcallbar.show{transform:translateY(0)}
+  /* RUN 3: the sticky bar is CHROME, not the page's primary action — it floats
+     over whatever viewport you're in, so a green here would double every page's
+     one green. Both buttons are quiet; green hover border says "next step". */
+  .bcallbar a{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;
+    border-radius:0;font-weight:700;font-size:13.5px;text-decoration:none;letter-spacing:0;white-space:nowrap;
+    border:1px solid rgba(238,240,244,.28);transition:background-color .15s ease,border-color .15s ease}
+  .bcallbar .bcall{flex:0 0 auto;background:transparent;color:var(--bz-ink)}
+  .bcallbar .bbook{flex:1 1 auto;min-width:0;background:var(--bz-cyan);color:var(--bz-void);border-color:var(--bz-cyan)}
+  body.bcallbar-on{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+
+/* Dec 2026: the traveling ring (.ava-lap) and the soft halo were removed. .ava-pulse stays in the
+   markup as a plain class so nothing else has to change; it paints nothing. */
+
+/* ============ 2028 VISUAL PACK (Phase 4B — site-wide) ============ */
+/* 4B.3 — unified card treatment */
+.card{background:#0E0F16;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:18px;
+  transition:transform .22s var(--ease-brand),border-color .22s var(--ease-brand),box-shadow .22s var(--ease-brand)}
+@media(hover:hover){
+  .card:hover{transform:translateY(-3px);border-color:rgba(0,212,255,.35);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+}
+/* align the legacy dark card families to the same hover physics (paper pricing cards untouched) */
+@media(hover:hover){
+  .job:hover,.stat-card:hover,.ba-card:hover,.step:hover,.faq-item:hover,.cross-link-card:hover,
+  .pain-row:hover,.contact-block:hover,.meta-block:hover{
+    transform:translateY(-3px);border-color:rgba(0,212,255,.35);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+  .job,.stat-card,.ba-card,.step,.faq-item,.cross-link-card,.pain-row,.contact-block,.meta-block{
+    transition:transform .22s var(--ease-brand),border-color .22s var(--ease-brand),box-shadow .22s var(--ease-brand)}
+}
+
+/* 4B.4 — one button system (canonical classes; legacy classes are visually aliased)
+   RUN 3.5 · PHYSICS. This block loads AFTER styles.css, so it is what actually
+   renders .btn-primary on every stamped page — and it hovered with
+   `scale(1.02)` plus `0 0 24px rgba(0,212,255,.25)`, an OUTER glow on a CTA.
+   That is the elevation cue the button recipe bans. The gesture is now the
+   canonical one: a 2px LIFT and an inner cyan light, .25s ease, with an active
+   press. The FILL is deliberately unchanged — recolouring ~60 pages' primary
+   action is a semantic decision, not a physics fix. */
+/* RUN 4 RIDER — CTA FILL RULING (architect-approved). The primary action is
+   GREEN sitewide; cyan drops back to secondary/accent.
+   LABEL COLOUR IS PER-THEME AND IT HAS TO BE. The ruling cites white at 5.08:1,
+   which is white on the LIGHT-theme green (#0B7E56) — correct, and the light
+   override further down already sets it. On the DARK-theme green (#2EE6A8)
+   white measures 1.62:1, which is unreadable, so dark keeps --canvas at
+   12.23:1. Same ruling, both themes AA. */
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:var(--tap);
+  padding:0 20px;border-radius:0;border:1px solid var(--bz-cyan);background:var(--bz-cyan);color:var(--bz-void);
+  font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn-primary:hover{background:var(--bz-ink);border-color:var(--bz-ink);color:var(--bz-void)}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:var(--tap);
+  padding:0 20px;border-radius:0;color:var(--bz-ink);background:transparent;
+  border:1px solid rgba(238,240,244,.28);
+  font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn-ghost:hover{border-color:var(--bz-cyan)}
+html[data-theme="light"] .btn-ghost{border-color:rgba(16,19,26,.28)}
+@media(prefers-reduced-motion:reduce){
+  .btn-primary,.btn-ghost{transition:none}
+}
+/* legacy circulant buttons take the same look */
+.btn-outline,.btn-secondary,.contact-cta-btn{border-radius:0}
+.btn-outline:hover,.contact-cta-btn:hover{border-color:var(--bz-cyan)}
+
+/* 4B.6 — section dividers: hairline + centered cyan dot */
+.section-divider{position:relative;height:1px;background:rgba(0,212,255,.10);border:none;overflow:visible}
+.section-divider::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;
+  transform:translate(-50%,-50%);border-radius:50%;background:var(--bz-cyan);
+  box-shadow:0 0 8px rgba(0,212,255,.5)}
+
+/* ============ PRICE STRIP (Dec 2026) — one line under the nav on every stamped page ============ */
+.bprice{background:#0A0A0F;border-bottom:1px solid var(--bz-line);color:#A9AEBD;font-size:13.5px;line-height:1.35;letter-spacing:.01em;text-align:center}
+.bprice-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;margin:0;padding:10px 16px 0}
+.bprice-line b{color:#EEF0F4;font-weight:600}
+.bprice-line i{font-style:normal;color:#5B6072}
+.bprice-more summary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;
+  list-style:none;cursor:pointer;color:var(--bz-cyan);font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bprice-more summary::-webkit-details-marker{display:none}
+.bprice-more summary::after{content:"+";font-weight:400;font-size:16px;line-height:1;text-decoration:none;display:inline-block}
+.bprice-more[open] summary::after{content:"\2212"}
+.bprice-more summary:focus-visible{outline:2px solid var(--bz-cyan);outline-offset:-3px}
+.bprice-body{max-width:1080px;margin:0 auto;padding:0 16px 14px;text-align:left}
+.bprice-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--bz-line);border:1px solid var(--bz-line)}
+.bprice-cards li{background:#0A0A0F;padding:12px 14px;font-size:14px;line-height:1.4;color:#C9CDD8;min-width:0}
+.bprice-cards b{display:block;color:#EEF0F4;font-weight:600;font-size:14.5px;margin-bottom:2px}
+.bprice-body a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--bz-cyan);font-size:15px;font-weight:600}
+@media(max-width:820px){.bprice-cards{grid-template-columns:1fr}.bprice-cards li{padding:9px 12px;font-size:13.5px}.bprice-cards b{display:inline;margin:0 6px 0 0;font-size:13.5px}}
+html[data-theme="light"] .bprice{background:#FFFFFF;color:#4A5060}
+html[data-theme="light"] .bprice-line b,html[data-theme="light"] .bprice-cards b{color:#14161C}
+html[data-theme="light"] .bprice-cards li{background:#FFFFFF;color:#3A4050}
+html[data-theme="light"] .bprice-more summary,html[data-theme="light"] .bprice-body a{color:#14161C}
+@media(max-width:520px){.bprice-line{font-size:13px}.bprice-line b{flex-basis:100%}.bprice-line b+i{display:none}}
+
+/* ============================================================
+   Dec 18 2026 · 2027 subpage header (h27) + one offer band (o27).
+   Replaces the old MENU pill, the $497 top drawer and the sticky
+   twin-button phone bar on every stamped subpage. Same header as
+   the 2027 homepages: borderless white bar, brand + LIVE 24/7 on
+   the left, phone and an ink Book Call pill on the right. It slides
+   away on scroll down and back on scroll up (bridge.js).
+   Contrast on #FFFFFF: ink #090A0D 19.9:1 · muted #475467 7.4:1.
+   ============================================================ */
+.h27{position:sticky;top:0;z-index:950;background:#FFFFFF;border:0;box-shadow:none;transform:translateY(0);transition:transform 220ms cubic-bezier(0.22,1,0.36,1);font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.h27.is-hid{transform:translateY(-100%)}
+.h27.is-line{box-shadow:0 1px 0 #E3E3DE}
+.h27-w{max-width:1280px;margin:0 auto;height:54px;padding:0 max(12px,env(safe-area-inset-left)) 0 max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h27 a{text-decoration:none}
+.h27-l{min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;color:#090A0D}
+.h27-mark{font-weight:700;font-size:12.5px;letter-spacing:.05em;color:#090A0D;white-space:nowrap}
+.h27-live{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#475467;white-space:nowrap}
+.h27-dot{width:8px;height:8px;border-radius:50%;background:#E63926;flex:none}
+.h27-r{display:flex;align-items:center;gap:6px;flex:none}
+.h27-tel{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;font-weight:700;color:#090A0D;white-space:nowrap;font-variant-numeric:tabular-nums}
+.h27-tel:hover{text-decoration:underline;text-underline-offset:4px}
+.h27-bk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:#090A0D;color:#FFFFFF;font-weight:700;font-size:13.5px;white-space:nowrap}
+.h27-bk:hover{background:#2A2D36;color:#FFFFFF}
+.h27 a:focus-visible{outline:2px solid #1D4ED8;outline-offset:3px;border-radius:8px}
+@media (max-width:374px){.h27-w{gap:4px;padding:0 8px}.h27-mark{font-size:11px;letter-spacing:.03em}.h27-live{font-size:10.5px}.h27-tel{font-size:12.5px;padding:0 2px}.h27-bk{padding:0 10px;font-size:12px}}
+@media (min-width:821px){.h27-w{height:64px;padding:0 32px}.h27-l{flex-direction:row;align-items:center;gap:14px}.h27-mark{font-size:14px}.h27-live{font-size:12.5px}.h27-tel{font-size:16px;padding:0 10px}.h27-bk{font-size:15px;padding:0 20px;min-height:46px}}
+@media (prefers-reduced-motion:reduce){.h27{transition:none}}
+html[data-t27] .bcrumb{margin-top:0}
+
+/* one offer band, just above the footer */
+.o27{background:#F2F2EE;border-top:1px solid #E3E3DE;padding:48px 16px;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.o27-c{max-width:760px;margin:0 auto;padding:32px 22px;background:#090B0F;border:1px solid #F0281D;border-radius:14px;color:#E5E7EB;text-align:center}
+.o27 .o27-c .o27-k{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#CBD5E1}
+.o27 .o27-c .o27-h{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.03em;color:#FFFFFF}
+.o27 .o27-c .o27-p{margin:14px auto 0;max-width:34em;font-size:16px;line-height:1.55;color:#E5E7EB}
+.o27-l{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.o27-l li{padding:7px 12px;border:1px solid #3A3F4B;border-radius:999px;font-size:14px;color:#F8FAFC}
+.o27-b{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.o27-b a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none}
+.o27-b .o27-go{background:#FFFFFF;color:#090A0D}
+.o27-b .o27-go:hover{background:#E5E7EB}
+.o27-b .o27-tel{border:1.5px solid #6B7385;color:#FFFFFF}
+.o27-b .o27-tel:hover{background:#FFFFFF;color:#090A0D}
+.o27 a:focus-visible{outline:2px solid #93C5FD;outline-offset:3px}
+.o27 .o27-c .o27-s{margin:16px 0 0;font-size:14px;color:#CBD5E1}
+@media (min-width:821px){.o27{padding:72px 32px}.o27-c{padding:44px 40px}}
+
+/* ==== css/theme-2027.css ==== */
+/* theme-2027.css · one stylesheet, one URL, every screen.
+   Full-bleed hard-split color bands. No blur, no haze, no shadows.
+   Brand is set on <html data-brand="ava|ai100x">. Same HTML at every width.
+   Fonts: the page declares @font-face for "Geist" and "JetBrains Mono" (paths differ per host). */
+
+:root{
+  --day:#F8F9FA; --card:#FFFFFF; --tint:#F2F2EE; --obs:#090A0D; --obs-2:#14161C; --obs-rule:#262A33;
+  --acc:#E63926; --acc-ink:#FFFFFF; --acc-quiet:#FCEAE7;
+  --ink:#090A0D; --body:#344054; --muted:#475467; --rule:#E2E4E8; --ctl:#8A94A6;
+  --on-dark:#F8FAFC; --on-dark-2:#CBD5E1;
+  --ok:#16A34A; --ok-bg:#ECFDF5; --ok-ink:#065F46;
+  --focus:#1D4ED8;
+  --r-card:14px; --r-tile:8px; --r-pill:999px; --tap:48px;
+  --max:1240px; --pad:20px; --band:52px;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html[data-brand="ava"]{--day:#F8F9FA;--tint:#F2F2EE;--obs:#090A0D;--obs-2:#14161C;--obs-rule:#262A33;--acc:#E63926;--acc-quiet:#FCEAE7;--rule:#E3E3DE}
+html[data-brand="ai100x"]{--day:#F4F6FA;--tint:#E8EEF7;--obs:#0A0D14;--obs-2:#131824;--obs-rule:#232B3B;--acc:#0052FF;--acc-quiet:#E5EDFF;--ink:#0A0D14;--rule:#D9E0EC}
+@media (min-width:1024px){:root{--pad:40px;--band:104px}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+body.t27{margin:0;background:var(--day);color:var(--body);font-family:var(--sans);font-size:17px;line-height:1.52;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.t27 h1,.t27 h2,.t27 h3,.t27 p,.t27 ul,.t27 ol,.t27 dl,.t27 dd,.t27 figure,.t27 fieldset{margin:0;padding:0}
+.t27 fieldset{border:0;min-width:0}
+.t27 ul,.t27 ol{list-style:none}
+.t27 a{color:inherit}
+.t27 button,.t27 input{font:inherit;color:inherit}
+.t27 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.t27 .on-dark :focus-visible,.t27 .on-acc :focus-visible{outline-color:#FFFFFF}
+.t27 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t27 .skip{position:absolute;left:var(--pad);top:-80px;z-index:50;background:var(--ink);color:#fff;padding:12px 16px;border-radius:var(--r-tile)}
+.t27 .skip:focus{top:8px}
+
+/* ---------- type ---------- */
+.t27 h1,.t27 h2,.t27 h3{color:var(--ink);font-weight:600;text-wrap:balance}
+.t27 h1{font-size:clamp(36px,5.2vw,72px);line-height:1.04;letter-spacing:-.035em}
+.t27 h2{font-size:clamp(28px,3.5vw,46px);line-height:1.08;letter-spacing:-.028em}
+.t27 h3{font-size:clamp(19px,2vw,23px);line-height:1.22;letter-spacing:-.015em}
+.t27 .lead{font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:60ch;text-wrap:pretty}
+.t27 .on-dark{color:var(--on-dark-2)}
+.t27 .on-dark h1,.t27 .on-dark h2,.t27 .on-dark h3{color:var(--on-dark)}
+.t27 .mono{font-family:var(--mono);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.t27 .eye{display:inline-flex;align-items:center;gap:10px;font-size:13px;line-height:1.3;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.t27 .on-dark .eye{color:var(--on-dark-2)}
+.t27 .live-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+body.t27.motion-ok .live-dot{animation:t27-pulse 1.8s ease-in-out infinite}
+@keyframes t27-pulse{50%{opacity:.35}}
+
+/* ---------- bands: full-bleed, hard cut ---------- */
+.t27 .band{width:100%;padding:var(--band) 0;position:relative}
+.t27 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.t27 .b-day{background:var(--day)}
+.t27 .b-white{background:var(--card)}
+.t27 .b-tint{background:var(--tint)}
+.t27 .b-obs{background:var(--obs)}
+.t27 .b-acc{background:var(--acc)}
+.t27 .b-rule-top{border-top:1px solid var(--rule)}
+.t27 .head{display:grid;gap:16px;margin-bottom:36px;max-width:820px}
+@media (min-width:1024px){.t27 .head{margin-bottom:56px;gap:20px}}
+
+/* ---------- buttons ---------- */
+.t27 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:var(--tap);padding:13px 24px;border-radius:var(--r-pill);border:1.5px solid var(--ink);font-size:16px;line-height:1.2;font-weight:600;text-decoration:none;text-align:center;cursor:pointer;transition:background-color .16s,color .16s,border-color .16s}
+.t27 .btn.pri{background:var(--ink);color:#fff}
+.t27 .btn.pri:hover{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+html[data-brand="ava"] .t27 .btn.pri:hover{background:#2A2D36;border-color:#2A2D36;color:#fff}
+.t27 .btn.sec{background:transparent;color:var(--ink)}
+.t27 .btn.sec:hover{background:var(--ink);color:#fff}
+.t27 .on-dark .btn.pri{background:#fff;color:var(--ink);border-color:#fff}
+.t27 .on-dark .btn.pri:hover{background:var(--on-dark-2);border-color:var(--on-dark-2);color:var(--ink)}
+.t27 .on-dark .btn.sec{color:var(--on-dark);border-color:#6B7385}
+.t27 .on-dark .btn.sec:hover{background:#fff;color:var(--ink);border-color:#fff}
+.t27 .on-acc .btn.pri{background:#fff;color:var(--ink);border-color:#fff}
+.t27 .on-acc .btn.pri:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.t27 .on-acc .btn.sec{background:var(--ink);color:#fff;border-color:var(--ink)}
+.t27 .on-acc .btn.sec:hover{background:#fff;color:var(--ink);border-color:#fff}
+.t27 .btn[aria-disabled="true"]{background:#E4E7EC;border-color:#E4E7EC;color:#475467;cursor:not-allowed}
+.t27 .cta{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:767px){.t27 .cta .btn{width:100%}}
+
+/* ---------- nav ---------- */
+.t27 .nav{position:sticky;top:0;z-index:30;background:var(--day);border-bottom:1px solid var(--rule)}
+.t27 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.t27 .brand{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink);white-space:nowrap;min-height:var(--tap);display:inline-flex;align-items:center}
+.t27 .brand i{font-style:normal;color:var(--acc)}
+.t27 .nav nav{display:flex;align-items:center;gap:4px}
+.t27 .nav nav a:not(.btn){display:none;font-size:15px;font-weight:500;color:var(--body);text-decoration:none;padding:14px 12px}
+.t27 .nav nav a:not(.btn):hover{color:var(--ink)}
+.t27 .nav .btn{min-height:44px;padding:10px 18px;font-size:15px;white-space:nowrap}
+@media (max-width:420px){.t27 .nav .btn{padding:10px 14px;font-size:14px}}
+@media (min-width:1024px){.t27 .nav nav a:not(.btn){display:inline-block}.t27 .nav nav{gap:8px}}
+
+/* ---------- band 1 · hero + Everything Box ---------- */
+.t27 .hero{padding-top:36px;padding-bottom:var(--band)}
+@media (min-width:1024px){.t27 .hero{padding-top:72px}}
+.t27 .hero-top{display:grid;gap:18px}
+.t27 .hero h1{max-width:17ch}
+.t27 .hero .lead{color:var(--body)}
+@media (min-width:1024px){
+  .t27 .hero-top{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:22px;align-items:end}
+  .t27 .hero-top>.eye{grid-column:1/-1}
+  .t27 .hero-top>h1{grid-column:1/-1;max-width:21ch}
+  .t27 .hero-top>.lead{grid-column:1/9;font-size:19px}
+}
+.t27 .warm{display:none;margin-top:18px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--card);font-size:15px;font-weight:500;color:var(--ink)}
+.t27 .warm.on{display:block}
+
+.t27 .eb{margin-top:28px;background:var(--card);border:1.5px solid var(--ctl);border-top:4px solid var(--acc);border-radius:var(--r-card);padding:16px}
+@media (min-width:1024px){.t27 .eb{margin-top:44px;padding:28px;max-width:900px}}
+.t27 .eb-row{display:flex;gap:10px}
+.t27 .eb-row input{flex:1;min-width:0;min-height:56px;padding:14px 16px;border:1.5px solid var(--ctl);border-radius:var(--r-tile);background:#fff;font-size:17px;color:var(--ink)}
+.t27 .eb-row input::placeholder{color:#5D6B82;opacity:1}
+.t27 .eb-row input:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.t27 .eb-row .btn{min-height:56px;padding:14px 26px}
+.t27 .eb-modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.t27 .chip{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:10px 16px;border:1.5px solid var(--ctl);border-radius:var(--r-pill);background:#fff;font-size:15px;line-height:1.2;font-weight:500;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .16s,border-color .16s,color .16s}
+.t27 .chip:hover{border-color:var(--ink)}
+.t27 .chip[aria-pressed="true"],.t27 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.t27 .chip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.t27 select.chip{appearance:none;-webkit-appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23090A0D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center/12px no-repeat}
+.t27 .eb-label{display:block;margin:20px 0 10px;font-size:14px;font-weight:600;color:var(--muted)}
+.t27 .eb-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.t27 .eb-pills::-webkit-scrollbar{display:none}
+.t27 .eb-pills .chip{max-width:100%;white-space:normal;text-align:left}
+@media (min-width:1024px){.t27 .eb-pills{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+.t27 .eb fieldset{margin:20px 0 0;padding:0;border:0;min-width:0}
+.t27 .eb fieldset legend.eb-label{margin:0;padding:0 0 10px}
+.t27 .pains{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:640px){.t27 .pains{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.t27 .pains{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.t27 .pain{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:10px 14px;border:1.5px solid var(--rule);border-radius:var(--r-tile);background:var(--day);font-size:15px;line-height:1.3;font-weight:500;color:var(--ink);cursor:pointer}
+.t27 .pain:hover{border-color:var(--ctl)}
+.t27 .pain input{position:absolute;opacity:0;width:1px;height:1px}
+.t27 .pain .bx{flex:none;width:22px;height:22px;border:1.5px solid var(--ctl);border-radius:5px;background:#fff;display:grid;place-items:center}
+.t27 .pain .bx svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.t27 .pain input:checked+.bx{background:var(--ink);border-color:var(--ink)}
+.t27 .pain input:checked+.bx svg{opacity:1}
+.t27 .pain:has(input:checked){border-color:var(--ink);background:#fff}
+.t27 .pain:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+
+.t27 .think{margin-top:16px;min-height:44px}
+.t27 .think[hidden]{display:none}
+.t27 .think-b{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px 8px 8px;border:0;background:none;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;border-radius:var(--r-tile)}
+.t27 .ring{width:16px;height:16px;flex:none}
+.t27 .ring circle{fill:var(--ink);opacity:.18}
+.t27 .think.busy .ring circle{animation:t27-ring 1s linear infinite}
+.t27 .think.done .ring circle{opacity:1}
+@keyframes t27-ring{0%{opacity:1}60%,100%{opacity:.18}}
+.t27 .think-l{display:none;margin:4px 0 0 34px;font-size:15px;color:var(--body)}
+.t27 .think.open .think-l{display:grid;gap:4px}
+.t27 .think-l li{display:flex;align-items:center;gap:8px}
+.t27 .think-l li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ctl)}
+.t27 .think-l li.ok::before{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.6 7.3l2.2 2.2 4.6-4.9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.t27 .ans{display:grid;gap:10px;margin-top:12px}
+.t27 .ans:empty{display:none}
+.t27 .acard{border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:var(--r-tile);background:var(--day);padding:14px 16px}
+.t27 .acard .q{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.t27 .acard p{color:var(--ink);font-size:17px;line-height:1.5;max-width:68ch}
+.t27 .acard .more{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.t27 .acard .more .chip{min-height:44px;font-size:14px;padding:8px 14px}
+.t27 .drawer{margin-top:14px;border:1.5px solid var(--rule);border-radius:var(--r-tile);padding:16px;background:var(--day)}
+.t27 .drawer[hidden]{display:none}
+.t27 .drawer h3{font-size:18px;margin-bottom:6px}
+.t27 .drawer p{font-size:15px}
+.t27 .drawer label.f{display:block;font-size:14px;font-weight:600;color:var(--ink);margin:12px 0 6px}
+.t27 .drawer input[type=tel]{width:100%;max-width:320px;min-height:var(--tap);padding:12px 14px;border:1.5px solid var(--ctl);border-radius:var(--r-tile);background:#fff;font-size:17px}
+.t27 .consent{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-size:15px;line-height:1.45;color:var(--ink);cursor:pointer;min-height:var(--tap)}
+.t27 .consent input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--ink)}
+.t27 .drawer .note{margin-top:12px;font-size:15px;color:var(--ink);font-weight:500}
+.t27 .ticker{display:grid;gap:6px;margin-top:12px}
+.t27 .ticker li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:#fff;border:1px solid var(--rule);border-radius:var(--r-tile);font-size:15px;color:var(--ink)}
+
+.t27 .offer{margin-top:28px;display:grid;gap:18px}
+@media (min-width:1024px){.t27 .offer{grid-template-columns:1fr auto;align-items:center;margin-top:36px;padding-top:28px;border-top:1px solid var(--rule)}}
+.t27 .offer-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;color:var(--body);font-size:15px;font-weight:500}
+.t27 .offer-t b{font-size:22px;letter-spacing:-.02em;color:var(--ink);font-weight:600;white-space:nowrap}
+.t27 .offer-t span{white-space:nowrap}
+.t27 .offer-t span+span::before{content:"·";margin-right:18px;color:var(--ctl)}
+@media (max-width:767px){.t27 .offer-t{display:grid;gap:4px}.t27 .offer-t span+span::before{content:none}}
+.t27 .fine{font-size:14px;color:var(--muted);margin-top:14px}
+
+/* ---------- band 2 · authority + Box #2 map ---------- */
+.t27 .auth{display:grid;gap:18px;padding-bottom:40px;margin-bottom:40px;border-bottom:1px solid var(--obs-rule)}
+.t27 .auth h2{font-size:clamp(26px,3.6vw,50px);max-width:22ch}
+.t27 .auth p{font-size:clamp(17px,1.4vw,19px);max-width:62ch}
+@media (min-width:1024px){.t27 .auth{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end;padding-bottom:72px;margin-bottom:72px}.t27 .auth h2{grid-column:1/8}.t27 .auth p{grid-column:8/-1}}
+.t27 .box2{display:grid;gap:24px}
+@media (min-width:1024px){.t27 .box2{grid-template-columns:5fr 7fr;column-gap:40px;align-items:start;grid-template-areas:"a s" "b s"}.t27 .b2-a{grid-area:a}.t27 .b2-s{grid-area:s;position:sticky;top:88px}.t27 .b2-b{grid-area:b}}
+.t27 .b2-b .board{margin-top:0}
+.t27 .box2>*,.t27 .split>*,.t27 .pgrid>*,.t27 .hero-top>*{min-width:0}
+.t27 .box2 h2{font-size:clamp(26px,2.8vw,38px)}
+.t27 .box2 .lead{font-size:17px;margin-top:14px}
+.t27 .presets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:22px calc(var(--pad)*-1) 0;padding:0 var(--pad) 2px}
+.t27 .presets::-webkit-scrollbar{display:none}
+@media (min-width:1024px){.t27 .presets{flex-wrap:wrap;overflow:visible;margin:24px 0 0;padding:0}}
+.t27 .on-dark .chip{background:transparent;border-color:#6B7385;color:var(--on-dark)}
+.t27 .on-dark .chip:hover{border-color:#fff}
+.t27 .on-dark .chip[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--ink)}
+.t27 .lqf{margin-top:20px;display:grid;gap:8px}
+.t27 .lqf label{font-size:14px;font-weight:600;color:var(--on-dark)}
+.t27 .lqf .r{display:flex;gap:8px}
+.t27 .lqf input{flex:1;min-width:0;min-height:var(--tap);padding:12px 14px;border-radius:var(--r-tile);border:1.5px solid #6B7385;background:var(--obs-2);color:var(--on-dark);font-size:16px}
+.t27 .lqf input::placeholder{color:#9AA5B8;opacity:1}
+.t27 .lqf input:focus{outline:2px solid #fff;outline-offset:1px}
+.t27 .lqf .btn{white-space:nowrap}
+.t27 .lq-help{margin-top:14px;font-size:14px;color:var(--on-dark-2)}
+.t27 .stage{position:relative;height:340px;border:1px solid var(--obs-rule);border-radius:var(--r-card);background:var(--obs-2);overflow:hidden;contain:layout paint}
+@media (min-width:1024px){.t27 .stage{height:620px}}
+.t27 .stage svg.iso{position:absolute;inset:0;width:100%;height:100%;display:block}
+.t27 .stage .cam{transform-origin:0 0;transition:transform 2s cubic-bezier(.3,.05,.2,1)}
+.t27 .stage .mount{position:absolute;inset:0}
+.t27 .stage .mount[hidden]{display:none}
+.t27 .stage gmp-map-3d{width:100%;height:100%;display:block}
+.t27 .iso .slab{fill:#1B1F29}
+.t27 .iso .slab-l{fill:#0F1218}.t27 .iso .slab-r{fill:#141821}
+.t27 .iso .st{fill:none;stroke:#2B3140;stroke-width:5;stroke-linecap:round}
+.t27 .iso .st.m{stroke:#3A4254;stroke-width:8}
+.t27 .iso .zone{fill:rgba(22,163,74,.09);stroke:var(--ok);stroke-width:1.5;stroke-dasharray:5 6}
+.t27 .iso .bt{fill:#F4F6FA}.t27 .iso .bl{fill:#AEB6C4}.t27 .iso .br{fill:#D3D9E3}
+.t27 .iso .route{fill:none;stroke:var(--acc);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+html[data-brand="ai100x"] .t27 .iso .route{stroke:#5C8DFF}
+.t27 .iso .route.on{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s ease .5s}
+.t27 .iso .pin{opacity:0;transition:opacity .3s ease 1.2s}
+.t27 .iso .pin.on,.t27 .iso .pin.home{opacity:1}
+.t27 .iso .pin circle.h{fill:#fff;stroke:var(--obs);stroke-width:2}
+.t27 .iso .pin circle.c{fill:var(--acc);stroke:#fff;stroke-width:2}
+html[data-brand="ai100x"] .t27 .iso .pin circle.c{fill:#5C8DFF}
+.t27 .iso .pin path{stroke:#fff;stroke-width:1.5;fill:none}
+.t27 .iso .pin text{font-family:var(--sans);font-size:11px;font-weight:600;fill:#fff;paint-order:stroke;stroke:var(--obs);stroke-width:4px;stroke-linejoin:round}
+.t27 .badge{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 14px;border-radius:var(--r-tile);background:var(--obs);border:1px solid var(--obs-rule);color:var(--on-dark);font-size:15px;line-height:1.3}
+@media (min-width:1024px){.t27 .badge{right:auto;max-width:calc(100% - 24px)}}
+.t27 .badge .v{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.t27 .badge .v i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.t27 .badge .v.out i{background:#F8FAFC}
+.t27 .badge .mono{color:var(--on-dark-2)}
+.t27 .src{margin-top:10px;font-size:13px;color:var(--on-dark-2)}
+.t27 .board{margin-top:28px;border:1px solid var(--obs-rule);border-radius:var(--r-card);background:var(--obs-2);overflow:hidden}
+.t27 .board-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--obs-rule);font-size:14px;font-weight:600;color:var(--on-dark)}
+.t27 .board-h span:last-child{display:inline-flex;align-items:center;gap:8px;color:var(--on-dark-2);font-weight:500}
+.t27 .board li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--obs-rule);font-size:15px;color:var(--on-dark-2)}
+.t27 .board li:last-child{border-bottom:0}
+@media (max-width:520px){.t27 .board li{grid-template-columns:auto 1fr;row-gap:4px}.t27 .board li>:nth-child(3){grid-column:1/-1}}
+.t27 .board li b{color:var(--on-dark);font-weight:600}
+.t27 .tag{display:inline-block;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#2A303D;color:var(--on-dark)}
+.t27 .tag.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.t27 .cap{margin-top:12px;font-size:14px;color:var(--on-dark-2)}
+
+/* ---------- band 3 · audio, call flow, Live Transfer ---------- */
+.t27 .split{display:grid;gap:36px}
+@media (min-width:1024px){.t27 .split{grid-template-columns:5fr 7fr;column-gap:56px;align-items:start}}
+.t27 .calls{display:grid;gap:8px;margin-top:24px}
+.t27 .call{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 16px 10px 10px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--card);text-align:left;cursor:pointer;transition:border-color .16s}
+.t27 .call:hover{border-color:var(--ctl)}
+.t27 .call[aria-pressed="true"]{border-color:var(--ink)}
+.t27 .pb{position:relative;width:48px;height:48px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.t27 .pb svg.ic{width:16px;height:16px;fill:#fff}
+.t27 .pb .i2{display:none}
+.t27 .call[aria-pressed="true"] .i1{display:none}.t27 .call[aria-pressed="true"] .i2{display:block}
+.t27 .pb .hr{position:absolute;inset:-4px;width:56px;height:56px;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:82 164;opacity:0}
+.t27 .call.wait .hr{opacity:1;animation:t27-spin .4s linear infinite}
+@keyframes t27-spin{to{transform:rotate(360deg)}}
+.t27 .call .n{display:block;font-size:16px;font-weight:600;color:var(--ink);line-height:1.25}
+.t27 .call .d{display:block;font-size:14px;color:var(--body);line-height:1.35}
+.t27 .call .tm{color:var(--muted);min-width:5ch;text-align:right}
+.t27 .bar{height:3px;margin:-11px 16px 8px 72px;background:transparent;border-radius:2px;overflow:hidden;pointer-events:none;position:relative}
+.t27 .bar i{display:block;height:100%;width:0;background:var(--ink)}
+
+.t27 .cfd{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);padding:24px 16px 20px}
+@media (min-width:1024px){.t27 .cfd{padding:36px 36px 28px}}
+.t27 .cfd-top{display:flex;align-items:center;gap:14px;width:max-content;max-width:100%;margin:0 auto;background:var(--day);border:1px solid var(--rule);border-radius:var(--r-pill);padding:8px 22px 8px 8px}
+.t27 .cfd-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink)}
+.t27 .cfd-ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.t27 .cfd-top b{display:block;font-size:17px;line-height:1.2;font-weight:600;color:var(--ink)}
+.t27 .cfd-top span span{display:block;font-size:14px;line-height:1.35;color:var(--body)}
+.t27 .cfd-w{display:block;width:100%;height:52px;overflow:visible}
+.t27 .cfd-w.w2{height:36px}
+.t27 .cfd-w path{fill:none;stroke:#98A2B3;stroke-width:1.5;stroke-linecap:round;transition:stroke .2s,stroke-width .2s}
+.t27 .cfd-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:1024px){.t27 .cfd-row{gap:16px}}
+.t27 .cfd-pill{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--day);border:1.5px solid var(--rule);border-radius:var(--r-card);padding:14px 6px;font-size:14px;line-height:1.25;font-weight:600;color:var(--ink);transition:border-color .2s}
+.t27 .cfd-pill .cfd-ic{width:38px;height:38px;background:#fff;border:1px solid var(--rule)}
+.t27 .cfd-pill .cfd-ic svg{width:18px;height:18px;stroke:var(--ink)}
+.t27 .cfd-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:80px;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:var(--r-card);padding:12px 6px;font-size:14px;line-height:1.25;font-weight:600;cursor:pointer;transition:border-color .2s}
+.t27 .cfd-act svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.t27 .cfd-act[aria-pressed="true"]{border-color:var(--ok)}
+.t27 .cfd-act[aria-pressed="true"] svg{stroke:#4ADE80}
+.t27 .cfd[data-on="0"] .cfd-w path:nth-child(1),.t27 .cfd[data-on="1"] .cfd-w path:nth-child(2),.t27 .cfd[data-on="2"] .cfd-w path:nth-child(3){stroke:var(--ok);stroke-width:2.5}
+.t27 .cfd[data-on="0"] .cfd-pill:nth-child(1),.t27 .cfd[data-on="1"] .cfd-pill:nth-child(2),.t27 .cfd[data-on="2"] .cfd-pill:nth-child(3){border-color:var(--ok)}
+.t27 .cfd-out{margin-top:14px;background:var(--ok-bg);border-left:3px solid var(--ok);border-radius:var(--r-tile);padding:14px 16px;font-size:16px;line-height:1.45;color:var(--ink);min-height:78px}
+.t27 .cfd-out b{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ok-ink);font-weight:700;margin-bottom:2px}
+.t27 .cfd-hint{margin-top:12px;font-size:14px;color:var(--body);text-align:center}
+@media (min-width:1024px){.t27 .cfd-pill,.t27 .cfd-act{font-size:15px;padding:16px 12px}}
+
+.t27 .sub{margin-top:56px;padding-top:44px;border-top:1px solid #D5D5CE}
+html[data-brand="ai100x"] .t27 .sub{border-top-color:#C9D3E4}
+@media (min-width:1024px){.t27 .sub{margin-top:96px;padding-top:72px}}
+.t27 .levels{display:grid;gap:12px;margin-top:28px}
+@media (min-width:1024px){.t27 .levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}}
+.t27 .lv{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);padding:22px 20px;display:grid;gap:10px;align-content:start}
+.t27 .lv .k{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.t27 .lv p{font-size:16px}
+.t27 .lv .hop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.t27 .lv .hop span{display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;border:1px solid var(--rule);border-radius:var(--r-pill);font-size:13px;font-weight:600;color:var(--ink);background:var(--day)}
+.t27 .lv .hop span.f{background:var(--ink);border-color:var(--ink);color:#fff}
+.t27 .lv .hop i{width:14px;height:1.5px;background:var(--ctl)}
+.t27 .after{margin-top:22px;font-size:16px;color:var(--ink);font-weight:500}
+.t27 .teach{display:grid;gap:12px;margin-top:28px}
+@media (min-width:768px){.t27 .teach{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.t27 .teach{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}}
+.t27 .teach article{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);padding:22px 20px;display:grid;gap:10px;align-content:start}
+.t27 .teach p{font-size:16px}
+.t27 .teach a{font-size:15px;font-weight:600;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+
+/* ---------- band 4 · pricing + dashboards ---------- */
+.t27 .pgrid{display:grid;gap:36px}
+@media (min-width:1024px){.t27 .pgrid{grid-template-columns:5fr 7fr;column-gap:56px}}
+.t27 .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:14px;color:var(--ink)}
+.t27 .big b{font-size:clamp(72px,11vw,148px);line-height:.92;letter-spacing:-.05em;font-weight:600;font-variant-numeric:tabular-nums}
+.t27 .big span{font-size:clamp(19px,2vw,26px);font-weight:500;letter-spacing:-.01em}
+.t27 .terms{display:grid;gap:6px;margin:22px 0 26px;font-size:17px;color:var(--ink);font-weight:500}
+.t27 .terms li{display:flex;gap:10px;align-items:center}
+.t27 .terms li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.t27 .meter{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--day);padding:22px 20px}
+@media (min-width:1024px){.t27 .meter{padding:32px}}
+.t27 .meter h3{margin-bottom:6px}
+.t27 .meter dl{display:grid}
+.t27 .meter dl>div{padding:16px 0;border-top:1px solid var(--rule)}
+.t27 .meter dl>div:first-child{border-top:0}
+.t27 .meter dt{font-size:16px;font-weight:600;color:var(--ink)}
+.t27 .meter dd{font-size:16px;margin-top:2px}
+.t27 .nine-h{margin:56px 0 18px;font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.t27 .nine{display:grid;border-top:1px solid var(--rule)}
+@media (min-width:768px){.t27 .nine{grid-template-columns:1fr 1fr;column-gap:40px}}
+@media (min-width:1024px){.t27 .nine{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.t27 .nine>div{padding:18px 0;border-bottom:1px solid var(--rule)}
+.t27 .nine h3{font-size:17px;letter-spacing:-.01em}
+.t27 .nine p{font-size:15px;margin-top:4px}
+.t27 .tiers{display:grid;gap:10px;margin-top:28px}
+@media (min-width:1024px){.t27 .tiers{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px;align-items:stretch}}
+.t27 .tier{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--card)}
+.t27 .tier.spot{background:var(--obs);border-color:var(--obs);color:var(--on-dark-2)}
+.t27 .tier summary{list-style:none;cursor:pointer;padding:20px;display:grid;gap:4px;min-height:var(--tap);position:relative}
+.t27 .tier summary::-webkit-details-marker{display:none}
+.t27 .tier summary h3{padding-right:32px}
+.t27 .tier.spot summary h3{color:var(--on-dark)}
+.t27 .tier .pl{font-size:15px;font-weight:600;color:var(--ink)}
+.t27 .tier.spot .pl{color:var(--on-dark)}
+.t27 .tier .tg{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.t27 .tier.spot .tg{color:var(--on-dark-2)}
+.t27 .tier.inc .tg{color:var(--ok-ink)}
+.t27 .tier summary::after{content:"";position:absolute;right:20px;top:26px;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.t27 .tier[open] summary::after{transform:rotate(225deg);top:30px}
+.t27 .tier .in{padding:0 20px 22px;display:grid;gap:14px}
+.t27 .tier ul{display:grid;gap:8px;font-size:16px}
+.t27 .tier li{padding-left:18px;position:relative}
+.t27 .tier li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:1.5px;background:currentColor}
+.t27 .tier .btn{justify-self:start}
+@media (min-width:1024px){.t27 .tier summary{pointer-events:none;padding:28px 28px 8px}.t27 .tier summary::after{content:none}.t27 .tier .in{padding:8px 28px 28px}.t27 .tier{display:flex;flex-direction:column}.t27 .tier .in{flex:1;align-content:space-between}}
+.t27 .dnote{margin-top:28px;font-size:16px;max-width:76ch}
+.t27 .dnote b{color:var(--ink)}
+.t27 .faq{margin-top:56px;border-top:1px solid var(--rule)}
+@media (min-width:1024px){.t27 .faq{margin-top:88px;display:grid;grid-template-columns:4fr 8fr;column-gap:56px;padding-top:56px}}
+.t27 .faq h2{padding:28px 0 12px;font-size:clamp(24px,2.6vw,34px)}
+@media (min-width:1024px){.t27 .faq h2{padding:0}}
+.t27 .faq details{border-bottom:1px solid var(--rule)}
+.t27 .faq summary{list-style:none;cursor:pointer;min-height:56px;padding:16px 36px 16px 0;font-size:17px;font-weight:600;color:var(--ink);position:relative}
+.t27 .faq summary::-webkit-details-marker{display:none}
+.t27 .faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:24px;font-weight:400;line-height:1.2}
+.t27 .faq details[open] summary::after{content:"–"}
+.t27 .faq details p{padding:0 0 20px;max-width:68ch}
+
+/* ---------- band 5 · closer (signature accent) ---------- */
+.t27 .closer{padding:72px 0}
+@media (min-width:1024px){.t27 .closer{padding:136px 0}}
+.t27 .closer h2{color:#fff;font-size:clamp(38px,6vw,88px);line-height:1;letter-spacing:-.045em}
+.t27 .closer .cta{margin-top:36px}
+@media (min-width:1024px){.t27 .closer .wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end}.t27 .closer h2{grid-column:1/9}.t27 .closer .side{grid-column:9/-1}.t27 .closer .cta{margin-top:0;flex-direction:column}.t27 .closer .cta .btn{width:100%}}
+.t27 .closer .side p{color:var(--ink);font-weight:500;font-size:16px;margin-top:16px}
+html[data-brand="ai100x"] .t27 .closer .side p{color:#fff}
+
+/* ---------- band 6 · consultation bar ---------- */
+.t27 .consult{padding:44px 0}
+.t27 .consult .wrap{display:grid;gap:18px}
+@media (min-width:1024px){.t27 .consult{padding:64px 0}.t27 .consult .wrap{grid-template-columns:1fr auto;align-items:center}}
+.t27 .consult h3{font-size:clamp(21px,2.2vw,28px)}
+.t27 .consult p{margin-top:6px;color:var(--ink);font-weight:500}
+
+/* ---------- band 7 · universal 3-brand footer ---------- */
+.t27 .f360{padding:56px 0 calc(40px + 76px);color:var(--on-dark-2);font-size:15px}
+@media (min-width:768px){.t27 .f360{padding-bottom:48px}}
+.t27 .f360-label{font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--on-dark-2)}
+.t27 .f360-brands{display:grid;margin-top:20px;border-top:1px solid var(--obs-rule)}
+@media (min-width:1024px){.t27 .f360-brands{grid-template-columns:repeat(3,minmax(0,1fr));border-top:0;border:1px solid var(--obs-rule);border-radius:var(--r-card)}}
+.t27 .f360-card{display:grid;gap:6px;padding:20px 0;border-bottom:1px solid var(--obs-rule);text-decoration:none;min-height:var(--tap)}
+@media (min-width:1024px){.t27 .f360-card{padding:28px;border-bottom:0;border-right:1px solid var(--obs-rule)}.t27 .f360-card:last-child{border-right:0}}
+.t27 .f360-card strong{font-size:19px;letter-spacing:-.01em;color:var(--on-dark);font-weight:600;display:flex;align-items:center;gap:10px}
+.t27 .f360-card[aria-current="page"] strong::after{content:"You are here";font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--obs);background:#fff;border-radius:5px;padding:2px 8px}
+.t27 .f360-card:hover strong{text-decoration:underline;text-underline-offset:4px}
+.t27 .f360-row{display:grid;gap:20px;margin-top:28px}
+@media (min-width:1024px){.t27 .f360-row{grid-template-columns:1fr auto;align-items:center}}
+.t27 .f360-nap{display:grid;gap:4px}
+.t27 .f360-nap a{color:var(--on-dark);font-weight:600;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.t27 .f360-links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--obs-rule)}
+.t27 .f360-links a{color:var(--on-dark-2);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.t27 .f360-links a:hover{color:#fff}
+.t27 .f360-legal{margin-top:8px;font-size:14px}
+
+/* ---------- sticky thumb bar (phones) ---------- */
+.t27 .thumb{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--rule);transition:transform .2s}
+.t27 .thumb .btn{min-height:var(--tap);padding:10px 8px;font-size:15px}
+.t27.typing .thumb{transform:translateY(110%)}
+@media (min-width:768px){.t27 .thumb{display:none}}
+
+/* ---------- scroll reveal (motion only when allowed) ---------- */
+body.t27.motion-ok .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+body.t27.motion-ok .rv.in{opacity:1;transform:none}
+
+@media print{.t27 .nav,.t27 .thumb{display:none}}
+
+/* ---------- live call chips (Wave 2): pop out in step with the recording ---------- */
+.t27 .lchips{margin-top:20px;padding:16px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--card)}
+.t27 .lchips-h{font-size:14px;font-weight:600;color:var(--muted)}
+.t27 .lchips ol{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.t27 .lchips li{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--rule);border-radius:var(--r-pill);font-size:15px;font-weight:500;color:var(--muted);background:var(--day);transition:transform .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+.t27 .lchips .lc-dot{width:8px;height:8px;border-radius:50%;background:var(--ctl)}
+.t27 .lchips li.on{color:var(--ok-ink);border-color:var(--ok);background:var(--ok-bg);transform:translateY(-2px)}
+.t27 .lchips li.on .lc-dot{background:var(--ok)}
+@media (prefers-reduced-motion:reduce){.t27 .lchips li.on{transform:none}}
+
+/* ---------- Box 2 extras (Wave 2): curbside view, nearest branch, local time ---------- */
+.t27 .b2x{margin-top:20px;border-top:1px solid var(--obs-rule);padding-top:16px}
+.t27 .b2x-h{font-size:14px;font-weight:600;color:var(--on-dark-2)}
+.t27 .b2x-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.t27 .b2x-out{margin-top:14px;color:var(--on-dark-2);font-size:15px;min-height:24px}
+.t27 .b2x-out b{color:var(--on-dark)}
+.t27 .b2x-out img{display:block;width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;margin-top:10px;border-radius:var(--r-tile);background:var(--obs-2)}
+.t27 .b2x-curb{position:relative;margin-top:10px;max-width:560px;aspect-ratio:16/9;border-radius:var(--r-tile);overflow:hidden;background:var(--obs-2)}
+.t27 .b2x-curb svg{display:block;width:100%;height:100%}
+.t27 .b2x-out ul{margin-top:8px;display:grid;gap:6px}
+.t27 .b2x-out li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--obs-rule)}
+.t27 .b2x-out li.near b{color:var(--ok)}
+/* explainer band (Dec 12 night): 16:9 video, space reserved so CLS stays 0 */
+.t27 .xvb .head{margin-bottom:32px}
+.t27 .xv{position:relative;margin:0;aspect-ratio:16/9;width:100%;background:var(--obs-2);border:1px solid var(--obs-rule);border-radius:var(--r-card);overflow:hidden}
+.t27 .xv video{display:block;width:100%;height:100%;object-fit:cover}
+.t27 .xvw{position:relative}
+.t27 .xv-snd{position:absolute;right:16px;bottom:16px;min-height:var(--tap);padding:10px 16px;border-radius:var(--r-tile);border:0;background:#fff;color:#0A0A0F;font:600 15px/1 var(--sans);cursor:pointer}
+.t27 .xv-snd[aria-pressed="true"]{background:var(--acc);color:#fff}
+.t27 .xv-snd:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (max-width:767px){.t27 .xv-snd{position:static;display:block;width:100%;margin-top:12px}}
+/* preview switcher bar (noindex previews only) */
+.t27 .pvbar{background:#090A0D;color:#F8F9FA;font-size:14px}
+.t27 .pvbar .wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.t27 .pvbar span{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:#B4BAC6;margin-right:6px}
+.t27 .pvbar a{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:#F8F9FA;text-decoration:none}
+.t27 .pvbar a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--acc)}
+.t27 .pvbar a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+
+/* Dec 13 go-to-print: wide 2-row AI box. Row 1 = full-width 2-line message, Row 2 = Talk / Call Me Back / Ask */
+.t27 .eb-row.eb2{display:grid;gap:10px}
+.t27 .eb2 textarea{display:block;width:100%;min-height:76px;resize:none;padding:14px 16px;border:1.5px solid var(--ctl);border-radius:var(--r-tile);background:#fff;font:inherit;font-size:17px;line-height:1.4;color:var(--ink)}
+.t27 .eb2 textarea::placeholder{color:#5D6B82;opacity:1}
+.t27 .eb2 textarea:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.t27 .eb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.t27 .eb-act .eb-ask{margin-left:auto;min-height:var(--tap);padding:12px 28px;border-radius:var(--r-pill);font-weight:700;background:var(--acc);border-color:var(--acc);color:#fff}
+@media (max-width:767px){.t27 .eb-act .chip{flex:1 1 0;justify-content:center;padding:10px 12px}.t27 .eb-act .eb-ask{flex:1 0 100%;margin-left:0}}
+/* Dec 13: brand signature bars on the 3-brand footer cards */
+.t27 .f360-card{border-top:4px solid transparent}
+.t27 .f360-card[href^="https://aivoiceagency.ai"]{border-top-color:#E63926}
+.t27 .f360-card[href^="https://aichauffeur.ai"]{border-top-color:#C58B2B}
+.t27 .f360-card[href^="https://ai100x.ai"]{border-top-color:#0052FF}
+
+/* Tap to Hear Live Call pill (Dec 13 2026 · 1213d). Dec 14 2026: moved out of the video into a control bar
+   right under the frame, so it never covers the map card, the orb or the toggles while the film plays. */
+.xvw .xv-live{position:static;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;padding:0 16px;border:1px solid #0A0A0F;border-radius:999px;background:#0A0A0F;color:#FFFFFF;font:600 15px/1.1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xvw .xv-live[aria-pressed="true"]{background:#FFFFFF;color:#0A0A0F}
+.xvw .xv-live:focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
+@media(min-width:768px){.xvw .xv-live{width:auto;display:inline-flex}}
+@media(max-width:480px){.xvw .xv-live{font-size:14px;padding:0 14px}}
+
+/* GE:FOOTER (Dec 20 2026, slate) · one 3-brand footer in one color: slate ground, 1px rules, white words. */
+:is(section.f360,footer.f360,footer.ft,.t27 section.f360,html[data-t27] .f360){background:#0B0F17!important;color:#C9D1DC;border-top:1px solid #333C4B!important}
+:is(.f360-label,.f360-lab,.t27 .f360-label){color:#C9D1DC!important}
+:is(.f360-brands,.brands,.ft-brands)>a{align-content:start;border-color:#333C4B!important;background:#0B0F17!important;border-radius:0!important;color:#C9D1DC!important}
+.t27 .f360-brands>a.f360-card[href]{border-top:1px solid #333C4B!important}
+:is(.f360-brands,.brands,.ft-brands)>a strong{color:#fff!important}
+:is(.f360-brands,.brands,.ft-brands)>a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.brands>a[aria-current="page"] strong::after,.f360-brands>a[aria-current="page"] strong::after{content:"You Are Here"!important;display:inline-block;margin-left:10px;padding:0!important;background:none!important;color:#C9D1DC!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none!important;white-space:nowrap}
+.brands>a.brand[aria-current="page"] strong::after{content:none!important}
+/* BOX-001 (Dec 21 2026): stamped inner pages carry a real "You are here" label, like the homepages. */
+.f360-brands>a[aria-current="page"][data-here] strong::after{content:none!important}
+.f360-brands>a:not([aria-current="page"])>em{display:none}
+.f360-brands>a>em{display:inline-block;width:max-content;color:#C9D1DC!important;font-size:13px!important;font-style:normal;font-weight:600}
+:is(.brands,.ft-brands)>a>em{display:inline-block;width:max-content;color:#C9D1DC!important;font-size:13px!important;font-style:normal;font-weight:600}
+footer.f360 .f360-cta{border-radius:6px}
+:is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a){display:inline-flex!important;align-items:center;min-height:48px;margin:0 20px 0 0!important;padding:0!important;color:#F1F4F8!important;font-size:15px;line-height:1.25;text-decoration:none!important}
+:is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a):hover{text-decoration:underline!important;text-underline-offset:4px}
+.bfoot .bfoot-items{display:flex!important;flex-wrap:wrap;align-items:flex-start}
+.bfoot .bfoot-items .bfoot-sub{flex:1 0 100%;margin:8px 0 0}
+.bfoot .bfoot-col>summary{min-height:48px;display:flex;align-items:center}
+/* GE:FOOTER end */
+/* Dec 20 2026: one slate footer to the last pixel, and a flat price strip with one accent button */
+html body .bfoot,html[data-t27] body .bfoot{background:#0B0F17!important}
+html body .o27{background:#F4F6F9;border-top:1px solid #0B0F17}
+html body .o27 .o27-c{background:#0B0F17;border:1px solid #0B0F17;border-radius:6px;box-shadow:none}
+html body .o27 .o27-b .o27-go{background:#D92D20;color:#FFFFFF}
+html body .o27 .o27-b .o27-go:hover{background:#B42318}
+
+/* ==== css/theme-2027-sub.css ==== */
+/* theme-2027-sub.css · Wave 1 subpage layer (Dec 13 2026)
+   Loads LAST, right after /css/theme-2027.css, on the pages listed in tools/stamp.py WAVE1.
+   Those pages open as <html data-theme="light" data-t27="wave1">, so every measured
+   light-theme fix in bridge.css / circulant.css / styles.css already applies; this file
+   re-points the shared tokens to the AVA 2027 signature palette (Porsche GT3 Vermilion,
+   daylight) and restyles the shared chrome. No page HTML, copy, heading, schema or URL
+   is changed by it. Remove a page from WAVE1 and re-stamp to put it back.
+   Contrast, measured on daylight #F8F9FA / card #FFFFFF:
+     ink #090A0D 19.3:1 · body #344054 10.0:1 · muted #475467 7.4:1
+     vermilion text #A82316 5.4:1 (accent text and links) · emerald text #15803D 4.9:1
+     white on ink fill 19.9:1 · white on #A82316 fill 5.7:1
+   Accent #E63926 carries rules, bars and focus marks only (never body-size text). */
+
+@font-face{font-family:"Geist";src:url("/preview-unified/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/preview-unified/fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+
+html[data-t27][data-theme]{
+  /* CIRCULANT tokens */
+  --void:#F8F9FA; --void-raise:#FFFFFF; --ink:#090A0D; --matter:#090A0D;
+  --ink-mute:#475467; --dim:rgba(9,10,13,.66);
+  --cyan:#A82316; --cyan-bright:#A32314; --cyan-active:#A32314;
+  --live-green:#A82316; --live-green-bright:#A32314;
+  --gold:#090A0D; --gold-bright:#090A0D; --violet:#A82316; --violet-bright:#A32314;
+  --danger:#B42318;
+  --line:#E3E3DE; --line-strong:rgba(230,57,38,.45);
+  --canvas:#F8F9FA; --panel:#FFFFFF; --text:#090A0D; --body-dim:#344054; --neutral:#475467;
+  --green:#A82316; --status-booked:#166534; --amber:#8A5A00; --red:#B42318;
+  --paper:#F8F9FA; --paper-ink:#090A0D; --light-link:#A82316;
+  /* BRIDGE chrome tokens */
+  --bz-void:#F8F9FA; --bz-ink:#090A0D; --bz-cyan:#A82316; --bz-pulse:#E63926;
+  --bz-line:#E3E3DE; --bz-surface:#FFFFFF; --ink-2:#475467;
+  /* type + shape */
+  --font-display:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --font-body:"Geist",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius-md:14px; --radius-lg:14px; --tap:48px;
+  /* no smoked glass: flat white cards */
+  --glass-fill:#FFFFFF; --glass-border:1px solid #E3E3DE; --glass-blur:0px;
+  --gx-fill:#FFFFFF; --gx-blur:0px; --gx-edge:none;
+  color-scheme:light;
+}
+html[data-t27] body{background:#F8F9FA;color:#344054;font-family:var(--font-body);font-weight:400;-webkit-font-smoothing:antialiased}
+
+/* No blur, no haze, no glow anywhere on a converted page (DEC 12 RULES 6) */
+html[data-t27] *,html[data-t27] *::before,html[data-t27] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+
+/* Geist over any hard-coded display face; mono stays for the small // labels */
+html[data-t27] :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.btn-primary,.btn-outline,.btn-secondary,.cta,.section-title){font-family:var(--font-display)}
+html[data-t27] :is(h1,h2,h3,h4){color:#090A0D;letter-spacing:-.03em}
+html[data-t27] :is(p,li,dd,td){font-weight:400}
+
+/* ---------- nav: crisp white bar, ink type, ink pill CTA ---------- */
+html[data-t27] .bs-theme{display:none}
+html[data-t27] .bnav{background:#FFFFFF;border-bottom:1px solid #E3E3DE;font-family:var(--font-body)}
+html[data-t27] .bnav-brand,html[data-t27] .bnav-top{color:#090A0D}
+html[data-t27] .bnav-top:hover{color:#A82316}
+html[data-t27] .bnav-drop{background:#FFFFFF;border-color:#E3E3DE;box-shadow:0 12px 32px rgba(9,10,13,.10)}
+html[data-t27] .bnav-drop a{color:#090A0D}
+html[data-t27] .bnav-drop a:hover{background:#FCEAE7;color:#090A0D}
+html[data-t27] .bnav-cta{background:#090A0D;border-color:#090A0D;color:#FFFFFF;border-radius:999px}
+html[data-t27] .bnav-cta:hover{background:#2A2D36;border-color:#2A2D36;color:#FFFFFF}
+html[data-t27] .bnav-tel{color:#090A0D}
+html[data-t27] .bnav-tel:hover{color:#A82316}
+html[data-t27] .bnav-burger{border-color:#C9CDD4;color:#090A0D;border-radius:999px}
+
+/* price strip: Warm Stone tint band */
+html[data-t27] .bprice{background:#F2F2EE;border-bottom:1px solid #E3E3DE;color:#344054}
+html[data-t27] .bprice-line b,html[data-t27] .bprice-cards b{color:#090A0D}
+html[data-t27] .bprice-line i{color:#8A94A6}
+html[data-t27] .bprice-cards{background:#E3E3DE;border-color:#E3E3DE}
+html[data-t27] .bprice-cards li{background:#FFFFFF;color:#344054}
+html[data-t27] .bprice-more summary,html[data-t27] .bprice-body a{color:#090A0D}
+
+/* breadcrumbs */
+html[data-t27] .bcrumb{color:#475467;font-family:var(--font-body)}
+html[data-t27] .bcrumb .bc-here{color:#090A0D}
+
+/* ---------- buttons: pill shapes, ink primary (the 2027 homepage button set) ---------- */
+html[data-t27] :is(.btn-primary,.cta,.btn-cta,.cta-btn,.bf-book,.bbook,.cx-btn--go){background:#090A0D!important;color:#FFFFFF!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;font-weight:600;letter-spacing:0;text-transform:none}
+html[data-t27] :is(.btn-primary,.cta,.btn-cta,.cta-btn,.bf-book,.bbook,.cx-btn--go):hover{background:#2A2D36!important;border-color:#2A2D36!important;color:#FFFFFF!important;transform:none}
+html[data-t27] :is(.btn-outline,.btn-ghost,.bf-tel,.bcall,.cx-btn:not(.cx-btn--go)){background:transparent!important;color:#090A0D!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;font-weight:600}
+html[data-t27] :is(.btn-outline,.btn-ghost,.bf-tel,.bcall,.cx-btn:not(.cx-btn--go)):hover{background:#090A0D!important;color:#FFFFFF!important}
+html[data-t27] .btn-secondary{color:#090A0D;border-color:#E63926;font-family:var(--font-body);letter-spacing:.02em}
+html[data-t27] .btn-secondary:hover{color:#A82316}
+html[data-t27] :is(.btn-primary,.btn-outline,.cta,.bf-book,.bf-tel):focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
+
+/* ---------- cards and panels: white on daylight, hairline, no glow ---------- */
+html[data-t27] :is(.card,.meta-block,.hero-meta,.glass,.panel,.tile,.faq-item,.price-card,.plan,.pricing-card,.answer-card,.q-card,.step,.calls-card){background:#FFFFFF;border-color:#E3E3DE;box-shadow:none;background-image:none}
+html[data-t27] .card:hover{border-color:#E63926;box-shadow:none;transform:none}
+html[data-t27] .hero-meta{border:1px solid #E3E3DE;border-top:4px solid #E63926;border-radius:14px}
+html[data-t27] .section-divider{background:#E3E3DE;height:1px}
+html[data-t27] .section-divider::before,html[data-t27] .section-divider::after{display:none}
+html[data-t27] .section-label,html[data-t27] .meta-label,html[data-t27] .marker{color:#A82316}
+html[data-t27] .hero h1 .accent,html[data-t27] .accent{color:#A82316}
+html[data-t27] :is(.section-title,.hero h1,main h1,main h2,main h3){text-transform:none}
+html[data-t27] .hero-sub,html[data-t27] .pain-text{color:#344054}
+html[data-t27] .hero-founder-line,html[data-t27] .hero-local-trust-line{color:#475467}
+html[data-t27] main a:not([class]){color:#090A0D;text-decoration-color:#E63926;text-underline-offset:3px}
+html[data-t27] main a:not([class]):hover{color:#A82316}
+
+/* page backgrounds painted by old dark helpers */
+html[data-t27] :is(main,.page,.wrap-dark,.section-dark,.band-dark){background-color:transparent}
+html[data-t27] .grid-bg,html[data-t27] .noise,html[data-t27] .scanlines,html[data-t27] .glow,html[data-t27] .orb{display:none}
+
+/* ---------- footer: Solid Obsidian (3-brand band + the shared link footer) ---------- */
+html[data-t27] .t27f .f360{padding:56px 0 40px;background:#090A0D}
+html[data-t27] .t27f .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+html[data-t27] .bfoot{background:#090A0D;border-top:1px solid #262A33;color:#CBD5E1;
+  --bz-ink:#F8FAFC; --ink-2:#CBD5E1; --neutral:#B4BAC6; --bz-cyan:#FFFFFF; --cyan:#FFFFFF; --bz-line:#262A33}
+html[data-t27] .bfoot :is(.bfoot-items a,.bfoot-areas a){color:#CBD5E1}
+html[data-t27] .bfoot :is(.bfoot-items a,.bfoot-areas a):hover{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+html[data-t27] .bfoot .bdot{background:#E63926}
+html[data-t27] .bfoot .bf-book{background:#FFFFFF!important;color:#090A0D!important;border-color:#FFFFFF!important}
+html[data-t27] .bfoot .bf-book:hover{background:#CBD5E1!important;border-color:#CBD5E1!important;color:#090A0D!important}
+html[data-t27] .bfoot .bf-tel{color:#F8FAFC!important;border-color:#6B7385!important}
+html[data-t27] .bfoot .bf-tel:hover{background:#FFFFFF!important;color:#090A0D!important;border-color:#FFFFFF!important}
+@media(max-width:820px){html[data-t27] .bfoot-col{border-bottom-color:#262A33}}
+
+/* mobile call bar: white thumb bar like the homepage */
+@media(max-width:820px){
+  html[data-t27] .bcallbar{background:#FFFFFF;border-top:1px solid #E3E3DE}
+  html[data-t27] .bcallbar a{min-height:48px}
+}
+
+/* Dec 17 2026: no light strip under the dark footer on phones. The call bar's room
+   is painted by the footer itself instead of the page background. */
+@media(max-width:820px){
+  html[data-t27] body.bcallbar-on{padding-bottom:0}
+  html[data-t27] body.bcallbar-on .bfoot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+/* Dec 17 2026: styles.css sets overflow-x:hidden on BOTH html and body, which turns body
+   into its own scroll box and stops the sticky header. clip trims sideways spill the
+   same way without making a scroll box, so the solid header stays pinned on scroll. */
+html[data-t27],html[data-t27] body{overflow-x:clip}
+/* Dec 17 2026: same solid top bar size as the homepages, 54px on phones, 64px on desktop. */
+@media(max-width:820px){html[data-t27] .bnav{min-height:54px}}
+/* Dec 17 2026: /backstage theater labels on daylight, measured 6.2:1 or better. */
+html[data-t27] .bs-lanelabel{color:#475467}
+html[data-t27] .bs-cpay,html[data-t27] .bs-card.on .bs-cpay{color:#344054}
+html[data-t27] .bs-card.final :is(.bs-cname,.bs-cpay){color:#166534}
+/* Dec 18 2026 sweep: the contact card buttons (.contact-cta-btn / .cta-primary) join the ink pill set
+   (white on ink 19.9:1), and the demo-pill kicker reads at 7.4:1 on daylight. */
+html[data-t27] :is(.contact-cta-btn,.cta-primary){background:#090A0D!important;color:#FFFFFF!important;border:1.5px solid #090A0D!important;border-radius:999px!important;box-shadow:none!important;min-height:48px}
+html[data-t27] :is(.contact-cta-btn,.cta-primary):hover{background:#2A2D36!important;border-color:#2A2D36!important;color:#FFFFFF!important}
+html[data-t27] .dp-kicker{color:#475467}
+html[data-t27] .dp-kicker b{color:#090A0D}
+html[data-t27] .phone-cta-module .phone-arrow{color:inherit}
+html[data-t27] .workflow-proof-card-body{color:#344054}
+html[data-t27] .workflow-proof-card-body{color:#1F2937}
+html[data-t27] .cx-tab[aria-selected="true"]{color:#FFFFFF;background:#090A0D;border-color:#090A0D}
+html[data-t27] :is(.btn-secondary,.tier-cta){display:inline-flex;align-items:center;min-height:44px}
+html[data-t27] body.backstage:not(:has(.bs-callbar)){padding-bottom:0}
+
+/* Setup comparison table (.pp-cmp, /pricing) · Dec 20 2026: kept here, in a linked file, so a page rebuild cannot drop it.
+   Wide screens: a table. Phones: one card per row, each cell named by its data-label. */
+.pp-cmp-wrap{overflow-x:auto;border:1px solid #0B0F17;background:#FFFFFF}
+.pp-cmp{width:100%;min-width:640px;border-collapse:collapse;font-size:16px;line-height:1.45;color:#0B0F17}
+.pp-cmp caption{padding:14px 16px;text-align:left;font-weight:700;color:#0B0F17}
+.pp-cmp :is(th,td){padding:14px 16px;border-top:1px solid #C9CFD8;text-align:left;vertical-align:top;color:#333D4B}
+.pp-cmp :is(thead th,tbody th,td:last-child){color:#0B0F17;font-weight:700}
+.pp-cmp thead th{background:#F4F6F9}
+.pp-cmp tbody th{width:22%}
+.pp-cmp :is(td,thead th):last-child{border-left:3px solid #D92D20}
+.pp-cmp-q{margin:28px 0 8px;font-size:20px;font-weight:700}
+.pp-cmp-a{font-size:17px;line-height:1.55;max-width:70ch}
+@media (max-width:767.98px){
+  .pp-cmp-wrap{overflow-x:visible}
+  .pp-cmp{min-width:0}
+  .pp-cmp,.pp-cmp :is(caption,tbody,tr,th,td){display:block;width:auto}
+  .pp-cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .pp-cmp tbody tr{border-top:1px solid #0B0F17;padding:6px 0 10px}
+  .pp-cmp tbody th{width:auto;border-top:0;padding:12px 16px 4px;font-size:18px}
+  .pp-cmp td{border-top:0;padding:8px 16px}
+  .pp-cmp td:last-child{margin-left:16px;padding-left:13px}
+  .pp-cmp td::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:14px;font-weight:600;color:#333D4B}
+}
+
+/* ==== assets/css/book-energy-2027.css ==== */
+/* book-energy-2027.css · Dec 20 2026, BOX-021 Dec 22 2026 · the three /book views. No gradients, no glow.
+   Band 1 white: headline + three quick taps. Band 2: the calendar in one 2px brand frame. Band 3 dark: call now. Then a two-line footer.
+   Brand comes from <html data-brand="ava|aic|ai100x">. Same file in aivoiceagency and aichauffeur; tools/book_ai100x.py carries it to ai100x.ai/book/. */
+html[data-brand]{--k1:#FFFFFF;--k2:#0B0F17;--k3:#F4F6F9;--ki:#0B0F17;--ks:#333D4B;--ko:#F8FAFC;--kos:#C9D1DC;--kl:#C9CFD8;--kdl:#333C4B;--ka:#C41C1C;--kah:#A31515;--kon:#FFFFFF;--cb:#F7F8FA;--cr:#C41C1C}
+html[data-brand="aic"]{--k1:#FAF8F5;--k2:#0D1015;--k3:#F2ECE1;--ks:#3B382F;--ko:#FAF8F5;--kos:#D6D0C5;--kl:#CFC6B5;--kdl:#3A3B3D;--ka:#C9933B;--kah:#DBAA57;--kon:#0A0D12;--cb:#0A0D12;--cr:#C9933B}
+html[data-brand="ai100x"]{--k2:#0A101D;--k3:#F1F5FB;--ks:#303C50;--kos:#C6D1E3;--kl:#C3CEDF;--kdl:#2E3B54;--ka:#0052FF;--kah:#0043D1;--cr:#0052FF}
+html[data-brand] body{background:var(--k1)!important;overflow-x:clip}
+html[data-brand] body .nb{white-space:nowrap}
+
+/* top bar */
+html[data-brand] body :is(header.h27,header.bkb){background:var(--k1)!important;color:var(--ki);border-bottom:1px solid var(--ki)!important;box-shadow:none!important}
+html[data-brand] body header.bkb :is(.bkb-mark,.bkb-wm,.bkb-wm b){color:var(--ki)}
+html[data-brand] body header.bkb .bkb-live{color:var(--ks)}
+html[data-brand] body header.bkb .bkb-live i{background:#12A150}
+html[data-brand] body header.bkb .bkb-btn{border:1.5px solid var(--ki);border-radius:6px;color:var(--ki)}
+html[data-brand] body header.bkb .bkb-btn.bkb-gold,html[data-brand] body header.h27 .h27-bk{background:var(--ki)!important;border-color:var(--ki)!important;border-radius:6px!important;color:#fff!important}
+html[data-brand] body header.bkb :focus-visible{outline-color:var(--ki)}
+html[data-brand] body .bcrumb{display:none}
+/* 375 wide phones get the small top bar too; under 360 it tightens once more */
+@media(max-width:383px){html[data-brand] body header.h27 .h27-w{gap:4px;padding:0 8px}html[data-brand] body header.h27 .h27-mark{font-size:11px;letter-spacing:.03em}html[data-brand] body header.h27 .h27-live{font-size:10.5px}html[data-brand] body header.h27 .h27-tel{padding:0 2px;font-size:12.5px}html[data-brand] body header.h27 .h27-bk{padding:0 10px;font-size:12px}}
+@media(max-width:339px){html[data-brand] body header.h27 .h27-bk span{display:none}}
+@media(max-width:359px){html[data-brand] body header.bkb .bkb-in{gap:8px;padding:0 8px}html[data-brand] body header.bkb .bkb-wm{font-size:11px;letter-spacing:.06em}html[data-brand] body header.bkb .bkb-live{font-size:10.5px;letter-spacing:.04em}html[data-brand] body header.bkb .bkb-btn{padding:8px 7px;font-size:12px}}
+
+/* full-width bands drawn from the page's own blocks */
+html[data-brand] body main{padding-bottom:0;padding-top:0;max-width:none}
+html[data-brand] body .cal-sec{padding:0}
+html[data-brand] body .cal-sec>.wrap{max-width:none;padding:0}
+html[data-brand] body :is(.bk-head,section.bk-head){margin:0;padding:26px max(16px,calc(50vw - 380px)) 0;background:var(--k1);border:0;box-shadow:none;clip-path:none}
+html[data-brand] body main:has(.pre-cal){padding-left:0;padding-right:0}
+html[data-brand] body section.bk-head .wrap{max-width:none;padding:0}
+html[data-brand] body .bk-head::after{content:none}
+html[data-brand] body .bk-head .bk-h{display:block;margin:0;color:var(--ki)!important;font-size:clamp(29px,8.2vw,46px);font-weight:800;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+html[data-brand] body .bk-head .bk-meta{display:block;margin:12px 0 0;padding:0;border:0;border-radius:0;background:none;color:var(--ks);font-size:18px;font-weight:500;line-height:1.4}
+
+/* three quick taps */
+html[data-brand] body .pre-cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:760px;margin:20px auto 32px;padding:18px 16px;border:1px solid var(--kl);border-radius:6px;background:var(--k3);color:var(--ki)}
+@media(max-width:791px){html[data-brand] body .pre-cal{margin-left:16px;margin-right:16px}}
+html[data-brand] body .pre-cal :is(legend,.found-h,.scale-site){color:var(--ki);font-size:16px;font-weight:700}
+html[data-brand] body .pre-cal :is(.found-h i,.scale-site i){color:var(--ks)}
+html[data-brand] body .pre-cal :is(legend,.found-h){margin-bottom:8px}
+html[data-brand] body .pre-cal .scale-site input{min-height:52px;border:1.5px solid var(--ki);border-radius:6px;background:#fff;color:var(--ki)}
+html[data-brand] body .pre-cal .scale-site input::placeholder{color:#525B6A;opacity:1}
+html[data-brand] body .pre-cal :is(.scale-opts,.found-opts){gap:8px}
+html[data-brand] body .pre-cal :is(.scale-opt span,.found-opt){min-height:52px;padding:6px;border:1.5px solid var(--ki);border-radius:6px;background:#fff;color:var(--ki);font-size:15px;font-weight:700;box-shadow:none;transform:none;transition:background-color .12s,color .12s}
+html[data-brand] body .pre-cal :is(.scale-opt:hover span,.found-opt:hover){background:var(--k3)}
+html[data-brand] body .pre-cal :is(.scale-opt input:checked + span,.found-opt[aria-pressed="true"]){background:var(--ki);border-color:var(--ki);color:#fff;box-shadow:none}
+html[data-brand] body .pre-cal .found-opt[aria-pressed="true"]::before{content:none}
+html[data-brand] body .pre-cal .scale-opt input:focus-visible + span,html[data-brand] body .pre-cal :is(.found-opt,input):focus-visible{outline:3px solid var(--ki);outline-offset:3px}
+html[data-brand] body .pre-cal .pre-saved{color:var(--ks);font-size:15px;text-align:left}
+html[data-brand] body .pre-cal .pre-saved.is-on{color:#0B4F2E}
+html[data-brand] body .bk-multi{margin:0;padding:14px 16px;border-radius:6px;background:var(--ki);color:#fff;font-size:16px;font-weight:700;line-height:1.35;grid-column:1/-1}
+html[data-brand] body .bk-multi[hidden]{display:none}
+
+/* calendar band · BOX-021 (Shane, Dec 22 2026): one sharp 2px frame in the brand's color, an obsidian bar, white calendar on stone.
+   --cb is the band behind the card, --cr is the frame. Gold needs the dark band to read, so AI Chauffeur's band is obsidian. */
+html[data-brand] body .cal-frame{max-width:none;margin:0;padding:24px max(8px,calc(50vw - 500px));border:0;border-top:1px solid var(--kl);border-radius:0;background:var(--cb);box-shadow:none;scroll-margin-top:60px}
+html[data-brand="aic"] body .cal-frame{border-top-color:var(--kdl)}
+html[data-brand] body .cal-card{border:2px solid var(--cr);border-radius:4px;background:#F7F8FA;overflow:hidden}
+html[data-brand] body .cal-card .cal-bar{margin:0;padding:16px;border-bottom:2px solid var(--cr);background:#0A0D12;color:#FFFFFF!important;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-align:center;text-wrap:balance}
+html[data-brand] body .cal-body{padding:6px}
+html[data-brand] body .cal-frame :is(.shell,.cal-shell){margin:0;border:0;border-radius:2px;box-shadow:none;background:#fff}
+html[data-brand] body .cal-say{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* BOX-024 (Shane, Dec 22 2026): zero blank strip under the calendar. The room held while it loads is the height it opens
+   at (707 phone, 734 tablet, 883 wide). Once it reports its drawn height the frame is that tall: --cal-h is set by the
+   script above the frame, and this rule outranks the taller number the embed helper writes on the frame. */
+html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]),html[data-brand] body .cal-frame [data-cal-shell] iframe{min-height:707px!important}
+@media(min-width:500px){html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]),html[data-brand] body .cal-frame [data-cal-shell] iframe{min-height:734px!important}}
+@media(min-width:820px){html[data-brand] body .cal-frame [data-cal-shell]:not([data-cal-state="fallback"]),html[data-brand] body .cal-frame [data-cal-shell] iframe{min-height:883px!important}}
+html[data-brand] body .cal-frame [data-cal-shell][data-cal-fit]:not([data-cal-state="fallback"]){min-height:0!important}
+html[data-brand] body .cal-frame [data-cal-shell][data-cal-fit] iframe{height:var(--cal-h)!important;min-height:0!important}
+@media(min-width:700px){html[data-brand] body .cal-frame{padding-top:40px;padding-bottom:40px}html[data-brand] body .cal-card .cal-bar{padding:20px 24px;font-size:22px}html[data-brand] body .cal-body{padding:16px}}
+/* the calendar ignores a mouse click on a day when its frame is about 641 to 733px wide, so at those window widths the frame stays 620 and centered */
+@media(min-width:672px) and (max-width:806px){html[data-brand] body .cal-body{padding-left:max(6px,calc(50% - 310px));padding-right:max(6px,calc(50% - 310px))}}
+
+/* under the calendar */
+html[data-brand] body .bk-after{max-width:none;margin:0;padding:0;background:var(--k3)}
+html[data-brand] body .bk-fullrow{display:block;max-width:none;margin:0;padding:24px max(16px,calc(50vw - 380px)) 0;background:var(--k3)}
+html[data-brand] body .bk-fullrow:last-of-type{padding-bottom:40px}
+html[data-brand] body .bk-after:has(+.trust-line) .bk-fullrow{padding-bottom:0}
+html[data-brand] body .trust-line{max-width:none;margin:0;padding:18px max(16px,calc(50vw - 380px)) 40px;background:var(--k3);color:var(--ks);font-size:15px;line-height:1.5;text-align:left}
+html[data-brand] body .trust-line b{color:var(--ki)}
+
+/* call band */
+html[data-brand] body .bk-b4{margin:0;padding:48px max(16px,calc(50vw - 380px));background:var(--k2);border-top:1px solid var(--kdl);color:var(--ko)}
+html[data-brand] body .bk-b4 h2{margin:0;color:var(--ko)!important;font-size:clamp(28px,7.2vw,42px);font-weight:800;line-height:1.05;letter-spacing:-.028em;text-wrap:balance}
+html[data-brand] body .bk-b4 p{margin:12px 0 0;color:var(--kos);font-size:18px;line-height:1.5}
+html[data-brand] body .bk-b4 .bk-links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:20px;font-size:16px}
+html[data-brand] body .bk-b4 .bk-links a{display:inline-flex;align-items:center;min-height:48px;color:var(--ko);font-weight:600;text-underline-offset:4px}
+
+/* buttons */
+.bk-acts{display:grid;gap:10px;margin-top:18px}
+@media(min-width:700px){html[data-brand] body .bk-b4 .bk-acts{grid-template-columns:1fr 1fr}}
+html[data-brand] body .bk-btn{display:flex;align-items:center;justify-content:center;gap:.35em;width:100%;min-height:54px;padding:12px 18px;border:1.5px solid var(--ki);border-radius:6px;background:transparent;color:var(--ki);font:inherit;font-size:17px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
+html[data-brand] body .bk-btn:hover{background:var(--ki);color:#fff}
+html[data-brand] body .bk-btn.go{background:var(--ka);border-color:var(--ka);color:var(--kon);font-size:18.7px}
+html[data-brand] body .bk-btn.go:hover{background:var(--kah);border-color:var(--kah);color:var(--kon)}
+html[data-brand] body .bk-b4 .bk-btn.line{border-color:var(--kos);color:var(--ko)}
+html[data-brand] body .bk-b4 .bk-btn.line:hover{background:var(--ko);color:var(--ki)}
+html[data-brand="ai100x"] body .bk-b4 .bk-btn.go{border-color:#8FB0FF}
+html[data-brand] body .bk-btn:focus-visible{outline:3px solid var(--ki);outline-offset:3px}
+html[data-brand] body .bk-b4 :is(.bk-btn,a):focus-visible{outline-color:var(--ko)}
+
+/* footer: two short lines, same site only (markup is stamp-owned: FOOTER_BOOK / FOOTER_BOOK_AIC) */
+html[data-brand] body :is(.bfoot,.bkf){margin:0;padding:20px 16px 28px;background:#0B0F17!important;color:#C9D1DC;border-top:1px solid #333C4B!important;font-size:15px;line-height:1.5;text-align:center}
+html[data-brand] body :is(.bfoot,.bkf) p{max-width:none;margin:0;color:#C9D1DC!important;font-size:15px;text-wrap:balance}
+html[data-brand] body :is(.bfoot,.bkf) :is(span,i){color:#C9D1DC!important;font-style:normal}
+html[data-brand] body :is(.bfoot,.bkf) a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:#F1F4F8!important;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+@media(max-width:480px){html[data-brand] body .pre-cal .scale-opt span{font-size:14px;letter-spacing:-.01em;padding:6px 3px}}
+/* the last band never waits for a scroll fade */
+html body .bk-b4,html body .bk-b4 *{opacity:1!important;transform:none!important}
+html[data-brand] body :is(.bk-head,section.bk-head){border:0!important;padding-bottom:4px}
+html[data-brand] body .bk-head+*{border-top:0!important}
+
+/* ==== ai100x.ai only: its own cobalt on the live dot, never another site's color ==== */
+.h27 .h27-dot{background:#0052FF}
+/* the brand script between the headline and the three taps is not on this page, so the panel keeps its own top line */
+html[data-brand] body .bk-head+.pre-cal{border-top:1px solid var(--kl)!important}
