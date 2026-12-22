@@ -100,7 +100,7 @@ r = await hit('POST', { body: { phone: num(8), consent: true, brand: 'ava', hp: 
 ok('third request for one number is not dialed', r.json.mode === 'ring' && rings().length === n0 + 2, r.json.mode + ' rings ' + (rings().length - n0));
 
 // 7. with the status lane and a secret: verified Ringing, then Connected, read from the lane only
-process.env.CALLBACK_WEBHOOK_SECRET = 'standin-secret'; process.env.CALLBACK_STATUS_URL = 'https://status.standin.invalid/callback-status';
+process.env.CALLBACK_WEBHOOK_SECRET = 'standin-secret\r\n'; process.env.CALLBACK_STATUS_URL = 'https://status.standin.invalid/callback-status';
 n0 = rings().length;
 r = await hit('POST', { body: { phone: num(9), consent: true, brand: 'ava', hp: '', ms: 4000, ctx: { selected_chip: 'book' } } });
 ok('secret lane sends the secret header, not the site lane', rings()[rings().length - 1].headers['X-AVA-Callback-Secret'] === 'standin-secret' && !rings()[rings().length - 1].headers['X-AVA-Lane']);
@@ -124,6 +124,16 @@ ok('after Ended the lane is not read again', s.json.state === 'ended' && reads()
 ok('status polls never dial', rings().length === n0 + 1, 'rings ' + (rings().length - n0));
 let last = null; for (let i = 0; i < 90; i++) last = await hit('GET', { query: { status: r.json.status } });
 ok('poll cap answers 429 after 90 polls', last.code === 429);
+
+// 7a. a phone picked up late (Dec 22 2026): one page poll a second on a stand-in clock. The lane takes 12 reads a ring.
+{ const real = Date.now; let t = real() + 1000; Date.now = () => t;
+  try {
+    r = await hit('POST', { body: { phone: num(10), consent: true, brand: 'aic', hp: '', ms: 4000 }, origin: 'https://aichauffeur.ai' });
+    const r0 = reads().length; let seen = 0; laneState = 'registered';
+    for (let i = 0; i < 60; i++) { if (i === 28) laneState = 'ongoing'; s = await hit('GET', { query: { status: r.json.status } }); if (!seen && s.json.state === 'connected') seen = i; t += 1000; }
+    ok('picked up at 28 seconds: Connected shows by 36 seconds', seen >= 28 && seen <= 36, 'seen at ' + seen + ' s, mode ' + r.json.mode);
+    ok('no more than 12 lane reads for one ring', reads().length - r0 <= 12 && reads().length - r0 >= 9, String(reads().length - r0));
+  } finally { Date.now = real; } }
 
 // 7b. consent receipt (Dec 22 2026): the words of the two boxes, stamped by the endpoint, passed on and saved once
 const T1 = 'Call me once. Yes, AI Chauffeur may place one automated AI phone agent demo call to this number now, from (414) 775-0019.';
