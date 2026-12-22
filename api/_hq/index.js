@@ -9,6 +9,11 @@
 //   POST /api/hq?op=visit   text/plain JSON beacon from the high-intent pages (public, no PII kept) -> { ok, clarity }
 //   GET  /api/hq?op=board   Authorization: Bearer <token> -> { ok, html, at }  (the full Command Board, private store)
 //   GET  /api/hq?op=visits  Authorization: Bearer <token> -> { ok, items, today, stored, clarity }  (LIVE VISITOR & ROOM OPENS)
+//   Inbox (api/_hq/inbox.js). Owner token: GET responder-feed · POST responder-review { id, action } · POST responder-approve { id }
+//     Feed secret: POST responder-ingest (a card) · responder-claim { id, aid } · responder-sent { id, aid, ok, … } · responder-desk { stage, … }
+//     responder-approve is the only door that can start a customer message: one owner tap, one card, one send. This file still sends
+//     nothing itself: the tap marks the card and tells the sender, and the sender takes the card once. The feed secret cannot approve,
+//     and neither can a sign-in made with the board's read token: the tap works only when HQ_PASSCODE_HASH is set.
 //
 // Passcode: the hosting env holds HQ_PASSCODE_HASH = "pbkdf2$<rounds>$<salt hex>$<hash hex>" (PBKDF2-SHA256).
 // The passcode itself is never in the repo, the env or the page. If that key is missing, the existing board
@@ -99,6 +104,18 @@ async function readJson(req, max) {
   for await (const c of req) { len += c.length; if (len > (max || 2000)) throw new Error('too big'); chunks.push(c); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
+// The same for the Inbox doors (responder-*), with the size cap always held: the announced size first, then the real one, also when the
+// host has already read or parsed the body for us. Throws { big: true } when it is too big. Call it only after the caller's key was checked.
+async function readCapped(req, max) {
+  const big = () => Object.assign(new Error('too big'), { big: true });
+  if (Number((req.headers || {})['content-length'] || 0) > max) throw big();
+  let raw = req.body;
+  if (raw && typeof raw === 'object' && !Buffer.isBuffer(raw)) { if (Buffer.byteLength(JSON.stringify(raw)) > max) throw big(); return raw; }
+  if (raw == null) { const chunks = []; let len = 0; for await (const c of req) { len += c.length; if (len > max) throw big(); chunks.push(c); } raw = Buffer.concat(chunks); }
+  if (Buffer.byteLength(raw) > max) throw big();
+  return JSON.parse(raw.toString('utf8') || '{}');
+}
+const badBody = (res, e) => (e && e.big ? send(res, 413, { ok: false, reason: 'too-big' }) : send(res, 400, { ok: false }));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 function publicConfig() {
@@ -237,7 +254,8 @@ async function handler(req, res, fetchImpl) {
   // Inbox / Drafts (Dec 20 2026): the automation posts staged replies and Gmail-draft cards; the owner reads and marks them.
   if (op === 'responder-ingest') {
     if (req.method !== 'POST') return send(res, 405, { ok: false });
-    let body; try { body = await readJson(req, 12000); } catch (e) { return send(res, 400, { ok: false }); }
+    // The feed key first. Without it the body is never read: ingest() answers 401 (or 503 when no key is set up) before it looks at a card.
+    let body = null; if (inbox.ingestOk(req)) { try { body = await readCapped(req, 12000); } catch (e) { return badBody(res, e); } }
     const out = await inbox.ingest(f, req, body, ipOf(req));
     return send(res, out.code, out.body);
   }
@@ -259,8 +277,31 @@ async function handler(req, res, fetchImpl) {
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
     if (op === 'responder-feed') return req.method === 'GET' ? send(res, 200, await inbox.feed(f)) : send(res, 405, { ok: false });
     if (req.method !== 'POST') return send(res, 405, { ok: false });
-    let body; try { body = await readJson(req, 2000); } catch (e) { return send(res, 400, { ok: false }); }
+    let body; try { body = await readCapped(req, 2000); } catch (e) { return badBody(res, e); }
     return send(res, 200, await inbox.review(f, body || {}));
+  }
+  // Approve & Send (Dec 21 2026): the owner's tap. Only the owner token opens it. The answer never carries the approval's id.
+  if (op === 'responder-approve') {
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    // A tap here sends a message, so it takes the owner's own passcode. The board's read key (used when no passcode is set) opens the screen only.
+    if (src.kind !== 'hash') return send(res, 403, { ok: false, reason: 'guard-not-set' });
+    if (!inbox.limit('approve|' + ipOf(req), 60)) return send(res, 429, { ok: false, reason: 'slow' });
+    let body; try { body = await readCapped(req, 2000); } catch (e) { return badBody(res, e); }
+    return send(res, 200, await inbox.approve(f, body || {}));
+  }
+  // The sender takes an approved card once, then reports. The desk runs the responder's own steps on this server. Feed secret only.
+  if (op === 'responder-claim' || op === 'responder-sent' || op === 'responder-desk') {
+    const desk = op === 'responder-desk', cap = desk ? 200000 : 4000;
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    if (!inbox.ingestOk(req)) return send(res, 401, { ok: false, reason: 'unauthorized' });
+    if (!inbox.limit(op + '|' + ipOf(req), desk ? 900 : 120)) return send(res, 429, { ok: false, reason: 'slow' });
+    let body; try { body = await readCapped(req, cap); } catch (e) { return badBody(res, e); }
+    let out;
+    try { out = desk ? await require('./responder-desk.js').handle(req, body || {}, { f, inbox }) : await inbox[op === 'responder-claim' ? 'claim' : 'sent'](f, req, body || {}); }
+    catch (e) { return send(res, 500, { ok: false, reason: desk ? 'desk-offline' : 'error' }); }   // never the error's own words: they could quote a customer
+    return out && out.body && typeof out.code === 'number' ? send(res, out.code, out.body) : send(res, 200, out || { ok: false });
   }
   // The full Command Board (private store, owner token only). Dec 22 2026.
   if (op === 'board') {
