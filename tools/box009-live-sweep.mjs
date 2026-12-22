@@ -28,6 +28,10 @@ const PAGES = [
   { label: 'ava-simple', url: A + '/preview-simple/' }, { label: 'aic-simple', url: C + '/preview-simple/' }, { label: 'x-simple', url: X + '/preview-simple/' },
   { label: 'ava-unified', url: A + '/preview-unified/' }, { label: 'aic-unified', url: C + '/preview-unified/' }, { label: 'x-unified', url: X + '/preview-unified/' },
   { label: 'hq', url: A + '/hq/' },
+  // the overnight brief (Dec 22, 2:34 AM CT): money, trade, city, answer, tool and research pages from every template
+  ...['home-services', 'plumber-answering-service', 'hvac-answering-service', 'electrician-answering-service', 'overview', 'west-bend', 'milwaukee', 'west-bend-roofing', 'live', 'answers/', 'answers/can-an-electrician-answering-service-book-the-job/', 'tools/5-second-callback-calculator/', 'privacy', 'sms-policy.html'].map(r => ({ label: 'in-ava-' + r.replace(/\W+/g, '-'), url: A + '/' + r })),
+  ...['limo-answering-service/', 'madison-limo-answering-service/', 'after-hours-limo-dispatch/', 'what-it-does/', 'integrations/limo-anywhere/'].map(r => ({ label: 'in-aic-' + r.replace(/\W+/g, '-'), url: C + '/' + r })),
+  ...['google-lsa-missed-call-ranking-fix/', 'research/2027-5-second-ad-lead-callback-benchmark/'].map(r => ({ label: 'in-x-' + r.replace(/\W+/g, '-'), url: X + '/' + r })),
   ...['agency-partner', 'kewaskum-vet', 'sunburst', 'template'].map(r => ({ label: 'room-' + r, url: A + '/proposal/' + r + '/', room: true })), ...['landjet', 'pinnacle'].map(r => ({ label: 'room-' + r, url: C + '/proposal/' + r + '/', room: true }))];
 const VIEWS = { wk390: [webkit, 390, 844], wk360: [webkit, 360, 800], ch1440: [chromium, 1440, 900], ch390: [chromium, 390, 844] };
 const want = (process.env.VIEWS || 'wk390,wk360,ch1440').split(',');
