@@ -34,7 +34,16 @@ const NUMS = /(?<!\d)(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d
 const SPOKEN = new RegExp('\\b' + DW + '(?:[\\s,.\\-]+(?:' + DW + '|\\d{1,4})\\b){3,13}', 'gi');
 const MAILS = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
 const MAILWORDS = /(?:[\w\-]+ (?:dot|underscore|dash) )*[\w\-]+ at [\w\-]+(?: dot [a-z]{2,12})+\b/gi;
-const hide = (t) => String(t == null ? '' : t)
+// a voice note in square brackets, like [curious], is a stage direction and never shows
+const TAGS = /\s*\[[^\[\]]{1,60}\]/g;
+// a house number shows only in See Trip Details, behind the caller's own link. Everywhere else the street stays and the number is dots.
+const WAY = "(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Way|Ct|Court|Pl|Place|Pkwy|Parkway|Cir|Circle|Ter|Terrace|Trl|Trail|Pike|Sq|Square|Loop|Run|Path)\\b";
+const DIR = '(?:(?:N|S|E|W|NE|NW|SE|SW|North|South|East|West)\\.?\\s+)?', NAMED = DIR + "(?:(?:[A-Z][\\w'.]*|\\d+(?:st|nd|rd|th))\\s+){1,4}" + WAY, ROUTE = DIR + '(?:Highway|Hwy|County\\s+Road|State\\s+Road|Route)\\s+[A-Z0-9]';
+const NW = '(?:[Zz]ero|[Oo]h|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|[Ee]leven|[Tt]welve|[A-Za-z]{3,5}teen|[Tt]wenty|[Tt]hirty|[Ff]orty|[Ff]ifty|[Ss]ixty|[Ss]eventy|[Ee]ighty|[Nn]inety|[Hh]undred|[Tt]housand)';
+const HOUSE = new RegExp('(?<![\\d$.,:/-])\\d{1,6}[A-Za-z]?(?=\\s+(?:' + NAMED + '|' + ROUTE + '))', 'g'), HOUSEWORDS = new RegExp('\\b' + NW + '(?:[\\s-]+' + NW + '){1,6}(?=\\s+(?:' + NAMED + '|' + ROUTE + '))', 'g');
+const noHouse = (t) => t.replace(HOUSE, '•••').replace(HOUSEWORDS, '•••');
+const hide = (t, whole) => { const v = mask(String(t == null ? '' : t).replace(TAGS, ' ')); return whole === true ? v : noHouse(v); };   // only a plain true keeps the number, never a list position
+const mask = (t) => t
   .replace(MAILS, (m) => m.slice(0, Math.min(2, m.indexOf('@'))) + '•••@' + m.slice(m.indexOf('@') + 1))
   .replace(MAILWORDS, '(email hidden)')
   .replace(NUMS, (m) => { const d = m.replace(/\D/g, ''); if (PUBLIC.indexOf(d.slice(-10)) >= 0) return m; if (d.length < 7 || d.length > 11) return m; return d.length >= 10 ? HID + d.slice(-4) : '•••-' + d.slice(-4); })
@@ -48,7 +57,7 @@ const hide = (t) => String(t == null ? '' : t)
 const NOPE = new RegExp('\\b(?:' + ['Gemini', 'Carbon', 'Neon', 'Claude', 'Opus', 'Fable', 'Duet', 'Conductor', 'Codex', 'Grok'].join('|') + ')\\b');
 const NOPE_I = new RegExp(['chatgpt', 'perplexity', 'retell', 'tell-1', 'n8n', 'gohighlevel', 'highlevel', 'doppler', 'vercel', 'higgsfield', 'hyperframes', 'onetake', 'openmotion', 'anthropic', 'openai', 'git worktree', 'system prompt', 'prompt engineering'].join('|'), 'i');
 const CENTS = /(?:\d+(?:\.\d+)?\s*(?:¢|cents?\b)|\$0?\.\d{2,3})(?:\s*(?:\/|per|a|each)\s*(?:min|minute))?|(?:\/|per )min(?:ute)?\b/i;
-const field = (v) => { const s = hide(str(v)).replace(/\s+/g, ' ').trim(); return !s || NOPE.test(s) || NOPE_I.test(s) || CENTS.test(s) ? '' : s.slice(0, 600); };
+const field = (v, whole) => { const s = hide(str(v), whole).replace(/\s+/g, ' ').trim(); return !s || NOPE.test(s) || NOPE_I.test(s) || CENTS.test(s) ? '' : s.slice(0, 600); };
 
 // ---- what really happened on the call ----
 const wc = (v) => { const t = String(v || '').trim(); return t ? t.split(/\s+/).length : 0; };
@@ -81,8 +90,8 @@ const TOPICS = [
 const outcome = (turns, secs, room) => {
   const first = turns.findIndex((t) => t[0] === 'c'); if (turns.some((t) => t[0] === 'o')) return '';   // a Live Transfer has its own line
   if (first >= 0) {
-    const agent = turns.slice(first + 1).filter((t) => t[0] === 'a').map((t) => t[1]).join(' \n '), caller = turns.filter((t) => t[0] === 'c').map((t) => t[1]).join(' \n ');
-    const told = TOPICS.filter((t) => t[1].test(agent)), asked = told.filter((t) => t[2].test(caller)), use = (asked.length ? asked : told).map((t) => t[0]);
+    const agentAfter = (i, re) => turns.some((t, k) => k > i && t[0] === 'a' && re.test(t[1]));   // an answer comes after its question, never before
+    const told = TOPICS.filter((t) => agentAfter(first, t[1])), asked = told.filter((t) => turns.some((x, i) => x[0] === 'c' && t[2].test(x[1]) && agentAfter(i, t[1]))), use = (asked.length ? asked : told).map((t) => t[0]);
     for (let n = Math.min(3, use.length); n > 0; n--) { const v = (asked.length ? 'Answered your questions on ' : 'Went over ') + listOf(use.slice(0, n)) + (asked.length ? '' : ' with you'); if (wc(v) <= room) return v; }
   }
   return turns.length && secs >= 1 ? 'Answered your ' + CORE.mmss(Math.round(secs)) + ' call and saved every word' : '';
@@ -114,35 +123,35 @@ const read = (full) => {
   // trip rows (AI Chauffeur only): real values, plain dates, and never a contact row
   const rows = []; let note = '';
   if (BRAND === 'aic') {
-    const zero = (v) => { const s = field(v); return CORE.bad(s) || /^(0|not given|not stated|none given|no)$/i.test(s) ? '' : s; };
+    const zero = (v, whole) => { const s = field(v, whole); return CORE.bad(s) || /^(0|not given|not stated|none given|no)$/i.test(s) ? '' : s; };
     const ctx = AICF.ctxOf(str(row.tz) || 'America/Chicago', a > 0 ? a : undefined);
     const html = full ? String(row.html || '') : '', cell = {};
     if (!tj.trip) {   // a sheet stored in the first layout: its label and value cells, allowed labels only
       const plainText = (x) => x.replace(/<[^>]*>/g, ' ').split('&nbsp;').join(' ').split('&#39;').join("'").split('&quot;').join('"').split('&lt;').join('<').split('&gt;').join('>').split('&amp;').join('&').replace(/\s+/g, ' ').trim();
       const re = /<td[^>]*>\s*(Trip|Pickup|Drop-off|Dropoff|Airport|To|Date|Time|Passengers|Bags|Vehicle|Flight|Miles|Quote|Trip total|Total)\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/gi;
-      for (let m = re.exec(html), n = 0; m && n < 40; m = re.exec(html), n++) { const k = m[1].toLowerCase(), v = zero(plainText(m[2])); if (v && !cell[k]) cell[k] = v; }
+      for (let m = re.exec(html), n = 0; m && n < 40; m = re.exec(html), n++) { const k = m[1].toLowerCase(), v = zero(plainText(m[2]), true); if (v && !cell[k]) cell[k] = v; }
     }
     // call_facts: both places, the riders and the price the rate tool ran, saved by the newer after-call flow. Older rows do not carry it.
     const cf = tj.call_facts && typeof tj.call_facts === 'object' && !Array.isArray(tj.call_facts) ? tj.call_facts : {}, pair = !!(zero(cf.from) && zero(cf.to));
-    const from = pair ? zero(cf.from) : zero(trip.pickup || trip.airport) || cell.pickup || cell.airport || zero(cf.from), to = pair ? zero(cf.to) : zero(trip.dest || trip.dropoff) || cell['drop-off'] || cell.dropoff || cell.to || zero(cf.to);
+    const from = pair ? zero(cf.from, true) : zero(trip.pickup || trip.airport, true) || cell.pickup || cell.airport || zero(cf.from, true), to = pair ? zero(cf.to, true) : zero(trip.dest || trip.dropoff, true) || cell['drop-off'] || cell.dropoff || cell.to || zero(cf.to, true);
     const ran = /^\$[\d,]+(?:\.\d\d)?$/.test(str(cf.total)) && cf.quoted === true ? str(cf.total) : '', shortOf = pair ? zero(cf.short).split(/\s*(?:->|\u2192)\s*/) : [];
     const spoken = Number(q.total) > 0 && (!q.status || q.status === 'OK') ? '$' + Number(q.total).toLocaleString('en-US') : (cell.quote || cell['trip total'] || cell.total || '');
     const total = spoken || ran;
     const miles = Number(q.miles) > 0 ? String(Math.round(Number(q.miles) * 10) / 10) : (cell.miles || '');
-    const kept = total && html.indexOf('with gratuity and fuel included') >= 0 && total.indexOf('gratuity') < 0 ? total + ' with gratuity and fuel included' : total;
     const add = (l, v) => { if (v) rows.push([l, v]); };
     if (from || to || total || ['date', 'time', 'vehicle', 'flight'].filter((k) => zero(trip[k])).length > 1) {
       add(!pair && from && (trip.airport && !trip.pickup || !trip.pickup && !cell.pickup && cell.airport) ? 'Airport' : 'Pickup', from); add('Drop-off', to);
       add('Date', zero(trip.date) ? AICF.date(zero(trip.date), ctx) : cell.date); add('Time', zero(trip.time) ? AICF.time(zero(trip.time)) : cell.time);
       add('Passengers', zero(trip.pax) || cell.passengers || zero(Number(cf.pax) > 0 ? cf.pax : '')); add('Bags', zero(trip.bags) || cell.bags); add('Vehicle', zero(trip.vehicle || q.vehicle) || cell.vehicle || up(zero(cf.vehicle)));
-      add('Flight', zero(trip.flight) || cell.flight); add('Miles', miles); add('Quote', kept);
+      add('Flight', zero(trip.flight) || cell.flight); add('Miles', miles); add('Quote', total);
       if (total && (tj.sample === true || html.indexOf('demo rate card') >= 0)) note = 'This price uses AI Chauffeur\u2019s demo rate card. Set up for your company, it quotes your rates.';
     }
     // the bubble keeps the place names short, the details pill keeps them whole
     const words = (from + ' ' + to).trim().split(/\s+/).length;
-    if (shortOf.length === 2 && shortOf[0] && shortOf[1]) { D.from = shortOf[0]; D.to = shortOf[1]; } else { if (from) D.from = from; if (to) D.to = words > 6 ? (to.replace(/,? in [A-Z][\w. ]+$/, '') || to) : to; } if (miles) D.miles = miles; if (total) D.total = (/\$[\d,]+(?:\.\d\d)?/.exec(total) || [total])[0];
+    if (shortOf.length === 2 && shortOf[0] && shortOf[1]) { D.from = shortOf[0]; D.to = shortOf[1]; } else { if (from) D.from = noHouse(from); if (to) D.to = noHouse(words > 6 ? (to.replace(/,? in [A-Z][\w. ]+$/, '') || to) : to); } if (miles) D.miles = miles; if (total) D.total = (/\$[\d,]+(?:\.\d\d)?/.exec(total) || [total])[0];
     D.intent = tj.booked === true ? 'booked' : (tj.sample === true || tj.kind === 'trip' || D.total) ? 'quote' : 'call';
     if (D.intent === 'quote' && !from && !to && !total) D.intent = 'call';
+    D.pax = Number(zero(trip.pax) || cf.pax) || 0; D.car = (zero(trip.vehicle || q.vehicle) || cell.vehicle || zero(cf.vehicle)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
     if (D.total && !spoken) D.ran = true;   // the price was worked out on the call, and the record does not say the caller heard it
   }
   const isTrip = !!(D.from || D.to);
@@ -158,12 +167,14 @@ const read = (full) => {
   if (!D.caller_business_name && field(tj.company)) D.caller_business_name = field(tj.company);
   const mv = pick('recommended_3_moves');
   if (Array.isArray(mv)) { const L = mv.map((m) => m && typeof m === 'object' ? { title: field(m.title), detail: field(m.detail || m.text) } : field(m)).filter((m) => m && (typeof m === 'string' || m.title)); if (L.length) D.recommended_3_moves = L; }
-  else if (typeof mv === 'string') { const t = mv.split(/\r?\n/).map(field).filter(Boolean).join('\n'); if (t) D.recommended_3_moves = t; }
+  else if (typeof mv === 'string') { const t = mv.split(/\r?\n/).map((x) => field(x)).filter(Boolean).join('\n'); if (t) D.recommended_3_moves = t; }
   // the second bubble: a booking, then a quote, then the after-call record, then what the agent covered, then the call's length
   const lead = CORE.facts(BRAND, D).lead, room = 11 - (lead ? Math.ceil(lead.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length / 3) : 0) - (rows.length > 1 ? 1 : 0);
-  const said = sayDid(summary.happened, agentName), money = D.total || ''; delete summary.happened;
-  if (booked) { summary.happened = money ? (D.ran ? 'Ran your quote: ' + money + '. Booked your call.' : 'Quoted ' + money + ' and booked your Discovery Call') : D.booked ? 'Booked your call for ' + D.booked : 'Booked your Discovery Call'; }
-  else if (D.ran) summary.happened = 'Ran your quote: ' + money;
+  const said = sayDid(summary.happened, agentName), money = D.total || '', pax = D.pax, car = D.car; delete summary.happened; delete D.pax; delete D.car;
+  const pick1 = (L) => L.find((v) => v && wc(v) <= room) || L[L.length - 1];
+  if (D.from && D.to) summary.asked = pick1([pax > 1 ? 'A ride for ' + pax + ', ' + D.from + ' to ' + D.to : '', 'A ride from ' + D.from + ' to ' + D.to]);
+  if (booked) { summary.happened = money ? (D.ran ? 'Priced it at ' : 'Quoted ') + money + ' and booked your Discovery Call' : D.booked ? 'Booked your call for ' + D.booked : 'Booked your Discovery Call'; }
+  else if (D.ran) summary.happened = pick1([car ? 'Priced it at ' + money + ' in ' + (/^[aeiou]/i.test(car) ? 'an ' : 'a ') + car : '', 'Priced your trip at ' + money]);
   else if (D.intent === 'call' || D.intent === 'plan') { const v = said && wc(said) <= room ? said : outcome(turns, secs, room) || (said ? CORE.clip(said, room) : ''); if (v) summary.happened = v; }
   if (Object.keys(summary).length) D.summary = summary; if (!summary.happened && text) D.summary = Object.assign({}, summary, { happened: text });
   return { D: D, rec: rec, secs: secs, rows: rows, note: note };
