@@ -1,8 +1,9 @@
-// node tools/box001-maps-check.mjs · BOX-001 step 2 (Dec 21 2026)
-// Runs api/maps-quote.js and api/maps-twist.js against a stand-in for fetch. No network, no Google call, no send, $0.
+// node tools/box001-maps-check.mjs · BOX-001 step 2 (Dec 21 2026) · shared count in the file store since Dec 22 2026
+// Runs api/maps-quote.js, api/maps-twist.js and api/google-pro-suite.js against a stand-in for fetch and for the store
+// (tools/store-stand-in.js). The clock is held at noon Pacific on Dec 22 2026. No network, no Google call, no send, $0.
 // It proves: a bad input answers 400 and spends 0 units · the daily caps hold, alone and shared across instances ·
-// a cap, a missing key, a counter outage or a Google error answers with a labeled example · typing spends 0 places
-// units and a pick spends exactly 1 · maps-quote takes the same fields by POST body as by GET query ·
+// a cap, a missing key, no store, a store outage or a Google error answers with a labeled example · 24.99 miles is in a
+// 25.0-mile zone and 25.01 is not · typing spends 0 places units and a pick spends exactly 1 · maps-quote takes the same fields by POST body as by GET query ·
 // nothing a visitor types reaches a log or the counter store.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -11,48 +12,50 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+const { standIn, TOKEN } = require('./store-stand-in.js');
+const NOON = Date.UTC(2026, 11, 22, 20, 0, 0), T0 = performance.now();   // noon Pacific, Dec 22 2026: every room is at its daily cap
+Date.now = () => NOON + (performance.now() - T0);
+const DAY = '2026-12-22';
 const SESSION = 'b1f0c2a4-7d3e-4c1a-9a55-0e2f6c7d8a91';
 const SECRET_NAME = 'Zebrafinch Roofing', SECRET_ADDR = '742 Evergreen Terrace, Springfield, IL';
 
-let KV = {}, calls = {}, opt = {}, seen = {};
+let S = null, calls = {}, opt = {}, seen = {};
 const logged = [], kvBodies = [];
 for (const k of ['log', 'info', 'warn', 'error', 'debug']) console[k] = (...a) => { logged.push(a.map(String).join(' ')); };
 const say = (s) => process.stdout.write(s + '\n');
 
 function world(o) {
-  KV = {}; opt = Object.assign({ kv: 'ok', google: 'ok', meters: 22853 }, o || {});
-  calls = { kv: 0, validate: 0, routes: 0, autocomplete: 0, details: 0, geocode: 0, solar: 0, matrix: 0, timezone: 0, other: 0 };
+  opt = Object.assign({ kv: 'ok', google: 'ok', meters: 22853 }, o || {});
+  S = standIn({ mode: opt.kv }); S.seed({ v: 1, month: DAY.slice(0, 7), day: DAY, seq: 0, used: {}, today: {}, proof: DAY });
+  calls = { kv: 0, trafficRoutes: 0, validate: 0, routes: 0, autocomplete: 0, details: 0, geocode: 0, solar: 0, matrix: 0, timezone: 0, googleWeather: 0, aerial: 0, other: 0 };
   seen = { route: null, autocomplete: null, detailsUrl: '', detailsMask: '' };
-  process.env.KV_REST_API_URL = 'https://kv.test'; process.env.KV_REST_API_TOKEN = 'x'; process.env.GOOGLE_MAPS_SERVER_KEY = 'test-key-not-real';
+  process.env.BLOB_READ_WRITE_TOKEN = TOKEN; process.env.GOOGLE_MAPS_SERVER_KEY = 'test-key-not-real';
   if (opt.noKey) delete process.env.GOOGLE_MAPS_SERVER_KEY;
-  if (opt.noStore) { delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; }
+  if (opt.noStore) delete process.env.BLOB_READ_WRITE_TOKEN;
 }
-const google = () => Object.keys(calls).filter((k) => k !== 'kv').reduce((n, k) => n + calls[k], 0);
-const unit = (pre, k) => KV[pre + ':' + DAY + ':' + k] || 0;
-const Q = (k) => unit('ava_mquote', k), T = (k) => unit('ava_mtwist', k);
-const setQ = (k, v) => { KV['ava_mquote:' + DAY + ':' + k] = v; }, setT = (k, v) => { KV['ava_mtwist:' + DAY + ':' + k] = v; };
+const google = () => Object.keys(calls).filter((k) => k !== 'kv' && k !== 'trafficRoutes').reduce((n, k) => n + calls[k], 0);
+// Units set aside in the store today. A server sets a small block aside at a time, so this can sit a little above what it
+// has spent so far and can never sit below it.
+const unit = (k) => S.doc().today[k] || 0;
+const Q = (k) => unit('q.' + k), T = (k) => unit('t.' + k), P = (k) => unit('p.' + k);
+const put = (k, v) => { const d = S.doc(); d.today[k] = v; S.seed(d); };
+const setQ = (k, v) => put('q.' + k, v), setT = (k, v) => put('t.' + k, v), setP = (k, v) => put('p.' + k, v);
+const none = () => Object.keys(S.doc().today).length === 0;
+const units = () => JSON.stringify(S.doc().today);
 const J = (o) => ({ ok: true, status: 200, json: async () => o });
 const DOWN = { ok: false, status: 500, json: async () => ({}) };
 
 globalThis.fetch = async (url, init = {}) => {
   url = String(url); const body = typeof init.body === 'string' ? init.body : '';
-  if (url.startsWith('https://kv.test')) {
-    calls.kv++; kvBodies.push(body);
-    if (opt.kv === 'down') return DOWN;
-    if (opt.kv === 'throw') throw new Error('store unreachable');
-    const [, , n, ...r] = JSON.parse(body); const keys = r.slice(0, +n), a = r.slice(+n); let ok = 1;
-    keys.forEach((k, i) => { if ((KV[k] || 0) + +a[i * 2] > +a[i * 2 + 1]) ok = 0; });
-    if (ok) keys.forEach((k, i) => { KV[k] = (KV[k] || 0) + +a[i * 2]; });
-    return J({ result: ok });
-  }
+  if (S.is(url)) { calls.kv++; kvBodies.push(url + ' ' + body); return S.fetch(url, init); }
   if (url.includes('addressvalidation.googleapis.com')) {
     calls.validate++; if (opt.google === 'down') return DOWN;
     const addr = JSON.parse(body).address.addressLines[0];
     return J({ result: { verdict: { addressComplete: !/nowhere/i.test(addr) }, address: { formattedAddress: addr + ', USA' } } });
   }
   if (url.includes('directions/v2:computeRoutes')) {
-    calls.routes++; seen.route = JSON.parse(body); if (opt.google === 'down' || opt.routeDown) return DOWN;
+    calls.routes++; seen.route = JSON.parse(body); if (seen.route.routingPreference === 'TRAFFIC_AWARE') calls.trafficRoutes++; if (opt.google === 'down' || opt.routeDown) return DOWN;
+    if (seen.route.intermediates) return J({ routes: [{ duration: '6000s', staticDuration: '5400s', legs: [1, 2, 3].map((i) => ({ distanceMeters: 16093 * i, duration: 900 * i + 's' })), travelAdvisory: { tollInfo: { estimatedPrice: [{ currencyCode: 'USD', units: '4', nanos: 100000000 }] } } }] });
     const x = { distanceMeters: opt.meters, duration: '1140s', polyline: { encodedPolyline: 'abc' } };
     if (String((init.headers || {})['X-Goog-FieldMask']).includes('staticDuration')) x.staticDuration = '1020s';
     return J({ routes: [x] });
@@ -73,6 +76,9 @@ globalThis.fetch = async (url, init = {}) => {
     return J(JSON.parse(body).destinations.map((d, i) => ({ originIndex: 0, destinationIndex: i, condition: 'ROUTE_EXISTS', distanceMeters: 8000 * (i + 1), duration: 600 * (i + 1) + 's' })));
   }
   if (url.includes('/timezone/json')) { calls.timezone++; return J({ timeZoneId: 'America/Chicago' }); }
+  if (url.includes('weather.googleapis.com')) { calls.googleWeather++; return DOWN; }
+  if (url.includes('aerialview.googleapis.com')) { calls.aerial++; return DOWN; }
+  if (url.includes('api.weather.gov')) return DOWN;   // the free weather backup, not a Google call
   calls.other++; return DOWN;
 };
 
@@ -83,7 +89,7 @@ function call(handler, o) {
     const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; },
       json(b) { resolve({ status: this.statusCode, body: b, headers: this.headers }); },
       end(s) { resolve({ status: this.statusCode, body: s ? JSON.parse(s) : null, headers: this.headers }); } };
-    const req = { method: o.method, query: o.query, body: o.body, headers: { origin: o.origin, 'x-forwarded-for': o.ip } };
+    const req = { method: o.method, url: o.url || '/', query: o.query, body: o.body, headers: { origin: o.origin, 'x-forwarded-for': o.ip } };
     Promise.resolve().then(() => handler(req, res)).catch((e) => resolve({ status: 0, body: { thrown: String(e && e.message) }, headers: {} }));
   });
 }
@@ -101,7 +107,7 @@ say('— api/maps-quote.js');
   for (const q of [{ addr: '<script>alert(1)</script>' }, { addr: 'x'.repeat(121) }, {}, { addr: ['a st', 'b st'] }, { addr: '12 Main St, Racine, WI', shop: 'bad{shop}' }, { addr: '!!!' }]) out.push((await zone(h, q)).status);
   out.push((await call(h, { query: { mode: 'trip', from: 'MKE Airport' } })).status);
   check('quote · 7 bad inputs answer 400', out.every((s) => s === 400), out);
-  check('quote · bad inputs spend 0 units and make 0 calls', calls.kv === 0 && google() === 0 && Object.keys(KV).length === 0, calls);
+  check('quote · bad inputs spend 0 units and make 0 calls', calls.kv === 0 && google() === 0 && none(), calls);
 }
 {
   world(); const h = load('maps-quote.js');
@@ -118,7 +124,7 @@ say('— api/maps-quote.js');
   world(); const h = load('maps-quote.js');
   const r = await zone(h, { addr: SECRET_ADDR }); const a = r.body;
   check('typed zone, demo shop · 1 address check + 1 route', calls.validate === 1 && calls.routes === 1 && google() === 2, calls);
-  check('typed zone, demo shop · units: routes 1, validate 1, traffic 1', Q('routes') === 1 && Q('validate') === 1 && Q('traffic') === 1, KV);
+  check('typed zone, demo shop · units: routes 1, validate 1, traffic 1', Q('routes') === 1 && Q('validate') === 1 && Q('traffic') === 1, S.doc().today);
   check('typed zone · miles to one decimal (14.2)', a.miles === 14.2 && a.milesText === '14.2', a);
   check('typed zone · traffic:true reads "in current traffic"', a.live === true && a.example === false && a.traffic === true && a.timeLabel === 'in current traffic' && a.typical === 17 && seen.route.routingPreference === 'TRAFFIC_AWARE', a);
   check('typed zone · line reads as the blueprint line', a.line === '14.2 miles · 19 mins in current traffic · Inside Priority Service Zone', a.line);
@@ -130,11 +136,13 @@ say('— api/maps-quote.js');
   world(); const h = load('maps-quote.js');
   const a = (await zone(h, { addr: '12 Main St, Racine, WI', shop: '500 W Shop Rd, Waukesha, WI' })).body;
   check('typed zone, own shop · 2 address checks + 1 route', calls.validate === 2 && calls.routes === 1, calls);
-  check('typed zone, own shop · units: validate 2, routes 1, traffic 1', Q('validate') === 2 && Q('routes') === 1 && Q('traffic') === 1, KV);
+  check('typed zone, own shop · units: validate 2, routes 1, traffic 1', Q('validate') === 2 && Q('routes') === 1 && Q('traffic') === 1, S.doc().today);
   check('typed zone, own shop · measured from that shop', seen.route.origin.address === '500 W Shop Rd, Waukesha, WI, USA' && a.shopCustom === true && a.shopVerified === true && a.shop === '500 W Shop Rd, Waukesha, WI, USA', a);
   world(); const h2 = load('maps-quote.js');
   const b = (await zone(h2, { addr: '12 Main St, Racine, WI', shop: 'Nowhere Lane' })).body;
-  check('typed zone, shop not verified · says so, asks no route, takes no traffic unit', b.shopVerified === false && calls.routes === 0 && Q('traffic') === 0, b);
+  check('typed zone, shop not verified · says so, asks no route', b.shopVerified === false && calls.routes === 0, b);
+  const kv = calls.kv, c = (await zone(h2, { addr: '14 Main St, Racine, WI', shop: '500 W Shop Rd, Waukesha, WI' })).body;
+  check('  ...and the traffic unit it did not need is still there for the next check', c.live === true && c.traffic === true && Q('traffic') === 1 && calls.kv > kv, S.doc().today);
 }
 {
   world(); setQ('traffic', 150); const h = load('maps-quote.js');
@@ -148,10 +156,10 @@ say('— api/maps-quote.js');
   world(); setQ('validate', 160); const h = load('maps-quote.js');
   const r = await zone(h, { addr: '12 Main St, Racine, WI' });
   check('address cap hit · 200 with example:true + "Typical example" + a built-in example', r.status === 200 && r.body.ok === false && r.body.reason === 'rate' && r.body.limit === 'day' && r.body.example === true && r.body.label === 'Typical example' && r.body.fallback && r.body.fallback.zoneLabel === 'Inside Priority Service Zone', r);
-  check('address cap hit · 0 Google calls and no route unit used up', google() === 0 && Q('routes') === 0 && Q('validate') === 160, KV);
+  check('address cap hit · 0 Google calls and no route unit used up', google() === 0 && Q('routes') === 0 && Q('validate') === 160, S.doc().today);
   world(); setQ('validate', 159); const h2 = load('maps-quote.js');
   const b = await zone(h2, { addr: '12 Main St, Racine, WI', shop: '500 W Shop Rd, Waukesha, WI' });
-  check('own-shop check needs 2 address units · with 1 left it shows the example and spends nothing', b.body.example === true && google() === 0 && Q('validate') === 159 && Q('routes') === 0, KV);
+  check('own-shop check needs 2 address units · with 1 left it shows the example and spends nothing', b.body.example === true && google() === 0 && Q('validate') === 159 && Q('routes') === 0, S.doc().today);
   world(); setQ('routes', 300); const h3 = load('maps-quote.js');
   const c = await call(h3, { query: { mode: 'trip', traffic: '1', from: 'MKE Airport', to: 'Lake Geneva, WI' } });
   check('route cap hit (trip) · example:true, reason "rate" for the live dock, 0 Google calls', c.status === 200 && c.body.ok === false && c.body.reason === 'rate' && c.body.example === true && c.body.fallback.quote.total > 0 && google() === 0, c);
@@ -168,7 +176,9 @@ say('— api/maps-quote.js');
   check('counter store down (500 or unreachable) · example:true, 0 Google calls', a.body.example === true && b.body.example === true && g1 === 0 && google() === 0, [a.body.reason, b.body.reason]);
   world({ noStore: true }); const h4 = load('maps-quote.js');
   const c = await zone(h4, { addr: '12 Main St, Racine, WI' });
-  check('no counter store set up · counts in memory and answers live', c.body.live === true && calls.kv === 0 && google() === 2, c.body);
+  check('no counter store set up · example:true, 0 Google calls (no count kept in memory any more)', c.body.example === true && c.body.live === false && c.body.label === 'Typical example' && calls.kv === 0 && google() === 0, c.body);
+  const off = (await call(h4, { query: { config: '1' } })).body;
+  check('  ...and the read-back says sharedCounter false', off.sharedCounter === false && off.counterState === 'off', off);
   world({ routeDown: true }); const h5 = load('maps-quote.js');
   const d = await zone(h5, { addr: '12 Main St, Racine, WI' });
   check('Google error · example:true, reason "lookup"', d.status === 200 && d.body.ok === false && d.body.reason === 'lookup' && d.body.example === true && d.body.label === 'Typical example', d);
@@ -176,11 +186,15 @@ say('— api/maps-quote.js');
 {
   world(); const h = load('maps-quote.js');
   const c = (await call(h, { query: { config: '1' } })).body;
+  check('config read-back · sharedCounter true, on one plain read of the count file and no write', c.sharedCounter === true && c.counterState === 'ok' && calls.kv === 1 && S.log.writes === 0 && none(), c);
+  await call(h, { query: { config: '1' } }); check('  ...and asking again within a minute makes no store call', calls.kv === 1, calls.kv);
+  { world({ kv: 'down' }); const x = (await call(load('maps-quote.js'), { query: { config: '1' } })).body; world(); S.files.clear(); const y = (await call(load('maps-quote.js'), { query: { config: '1' } })).body;
+    check('  ...a store that is down, or has no count file yet, reads sharedCounter false', x.sharedCounter === false && x.counterState === 'retry' && x.ok === true && y.sharedCounter === false && y.counterState === 'new' && S.log.writes === 0, [x.counterState, y.counterState]); world(); }
   check('config read-back · caps routes 300, validate 160, traffic 150', c.ok === true && c.live === true && c.caps.routes === 300 && c.caps.validate === 160 && c.caps.traffic === 150 && Object.keys(c.caps).length === 3, c.caps);
   check('exported caps unchanged · routes 300, validate 160', h.CAPS.routes === 300 && h.CAPS.validate === 160, h.CAPS);
   const t = (await call(h, { query: { mode: 'trip', traffic: '1', from: 'MKE Airport, Milwaukee, WI', to: 'Lake Geneva, WI' } })).body;
   check('trip mode by GET (live dock contract) · ok, live, whole miles, minutes, traffic, typical, polyline, quote.total', t.ok === true && t.live === true && t.miles === 14 && t.minutes === 19 && t.traffic === true && t.typical === 17 && t.polyline === 'abc' && t.quote.total === 116, t);
-  check('trip mode · units: routes 1, traffic 1, validate 0', Q('routes') === 1 && Q('traffic') === 1 && Q('validate') === 0, KV);
+  check('trip mode · units: routes 1, traffic 1, validate 0', Q('routes') === 1 && Q('traffic') === 1 && Q('validate') === 0, S.doc().today);
   const p = (await call(h, { query: { mode: 'trip', from: '43.0389,-87.9065', to: '43.4253,-88.1834' } })).body;
   check('trip mode · a phone location point still passes the input check', p.ok === true && p.live === true && seen.route.origin.location.latLng.latitude === 43.0389, p);
   const o = await zone(h, { addr: '12 Main St, Racine, WI' }, { origin: 'https://example.com' });
@@ -189,20 +203,33 @@ say('— api/maps-quote.js');
 {
   world(); const h = load('maps-quote.js'); const st = [];
   for (let i = 0; i < 16; i++) st.push((await zone(h, { addr: (100 + i) + ' Main St, Racine, WI' }, { ip: '198.51.100.9' })).status);
-  check('visitor guard · 15 live checks an hour, the 16th answers 429', st.slice(0, 15).every((s) => s === 200) && st[15] === 429 && Q('routes') === 15, st);
+  check('visitor guard · 15 live checks an hour, the 16th answers 429', st.slice(0, 15).every((s) => s === 200) && st[15] === 429 && calls.routes === 15 && Q('routes') >= 15, st);
 }
 {
   world(); const A = load('maps-quote.js'), B = load('maps-quote.js'); let live = 0;
-  for (let i = 0; i < 170; i++) { const r = await zone(i % 2 ? A : B, { addr: (1000 + i) + ' Oak St, Kenosha, WI' }, { ip: '10.0.' + (i % 250) + '.' + (i % 199) }); if (r.body.live) live++; }
-  check('two instances, one shared count · exactly 160 address checks go live, then examples', live === 160 && Q('validate') === 160 && calls.validate === 160 && Q('routes') === 160, { live, v: Q('validate'), r: Q('routes') });
-  check('traffic stays inside 150 of them', Q('traffic') === 150, Q('traffic'));
+  for (let i = 0; i < 400; i++) { const r = await zone(i % 2 ? A : B, { addr: (1000 + i) + ' Oak St, Kenosha, WI' }, { ip: '10.0.' + (i % 250) + '.' + (i % 199) }); if (r.body.live) live++; }
+  check('two instances, one shared count · exactly 160 address checks go live out of 400, then examples', live === 160 && Q('validate') === 160 && calls.validate === 160 && calls.routes === 160, { live, v: Q('validate'), r: calls.routes });
+  check('live-traffic routes stay inside 150 of them (' + calls.trafficRoutes + ' asked)', Q('traffic') <= 150 && calls.trafficRoutes <= 150 && calls.trafficRoutes >= 130, { set: Q('traffic'), asked: calls.trafficRoutes });
+}
+// The zone line is decided on the raw distance, before any rounding (Dec 22 2026)
+{
+  const at = async (meters) => { world({ meters }); const h = load('maps-quote.js'); return (await zone(h, { addr: '12 Main St, Racine, WI' })).body; };
+  const M = 1609.344, a = await at(Math.floor(24.99 * M)), b = await at(Math.ceil(25.01 * M));
+  check('24.99 miles · inside the 25.0-mile zone, books', a.inside === true && a.zoneLabel === 'Inside Priority Service Zone' && a.ruleChip === 'Book the Next Open Time', a);
+  check('25.01 miles · outside, and the rule line names the Live Transfer', b.inside === false && b.zoneLabel === 'Outside the zone' && /Live Transfer/.test(b.rule), b);
+  const c = await at(40233), d = await at(40234);   // 24.99963 and 25.00025 miles: one meter apart, across the line
+  check('one meter apart across the line (24.9996 and 25.0002 miles) · inside, then outside', c.inside === true && c.milesText === '25.0' && d.inside === false && d.milesText === '25.1', [c.milesText, c.inside, d.milesText, d.inside]);
+  // the trip answer is what the phone's live check reads: whole miles for the screen, the zone from the raw distance
+  const trip = async (meters) => { world({ meters }); const h = load('maps-quote.js'); return (await call(h, { query: { mode: 'trip', from: 'Milwaukee, WI 53202', to: '12 Main St, Racine, WI' } })).body; };
+  const t1 = await trip(Math.floor(24.99 * M)), t2 = await trip(Math.ceil(25.01 * M)), t3 = await trip(40233), t4 = await trip(40234);
+  check('trip answer · 24.99 and 25.01 both show 25 miles, inZone tells them apart (true, false), and so does one meter', t1.miles === 25 && t2.miles === 25 && t1.inZone === true && t2.inZone === false && t3.inZone === true && t4.inZone === false, [t1, t2]);
 }
 // POST body = the same fields as the GET query (so a typed address never sits in a URL)
 {
-  world(); const g = load('maps-quote.js'); const viaGet = (await zone(g, { addr: SECRET_ADDR, shop: '500 W Shop Rd, Waukesha, WI' })).body; const getCalls = JSON.stringify(calls), getKv = JSON.stringify(KV);
+  world(); const g = load('maps-quote.js'); const viaGet = (await zone(g, { addr: SECRET_ADDR, shop: '500 W Shop Rd, Waukesha, WI' })).body; const getCalls = JSON.stringify(calls), getKv = units();
   world(); const h = load('maps-quote.js'); const r = await post(h, { mode: 'zone', addr: SECRET_ADDR, shop: '500 W Shop Rd, Waukesha, WI' }, { query: {} });
   check('POST zone · the same answer as GET, field for field', r.status === 200 && same(r.body, viaGet), r.body);
-  check('POST zone · the same calls and the same units as GET', JSON.stringify(calls) === getCalls && JSON.stringify(KV) === getKv && Q('validate') === 2 && Q('routes') === 1, { calls, KV });
+  check('POST zone · the same calls and the same units as GET', JSON.stringify(calls) === getCalls && units() === getKv && Q('validate') === 2 && Q('routes') === 1, { calls, units: units() });
   const s = await post(h, JSON.stringify({ mode: 'zone', addr: '77 String Body Rd, Racine, WI' }));
   check('POST zone · a JSON body sent as text is read the same way', s.status === 200 && s.body.live === true && s.body.milesText === '14.2', s.body);
 }
@@ -211,7 +238,7 @@ say('— api/maps-quote.js');
   for (const b of [{ mode: 'zone', addr: '<img src=x>' }, { mode: 'zone', addr: 'x'.repeat(121) }, { mode: 'zone' }, { mode: 'zone', addr: 12345 }, { mode: 'zone', addr: { a: 1 } }, { mode: 'zone', addr: '12 Main St', shop: ['x'] },
     { mode: 'trip', from: 'MKE Airport' }, ['zone'], 'not json {', null]) st.push((await post(h, b)).status);
   check('POST · 10 bad bodies answer 400', st.every((x) => x === 400), st);
-  check('POST · bad bodies spend 0 units and make 0 calls', calls.kv === 0 && google() === 0 && Object.keys(KV).length === 0, calls);
+  check('POST · bad bodies spend 0 units and make 0 calls', calls.kv === 0 && google() === 0 && none(), calls);
   const p = await post(h, { mode: 'zone', preset: 'waukesha' });
   check('POST preset · the built-in example at 0 calls', p.status === 200 && p.body.example === true && p.body.addr === 'Waukesha, WI' && p.body.milesText === '19.0' && calls.kv === 0 && google() === 0, p.body);
   const t = (await post(h, { mode: 'trip', traffic: true, from: 'MKE Airport, Milwaukee, WI', to: 'Lake Geneva, WI' })).body;
@@ -245,18 +272,19 @@ say('— api/maps-twist.js');
     { action: 'matrix', preset: { a: 1 } }, { input: 'no action' }, ['places'], { action: 'unknown' }
   ]) st.push((await post(h, b)).status);
   check('twist · 18 bad inputs answer 400', st.every((s) => s === 400), st);
-  check('twist · bad inputs spend 0 units and make 0 calls', calls.kv === 0 && google() === 0 && Object.keys(KV).length === 0, calls);
+  check('twist · bad inputs spend 0 units and make 0 calls', calls.kv === 0 && google() === 0 && none(), calls);
 }
 {
   world(); const h = load('maps-twist.js');
   const a = (await post(h, { action: 'places', mode: 'suggest', input: SECRET_NAME.slice(0, 2), session: SESSION })).body;
   check('suggest · 1 autocomplete request carrying the session token, 0 Place Details', calls.autocomplete === 1 && calls.details === 0 && seen.autocomplete.sessionToken === SESSION && seen.autocomplete.input === 'Ze', calls);
-  check('suggest · 0 places cap units (breaker counts 1)', T('places') === 0 && T('suggest') === 1, KV);
+  check('suggest · asks Google for 0 Place Details; the 6 typing requests a visit may make are set aside in one store write', calls.details === 0 && T('suggest') === 6 && T('places') === 1, S.doc().today);
+  const kvAfterTyping = calls.kv;
   check('suggest · at most 5 suggestions as { placeId, text, secondary }', a.ok === true && a.live === true && a.suggestions.length === 5 && a.suggestions.every((s) => s.placeId && s.text && typeof s.secondary === 'string'), a);
   check('suggest · each carries the kind of business and the roof flag, at no extra call', a.suggestions[0].category === 'Roofing contractor' && a.suggestions[0].roofCheck === true && a.left === 5, a.suggestions[0]);
   const p = (await post(h, { action: 'places', mode: 'pick', placeId: a.suggestions[0].placeId, session: SESSION })).body;
   check('pick · exactly 1 Place Details call, 0 more autocomplete', calls.details === 1 && calls.autocomplete === 1 && google() === 2, calls);
-  check('pick · exactly 1 places cap unit', T('places') === 1 && T('suggest') === 1, KV);
+  check('pick · exactly 1 places cap unit, the one set aside while typing (0 more store calls)', T('places') === 1 && T('suggest') === 6 && calls.kv === kvAfterTyping, S.doc().today);
   check('pick · same session token on the Place Details call', seen.detailsUrl.includes('sessionToken=' + SESSION) && seen.detailsUrl.includes(a.suggestions[0].placeId), seen.detailsUrl);
   check('pick · Essentials fields only (id, formattedAddress, location)', seen.detailsMask === 'id,formattedAddress,location', seen.detailsMask);
   check('pick · answer: address, city, state, lat, lng, placeId', p.ok === true && p.live === true && p.example === false && p.address === '2100 N Example Ave, Milwaukee, WI 53202, USA' && p.city === 'Milwaukee' && p.state === 'WI' && p.lat === 43.05 && p.lng === -87.9 && p.placeId === a.suggestions[0].placeId, p);
@@ -265,7 +293,7 @@ say('— api/maps-twist.js');
   world(); const h = load('maps-twist.js');
   const a = (await post(h, { action: 'places', input: SECRET_NAME + ' Milwaukee' })).body;
   check('older typed-name lookup still works · same shape (shopName, address, category, lat, lng)', a.ok === true && a.mode === 'live' && a.live === true && a.example === false && a.shopName === 'Example Roofing 1' && a.address && a.category === 'Roofing contractor' && a.lat === 43.05 && a.lng === -87.9, a);
-  check('older typed-name lookup · 1 autocomplete + 1 Place Details · units: places 1, breaker 1', calls.autocomplete === 1 && calls.details === 1 && T('places') === 1 && T('suggest') === 1 && !('sessionToken' in seen.autocomplete), calls);
+  check('older typed-name lookup · 1 autocomplete + 1 Place Details · units: places 1, typing block 6', calls.autocomplete === 1 && calls.details === 1 && T('places') === 1 && T('suggest') === 6 && !('sessionToken' in seen.autocomplete), calls);
 }
 {
   world(); const h = load('maps-twist.js');
@@ -273,7 +301,7 @@ say('— api/maps-twist.js');
   check('solar with lat/lng · 0 geocode calls, 1 roof call, 1 solar unit', calls.geocode === 0 && calls.solar === 1 && google() === 1 && T('solar') === 1, calls);
   check('solar with lat/lng · live roof answer', a.ok === true && a.live === true && a.roofSqFt === 2691 && a.pitchLabel === '6/12' && a.sunshineHours === 1500 && a.maxPanels === 30 && a.lat === 43.05, a);
   const b = (await post(h, { action: 'solar', address: SECRET_ADDR })).body;
-  check('solar with a typed address · still 1 geocode + 1 roof call', calls.geocode === 1 && calls.solar === 2 && b.live === true && T('solar') === 2, calls);
+  check('solar with a typed address · still 1 geocode + 1 roof call', calls.geocode === 1 && calls.solar === 2 && b.live === true && T('solar') >= 2, calls);
   const c = (await post(h, { action: 'solar', preset: 'scottsdale' })).body;
   check('solar preset · example:true, place label kept, 0 calls', c.example === true && c.label === 'Tile-roof home · Scottsdale, AZ' && c.exampleLabel === 'Typical example' && calls.solar === 2, c);
 }
@@ -282,7 +310,7 @@ say('— api/maps-twist.js');
   const a = (await post(h, { action: 'places', mode: 'pick', placeId: 'ChIJexample_place-1AAAA', session: SESSION })).body;
   const b = (await post(h, { action: 'places', input: 'Zed Heating Milwaukee' })).body;
   check('places cap hit (250) · pick and typed-name lookup answer example:true + "Typical example"', a.ok === true && a.example === true && a.live === false && a.label === 'Typical example' && b.example === true && b.mode === 'preset' && b.label === 'Typical example' && b.shopName === 'Zed Heating Milwaukee', [a, b]);
-  check('places cap hit · 0 Google calls, breaker not used up', google() === 0 && T('places') === 250 && T('suggest') === 0, KV);
+  check('places cap hit · 0 Google calls, breaker not used up', google() === 0 && T('places') === 250 && T('suggest') === 0, S.doc().today);
   world(); setT('suggest', 300); const h2 = load('maps-twist.js');
   const c = (await post(h2, { action: 'places', mode: 'suggest', input: 'ze', session: SESSION })).body;
   check('typing breaker hit (300) · example:true, no suggestions, 0 Google calls', c.ok === true && c.example === true && c.label === 'Typical example' && c.suggestions.length === 0 && google() === 0, c);
@@ -299,22 +327,32 @@ say('— api/maps-twist.js');
   world(); const h = load('maps-twist.js');
   const a = (await post(h, { action: 'matrix', group: 'sewi', lat: 43.0389, lng: -87.9065 })).body;
   check('four-shop check (live dock contract) · ok, all[4] { name, miles, minutes }, lat, lng', a.ok === true && a.live === true && a.all.length === 4 && a.all[0].name === 'West Bend' && a.all[0].miles === '5.0' && a.all[0].minutes === 10 && a.lat === 43.039, a);
-  check('four-shop check · 1 matrix call, 0 geocode, 1 matrix unit', calls.matrix === 1 && calls.geocode === 0 && T('matrix') === 1, calls);
+  check('four-shop check · 1 matrix call, 0 geocode, 4 matrix units (one element a shop, the way Google counts)', calls.matrix === 1 && calls.geocode === 0 && T('matrix') === 4, S.doc().today);
   const b = (await post(h, { action: 'matrix', address: SECRET_ADDR })).body;
-  check('typed hub check · 1 geocode + 1 matrix + 1 time zone, closest and backup', b.live === true && b.closest.name === 'Milwaukee Hub' && b.backup && b.timeZoneId === 'America/Chicago' && calls.geocode === 1 && calls.matrix === 2 && calls.timezone === 1 && T('matrix') === 2, b);
+  check('typed hub check · 1 geocode + 1 matrix + 1 time zone, closest and backup, 7 matrix units', b.live === true && b.closest.name === 'Milwaukee Hub' && b.backup && b.timeZoneId === 'America/Chicago' && calls.geocode === 1 && calls.matrix === 2 && calls.timezone === 1 && T('matrix') === 11, b);
   const c = (await post(h, { action: 'matrix', preset: 'phoenix' })).body;
   check('hub preset · example:true, place label kept', c.example === true && c.label === 'Phoenix-Scottsdale, AZ' && c.exampleLabel === 'Typical example' && c.closest.name === 'Scottsdale Hub', c);
+  check('  ...and the address and time zone lookups that went with it are counted too', T('geocode') === 1 && T('timezone') === 1, S.doc().today);
   world(); setT('matrix', 45); const h2 = load('maps-twist.js');
   const d = (await post(h2, { action: 'matrix', group: 'sewi', lat: 43.2, lng: -88.0 })).body, e = (await post(h2, { action: 'matrix', address: 'Racine, WI' })).body;
   check('matrix cap hit (45) · dock gets reason "estimate" + example:true, hub check gets the example, 0 Google calls', d.ok === false && d.reason === 'estimate' && d.example === true && d.label === 'Typical example' && e.example === true && google() === 0, [d, e]);
 }
 {
-  world(); const A = load('maps-twist.js'), B = load('maps-twist.js'); let live = 0;
-  for (let i = 0; i < 50; i++) { const r = await post(i % 2 ? A : B, { action: 'matrix', group: 'sewi', lat: 43 + i / 100, lng: -88 }, { ip: '10.1.0.' + i }); if (r.body.live) live++; }
-  check('two instances, one shared count · exactly 45 matrix checks go live', live === 45 && T('matrix') === 45 && calls.matrix === 45, { live, m: T('matrix') });
+  let live = 0;
+  world(); setT('geocode', 160); const G = load('maps-twist.js'); const g1 = (await post(G, { action: 'solar', address: SECRET_ADDR }, { ip: '10.3.0.1' })).body, g2 = (await post(G, { action: 'solar', lat: 43.05, lng: -87.9 }, { ip: '10.3.0.1' })).body;
+  check('address lookups used up (160) · a typed roof check shows the example, a picked one still goes live', g1.example === true && g2.live === true && calls.geocode === 0 && calls.solar === 1, [g1.example, g2.live]);
+  world(); const V = load('maps-twist.js'); const mine = []; for (let i = 0; i < 5; i++) mine.push((await post(V, { action: 'matrix', address: (10 + i) + ' Main St, Racine, WI' }, { ip: '10.4.0.1' })).body.live === true);
+  const other = (await post(V, { action: 'matrix', address: '99 Main St, Racine, WI' }, { ip: '10.4.0.2' })).body.live === true;
+  check('one visitor may use 21 matrix elements a day · 3 hub checks go live, the 4th shows the example, the next visitor is live', JSON.stringify(mine) === '[true,true,true,false,false]' && other && calls.matrix === 4, { mine, other });
+  { const M = 1609.344, near = globalThis.fetch, ms = [Math.floor(24.99 * M), Math.ceil(25.04 * M), Math.round(9.96 * M), Math.round(30 * M)]; world(); const Z = load('maps-twist.js');
+    globalThis.fetch = async (u, i) => (String(u).includes('computeRouteMatrix') ? J(ms.map((m, k) => ({ originIndex: 0, destinationIndex: k, condition: 'ROUTE_EXISTS', distanceMeters: m, duration: '900s' }))) : near(u, i));
+    const z = (await post(Z, { action: 'matrix', group: 'sewi', lat: 43.0389, lng: -87.9065 }, { ip: '10.5.0.1' })).body; globalThis.fetch = near;
+    check('four-shop check · 24.99 inside, 25.04 outside and shown as 25.1, sorted on the raw miles', same(z.all.map((r) => [r.miles, r.inside]), [['10.0', true], ['25.0', true], ['25.1', false], ['30.0', false]]) && !z.all.some((r) => 'raw' in r), z.all); }
+  world(); { const A = load('maps-twist.js'), B = load('maps-twist.js'); live = 0; for (let i = 0; i < 50; i++) { const r = await post(i % 2 ? A : B, { action: 'matrix', group: 'sewi', lat: 43 + i / 100, lng: -88 }, { ip: '10.1.0.' + i }); if (r.body.live) live++; } }
+  check('two instances, one shared count · four-shop checks stop inside 45 elements (' + live + ' checks, ' + live * 4 + ' elements)', live * 4 <= 45 && live >= 9 && T('matrix') <= 45 && calls.matrix === live, { live, m: T('matrix') });
   world({ noStore: true }); const C = load('maps-twist.js'); live = 0;
-  for (let i = 0; i < 50; i++) { const r = await post(C, { action: 'matrix', group: 'sewi', lat: 43 + i / 100, lng: -88 }, { ip: '10.2.0.' + i }); if (r.body.live) live++; }
-  check('no counter store set up · this instance still stops at 45', live === 45 && calls.kv === 0 && calls.matrix === 45, { live });
+  for (let i = 0; i < 5; i++) { const r = await post(C, { action: 'matrix', group: 'sewi', lat: 43 + i / 100, lng: -88 }, { ip: '10.2.0.' + i }); if (r.body.live) live++; }
+  check('no counter store set up · 0 live, 0 Google calls', live === 0 && calls.kv === 0 && google() === 0, { live });
 }
 {
   world({ noKey: true }); const h = load('maps-twist.js');
@@ -326,7 +364,7 @@ say('— api/maps-twist.js');
   check('counter store down · example:true, 0 Google calls', e.example === true && f.example === true && google() === 0, [e, f]);
   world({ noStore: true }); const h3 = load('maps-twist.js');
   const g = (await post(h3, { action: 'places', mode: 'pick', placeId: 'ChIJexample_place-1AAAA', session: SESSION })).body;
-  check('no counter store set up · pick counts in memory and answers live', g.live === true && calls.kv === 0 && calls.details === 1, g);
+  check('no counter store set up · pick answers example:true, 0 Google calls', g.example === true && g.live === false && calls.kv === 0 && calls.details === 0, g);
   world({ google: 'down' }); const h4 = load('maps-twist.js');
   const i = (await post(h4, { action: 'places', mode: 'pick', placeId: 'ChIJexample_place-1AAAA', session: SESSION })).body, j = (await post(h4, { action: 'places', mode: 'suggest', input: 'ze', session: SESSION })).body;
   check('Google error · example:true + "Typical example"', i.example === true && i.label === 'Typical example' && j.example === true && j.suggestions.length === 0, [i, j]);
@@ -335,6 +373,29 @@ say('— api/maps-twist.js');
   check('other site · example only, 0 Google calls, 0 units', k.body.example === true && google() === 0 && T('places') === 0, k);
   const g2 = (await call(h5, { method: 'GET' })).body;
   check('read-back · caps places 250, matrix 45, solar 150 · typing breaker 300', g2.ok === true && g2.caps.places === 250 && g2.caps.matrix === 45 && g2.caps.solar === 150 && Object.keys(g2.caps).length === 3 && g2.breakers.suggest === 300, g2);
+  check('read-back · sharedCounter true, matrix counted in elements', g2.sharedCounter === true && g2.matrixUnit === 'elements' && g2.helpers.geocode === 160 && g2.helpers.timezone === 45, g2);
+}
+
+// ───────────────────────── api/google-pro-suite.js ─────────────────────────
+say('— api/google-pro-suite.js');
+{
+  const trip = { action: 'routes', garage: '1 Garage Rd, Racine, WI', pickup: 'MKE Airport', drop: 'Lake Geneva, WI' };
+  world(); const h = load('google-pro-suite.js');
+  const st = (await call(h, { method: 'GET', url: '/' })).body;
+  check('status · sharedCounter true, caps weather 250, routes 30, aerial 150, speed 250', st.sharedCounter === true && st.caps.weather === 250 && st.caps.routes === 30 && st.caps.aerial === 150 && st.caps.speed === 250 && st.counterState === 'ok' && calls.kv === 1 && S.log.writes === 0, st);
+  const odd = await post(h, { action: 'routes', preset: 'constructor' }), odd2 = await post(h, { action: 'weather', metro: 'constructor' });
+  check('a preset or metro name that is not one of ours ("constructor") answers the example, no crash', odd.status === 200 && odd.body.example === true && odd2.status !== 0 && !odd2.body.thrown, [odd, odd2]);
+  const a = (await post(h, trip)).body;
+  check('toll and empty-mile check · 1 Google call, 1 unit', a.live === true && calls.routes === 1 && P('routes') === 1, a);
+  check('tolls come as their own labeled estimate, marked as not in the fare', a.tollsUsd === 4.1 && a.tollsBasis === 'passenger-car estimate' && a.tollsInFare === false && /own line/.test(a.tollsNote) && !Object.keys(a).some((k) => !/^tolls/.test(k) && /usd|fare|price|quote/i.test(k)), a);
+  const b = (await post(h, { action: 'routes', preset: 'chicago' })).body;
+  check('the preset carries the same toll facts, at 0 calls', b.example === true && b.tollsInFare === false && b.tollsBasis === 'passenger-car estimate' && calls.routes === 1, b);
+  setP('routes', 30); const h2 = load('google-pro-suite.js'); const n = calls.routes, c = (await post(h2, trip)).body;
+  check('toll cap hit (30) · example:true, 0 more Google calls', c.example === true && c.live === false && calls.routes === n, c);
+  for (const [name, o] of [['no store set up', { noStore: true }], ['store down', { kv: 'down' }], ['store unreachable', { kv: 'throw' }]]) {
+    world(o); const x = load('google-pro-suite.js'); const r = (await post(x, trip)).body, v = (await post(x, { action: 'aerial', address: '1 Main St, Racine, WI' })).body, w = (await post(x, { action: 'weather', metro: 'milwaukee' })).body;
+    check(name + ' · route, aerial and weather all answer without a Google call', r.example === true && v.example === true && w.source !== 'google' && calls.googleWeather === 0 && calls.routes === 0 && calls.aerial === 0, { r: r.mode, v: v.mode, w: w.source, calls });
+  }
 }
 
 // ───────────────────────── privacy + function count ─────────────────────────
@@ -342,8 +403,11 @@ say('— privacy and function count');
 {
   const typed = [SECRET_NAME, SECRET_ADDR, 'Zed Heating', 'Evergreen', 'Zebrafinch', 'Main St', 'Oak St', 'Shop Rd', SESSION, 'ChIJexample'];
   check('nothing was written to a log by either endpoint (' + logged.length + ' lines)', logged.length === 0, logged.slice(0, 3));
-  const onlyCounts = kvBodies.every((b) => { try { const a = JSON.parse(b), n = +a[2]; return a[0] === 'EVAL' && a.slice(3, 3 + n).every((k) => /^ava_m(quote|twist):\d{4}-\d\d-\d\d:(routes|validate|traffic|places|matrix|solar|suggest)$/.test(k)) && a.slice(3 + n).every((v) => /^\d+$/.test(v)); } catch (e) { return false; } });
-  check('the counter store was sent daily counts only (' + kvBodies.length + ' requests · 0 with typed words, a session or a place id)', kvBodies.length > 300 && onlyCounts && !kvBodies.some((b) => typed.some((t) => b.includes(t))));
+  const ADDRESS = /^https:\/\/(standin0store\.private\.blob\.vercel-storage\.com\/gcounters\/v1\/state\.json\?cache=0|vercel\.com\/api\/blob\/\?pathname=gcounters%2Fv1%2F(state|proof)\.json) /;
+  const KEY = /^(q\.(routes|validate|traffic)|t\.(places|matrix|solar|suggest|geocode|timezone)|p\.(weather|routes|aerial|speed)|_w)$/;
+  const onlyCounts = kvBodies.every((b) => { if (!ADDRESS.test(b)) return false; const t = b.slice(b.indexOf(' ') + 1); if (!t) return true;
+    const j = JSON.parse(t); return ['used', 'today'].every((g) => Object.keys(j[g] || {}).every((k) => KEY.test(k) && Number.isInteger(j[g][k]))); });
+  check('the counter store was sent counts only (' + kvBodies.length + ' requests · 0 with typed words, a session or a place id)', kvBodies.length > 100 && onlyCounts && !kvBodies.some((b) => typed.some((t) => b.includes(t))));
   const fns = readdirSync(path.join(ROOT, 'api')).filter((f) => f.endsWith('.js'));
   check('api/ still holds 12 function files', fns.length === 12, fns);
 }

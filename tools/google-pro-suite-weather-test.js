@@ -5,6 +5,9 @@
 const assert = require('assert');
 const path = require('path');
 const MOD = path.join(__dirname, '..', 'api', 'google-pro-suite.js');
+// Since Dec 22 2026 a live lookup needs the shared count first (api/_maps/counter.js). This is its stand-in store.
+const { standIn, TOKEN } = require('./store-stand-in.js');
+let store = standIn(); process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
 
 function fresh() { delete require.cache[require.resolve(MOD)]; return require(MOD); }
 function reply(status, body) { return Promise.resolve({ status, ok: status >= 200 && status < 300, json: async () => body }); }
@@ -25,8 +28,9 @@ const GOOGLE_CUR = { temperature: { degrees: 30.4 }, feelsLikeTemperature: { deg
 
 // Mock: mode controls Google ('ok' | '403') and NWS ('ok' | 'down' | '404'). Logs every call.
 function mockFetch(mode) {
-  const calls = [];
+  const calls = []; store = standIn();
   global.fetch = (url, opts) => {
+    if (store.is(url)) return store.fetch(url, opts);
     calls.push({ url: String(url), headers: (opts && opts.headers) || {} });
     const u = String(url);
     if (u.startsWith('https://weather.googleapis.com/')) {
@@ -70,6 +74,15 @@ test('Google OK path -> source google, NWS never called', async () => {
   assert.strictEqual(r.status, 200); shapeOk(r.json);
   assert.strictEqual(r.json.source, 'google'); assert.strictEqual(r.json.temperatureF, 30); assert.strictEqual(r.json.attribution, 'Google Maps');
   assert.ok(!calls.some(c => c.url.includes('api.weather.gov')), 'NWS should not be called');
+});
+
+test('Key set but no shared store -> NWS path, 0 Google calls (fail closed)', async () => {
+  process.env.GOOGLE_MAPS_SERVER_KEY = 'test-key-not-real'; delete process.env.BLOB_READ_WRITE_TOKEN;
+  try {
+    const calls = mockFetch({ google: 'ok', nws: 'ok' });
+    const r = await call(fresh(), { action: 'weather', metro: 'milwaukee' }, 'https://aivoiceagency.ai');
+    assert.strictEqual(r.json.source, 'nws'); assert.ok(!calls.some(c => c.url.includes('googleapis.com')), 'Google was called with no shared count');
+  } finally { process.env.BLOB_READ_WRITE_TOKEN = TOKEN; }
 });
 
 test('Google 403 / PERMISSION_DENIED -> NWS path', async () => {

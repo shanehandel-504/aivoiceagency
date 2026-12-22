@@ -62,13 +62,15 @@ test('11 · bare AI names count as AI visits', () => {
   for (const [a, b] of [['chatgpt', 'ChatGPT'], ['Claude', 'Claude'], ['perplexity', 'Perplexity'], ['gemini', 'Gemini'], ['copilot', 'Copilot'], ['chatgpt.com', 'ChatGPT']]) assert.equal(aiOf('', a), b);
   assert.equal(aiOf('', 'google'), ''); assert.equal(aiOf('claude.ai', ''), 'Claude'); assert.equal(aiOf('', 'constructor'), '');
 });
-test('12 + 13 · a turned-away address check never uses up a route', async () => {
-  const src = readFileSync('api/maps-quote.js', 'utf8'); process.env.KV_REST_API_URL = 'https://kv.test'; process.env.KV_REST_API_TOKEN = 'x'; const KV = {};
-  const fetchKv = async (u, q) => { const [, , n, ...r] = JSON.parse(q.body); const keys = r.slice(0, +n), a = r.slice(+n); let ok = 1; keys.forEach((k, i) => { if ((KV[k] || 0) + +a[i * 2] > +a[i * 2 + 1]) ok = 0; }); if (ok) keys.forEach((k, i) => { KV[k] = (KV[k] || 0) + +a[i * 2]; }); return { ok: true, json: async () => ({ result: ok }) }; };
-  const mk = () => new Function('fetch', 'process', src.slice(src.indexOf('const CAPS'), src.indexOf('const RATE = {')) + ';return {take,usage};')(fetchKv, process);
-  const A = mk(), B = mk(); let ok = 0; for (let i = 0; i < 200; i++) if (await (i % 2 ? A : B).take({ routes: 1, validate: 1 })) ok++;
-  const day = Object.keys(KV).find((k) => /routes$/.test(k)), val = Object.keys(KV).find((k) => /validate$/.test(k)); assert.equal(ok, 160); assert.equal(KV[day], 160); assert.equal(KV[val], 160); assert.equal(A.usage.routes + B.usage.routes, 160);
-  assert.equal(await A.take({ routes: 1 }), true);
+test('12 + 13 · a turned-away address check never uses up a route', async () => {   // shared count in the file store since Dec 22 2026
+  const { standIn, TOKEN } = R('tools/store-stand-in.js'), C = R('api/_maps/counter.js'), S = standIn(), was = process.env.BLOB_READ_WRITE_TOKEN; process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
+  try {
+    const now = () => Date.UTC(2026, 11, 22, 20), mk = () => C.create('q', { routes: 300, validate: 160, traffic: 150 }, { fetch: S.fetch, now }), A = mk(), B = mk(); let ok = 0;
+    for (let i = 0; i < 400; i++) if (await (i % 2 ? A : B).take({ routes: 1, validate: 1 })) ok++;
+    const t = S.doc().today, held = (A._st.lease.routes || 0) + (B._st.lease.routes || 0); assert.equal(ok, 160); assert.equal(t['q.validate'], 160); assert.equal(t['q.routes'] - held, 160);
+    assert.equal(await A.take({ routes: 1 }), true);
+    assert.match(readFileSync('api/maps-quote.js', 'utf8'), /create\('q', \{ routes: CAPS\.routes, validate: CAPS\.validate, traffic: TRAFFIC_CAP \}\)/);
+  } finally { process.env.BLOB_READ_WRITE_TOKEN = was; }
 });
 test('8 · the jump button keeps a "2-4 Locations" answer', () => { const s = readFileSync('assets/js/book-energy-2027.js', 'utf8'); assert.match(s, /if \(big && !multi\(\)\)/); });
 
