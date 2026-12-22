@@ -7,7 +7,7 @@ it changes what Claude knows and what it is allowed to do. Provenance and licens
 [`VENDOR.md`](VENDOR.md). The mandatory firing rules live in `/CLAUDE.md` § SKILL ROUTER —
 **this page describes, that section commands.**
 
-**25 skill folders installed. All present, none empty.**
+**26 skill folders installed. All present, none empty.**
 
 The loadout declaration is **machine-enforced** as of RUN S2: a `Stop` hook
 (`.claude/hooks/loadout-guard.py`, wired in `.claude/settings.json`) blocks any reply that does not
@@ -39,6 +39,7 @@ These know AVA, the brands, and the laws. They are the ones that keep output on-
 | `ava-factory` | The full assembly line that turns a written script into a finished vertical video ready to post. | Rendering AVA reels or Shorts; the ElevenLabs → HeyGen → ffmpeg → GHL loop. |
 | `circulant-design` | The house style rules that are *not* colours — one accent per site, no AI-slop aesthetics, the AVA Signal naming rule, spacing and breakpoints. | Quick styling or theming questions. Colours come from § 2, not from here. |
 | `circulant-funnel` | The conversion rulebook for lead-capture pages — forms, audio, honesty laws, speed, SEO checks. | Building or editing a funnel, demo pod, or any page whose job is capturing a lead. |
+| `principal-seo-aeo-audit` | The search and AI-answer rulebook — what a finished page has, which tool writes each part, which checks prove it. Same file in the aichauffeur repo. | Any audit, page depth, title, FAQ, schema, internal link or llms work. |
 
 > **One token authority, as of RUN S2.** `circulant-design`, `circulant-funnel` and
 > `circulant-landing` no longer carry their own colour tables — they used to, and they had drifted to

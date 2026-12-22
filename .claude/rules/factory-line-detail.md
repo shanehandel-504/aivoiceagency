@@ -57,6 +57,7 @@ routing, name the scoped one you mean; for chauffeur work the correct skill is
 | Any **AI Chauffeur** surface (aichauffeur.ai) | **Not this repo.** Since Oct 22 2026 aichauffeur.ai lives in `shanehandel-504/aichauffeur` (C:\Users\offic\Desktop\aichauffeur), with its own CLAUDE.md, tools and gates. Start that session there. | |
 | Any new build, feature, or ambiguous request | `grilling` **FIRST** — cross-examine until intent is unambiguous — then the Superpowers set: `brainstorming` → `writing-plans` → `subagent-driven-development` / `dispatching-parallel-agents` | No code before shared understanding. |
 | Social post, caption, reel, thumbnail, ad creative | `social-post` (+ `ava-factory` when the reel is actually being rendered) | |
+| Search or AI-answer work: page audit, depth, titles, FAQ, schema, internal links, llms files | `principal-seo-aeo-audit` | Added Dec 22 2026 (Shane's overnight brief). Start with `python3 scripts/seo_full_audit.py`. |
 | Before ANY commit | `verification-before-completion` + the self-review loop below | Non-negotiable. |
 | Voice agent / Retell prompt work | **STOP.** See PROMPT AUTHORITY LOCK below. | Claude Code does not author agent dialogue. |
 
@@ -235,9 +236,9 @@ Verbatim. Never touch without a CEO order. **Re-verified against production 2026
 
 | # | Anchor | Where it lives — verified on prod |
 |---|---|---|
-| A1 | `3AM. GOOGLE WAS LISTENING.` | **OFF THE HOMEPAGE since Oct 1 2026** (CEO order, Sep 30 ruling: nobody outside the trade reads it). Still LIVE as the `/lsa` `<title>` + OG/meta and in the footer "Insights" links. Do not put it back on the homepage. |
+| A1 | `3AM. GOOGLE WAS LISTENING.` | **OFF THE HOMEPAGE since Oct 1 2026** (CEO order, Sep 30 ruling: nobody outside the trade reads it). Still LIVE as the `/lsa` `<title>` + OG/meta and in the footer "Insights" links. Do not put it back on the homepage. **Dec 22 2026 (Shane, BOX-027 Appendix A titles):** off the `/lsa` title and share cards too; the owner-worded title replaces it. |
 | A2 | `Every missed call hands the job to the next name on the map →` | **OFF THE HOMEPAGE since Oct 1 2026** (left with A1). Not live on any page; held in reserve. |
-| A3 | `One call. Sixteen agents.` | **LIVE — `/backstage`, `/watch`, `/staging/xray`** (`.bs-theater-sub`). **Not on the homepage** — the 16-agent theater moved off it in RUN 4. Any claim that A3 sits in `index.html` is stale. |
+| A3 | `One call. Sixteen agents.` | **LIVE — `/backstage`, `/watch`, `/staging/xray`** (`.bs-theater-sub`). **Not on the homepage** — the 16-agent theater moved off it in RUN 4. Any claim that A3 sits in `index.html` is stale. **RETIRED Dec 22 2026 (Shane, 2:34 AM CT brief: `0` "Sixteen agents"):** off `/backstage` and `/watch`; do not put it back. |
 | A4 | `AVA answers calls and books jobs.` | **LIVE — homepage metadata only**: `meta[name=description]`, `og:title`, `twitter:title` (`index.html:7,15,21`). It is **not** the homepage `<title>` (that reads "AI Receptionist That Books Appointments 24/7 \| AI Voice Agency") and **not** the H1. The `<h1>` form survives only at `/staging/xray.html:116`. |
 
 **Homepage hero, verified Oct 1 2026:** `<h1>` = `AVA answers your phone. Every call. Books the job.` ·

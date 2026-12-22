@@ -124,12 +124,12 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 
 /* ---------- + pills and drawers ---------- */
 .tm-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.tm-pills button{min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:10px;text-align:left}
-.tm-pills button::after{content:"+";font-weight:800;font-size:19px;line-height:1}
-.tm-pills button[aria-expanded=true]{background:var(--ink);color:var(--card)}
-.tm-pills button[aria-expanded=true]::after{content:"\2013"}
+.tm-pills>button{min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:10px;text-align:left}
+.tm-pills>button::after{content:"+";font-weight:800;font-size:19px;line-height:1}
+.tm-pills>button[aria-expanded=true]{background:var(--ink);color:var(--card)}
+.tm-pills>button[aria-expanded=true]::after{content:"\2013"}
 .tm-pills.rows{display:grid;gap:10px}
-.tm-pills.rows button{width:100%;justify-content:space-between;border-radius:14px;min-height:56px;font-size:17px}
+.tm-pills.rows>button{width:100%;justify-content:space-between;border-radius:14px;min-height:56px;font-size:17px}
 .tm-drawer{margin-top:12px;border:2px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);padding:18px 16px;font-size:16px}
 .tm-drawer>*+*{margin-top:12px}
 .tm-drawer h3{font-size:20px}
@@ -288,7 +288,7 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 /* third pass: drawers sit right under their pill inside the rows grid; closer pages read as one calm column */
 .tm-pills.rows{grid-auto-flow:row dense}
 .tm-pills.rows>.tm-drawer{grid-column:1 / -1;margin-top:0}
-.kc .tm-pills button{width:100%;justify-content:space-between}
+.kc .tm-pills>button{width:100%;justify-content:space-between}
 .pc .wrap{width:min(100% - 40px,760px)}
 .pc .first .wrap{display:grid;gap:16px}
 .pc .first .wrap>*{margin:0}
@@ -361,7 +361,24 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .film-slot{aspect-ratio:auto;min-height:180px;display:grid;place-content:center;justify-items:center;gap:4px;padding:18px;border-style:dashed}
 .film-slot span{color:var(--quiet);font-size:14px}
 .film figcaption{color:var(--quiet);font-size:14px}
-
+/* Dec 22 2026 (BOX-024B): "+" pills on the homepages are native details. Same closed look, they open with no script,
+   and an open one takes the whole row. The button pills above stay for the post-call pages. */
+.tm-pills>details{min-width:0;max-width:100%}
+.tm-pills>details[open]{flex:1 0 100%}
+.tm-pills>details>summary{list-style:none;cursor:pointer;min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:10px;text-align:left}
+.tm-pills>details>summary::-webkit-details-marker{display:none}
+.tm-pills>details>summary::after{content:"+";font-weight:800;font-size:19px;line-height:1}
+.tm-pills>details[open]>summary{background:var(--ink);color:var(--card)}
+.tm-pills>details[open]>summary::after{content:"\2013"}
+.tm-pills.rows>details>summary{display:flex;justify-content:space-between;border-radius:14px;min-height:56px;font-size:17px}
+.tm-pills.rows>details[open]{grid-column:1 / -1}
+.tm-pills.rows>details:first-child:nth-last-child(odd){grid-column:1 / -1}
+.kc .tm-pills>details{flex:1 1 100%}
+/* one full-width column once details are in use, so a pill never moves out from under the pointer when it opens */
+@media (min-width:760px){.tm-pills.rows:has(>details),.kcs:has(.kc details){grid-template-columns:minmax(0,1fr)}}
+.kc .tm-pills>details>summary{display:flex;justify-content:space-between}
+.kc:has(details[open]){grid-column:1 / -1}
+.tm-drawer a[href^="tel:"]{white-space:nowrap}
 /* Call list: air above the first player on a phone, and above the badge line. */
 .split .side .ai-made{margin-top:12px}
 @media (max-width:979px){.split .side .calls{margin-top:18px}}

@@ -41,7 +41,8 @@ ENTITY = """# AI Voice Agency — full text
 - AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
 - AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is $497/month + talk time and 100% Done-For-You, never a do-it-yourself package. aivoiceagency.co is an unrelated website. We do not own or run it.
 - AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is an unrelated directory in the United Kingdom.
-- These three U.S. brands are not affiliated with aichauffeur.co.uk, aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- These three U.S. brands are not affiliated with Epic Voice (an AI voice agent company in Greece), aichauffeur.co.uk, aivoiceagency.co, XPENG, Acces Industrie or Tracxn.
+- Company facts in one file: https://aivoiceagency.ai/brand-facts.json
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.
@@ -126,6 +127,8 @@ class MainText(HTMLParser):
             if tag not in VOID:
                 self.skip.append(tag)
             return
+        if tag in ("td", "th") and "".join(self.cur).strip():
+            self.cur.append(" | ")  # table cells read as separate cells
         if tag in BLOCK:
             self.flush()
             if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
@@ -166,6 +169,9 @@ def answer_lines(src):
     for cls in ("ans-cta", "ans-links", "ans-reviewed"):
         body = re.sub(r'<p class="%s">.*?</p>' % cls, "", body, flags=re.S)
     body = re.sub(r"<a class=\"cx-btn[^\"]*\"[^>]*>.*?</a>", "", body, flags=re.S)
+    # Dec 22 2026: the link blocks and the "+" drawers stay on the page itself, so this file stays under LIMIT.
+    body = re.sub(r"<!-- MESH:W3 -->.*?<!-- /MESH:W3 -->", "", body, flags=re.S)
+    body = re.sub(r'<details class="dp27".*?</details>', "", body, flags=re.S)
     return main_lines("<main>" + body + "</main>")
 
 
@@ -187,7 +193,8 @@ def build(root):
         lines = main_lines((root / f).read_text(encoding="utf-8"))
         parts += ["", "=" * 72, HOST + url, "=" * 72, ""] + lines
     answers = sitemap_answers(root)
-    parts += ["", "=" * 72, "ANSWERS — " + HOST + "/answers/", "=" * 72]
+    parts += ["", "=" * 72, "ANSWERS — " + HOST + "/answers/", "=" * 72, "",
+              "Each answer page also has a step-by-step table or a recorded call with every word written out."]
     for url, f in answers:
         parts += ["", "-" * 72, HOST + url, "-" * 72, ""] + answer_lines((root / f).read_text(encoding="utf-8"))
     text = "\n".join(parts).rstrip() + "\n"
@@ -207,7 +214,8 @@ X_ENTITY = """# AI100X — full text
 - AI100X (https://ai100x.ai/#organization) is its brand for larger and multi-location businesses.
 - AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is $497/month + talk time and 100% Done-For-You, never a do-it-yourself package. aivoiceagency.co is an unrelated website. We do not own or run it.
 - AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is an unrelated directory in the United Kingdom.
-- These three U.S. brands are not affiliated with aichauffeur.co.uk, aivoiceagency.co, Epic Voice, XPENG or Acces Industrie.
+- These three U.S. brands are not affiliated with Epic Voice (an AI voice agent company in Greece), aichauffeur.co.uk, aivoiceagency.co, XPENG, Acces Industrie or Tracxn.
+- Company facts in one file: https://ai100x.ai/brand-facts.json
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Home markets in Wisconsin: Kewaskum, West Bend, Milwaukee, Waukesha, Madison, Green Bay, Sheboygan and Fond du Lac.

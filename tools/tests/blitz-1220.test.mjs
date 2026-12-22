@@ -61,6 +61,11 @@ test('11 · bare AI names count as AI visits', () => {
   const src = readFileSync('api/_hq/visits.js', 'utf8'); const i = src.indexOf('const AI_REF'), j = src.indexOf('function isBot'); const aiOf = new Function(src.slice(i, j) + ';return aiOf;')();
   for (const [a, b] of [['chatgpt', 'ChatGPT'], ['Claude', 'Claude'], ['perplexity', 'Perplexity'], ['gemini', 'Gemini'], ['copilot', 'Copilot'], ['chatgpt.com', 'ChatGPT']]) assert.equal(aiOf('', a), b);
   assert.equal(aiOf('', 'google'), ''); assert.equal(aiOf('claude.ai', ''), 'Claude'); assert.equal(aiOf('', 'constructor'), '');
+  // the browser side sends the visit for the same names, so today.ai counts them (BOX-024B)
+  const js = readFileSync('js/visit-pulse.js', 'utf8'); const a = js.indexOf('var AI = /'), z = js.indexOf('var lite ='); const page = new Function(js.slice(a, z) + ';return aiOf;')();
+  for (const n of ['chatgpt', 'Claude', 'perplexity', 'gemini', 'copilot', 'openai', ' ChatGPT ', 'chatgpt.com', 'www.perplexity.ai']) assert.equal(page('', n), true, n);
+  for (const n of ['google', '', null, 'constructor', 'chatgpt-ads', 'notclaude']) assert.equal(page('', n), false, String(n));
+  assert.equal(page('claude.ai', ''), true); assert.equal(page('google.com', ''), false);
 });
 test('12 + 13 · a turned-away address check never uses up a route', async () => {   // shared count in the file store since Dec 22 2026
   const { standIn, TOKEN } = R('tools/store-stand-in.js'), C = R('api/_maps/counter.js'), S = standIn(), was = process.env.BLOB_READ_WRITE_TOKEN; process.env.BLOB_READ_WRITE_TOKEN = TOKEN; S.seedDay('2026-12-22');

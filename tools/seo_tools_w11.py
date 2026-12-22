@@ -397,7 +397,7 @@ def leak():
                   faqs, ('AI100X', 'Speed & Phone-Leak Scorecard'), 'https://ai100x.ai/#org')
     icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230052FF'/%3E%3C/svg%3E"
     html = head(title, desc, url, 'AI100X', '#F4F6FA', '/preview-unified/fonts/geist-variable.woff2', icon, css, ld)
-    html += ('<header class="nav"><div class="wrap"><a class="brand" href="https://ai100x.ai/">AI100X</a><nav class="navr" aria-label="Main"><a class="navl hide" href="https://ai100x.ai/#price">Pricing</a>'
+    html += ('<header class="nav"><div class="wrap"><a class="brand" href="https://ai100x.ai/">AI100X</a><nav class="navr" aria-label="Main"><a class="navl hide" href="https://ai100x.ai/#start">Pricing</a>'
              '<a class="navl hide" href="%s" data-whale data-event="book_click_nav">Book a Call</a><a class="btn pri sm" href="tel:+14142408930" data-event="tel_tap_nav">Call AVA Live</a></nav></div></header>\n') % whale
     audio = audio_band(ev + '_hear', [S.AUDIO_ROWS[0], S.AUDIO_ROWS[1], S.AUDIO_ROWS[3]], base='https://aivoiceagency.ai')
     fib = W.fib_block(['speed', 'script', 'missed', 'appt'], 'Free business answers and calculators.',
@@ -446,7 +446,7 @@ def leak():
 </main>
 <footer class="foot"><div class="wrap">
 <div class="footl"><span>AI100X · 100% Done-For-You · Serving All 50 U.S. States · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="https://ai100x.ai/#start">Pricing</a> · <a href="[[whale]]" data-whale data-event="book_click_footer">Book My Discovery Call</a></span></div>
-<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
+<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: <span style="display:inline-block">aivoiceagency.ai · aichauffeur.ai · ai100x.ai</span></p>
 </div></footer>
 <div class="sbar" role="navigation" aria-label="Quick actions"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_[[ev]]_bar">Call AVA Live</a><a class="btn sec" href="[[whale]]" data-whale data-event="book_click_[[ev]]_bar">Book a Call</a></div>
 """, h1=h1, answer=answer, tool=tool, ev=ev, whale=whale, audio=audio,

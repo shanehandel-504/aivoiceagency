@@ -203,32 +203,10 @@
     else if (mqMobile.addListener) mqMobile.addListener(sync);
   })();
 
-  /* ---------- scroll reveal (Phase 4 motion pack) ----------
-     Interior pages only — the homepage runs its own glow-gated reveal system.
-     Class is added by JS so no-JS visitors always see content. */
-  if (!reduce && 'IntersectionObserver' in window && !document.querySelector('.pod')) {
-    var targets = [].slice.call(document.querySelectorAll(
-      'main > section, main > .section, .cross-links > a, .bfoot-grid > *'));
-    if (targets.length) {
-      targets.forEach(function (el) { el.classList.add('brv'); });
-      var seen = 0;
-      var rio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var delay = Math.min(2, seen++ % 3) * 80;
-          (function (el) {
-            setTimeout(function () { el.classList.add('brv-in'); }, delay);
-          })(en.target);
-          rio.unobserve(en.target);
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
-      targets.forEach(function (el) { rio.observe(el); });
-      /* safety: anything still hidden after 4s becomes visible no matter what */
-      setTimeout(function () {
-        targets.forEach(function (el) { el.classList.add('brv-in'); });
-      }, 4000);
-    }
-  }
+  /* ---------- scroll reveal: off since Dec 22 2026 ----------
+     Sections, link rows and the footer used to start invisible and fade in on scroll. A tall
+     section or a quick flick left whole screens blank for up to four seconds, and a page saved
+     or printed at the wrong moment stayed blank. Every word shows from the first paint now. */
 })();
 
 /* Dec 2026: the scroll progress line and the traveling button ring were removed (Shane: they looked cheap). */

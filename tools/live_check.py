@@ -75,7 +75,7 @@ ZONE = dict(mode='zone', eye='Try it', h2='Test Live Service-Zone & Address Chec
            ('madison', 'Madison, WI', {'addr': 'Madison, WI', 'miles': 79, 'minutes': 80})],
   fields=[('lq-addr', 'Caller address', 'City or street address', 'Brookfield, WI')],
   go='Check the address',
-  help='Demo shop: Milwaukee, WI, with a 25-mile service area. Built for HVAC, plumbing, electrical and every field trade. Your own area goes in when we build your AI phone agent.')
+  help='Example shop: Milwaukee, WI, with a 25-mile service area. Built for HVAC, plumbing, electrical and every field trade. Your own area goes in when we build your AI phone agent.')
 
 SITE = {
   'aic': dict(TRIP, paper='#F5F3EE', acc='#2F6FE4', api='https://aivoiceagency.ai/api/maps-quote', nm='AI Chauffeur'),

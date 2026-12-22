@@ -203,28 +203,6 @@ window.addEventListener('load', function() { window.scrollTo(0, 0); });
     }
   })();
 
-  // Live timestamp on system status badge
-  function updateBadge() {
-    var badges = document.querySelectorAll('#status-badge');
-    if (!badges.length) return;
-    var now = new Date();
-    var hours = now.getHours();
-    var minutes = String(now.getMinutes()).padStart(2, '0');
-    var ampm = hours >= 12 ? 'PM' : 'AM';
-    var h12 = hours % 12 || 12;
-    var tz = 'LOCAL';
-    try {
-      var resolvedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      if (resolvedTz.indexOf('Chicago') !== -1) tz = 'CDT';
-    } catch (e) {}
-    var timeStr = h12 + ':' + minutes + ' ' + ampm + ' ' + tz;
-    badges.forEach(function(b) {
-      b.textContent = '// SYSTEM ONLINE — CALL LINE ACTIVE — ' + timeStr;
-    });
-  }
-  updateBadge();
-  setInterval(updateBadge, 60000);
-
   // H2 underline draw on scroll-into-view
   if ('IntersectionObserver' in window) {
     var headings = document.querySelectorAll('.section-title');
