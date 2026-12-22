@@ -33,7 +33,7 @@
   var EX_NAME = nameEl.textContent, EX_TAG = tag.textContent, RESTING = 'The live lookup is resting. This is a typical example.';
   var EX_ROWS = [{ name: 'Waukesha', open: false }, { name: 'Milwaukee', open: true }, { name: 'Madison', open: true }];
   var rows = EX_ROWS.map(function (r) { return { name: r.name, open: r.open }; });
-  var cur = null, ctx = null, busy = 0, asks = 0, seq = 0, timer = 0, items = [], active = -1, sess = token();
+  var cur = null, ctx = null, busy = 0, asks = 0, seq = 0, gen = 0, timer = 0, items = [], active = -1, sess = token();
 
   function token() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
@@ -124,8 +124,10 @@
     src.appendChild(d.createTextNode('Source: ')); src.appendChild(gmaps()); list.appendChild(src);
     list.hidden = false; active = -1; q.setAttribute('aria-expanded', 'true');
   }
+  /* a new choice: answers still on the way for the last business are dropped, and both buttons are free again */
+  function turn() { gen += 1; liveBtn.disabled = false; roofBtn.disabled = false; }
   function example(why) {
-    cur = null; ctx = null; tag.textContent = EX_TAG; nameEl.textContent = EX_NAME; kindEl.textContent = ''; kindEl.hidden = true;
+    turn(); cur = null; ctx = null; tag.textContent = EX_TAG; nameEl.textContent = EX_NAME; kindEl.textContent = ''; kindEl.hidden = true;
     more.hidden = true; liveBtn.hidden = true; roofBtn.hidden = true;
     rows = EX_ROWS.map(function (r) { return { name: r.name, open: r.open }; }); paint(false);
     say(why || '');
@@ -143,7 +145,7 @@
   }
   function clean(v, n) { return String(v == null ? '' : v).replace(/[^A-Za-z0-9 ,.&'\/-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
   function setBiz(b) {
-    cur = b; tag.textContent = 'Your business'; nameEl.textContent = b.name;
+    turn(); cur = b; tag.textContent = 'Your business'; nameEl.textContent = b.name;
     var place = [b.city, b.state].filter(Boolean).join(', '), meta = [b.kind, place].filter(Boolean).join(' · ');
     kindEl.textContent = meta; kindEl.hidden = !meta;
     var kind = clean(b.kind, 60), city = clean(place, 60);
@@ -160,7 +162,7 @@
     say(near ? 'Example branches near you. Miles are a rough guess. Tap one to open or close it.' : 'Example branches. Tap one to open or close it.');
   }
   function pick(it) {
-    closeList(); q.value = it.text; var my = ++seq; work(); say('Finding it on the map…');
+    closeList(); q.value = it.text; turn(); var my = ++seq; work(); say('Finding it on the map…');
     post({ action: 'places', mode: 'pick', placeId: it.placeId, session: sess }).then(function (j) {
       if (my !== seq) return;
       if (!j || !j.ok || !j.live || j.example) { example(RESTING); return; }
@@ -195,28 +197,30 @@
   /* ---------- 3. the two taps that spend a lookup ---------- */
   liveBtn.addEventListener('click', function () {
     if (!cur || !cur.at || liveBtn.disabled) return;
-    var off = 'Typical example. Live drive times are resting right now.';
+    var off = 'Typical example. Live drive times are resting right now.', mine = gen;
     liveBtn.disabled = true; work(); say('Checking live drive times…');
     post({ action: 'matrix', group: 'sewi', lat: cur.at[0], lng: cur.at[1] }).then(function (j) {
+      if (mine !== gen) return;
       var all = j && j.ok && j.live && !j.example && Array.isArray(j.all) ? j.all.filter(function (r) { return r && r.name && isFinite(Number(r.minutes)); }) : [];
       if (!all.length) { say(off); return; }
       var was = {}; rows.forEach(function (r) { was[r.name] = r.open; });
       rows = all.map(function (r) { return { name: String(r.name), mi: String(r.miles), min: Math.round(Number(r.minutes)), open: was[r.name] !== false }; })
         .sort(function (a, b) { return a.min - b.min; }).slice(0, 3);
       paint(true); say('Live drive times from ', true);
-    }).catch(function () { say(off); }).then(function () { rest(); liveBtn.disabled = false; });
+    }).catch(function () { if (mine === gen) say(off); }).then(function () { rest(); if (mine === gen) liveBtn.disabled = false; });
   });
   roofBtn.addEventListener('click', function () {
     if (!cur || !cur.at || roofBtn.disabled) return;
     function line(sq, sun) { return num(sq) + ' sq ft of roof · about ' + num(sun) + ' hours of sun a year.'; }
-    var off = 'Typical example: ' + line(1450, 3800);
+    var off = 'Typical example: ' + line(1450, 3800), mine = gen;
     roofBtn.disabled = true; work(); say('Checking the roof…');
     post({ action: 'solar', lat: cur.at[0], lng: cur.at[1] }).then(function (j) {
+      if (mine !== gen) return;
       var ok = j && j.ok && Number(j.roofSqFt) > 0 && Number(j.sunshineHours) > 0;
       if (ok && j.live && !j.example) say(line(j.roofSqFt, j.sunshineHours) + ' Roof data from ', true);
       else if (ok) say('Typical example: ' + line(j.roofSqFt, j.sunshineHours));
       else say(off);
-    }).catch(function () { say(off); }).then(function () { rest(); roofBtn.disabled = false; });
+    }).catch(function () { if (mine === gen) say(off); }).then(function () { rest(); if (mine === gen) roofBtn.disabled = false; });
   });
 
   /* ---------- 4. the callback carries the kind of business and the city, never the name ---------- */
