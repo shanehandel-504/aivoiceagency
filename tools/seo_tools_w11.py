@@ -445,12 +445,8 @@ def leak():
 </div></section>
 </main>
 <footer class="foot"><div class="wrap">
-<nav class="brands" aria-label="Our three brands">
-<a href="https://aivoiceagency.ai/" style="--bc:#E63926"><b>AI Voice Agency</b><span>AI phone agents for any business</span></a>
-<a href="https://aichauffeur.ai/" style="--bc:#C58B2B"><b>AI Chauffeur</b><span>The AI phone agent for limo and car services</span></a>
-<a href="https://ai100x.ai/" style="--bc:#0052FF"><b>AI100X</b><span>100X Your Business With AI</span></a>
-</nav>
-<div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="https://ai100x.ai/#price">Pricing</a> · <a href="[[whale]]" data-whale data-event="book_click_footer">Book My Discovery Call</a></span></div>
+<div class="footl"><span>AI100X · 100% Done-For-You · Serving All 50 U.S. States · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="https://ai100x.ai/#start">Pricing</a> · <a href="[[whale]]" data-whale data-event="book_click_footer">Book My Discovery Call</a></span></div>
+<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
 </div></footer>
 <div class="sbar" role="navigation" aria-label="Quick actions"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_[[ev]]_bar">Call AVA Live</a><a class="btn sec" href="[[whale]]" data-whale data-event="book_click_[[ev]]_bar">Book a Call</a></div>
 """, h1=h1, answer=answer, tool=tool, ev=ev, whale=whale, audio=audio,

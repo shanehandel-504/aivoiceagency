@@ -150,17 +150,11 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 .foot{width:100%;background:var(--obs);color:var(--haze);padding:72px 0 48px;font-size:15px}
 .foot a{color:var(--snow);text-decoration:none}
 .foot a:hover{text-decoration:underline;text-underline-offset:4px}
-.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nrule);border-bottom:1px solid var(--nrule)}
-.brands a{display:block;padding:28px 24px 28px 0;border-left:1px solid var(--nrule);padding-left:24px;min-height:48px}
-.brands a:first-child{border-left:0;padding-left:0}
-.brands b{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--snow)}
-.brands b::before{content:"";width:10px;height:10px;background:var(--bc)}
-.brands span{display:block;margin-top:8px;color:var(--haze);font-size:15px}
-.footl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:28px}
+.footl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:0}
 .footl a{display:inline-flex;align-items:center;min-height:48px}
 .mt{margin-top:24px}
 @media (max-width:1023px){.two,.tool,.plan{grid-template-columns:minmax(0,1fr)}.two{gap:40px}.tool-in{border-right:0;border-bottom:1px solid var(--rule)}.cols,.levels{grid-template-columns:minmax(0,1fr)}.cols{gap:28px}.lv{border-left:0;border-top:1px solid var(--rule)}.lv:first-child{border-top:0}.consult .wrap{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:767px){.wrap,.obs .lq-wrap{padding:0 20px}.band{padding:64px 0}.obs{padding-top:56px}.obs-head{padding-bottom:32px}.split{margin-top:56px;padding-top:56px}.hero{padding:44px 0 48px}.navl.hide{display:none}.tool-in,.tool-out,.plan-l,.plan-r{padding:24px 20px}.meter .row{grid-template-columns:92px minmax(0,1fr) auto}.btn{width:100%}.nav .btn{width:auto;font-size:16px}.offer{grid-template-columns:minmax(0,1fr)}.offer b{white-space:normal}.steps li{grid-template-columns:48px minmax(0,1fr)}.steps li::before{font-size:32px}.brands{grid-template-columns:minmax(0,1fr)}.brands a,.brands a:first-child{border-left:0;padding:20px 0;border-top:1px solid var(--nrule)}.brands a:first-child{border-top:0}.dash div{grid-template-columns:minmax(0,1fr);gap:4px}.consult{padding:56px 0}.sub{margin-top:48px}}
+@media (max-width:767px){.wrap,.obs .lq-wrap{padding:0 20px}.band{padding:64px 0}.obs{padding-top:56px}.obs-head{padding-bottom:32px}.split{margin-top:56px;padding-top:56px}.hero{padding:44px 0 48px}.navl.hide{display:none}.tool-in,.tool-out,.plan-l,.plan-r{padding:24px 20px}.meter .row{grid-template-columns:92px minmax(0,1fr) auto}.btn{width:100%}.nav .btn{width:auto;font-size:16px}.offer{grid-template-columns:minmax(0,1fr)}.offer b{white-space:normal}.steps li{grid-template-columns:48px minmax(0,1fr)}.steps li::before{font-size:32px}.dash div{grid-template-columns:minmax(0,1fr);gap:4px}.consult{padding:56px 0}.sub{margin-top:48px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* w11 calculators */
@@ -229,7 +223,7 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 <!-- /ENTITY:GRAPH -->
 </head>
 <body>
-<style id="pair">section.band{position:relative}section.band:not(:first-of-type)::before,footer.foot::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#E63926 0% 50%,#C58B2B 50% 100%)}footer.foot{position:relative}.b-acc{background:#E63926}.b-acc::before{display:none}</style>
+<style id="pair">section.band{position:relative}section.band:not(:first-of-type)::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#E63926 0% 50%,#C58B2B 50% 100%)}footer.foot{position:relative}.b-acc{background:#E63926}.b-acc::before{display:none}</style>
 <header class="nav"><div class="wrap"><a class="brand" href="/">AI Voice Agency</a><nav class="navr" aria-label="Main"><a class="navl hide" href="/pricing">Pricing</a><a class="navl hide" href="/book?brand=ava&utm_term=whale-2-4" data-whale data-event="book_click_nav">Book a Call</a><a class="btn pri sm" href="tel:+14142408930" data-event="tel_tap_nav">Call AVA Live</a></nav></div></header>
 <main id="main">
 <section class="hero b-day"><div class="wrap">
@@ -324,12 +318,8 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 <!-- /MESH:W3 -->
 </main>
 <footer class="foot"><div class="wrap">
-<nav class="brands" aria-label="Our three brands">
-<a href="https://aivoiceagency.ai/" style="--bc:#E63926"><b>AI Voice Agency</b><span>AI phone agents for any business</span></a>
-<a href="https://aichauffeur.ai/" style="--bc:#C58B2B"><b>AI Chauffeur</b><span>The AI phone agent for limo and car services</span></a>
-<a href="https://ai100x.ai/" style="--bc:#0052FF"><b>AI100X</b><span>100X Your Business With AI</span></a>
-</nav>
 <div class="footl"><span>AI Voice Agency · Kewaskum, Wisconsin · <a href="tel:+14142408930" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="/book?brand=ava&utm_term=whale-2-4" data-whale data-event="book_click_footer">Book My AVA Discovery Call</a></span></div>
+<p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
 </div></footer>
 <script>
 (function(){
@@ -362,8 +352,8 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
 })();
 </script>
 <script type="application/json" id="w11-cfg">{"kind": "storm", "api": "/api/google-pro-suite", "book": "/book?brand=ava"}</script>
-<script src="/assets/js/google-attribution-kit.js?v=51cf09a5" defer></script>
-<script src="/assets/js/free-info-box.js?v=51cf09a5" defer></script>
+<script src="/assets/js/google-attribution-kit.js?v=35683bc" defer></script>
+<script src="/assets/js/free-info-box.js?v=35683bc" defer></script>
 <script>
 /* w11_calc.js · the shared page script for the three Worker 11 owner calculators (Dec 14 2026).
    Inlined into each page by tools/seo_tools_w11.py (aivoiceagency + ai100x) and
@@ -640,6 +630,6 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script src="/assets/js/callback-inline-2027.js?v=51cf09a5" defer></script>
+<script src="/assets/js/callback-inline-2027.js?v=35683bc" defer></script>
 </body>
 </html>
