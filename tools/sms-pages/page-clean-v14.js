@@ -137,10 +137,10 @@ const draw = (full) => {
   const player = R.rec ? fill(T.player, { LEN: R.secs ? ' data-len="' + R.secs + '"' : '', TIME: R.secs ? '0:00 / ' + CORE.mmss(max) : '0:00', MAX: String(max || 0), SRC: esc(R.rec), TYPE: /\.mp3(\?|$)/i.test(R.rec) ? 'audio/mpeg' : /\.m4a(\?|$)/i.test(R.rec) ? 'audio/mp4' : 'audio/wav' }) + '\n' : '';
   const pts = {}; CORE.points(c).forEach((p) => { pts[p[0]] = p[1]; });
   const bub = (cls, label, k) => '<p class="tm-b ' + cls + '"' + (pts[k] ? '' : ' hidden') + '><b>' + label + '</b><span data-pc="' + k + '">' + esc(pts[k] || '') + '</span></p>\n';
-  const bubbles = '<div class="tm">\n' + bub('in', 'What You Asked', 'asked') + bub('in', 'What Happened', 'did') + bub('out', 'Next Step', 'next') + '</div>\n';
+  const bubbles = '<div class="tm">\n' + bub('in', 'What You Asked For', 'asked') + bub('in', 'What ' + (BRAND === 'aic' ? 'AI Chauffeur' : 'AVA') + ' Did', 'did') + bub('out', 'What Happens Next', 'next') + '</div>\n';
   const hasTx = D.transcript.length > 0, hasTrip = R.rows.length > 1;
   const pill = (id, label) => '<button type="button" aria-expanded="false" aria-controls="' + id + '">' + label + '</button>';
-  let tx = hasTx || hasTrip ? '<div class="tm-pills"' + (hasTx ? ' data-pc="txpill"' : '') + '>' + (hasTrip ? pill('d-trip', 'See Trip Details') : '') + (hasTx ? pill('d-tx', 'Read Full Transcript') : '') + '</div>\n' : '';
+  let tx = hasTx || hasTrip ? '<div class="tm-pills"' + (hasTx ? ' data-pc="txpill"' : '') + '>' + (hasTx ? pill('d-tx', 'Tap to Unfold Full Transcript') : '') + (hasTrip ? pill('d-trip', 'See Trip Details') : '') + '</div>\n' : '';
   if (hasTrip) tx += '<div class="tm-drawer" id="d-trip" hidden>\n<dl class="mp-sum">' + R.rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>\n' + (R.note ? '<p>' + esc(R.note) + '</p>\n' : '') + '</div>\n';
   if (hasTx) tx += '<div class="tm-drawer" id="d-tx" hidden>\n<div class="tx" data-pc="tx">' + D.transcript.map((t) => '<p><b>' + (t[0] === 'c' ? 'You' : t[0] === 'o' ? 'Team' : esc(D.agent)) + '</b>' + esc(t[1]) + '</p>').join('') + '</div>\n</div>\n';
   const moves = (F.moves || CORE.plan(BRAND, D.transcript, D.chip || '')).map((m) => '<article class="kc" data-pc="move"><span class="n" aria-hidden="true"></span><h3>' + esc(m[0]) + '</h3><p' + (m[1] ? '' : ' hidden') + '>' + esc(m[1]) + '</p></article>\n').join('');

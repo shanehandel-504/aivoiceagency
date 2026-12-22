@@ -58,7 +58,7 @@
       var row = function (re) { for (var i = 0; i < sum.length; i++) if (re.test(sum[i][0])) return sum[i][1]; return ''; };
       var asked = row(/need|asked|reason|about|request|^trip|route|^plan|goal/i)
         || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '')
-        || (c.hasTx ? 'Every word you said is saved in the transcript below' : 'Your call is saved on this page');
+        || 'You called and ' + (c.agent || 'AVA') + ' answered';
       var total = c.total || row(/quote|total|\brate\b/i);
       var did = row(/\bdid\b|action|outcome|result|on this call/i);
       if (!did) {

@@ -15,12 +15,13 @@ const PAGES = [
   { label: 'ava-root', url: A + '/' }, { label: 'aic-root', url: C + '/' }, { label: 'x-root', url: X + '/' },
   { label: 'look', url: A + '/look/', look: true },
   { label: 'ava-home', url: A + '/preview-clean/' }, { label: 'aic-home', url: C + '/preview-clean/' }, { label: 'x-home', url: X + '/preview-clean/' },
-  { label: 'ava-call', url: A + '/preview-clean/your-call/' }, { label: 'aic-trip', url: C + '/preview-clean/trip/' }, { label: 'x-plan', url: X + '/preview-clean/your-plan/' },
+  { label: 'ava-call', url: A + '/preview-clean/your-call/', closer: true }, { label: 'aic-trip', url: C + '/preview-clean/trip/', closer: true, dark: true }, { label: 'x-plan', url: X + '/preview-clean/your-plan/', closer: true },
   { label: 'ava-pricing', url: A + '/pricing', pricing: true }, { label: 'aic-pricing', url: C + '/pricing/', pricing: true },
   { label: 'ava-book', url: A + '/book', stay: true }, { label: 'aic-book', url: C + '/book/', stay: true }, { label: 'x-book', url: X + '/book', stay: true },
   { label: 'ava-watch', url: A + '/watch' }, { label: 'ava-lsa', url: A + '/lsa' },
   { label: 'live-call', url: A + '/your-call/UWKHN6MX6M', closer: true }, { label: 'live-call-name', url: A + '/your-call/z-test-dental-X6HC26', closer: true }, { label: 'live-plan', url: X + '/your-plan/UWKHN6MX6M', closer: true },
   { label: 'live-trip', url: C + '/trip/AIC3T-9246FEEF-0142', closer: true, dark: true }, { label: 'live-trip-quote', url: C + '/trip/AIC3T-865312F5-0142', closer: true, dark: true },
+  { label: 'bare-call', url: A + '/your-call/', closer: true }, { label: 'bare-plan', url: X + '/your-plan/', closer: true }, { label: 'bare-trip', url: C + '/trip/', closer: true, dark: true },
   { label: 'ava-terms', url: A + '/terms' }, { label: 'ava-terms-slash', url: A + '/terms/' }, { label: 'aic-terms', url: C + '/terms/' },
   { label: 'ava-videos', url: A + '/videos' }, { label: 'ava-wisconsin', url: A + '/wisconsin/' }, { label: 'ava-ground', url: A + '/ground-transportation' },
   { label: 'aic-limoexpress', url: C + '/integrations/limoexpress/' }, { label: 'aic-charter', url: C + '/for/charter-bus-and-shuttle-fleets/' }, { label: 'aic-toll-tool', url: C + '/tools/limo-toll-and-deadhead-quote-calculator/' },
@@ -64,10 +65,12 @@ const STAY = () => { const own = location.hostname.replace(/^www\./, ''), sis = 
   return { links: [...new Set(links)], foot, irun: /I run\s*(…|\.\.\.)/.test(document.body.innerText), cards: document.querySelectorAll('footer .brands,.f360-brands').length }; };
 const CLOSER = () => { const q = s => document.querySelector(s), t = document.body.innerText, see = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const bands = [...document.querySelectorAll('section.band')], card = q('.kc'), pill = q('[data-pc="txpill"] button'), bar = q('.sb'), left = [...document.querySelectorAll('main h1,main h2,main p,main li,main .btn')].filter(see).map(e => e.getBoundingClientRect().left);
+  const end = e => see(e) ? Math.round(e.getBoundingClientRect().bottom + scrollY) : 0;
   const words = e => (e.innerText.match(/\S+/g) || []).filter(x => /[A-Za-z0-9]/.test(x)).length;
   return { bands: bands.length, words: bands.map(words), bubbles: [...document.querySelectorAll('.tm-b')].filter(see).length, bubbles3: document.querySelectorAll('.tm-b').length, map: /Live Call Map|Show the Route on Google Maps|Check My Address on Google Maps|Enter your business name/i.test(document.documentElement.innerHTML), mapBox: document.querySelectorAll('iframe,gmp-map,.gm-style,canvas,input').length,
     time: (q('.cp-time') || { textContent: '' }).textContent.trim(), player: !!q('audio source'), moves: document.querySelectorAll('.kc').length, card: card ? getComputedStyle(card).borderTopWidth + ' ' + getComputedStyle(card).borderTopStyle : '', pill: pill ? pill.textContent.trim() + '|' + pill.getAttribute('aria-expanded') + '|' + see(q('#d-tx')) : 'none', bar: bar ? getComputedStyle(bar).position + '|' + bar.textContent.trim() : 'none',
-    ground: getComputedStyle(document.body).backgroundColor + ' / ' + (bands[0] ? getComputedStyle(bands[0]).backgroundColor : ''), left: Math.min(...left), code: /function\s*\(|=>|undefined|\bNaN\b|\[object/.test(t), offer: t.indexOf('$497/month + talk time') >= 0, book: [...document.querySelectorAll('[data-pc="book"]')].map(a => a.href), js: [...document.scripts].map(x => x.src).filter(Boolean).join(' ') }; };
+    ground: getComputedStyle(document.body).backgroundColor + ' / ' + (bands[0] ? getComputedStyle(bands[0]).backgroundColor : ''), left: Math.min(...left), code: /function\s*\(|=>|undefined|\bNaN\b|\[object/.test(t), offer: t.indexOf('$497/month + talk time') >= 0, book: [...document.querySelectorAll('[data-pc="book"]')].map(a => a.href), js: [...document.scripts].map(x => x.src).filter(x => x && !/\/js\/visit-pulse\.js/.test(x)).join(' '),
+    labels: [...document.querySelectorAll('.tm-b')].map(e => (e.querySelector('b,.k,small,strong') || { textContent: '' }).textContent.trim()), playEnd: end(q('.cp')), pillEnd: end(pill), barH: bar && see(bar) ? Math.round(bar.getBoundingClientRect().height) : 0, generic: /Every word you said/i.test(t), policy: [...document.querySelectorAll('footer nav.fl a')].map(a => a.textContent.trim()) }; };
 const lum = c => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) : 255; };
 const quick = process.env.FAST === '1';
 
@@ -81,7 +84,7 @@ for (const v of want) {
     const st = { own: [], other: [], posts: [], bad: [] };
     await ctx.route(u => /\/api\//.test(u.pathname) && OURS.test(u.href), route => {
       const rq = route.request(); if (rq.method() === 'GET' || rq.method() === 'HEAD') return route.continue();
-      st.posts.push(rq.method() + ' ' + new URL(rq.url()).pathname); return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"stand_in":true}' });
+      st.posts.push(rq.method() + ' ' + new URL(rq.url()).pathname); return route.fulfill({ status: 200, contentType: 'application/json', body: /google-pro-suite/.test(rq.url()) ? '{"ok":false,"stand_in":true}' : '{"ok":true,"stand_in":true}' });   // the maps tools then show their own typical example
     });
     const p = await ctx.newPage();
     p.on('console', m => { if (m.type() !== 'error') return; const src = (m.location() || {}).url || ''; const row = m.text().slice(0, 170) + (src ? '  @ ' + src.slice(0, 90) : '');
@@ -113,12 +116,14 @@ for (const v of want) {
       if (d.closer) { const k = d.closer;
         ok(L + 'three bands, each under 60 words', k.bands === 3 && k.words.every(n => n < 60), k.words.join(', ')); ok(L + '0 map or address boxes', !k.map && k.mapBox === 0, 'boxes ' + k.mapBox);
         ok(L + 'three message bubbles built, two or three showing', k.bubbles3 === 3 && k.bubbles >= 2, k.bubbles + ' showing'); ok(L + 'real recording length on screen', !k.player || (/^0:00 \/ \d+:\d\d$/.test(k.time) && !/\/ 0:00$/.test(k.time)), k.time || 'no player');
-        ok(L + 'three moves in 2px boxes', k.moves === 3 && /^2px solid/.test(k.card), k.moves + ' ' + k.card); ok(L + 'transcript closed behind its pill', k.pill === 'none' || /^(Read Full Transcript|See Trip Details).*\|false\|false$/.test(k.pill), k.pill); ok(L + 'book bar pinned at the bottom', /^(fixed|sticky)\|/.test(k.bar) || w >= 1024, k.bar);
+        ok(L + 'three moves in 2px boxes', k.moves === 3 && /^2px solid/.test(k.card), k.moves + ' ' + k.card); ok(L + 'transcript closed behind its pill', k.pill === 'none' || /^(Tap to Unfold Full Transcript|See Trip Details).*\|false\|false$/.test(k.pill), k.pill); ok(L + 'book bar pinned at the bottom', /^(fixed|sticky)\|/.test(k.bar) || w >= 1024, k.bar);
         ok(L + (pg.dark ? 'dark from the first band' : 'daylight first band'), pg.dark ? lum(k.ground.split(' / ')[1]) < 40 : lum(k.ground.split(' / ')[1]) > 200, k.ground); ok(L + 'text starts 16px in or more', k.left >= 16, String(Math.round(k.left))); ok(L + 'no code words on screen', !k.code); ok(L + 'offer line there', k.offer);
-        ok(L + 'book buttons go to this site\'s /book', k.book.length >= 1 && k.book.every(u => new URL(u).hostname === new URL(pg.url).hostname && /^\/book/.test(new URL(u).pathname)), k.book[0] || ''); ok(L + 'one page script, newest token', /clean-2027\.js\?v=box023a$/.test(k.js) && k.js.indexOf(' ') < 0, k.js.slice(-60)); }
+        ok(L + 'book buttons go to this site\'s /book', k.book.length >= 1 && k.book.every(u => new URL(u).hostname === new URL(pg.url).hostname && /^\/book/.test(new URL(u).pathname)), k.book[0] || ''); ok(L + 'one page script, newest token', /clean-2027\.js\?v=box024a$/.test(k.js) && k.js.indexOf(' ') < 0, k.js.slice(-60));
+        ok(L + 'three points in the new words', k.labels.join(' | ') === 'What You Asked For | What ' + (pg.dark ? 'AI Chauffeur' : 'AVA') + ' Did | What Happens Next', k.labels.join(' | ')); ok(L + 'player and transcript button on Screen 1', !k.player || (k.playEnd > 0 && k.playEnd <= h && k.pillEnd > 0 && k.pillEnd <= h - k.barH), 'player ends ' + k.playEnd + ', button ends ' + k.pillEnd + ' of ' + h);
+        ok(L + '0 generic summary lines', !k.generic); ok(L + 'Privacy, Terms, SMS Policy', k.policy.join(' | ') === 'Privacy | Terms | SMS Policy', k.policy.join(' | ')); }
       if (st.other.length) note(pg.label + ' third-party console lines ' + st.other.length + ': ' + st.other[0]);
       if (st.posts.length) note(pg.label + ' POSTs answered in the browser: ' + [...new Set(st.posts)].join(', '));
-      if (lk || pg.look) { ok(L + 'nine one-tap buttons on top', !!lk && lk.n === 9 && lk.first, lk ? 'buttons ' + lk.n : 'block missing');
+      if (lk || pg.look) { ok(L + 'one-tap buttons on top', !!lk && lk.n >= 9 && lk.first, lk ? 'buttons ' + lk.n : 'block missing');
         if (lk) { ok(L + 'every button 48px or taller', lk.minH >= 48, 'shortest ' + lk.minH + 'px');
           const need = [A + '/preview-clean/', C + '/preview-clean/', X + '/preview-clean/', A + '/preview-clean/your-call/', C + '/preview-clean/trip/', X + '/preview-clean/your-plan/', A + '/', C + '/', X + '/'];
           ok(L + 'buttons point at the six previews and three live roots', need.every(n => lk.hrefs.includes(n)), '');

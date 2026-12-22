@@ -85,7 +85,7 @@
       return f ? 'Your Call Is Ready, ' + f + '.' : 'Your Call Is Ready.';
     };
 
-    // Three bubbles: What You Asked, What Happened, Next Step. Real call summary first. A bubble with nothing real is left out.
+    // Three points: What You Asked For, What AVA (or AI Chauffeur) Did, What Happens Next. Real call summary first. A point with nothing real is left out.
     // c = { brand, trip, intent, agent, summary: {asked, happened, next} | string, sum: [[label, value]], turns, from, to, total, booked, hasRec, dcBooked, lead }
     // lead = the quiet business line under the heading. Its words come out of the bubbles, so the band stays under 60 words.
     var points = function (c) {
@@ -98,16 +98,19 @@
       var total = c.total || row(/quote|total|\brate\b/i);
       var did = S.happened || row(/\bdid\b|action|outcome|result|happened|on this call/i) || text;
       if (!did) {
-        if (c.intent === 'booked') did = c.trip ? (total ? 'Booked your ride and quoted ' + total : 'Booked your ride and saved your trip details') : (c.booked ? 'Booked your Discovery Call for ' + c.booked : 'Booked your Discovery Call');
+        if (c.intent === 'booked') did = c.trip ? (total ? 'Booked your ride and quoted ' + total : 'Booked your ride and saved your trip details') : (c.booked ? 'Booked your call for ' + c.booked : 'Booked your Discovery Call');
         else if (c.intent === 'quote') did = total ? 'Quoted your trip at ' + total : 'Took down your trip details for a quote';
+        else if (turns.some(function (t) { return t[0] === 'o'; })) did = 'Put you through to the team with a Live Transfer';
         else did = c.hasRec ? 'Answered your call and put the recording on this page' : 'Answered your call and saved the notes on this page';
       }
-      var next = (c.dcBooked ? 'Your Discovery Call is booked. Tap below to change the time.' : S.next)
-        || (c.intent === 'booked' ? (c.trip ? 'Your trip details go to the team. Call us with changes.' : 'We call you at the time you picked.')
-        : c.intent === 'quote' ? 'Your quote is saved. Pick a time for your Discovery Call.'
-        : 'Pick a time for your Discovery Call. We map your setup.');
+      var next = (c.dcBooked ? 'Your call is booked. Tap below to change it.' : S.next)
+        || (c.intent === 'booked' ? (c.trip ? 'Trip details go to the team. Call with changes.' : 'We call you at the time you picked.')
+        : c.intent === 'quote' ? 'Your quote is saved. Book your Discovery Call.'
+        : 'Book your Discovery Call. We map your setup.');
       var cut = c.lead ? Math.ceil(c.lead.split(/\s+/).filter(function (w) { return /[A-Za-z0-9]/.test(w); }).length / 3) : 0;
-      var cap = { asked: 11 - cut, did: 13 - cut, next: 11 - cut };   // every band stays under 60 words
+      var pill = sum.length > 1 ? 1 : 0;   // the See Trip Details pill takes three words
+      var cap = { asked: 11 - cut - pill, did: 11 - cut - pill, next: 10 - cut - pill };   // every band stays under 60 words
+      if (c.booked && did === 'Booked your call for ' + c.booked && did.split(' ').length > cap.did) did = 'Booked for ' + c.booked;
       return [['asked', asked], ['did', did], ['next', next]].map(function (x) { var v = clip(plain(x[1]), cap[x[0]]); return [x[0], v ? dot(v) : '']; }).filter(function (x) { return !bad(x[1]); });
     };
 
@@ -167,7 +170,7 @@
         title: plain(s.title) || 'Your Next Step', note: plain(s.note) || 'Made with AI.', burned: s.captions === 'in-picture' };
     };
 
-    return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, facts: facts, plan: plan, film: film, mmss: mmss, ownUrl: ownUrl, V: 'box023a' };
+    return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, facts: facts, plan: plan, film: film, mmss: mmss, ownUrl: ownUrl, V: 'box024a' };
   })();
   if (typeof module !== 'undefined' && module && module.exports) module.exports = CORE;
   if (typeof document === 'undefined' || !document.body || window.__cl27) return;
