@@ -2,12 +2,17 @@
 // Stand-in data only. Every /api/ request is answered or refused inside the browser by this script,
 // so nothing rings, texts or emails. One browser at a time. Pair: tools/box008-contact-sheet.mjs.
 // node box008-live-gate.mjs <outDir>     env VIEWS=wk390,wk360,ch1440   ONLY=<label part>   LOAD_ONLY=1   PW_PROXY=http://host:port
+// Since the Dec 21 2026 root swap it also covers the three live homepages (labels ava-root, aic-root, x-root).
+// Staged check before a merge: LOCAL_AVA=<aivoiceagency clone> LOCAL_AIC=<aichauffeur clone> answers all three domains from the files on disk.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url); const { chromium, webkit } = require('playwright');
 
 const outDir = process.argv[2] || 'out/box008'; fs.mkdirSync(outDir, { recursive: true });
 const A = 'https://aivoiceagency.ai', C = 'https://aichauffeur.ai', X = 'https://ai100x.ai';
 const PAGES = [
+  { label: 'ava-root', url: A + '/', home: true, root: true, brand: 'ava' },
+  { label: 'aic-root', url: C + '/', home: true, root: true, brand: 'aic' },
+  { label: 'x-root', url: X + '/', home: true, root: true, brand: 'ai100x' },
   { label: 'ava-home', url: A + '/preview-clean/', home: true, brand: 'ava' },
   { label: 'aic-home', url: C + '/preview-clean/', home: true, brand: 'aic' },
   { label: 'x-home', url: X + '/preview-clean/', home: true, brand: 'ai100x' },
@@ -23,12 +28,29 @@ let V = '';
 const ok = (name, cond, extra) => { const l = (cond ? 'PASS ' : 'FAIL ') + V + ' ' + name + (extra ? '  ' + extra : ''); lines.push(l); console.log(l); if (!cond) fails.push(V + ' ' + name); };
 const words = s => (s.trim().match(/\S+/g) || []).filter(t => /[A-Za-z0-9]/.test(t)).length;
 
+// Staged mode: the three domains are answered from the working copies, so a page can pass every check before it is live.
+const LOCAL = process.env.LOCAL_AVA ? { 'aivoiceagency.ai': process.env.LOCAL_AVA, 'ai100x.ai': path.join(process.env.LOCAL_AVA, 'ai100x'), 'aichauffeur.ai': process.env.LOCAL_AIC || '' } : null;
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
+function fromDisk(route) {
+  const u = new URL(route.request().url()), root = LOCAL[u.hostname.replace(/^www\./, '')];
+  if (!root) return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });   // other hosts stay quiet in staged mode
+  if (/^\/_vercel\//.test(u.pathname)) return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+  const rel = decodeURIComponent(u.pathname); let file = path.join(root, rel);
+  if (path.relative(root, file).startsWith('..')) return route.fulfill({ status: 404, body: '' });
+  for (const t of [file, path.join(file, 'index.html'), file.replace(/\/$/, '') + '.html']) if (fs.existsSync(t) && fs.statSync(t).isFile()) { const x = path.extname(t); const body = fs.readFileSync(t); const rg = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range || '');
+    if (rg) { const a = +rg[1], b = rg[2] ? Math.min(+rg[2], body.length - 1) : body.length - 1; return route.fulfill({ status: 206, headers: { 'content-type': MIME[x] || 'application/octet-stream', 'accept-ranges': 'bytes', 'content-range': `bytes ${a}-${b}/${body.length}` }, body: body.subarray(a, b + 1) }); }
+    return route.fulfill({ status: 200, headers: { 'content-type': MIME[x] || 'application/octet-stream', 'accept-ranges': 'bytes' }, body }); }
+  return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found on disk: ' + rel });
+}
+
 async function open(browser, w, h, mock) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-  const st = { errs: [], bad: [], blocked: [], maps: [], onload: [] };
+  const st = { errs: [], bad: [], blocked: [], maps: [], onload: [], pulse: 0 };
+  if (LOCAL) await ctx.route(() => true, fromDisk);
   await ctx.route(u => /\/api\//.test(u.pathname), route => {
     const rq = route.request();
     if (/\/api\/callback/.test(new URL(rq.url()).pathname)) return mock(route, rq, st);
+    if (/visit|pulse|analytics/i.test(rq.url())) { st.pulse++; return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' }, body: '' }); }   // the visit counter on the live homepages gets a quiet stand-in answer
     st.blocked.push(rq.method() + ' ' + rq.url().slice(0, 100)); return route.abort();
   });
   const p = await ctx.newPage();
@@ -96,7 +118,8 @@ async function loadPass(browser, v, w, h, pg) {
   const maxInf = Math.max(0, ...anim.map(a => a.n));
   const T = pg.label;
   ok(`${T} HTTP 200`, status === 200, String(status));
-  ok(`${T} noindex header and tag`, /noindex/.test(robots) && /noindex/.test(m.metaRobots || ''), robots + ' | ' + m.metaRobots);
+  if (pg.root) ok(`${T} open to search`, !/noindex/.test(robots) && !/noindex/.test(m.metaRobots || ''), robots + ' | ' + m.metaRobots);
+  else ok(`${T} noindex header and tag`, (!!LOCAL || /noindex/.test(robots)) && /noindex/.test(m.metaRobots || ''), robots + ' | ' + m.metaRobots);
   ok(`${T} 0 console or page errors`, st.errs.length === 0, st.errs.slice(0, 3).join(' ; '));
   ok(`${T} 0 failed files`, st.bad.length === 0, st.bad.slice(0, 3).join(' ; '));
   ok(`${T} 0 sideways scroll`, m.sw <= m.cw && m.over.length === 0, `${m.sw}/${m.cw} ${m.over.join(',')}`);
@@ -120,12 +143,13 @@ async function loadPass(browser, v, w, h, pg) {
 }
 
 async function homePass(browser, w, h, pg) {
-  for (const scen of ['ring', 'wait']) {
+  // ring: a verified ring, then connected. wait: no ring reported. slow: our own request takes 7 s to answer. gone: the status check stops with 410.
+  for (const scen of ['ring', 'wait', 'slow', 'gone']) {
     let posts = 0, polls = 0, postBody = null; const brand = pg.brand;
-    const { ctx, p, st } = await open(browser, w, h, (route, rq) => {
-      if (rq.method() === 'POST') { posts++; try { postBody = JSON.parse(rq.postData() || '{}'); } catch (e) { postBody = {}; } return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, mode: 'queued', phone: '(414) 555-0100', ring_in: 5, from: brand === 'aic' ? '(414) 775-0019' : '(414) 240-8930', msg: 'Your call is on its way.', poll_ms: 1000, status: 'standin-status-token', ctx: 'standin-ctx-token' }) }); }
+    const { ctx, p, st } = await open(browser, w, h, async (route, rq) => {
+      if (rq.method() === 'POST') { posts++; if (scen === 'slow') await new Promise(r => setTimeout(r, 7000)); try { postBody = JSON.parse(rq.postData() || '{}'); } catch (e) { postBody = {}; } return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, mode: 'queued', phone: '(414) 555-0100', ring_in: 5, from: brand === 'aic' ? '(414) 775-0019' : '(414) 240-8930', msg: 'Your call is on its way.', poll_ms: 1000, status: 'standin-status-token', ctx: 'standin-ctx-token' }) }); }
       if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' }, body: '' });
-      if (/[?&]status=/.test(rq.url())) { polls++; const s2 = scen === 'wait' ? { state: 'dialing', verified: false } : polls <= 1 ? { state: 'dialing', verified: false } : polls <= 3 ? { state: 'ringing', verified: true } : { state: 'connected', verified: true }; return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, age_ms: polls * 1000, ...s2 }) }); }
+      if (/[?&]status=/.test(rq.url())) { polls++; if (scen === 'gone') return route.fulfill({ status: 410, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":false}' }); const s2 = scen === 'wait' ? { state: 'dialing', verified: false } : polls <= 1 ? { state: 'dialing', verified: false } : polls <= 3 ? { state: 'ringing', verified: true } : { state: 'connected', verified: true }; return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, age_ms: polls * 1000, ...s2 }) }); }
       return route.fulfill({ status: 410, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":false}' });
     });
     const T = `${pg.label}/${scen}`;
@@ -176,16 +200,21 @@ async function homePass(browser, w, h, pg) {
         ok(`${T} tap memory sent`, !!postBody && !!postBody.ctx && postBody.ctx.brand === brand && typeof postBody.ctx.selected_chip === 'string' && postBody.ctx.selected_chip.length > 0 && !!postBody.ctx.utm && postBody.ctx.utm.source === 'proof', JSON.stringify(postBody && postBody.ctx));
         ok(`${T} consent flags sent`, !!postBody && postBody.consent === true && postBody.consent_followup === false && postBody.ms >= 1200, 'ms ' + (postBody && postBody.ms));
         const rcp = postBody && postBody.consent_receipt;
-        ok(`${T} consent receipt sent with time, seller, number and both wordings`, !!rcp && /^\d{4}-\d\d-\d\dT/.test(rcp.at) && rcp.seller === SELLER && rcp.callback_number === NUM && String(rcp.call_text).includes(SELLER) && String(rcp.call_text).includes(NUM) && /Reply STOP to opt out/.test(rcp.followup_text) && rcp.followup === false && /\/preview-clean\/$/.test(rcp.page), JSON.stringify(rcp));
+        ok(`${T} consent receipt sent with time, seller, number and both wordings`, !!rcp && /^\d{4}-\d\d-\d\dT/.test(rcp.at) && rcp.seller === SELLER && rcp.callback_number === NUM && String(rcp.call_text).includes(SELLER) && String(rcp.call_text).includes(NUM) && /Reply STOP to opt out/.test(rcp.followup_text) && rcp.followup === false && rcp.page === pg.url, JSON.stringify(rcp));
       } else {
         await p.waitForFunction(() => /Still waiting\? Tap to Call Live/.test(document.querySelector('.cbs').innerText), null, { timeout: 12000 });
         const at = Date.now() - t0; const s4 = await p.evaluate(() => ({ steps: [...document.querySelectorAll('.cbs-steps li')].map(li => li.textContent + ':' + li.className).join(' '), href: document.querySelector('.cbs a.btn').getAttribute('href') }));
-        ok(`${T} Still waiting shows near 5.0 s`, at >= 4900 && at <= 8500, at + ' ms'); ok(`${T} stays on Dialing, no pretend ringing`, /Dialing:now Ringing: Connected:$/.test(s4.steps), s4.steps); ok(`${T} waiting button dials the live line`, /^tel:\+1414(2408930|7750019)$/.test(s4.href), s4.href);
+        ok(`${T} Still waiting shows near 5.0 s from the tap`, at >= 4800 && at <= 6500, at + ' ms'); ok(`${T} no pretend ringing`, (scen === 'slow' ? /Call Requested:now Dialing: Ringing: Connected:$/ : /Dialing:now Ringing: Connected:$/).test(s4.steps), s4.steps); ok(`${T} waiting button dials the live line`, /^tel:\+1414(2408930|7750019)$/.test(s4.href), s4.href);
         await p.screenshot({ path: path.join(outDir, `${pg.label}-${V}-waiting.png`) });
-        await p.waitForTimeout(2500);
+        if (scen === 'slow') { await p.waitForFunction(() => /Dialing:now/.test([...document.querySelectorAll('.cbs-steps li')].map(li => li.textContent + ':' + li.className).join(' ')), null, { timeout: 7000 }).catch(() => {});
+          const s5 = await p.evaluate(() => ({ steps: [...document.querySelectorAll('.cbs-steps li')].map(li => li.textContent + ':' + li.className).join(' '), live: [...document.querySelectorAll('.cbs a')].filter(a => /^tel:/.test(a.getAttribute('href') || '')).length }));
+          ok(`${T} moves to Dialing when our answer lands, one waiting button`, /Dialing:now/.test(s5.steps) && s5.live === 1, s5.steps + ' | ' + s5.live + ' | ' + (Date.now() - t0) + ' ms'); }
+        else await p.waitForTimeout(2500);
+        if (scen === 'gone') ok(`${T} status checks stop after 410`, polls === 1, 'polls ' + polls);
       }
       ok(`${T} exactly one call request, answered by the stand-in`, posts === 1, 'posts ' + posts);
-      ok(`${T} 0 console errors`, st.errs.length === 0, st.errs.slice(0, 3).join(' ; ')); ok(`${T} 0 failed files`, st.bad.length === 0, st.bad.slice(0, 3).join(' ; '));
+      const errs = scen === 'gone' ? st.errs.filter(e => !/410/.test(e)) : st.errs;   // the 410 itself is the case under test
+      ok(`${T} 0 console errors`, errs.length === 0, errs.slice(0, 3).join(' ; ')); ok(`${T} 0 failed files`, st.bad.length === 0, st.bad.slice(0, 3).join(' ; '));
     } catch (e) { ok(`${T} ran to the end`, false, String(e).slice(0, 200)); }
     await ctx.close();
   }
@@ -231,4 +260,4 @@ for (const v of want) {
   fs.writeFileSync(path.join(outDir, `report-${v}.json`), JSON.stringify({ view: v, engine: eng.name(), when: new Date().toISOString(), pass: mine.length - bad.length, total: mine.length, fails: bad, lines: mine, pages: report.filter(r => r.view === v) }, null, 1));
 }
 console.log(fails.length ? `\nBOX-008 LIVE GATE: ${fails.length} FAIL\n` + fails.join('\n') : `\nBOX-008 LIVE GATE: ALL PASS (${lines.length} checks)`);
-process.exit(0);
+process.exit(fails.length ? 1 : 0);   // a failed check fails the run

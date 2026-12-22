@@ -1,6 +1,6 @@
-/* clean-2027.js · BOX-008 (Dec 21 2026) · behavior for the /preview-clean/ pages.
+/* clean-2027.js · BOX-008 (Dec 21 2026) · behavior for the three homepages and the /preview-clean/ pages.
    Three identical copies: assets/js/, ai100x/assets/js/ and the aichauffeur repo assets/js/. Change all three together.
-   Loaded only by /preview-clean/ pages. Live roots and the live post-call pages do not load this file.
+   The three homepages load this file since the Dec 21 2026 root swap. A change here is a live change: bump ?v= on every page that loads it.
    1. "+" pills open one drawer per band.
    2. Scenario chips swap the words in the hero capsule and remember the tap.
    3. Recorded call players: one plays at a time, real time and real length.
@@ -300,11 +300,14 @@
     var line = el('p', 'cbs-line', 'Call requested for ' + pretty + '.'), sub = el('p', 'cbs-sub', 'One request sent. Keep your phone close.');
     card.appendChild(ol); card.appendChild(line); card.appendChild(sub);
     box.replaceChild(card, form);
-    var at = 0, waitBtn = null, timer = 0, wait = 0, done = false;
+    var at = 0, waitBtn = null, timer = 0, wait = 0, done = false, polling = true;
     function step(n) { lis.forEach(function (li, i) { li.className = i < n ? 'done' : i === n ? 'now' : ''; }); at = n; }
     function waiting() { if (waitBtn || done) return; waitBtn = tapLive('Still waiting? Tap to Call Live'); card.appendChild(waitBtn); track('callback_still_waiting'); }
-    function finish() { done = true; clearTimeout(timer); clearTimeout(wait); }
+    function finish() { done = true; polling = false; clearTimeout(timer); clearTimeout(wait); }
+    function stopPoll() { polling = false; clearTimeout(timer); }   // the status checks stop; the live-line offer below still shows on time
     step(0);
+    // 5.0 s from the visitor's own tap. It does not wait for our request to come back. Verified ringing cancels it.
+    wait = setTimeout(function () { if (at < 2) waiting(); }, 5000);
     return {
       // no call was placed by us: the visitor calls the live line instead. Never a second request.
       live: function (msg) {
@@ -314,15 +317,14 @@
       dialing: function (from, token, every) {
         step(1); line.textContent = 'Dialing ' + pretty + ' now.'; sub.textContent = 'Your phone shows ' + from + '.';
         var t1 = Date.now(), n = 0;
-        wait = setTimeout(function () { if (at < 2) waiting(); }, 5000);   // 5.0 s with no verified ringing
         if (!token) return;
         every = Math.max(1000, Math.min(5000, every));
         (function poll() {
-          if (done || n >= 75 || Date.now() - t1 > 170000) return;
+          if (done || !polling || n >= 75 || Date.now() - t1 > 170000) return;
           n += 1;
           fetch(API + '?status=' + encodeURIComponent(token), { credentials: 'omit' }).then(function (r) { return r.status === 410 || r.status === 429 ? { stop: 1 } : r.json().catch(function () { return null; }); }).then(function (j) {
-            if (done) return;
-            if (j && j.stop) { finish(); return; }
+            if (done || !polling) return;
+            if (j && j.stop) { stopPoll(); return; }
             if (j && j.ok && j.verified) {
               if (j.state === 'ringing' && at < 2) { step(2); line.textContent = 'Your phone is ringing.'; sub.textContent = 'Pick up. It is ' + from + '.'; if (waitBtn) { waitBtn.remove(); waitBtn = null; } clearTimeout(wait); }
               else if (j.state === 'connected') { step(4); line.textContent = 'Connected. Say hello and ask anything.'; sub.hidden = true; if (waitBtn) { waitBtn.remove(); waitBtn = null; } finish(); track('callback_connected'); return; }
@@ -330,7 +332,7 @@
               else if (j.state === 'unreached') { clearTimeout(timer); clearTimeout(wait); line.textContent = 'Reach us live right now.'; sub.textContent = 'Tap below. Our live line picks up on ring 1.'; if (waitBtn) waitBtn.textContent = 'Tap to Call Live ' + LINE; else { waitBtn = tapLive(); card.appendChild(waitBtn); } done = true; return; }
             }
             timer = setTimeout(poll, every);
-          }).catch(function () { if (!done) timer = setTimeout(poll, every * 2); });
+          }).catch(function () { if (!done && polling) timer = setTimeout(poll, every * 2); });
         })();
       }
     };
