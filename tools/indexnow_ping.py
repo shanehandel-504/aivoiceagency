@@ -19,6 +19,7 @@
 #   python3 tools/indexnow_ping.py                    dry run, all three sites
 #   python3 tools/indexnow_ping.py --host=ai100x.ai   dry run, one site
 #   python3 tools/indexnow_ping.py --send             ping all three (after go-live)
+#   python3 tools/indexnow_ping.py --since=2026-12-22T05:00:00Z   only pages whose sitemap <lastmod> is that new (add --send)
 #
 # Before it posts, --send fetches https://<host>/<key>.txt and refuses unless
 # the body is the key: IndexNow answers 403 without that file, and a 403 reads
@@ -27,6 +28,7 @@
 # Standard library only. Exit 0 = all good, 1 = something refused or rejected.
 # =============================================================================
 
+import datetime
 import json
 import pathlib
 import re
@@ -61,7 +63,13 @@ def http(url, data=None):
         return 0, str(e)
 
 
-def sitemap_urls(site, send):
+def moment(text):
+    """A sitemap date as a real point in time, so -06:00 and Z dates compare right. A bare day counts from midnight UTC."""
+    t = datetime.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
+
+
+def sitemap_urls(site, since=None):
     if site["local"].is_file():
         xml, src = site["local"].read_text(encoding="utf-8"), str(site["local"].relative_to(ROOT.parent))
     else:
@@ -70,7 +78,14 @@ def sitemap_urls(site, send):
         if status != 200:
             return None, src
     xml = re.sub(r"<!--.*?-->", "", xml, flags=re.S)
-    return [u.strip() for u in re.findall(r"<loc\b[^>]*>(.*?)</loc>", xml, flags=re.S)], src
+    if since is None:
+        return [u.strip() for u in re.findall(r"<loc\b[^>]*>(.*?)</loc>", xml, flags=re.S)], src
+    urls = []
+    for row in re.findall(r"<url>(.*?)</url>", xml, flags=re.S):
+        loc, mod = re.search(r"<loc\b[^>]*>(.*?)</loc>", row, re.S), re.search(r"<lastmod>(.*?)</lastmod>", row, re.S)
+        if loc and mod and moment(mod.group(1)) >= since:
+            urls.append(loc.group(1).strip())
+    return urls, src
 
 
 def is_noindex(site, url):
@@ -87,9 +102,10 @@ def main():
     args = sys.argv[1:]
     send = "--send" in args
     only = next((a.split("=", 1)[1] for a in args if a.startswith("--host=")), None)
-    bad = [a for a in args if a != "--send" and not a.startswith("--host=")]
+    since = next((moment(a.split("=", 1)[1]) for a in args if a.startswith("--since=")), None)
+    bad = [a for a in args if a != "--send" and not a.startswith(("--host=", "--since="))]
     if bad:
-        print(f"unknown argument(s): {' '.join(bad)}  (use --send and/or --host=<site>)")
+        print(f"unknown argument(s): {' '.join(bad)}  (use --send, --host=<site> and/or --since=<date>)")
         return 2
     print("MODE:", "SEND (real ping)" if send else "DRY RUN (nothing is sent; add --send after go-live)")
     ok = True
@@ -98,7 +114,7 @@ def main():
         if only and host != only:
             continue
         print(f"\n=== {host} ===")
-        urls, src = sitemap_urls(site, send)
+        urls, src = sitemap_urls(site, since)
         print(f"sitemap  {src}")
         if urls is None:
             print("REFUSED  sitemap could not be read")
@@ -114,7 +130,10 @@ def main():
                 print(f"REFUSED  private or noindex path in sitemap: {u}")
             ok = False
             continue
-        print(f"urls     {len(urls)} on {host}")
+        print(f"urls     {len(urls)} on {host}" + (f" changed since {since.isoformat()}" if since else ""))
+        if not urls:
+            print("NOTHING  no page on this site changed since then")
+            continue
         if not send:
             continue
         status, body = http(f"https://{host}/{KEY}.txt")

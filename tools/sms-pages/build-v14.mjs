@@ -10,9 +10,9 @@ const shell = (file, host) => {
   let s = rd(file), was, player;
   [s] = cut(s, '<title>', '<meta name="robots"', 'HEAD', false, true); s = s.split('<!--%HEAD%--><meta name="robots"').join('<!--%HEAD%-->\n<meta name="robots"');
   [s] = cut(s, '<h1 data-pc="h1">', '</h1>', 'H1', false, false);
-  [s, player] = cut(s, '<div class="cp cap sheen" data-call', '<div class="tm">', 'PLAYER', false, true);
-  [s] = cut(s, '<div class="tm">', '<div class="tm-pills" data-pc="txpill">', 'BUBBLES', false, true);
-  [s] = cut(s, '<div class="tm-pills" data-pc="txpill">', '</div></section>', 'TX', false, true);
+  [s, player] = cut(s, '<div class="cp cap sheen" data-call', '<div class="tm-pills" data-pc="txpill">', 'PLAYER', false, true);
+  [s] = cut(s, '<div class="tm-pills" data-pc="txpill">', '<div class="tm">', 'TX', false, true);
+  [s] = cut(s, '<div class="tm">', '</div></section>', 'BUBBLES', false, true);
   [s] = cut(s, '<div class="kcs">\n', '</div>\n<div class="tm-pills"><button type="button" aria-expanded="false" aria-controls="d-connect">', 'MOVES', true, true);
   [s, was] = cut(s, '<a class="btn go wide sheen"', '</a>', 'BOOK', false, false); if (!/data-event="book_click_textpage">Book Your 20-Minute Discovery Call</.test(was)) throw new Error('book button changed');
   [s, was] = cut(s, '<a class="btn go "', '</a>', 'BAR', false, false); if (!/data-event="book_click_sticky">Book Your 20-Minute Discovery Call</.test(was)) throw new Error('book bar changed');
