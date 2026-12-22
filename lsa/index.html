@@ -567,8 +567,8 @@
     text-transform:uppercase;
   }
 
-  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
-  .reveal.in{opacity:1;transform:none;}
+  /* Dec 22 2026: every block shows from the first paint. The fade-in left whole screens blank on a quick flick. */
+  .reveal,.reveal.in{opacity:1;transform:none;}
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;transition:none;}
     .grade{opacity:1;transform:rotate(-2deg);animation:none;}

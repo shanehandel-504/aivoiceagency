@@ -174,3 +174,34 @@ html[data-t27] body.backstage:not(:has(.bs-callbar)){padding-bottom:0}
   .pp-cmp td:last-child{margin-left:16px;padding-left:13px}
   .pp-cmp td::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:14px;font-weight:600;color:#333D4B}
 }
+
+/* Page review, Dec 22 2026 (BOX-024B): old cyan glow off, squeezed boxes opened up, one spacing rhythm. */
+html[data-t27] .dp-orbs i,html[data-t27] .dp-orbs i:nth-child(n){background:#E63926!important;box-shadow:none!important}
+html[data-t27] .dp-pill--booked .dp-orbs i:nth-child(4){background:#16A34A!important}
+html[data-t27] .dp-go{color:#A82316}
+html[data-t27] .dp-pill:is(:hover,:focus-visible){border-color:#090A0D!important;outline-color:#1D4ED8;box-shadow:none!important}
+html[data-t27] .dp-result{white-space:normal}
+html[data-t27] .faq-item{padding:20px 24px}
+html[data-t27] main>section:has(+ .cap45){padding-bottom:40px}
+html[data-t27] .phone-cta-module .phone-link{padding:12px 28px;white-space:nowrap;font-size:clamp(20px,5.4vw,36px);max-width:100%}
+@media (max-width:479.98px){html[data-t27] .phone-cta-module{padding:28px 20px}html[data-t27] .phone-cta-module .phone-link{padding:12px 20px;gap:10px}}
+html[data-t27] .phone-cta-module .voice-wave span{background:currentColor;box-shadow:none}
+html[data-t27] .signal-stack-v2 span{background:currentColor!important;box-shadow:none!important}
+html[data-t27] .cross-links{margin-bottom:48px}
+html[data-t27] .circulant-pulse,html[data-t27] .circulant-pulse:is(::before,::after){animation:none!important;box-shadow:none!important}
+html[data-t27] .circulant-pulse:is(::before,::after){display:none!important}
+html[data-t27] .ava-pulse{box-shadow:none}
+/* The page path starts on the same line as the name above it and the headline below it. */
+html[data-t27] .bcrumb{padding-left:max(13px,env(safe-area-inset-left))}
+@media (min-width:821px){html[data-t27] .bcrumb{max-width:1280px;padding-left:29px;padding-right:32px;box-sizing:border-box}}
+/* Wide screens: the city list was one tall column, so the footer ran past 1,300 pixels. It is now one row of four short lists. */
+@media (min-width:1121px){
+  html[data-t27] .bfoot .bfoot-grid{grid-template-columns:1.3fr repeat(4,1fr);align-items:start}
+  html[data-t27] .bfoot .bfoot-col:has(.bfoot-sub){grid-column:1/-1;order:9;border-top:1px solid #2A303B;padding-top:12px}
+  html[data-t27] .bfoot .bfoot-col:has(.bfoot-sub) .bfoot-items{display:grid!important;grid-template-columns:repeat(4,1fr);grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:0 22px}
+  html[data-t27] .bfoot .bfoot-col .bfoot-items .bfoot-sub{grid-row:1;margin:0 0 4px}
+  html[data-t27] .bfoot .bfoot-items a{min-height:36px;margin:0!important;padding:4px 0!important}
+}
+/* the last cyan leftovers: dot grid on the spec tile, faint fill on the proof cards */
+html[data-t27] .hero-meta::before{display:none}
+html[data-t27] .workflow-proof-card{background:#FFFFFF;border-color:#D5DBE5}

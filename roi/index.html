@@ -126,11 +126,11 @@
     --matter:#EEF0F4;
     --muted:#9aa3b6;
     --faint:#8b93a8;
-    --cyan:#00D4FF;
-    --cyan-active:#00E5FF;
-    --cyan-soft:rgba(0,212,255,.12);
+    --cyan:#E63926;
+    --cyan-active:#F05A45;
+    --cyan-soft:rgba(230,57,38,.12);
     --line:rgba(238,240,244,.09);
-    --line-cyan:rgba(0,212,255,.22);
+    --line-cyan:rgba(230,57,38,.22);
     --track-empty:rgba(255,255,255,.1);
     --btn-ink:#04121a;
     --violet:#8B5CF6; --gold:#FFB800;   /* P2.3 tile accents (donor) */
@@ -140,8 +140,8 @@
   /* B6 · light theme (shared toggle sets html[data-theme=light]) — AA-safe twins */
   html[data-theme="light"]{
     --void:#F4F6FA; --panel:#FFFFFF; --panel-2:#FFFFFF; --matter:#10131A;
-    --muted:#5A6272; --faint:#5A6272; --cyan:#00749C; --cyan-active:#005E80;
-    --cyan-soft:rgba(0,116,156,.10); --line:rgba(16,19,26,.12); --line-cyan:rgba(0,116,156,.28);
+    --muted:#5A6272; --faint:#5A6272; --cyan:#A92318; --cyan-active:#8E1C12;
+    --cyan-soft:rgba(230,57,38,.08); --line:rgba(16,19,26,.12); --line-cyan:rgba(230,57,38,.28);
     --track-empty:rgba(16,19,26,.14); --btn-ink:#FFFFFF;
     --violet:#6355E6; --gold:#9A6200;
     color-scheme:light;
@@ -175,8 +175,7 @@
   /* P2.1: the generic waveform header is gone. A static key-light glow (like the
      homepage) sits behind the hero — fixed, paints once, zero CLS, no scroll transform. */
   body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
-    background:radial-gradient(1100px 560px at 72% -6%,rgba(0,212,255,.08),transparent 70%)}
-  html[data-theme="light"] body::before{background:radial-gradient(1100px 560px at 72% -6%,rgba(0,116,156,.07),transparent 70%)}
+    background:none}
 
   /* ---------- layout ---------- */
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px;position:relative;z-index:1}
@@ -187,7 +186,7 @@
     padding:22px 22px 0;max-width:var(--maxw);margin:0 auto;
     position:relative;z-index:2;
   }
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);flex:0 0 auto}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);flex:0 0 auto}
   .brandbar .name{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
 
   /* ---------- hero ---------- */
@@ -223,7 +222,7 @@
   .field-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:9px}
   .field-head label{font-size:clamp(.95rem,2.4vw,1.05rem);font-weight:500;color:var(--matter)}
   .field-val{display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;transition:border-color .15s,box-shadow .15s}
-  .field-val:focus-within{border-color:var(--cyan-active);box-shadow:0 0 0 2px rgba(0,229,255,.4)}
+  .field-val:focus-within{border-color:var(--cyan-active);box-shadow:0 0 0 2px rgba(230,57,38,.35)}
   .field-val .pre{color:var(--faint);font-family:'IBM Plex Mono',monospace;font-size:.95rem}
   .field-val .post{color:var(--faint);font-family:'IBM Plex Mono',monospace;font-size:.95rem}
   input.num{
@@ -244,13 +243,13 @@
   input[type=range]::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
     background:var(--cyan);border:3px solid #06121a;
-    box-shadow:0 0 0 1px var(--cyan),0 0 16px rgba(0,212,255,.7);
+    box-shadow:0 0 0 1px var(--cyan);
     cursor:pointer;transition:transform .12s
   }
   input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12);background:var(--cyan-active)}
   input[type=range]::-moz-range-thumb{
     width:22px;height:22px;border-radius:50%;background:var(--cyan);border:3px solid #06121a;
-    box-shadow:0 0 0 1px var(--cyan),0 0 16px rgba(0,212,255,.7);cursor:pointer
+    box-shadow:0 0 0 1px var(--cyan);cursor:pointer
   }
   input[type=range]:focus-visible{box-shadow:0 0 0 2px var(--cyan-active)}
   /* larger touch targets on touch devices */
@@ -273,14 +272,14 @@
   .rc.s1 .rc-num{font-size:clamp(1.4rem,5.5vw,2.4rem)}
   .rc.s2 .rc-num{font-size:clamp(1.5rem,6vw,2.8rem)}
   .rc.s2{grid-column:1 / -1}
-  .rc.hero-result{grid-column:1 / -1;background:linear-gradient(135deg,rgba(0,212,255,.10),rgba(0,212,255,.02));border-color:var(--line-cyan)}
-  .rc.hero-result::before{opacity:1;box-shadow:0 0 18px var(--cyan)}
-  .rc.hero-result .rc-num{font-size:clamp(2rem,9vw,4.4rem);text-shadow:0 0 30px rgba(0,212,255,.35)}
+  .rc.hero-result{grid-column:1 / -1;background:#FFF5F3;border-color:#F0C9C3}
+  .rc.hero-result::before{opacity:1}
+  .rc.hero-result .rc-num{font-size:clamp(2rem,9vw,4.4rem)}
   .rc.hero-result .rc-sub{margin-top:8px;font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
 
   /* ---------- the fix (P2.3: DONOR skin — glass tiles, per-card accents) ---------- */
   .fix{padding:40px 0 24px;text-align:center}
-  .fix h2{font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:600;letter-spacing:-.01em;max-width:22ch;margin:0 auto}
+  .fix h2{line-height:1.25;font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:600;letter-spacing:-.01em;max-width:22ch;margin:0 auto}
   .fix h2 em{font-style:italic;color:var(--cyan);font-weight:400}
   .tiles{display:grid;grid-template-columns:1fr;gap:18px;margin-top:34px;text-align:left;max-width:var(--maxw);margin-left:auto;margin-right:auto}
   .tile{--tacc:var(--cyan);position:relative;border-radius:20px;padding:28px 24px;
@@ -289,7 +288,7 @@
     box-shadow:0 16px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
   .tile:nth-child(2){--tacc:var(--violet)}
   .tile:nth-child(3){--tacc:var(--gold)}
-  html[data-theme="light"] .tile{background:#FFFFFF;box-shadow:0 10px 32px rgba(16,19,26,.10);border-color:color-mix(in srgb,var(--tacc) 32%,transparent)}
+  html[data-theme="light"] .tile{background:#FFFFFF;box-shadow:none;border-color:color-mix(in srgb,var(--tacc) 32%,transparent)}
   .tile .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
     background:color-mix(in srgb,var(--tacc) 12%,transparent);
     border:1px solid color-mix(in srgb,var(--tacc) 40%,transparent);margin-bottom:16px}
@@ -298,17 +297,18 @@
   .tile p{color:var(--muted);font-size:.95rem;font-weight:300}
 
   /* ---------- cta ---------- */
-  .cta{padding:70px 0 40px;text-align:center}
-  .cta h2{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
-  .cta .lead{color:var(--muted);font-weight:300;max-width:40ch;margin:0 auto 30px}
+  .roi-close{padding:70px 0 48px;text-align:center}
+  .roi-close h2{line-height:1.2;text-wrap:balance;font-size:clamp(1.6rem,5vw,2.4rem);font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
+  .roi-close .lead{color:var(--muted);font-weight:400;max-width:40ch;margin:0 auto 30px}
   .btn{
     display:inline-flex;align-items:center;gap:10px;
     background:var(--cyan);color:var(--btn-ink);font-weight:600;font-size:1.08rem;
     padding:17px 34px;border-radius:12px;border:none;cursor:pointer;
-    box-shadow:0 0 0 1px var(--cyan),0 10px 40px rgba(0,212,255,.35);
+    box-shadow:none;
     transition:transform .15s,box-shadow .15s,background .15s;font-family:inherit;
   }
-  .btn:hover{background:var(--cyan-active);transform:translateY(-2px);box-shadow:0 0 0 1px var(--cyan-active),0 14px 50px rgba(0,212,255,.5)}
+  .btn:hover{background:var(--cyan-active);transform:translateY(-2px);box-shadow:none}
+  .btn.ava-pulse{box-shadow:none!important;animation:none!important}
   .btn:active{transform:translateY(0)}
   .btn svg{width:18px;height:18px;stroke:var(--btn-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .creds{margin-top:20px;font-size:13px;color:var(--faint);font-family:'IBM Plex Mono',monospace;letter-spacing:.02em}
@@ -508,7 +508,7 @@
 </section>
 
 <!-- CTA -->
-<section class="cta">
+<section class="roi-close">
   <div class="wrap">
     <h2>Stop paying for calls you never answer.</h2>
     <p class="lead">Book the call to fix this. We map your phone flow and show you the recovery on real numbers.</p>
