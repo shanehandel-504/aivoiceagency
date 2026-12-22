@@ -281,6 +281,10 @@ def data(s, p, site, rel):
         mine = {x['q'] for x in p['faq']} | set(p.get('faqOld', []))
         f['mainEntity'] = [q for q in f['mainEntity'] if q['name'] not in mine] + [
             {'@type': 'Question', 'name': x['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': x['a']}} for x in p['faq']]
+    for n in g:      # one price format: 497.00
+        for o in (n.get('offers') if isinstance(n.get('offers'), list) else [n.get('offers')]):
+            if isinstance(o, dict) and str(o.get('price')) == '497':
+                o['price'] = '497.00'
     if not any(n.get('@type') == 'Service' and 'offers' in n for n in every):
         offer = {'@type': 'Offer', 'price': '497.00', 'priceCurrency': 'USD', 'description': OFFER_WORDS, 'url': site['price']}
         if 'Service' in kinds:
