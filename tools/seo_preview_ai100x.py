@@ -126,7 +126,7 @@ OFFER = """<div class="split" id="price">
 </div>"""
 
 FOOT = """<footer class="foot"><div class="wrap">
-<div class="footl"><span>AI100X · 100% Done-For-You · Serving All 50 U.S. States · <a href="%(tel)s" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="%(book)s" data-event="book_click_footer">Book My Discovery Call</a></span></div>
+<div class="footl"><span>AI100X · 100%% Done-For-You · Serving All 50 U.S. States · <a href="%(tel)s" data-event="tel_tap_footer">414-240-8930</a></span><span><a href="/pricing">Pricing</a> · <a href="%(book)s" data-event="book_click_footer">Book My Discovery Call</a></span></div>
 <p class="small" style="margin-top:12px;color:var(--haze)">Pick any open time on the calendar. We call you.</p>
 <p class="fam" style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--haze)">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
 </div></footer>""" % dict(tel=TEL, book=BOOK)
