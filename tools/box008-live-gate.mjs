@@ -153,6 +153,9 @@ async function homePass(browser, w, h, pg) {
       ok(`${T} two consent boxes, both unticked`, !!form && form.boxes.join(',') === 'consent_call:false,consent_followup:false');
       ok(`${T} never two callback buttons`, mid.length === 1, JSON.stringify(mid));
       ok(`${T} consent words`, !!form && /one automated AI phone agent demo call/.test(form.text) && /up to 2 follow-up texts or emails/.test(form.text) && /Reply STOP/.test(form.text));
+      const SELLER = { ava: 'AI Voice Agency', aic: 'AI Chauffeur', ai100x: 'AI100X' }[brand], NUM = brand === 'aic' ? '(414) 775-0019' : '(414) 240-8930';
+      ok(`${T} first box names the seller and the callback number`, !!form && form.text.includes(SELLER + ' may place one automated AI phone agent demo call') && form.text.includes('from ' + NUM), form ? form.text.slice(0, 200) : '');
+      ok(`${T} second box says Reply STOP to opt out`, !!form && /Reply STOP to opt out/.test(form.text));
       await p.screenshot({ path: path.join(outDir, `${pg.label}-${V}-form.png`) });
       await p.click('form.cbf button[type=submit]'); await p.waitForTimeout(200);
       ok(`${T} no request without a number`, posts === 0 && await p.isVisible('.cb-err'));
@@ -172,6 +175,8 @@ async function homePass(browser, w, h, pg) {
         await p.screenshot({ path: path.join(outDir, `${pg.label}-${V}-connected.png`) });
         ok(`${T} tap memory sent`, !!postBody && !!postBody.ctx && postBody.ctx.brand === brand && typeof postBody.ctx.selected_chip === 'string' && postBody.ctx.selected_chip.length > 0 && !!postBody.ctx.utm && postBody.ctx.utm.source === 'proof', JSON.stringify(postBody && postBody.ctx));
         ok(`${T} consent flags sent`, !!postBody && postBody.consent === true && postBody.consent_followup === false && postBody.ms >= 1200, 'ms ' + (postBody && postBody.ms));
+        const rcp = postBody && postBody.consent_receipt;
+        ok(`${T} consent receipt sent with time, seller, number and both wordings`, !!rcp && /^\d{4}-\d\d-\d\dT/.test(rcp.at) && rcp.seller === SELLER && rcp.callback_number === NUM && String(rcp.call_text).includes(SELLER) && String(rcp.call_text).includes(NUM) && /Reply STOP to opt out/.test(rcp.followup_text) && rcp.followup === false && /\/preview-clean\/$/.test(rcp.page), JSON.stringify(rcp));
       } else {
         await p.waitForFunction(() => /Still waiting\? Tap to Call Live/.test(document.querySelector('.cbs').innerText), null, { timeout: 12000 });
         const at = Date.now() - t0; const s4 = await p.evaluate(() => ({ steps: [...document.querySelectorAll('.cbs-steps li')].map(li => li.textContent + ':' + li.className).join(' '), href: document.querySelector('.cbs a.btn').getAttribute('href') }));

@@ -248,11 +248,14 @@
         var l = el('label', 'ck'), i = el('input'), s = el('span'); i.type = 'checkbox'; i.name = name;
         s.appendChild(el('b', '', strong)); s.appendChild(d.createTextNode(' ' + words)); l.appendChild(i); l.appendChild(s); return { l: l, i: i };
       }
-      var c1 = check('consent_call', 'Call me once.', 'Yes, place one automated AI phone agent demo call to this number now.');
-      var c2 = check('consent_followup', 'Optional.', 'Also send me up to 2 follow-up texts or emails about my setup.');
+      // Box 1 names who calls and from which number. Box 2 is optional and says how to stop. The exact words travel as the consent receipt.
+      var T1 = 'Yes, ' + B.name + ' may place one automated AI phone agent demo call to this number now, from ' + LINE + '.';
+      var T2 = 'Also send me up to 2 follow-up texts or emails about my setup. Reply STOP to opt out.';
+      var c1 = check('consent_call', 'Call me once.', T1);
+      var c2 = check('consent_followup', 'Optional.', T2);
       var err = el('p', 'cb-err'); err.setAttribute('role', 'alert'); err.hidden = true;
       var go = el('button', 'btn go wide', 'Call My Phone Now'); go.type = 'submit'; go.setAttribute('data-event', 'callback_submit_' + where);
-      var fine = el('p', 'fine', 'One demo call from ' + LINE + ' on a recorded line. Follow-ups are your choice and never a condition of buying. Message and data rates may apply. Reply STOP to end texts. ');
+      var fine = el('p', 'fine', 'Recorded line. Follow-ups are your choice and never a condition of buying. Message and data rates may apply. ');
       var pv = el('a', '', 'Privacy'); pv.href = (brand === 'ai100x' ? 'https://aivoiceagency.ai' : '') + '/privacy'; fine.appendChild(pv);
       [lab, tel, hp, c1.l, c2.l, err, go, fine].forEach(function (n) { f.appendChild(n); });
       box.replaceChild(f, trigger);          // the first button is gone: one button on screen, never two
@@ -269,7 +272,9 @@
         var pretty = '(' + x.slice(0, 3) + ') ' + x.slice(3, 6) + '-' + x.slice(6);
         var card = status(box, f, pretty);
         var body = { phone: x, consent: true, consent_followup: !!c2.i.checked, brand: brand, page: path, hp: hp.value, ms: 0,
-          ctx: { brand: brand, selected_chip: tapped, utm: utm } };
+          ctx: { brand: brand, selected_chip: tapped, utm: utm },
+          consent_receipt: { v: 'box008-1222', at: new Date().toISOString(), seller: B.name, callback_number: LINE, call_text: 'Call me once. ' + T1,
+            followup: !!c2.i.checked, followup_text: 'Optional. ' + T2, page: location.protocol + '//' + location.host + path } };
         var ctl = window.AbortController ? new AbortController() : null, stop = 0;
         setTimeout(function () {
           body.ms = Date.now() - t0;

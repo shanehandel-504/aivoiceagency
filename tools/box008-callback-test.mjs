@@ -15,14 +15,18 @@ function ok(name, cond, extra) { if (cond) { pass++; console.log('PASS ' + name)
 const calls = [];          // every request the endpoint tried to send out
 let laneState = null;      // what the stand-in status lane answers
 let ringAnswer = { ref: 'standin_call_ref_0001' };
+let storeDown = false;     // true makes the stand-in private store refuse the write
+const isStore = u => /\/api\/blob\//.test(String(u));
 handler._fetch = async (url, init) => {
   const body = JSON.parse(init.body || '{}');
-  calls.push({ url: String(url), headers: init.headers || {}, body });
+  calls.push({ url: String(url), method: init.method || 'GET', headers: init.headers || {}, body });
+  if (isStore(url)) { if (storeDown) throw new Error('stand-in store is down'); return { ok: true, json: async () => ({}) }; }
   if (/status/.test(String(url))) return { ok: true, json: async () => ({ ok: true, state: laneState }) };
   return { ok: true, json: async () => ringAnswer };
 };
-const rings = () => calls.filter(c => !/status/.test(c.url));
+const rings = () => calls.filter(c => !/status/.test(c.url) && !isStore(c.url));
 const reads = () => calls.filter(c => /status/.test(c.url));
+const saves = () => calls.filter(c => isStore(c.url));
 
 let ipN = 10;
 async function hit(method, { origin = 'https://aivoiceagency.ai', body, query, ip } = {}) {
@@ -120,6 +124,47 @@ ok('after Ended the lane is not read again', s.json.state === 'ended' && reads()
 ok('status polls never dial', rings().length === n0 + 1, 'rings ' + (rings().length - n0));
 let last = null; for (let i = 0; i < 90; i++) last = await hit('GET', { query: { status: r.json.status } });
 ok('poll cap answers 429 after 90 polls', last.code === 429);
+
+// 7b. consent receipt (Dec 22 2026): the words of the two boxes, stamped by the endpoint, passed on and saved once
+const T1 = 'Call me once. Yes, AI Chauffeur may place one automated AI phone agent demo call to this number now, from (414) 775-0019.';
+const T2 = 'Optional. Also send me up to 2 follow-up texts or emails about my setup. Reply STOP to opt out.';
+const atPage = new Date().toISOString();
+n0 = rings().length; let v0 = saves().length;
+r = await hit('POST', { origin: 'https://aichauffeur.ai', body: { phone: num(20), consent: true, consent_followup: true, brand: 'aic', page: '/preview-clean/', hp: '', ms: 3000,
+  consent_receipt: { v: 'box008-1222', at: atPage, seller: 'Someone Else', callback_number: '(000) 000-0000', call_text: T1, followup: false, followup_text: T2, page: 'https://aichauffeur.ai/preview-clean/' } } });
+let rc = rings()[rings().length - 1].body.consent_receipt;
+ok('receipt travels with the ring request', r.json.mode === 'queued' && rings().length === n0 + 1 && !!rc, JSON.stringify(r.json));
+ok('receipt seller and callback number come from the endpoint, not the page', rc && rc.seller === 'AI Chauffeur' && rc.callback_number === '(414) 775-0019' && rc.brand === 'aic', JSON.stringify(rc));
+ok('receipt holds the number, both ticks and the exact words', rc && rc.phone === '+1' + num(20) && rc.consent_call === true && rc.consent_followup === true && rc.consent_call_text === T1 && rc.consent_followup_text === T2);
+ok('receipt is time-stamped by the endpoint and keeps the page clock', rc && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(rc.at) && rc.at_page === atPage && rc.version === 'box008-1222' && /^[0-9a-f]{16}$/.test(rc.id));
+ok('receipt names the page and site, and a visitor hash, never the raw address', rc && rc.page === 'https://aichauffeur.ai/preview-clean/' && rc.source_domain === 'aichauffeur.ai' && !!rc.visitor && !JSON.stringify(rc).includes('203.0.113.'), JSON.stringify(rc));
+ok('with no private store set, nothing is written and the call still goes', saves().length === v0);
+ok('the page answer never carries the receipt', !('consent_receipt' in r.json));
+
+process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_standinstore_standinsecret';
+n0 = rings().length; v0 = saves().length;
+r = await hit('POST', { body: { phone: num(21), consent: true, consent_followup: false, brand: 'ava', page: '/preview-clean/', hp: '', ms: 3000,
+  consent_receipt: { v: 'box008-1222', at: 'not a time', call_text: 'Call me once. <b>Yes</b>' + ' x'.repeat(400), followup: true, followup_text: T2, page: 'https://aivoiceagency.ai/preview-clean/' } } });
+rc = rings()[rings().length - 1].body.consent_receipt;
+const sv = saves()[saves().length - 1];
+ok('with the private store set, the receipt is saved exactly once', r.json.mode === 'queued' && saves().length === v0 + 1 && rings().length === n0 + 1);
+ok('saved file is private, dated and named by the receipt', sv && sv.method === 'PUT' && sv.headers['x-vercel-blob-access'] === 'private' && sv.headers['x-vercel-blob-store-id'] === 'standinstore' && new RegExp('pathname=consent%2Fcallback%2F' + rc.at.slice(0, 10) + '%2F\\d+-' + rc.id + '\\.json').test(sv.url), sv && sv.url);
+ok('saved file equals the receipt that travelled', sv && JSON.stringify(sv.body) === JSON.stringify(rc));
+ok('unticked second box is recorded as false whatever the page claims', rc.consent_followup === false && rings()[rings().length - 1].body.followup_consent === false);
+ok('receipt words are cleaned and capped', !/[<>]/.test(rc.consent_call_text) && rc.consent_call_text.length <= 260 && rc.at_page === '' && rc.seller === 'AI Voice Agency' && rc.callback_number === '414-240-8930', JSON.stringify(rc));
+
+v0 = saves().length; n0 = rings().length;
+r = await hit('POST', { body: { phone: num(22), consent: true, brand: 'ava', page: '/', hp: '', ms: 2400 } });
+ok('a page that sends no receipt saves nothing and passes none on', r.json.mode === 'queued' && saves().length === v0 && rings().length === n0 + 1 && !('consent_receipt' in rings()[rings().length - 1].body));
+v0 = saves().length; n0 = rings().length;
+r = await hit('POST', { body: { phone: num(23), consent: true, brand: 'ava', page: '/preview-clean/', hp: 'i am a bot', ms: 3000, consent_receipt: { v: 'x', call_text: T1 } } });
+ok('a trapped request rings nobody and saves nothing', rings().length === n0 && saves().length === v0);
+r = await hit('POST', { body: { phone: num(24), consent: false, brand: 'ava', page: '/preview-clean/', hp: '', ms: 3000, consent_receipt: { v: 'x', call_text: T1 } } });
+ok('no first tick means no call and no receipt', rings().length === n0 && saves().length === v0 && r.json.mode !== 'queued', JSON.stringify(r.json));
+storeDown = true; v0 = saves().length; n0 = rings().length;
+r = await hit('POST', { origin: 'https://ai100x.ai', body: { phone: num(25), consent: true, consent_followup: true, brand: 'ai100x', page: '/preview-clean/', hp: '', ms: 3000, consent_receipt: { v: 'box008-1222', call_text: T1, followup_text: T2 } } });
+ok('a store miss never blocks the call', r.json.mode === 'queued' && rings().length === n0 + 1 && saves().length === v0 + 1 && rings()[rings().length - 1].body.consent_receipt.seller === 'AI100X', JSON.stringify(r.json));
+storeDown = false; delete process.env.BLOB_READ_WRITE_TOKEN;
 
 // 8. the endpoint still answers the health read, and still counts 12 functions
 const live = await hit('GET', {});
