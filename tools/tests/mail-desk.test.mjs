@@ -210,6 +210,7 @@ test('D · "no thanks" gets one warm line and nothing else; money, booking and p
   for (const t of ['Not interested in the demo, thanks.', 'No thanks, we are all set.', 'We\u2019re good, thank you.', "We'll pass on the phone agent for now."]) {
     const it = one(mail(1, 'Re: demo', t)); assert.equal(it.ask, false, t); assert.equal(it.ctx.rule, 'decline', t); const b = finish(it, GOOD, 'ok').body, x = b.draft.text; assert.ok(!/\?|https?:|\$|414-/.test(x), x); assert.equal(x.split('\n').filter(Boolean).length, 3, x); assert.equal(b.card.needs_shane, false); assert.equal(b.card.why, 'decline'); }
   assert.notEqual(one(mail(1, 'Pricing', 'I am not interested in a contract. How much is it month to month?')).ctx.rule, 'decline');
+  assert.notEqual(one(mail(1, 'Number', 'Not interested in a new number, can I keep mine')).ctx.rule, 'decline');
   for (const t of ['We are good friends of the owner next door. We want a demo of the phone agent.', 'We pass our night calls to a service today and want a demo.']) assert.notEqual(one(mail(1, 'Demo', t)).ctx.rule, 'decline', t);
   for (const why of ['billing', 'booking-status', 'compliance', 'number-source', 'broken-service']) { const core = Object.assign({}, C, { precheck: () => ({ route: 'escalate', why, needs_shane: true }) }), d2 = { ...deps, core };
     const it = D.handle('mail', { profile: INBOX, items: [mail(1, 'Demo', 'A question about the demo.')], drafted: {} }, d2).body.items[0]; assert.equal(it.ask, false, why); assert.equal(it.ctx.rule, 'person', why);

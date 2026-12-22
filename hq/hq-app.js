@@ -440,6 +440,8 @@
     if (p.state === "failed") return { s: "fail", why: p.reason || "failed" };
     return a || (x.lastReason && x.sendable ? { s: "fail", why: x.lastReason } : null);
   }
+  /* A try that did not go out, on a card that may still be sent: you can tap again, or say you sent it yourself. */
+  function ibLost(x) { return (ibState(x) || {}).s === "fail" && ibCan(x); }
   /* They said no: stop, opted out, or messages turned off. Such a card never gets a button that leads to writing them. */
   function ibNever(x) { var a = ibState(x) || {}; return x.route === "stop" || x.route === "suppressed" || NEVER.test(x.whyNot) || (a.s === "fail" && NEVER.test(a.why)); }
   function ibQuiet(x) { return !x.hot && !x.needs && !x.reply && (x.route === "stop" || x.route === "suppressed"); }
@@ -469,7 +471,7 @@
     if (document.hidden || $("v-inbox").hidden || !inboxOn || !ibBox[id] || !ibBox[id].el.isConnected) return ibEnd(id, "left");   /* no Undo on the screen, no send */
     if (!ibCan(ibBy[id])) return ibEnd(id, "changed");
     var mine = ibAct[id] = { s: "post", at: Date.now() }; ibDraw(id);
-    function put(s, why) { if (ibAct[id] !== mine) return; mine = ibAct[id] = { s: s, why: why, at: Date.now() }; ibDraw(id); if (s !== "fail") ibLook(); else if (ibBy[id] && ibNever(ibBy[id])) ibRender(); }
+    function put(s, why) { if (ibAct[id] !== mine) return; mine = ibAct[id] = { s: s, why: why, at: Date.now() }; ibDraw(id); if (s !== "fail") ibLook(); else if (ibBy[id]) ibRender(); }
     var slow = setTimeout(function () { put("unsure"); }, 25000);
     api("responder-approve", { id: id }).then(function (r) {
       clearTimeout(slow);
@@ -563,7 +565,7 @@
     if (gm && !x.reviewed) two.push(h("button", { type: "button", class: "btn", "data-act": "byhand", text: "Sent as drafted", onclick: function () { ibMark(x, "sent-by-hand", "Marked sent"); } }));
     [copy, open].forEach(function (b) { if (b && b !== lead && !(st.s === "sent" && b === copy)) two.push(b); });
     /* A reply you copy and send yourself (a comment, a card with no contact, a send that was refused) counts like any other clean one. */
-    if (copy && !gm && !x.reviewed && !ibCan(x) && !/^(count|post|wait|sent)$/.test(st.s)) two.push(h("button", { type: "button", class: "btn", "data-act": "byhand", text: "Sent by hand", onclick: function () { ibMark(x, "sent-by-hand", "Marked sent"); } }));
+    if (copy && !gm && !x.reviewed && (!ibCan(x) || ibLost(x)) && !/^(count|post|wait|sent)$/.test(st.s)) two.push(h("button", { type: "button", class: "btn", "data-act": "byhand", text: "Sent by hand", onclick: function () { ibMark(x, "sent-by-hand", "Marked sent"); } }));
     /* "Not right" stays on every reply card, a sent one too: it starts that channel's meter over and takes back a yes nobody picked up. */
     if (x.reply && x.verdict !== "not-right") quiet.push(h("button", { type: "button", class: "btn ibq", "data-act": "wrong", text: "Not right", onclick: function () { ibMark(x, "not-right", "Marked not right"); } }));
     if (st.s !== "sent") quiet.push(h("button", { type: "button", class: "btn ibq", "data-act": "review", text: x.reviewed ? "Mark not reviewed" : "Mark reviewed", onclick: function () { ibMark(x, x.reviewed ? "unreviewed" : "reviewed", x.reviewed ? "Back in the list" : "Reviewed"); } }));
@@ -575,7 +577,7 @@
   /* ---- the list: a poll changes only what changed, so an open box, the focus, the scroll and a countdown stay as they are ---- */
   function ibGroup(x) { return x.hot ? "hot" : x.kind === "gmail-draft" ? "gmail" : x.needs ? "needs" : ibQuiet(x) ? "quiet" : "staged"; }
   function ibEl(x) {
-    var st = ibState(x) || {}, sig = JSON.stringify([x, ibCan(x), x.pausedUntil > Date.now(), ibDay(Date.now()), st.s === "sent" || st.s === "unsure" ? st.s : "", ibNever(x), ibPin[x.id] || ""]), old = ibNode[x.id];
+    var st = ibState(x) || {}, sig = JSON.stringify([x, ibCan(x), x.pausedUntil > Date.now(), ibDay(Date.now()), st.s === "sent" || st.s === "unsure" ? st.s : "", ibLost(x), ibNever(x), ibPin[x.id] || ""]), old = ibNode[x.id];
     if (!old || old.sig !== sig) {
       var el = ibCard(x), was = old && old.el.querySelector("details");
       if (was && was.open && el.querySelector("details")) el.querySelector("details").open = true;

@@ -698,3 +698,32 @@ test('F11 · "you are not locked in" keeps its meaning, and never comes out as "
   assert.match(C.lock("You're not locked in.", { brand: 'ava' }).text, /^You can stop with 30 days' written notice\.$/);
   for (const c of C.CHANNELS) for (const b of C.BRANDS) assert.match(C.brief(msgOf({ channel: c, brand: b, email: 'zz@example.com' }), { now: NOW }).system, /locked in/);
 });
+
+// ---- the last review before it went live ------------------------------------------------------------------------
+test('R7 · a question about a burden or a loss is never answered with "Yes."', () => {
+  for (const t of ['do i have to change my number', 'do i lose my number', 'will i lose my crm', 'do i have to replace servicetitan', 'do i have to switch software', 'does it stop recording if a customer asks', 'can i delete a recording']) for (const channel of ['sms', 'ig_dm', 'email']) assert.equal(/^Yes\b|short answer is yes/i.test(say(t, { modelOn: false }, { channel }).reply || ''), false, t + ' ' + channel);
+  assert.match(say('can i keep my number', { modelOn: false }).reply, /^Yes\. You keep/);
+});
+test('R8 · opt-outs in everyday words are a stop; "do not reply" and a lone stop sign wait for a person', () => {
+  for (const t of ['no quiero mas mensajes', 'ya no quiero m\u00e1s textos', 'Basta de correos.', 'para de mandar mensajes', 'paren de enviar textos', 'para de escribirme', 'cancelar mi suscripci\u00f3n', 'i dont want ur texts', 'nomore texts', 'quit sending these', 'quit sending me texts', 'enough of these emails', 'lose my email address', 'quit blowin up my phone', 'no need to contact me again']) { assert.equal(C.isStop(t), true, t); const p = law(say(t), t); assert.deepEqual([p.route, p.reply], ['stop', null], t); }
+  for (const t of ['do not reply', 'forget my number', 'stop using my number', 'stop texting my drivers', 'stop calling my staff', 'quit texting my wife', '\u{1F6D1}', '\u{26D4}', '\u{1F6AB}\u{1F6AB}', '\u{1F595}\u{1F3FD}']) { const p = law(say(t, { modelText: 'Happy to help.', modelState: 'ok' }), t); assert.deepEqual([p.route, p.reply, p.needs_shane], ['held', null, true], t); }
+  for (const t of ['ya no quiero mas llamadas perdidas', 'no quiero llamadas perdidas', 'We need to stop missing calls', 'do you do airport stops?', 'para mandar mensajes a mis clientes', 'how do i stop spam calls to my office', 'can it reply to texts', 'i want to stop paying my receptionist', 'forget my last message, how much is it', 'can ava text my drivers', 'what does it cost \u{1F6D1} lol']) assert.ok(!['stop', 'held'].includes(say(t).route), t);
+});
+test('R9 R10 · a charge they do not know, and "I paid" or "I signed" in any common wording, is hot money', () => {
+  for (const t of ['whats this charge from ava', 'what is this charge', 'why is there a charge on my card', 'i see a charge i dont know', "i see a charge i don't recognize", 'this is fraud', 'i didnt authorize this', 'quiero un reembolso', 'devu\u00e9lvanme mi dinero', 'me cobraron dos veces']) { const p = law(say(t), t); assert.equal(p.hot && p.needs_shane, true, t); assert.equal(/\$497/.test(p.reply || ''), false, t); }
+  for (const t of ['can i pay w a card', 'can i pay w/ a card', 'ready 2 sign', 'where 2 pay', 'i want 2 pay', 'i paid yesterday', 'we paid it already', 'paid already', 'sent the check yesterday', 'sent you the wire', 'the payment did not go through', 'i need your w9', 'can you send a W-9', 'wire instructions', 'signed it', 'just signed', 'i signed the agreement', 'im ready to pull the trigger', 'i reviewed the agreement', 'changes to the agreement', 'quiero pagar', 'mandame la factura', 'listo para firmar']) for (const channel of ['sms', 'email']) { const p = law(say(t, {}, { channel }), t); assert.equal(!!p.hot && p.needs_shane, true, t + ' ' + channel); }
+  for (const t of ['what is the charge per month', 'whats the charge', 'how much do you charge', 'does it block fraud calls', 'we paid for an answering service last year', 'we paid 300 a month for ruby', 'i already paid for a website', 'can it send an invoice to my customer', 'a customer paid with a bad check']) assert.equal(!!say(t).hot, false, t);
+});
+test('R11 · a fleet or a set of offices split over types is added up, and a total beside its parts is not', () => {
+  const T = { 'fleet is 4 sedans and 3 sprinters': 7, '3 suv, 2 sedan, 1 bus': 6, '2 sedans 2 suvs 1 sprinter': 5, 'tengo 8 camiones': 8, 'we have 3 locations and are opening 2 more': 5, '7 cars: 4 sedans and 3 vans': 7, '4 cars: 2 sedans and 2 suvs': 4, '4 vehicles (2 suvs, 2 sedans)': 4, '2 trucks and 1 van': 3, '2 shops and adding 1 more': 3, 'we have 2 vans\nwe have 2 vans': 2 };
+  for (const t of Object.keys(T)) for (const brand of ['ava', 'aic']) assert.equal(!!say(t, {}, { brand }).hot, T[t] >= 5, t + ' ' + brand);
+});
+test('R12 R13 · a draft that folds talk time in, misspells a tool, places a hold or sells a paid session never goes out', () => {
+  for (const a of ["It's $497/month with talk time in it.", 'Talk time is part of the $497/month.', 'We take a small down payment first.', 'It has a claud brain.', 'It comes with jemini inside.', 'We offer a paid planning session first.', 'I put a hold on Tuesday for you.', 'Shops like yours win back a third of their lost jobs.', 'Our virtual receptionist picks up.', 'He books the job too.', 'You have our word.', 'We can start the next day.', 'Callers think it is your office.']) { const p = law(say('how does it work', { modelText: a, modelState: 'ok' }), a); assert.equal(p.reply.includes(a), false, a); }
+  for (const a of ['AVA answers, asks what you need and books the job.', 'A customer calls and he books a job. AVA texts you.']) assert.equal(say('how does it work', { modelText: a, modelState: 'ok' }).source, 'live-model', a);
+  assert.match(say('how does it work', { modelText: 'AVA does a warm hand off to your team. Our api books it.', modelState: 'ok' }).reply, /Live Transfer to your team\. Our connection books it/);
+});
+test('R15 · a goodbye with a live question in it gets the answer, not the goodbye', () => {
+  for (const t of ['not interested in new number, can i keep mine', 'not interested, does it work with jobber']) assert.notEqual(say(t, { modelOn: false }).why, 'decline', t);
+  for (const t of ['not interested', 'no thanks', 'not interested, thanks']) assert.equal(say(t, { modelOn: false }).why, 'decline', t);
+});

@@ -182,7 +182,11 @@ function boardStop(items, card) {
   const who = whoOf(card), from = when(card.receivedAt || card.received_at) || when(card.at); if (!who.size) return false;
   return items.some((s) => !!s && STOPPED(s) && s.id !== card.id && Math.max(Number(s.savedAt) || 0, Number(s.at) || 0, Number(s.receivedAt) || 0) >= from && [...whoOf(s)].some((k) => who.has(k)));
 }
-const STOPPED = (x) => x.route === 'stop' || x.route === 'suppressed';
+// The older responder knows the bare word STOP only. "ok stop texting me" came in from it as a normal card with a reply, so the words are read here too.
+// Worked out once a card: every pair of cards is compared on every read.
+const SAID = new WeakMap();
+const saidStop = (x) => { if (x.kind !== 'staged-reply' || !x.inbound) return false; if (!SAID.has(x)) SAID.set(x, core.isStop(x.inbound) === true); return SAID.get(x); };
+const STOPPED = (x) => x.route === 'stop' || x.route === 'suppressed' || saidStop(x);
 function clean(b) {
   b = b && typeof b === 'object' ? b : {};
   const now = Date.now();
@@ -253,6 +257,8 @@ function strayPrice(r) {   // the one price there is: $497 a month, beside "talk
   const t = core.spelledToDigits(r).replace(/^\s*\d[.)]\s/gm, ' ').replace(/\b24\/7\b/g, 'always').replace(/\b100% done/gi, 'done');
   return t.split(/(?<=[.!?])\s+|\n+/).some((x) => { const y = /talk time/i.test(x) ? x.replace(/(?:\$\s?)?\b497(?:\.00)?(?![\d,]|\.\d)\s*(?:dollars )?(?:\/|a |per |each |every )?\s*(?:mo\b|month(?:ly)?\b)/gi, 'price') : x; return MONEY.some((m) => m.test(y)); });
 }
+// The live responder's own Instagram line, word for word. It asks for a way to reach them, it does not say a call was set.
+const OLD_TAIL = /(?:^|\s)Type your best callback number or email right here and we will reach out\./;
 // The server's own last look at a reply: on the card, on approve, on claim and in the desk's last step. true = these words may leave. The core's one
 // word check (houseSafe) says yes or no first, so this look is as strict as the one that wrote the reply. On top of it: exact links, exact
 // phone line, and no price but $497 beside "talk time". It knows no client list and no trip quotes, so any other figure is sent by hand.
@@ -262,7 +268,7 @@ function finalWords(reply, brand) {
   if (!r.trim() || named(r) || FOUNDER.test(r) || HOURS.test(r) || core.WALLET.test(r) || core.CENTS.test(r)) return false;
   for (const m of r.match(LINKS) || []) if (!OURS.test(m.replace(/[.,;:!?…]+$/, ''))) return false;
   if (ODD_LINK.test(r) || strayPhone(r, brand) || strayPrice(r)) return false;
-  try { const h = core.houseSafe(String(reply), brand, {}); return h === true || (!!h && h.ok === true); } catch (e) { return false; }   // a check that cannot run is not a pass
+  try { const h = core.houseSafe(String(reply).replace(OLD_TAIL, ' '), brand, {}); return h === true || (!!h && h.ok === true); } catch (e) { return false; }   // a check that cannot run is not a pass
 }
 // Where an approval stands right now: '' (none, or a mark that ran out) · approved · claimed · unsure · sent · failed
 function stateOf(x, now) {
@@ -279,6 +285,7 @@ const CAN_SEND = ['SMS', 'WHATSAPP', 'IG_DM', 'FB_DM', 'TIKTOK_DM', 'FORM', 'EMA
 function cardWhy(x, now) {
   if (x.kind !== 'staged-reply') return 'gmail-draft';
   if (ROUTE_NO[x.route]) return ROUTE_NO[x.route];
+  if (saidStop(x)) return 'stop';
   if (!CAN_SEND.includes(x.channel)) return CHANNEL_NO[x.channel] || 'unknown-channel';
   if (!x.reply) return 'no-reply';
   if (!x.contactId && !x.test) return 'no-contact';
@@ -311,10 +318,11 @@ function view(x, now, items) {
     approval: st ? { state: st, at: a.at || 0, sentAt: a.sentAt || 0, reason: a.reason || '', standin: a.standin === true } : null });
 }
 // Over MAX: reviewed cards go first, then the oldest that need nothing, then the oldest. Hot cards and a send in flight go last, and so does a
-// stop card (reviewed or not) while an older reply to that person is still on the board: it is what keeps that reply in.
+// stop card (reviewed or not) while an older reply to that person is still on the board: it is what keeps that reply in. The card that just came in
+// (always the first one) never goes: a full board of open cards must not swallow a new customer. A Gmail draft also waits in Gmail, so it ranks low.
 function trim(list) {
   if (list.length <= MAX) return list;
-  const now = Date.now(), rank = (x) => { const st = stateOf(x, now); return st === 'approved' || st === 'claimed' || (STOPPED(x) && list.some((y) => y.reply && !y.reviewed && !STOPPED(y) && boardStop([x], y))) ? 4 : x.reviewed ? 0 : x.hot || st === 'unsure' ? 3 : x.needs ? 2 : 1; };
+  const now = Date.now(), rank = (x) => { const st = stateOf(x, now); return x === list[0] ? 5 : st === 'approved' || st === 'claimed' || (STOPPED(x) && list.some((y) => y.reply && !y.reviewed && !STOPPED(y) && boardStop([x], y))) ? 4 : x.reviewed ? 0 : x.hot || st === 'unsure' ? 3 : x.needs && x.kind !== 'gmail-draft' ? 2 : 1; };
   const out = new Set(list.map((x, i) => [rank(x), i]).sort((a, b) => a[0] - b[0] || b[1] - a[1]).slice(0, list.length - MAX).map((x) => x[1]));
   return list.filter((x, i) => !out.has(i));
 }

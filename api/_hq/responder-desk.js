@@ -235,6 +235,7 @@ async function presend(b, C, deps) {
   const no = (reason) => ({ ok: true, payload: null, reason }), v = obj(b.vars), now = Date.now();   // the clock is ours: a caller cannot hold a window open
   const card = await deps.inbox.claimed(deps.f, str(b.id, 40), str(b.aid, 40));
   if (!card) return no('not-claimed');
+  if (card.verdict) return no(card.verdict === 'not-right' ? 'not-right' : 'sent-by-hand');   // the owner's last tap wins, even after the sender took the card
   if (card.test !== false) return no('test-card');   // a test, or a card that does not say, never gets a real message
   const c = contactOf(b.contact), owner = str(v.owner, 40), ours = splitList(v.ours).map(p10).filter(Boolean);
   if (!c || !card.contactId || c.id !== card.contactId) return no('contact-missing');

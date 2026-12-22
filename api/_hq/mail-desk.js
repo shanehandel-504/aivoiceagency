@@ -201,7 +201,7 @@ function plan(C, s, brain, now) {
   const out = (rule) => ({ kind, brand: x.brand, rule, ask: rule === null, hot: h.hot, hotWhy: h.why });
   if (want) return out('held');
   if (personal) return out('note');
-  if (s.text.length < 240 && DECLINE.test(straight(s.text)) && !/\?/.test(s.text) && !h.hot) return out('decline');
+  if (s.text.length < 240 && DECLINE.test(straight(s.text)) && !/\?/.test(s.text) && !C.asksMore(s.text) && !h.hot) return out('decline');
   const why = coreSays(C, x, brain, now);
   if (kind !== NOTE && (UPSET.test(t) || /upset-or-legal|refund-or-dispute/.test(why + ' ' + h.why))) return out('upset');
   if (kind !== NOTE && h.hot && !h.fleet) return out('hot');

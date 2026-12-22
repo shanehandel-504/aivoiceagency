@@ -318,6 +318,13 @@ test('finalWords · our own lines pass, everything the house law bans is refused
     'It is 39 cents a minute.', '$0.39 per minute', 'You get free minutes.', 'We are open 1-7 PM CT.', 'between 1:00 PM and 7:00 PM', '1 to 7 central', 'Book at https://evil.example.com/book', 'https://aivoiceagency.ai.evil.example/book', 'bit.ly/abc', 'See evil.zone/book now', 'Visit evil.shop today', 'Text me at 414-555-0142.', 'Call 414-775-0019.', 'We close 1pm–7pm', 'USD 300 a month', '$4,970 with talk time', '$497,000 and talk time', 'Re\u200btell runs it', 'http://aivoiceagency.ai@evil.example/']) assert.equal(passes(r), false, String(r));
 });
 
+test('R5 R12 · the live Instagram line may leave as it is; a price that folds talk time in may not', () => {
+  assert.equal(passes('AVA is $497/month + talk time. Month to month.\nType your best callback number or email right here and we will reach out.'), true);
+  assert.equal(passes('We will reach out by phone in an hour.'), false);
+  for (const r of ["It's $497/month with talk time in it.", "It's $497/month, talk time and all.", 'Talk time is part of the $497/month.', 'Talk time comes with the $497/month.', 'Your $497/month has talk time in it.', 'The $497/month covers the service and talk time.', 'We take a small down payment first.', 'Setup needs half down.']) assert.equal(passes(r), false, r);
+  for (const r of ["AVA is $497/month + talk time.", 'It is $497/month plus talk time, and you keep your number.', "It's $497/month, with talk time billed on top."]) assert.equal(passes(r), true, r);
+});
+
 // ---- the meter and review -------------------------------------------------------------------------------------------------------
 test('meter · clean approvals add up per channel, "Not right" starts that channel over, nothing counts twice', async () => {
   const S = net(), m = async () => (await I.feed(S.f)).meter; const z = await m(); assert.deepEqual(Object.keys(z).sort(), ['fb', 'form', 'gmail', 'ig', 'sms', 'tiktok', 'whatsapp']); assert.deepEqual(z.sms, { n: 0, ready: false });
@@ -368,6 +375,21 @@ test('S3 · a STOP card that came after an older card shuts the tap, the claim a
   // after the sender took it: the desk's last look hears it from claimed() and from boardStop()
   const U = net(), b = await approved(U, old); assert.equal((await I.claim(U.f, REQ, b)).code, 200); assert.equal((await I.claimed(U.f, b.id, b.aid)).stopped, false); await put(U, stopCard({ route: 'suppressed', why: 'opted-out', inbound: 'hello?' }));
   const k = await I.claimed(U.f, b.id, b.aid); assert.equal(k.stopped, true); assert.equal(I.boardStop(U.cards(), k), true); assert.equal(I.boardStop(await I.cards(U.f), k), true);
+});
+test('R1 · a worded opt-out the older responder filed as a normal card can never be sent, and it holds back their older card too', async () => {
+  const now = Date.now(), old = { at: new Date(now - 5 * min).toISOString(), received_at: new Date(now - 5 * min).toISOString() };
+  for (const inbound of ['ok stop texting me', 'Please stop texting me', 'take me off your list', 'remove me from your list', 'no more texts please', 'leave me alone', 'unsubscribe me', 'do not text me again', 'Stop messaging me!']) {
+    const S = net(), id = await put(S, old), z = await put(S, { inbound, route: 'escalate', why: 'no-brain-match' }), f = (await I.feed(S.f)).items, at = (k) => { const x = f.find((y) => y.id === k); return [x.sendable, x.whyNot]; };
+    assert.deepEqual(at(z), [false, 'stop'], inbound); assert.deepEqual(at(id), [false, 'opted-out'], inbound); assert.deepEqual(await I.approve(S.f, { id: z }), { ok: false, reason: 'stop' }); assert.deepEqual(await I.approve(S.f, { id }), { ok: false, reason: 'opted-out' }); assert.equal(S.pings.length, 0, inbound);
+  }
+  for (const inbound of ['We need to stop missing calls', 'Do you do airport stops?', 'How much is it?']) { const S = net(), z = await put(S, { inbound }); assert.equal((await I.approve(S.f, { id: z })).ok, true, inbound); }
+});
+test('R3 · on a full board of open cards the new customer still lands, and a Gmail draft makes the room', async () => {
+  const S = net(), t = Date.now(); const first = await put(S, { inbound: 'first', needs_shane: true, at: t - 9 * H }); const mail = await put(S, { kind: 'gmail-draft', channel: 'EMAIL', inbound: 'mail', needs_shane: true, at: t - H });
+  for (let i = 0; i < 48; i++) await put(S, { inbound: 'open ' + i, needs_shane: true, at: t - 1000 * (60 - i) }); assert.equal(S.cards().length, 50);
+  const plain = await put(S, { inbound: 'a plain new one' }); assert.ok(S.card(plain)); assert.equal(S.card(mail), undefined); assert.ok(S.card(first));
+  const next = await put(S, { inbound: 'another plain one' }); assert.ok(S.card(next)); assert.equal(S.cards().length, 50); assert.equal(S.card(plain), undefined); assert.ok(S.card(first));
+  const T = net(); for (let i = 0; i < 50; i++) await put(T, { inbound: 'hot ' + i, hot: true, needs_shane: true, at: t - 1000 * (60 - i) }); const n = await put(T, { inbound: 'new here' }); assert.ok(T.card(n)); assert.equal(T.cards().length, 50);
 });
 test('S3 · the board finds the same person by contact id, phone or email, on any channel and any brand', async () => {
   const now = Date.now(), old = (o) => CARD(Object.assign({ at: now - 5 * min, received_at: now - 5 * min }, o)), hit = (c, s) => I.boardStop([CARD(stopCard(s)), c], c);
