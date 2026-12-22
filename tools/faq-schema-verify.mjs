@@ -337,6 +337,25 @@ function schemaToText(s) {
 }
 const collapse = (s) => s.replace(/\s+/g, ' ').trim();
 const squash = (s) => s.replace(/\s+/g, '');
+// squash() of a whole text, plus the way back: from[i]..to[i] is the slice of the
+// text that squashed character i came from. It asks squash() about one character
+// at a time, so the map always follows its rule, and it steps by whole character,
+// so an emoji (two code units) is never cut in half.
+function squashMap(text) {
+  const rule = new Map();     // squash() of each different character, worked out once
+  const from = [];
+  const to = [];
+  let s = '';
+  let i = 0;
+  for (const ch of text) {
+    let kept = rule.get(ch);
+    if (kept === undefined) { kept = squash(ch); rule.set(ch, kept); }
+    for (let k = 0; k < kept.length; k++) { from.push(i); to.push(i + ch.length); }
+    s += kept;
+    i += ch.length;
+  }
+  return { s, from, to };
+}
 // a run of text with the given strings taken out, and whether real words are left
 const without = (s, drops) => { let t = ` ${s} `; for (const d of drops) if (d) t = t.split(d).join(' '); return t.trim(); };
 const wordy = (s) => (s.match(/[\p{L}\p{N}]/gu) || []).length > 2;
@@ -573,13 +592,31 @@ function readPage(html) {
   return {
     ld, blocks, offsets, text, links,
     rawVisible: rawParts.join('\u0001'),
-    textSquashed: squash(text),
+    squashed: squashMap(text),
     blockWords: blocks.map(words),
     hiddenBits, scriptText: scriptText.join('\n'),
   };
 }
 
 // ---------------------------------------------------------------- match -----
+// Every place a folded string shows in page.text, in page order, as { at, len }.
+// It looks with the spaces taken out on both sides, which finds each ordinary
+// match and also the words an inline tag splits with no space around it. len is
+// counted in page.text, so spaces inside the visible words are part of it.
+function placesOf(page, folded) {
+  const { s, from, to } = page.squashed;
+  const sq = squash(folded);
+  const out = [];
+  if (!sq) return out;        // an empty needle would "match" everywhere
+  for (let i = s.indexOf(sq); i !== -1; i = s.indexOf(sq, i + 1)) out.push({ at: from[i], len: to[i + sq.length - 1] - from[i] });
+  return out;
+}
+// The place that stands for the string when rows are put in order: the first one,
+// however it is spaced. Picking the first copy with the same spaces would place
+// one row by the list at the top of a page and the next row by the list below it,
+// and right pairs would then read as out of order.
+const firstPlace = (page, folded) => placesOf(page, folded)[0] || null;
+
 function levelOf(page, value) {
   const schema = String(value);
   if (!schema.trim()) return { level: 'mismatch', why: 'empty string in the schema' };
@@ -588,23 +625,21 @@ function levelOf(page, value) {
   // "<p></p>", "<br>", "&nbsp;" or a zero-width space: there are no words to look
   // for, and an empty needle would "match" at position 0 of every page.
   if (!folded) return { level: 'mismatch', why: 'nothing left after stripping markup and entities' };
-  if (page.rawVisible.includes(schema)) {
-    const where = page.text.indexOf(folded);
-    return where === -1 ? { level: 'exact' } : { level: 'exact', at: where, len: folded.length };
-  }
+  // Every match says where it is, so no level can skip the checks that need a
+  // place. A string that sits in the source but not in the text a visitor reads
+  // (it ends in the middle of an entity) has no place, and that is a mismatch.
+  const here = firstPlace(page, folded);
+  if (!here) return { level: 'mismatch' };
+  if (page.rawVisible.includes(schema)) return { level: 'exact', ...here };
+  // which fold was needed, so a human knows what "normalized" hid
   const reasons = [];
   if (plain !== collapse(schema)) reasons.push('markup or entities in the schema text');
-  let at = page.text.indexOf(folded);
-  if (at !== -1) {
-    // which fold was needed, so a human knows what "normalized" hid
+  if (!page.text.includes(folded)) reasons.push('spacing only (a tag or line break sits where the schema has a space, or the reverse)');
+  else {
     if (folded !== plain) reasons.push('quotes or non-breaking spaces');
     if (!reasons.length) reasons.push('whitespace, entities or inline tags on the page');
-    return { level: 'normalized', why: reasons.join('; '), at, len: folded.length };
   }
-  if (page.textSquashed.includes(squash(folded))) {
-    return { level: 'normalized', why: [...reasons, 'spacing only (a tag or line break sits where the schema has a space, or the reverse)'].join('; ') };
-  }
-  return { level: 'mismatch' };
+  return { level: 'normalized', why: reasons.join('; '), ...here };
 }
 
 function blockAt(page, pos) {
@@ -751,40 +786,44 @@ function checkHtml(relPath, html) {
         // where the question sits, to pair the answer with it
         let qEnd;
         const qf = fold(collapse(schemaToText(name)));
-        const qAt = qf ? page.text.indexOf(qf) : -1;
-        if (qAt !== -1) qEnd = { block: blockAt(page, qAt + qf.length - 1), end: qAt + qf.length };
-        row.pos = { q: qAt, a: row.a.at === undefined ? -1 : row.a.at, qEnd };
+        const qHere = firstPlace(page, qf);
+        if (qHere) qEnd = { block: blockAt(page, qHere.at + qHere.len - 1), end: qHere.at + qHere.len };
+        row.pos = { q: qHere ? qHere.at : -1, a: row.a.at === undefined ? -1 : row.a.at, qEnd };
         if (row.a.level === 'mismatch') {
           const c = closest(page, answer, qEnd);
           row.a.closest = c.score >= 0.3 ? c.text : '';
           row.a.similarity = Number(c.score.toFixed(2));
           row.a.where = whereElse(page, answer) || (c.score >= 0.3 ? c.where : 'no visible counterpart on this page');
           if (row.a.closest) row.a.diff = diffHint(answer, row.a.closest);
-        } else if (row.a.at !== undefined) {
+        } else {
           // Every place the answer shows. It is "whole" where it fills its block(s)
           // edge to edge (its own question may share the block), "linked" where
           // all that is left over is a link label, and "paired" where it starts
           // right after its question with no words between the two.
           const af = fold(collapse(schemaToText(answer)));
+          const qPlaces = placesOf(page, qf);
+          // the question as the page spells it, spaces and all, to leave it out of the count
+          const qShown = [...new Set(qPlaces.map((p) => page.text.slice(p.at, p.at + p.len)))];
           let whole = false;
           let label = null;     // first place where the only extra words are a link label
           let cut = null;       // first place where the block says more than the answer
-          let paired = qAt === -1;
-          for (let at = af ? page.text.indexOf(af) : -1; at !== -1; at = page.text.indexOf(af, at + 1)) {
+          let paired = !qHere;
+          for (const { at, len } of placesOf(page, af)) {
             const b0 = blockAt(page, at);
-            const b1 = blockAt(page, at + af.length - 1);
+            const b1 = blockAt(page, at + len - 1);
             const blockEnd = page.offsets[b1] + page.blocks[b1].length;
-            const before = without(page.text.slice(page.offsets[b0], at), [qf]);
-            const afterTxt = without(page.text.slice(at + af.length, blockEnd), [qf]);
+            const before = without(page.text.slice(page.offsets[b0], at), qShown);
+            const afterTxt = without(page.text.slice(at + len, blockEnd), qShown);
             if (!wordy(before) && !wordy(afterTxt)) whole = true;
             else {
               const labels = page.links.filter((l) => l.block >= b0 && l.block <= b1).map((l) => l.text).sort((x, y) => y.length - x.length);
               if (!wordy(without(before, labels)) && !wordy(without(afterTxt, labels))) { if (!label) label = { before, afterTxt }; }
               else if (!cut) cut = { before, afterTxt, block: page.text.slice(page.offsets[b0], blockEnd) };
             }
-            if (!paired && at >= qf.length) {
-              const qPos = page.text.lastIndexOf(qf, at - qf.length);
-              if (qPos !== -1 && !wordy(page.text.slice(qPos + qf.length, at))) paired = true;
+            if (!paired) {
+              // the nearest one before the answer decides: from any earlier one there are only more words between
+              const near = qPlaces.findLast((p) => p.at + p.len <= at);
+              paired = near !== undefined && !wordy(page.text.slice(near.at + near.len, at));
             }
           }
           const show = (x) => `${wordy(x.before) ? ` | before: "${clip(x.before, 200)}"` : ''}${wordy(x.afterTxt) ? ` | after: "${clip(x.afterTxt, 200)}"` : ''}`;
@@ -856,6 +895,8 @@ function selftest() {
     ['an answer missing its last sentence reads mismatch', doc(ld(Q, 'Yes. You keep it.'), `<h3>${Q}</h3><p>Yes. You keep it. Porting costs extra.</p>`), 'exact', 'mismatch'],
     ['a link label after the answer still reads exact', doc(ld(Q, 'Yes. You keep it.'), `<h3>${Q}</h3><p>Yes. You keep it. <a href="/x">Read how it works</a></p>`), 'exact', 'exact'],
     ['a question and its answer in one paragraph read exact', doc(ld(Q, 'Yes. You keep it.'), `<p><strong>${Q}</strong> Yes. You keep it.</p>`), 'exact', 'exact'],
+    // the schema text ends inside an entity: it sits in the source, but no visitor reads "&amp"
+    ['an answer cut off inside an entity reads mismatch', doc(ld(Q, 'Yes. Parts &amp'), `<h3>${Q}</h3><p>Yes. Parts &amp; labor.</p>`), 'exact', 'mismatch'],
   ];
   const dead = [];
   for (const [name, html, wantQ, wantA] of cases) {
@@ -891,6 +932,49 @@ function selftest() {
   if (mismatched(rightRow) || apartRows(rightRow) !== 2) dead.push('right pairs with the questions in one row stay a note, not a mismatch');
   const linkNote = checkHtml('selftest.html', doc(ld(Q, A1), `<h3>${Q}</h3><p>${A1} <a href="/x">Read how it works</a></p>`)).questions[0].notes;
   if (linkNote.length !== 1 || linkNote[0].kind !== 'partial') dead.push('a link label after the answer is noted partial');
+  // Words an inline tag splits with no space around it ("First<span>answer.</span>")
+  // match only once the spaces are taken out. That match has a place on the page
+  // like any other, so the pairing and cut-short checks have to hold for it too.
+  const S1 = 'First answer.';
+  const S2 = 'Second answer.';
+  const splitA1 = 'First<span>answer.</span>';
+  const splitA2 = 'Second<span>answer.</span>';
+  const splitQ1 = 'Do I keep<span>my number?</span>';
+  const splitQ2 = 'Is there<span>a contract?</span>';
+  const party = '\u{1f389}';     // two code units: an offset counted in characters would drift here
+  // a zero-width no-break space: the schema side reads it as a space, the page side drops it
+  const bomA1 = 'First\ufeffanswer.';
+  const bomA2 = 'Second\ufeffanswer.';
+  const twoUp = (q1, a1, q2, a2) => `<h3>${q1}</h3><p>${a1}</p><h3>${q2}</h3><p>${a2}</p>`;
+  const run = (qa, body) => checkHtml('selftest.html', doc(pairLd(qa), body));
+  const clean = (r) => !mismatched(r) && r.questions.every((row) => !row.notes.length);
+  const cutAfter = (r, extra) => r.questions[0].a.level === 'mismatch' && r.questions[0].a.why.startsWith('cut short') && r.questions[0].a.why.endsWith(`| after: "${extra}"`);
+  const splitSwap = run([[Q, S2], [Q2, S1]], twoUp(Q, splitA1, Q2, splitA2));
+  const splitRight = run([[Q, S1], [Q2, S2]], twoUp(Q, splitA1, Q2, splitA2));
+  const splitRow = run([[Q, S1], [Q2, S2]], pillRow.replace(A1, splitA1).replace(A2, splitA2));
+  // the questions show twice, in a jump list and in one row; one copy in the list is split
+  const splitList = run(right, `<ul><li>${splitQ1}</li><li>${Q2}</li></ul>${pillRow.replace(A1, 'Yes.<span>You keep it.</span>')}`);
+  // 300 copies of each: about 40 ms, or many seconds if every copy is held against every other
+  const started = Date.now();
+  run([[Q, A1]], `<h3>${Q}</h3>`.repeat(300) + '<p>Words between.</p>' + `<p>${A1} Porting costs extra.</p>`.repeat(300));
+  const repeatMs = Date.now() - started;
+  const splitLabel = run([[Q, S1]], `<h3>${Q}</h3><p>${splitA1}<a href="/x">Read how it works</a></p>`).questions[0].notes;
+  const split = [
+    ['swapped answers that match by spacing only read mismatch on both rows', wrongPairs(splitSwap) === 2],
+    ['right answers that match by spacing only read normalized and clean', clean(splitRight) && splitRight.questions.every((row) => row.a.level === 'normalized')],
+    ['an answer that matches by spacing only and is cut short reads mismatch', cutAfter(run([[Q, S1]], `<h3>${Q}</h3><p>${splitA1} Porting costs extra.</p>`), 'Porting costs extra.')],
+    ['the cut is measured in page text when emoji sit before and inside the answer', cutAfter(run([[Q, `First ${party} answer ${party}`]], `<p>${party} Hi ${party}</p><h3>${Q}</h3><p>First${party}<span>answer${party}</span> Porting costs extra.</p>`), 'Porting costs extra.')],
+    ['a link label after an answer that matches by spacing only is noted partial', splitLabel.length === 1 && splitLabel[0].kind === 'partial'],
+    ['answers that match by spacing only are noted apart when the questions sit in one row', !mismatched(splitRow) && apartRows(splitRow) === 2],
+    ['right pairs stay a note when only one copy of one question is split', !mismatched(splitList) && apartRows(splitList) === 2],
+    ['a page that repeats a question and an answer 300 times is read within 5 seconds', repeatMs < 5000],
+    ['a swapped pair reads mismatch when the questions match by spacing only', wrongPairs(run(swap, twoUp(splitQ1, A1, splitQ2, A2))) === 2],
+    ['a right pair reads clean when the questions match by spacing only', clean(run(right, twoUp(splitQ1, A1, splitQ2, A2)))],
+    ['a question that matches by spacing only may share a paragraph with its answer', clean(run([[Q, A1]], `<p><strong>${splitQ1}</strong> ${A1}</p>`))],
+    ['swapped answers that sit word for word in the source but match by spacing only read mismatch', wrongPairs(run([[Q, bomA2], [Q2, bomA1]], twoUp(Q, bomA1, Q2, bomA2))) === 2],
+    ['an answer quoted in an intro and whole under its question reads clean when the whole one is split', clean(run([[Q, S1]], `<p>${S1} More below.</p><h3>${Q}</h3><p>${splitA1}</p>`))],
+  ];
+  for (const [name, held] of split) if (!held) dead.push(name);
   // page selection: a served page under tools/ is a changed page, a build input there is not
   const rules = parseIgnore('# deploy exclusions\nreports\ntools/*\n!tools/jobber-missed-calls\n!tools/email-brief\ntools/email-brief/*\n!tools/email-brief/template.html\n');
   const none = new Set();
@@ -905,9 +989,9 @@ function selftest() {
     ['pricing/index.html', none, true],
   ];
   for (const [f, inSitemap, want] of picks) if (inPlay(f, inSitemap, rules) !== want) dead.push(`${f} is ${want ? 'kept' : 'left out'} as a changed page${inSitemap.size ? ' when the sitemap lists it' : ''}`);
-  const total = cases.length + 1 + 5 + 1 + 5 + picks.length;
+  const total = cases.length + 1 + 5 + 1 + 5 + split.length + picks.length;
   dead.forEach((d) => console.log(`  ABORT  control did not hold: ${d}`));
-  console.log(dead.length ? `SELFTEST FAILED  ${dead.length} of ${total} controls did not hold` : `SELFTEST OK  ${total} of ${total} controls held (planted mismatches, hidden text, wordless and cut-short answers, swapped pairs, broken JSON-LD, flags and page selection all caught)`);
+  console.log(dead.length ? `SELFTEST FAILED  ${dead.length} of ${total} controls did not hold` : `SELFTEST OK  ${total} of ${total} controls held (planted mismatches, hidden text, wordless and cut-short answers, swapped pairs, spacing-only matches, broken JSON-LD, flags and page selection all caught)`);
   return dead.length === 0;
 }
 

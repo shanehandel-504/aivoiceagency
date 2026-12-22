@@ -80,19 +80,28 @@
 // the version before it (or the commit that created the file). A page with
 // uncommitted content edits in the working tree is left alone: the commit hook
 // dates it when it is committed.
+// The walk follows the URL, not only the file. A commit whose vercel.json sends the
+// URL to another file is one of its versions: other words than the URL served
+// until then, and the switch is the date, however old the new file is; the same
+// words, and the walk goes on in the file that was served before.
 //
 // --content-dates writes that commit date into every lastmod.
 // --check, and the plain run, accept one more thing: the date the hook wrote.
 // The hook stamps the time of the commit it runs in, and a squash-merge on the
 // host gives the same change a later commit date on main. So an earlier value is
-// in step only when it is later than the commit just before the change in that
-// file's own history (or equals the change's author date, which a rebase keeps).
+// in step only when it is later than the words before it: the date of the commit
+// that wrote those older words. Footer, nav and cache-token runs in between do not
+// count, so two branches merged minutes apart both stay in step.
+// An amend, a rebase or a cherry-pick keeps the author date and takes a new commit
+// date, whether its words changed or not. There an earlier value needs proof: a
+// commit of that date, still in this clone (reflog, ORIG_HEAD, another branch),
+// that served the same words for the URL. No proof, and the value is drift.
 // A value a few minutes later than the commit is in step too (a hook that had to
 // read its own clock). Everything else is drift: a value from before that window
 // is the date of an older version of the page, which is what a commit made
-// without the hook (--no-verify, an API push) leaves behind. Two quick merges can
-// also put a hook date just outside the window; the plain run then swaps it for
-// the commit date, which is right as well.
+// without the hook (--no-verify, an API push) leaves behind. Two merges that both
+// change the words of one page can still put a hook date outside the window; the
+// plain run then swaps it for the commit date, which is right as well.
 // --check --exact passes when --content-dates would change nothing.
 // After a `git revert`, run the plain mode: the revert puts the old date back
 // together with the old words.
@@ -107,8 +116,9 @@
 // THE PRE-COMMIT HOOK — .githooks/pre-commit
 // One-time setup per clone:   git config core.hooksPath .githooks
 //
-// For each sitemap URL whose source file is staged, the hook compares the
-// fingerprint of the staged blob with the fingerprint of the HEAD blob.
+// For each sitemap URL whose source file is staged, or that a staged vercel.json
+// sends to another file, the hook compares the fingerprint of the staged blob with
+// the fingerprint of the blob HEAD serves for that URL.
 //   different, or the URL is new to the sitemap, or it has no lastmod
 //       -> lastmod becomes the committer date the commit is about to receive
 //          (the timestamp `git commit` hands its hooks, printed the way %cI
@@ -124,7 +134,8 @@
 //   git commit <path>    the dates also go into the real staging area, and one
 //                        line says so
 //   a merge that stopped on a conflict: a page that ends up with one side's
-//                        content takes that side's date, not the merge's
+//                        content takes that side's date, not the merge's, also
+//                        when the other side restamped its footer or nav
 //   git commit --amend   a page the amend sets back to its earlier content takes
 //                        its earlier date back
 //
@@ -419,7 +430,8 @@ function staticRewrites(site, cfg) {
     (!r.has || r.has.every((h) => h.type === 'host' && h.value === site.host)));
 }
 
-function resolveSource(site, cfg, rewrites, loc) {
+// The paths a <loc> can be served from, in the working tree or in any commit.
+function sourcePaths(site, cfg, rewrites, loc) {
   let u;
   try { u = new URL(loc); } catch { return { error: 'unparseable <loc>' }; }
   if (u.hostname !== site.host) return { error: `foreign host ${u.hostname} in ${site.sitemap}` };
@@ -434,7 +446,12 @@ function resolveSource(site, cfg, rewrites, loc) {
   // Without cleanUrls, Vercel serves /x from x/index.html and never from x.html.
   else candidates = cfg.cleanUrls ? [`${p.slice(1)}/index.html`, `${p.slice(1)}.html`] : [`${p.slice(1)}/index.html`];
 
-  const paths = candidates.map((c) => site.root + c);
+  return { paths: candidates.map((c) => site.root + c) };
+}
+
+function resolveSource(site, cfg, rewrites, loc) {
+  const { error, paths } = sourcePaths(site, cfg, rewrites, loc);
+  if (error) return { error };
   const found = paths.filter((f) => existsSync(f) && statSync(f).isFile());
   if (found.length === 0) return { error: `no source file (tried ${paths.join(', ')})` };
   if (found.length > 1) return { error: `ambiguous source (${found.join(', ')})` };
@@ -486,6 +503,35 @@ function loadFingerprints(wanted /* Map blob id -> file path */) {
   todo.forEach(([id, file], i) => fpByBlob.set(id, bufs[i] ? fingerprint(bufs[i], file) : null));
 }
 
+// The rewrites a commit had. vercel.json is read once per version ({} where there is none,
+// `broken` where it does not parse).
+const routingByBlob = new Map();
+function routingAt(asks /* [{ rev, site }] */) {
+  const ids = blobIds(asks.map(({ rev, site }) => `${rev}:${site.vercel}`));
+  const key = (i) => `${asks[i].site.host} ${ids[i]}`;
+  const todo = [...new Map(ids.map((id, i) => [key(i), { id, site: asks[i].site }]))].filter(([k]) => !routingByBlob.has(k));
+  const texts = catFile(todo.map(([, { id }]) => id ?? 'none'));
+  todo.forEach(([k, { site }], i) => {
+    let cfg = {}, broken = false;
+    try { if (texts[i]) cfg = JSON.parse(texts[i].toString('utf8')); } catch { broken = true; }
+    const rewrites = staticRewrites(site, cfg);
+    routingByBlob.set(k, { cfg, rewrites, broken, print: JSON.stringify([!!cfg.cleanUrls, rewrites.map((r) => [r.source, r.destination])]) });
+  });
+  return asks.map((_, i) => routingByBlob.get(key(i)));
+}
+
+// The file a URL was served from in one commit, by that commit's own rewrites and
+// its own tree: { file, blob }, or null where the URL served nothing.
+function servedAt(asks /* [{ rev, site, loc }] */) {
+  const paths = routingAt(asks).map(({ cfg, rewrites }, i) => sourcePaths(asks[i].site, cfg, rewrites, asks[i].loc).paths ?? []);
+  const ids = blobIds(paths.flatMap((list, i) => list.map((f) => `${asks[i].rev}:${f}`)));
+  let at = 0;
+  return paths.map((list) => {
+    const found = list.map((file) => ({ file, blob: ids[at++] })).filter((x) => x.blob);
+    return found.length === 1 ? found[0] : null;
+  });
+}
+
 // UTC is always written +00:00. `git log --format=%cI` prints +00:00 before git
 // 2.45 and Z from 2.45 on; one spelling keeps the file the same on every machine.
 const utcOffset = (iso) => iso.replace(/Z$/, '+00:00');
@@ -498,9 +544,10 @@ const utcOffset = (iso) => iso.replace(/Z$/, '+00:00');
 // hook take a few seconds). git hands the hook the commit's own reading as
 // GIT_AUTHOR_DATE ("@<epoch> <tz>"), and on a plain commit the committer date is
 // that very second. It is not when the author date is reused or typed (--amend,
-// -C, --date): then it is old, or it equals HEAD's author date, and the hook's
-// own clock is the closer reading. GIT_COMMITTER_DATE, when the caller sets
-// one, wins.
+// -C, --date, a cherry-pick that stopped on a conflict): then it is old, or it is
+// the author date of the commit it was taken from (HEAD, ORIG_HEAD after an undo,
+// CHERRY_PICK_HEAD), and the hook's own clock is the closer reading.
+// GIT_COMMITTER_DATE, when the caller sets one, wins.
 const HOOK_CLOCK_GRACE_S = 300;
 function pendingCommitDate() {
   const ident = git(['var', 'GIT_COMMITTER_IDENT']).trim();
@@ -511,9 +558,9 @@ function pendingCommitDate() {
   const fixed = /^@(\d+) [+-]\d{4}$/.exec(process.env.GIT_AUTHOR_DATE || '');
   if (!process.env.GIT_COMMITTER_DATE && fixed) {
     const at = Number(fixed[1]);
-    let headAt = NaN;
-    try { headAt = Number(git(['log', '-1', '--format=%at', 'HEAD']).trim()); } catch { /* the first commit */ }
-    if (at <= epoch && epoch - at <= HOOK_CLOCK_GRACE_S && at !== headAt) epoch = at;
+    let reused = [];
+    try { reused = git(['log', '--no-walk', '--ignore-missing', '--format=%at', 'HEAD', 'ORIG_HEAD', 'CHERRY_PICK_HEAD']).split('\n'); } catch { /* the first commit */ }
+    if (at <= epoch && epoch - at <= HOOK_CLOCK_GRACE_S && !reused.includes(fixed[1])) epoch = at;
   }
   const offsetMin = (sign === '-' ? -1 : 1) * (Number(hh) * 60 + Number(mm));
   const d = new Date((epoch + offsetMin * 60) * 1000);
@@ -553,14 +600,55 @@ function loadHistory() {
   return { commits, shallow };
 }
 
-// The versions of one file, newest first: every commit that changed it, back to
-// the commit that created it. A rename (R) is followed to the old path. The walk
+// The commits that sent a URL to another file, by editing vercel.json.
+// <loc> -> Map of (place in history.commits -> the file it was served from until
+// then, null when it served nothing). Only the commits that touch the site's
+// vercel.json are read, and most of those change a header or a redirect and drop
+// out at the first comparison. At the edge of a shallow clone the rewrites before
+// are not known, so that commit is never called a switch. Nor is a vercel.json that
+// does not parse: the host refuses to deploy it, and the site keeps the rewrites it
+// had, so the next one that parses is compared with the last one that did.
+function routeSwitches(targets, history) {
+  const switches = new Map(targets.map((t) => [t.loc, new Map()]));
+  const asks = [];
+  for (const site of new Set(targets.map((t) => t.site).filter(Boolean))) {
+    const at = [...history.commits.keys()].filter((i) => history.commits[i].changes.has(site.vercel) && history.commits[i + 1]);
+    const routing = routingAt(at.flatMap((i) => [history.commits[i], history.commits[i + 1]]).map((c) => ({ rev: c.hash, site })));
+    for (const [n, i] of at.entries()) {
+      let last = n;
+      while (routing[2 * last + 1].broken && last + 1 < at.length) last += 1;
+      const after = routing[2 * n], before = routing[2 * last + 1];
+      if (after.broken || before.broken || after.print === before.print) continue;
+      const paths = ({ cfg, rewrites }, loc) => String(sourcePaths(site, cfg, rewrites, loc).paths);
+      for (const t of targets) {
+        if (t.site === site && paths(after, t.loc) !== paths(before, t.loc)) asks.push({ rev: history.commits[at[last] + 1].hash, site, loc: t.loc, i });
+      }
+    }
+  }
+  servedAt(asks).forEach((was, n) => switches.get(asks[n].loc).set(asks[n].i, was?.file ?? null));
+  return switches;
+}
+
+// The versions of one page, newest first: every commit that changed its file, back
+// to the commit that created it. A rename (R) is followed to the old path. The walk
 // ends where the file was added: a new file is new content, whatever it was
 // copied from.
-function versionsOf(file, history) {
+// A commit that sent the URL to another file is a version too (`was` names the file
+// before it), and the walk goes on in that file: what counts is the words the URL
+// served, not the age of the file they sit in. Rewrites that change and still name the
+// same file (cleanUrls turned on) are no version.
+function versionsOf(file, history, switches = new Map()) {
   const v = [];
   let cur = file;
   for (const [i, c] of history.commits.entries()) {
+    if (switches.has(i) && switches.get(i) !== cur) {
+      const was = switches.get(i);
+      v.push({ hash: c.hash, date: c.date, authored: c.authored, path: cur, born: was === null, edge: false, was, at: i,
+        parent: history.commits[i + 1] });
+      if (was === null) break;
+      cur = was;
+      continue;
+    }
     const e = c.changes.get(cur);
     if (!e || e.status === 'D') continue;
     const born = e.status === 'A' || e.status === 'C';
@@ -703,13 +791,11 @@ function runHook() {
     const headXml = show(`HEAD:${p.site.sitemap}`);
     p.known = new Set(headXml === null ? [] : readEntries(headXml).map((e) => e.loc));
     p.remap = new Map();
-    if (staged.has(p.site.vercel)) {                    // a rewrite can point a URL at another file
-      const headCfg = parseVercel(show(`HEAD:${p.site.vercel}`) ?? '{}');
-      const headRewrites = staticRewrites(p.site, headCfg);
-      for (const r of p.rows) {
-        const was = resolveSource(p.site, headCfg, headRewrites, r.loc).file;
-        if (was !== r.file) p.remap.set(r.loc, was ?? null);
-      }
+    // A rewrite can point a URL at another file. (A HEAD whose vercel.json does not parse tells nothing about where they pointed.)
+    if (staged.has(p.site.vercel) && !routingAt([{ rev: 'HEAD', site: p.site }])[0].broken) {
+      // Read from HEAD's own tree: the old file can be gone from the working copy (renamed in this commit).
+      const was = servedAt(p.rows.map((r) => ({ rev: 'HEAD', site: p.site, loc: r.loc })));
+      p.rows.forEach((r, i) => { if (was[i]?.file !== r.file) p.remap.set(r.loc, was[i]?.file ?? null); });
     }
   }
 
@@ -734,29 +820,33 @@ function runHook() {
     x.r.changed = !now || !was || fingerprint(now, x.r.file) !== fingerprint(was, x.r.file);
   }
 
-  // Changed against HEAD, but not new: the other side of a merge, or an edit an amend takes back.
+  // Whose words does this commit carry? The words it stages are compared with what the
+  // other commit served for the same URL (its own rewrites, its own files).
+  //   changed against HEAD, but the other commit has them already (the other side of a
+  //     merge, or an edit an amend takes back): that commit's date, older than HEAD's or
+  //     not. A branch that merges main and takes main's page leaves main's date alone
+  //   the same words as HEAD, and the other side of the merge says something else: HEAD's
+  //     date, when settling the sitemap conflict lost it. The page can be staged all the
+  //     same: the other side brought it a new footer, not new words.
+  //   both sides say the same: the date the conflict was settled on stays
   const bases = otherBases();
   for (const { rev, merge } of bases) {
     for (const p of plan) {
-      const dates = headEntries(p.site.sitemap, rev);
-      const changed = p.rows.filter((r) => r.changed && !r.carried && dates.get(r.loc));
-      const theirs = catFile(changed.map((r) => `${rev}:${r.file}`)), ours = catFile(changed.map((r) => `:${r.file}`));
-      changed.forEach((r, i) => {
-        if (theirs[i] && ours[i] && fingerprint(theirs[i], r.file) === fingerprint(ours[i], r.file)) r.carried = dates.get(r.loc);
+      const dates = headEntries(p.site.sitemap, rev), head = merge ? headEntries(p.site.sitemap) : new Map();
+      const rows = p.rows.filter((r) => (r.changed ? !r.carried && dates.get(r.loc) : head.get(r.loc) && r.before !== head.get(r.loc)));
+      const now = blobIds(rows.map((r) => `:${r.file}`)), theirs = servedAt(rows.map((r) => ({ rev, site: p.site, loc: r.loc })));
+      loadFingerprints(new Map(rows.flatMap((r, i) => [[now[i], r.file], [theirs[i]?.blob, r.file]])));
+      rows.forEach((r, i) => {
+        const same = theirs[i] !== null && fpByBlob.get(now[i]) === fpByBlob.get(theirs[i].blob);
+        if (r.changed && same) r.carried = dates.get(r.loc);
+        if (!r.changed && !same) r.carried = head.get(r.loc);
       });
-      if (!merge) continue;
-      // The other way round: a page only our side changed, whose date was lost when the sitemap conflict was settled.
-      const head = headEntries(p.site.sitemap);
-      const lost = p.rows.filter((r) => !r.staged && head.get(r.loc) && r.before !== head.get(r.loc));
-      const a = blobIds(lost.map((r) => `HEAD:${r.file}`)), b = blobIds(lost.map((r) => `${rev}:${r.file}`));
-      loadFingerprints(new Map(lost.flatMap((r, i) => [[a[i], r.file], [b[i], r.file]])));
-      lost.forEach((r, i) => { if (!b[i] || fpByBlob.get(a[i]) !== fpByBlob.get(b[i])) r.carried = head.get(r.loc); });
     }
   }
 
   // A URL with no <lastmod> and an unstaged source: its date comes from history.
-  const blank = plan.flatMap((p) => p.rows.filter((r) => !r.staged && !r.before));
-  const fill = blank.length ? contentDates([...new Set(blank.map((r) => r.file))]) : new Map();
+  const blank = plan.flatMap((p) => p.rows.filter((r) => !r.staged && !r.before).map((r) => ({ site: p.site, loc: r.loc, file: r.file })));
+  const fill = blank.length ? contentDates(blank) : new Map();
 
   // Read last, so the gap to the commit's own timestamp is as short as it can be.
   const pending = pendingCommitDate();
@@ -767,9 +857,9 @@ function runHook() {
       else if (r.staged) {
         if (r.changed || !p.known.has(r.loc) || !r.before) { r.after = p.fmt(pending); moved += 1; }
         else kept += 1;
-      } else if (!r.before && fill.get(r.file)) {
-        if (fill.get(r.file).edge) blanks += 1;          // a shallow clone: the date is not known here
-        else { r.after = p.fmt(fill.get(r.file).date); filled += 1; }
+      } else if (!r.before && fill.get(r.loc)) {
+        if (fill.get(r.loc).edge) blanks += 1;           // a shallow clone: the date is not known here
+        else { r.after = p.fmt(fill.get(r.loc).date); filled += 1; }
       }
     }
   }
@@ -820,27 +910,38 @@ function runHook() {
 // ---------------------------------------------------------------------------
 // history mode
 // ---------------------------------------------------------------------------
-// file -> what is known about its last content change, for committed content.
-//   date, authored, hash   the commit that made it
-//   floor   the date of the commit just before it in the file's own history (for
-//           a file created there: the commit just before it on the branch)
+// <loc> -> what is known about its last content change, for committed content.
+// Each target names the URL and the file HEAD serves for it. A target with no site
+// (--why=<file>) is one file on its own, and its loc is only a name.
+//   date, authored, hash, blob   the commit that made it, and the page it left
+//   floor   the date of the commit that wrote the words before it (for a page
+//           created there: the commit just before it on the branch)
 //   floorLag  seconds the hook may have been late when it stamped that commit
 //   edge    true when the walk ran into the edge of a shallow clone: the real
 //           change is not in this clone, and `date` is only "on or before"
-function contentDates(files) {
+function contentDates(targets /* [{ loc, file, site? }] */) {
   const history = loadHistory();
-  const versions = new Map(files.map((f) => [f, versionsOf(f, history)]));
+  const switches = routeSwitches(targets, history);
+  const versions = new Map(targets.map((t) => [t.loc, versionsOf(t.file, history, switches.get(t.loc))]));
   const all = [...versions.values()].flat();
   const ids = blobIds(all.map((v) => `${v.hash}:${v.path}`));
   all.forEach((v, i) => { v.blob = ids[i]; });
 
   const out = new Map();
-  for (const [f, i] of lastChange(files, versions)) {
-    const v = versions.get(f);
-    const before = v[i + 1] ?? v[i].parent;
-    out.set(f, {
-      date: v[i].date, authored: v[i].authored, hash: v[i].hash, edge: v[i].edge && i === v.length - 1, at: i, versions: v,
-      floor: before?.date ?? null, floorLag: before && before.authored !== before.date ? HOOK_LAG_S : 0,
+  const changes = lastChange([...versions.keys()], versions);
+  // The change before that one: the older words were dated by the commit that wrote
+  // them, however many footer runs came after it.
+  const older = new Map([...changes].map(([loc, i]) => [loc, versions.get(loc).slice(i + 1)]));
+  const olderChange = lastChange([...older.keys()], older);
+  for (const [loc, i] of changes) {
+    const v = versions.get(loc);
+    let before = older.get(loc)[olderChange.get(loc)] ?? v[i].parent;
+    // A route switch: the new file has edits of its own from before the URL served it. Their date is too old as well.
+    const own = v[i].was === undefined ? undefined : history.commits.slice(v[i].at + 1).find((c) => c.changes.has(v[i].path));
+    if (own && Date.parse(own.date) > Date.parse(before.date)) before = own;
+    out.set(loc, {
+      date: v[i].date, authored: v[i].authored, hash: v[i].hash, blob: v[i].blob, edge: v[i].edge && i === v.length - 1, at: i, versions: v,
+      floor: before?.date ?? null, floorLag: before && rewritten(before) ? HOOK_LAG_S : 0,
     });
   }
   return out;
@@ -850,21 +951,73 @@ function contentDates(files) {
 // ask for the commit date itself; this is the everyday rule.)
 //   the commit date                                                       yes
 //   up to five minutes after it: a hook that had to read its own clock    yes
-//   the commit's author date: the hook stamped the commit, then a rebase
-//   or a cherry-pick gave it a new commit date                            yes
-//   later than the commit just before it, earlier than the commit itself:
+//   a few seconds before it, on a commit that reuses an author date (an
+//   amend): git reads the clock for its commit date after the hook is done yes
+//   later than the words before it, earlier than the commit itself:
 //   the hook stamped the change on a branch, the host squash-merged it    yes
+//   the same, but the commit was amended, rebased or cherry-picked        only with proof
 //   anything older                                                        no
 // "Older" is what a commit made without the hook leaves behind: the date still
 // names an earlier version of the page.
-const HOOK_LAG_S = 30;                                  // an amend is stamped a few seconds late
+const HOOK_LAG_S = 30;                                  // an amend is stamped a few seconds off its commit date
 function namesTheChange(have, d, fmt) {
   const at = (iso) => when(fmt(iso));
   const top = at(d.date);
-  if (have >= top) return have - top <= HOOK_CLOCK_GRACE_S * 1000;
-  const authored = at(d.authored);
-  if (have >= authored && have - authored <= HOOK_LAG_S * 1000) return true;
-  return d.floor !== null && have > at(d.floor) + d.floorLag * 1000;
+  if (have >= top - (rewritten(d) ? HOOK_LAG_S * 1000 : 0)) return have - top <= HOOK_CLOCK_GRACE_S * 1000;
+  return !rewritten(d) && d.floor !== null && have > at(d.floor) + d.floorLag * 1000;
+}
+
+// Was this commit written more than once? A plain commit, and a squash merge made
+// by the host, carry one moment as author date and commit date (in two time zones,
+// so the moments are compared, not the text). An amend, a rebase and a cherry-pick
+// keep the old author date and take a new commit date.
+const rewritten = (c) => Date.parse(c.authored) !== Date.parse(c.date);
+
+// An amend can carry new words under the old author date, and a rebase can carry
+// the same words under a new commit date. The two dates look the same in both, so
+// they prove nothing; the words do. A date from before such a commit is in step
+// only when this clone still holds a commit
+//   made at that date (the hook stamps the commit's own time, a few seconds off at most), and
+//   whose page for this URL has the same fingerprint as today, and
+//   which is an earlier copy of this one: it has the same author date. Two commits
+//   folded into one keep the first one's author date and the last one's words, so
+//   any commit later than the version before the change will do too.
+// The commits an amend or a rebase leaves behind are in the reflog (90 days, or 30
+// after a rewrite), and a cherry-pick has its branch. No such commit, in a fresh
+// clone say: no proof, and the plain run writes the commit date. Nor is it proof when
+// the sitemap already named a later date just before this commit: the branch was put
+// on top of newer words, and a date must not run backwards when the words change.
+function provenDates(claims /* [{ r, d, fmt }] */) {
+  if (!claims.length) return [];
+  let held = [];
+  try {
+    let orig = [];
+    try { orig = [git(['rev-parse', '-q', '--verify', 'ORIG_HEAD^{commit}']).trim()]; } catch { /* nothing was moved here yet */ }
+    held = git(['log', '--all', '--reflog', '--format=%H%x09%cI%x09%aI', ...orig]).split('\n').filter(Boolean).map((line) => {
+      const [hash, date, authored] = line.split('\t');
+      return { hash, date: utcOffset(date), authored: utcOffset(authored) };
+    });
+  } catch { /* unreadable: no proof */ }
+  const sitemaps = new Map();                            // the sitemap as it was just before a commit, read once
+  const dateBefore = ({ r, d }) => {
+    const key = `${d.hash} ${r.site.sitemap}`;
+    if (!sitemaps.has(key)) sitemaps.set(key, headEntries(r.site.sitemap, `${d.hash}^`));
+    return sitemaps.get(key).get(r.loc);
+  };
+  const asks = claims.flatMap((claim) => {
+    const { r, d, fmt } = claim;
+    const have = when(r.before);
+    const afterFloor = d.floor !== null && have > when(fmt(d.floor)) + d.floorLag * 1000;
+    if (when(dateBefore(claim)) > have) return [];
+    return held.filter((c) => {
+      const late = have - when(fmt(c.date));
+      return c.hash !== d.hash && late >= -HOOK_LAG_S * 1000 && late <= HOOK_CLOCK_GRACE_S * 1000 &&
+        (afterFloor || Date.parse(c.authored) === Date.parse(d.authored));
+    }).map((c) => ({ rev: c.hash, site: r.site, loc: r.loc, claim }));
+  });
+  const served = servedAt(asks);
+  loadFingerprints(new Map(served.filter(Boolean).map((s) => [s.blob, s.file])));
+  return [...new Set(asks.filter((a, i) => served[i] && fpByBlob.get(served[i].blob) === fpByBlob.get(a.claim.d.blob)).map((a) => a.claim.r))];
 }
 
 // <loc> -> lastmod in a committed copy of a sitemap (an empty map when there is none).
@@ -878,7 +1031,7 @@ function runHistory({ check, dry, verbose, exact }) {
     const cfg = readVercel(site);
     const rewrites = staticRewrites(site, cfg);
     const entries = readEntries(wt);
-    const rows = entries.map((e) => ({ loc: e.loc, before: e.lastmod, ...resolveSource(site, cfg, rewrites, e.loc) }));
+    const rows = entries.map((e) => ({ site, loc: e.loc, before: e.lastmod, ...resolveSource(site, cfg, rewrites, e.loc) }));
     return { site, wt, rows, fmt: formatterFor(entries) };
   });
 
@@ -888,20 +1041,22 @@ function runHistory({ check, dry, verbose, exact }) {
     return 1;
   }
 
-  // Uncommitted content: the working file's fingerprint against the HEAD blob's.
-  const files = [...new Set(plan.flatMap((p) => p.rows.map((r) => r.file)))];
-  const headIds = blobIds(files.map((f) => `HEAD:${f}`));
-  loadFingerprints(new Map(files.map((f, i) => [headIds[i], f])));
-  const pendingFiles = new Set(files.filter((f, i) =>
-    !headIds[i] || fpByBlob.get(headIds[i]) !== fingerprint(readFileSync(f), f)));
+  // Uncommitted content: the working file's fingerprint against the page HEAD serves for the same URL
+  // (another file, when a new rewrite is not committed yet).
+  const rows = plan.flatMap((p) => p.rows);
+  const served = servedAt(rows.map((r) => ({ rev: 'HEAD', site: r.site, loc: r.loc })));
+  loadFingerprints(new Map(served.filter(Boolean).map((s) => [s.blob, s.file])));
+  const working = new Map([...new Set(rows.map((r) => r.file))].map((f) => [f, fingerprint(readFileSync(f), f)]));
+  rows.forEach((r, i) => { r.pending = !served[i] || fpByBlob.get(served[i].blob) !== working.get(r.file); });
 
-  const dates = contentDates(files.filter((f) => !pendingFiles.has(f)));
+  const dates = contentDates(rows.flatMap((r, i) => (r.pending ? [] : [{ site: r.site, loc: r.loc, file: served[i].file }])));
 
+  const claims = [];
   for (const p of plan) {
     for (const r of p.rows) {
       r.after = r.before;
-      if (pendingFiles.has(r.file)) { r.state = 'pending'; continue; }
-      const d = dates.get(r.file);
+      if (r.pending) { r.state = 'pending'; continue; }
+      const d = dates.get(r.loc);
       if (!d) { r.state = 'pending'; continue; }      // tracked nowhere on the first-parent line
       const want = p.fmt(d.date);
       const have = r.before ? when(r.before) : null;
@@ -914,9 +1069,14 @@ function runHistory({ check, dry, verbose, exact }) {
         continue;
       }
       if (have !== null && (r.before === want || have === when(want) || (!exact && namesTheChange(have, d, p.fmt)))) r.state = 'ok';
-      else { r.state = 'move'; r.after = want; }
+      else {
+        r.state = 'move';
+        r.after = want;
+        if (!exact && have !== null && have < when(want) && rewritten(d)) claims.push({ r, d, fmt: p.fmt });
+      }
     }
   }
+  for (const r of provenDates(claims)) { r.state = 'ok'; r.after = r.before; }
 
   const count = (state) => plan.reduce((n, p) => n + p.rows.filter((r) => r.state === state).length, 0);
   const total = plan.reduce((n, p) => n + p.rows.length, 0);
@@ -976,23 +1136,25 @@ function runHistory({ check, dry, verbose, exact }) {
 }
 
 // --why=<file|url>: every commit that touched one page, and which of them changed its content.
+// A URL also shows the commits that sent it to another file.
 function runWhy(target) {
-  let file = target;
+  let file = target, site;
   if (/^https?:\/\//.test(target)) {
-    const site = SITES.find((s) => { try { return new URL(target).hostname === s.host; } catch { return false; } });
+    site = SITES.find((s) => { try { return new URL(target).hostname === s.host; } catch { return false; } });
     const cfg = site ? readVercel(site) : {};
     const res = site ? resolveSource(site, cfg, staticRewrites(site, cfg), target) : { error: 'not one of this repo\'s hosts' };
     if (res.error) { console.error(`stamp-sitemap: ${target}  —  ${res.error}`); return 1; }
-    file = res.file;
+    file = servedAt([{ rev: 'HEAD', site, loc: target }])[0]?.file ?? res.file;
   }
-  const d = contentDates([file]).get(file);
+  const d = contentDates([{ site, loc: target, file }]).get(target);
   if (!d) { console.error(`stamp-sitemap: ${file} has no commit on HEAD's first-parent line`); return 1; }
   const v = d.versions;
   loadFingerprints(new Map(v.map((x) => [x.blob, x.path])));
   console.log(`${file}  ·  ${v.length} commit(s)  ·  last content change ${d.edge ? '<= ' : ''}${d.date}`);
   v.forEach((x, i) => {
     const changed = i === v.length - 1 || fpByBlob.get(x.blob) !== fpByBlob.get(v[i + 1].blob);
-    const what = i === v.length - 1 ? (x.edge ? 'edge of the shallow clone' : (x.born ? 'file created' : 'oldest commit'))
+    const what = x.was !== undefined ? (x.was ? `URL sent here from ${x.was}${changed ? '' : ', same words'}` : 'URL sent here, it served nothing before')
+      : i === v.length - 1 ? (x.edge ? 'edge of the shallow clone' : (x.born ? 'file created' : 'oldest commit'))
       : (changed ? 'content changed' : 'template or cache token only');
     console.log(`${i === d.at ? '>' : ' '} ${x.hash.slice(0, 9)}  ${x.date.padEnd(26)} ${changed ? '*' : '='} ${what}${x.path !== file ? `  (as ${x.path})` : ''}`);
   });
