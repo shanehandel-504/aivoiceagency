@@ -1,4 +1,4 @@
-// node --test tools/tests/wire-v5.test.mjs · Dec 22 2026 (BOX-023) · the media importer and the closer film picker.
+// node --test tools/tests/wire-v5.test.mjs · Dec 22 2026 (BOX-023, BOX-024A) · the media importer and the closer film picker.
 // Stand-in bytes only: no picture, no sound, no network. Every file lives in a throwaway folder.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path';
@@ -38,6 +38,16 @@ test('two files, one half each, still work, and slot keys may sit at the top', (
 test('the same call or film in two files lands once, and two versions of it stop the run', () => {
   let k = kit(); const m = { calls: [CALL], films: { ava_booked: FILM } }; k.put('calls.json', JSON.stringify(m)); k.put('explainer-handoff-v10.json', JSON.stringify(m)); assert.equal(k.go(), 0, k.said.join('\n')); assert.equal(k.said.filter((s) => /^ok +call new-call/.test(s)).length, 1); assert.equal(k.said.filter((s) => /^ok +film ava_booked/.test(s)).length, 1);
   k = kit(); k.put('other.mp4', mp4(28, 'other')); k.put('calls.json', JSON.stringify(m)); k.put('explainer-handoff-v10.json', JSON.stringify({ films: { ava_booked: { ...FILM, mp4: 'other.mp4' } } })); assert.equal(k.go(), 1); assert.match(k.said.join('\n'), /film ava_booked: named in two files/);
+});
+test('the same film with other details in two files stops the run, whichever file is read first', () => {
+  const hex = 'a'.repeat(64), two = (a, b) => { const k = kit(); k.put('calls.json', JSON.stringify({ calls: [CALL], films: { ava_unbooked: { ...FILM, ...a } } })); k.put('explainer-handoff-v10.json', JSON.stringify({ films: { 'concierge-ava-unbooked-28s': { ...FILM, ...b } } })); return [k.go('--write'), k.said.join('\n'), k]; };
+  for (const [key, x] of [['both', { both: true }], ['title', { title: 'Another Title' }], ['title', { title: '' }], ['description', { description: 'What happens next.' }], ['note', { note: 'Another note.' }], ['captions', { captions: 'in-picture' }], ['sha256', { sha256: { mp4: hex } }]])
+    for (const pair of [[x, {}], [{}, x]]) { const [c, t, k] = two(...pair); assert.equal(c, 1, key); assert.ok(t.includes('film ava_unbooked: named in two files, and they are not the same (' + key + ')'), key + '\n' + t); assert.equal(k.slots().ava_unbooked, undefined); assert.ok(!k.has('audio/calls/new-call.m4a')); }
+  const [c, t, k] = two({}, { both: false, title: ' Your  Next Step ', note: 'Made with AI.' }); assert.equal(c, 0, t); assert.ok(k.slots().ava_unbooked.mp4);   // the same thing said another way is no conflict
+  assert.equal(two({ both: true }, { both: true })[0], 0);
+});
+test('the same call with another title or checksum in two files stops the run', () => {
+  for (const [key, x] of [['title', { title: 'Another Call' }], ['sha256', { sha256: { m4a: 'b'.repeat(64) } }]]) { const k = kit(); k.put('calls.json', JSON.stringify({ calls: [CALL] })); k.put('explainer-handoff-v10.json', JSON.stringify({ calls: [{ ...CALL, ...x }] })); assert.equal(k.go(), 1); assert.ok(k.said.join('\n').includes('call new-call: named in two files, and they are not the same (' + key + ')')); }
 });
 test('--only films lands the films while a call still waits for a fix', () => { const k = kit(); k.put('explainer-handoff-v10.json', JSON.stringify({ calls: [{ ...CALL, files: { m4a: 'gone.m4a', mp3: 'gone.mp3' } }], films: { ava_booked: FILM } })); assert.equal(k.go(), 1); assert.equal(k.go('--only', 'films', '--write'), 0, k.said.join('\n')); assert.ok(k.slots().ava_booked.mp4); assert.match(k.page(), /old-call\.m4a/); assert.equal(k.go('--only', 'sound'), 2); });
 test('a wide film needs its own captions unless the words are in the picture', () => {

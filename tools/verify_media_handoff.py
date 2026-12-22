@@ -90,29 +90,52 @@ def stream_tags(info):
     return bad
 
 
+SHA_KEY = re.compile(r'(_?sha_?-?256_?|checksums?|hash(?:es)?)', re.I)
+FILE_GROUPS = ('files', 'paths', 'media', 'sources')
+SLOT_KEYS = ('m4a', 'mp3', 'mp4', 'vtt', 'poster', 'mp4wide', 'vttwide', 'posterwide')
+
+
+def paths_in(obj):
+    """(key, file name) for every media path written straight into this object or list."""
+    rows = obj.items() if isinstance(obj, dict) else (('', v) for v in obj) if isinstance(obj, list) else ()
+    return [(str(k).lower(), os.path.basename(v.replace('\\', '/').split('?')[0])) for k, v in rows
+            if isinstance(v, str) and not HEX64.search(v) and v.lower().split('?')[0].endswith(MEDIA)]
+
+
 def sums_from(obj, out):
-    """Collect every file name to checksum pair, whatever shape the handoff uses."""
+    """Collect every file name to checksum pair, whatever shape the handoff uses.
+
+    Read as one item: paths beside the checksums, or in a "files" group, with checksums beside them
+    (mp4_sha256, sha256_m4a) or in their own group ("sha256": {"m4a": ..., "mp3": ...}). The same key wins.
+    The file ending is used only when one file has it, so a phone film never lends its checksum to a wide film.
+    """
     if isinstance(obj, dict):
-        names, hashes = [], []
+        names, hashes = paths_in(obj), []
         for k, v in obj.items():
             if isinstance(v, str):
                 m = HEX64.search(v)
                 if m and k.lower().endswith(MEDIA):
                     out[os.path.basename(k.replace('\\', '/'))] = m.group(0).lower()
                 elif m:
-                    hashes.append((k.lower(), m.group(0).lower()))
-                elif v.lower().split('?')[0].endswith(MEDIA):
-                    names.append((k.lower(), os.path.basename(v.replace('\\', '/').split('?')[0])))
-            else:
-                sums_from(v, out)
-        if len(hashes) == 1 and len(names) == 1:
-            out[names[0][1]] = hashes[0][1]
-        else:
-            for hk, h in hashes:                       # mp4_sha256 goes with mp4, sha256_m4a with src_m4a
-                stem = re.sub(r'(_?sha_?-?256_?|checksum|hash)', '', hk).strip('_-')
-                for nk, n in names:
-                    if stem and (nk == stem or n.lower().endswith('.' + stem)):
-                        out.setdefault(n, h)
+                    hashes.append((SHA_KEY.sub('', k), m.group(0).lower()))
+                continue
+            if k.lower() in FILE_GROUPS:
+                names += paths_in(v)
+            if isinstance(v, dict) and SHA_KEY.fullmatch(k):
+                hashes += [(hk, HEX64.search(h).group(0).lower()) for hk, h in v.items()
+                           if isinstance(h, str) and HEX64.search(h) and not hk.lower().endswith(MEDIA)]
+            sums_from(v, out)
+        plain = lambda t: re.sub(r'[_\-\s]', '', t).lower()
+        files = {n for _, n in names}
+        for hk, h in hashes:
+            stem = plain(hk)
+            hit = {n for nk, n in names if stem and plain(nk) == stem}
+            if not hit and stem:
+                hit = {n for n in files if n.lower().endswith('.' + stem)}
+            if not hit and len(files) == 1 and len(hashes) == 1 and stem not in SLOT_KEYS:
+                hit = files
+            if len(hit) == 1:
+                out[hit.pop()] = h
     elif isinstance(obj, list):
         for v in obj:
             sums_from(v, out)
