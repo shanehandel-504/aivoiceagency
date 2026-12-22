@@ -13,3 +13,8 @@ Inbox checks (BOX-008): the mock server seeds five Inbox cards in memory (text, 
 a Gmail draft). `inbox` in the output lists what the tab showed. `poll.pass` must be `true`: with the page clock stopped, the app reads
 the feed once at unlock, once every 30 seconds on every tab, never on a plain tab switch, never while hidden or locked, and once on
 coming back. The gate exits 1 when that fails.
+
+Closer deals check (BOX-009): `node scripts/hq-gate/closer-deals.js` runs its own mock on port 8766 with made-up businesses. It proves a
+signed-out request to `/api/hq?op=closer-deals` gets 401 and no data, the locked page is blank, the three buttons copy plain text, and no
+link holds a redirect wrapper. Live, no passcode: `BASE=https://aivoiceagency.ai node scripts/hq-gate/closer-deals.js --signed-out`.
+The real deals live in the private lookup store under the key `closer_deals`, never in this repo.
