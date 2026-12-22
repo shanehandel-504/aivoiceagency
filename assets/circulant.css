@@ -346,3 +346,7 @@ html[data-theme="light"] .cta:active{
 @media (prefers-reduced-motion: reduce) {
   .circ-live-dot { animation: none; }
 }
+
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live check, a call) is left alone. */
+.circ-live-dot{animation:none}

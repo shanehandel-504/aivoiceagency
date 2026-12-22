@@ -123,7 +123,7 @@ def page(p, b):
 </div></section>
 <section class="offer" aria-labelledby="offer-h"><div class="w"><div class="price">
 <p class="big" id="offer-h">$497/month + talk time</p>
-<ul><li>100% Done-For-You</li><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li><li>$250 Pro AI Setup Consultation</li></ul>
+<ul><li>100% Done-For-You</li><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li></ul>
 <div class="cta"><a class="btn p" href="{b['book']}" data-event="book_click_site_offer">Book your {E(b['callName'])}</a></div>
 {bio}
 </div></div></section>

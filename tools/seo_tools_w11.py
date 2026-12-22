@@ -278,10 +278,7 @@ def storm():
 <p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>
 <div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_[[ev]]_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="[[whale]]" data-whale data-event="book_click_[[ev]]_end">Book My AVA Discovery Call</a></div>
 </div></section>
-<section class="b-white consult"><div class="wrap">
-<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, follow-up and dashboards.</p></div>
-<a class="btn sec" href="[[whale]]" data-whale data-event="book_click_[[ev]]_consult">Book My Consultation</a>
-</div></section>""", ev=ev, whale=whale)
+""", ev=ev, whale=whale)
     ld = ld_graph('https://aivoiceagency.ai', url, title, desc, 'Storm Call-Surge Readiness Calculator',
                   'Free calculator for HVAC, plumbing and roofing owners: live weather and alerts for a city, then the owner’s own numbers show how many calls could ring at once in a 2-hour rush.',
                   faqs, ('AI Voice Agency', 'Storm Call-Surge Readiness Calculator'), 'https://aivoiceagency.ai/#organization')
@@ -445,10 +442,6 @@ def leak():
 <h2>Hear AVA answer a call right now.</h2>
 <p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>
 <div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_[[ev]]_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="[[whale]]" data-whale data-event="book_click_[[ev]]_end">Book My Discovery Call</a></div>
-</div></section>
-<section class="b-white consult"><div class="wrap">
-<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, lead callbacks, follow-up and dashboards.</p></div>
-<a class="btn sec" href="[[whale]]" data-whale data-event="book_click_[[ev]]_consult">Book My Consultation</a>
 </div></section>
 </main>
 <footer class="foot"><div class="wrap">

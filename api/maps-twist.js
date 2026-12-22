@@ -14,15 +14,35 @@
 //   places  Places API autocomplete + Place Details (Essentials field mask)        cap 250 a day
 //   matrix  Geocoding (typed address only) + Routes computeRouteMatrix + Time Zone  cap 45 a day
 //   solar   Geocoding (typed address only) + Solar buildingInsights:findClosest     cap 150 a day
-// The caps count in the function's memory (per warm instance, reset each Pacific day), plus 20 live
-// lookups per IP per 10 minutes. The daily quotas set in Google Cloud Console stay the hard stop.
+// Plus 20 live lookups per IP per 10 minutes. The daily quotas set in Google Cloud Console stay the hard stop.
+//
+// BOX-001 (Dec 21 2026):
+//   POST { action: 'places', mode: 'suggest', input: 'no', session: '<16 to 36 letters, numbers, - or _>' }
+//        -> up to 5 suggestions { placeId, text, secondary, category, roofCheck }. Spends 0 of the places cap.
+//   POST { action: 'places', mode: 'pick', placeId, session }   (the same session the typing used)
+//        -> ONE Place Details call: address, city, state, lat, lng. Spends 1 of the places cap.
+//   POST { action: 'solar', lat, lng }  -> the roof at that map point, with no geocode call first.
+// The daily counts for places, matrix and solar are now shared across instances through the same store pattern as
+// api/maps-quote.js (KV_REST_API_URL + KV_REST_API_TOKEN, one key per Pacific day). With no store they count in this
+// instance's memory. A store that is set up but does not answer counts as "no room": the example shows, Google is not called.
+// Every Places Autocomplete request (typing, and the one inside the older typed-name lookup) also counts against a
+// separate safety breaker of 300 a day (300 x 30 = 9,000 < 10,000 free a month), plus 6 requests a visit and 24 per IP per 10 minutes.
+// Place Details asks only id, formattedAddress and location. Those are Essentials fields (10,000 free a month; 250 x 30 = 7,500).
+// The business name and kind come from the autocomplete answer itself. displayName and primaryTypeDisplayName are Pro
+// fields (5,000 free a month), so they are not asked: at 250 a day they would not fit the free tier.
+// Every input is checked before anything is counted: a bad one answers 400 and spends 0 units.
+// Nothing a visitor types or picks is written to a log or to the store. The store holds daily counts only.
 'use strict';
 
 const ALLOW = ['aivoiceagency.ai', 'www.aivoiceagency.ai', 'ai100x.ai', 'www.ai100x.ai', 'aichauffeur.ai', 'www.aichauffeur.ai'];
 const CAPS = { places: 250, matrix: 45, solar: 150 };  // matrix 45/day x 7 hubs x 30 = 9,450 < 10,000 free Essentials elements a month (v7.1)
-const usage = { day: '', places: 0, matrix: 0, solar: 0 };
+const SUGGEST_CAP = 300;                                // safety breaker for Places Autocomplete requests, not a places cap unit
+const usage = { day: '', places: 0, matrix: 0, solar: 0, suggest: 0 };
 const IP_MAX = 20, IP_WINDOW = 600000;
-const hits = new Map();
+const SUG_IP_MAX = 24, SUG_VISIT_MAX = 6;
+const hits = new Map(), sugHits = new Map(), visits = new Map();
+const LABEL = 'Typical example';
+const DETAILS_MASK = 'id,formattedAddress,location';
 
 // Demo company hubs (a typical multi-location setup, used for every matrix answer).
 const HUBS = [
@@ -67,11 +87,33 @@ const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the re
 function hostOf(v) { try { return new URL(v).hostname; } catch (e) { return ''; } }
 function allowedOrigin(req) { const h = hostOf(req.headers.origin || req.headers.referer || ''); return ALLOW.includes(h) ? h : ''; }
 function pacificDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); }
-function take(sku) {
+// The shared daily count: one script checks every counter first and adds to them only when all of them have room.
+// Returns true, false, or null when the shared store is not set up (then this instance's memory is the count).
+const RESERVE = "for i=1,#KEYS do if (tonumber(redis.call('GET',KEYS[i]) or '0')+tonumber(ARGV[i*2-1]))>tonumber(ARGV[i*2]) then return 0 end end for i=1,#KEYS do redis.call('INCRBY',KEYS[i],ARGV[i*2-1]) redis.call('EXPIRE',KEYS[i],172800) end return 1";
+const capOf = k => (k === 'suggest' ? SUGGEST_CAP : CAPS[k]);
+async function kvReserve(d, need) {
+  const url = process.env.KV_REST_API_URL, tok = process.env.KV_REST_API_TOKEN;
+  if (!url || !tok) return null;
+  const names = Object.keys(need), args = [];
+  names.forEach(k => args.push(String(need[k]), String(capOf(k))));
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
+  try {
+    const r = await fetch(url.replace(/\/$/, ''), {
+      method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['EVAL', RESERVE, String(names.length)].concat(names.map(k => 'ava_mtwist:' + d + ':' + k), args))
+    });
+    const j = r.ok ? await r.json() : null;
+    return !!(j && j.result === 1);
+  } catch (e) { return false; } finally { clearTimeout(t); }
+}
+async function take(need) {
   const d = pacificDay();
-  if (usage.day !== d) { usage.day = d; usage.places = 0; usage.matrix = 0; usage.solar = 0; }
-  if (usage[sku] >= CAPS[sku]) return false;
-  usage[sku] += 1; return true;
+  if (usage.day !== d) { usage.day = d; usage.places = 0; usage.matrix = 0; usage.solar = 0; usage.suggest = 0; }
+  const names = Object.keys(need);
+  if (names.some(k => usage[k] + need[k] > capOf(k))) return false; // this instance alone is at the cap
+  names.forEach(k => { usage[k] += need[k]; });
+  if ((await kvReserve(d, need)) === false) { if (usage.day === d) names.forEach(k => { usage[k] -= need[k]; }); return false; }
+  return true;
 }
 function ipOk(ip) {
   const now = Date.now(); const rec = hits.get(ip) || { n: 0, t: now };
@@ -79,8 +121,39 @@ function ipOk(ip) {
   rec.n += 1; hits.set(ip, rec); if (hits.size > 5000) hits.clear();
   return rec.n <= IP_MAX;
 }
+// Typing guard: 6 suggestion requests a visit (one session), 24 per IP per 10 minutes. Returns how many are left, or -1.
+function sugLeft(ip, session) {
+  const now = Date.now(); const rec = sugHits.get(ip) || { n: 0, t: now };
+  if (now - rec.t > IP_WINDOW) { rec.n = 0; rec.t = now; }
+  const n = visits.get(session) || 0;
+  if (rec.n >= SUG_IP_MAX || n >= SUG_VISIT_MAX) return -1;
+  rec.n += 1; sugHits.set(ip, rec); visits.set(session, n + 1);
+  if (sugHits.size > 5000) sugHits.clear(); if (visits.size > 5000) visits.clear();
+  return SUG_VISIT_MAX - n - 1;
+}
 const clean = (s, n) => String(s || '').replace(/[<>{}\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 90);
 const titleCase = s => s.replace(/\b([a-z])/g, m => m.toUpperCase());
+
+// ---- input checks (run before any unit is counted)
+// One typed field. '' = not sent. null = not usable: not text, under 2 characters or over the limit, no letter or number,
+// or it holds a control character or one of < > { } [ ] \ | ^ ` ~ (letters in any language and normal punctuation pass).
+const DENY = /[\u0000-\u001f\u007f<>{}\[\]\\|^`~]/;
+function textIn(v, max) {
+  if (v == null || v === '') return '';
+  if (typeof v !== 'string' || DENY.test(v)) return null;
+  const s = v.replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  return s.length >= 2 && s.length <= (max || 120) && /[\p{L}\p{N}]/u.test(s) ? s : null;
+}
+const sessionIn = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{16,36}$/.test(v) ? v : '');
+const placeIdIn = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{10,300}$/.test(v) ? v : '');
+// A map point. null = not sent. false = sent but not a real latitude and longitude.
+function pointIn(lat, lng) {
+  if (lat == null && lng == null) return null;
+  const ok = v => (typeof v === 'number' || (typeof v === 'string' && /^-?\d{1,3}(\.\d{1,8})?$/.test(v)));
+  const a = Number(lat), b = Number(lng);
+  return ok(lat) && ok(lng) && Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: +a.toFixed(5), lng: +b.toFixed(5) } : false;
+}
 
 async function readJson(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -104,32 +177,59 @@ async function geocode(address, key) {
 // ---- presets ($0, instant)
 function presetPlaces(input) {
   const name = titleCase(clean(input, 60)) || 'Your Business';
-  return { ok: true, mode: 'preset', example: true, live: false, shopName: name, address: '', category: 'Local business', note: 'Shown on this page only. The map fly-in over your building runs once the map service is switched on.' };
+  return { ok: true, mode: 'preset', example: true, live: false, label: LABEL, exampleLabel: LABEL, shopName: name, address: '', category: 'Local business', note: 'Shown on this page only. The map fly-in over your building runs once the map service is switched on.' };
 }
 function presetMatrix(key) {
-  const p = MATRIX_PRESETS[key] || MATRIX_PRESETS.milwaukee;
-  return Object.assign({ ok: true, mode: 'preset', example: true, live: false, note: EXAMPLE_NOTE }, p);
+  const p = (Object.prototype.hasOwnProperty.call(MATRIX_PRESETS, key) && MATRIX_PRESETS[key]) || MATRIX_PRESETS.milwaukee;
+  return Object.assign({ ok: true, mode: 'preset', example: true, live: false, note: EXAMPLE_NOTE }, p, { exampleLabel: LABEL });
 }
 function presetSolar(key) {
-  const p = SOLAR_PRESETS[key] || SOLAR_PRESETS['wi-ranch'];
-  return Object.assign({ ok: true, mode: 'preset', example: true, live: false, note: EXAMPLE_NOTE }, p);
+  const p = (Object.prototype.hasOwnProperty.call(SOLAR_PRESETS, key) && SOLAR_PRESETS[key]) || SOLAR_PRESETS['wi-ranch'];
+  return Object.assign({ ok: true, mode: 'preset', example: true, live: false, note: EXAMPLE_NOTE }, p, { exampleLabel: LABEL });
 }
+// Typing or a pick that cannot go live (no key, a cap, the breaker, a counter outage, a Google error): the page keeps its own example.
+function noSuggest(reason) { return { ok: true, mode: 'preset', example: true, live: false, label: LABEL, exampleLabel: LABEL, reason, suggestions: [] }; }
+function noPick(placeId) { return { ok: true, mode: 'preset', example: true, live: false, label: LABEL, exampleLabel: LABEL, placeId, note: EXAMPLE_NOTE }; }
 
 // ---- live lookups
-async function livePlaces(input, key) {
+// The kind of business, in plain words, from the type list the autocomplete answer already carries (no extra call, no Pro field).
+const GENERIC = ['establishment', 'point_of_interest', 'premise', 'subpremise', 'street_address', 'geocode', 'political', 'route', 'locality', 'store'];
+function kindOf(types, name) {
+  const list = Array.isArray(types) ? types.filter(t => typeof t === 'string') : [];
+  const t = list.filter(x => GENERIC.indexOf(x) < 0)[0] || '';
+  return { category: t ? (t.charAt(0).toUpperCase() + t.slice(1)).replace(/_/g, ' ') : 'Local business', roofCheck: /roof|solar/i.test(list.join(' ') + ' ' + (name || '')) };
+}
+// One Places Autocomplete request. null = Google did not answer. [] = it answered with no match.
+async function autocomplete(input, key, session) {
+  const body = { input, includedRegionCodes: ['us'] }; if (session) body.sessionToken = session;
   const ac = await getJson('https://places.googleapis.com/v1/places:autocomplete', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key },
-    body: JSON.stringify({ input, includedRegionCodes: ['us'] })
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key }, body: JSON.stringify(body)
   });
-  const pid = ac && ac.suggestions && ac.suggestions[0] && ac.suggestions[0].placePrediction && ac.suggestions[0].placePrediction.placeId;
-  if (!pid) return null;
-  const d = await getJson('https://places.googleapis.com/v1/places/' + encodeURIComponent(pid), {
-    headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'id,displayName,formattedAddress,location,primaryTypeDisplayName' }
+  if (!ac) return null;
+  return (Array.isArray(ac.suggestions) ? ac.suggestions : []).map(s => s && s.placePrediction).filter(p => p && p.placeId).slice(0, 5).map(p => {
+    const sf = p.structuredFormat || {}, name = (sf.mainText && sf.mainText.text) || (p.text && p.text.text) || '';
+    return Object.assign({ placeId: p.placeId, text: name, secondary: (sf.secondaryText && sf.secondaryText.text) || '' }, kindOf(p.types, name));
   });
+}
+// One Place Details request, Essentials fields only. With a session it closes the typing session it belongs to.
+function details(placeId, key, session) {
+  return getJson('https://places.googleapis.com/v1/places/' + encodeURIComponent(placeId) + (session ? '?sessionToken=' + encodeURIComponent(session) : ''), {
+    headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': DETAILS_MASK }
+  });
+}
+function where(d) {
+  const address = d.formattedAddress || '', parts = address.split(',').map(x => x.trim()).filter(Boolean);
+  if (parts.length && /^(USA|United States)$/i.test(parts[parts.length - 1])) parts.pop();
+  const st = /^([A-Z]{2})\b/.exec(parts[parts.length - 1] || '');
+  return { address, city: (st && parts.length > 1 ? parts[parts.length - 2] : '') || '', state: st ? st[1] : '', lat: d.location && d.location.latitude, lng: d.location && d.location.longitude };
+}
+// The older typed-name lookup: the first match for the typed words, then its address. Same answer shape as before.
+async function livePlaces(input, key) {
+  const list = await autocomplete(input, key); const top = list && list[0];
+  if (!top) return null;
+  const d = await details(top.placeId, key);
   if (!d) return null;
-  return { ok: true, mode: 'live', example: false, live: true, shopName: (d.displayName && d.displayName.text) || titleCase(input),
-    address: d.formattedAddress || '', category: (d.primaryTypeDisplayName && d.primaryTypeDisplayName.text) || 'Local business',
-    lat: d.location && d.location.latitude, lng: d.location && d.location.longitude };
+  return Object.assign({ ok: true, mode: 'live', example: false, live: true, shopName: top.text || titleCase(input), category: top.category, roofCheck: top.roofCheck, placeId: top.placeId }, where(d));
 }
 async function liveMatrix(address, key) {
   const g = await geocode(address, key); if (!g) return null;
@@ -163,14 +263,15 @@ async function liveGroup(name, at, address, key) {
     .sort((a, b) => a.miles - b.miles);
   return all.length ? { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng, all } : null;
 }
-async function liveSolar(address, key) {
-  const g = await geocode(address, key); if (!g) return null;
+// at = a map point the page already holds (from a pick): the geocode call is skipped.
+async function liveSolar(at, address, key) {
+  const g = at || await geocode(address, key); if (!g) return null;
   const s = await getJson('https://solar.googleapis.com/v1/buildingInsights:findClosest?location.latitude=' + g.lat + '&location.longitude=' + g.lng + '&requiredQuality=MEDIUM&key=' + encodeURIComponent(key));
   const sp = s && s.solarPotential; if (!sp || !sp.wholeRoofStats) return null;
   const roofSqFt = Math.round((sp.wholeRoofStats.areaMeters2 || 0) * 10.7639);
   const seg = (sp.roofSegmentStats || []).slice().sort((a, b) => ((b.stats || {}).areaMeters2 || 0) - ((a.stats || {}).areaMeters2 || 0))[0] || {};
   const rise = Math.max(1, Math.round(Math.tan(((seg.pitchDegrees || 0) * Math.PI) / 180) * 12));
-  return { ok: true, mode: 'live', example: false, live: true, label: g.formatted, lat: g.lat, lng: g.lng, roofSqFt, roofingSquares: (roofSqFt / 100).toFixed(1),
+  return { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng, roofSqFt, roofingSquares: (roofSqFt / 100).toFixed(1),
     pitchLabel: rise + '/12', sunshineHours: Math.round(sp.maxSunshineHoursPerYear || 0), maxPanels: sp.maxArrayPanelsCount || 0 };
 }
 
@@ -184,41 +285,72 @@ module.exports = async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
   const key = process.env.GOOGLE_MAPS_SERVER_KEY || '';
-  if (req.method === 'GET') return send(res, 200, { ok: true, live: !!key, caps: CAPS });
+  if (req.method === 'GET') return send(res, 200, { ok: true, live: !!key, caps: CAPS, breakers: { suggest: SUGGEST_CAP },
+    sharedCounter: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   let body;
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
-  const action = String((body && body.action) || '');
+  // Every field is checked here, before any counter moves. A bad one answers 400 and spends nothing.
+  const bad = () => send(res, 400, { ok: false, reason: 'input' });
+  if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.action !== 'string') return bad();
+  const action = body.action;
+  if (body.preset != null && typeof body.preset !== 'string') return bad();
   const preset = clean(body.preset, 20).toLowerCase();
-  const text = clean(body.input || body.address, 120);
+  const text = textIn(body.input != null && body.input !== '' ? body.input : body.address, 120);
+  if (text === null) return bad();
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
 
   if (action === 'places') {
-    if (!text) return send(res, 400, { ok: false });
-    if (key && origin && ipOk(ip) && take('places')) { const r = await livePlaces(text, key); if (r) return send(res, 200, r); }
+    const pmode = body.mode == null ? '' : body.mode;
+    if (pmode === 'suggest') {
+      const session = sessionIn(body.session);
+      if (!text || text.length > 80 || !session) return bad();
+      if (key && origin) {
+        const left = sugLeft(ip, session);
+        if (left < 0) return send(res, 200, noSuggest('budget'));
+        if (await take({ suggest: 1 })) { const list = await autocomplete(text, key, session); if (list) return send(res, 200, { ok: true, mode: 'live', example: false, live: true, suggestions: list, left }); }
+      }
+      return send(res, 200, noSuggest('example'));
+    }
+    if (pmode === 'pick') {
+      const session = sessionIn(body.session), pid = placeIdIn(body.placeId);
+      if (!pid || !session) return bad();
+      if (key && origin && ipOk(ip) && await take({ places: 1 })) {
+        const d = await details(pid, key, session);
+        if (d) return send(res, 200, Object.assign({ ok: true, mode: 'live', example: false, live: true, placeId: pid }, where(d)));
+      }
+      return send(res, 200, noPick(pid));
+    }
+    if (pmode !== '') return bad();
+    if (!text) return bad();
+    // The older typed-name lookup: one autocomplete request (counted on the breaker) and one Place Details (one places unit).
+    if (key && origin && ipOk(ip) && await take({ places: 1, suggest: 1 })) { const r = await livePlaces(text, key); if (r) return send(res, 200, r); }
     return send(res, 200, presetPlaces(text));
   }
   if (action === 'matrix' && body.group) {
-    const name = String(body.group); if (!Object.prototype.hasOwnProperty.call(GROUPS, name)) return send(res, 400, { ok: false });
+    const name = String(body.group); if (!Object.prototype.hasOwnProperty.call(GROUPS, name)) return bad();
     const lat = Number(body.lat), lng = Number(body.lng);
     const at = body.lat != null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: +lat.toFixed(3), lng: +lng.toFixed(3) } : null;
-    if (!at && !text) return send(res, 400, { ok: false });
+    if (!at && !text) return bad();
     const mk = name + '|' + (at ? at.lat + ',' + at.lng : text.toLowerCase()); const m = groupMemo.get(mk);
     if (origin && m && Date.now() - m.t < 600000) return send(res, 200, m.v);
-    if (key && origin && ipOk(ip) && take('matrix')) {
+    if (key && origin && ipOk(ip) && await take({ matrix: 1 })) {
       const r = await liveGroup(name, at, text, key);
       if (r) { if (groupMemo.size > 300) groupMemo.clear(); groupMemo.set(mk, { t: Date.now(), v: r }); return send(res, 200, r); }
     }
-    return send(res, 200, { ok: false, reason: 'estimate' });
+    return send(res, 200, { ok: false, reason: 'estimate', live: false, example: true, label: LABEL, exampleLabel: LABEL });
   }
   if (action === 'matrix') {
-    if (!preset && text && key && origin && ipOk(ip) && take('matrix')) { const r = await liveMatrix(text, key); if (r) return send(res, 200, r); }
+    if (!preset && text && key && origin && ipOk(ip) && await take({ matrix: 1 })) { const r = await liveMatrix(text, key); if (r) return send(res, 200, r); }
     return send(res, 200, presetMatrix(preset));
   }
   if (action === 'solar') {
-    if (!preset && text && key && origin && ipOk(ip) && take('solar')) { const r = await liveSolar(text, key); if (r) return send(res, 200, r); }
+    const at = pointIn(body.lat, body.lng);
+    if (at === false) return bad();
+    if (!preset && (at || text) && key && origin && ipOk(ip) && await take({ solar: 1 })) { const r = await liveSolar(at, text, key); if (r) return send(res, 200, r); }
     return send(res, 200, presetSolar(preset));
   }
   return send(res, 400, { ok: false, error: 'unknown action' });
 };
+module.exports.CAPS = CAPS;

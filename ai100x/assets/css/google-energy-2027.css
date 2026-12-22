@@ -135,3 +135,7 @@ html.ge-live #ask textarea{border:2px solid transparent;background:linear-gradie
 .bfoot .bfoot-items .bfoot-sub{flex:1 0 100%;margin:8px 0 6px}
 .bfoot .bfoot-col>summary{min-height:48px;display:flex;align-items:center}
 /* GE:FOOTER end */
+
+/* BOX-001 (Dec 21 2026): one quiet light per screen. Idle loops are parked here so the page stays still.
+   Motion that only runs while real work happens (a live check, a call) is left alone. */
+.ge-orb[data-ge-state="idle"]::before,[data-ge-state="idle"] .ge-orb::before{animation:none}

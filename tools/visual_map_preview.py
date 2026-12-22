@@ -18,7 +18,7 @@ L3 = "Level 3 · Smart AI Live Transfer"
 TIERS = [
     dict(
         id="single_shop", tab="One Location", name="Northside Heating", sub="One shop, one main number. Demo company.",
-        offer=["$497/month + talk time", "Month to month", "Keep your existing phone number", "Basic Dashboard included free", "$250 Pro AI Setup Consultation"],
+        offer=["$497/month + talk time", "Month to month", "Keep your existing phone number", "Basic Dashboard included free"],
         flow=[
             [("A call comes in on your existing business number", "", "")],
             [("Your team is free", "Your staff answers like always.", ""), ("Busy, after hours or the weekend", "AVA picks up in your business name.", "")],
@@ -86,7 +86,7 @@ TIERS = [
     ),
     dict(
         id="enterprise_dealership", tab="15-Store Dealer Group", name="15-Store Dealer Group", sub="Sales, service, parts and a central appointment team. Demo company.",
-        offer=["Shared company brain · $497/month + talk time to start on store one", "Keep every store's local phone numbers", "Basic Dashboard included free", "Office & Department and Pro Executive Command Dashboards · Custom build · scoped on your call", "$250 Pro AI Setup Consultation"],
+        offer=["Shared company brain · $497/month + talk time to start on store one", "Keep every store's local phone numbers", "Basic Dashboard included free", "Office & Department and Pro Executive Command Dashboards · Custom build · scoped on your call"],
         flow=[
             [("15 store main lines", "Overflow, nights and closed days.", ""), ("Consented web and ad lead forms", "Only leads who ticked the consent box.", ""), ("Website chat and talk box", "", "")],
             [("Central AI phone room · one shared dealer group brain", "Finds the store and the department in plain English. No “press 1” phone menus.", "")],

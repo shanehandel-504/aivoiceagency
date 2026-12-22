@@ -59,7 +59,7 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - Wisconsin city pages: https://aivoiceagency.ai/milwaukee · https://aivoiceagency.ai/madison · https://aivoiceagency.ai/green-bay · https://aivoiceagency.ai/waukesha · https://aivoiceagency.ai/west-bend
 - Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on a call.
 - Dashboards: Basic Dashboard: included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
-- $250 Pro AI Setup Consultation: want a plan first? We show you how to go to the next level.
+- Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.
 - Three Live Transfer options. Level 1 · Instant Live Transfer: AVA connects the caller straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: the caller goes on a short hold with no hold music, your team gets a 10-second heads-up on who is calling and why, then the call connects. If nobody answers, AVA comes back to the caller. The caller is not dropped. Level 3 · Smart AI Live Transfer: AVA reads the whole conversation, works out what matters most for an upset caller, a VIP or a tricky problem, and gives your team a heads-up made for that call before it connects.
 - One company, three sites: AI Voice Agency (https://aivoiceagency.ai) builds AI phone agents for local service businesses. AI Chauffeur (https://aichauffeur.ai) is built for limousine, black car and chauffeured transportation companies. AI100X (https://ai100x.ai) shows owners how to 100X a business with AI: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems and executive command dashboards.
 - Built by U.S. Phone-Room Operators. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
@@ -119,7 +119,9 @@ class MainText(HTMLParser):
             if tag not in VOID:
                 self.skip.append(tag)
             return
-        hidden = a.get("aria-hidden") == "true" or "hidden" in a or "visually-hidden" in (a.get("class") or "")
+        # BOX-001 (Dec 21 2026): a closed "+" pill drawer (.tm-drawer[hidden]) is page copy one tap away, so it is read.
+        drawer = "tm-drawer" in (a.get("class") or "")
+        hidden = a.get("aria-hidden") == "true" or ("hidden" in a and not drawer) or "visually-hidden" in (a.get("class") or "")
         if tag in SKIP or hidden:
             if tag not in VOID:
                 self.skip.append(tag)
@@ -221,7 +223,7 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 - What we teach and build: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems, and executive command dashboards.
 - Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call.
 - Dashboards: Basic Dashboard: included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
-- $250 Pro AI Setup Consultation: want a plan first? We show you how to go to the next level.
+- Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.
 - Three Live Transfer options. Level 1 · Instant Live Transfer: the caller goes straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: a short hold, your team gets a 10-second heads-up on who is calling and why, and the AI comes back to the caller if nobody answers. Level 3 · Smart AI Live Transfer: the AI reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives your team a heads-up made for that call.
 - Calling new leads: only people who gave written permission, do-not-call lists checked first, calls only during each person's local hours, and it stops when someone asks.
 - Book the 20-minute AVA Discovery Call: https://aivoiceagency.ai/book

@@ -489,6 +489,10 @@ body.t27.motion-ok .rv.in{opacity:1;transform:none}
 :is(.f360-brands,.brands,.ft-brands)>a:hover strong{text-decoration:underline;text-underline-offset:4px}
 .brands>a[aria-current="page"] strong::after,.f360-brands>a[aria-current="page"] strong::after{content:"You Are Here"!important;display:inline-block;margin-left:10px;padding:0!important;background:none!important;color:#C9D1DC!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none!important;white-space:nowrap}
 .brands>a.brand[aria-current="page"] strong::after{content:none!important}
+/* BOX-001 (Dec 21 2026): stamped inner pages carry a real "You are here" label, like the homepages. */
+.f360-brands>a[aria-current="page"][data-here] strong::after{content:none!important}
+.f360-brands>a:not([aria-current="page"])>em{display:none}
+.f360-brands>a>em{display:inline-block;width:max-content;color:#C9D1DC!important;font-size:13px!important;font-style:normal;font-weight:600}
 :is(.brands,.ft-brands)>a>em{display:inline-block;width:max-content;color:#C9D1DC!important;font-size:13px!important;font-style:normal;font-weight:600}
 footer.f360 .f360-cta{border-radius:6px}
 :is(footer.ft .fl a,footer.ft .ft-links a,.f360-links a,.bfoot .bfoot-items a){display:inline-flex!important;align-items:center;min-height:48px;margin:0 20px 0 0!important;padding:0!important;color:#F1F4F8!important;font-size:15px;line-height:1.25;text-decoration:none!important}

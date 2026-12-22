@@ -363,10 +363,6 @@ def page(slug, title, desc, h1, eyebrow, lede, top, body, white, faqs, service_n
 <p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>
 <div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_%(ev)s_end">Call AVA Live — 414-240-8930</a><a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_end">Book My AVA Discovery Call</a></div>
 </div></section>
-<section class="b-white consult"><div class="wrap">
-<div><p class="eyebrow">Office AI</p><h2>$250 Pro AI Setup Consultation</h2><p class="lede">One working session to plan AI for your whole office: phones, follow-up and dashboards.</p></div>
-<a class="btn sec" href="%(book)s" data-event="book_click_%(ev)s_consult">Book My Consultation</a>
-</div></section>
 </main>
 %(foot)s
 %(audio_js)s

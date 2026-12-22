@@ -1,0 +1,132 @@
+/* command-deck-2027.css · BOX-001 (Dec 21 2026) · ai100x.ai Screen 1: the Command Deck.
+   Loads after home-screen1-2027.css, aurora-2027.css and tm-cards-2027.css. This site only.
+   One dark panel (#0B1430) on the pearl page: business lookup, the call-routing trace, the
+   5-step callback picture. Ink #EAF0FF, quiet #A9B7D9, light cobalt #7FA6FF, trace #4D8DFF.
+   Nothing here loops. The only light that moves is the one aurora ring. */
+
+/* headline: two lines that fit a 360px phone */
+[data-brand="ai100x"] .s1 h1{font-size:clamp(26px,7.4vw,40px)}
+.s1 .btn svg{width:20px;height:20px;flex:none;fill:currentColor}
+.s1 .hero-foot{display:grid;gap:12px;min-width:0}
+
+/* the deck */
+.s1 .deck{display:grid;gap:10px;min-width:0;padding:12px;border:1px solid #23356E;border-radius:20px;background:#0B1430;color:#EAF0FF}
+.s1 .deck-cols{display:grid;gap:10px}
+.s1 .deck-cols>*{min-width:0}
+.s1 .deck-top{display:grid;gap:8px}
+.s1 .deck-loc,.s1 .deck-call{display:grid;gap:10px;align-content:start}
+
+/* 1 · business lookup */
+.s1 .cd-look{position:relative}
+.s1 .deck .in{background:#101B40;border-color:#2A3D7A;color:#EAF0FF;padding-left:42px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23A9B7D9' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='5.5'/%3E%3Cpath d='M13.5 13.5 17 17'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:14px 50%;background-size:18px 18px}
+.s1 .deck .in::placeholder{color:#A9B7D9}
+.s1 .deck .in:focus{border-color:#7FA6FF;box-shadow:inset 0 0 0 1px #7FA6FF}
+.s1 .cd-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;margin:0;padding:4px;max-height:300px;overflow:auto;background:#101B40;border:1px solid #2A3D7A;border-radius:14px}
+.s1 .cd-list li{display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:6px 10px;border-radius:10px;font-size:15px;line-height:1.25;font-weight:600;color:#EAF0FF;cursor:pointer;overflow-wrap:anywhere}
+.s1 .cd-list li small{font-size:13px;font-weight:450;color:#A9B7D9}
+.s1 .cd-list li[aria-selected="true"]{background:#16255A}
+@media (hover:hover){.s1 .cd-list li[role=option]:hover{background:#16255A}}
+.s1 .cd-list .cd-by{min-height:30px;padding:4px 10px;align-items:flex-end;font-size:12px;font-weight:600;color:#A9B7D9;cursor:default}
+.s1 .cd-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;line-height:1.3;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:#A9B7D9}
+.s1 .cd-meta .gm-by{letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
+.s1 .cd-biz{font-size:17px;line-height:1.3;font-weight:700;color:#EAF0FF;overflow-wrap:anywhere}
+.s1 .cd-biz b{font-weight:700}
+.s1 .cd-biz span{display:block;margin-top:2px;font-size:14px;font-weight:500;color:#A9B7D9}
+.s1 .cd-note{font-size:14px;line-height:1.4;color:#A9B7D9}
+.s1 .cd-note:empty{display:none}
+.s1 .cd-more{display:grid;gap:8px}
+.s1 .cd-more .btn{min-height:44px;padding:8px 16px;font-size:14px;border-color:#2A3D7A;color:#EAF0FF}
+.s1 .cd-more .btn[disabled]{opacity:.6;cursor:default}
+
+/* 2 · the routing trace: three branches, one cobalt line to the closest open one */
+.s1 .trace{position:relative;padding-top:28px}
+.s1 .tr-svg{position:absolute;left:0;top:0;width:100%;height:30px;overflow:visible;pointer-events:none}
+.s1 .tr-svg path{fill:none;stroke:#2A3D7A;stroke-width:1.5}
+.s1 .tr-svg .tr-go{stroke:#4D8DFF;stroke-width:2.5;stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.s1 .tr-svg circle{fill:#7FA6FF}
+.s1 .branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.s1 .br{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;min-height:46px;padding:5px 9px;border:1px solid #23356E;border-radius:12px;background:#101B40;color:#EAF0FF;font-size:13.5px;font-weight:650;line-height:1.25;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,transform .12s}
+.s1 .br b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.s1 .br span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:#7FA6FF}
+.s1 .br[aria-pressed="false"],.s1 .br[aria-pressed="false"] span{color:#A9B7D9}
+.s1 .br.go{border-color:#4D8DFF;box-shadow:inset 0 0 0 1px #4D8DFF}
+.s1 .br:active{transform:scale(.98)}
+.s1 .br:focus-visible{outline:2px solid #EAF0FF;outline-offset:2px}
+.s1 .trace-out{margin-top:8px;font-size:15px;line-height:1.35;font-weight:700;color:#EAF0FF}
+
+/* 3 · the 5-step callback picture: a real order, so real numbers */
+.s1 .steps5{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;counter-reset:s5}
+.s1 .steps5::before{content:"";position:absolute;left:10%;right:10%;top:11px;height:2px;background:#2A3D7A}
+.s1 .steps5 li{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;counter-increment:s5;font-size:12.5px;line-height:1.2;font-weight:650;color:#EAF0FF}
+.s1 .steps5 li::before{content:counter(s5);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #4D8DFF;background:#0B1430;color:#7FA6FF;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.s1 .deck .cbi-box{margin:0}
+
+/* lower bands */
+.s1 .call-card{display:grid;gap:12px;max-width:34rem;margin-top:18px}
+.s1 .call-card>.q{margin-top:-6px;font-size:15px;font-weight:600}
+.s1 .call-card .call{padding:0;border:0;border-radius:0;background:transparent}
+.s1 .call :is(h3,h4){margin:0 0 10px;font-size:17px;line-height:1.3;font-weight:700}
+.s1 .call :is(h3,h4)+.meta{margin-top:-6px}
+.s1 .call details{margin-top:12px;border-top:1px solid var(--ln)}
+.s1 .call summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:15px;font-weight:650;cursor:pointer;list-style:none}
+.s1 .call summary::-webkit-details-marker{display:none}
+.s1 .call summary::after{content:"+";font-size:20px;font-weight:500}
+.s1 .call details[open]>summary::after{content:"\2013"}
+.s1 .call details .meta{margin:0 0 4px}
+.s1 .pwc-status{font-size:14px;line-height:1.4;color:var(--q)}
+.s1 .pwc-status:empty{display:none}
+.s1 .note{font-size:14px;line-height:1.45;color:var(--q)}
+.s1 .box>*+*{margin-top:12px}
+.s1 .box .pills{margin-top:10px}
+.s1 .tm-drawer .cols h4{margin:0}
+.s1 .tm-drawer .cols h4+.ticks{margin-top:2px}
+.s1 .tm-drawer .cols+.cols,.s1 .tm-drawer .cols+h3,.s1 .tm-drawer p+.cols,.s1 .tm-drawer .scroll,.s1 .tm-drawer .cols+.btn,.s1 .tm-drawer .ask+.pills{margin-top:16px}
+.s1 .cmp{width:100%;border-collapse:collapse}
+.s1 .cmp .us{color:var(--ink);font-weight:600}
+.s1 .close{display:grid;gap:4px;margin-top:22px}
+.s1 .bio{margin-top:18px;max-width:60ch;font-size:16px;font-weight:600}
+.s1 .band.dk .tm-pills{margin-top:18px}
+
+/* phones: a tighter hero, the "I run…" row in two rows, the long scale link may wrap */
+@media (max-width:959px){
+  [data-brand="ai100x"] .s1 .band.b1{padding:16px 0 22px}
+}
+@media (max-width:479px){
+  [data-brand="ai100x"] .s1 .irun a{flex:1 1 calc(50% - 4px);min-height:48px;padding:6px 12px;font-size:13.5px;white-space:normal}
+  [data-brand="ai100x"] .s1 .whale a{padding:6px 14px;line-height:1.25;white-space:normal}
+}
+@media (min-width:640px){
+  .s1 .call-card{max-width:38rem}
+}
+@media (min-width:960px){
+  [data-brand="ai100x"] .s1 .hero{grid-template-columns:minmax(0,1fr);gap:22px}
+  [data-brand="ai100x"] .s1 h1{font-size:clamp(44px,4.3vw,58px)}
+  .s1 .deck{gap:18px;padding:22px 24px 24px}
+  .s1 .deck-top{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:center}
+  .s1 .cd-meta{justify-content:flex-start;gap:22px}
+  .s1 .deck-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:0}
+  .s1 .deck-cols>*{padding:2px 26px}
+  .s1 .deck-cols>*+*{border-left:1px solid #23356E}
+  .s1 .deck-cols>:first-child{padding-left:0}
+  .s1 .deck-cols>:last-child{padding-right:0}
+  .s1 .cd-biz{font-size:20px}
+  .s1 .trace{padding-top:44px}
+  .s1 .tr-svg{height:46px}
+  .s1 .br{min-height:54px;padding:8px 12px;font-size:15px}
+  .s1 .br span{font-size:13px}
+  .s1 .trace-out{margin-top:12px;font-size:17px}
+  .s1 .steps5 li{font-size:14px}
+  .s1 .hero-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px}
+  .s1 .hero-foot .qo{flex:1 1 320px}
+  .s1 .hero-foot .irun{flex:0 0 auto}
+  /* band 2: heading, thread and pills on the left, the recorded-call card on the right */
+  .s1 .split.s3{grid-template-rows:auto auto 1fr}
+  .s1 .split.s3>.tm{grid-column:1;grid-row:2;margin-top:20px}
+  .s1 .split.s3>.tm-pills{grid-row:3}
+  .s1 .split.s3>.card{grid-row:1/span 3}
+  .s1 .cmp thead th{padding:0 12px 10px 0;border:0;text-align:left;vertical-align:bottom;font-size:13px;line-height:1.3;font-weight:650;color:var(--q)}
+  .s1 .close{margin-top:28px}
+}
+@media (prefers-reduced-motion:reduce){.s1 .tr-svg .tr-go,.s1 .br{transition:none}}
