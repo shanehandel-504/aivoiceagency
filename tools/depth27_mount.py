@@ -140,7 +140,7 @@ def the_call(cid, host):
 def call_html(n):
     name = n['name'].split('recorded call. ')[-1]
     m = re.match(r'PT(\d+)M(\d+)S', n['duration'])
-    who = [w for w in ('Caller', 'AVA', 'AI100X', 'AI Chauffeur', 'Plumber', 'Manager') if w + ': ' in n['transcript']]
+    who = [w for w in ('Caller', 'AVA (AI100X Multi-Location Phone Room)', 'AVA', 'AI100X', 'AI Chauffeur', 'Plumber', 'Manager') if w + ': ' in n['transcript']]
     lines = re.findall(r'(%s): (.*?)(?=\s(?:%s): |$)' % (('|'.join(map(re.escape, who)),) * 2), n['transcript'], flags=re.S)
     if ' '.join('%s: %s' % x for x in lines) != n['transcript']:
         raise SystemExit('the spoken lines of %r do not split cleanly' % name)
@@ -295,7 +295,6 @@ def data(s, p, site, rel):
                       'provider': {'@id': v['provider']}, 'areaServed': {'@type': 'Country', 'name': 'United States'}, 'offers': offer})
     if p.get('call'):
         n = dict(the_call(p['call'], re.match(r'https://[^/]+', p['url']).group(0)))
-        n['@id'] = p['url'] + '#call-' + p['call']
         g[:] = [x for x in g if '#call-' not in str(x.get('@id'))] + [n]
     if 'WebPage' in kinds and p.get('capsule'):
         kinds['WebPage']['dateModified'] = REVIEWED

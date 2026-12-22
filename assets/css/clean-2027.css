@@ -354,7 +354,7 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .tm-drawer dl.mp-sum dt{font-weight:700}
 .tm-drawer dl.mp-sum dd{margin:0;overflow-wrap:anywhere}
 .film-k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-bottom:6px}
-.film{margin:16px 0 0;display:grid;gap:10px;justify-items:start}
+.cl .film{margin:16px 0 0;display:grid;gap:10px;justify-items:start}
 .film video,.film-slot{width:100%;max-width:340px;aspect-ratio:9/16;border:2px solid var(--edge);border-radius:18px;background:var(--card)}
 .film video{display:block;background:#000;object-fit:contain}
 .film.wide video{max-width:860px;aspect-ratio:16/9}
@@ -379,3 +379,6 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .kc .tm-pills>details>summary{display:flex;justify-content:space-between}
 .kc:has(details[open]){grid-column:1 / -1}
 .tm-drawer a[href^="tel:"]{white-space:nowrap}
+/* Call list: air above the first player on a phone, and above the badge line. */
+.split .side .ai-made{margin-top:12px}
+@media (max-width:979px){.split .side .calls{margin-top:18px}}
