@@ -15,14 +15,22 @@ module.exports = {
     { key: 'ai100x', name: 'AI100X', host: 'ai100x.ai' }
   ],
   callbackUrl: AVA + '/api/callback',
+  // AI search numbers · a snapshot, typed in by hand after a read. One card per source on Pulse. A figure shows on the card only when
+  // the row has both the day it was read and its date range (hq-app.js aiCard checks that). No data found: say so in none. No read: leave
+  // read out, and say why in why.
+  aiSearch: [
+    { key: 'google', name: 'Google AI Overviews and AI Mode', source: 'Google Search Console', rows: [
+      { key: 'ai100x', name: 'AI100X' },
+      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 19 2026', range: 'May 18 to Dec 17 2026', figs: [['Clicks', 12], ['Views', 712], ['Pages shown', 54]],
+        note: '1.69% of views were clicked. 16.67% of all the site\u2019s clicks.', top: '/live · /ground-transportation · /overview' },
+      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 19 2026', range: 'May 18 to Dec 17 2026', figs: [['Clicks', 17], ['Views', 668], ['Pages shown', 43]],
+        note: '2.54% of views were clicked. 34.69% of all the site\u2019s clicks.', top: '/ · /integrations/limo-anywhere/ · /limo-dispatch-automation/' }
+    ] },
+    { key: 'bing', name: 'Bing AI Performance', source: 'Bing Webmaster Tools', rows: [
+      { key: 'ai100x', name: 'AI100X' }
+    ] }
+  ],
   // n8n run budget. No live meter is wired, so this is an estimate from the last audit (Dec 16 2026).
-  // AI search baseline · Google Search Console "AI Overviews + AI Mode" (searchAppearance) read, web, May 18 to Dec 19 2026
-  // (data settled through Dec 17). Static snapshot written by AVA MAIN on Dec 19 2026. Read only.
-  aiBaseline: { asOf: 'Dec 19 2026', range: 'May 18 to Dec 17 2026', rows: [
-    { key: 'ava', name: 'AI Voice Agency', clicks: 12, impressions: 712, ctr: '1.69%', pages: 54, share: '16.67% of clicks', top: '/live · /ground-transportation · /overview' },
-    { key: 'aic', name: 'AI Chauffeur', clicks: 17, impressions: 668, ctr: '2.54%', pages: 43, share: '34.69% of clicks', top: '/ · /integrations/limo-anywhere/ · /limo-dispatch-automation/' },
-    { key: 'ai100x', name: 'AI100X', clicks: null, impressions: null, ctr: '', pages: null, share: '', top: 'Not readable by the reporting login yet. Read it in Search Console.' }
-  ] },
   n8n: { budget: 10000, perDay: 181, asOf: 'Dec 16 2026', console: 'https://circulant.app.n8n.cloud/' },
   quick: [
     { key: 'retell', label: 'Retell', sub: 'Phone agents and call logs', url: 'https://dashboard.retellai.com/' },

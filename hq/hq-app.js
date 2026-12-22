@@ -272,6 +272,19 @@
     ]);
     return d;
   }
+  /* AI search numbers: one card per source, one block per site. A figure shows only with the day it was read and its date range.
+     A read that found no data says so in r.none. A row with no read says why in r.why. */
+  function aiCard(src) {
+    return h("div", { class: "card" }, [h("h3", { text: src.name, translate: "no" }), h("p", { class: "sub", text: "From " + src.source + ". A saved snapshot." })].concat((src.rows || []).map(function (r) {
+      var dated = r.read && r.range, ok = dated && !r.none && (r.figs || []).length && r.figs.every(function (f) { return typeof f[1] === "number" && isFinite(f[1]); });
+      return h("div", { class: "airow" }, [
+        h("div", { class: "rowhead" }, [h("b", { text: r.name, translate: "no" }), pill(ok ? "ok" : "", ok || (dated && r.none) ? "Read " + r.read : "Not read yet")]),
+        ok ? h("div", { class: "figs" }, r.figs.map(function (f) { return h("div", null, [h("span", { text: f[0] }), h("strong", { text: nfmt(f[1]) })]); })) : null,
+        h("p", { class: "sub", text: ok ? r.range + (r.note ? ". " + r.note : "") : dated && r.none ? r.range + ". " + r.none : r.why || "The numbers show here after the next read." }),
+        ok && r.top ? h("p", { class: "sub", text: (r.topName || "Top pages") + ": " + r.top }) : null
+      ]);
+    })));
+  }
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
@@ -295,6 +308,7 @@
         h("p", { class: "note", id: "pz-at", text: "" })
       ]),
       sec("Today", [h("div", { class: "stats", id: "pz-stats" }), h("p", { class: "note", id: "pz-stats-note", text: "" })]),
+      (CFG.aiSearch || []).length ? sec("AI search numbers", [h("div", { class: "grid cols", id: "pz-ai" }, CFG.aiSearch.map(aiCard))]) : null,
       sec("Systems", [h("div", { class: "grid cols", id: "pz-sys" })]),
       sec("Quick links", [h("div", { class: "grid cols3" }, q)])
     ]));
@@ -339,13 +353,6 @@
         h("p", { class: "sub", text: "Estimate: about " + nfmt(n.perDay) + " runs a day, from the " + n.asOf + " audit." }),
         n.console ? ext(h("a", { class: "btn btn-sm", href: n.console, text: "Open n8n" })) : null
       ]));
-      var ab = CFG.aiBaseline;
-      if (ab && ab.rows) sys.appendChild(h("div", { class: "card" }, [
-        h("div", { class: "rowhead" }, [h("h3", { text: "AI search baseline" }), pill("ok", ab.asOf)]),
-        h("p", { class: "sub", text: "Google AI Overviews and AI Mode · " + ab.range })
-      ].concat(ab.rows.map(function (r) {
-        return h("p", { class: "sub", text: r.name + ": " + (r.clicks == null ? r.top : nfmt(r.clicks) + " clicks · " + nfmt(r.impressions) + " views · " + r.ctr + " · " + r.share + " · top " + r.top) });
-      })).concat([h("p", { class: "sub", text: "Snapshot, read only." })])));
     }).catch(function () { if (rb) rb.textContent = "Refresh"; var s = $("pz-sites"); if (s && !s.querySelector(".card")) { s.textContent = ""; s.appendChild(h("p", { class: "skel", text: "No connection. Tap Refresh." })); } });
   }
 
