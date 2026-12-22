@@ -179,6 +179,15 @@ def advertisers(text):
             out.append(m.group(1))
     return out
 
+def node_env():
+    """The browser script runs from a temporary folder, so it is told where playwright may live: here, this repo, or the global folder."""
+    spots = [os.environ.get('NODE_PATH', ''), os.path.join(os.getcwd(), 'node_modules'), os.path.join(REPO, 'node_modules')]
+    npm = shutil.which('npm')
+    if npm:
+        got = subprocess.run([npm, 'root', '-g'], capture_output=True, text=True, check=False)
+        spots.append(got.stdout.strip())
+    return dict(os.environ, NODE_PATH=os.pathsep.join(x for x in spots if x))
+
 def check_ads(domains, workdir, folder):
     """Reads the public ad library page for each website, slowly and one at a time. Told to slow down, it waits
     2 minutes and tries once more, then stops. Pages read today are kept in --out, so a second run asks only for the rest."""
@@ -193,7 +202,9 @@ def check_ads(domains, workdir, folder):
     with open(inp, 'w') as f:
         json.dump([[d, ADS_URL.format(d=urllib.parse.quote(d))] for d in left], f)
     try:
-        subprocess.run(['node', js, inp, out], check=False, timeout=60 * len(left) + 300)
+        done = subprocess.run(['node', js, inp, out], check=False, timeout=60 * len(left) + 300, env=node_env())
+        if done.returncode:
+            print('The ad library step stopped early (code %d). If the browser package is missing, run it where playwright is installed.' % done.returncode)
     finally:
         new = load_json(out)
         stopped = new.pop('_stopped', None)

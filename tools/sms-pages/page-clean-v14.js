@@ -42,7 +42,7 @@ const DIR = '(?:(?:N|S|E|W|NE|NW|SE|SW|North|South|East|West)\\.?\\s+)?', NAMED 
 const NW = '(?:[Zz]ero|[Oo]h|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|[Ee]leven|[Tt]welve|[A-Za-z]{3,5}teen|[Tt]wenty|[Tt]hirty|[Ff]orty|[Ff]ifty|[Ss]ixty|[Ss]eventy|[Ee]ighty|[Nn]inety|[Hh]undred|[Tt]housand)';
 const HOUSE = new RegExp('(?<![\\d$.,:/-])\\d{1,6}[A-Za-z]?(?=\\s+(?:' + NAMED + '|' + ROUTE + '))', 'g'), HOUSEWORDS = new RegExp('\\b' + NW + '(?:[\\s-]+' + NW + '){1,6}(?=\\s+(?:' + NAMED + '|' + ROUTE + '))', 'g');
 const noHouse = (t) => t.replace(HOUSE, '•••').replace(HOUSEWORDS, '•••');
-const hide = (t, whole) => { const v = mask(String(t == null ? '' : t).replace(TAGS, ' ')); return whole ? v : noHouse(v); };
+const hide = (t, whole) => { const v = mask(String(t == null ? '' : t).replace(TAGS, ' ')); return whole === true ? v : noHouse(v); };   // only a plain true keeps the number, never a list position
 const mask = (t) => t
   .replace(MAILS, (m) => m.slice(0, Math.min(2, m.indexOf('@'))) + '•••@' + m.slice(m.indexOf('@') + 1))
   .replace(MAILWORDS, '(email hidden)')
@@ -167,7 +167,7 @@ const read = (full) => {
   if (!D.caller_business_name && field(tj.company)) D.caller_business_name = field(tj.company);
   const mv = pick('recommended_3_moves');
   if (Array.isArray(mv)) { const L = mv.map((m) => m && typeof m === 'object' ? { title: field(m.title), detail: field(m.detail || m.text) } : field(m)).filter((m) => m && (typeof m === 'string' || m.title)); if (L.length) D.recommended_3_moves = L; }
-  else if (typeof mv === 'string') { const t = mv.split(/\r?\n/).map(field).filter(Boolean).join('\n'); if (t) D.recommended_3_moves = t; }
+  else if (typeof mv === 'string') { const t = mv.split(/\r?\n/).map((x) => field(x)).filter(Boolean).join('\n'); if (t) D.recommended_3_moves = t; }
   // the second bubble: a booking, then a quote, then the after-call record, then what the agent covered, then the call's length
   const lead = CORE.facts(BRAND, D).lead, room = 11 - (lead ? Math.ceil(lead.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length / 3) : 0) - (rows.length > 1 ? 1 : 0);
   const said = sayDid(summary.happened, agentName), money = D.total || '', pax = D.pax, car = D.car; delete summary.happened; delete D.pax; delete D.car;
