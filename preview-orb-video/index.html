@@ -15,7 +15,7 @@
 .ov .films{display:grid;gap:28px;margin-top:32px;align-items:start}
 @media (min-width:1024px){.ov .films{grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:40px}}
 .ov .box{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#0A0A0F;border:1px solid var(--rule)}
-.ov .box video,.ov .box img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.ov .box img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .ov .r169{aspect-ratio:16/9}
 .ov .r916{aspect-ratio:9/16;max-width:300px}
 .ov .r11{aspect-ratio:1/1}
@@ -31,7 +31,6 @@
 .ov .acts{display:grid;gap:12px;margin-top:16px}
 @media (min-width:600px){.ov .acts{grid-template-columns:auto auto;justify-content:start}}
 .ov h2{font-size:clamp(24px,2.6vw,34px)}
-@media (prefers-reduced-motion:reduce){.ov video[data-loop]{display:none}}
 </style>
 </head>
 <body class="t27 ov">
@@ -44,11 +43,11 @@
 <p class="lead">A 45-second film. AVA backs up your team on missed calls, overflow, nights and weekends. It books the job and texts you the details.</p>
 <div class="films">
 <figure>
-<div class="box r169"><video src="/assets/video/orb/ava-orb-film-45s-16x9-voiced.mp4" poster="/assets/video/orb/ava-orb-film-45s-16x9-poster.jpg" controls playsinline preload="metadata" aria-label="45-second film: AVA answers a call, checks the service area, books the job and texts the owner"></video></div>
-<figcaption class="cap"><b>Website film · 45 seconds · 16:9.</b> Tap play for sound.</figcaption>
+<div class="box r169"><img src="/assets/video/orb/ava-orb-film-45s-16x9-poster.jpg" alt="Opening picture of the 45-second AVA film" width="1280" height="720"></div>
+<figcaption class="cap"><b>Website film · 45 seconds · 16:9.</b></figcaption>
 </figure>
 <figure>
-<div class="box r916"><video src="/assets/video/orb/ava-orb-film-22s-9x16-voiced.mp4" poster="/assets/video/orb/ava-orb-film-22s-9x16-poster.jpg" controls playsinline preload="metadata" aria-label="22-second vertical cut of the AVA film"></video></div>
+<div class="box r916"><img src="/assets/video/orb/ava-orb-film-22s-9x16-poster.jpg" alt="Opening picture of the 22-second AVA phone cut" width="720" height="1280"></div>
 <figcaption class="cap"><b>Phone cut · 22 seconds · 9:16.</b> For Reels, Shorts and TikTok.</figcaption>
 </figure>
 </div>
@@ -56,19 +55,13 @@
 <section class="band b-white" aria-labelledby="h2l"><div class="wrap">
 <p class="eye">3-second web loops</p>
 <h2 id="h2l">Four loops for the website</h2>
-<p class="lead">Silent, short and light. Each one plays on repeat in place of a still picture.</p>
+<p class="lead">Short and light. One picture from each loop.</p>
 <div class="loops">
-<figure><div class="box r11"><img src="/assets/video/orb/loop-orb-idle-poster.jpg" alt="" width="720" height="720"><video data-loop autoplay muted loop playsinline preload="metadata" poster="/assets/video/orb/loop-orb-idle-poster.jpg" aria-label="AVA orb at rest, breathing"><source src="/assets/video/orb/loop-orb-idle.mp4" type="video/mp4"><source src="/assets/video/orb/loop-orb-idle.webm" type="video/webm"></video></div><figcaption class="cap"><b>AVA at rest.</b> Ready for the next call.</figcaption></figure>
-<figure><div class="box r11"><img src="/assets/video/orb/loop-call-booked-poster.jpg" alt="" width="760" height="760"><video data-loop autoplay muted loop playsinline preload="metadata" poster="/assets/video/orb/loop-call-booked-poster.jpg" aria-label="Call comes in. Your hours and prices, your company brain and your answers light up. Then booked and the text is sent."><source src="/assets/video/orb/loop-call-booked.mp4" type="video/mp4"><source src="/assets/video/orb/loop-call-booked.webm" type="video/webm"></video></div><figcaption class="cap"><b>Call comes in, booked.</b> The job goes on your calendar.</figcaption></figure>
-<figure><div class="box r11"><img src="/assets/video/orb/loop-live-transfer-poster.jpg" alt="" width="760" height="760"><video data-loop autoplay muted loop playsinline preload="metadata" poster="/assets/video/orb/loop-live-transfer-poster.jpg" aria-label="Live Transfer: a short hold, a 10-second heads-up for your team, then the call connects."><source src="/assets/video/orb/loop-live-transfer.mp4" type="video/mp4"><source src="/assets/video/orb/loop-live-transfer.webm" type="video/webm"></video></div><figcaption class="cap"><b>Live Transfer.</b> A short hold, a 10-second heads-up, then connect.</figcaption></figure>
-<figure><div class="box r43"><img src="/assets/video/orb/loop-tools-orbit-poster.jpg" alt="" width="960" height="720"><video data-loop autoplay muted loop playsinline preload="metadata" poster="/assets/video/orb/loop-tools-orbit-poster.jpg" aria-label="The tools you already use circle into AVA"><source src="/assets/video/orb/loop-tools-orbit.mp4" type="video/mp4"><source src="/assets/video/orb/loop-tools-orbit.webm" type="video/webm"></video></div><figcaption class="cap"><b>Your tools.</b> Works with the tools you already use.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/loop-orb-idle-poster.jpg" alt="AVA orb at rest, breathing" width="720" height="720"></div><figcaption class="cap"><b>AVA at rest.</b> Ready for the next call.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/loop-call-booked-poster.jpg" alt="Call comes in. Your hours and prices, your company brain and your answers light up. Then booked and the text is sent." width="760" height="760"></div><figcaption class="cap"><b>Call comes in, booked.</b> The job goes on your calendar.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/loop-live-transfer-poster.jpg" alt="Live Transfer: a short hold, a 10-second heads-up for your team, then the call connects." width="760" height="760"></div><figcaption class="cap"><b>Live Transfer.</b> A short hold, a 10-second heads-up, then connect.</figcaption></figure>
+<figure><div class="box r43"><img src="/assets/video/orb/loop-tools-orbit-poster.jpg" alt="The tools you already use circle into AVA" width="960" height="720"></div><figcaption class="cap"><b>Your tools.</b> Works with the tools you already use.</figcaption></figure>
 </div>
-<script>
-(function(){
-  if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  [].forEach.call(document.querySelectorAll('video[data-loop]'), function(v){ v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} });
-})();
-</script>
 <div class="price" aria-label="Price"><b>$497/month + talk time</b><span>Month to month · Keep your existing phone number · Setup scoped on your call</span></div>
 <div class="acts"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_hero">Call AVA Live — 414-240-8930</a><a class="btn sec" href="/book?brand=ava" data-event="book_click_hero">Book My AVA Discovery Call</a></div>
 </div></section>
@@ -77,17 +70,17 @@
 <h2 id="h-aic">AI Chauffeur films and loops</h2>
 <div class="films">
 <figure>
-<div class="box r169"><video src="/assets/video/orb/aic-orb-film-45s-16x9.mp4" poster="/assets/video/orb/aic-orb-film-45s-16x9-poster.jpg" controls playsinline preload="none" aria-label="45-second AI Chauffeur film"></video></div>
-<figcaption class="cap"><b>Website film · 45 seconds · 16:9.</b> Tap play for sound.</figcaption>
+<div class="box r169"><img src="/assets/video/orb/aic-orb-film-45s-16x9-poster.jpg" alt="Opening picture of the 45-second AI Chauffeur film" width="1280" height="720"></div>
+<figcaption class="cap"><b>Website film · 45 seconds · 16:9.</b></figcaption>
 </figure>
 <figure>
-<div class="box r916"><video src="/assets/video/orb/aic-orb-film-20s-9x16.mp4" poster="/assets/video/orb/aic-orb-film-20s-9x16-poster.jpg" controls playsinline preload="none" aria-label="20-second vertical cut of the AI Chauffeur film"></video></div>
+<div class="box r916"><img src="/assets/video/orb/aic-orb-film-20s-9x16-poster.jpg" alt="Opening picture of the 20-second AI Chauffeur phone cut" width="720" height="1280"></div>
 <figcaption class="cap"><b>Phone cut · 20 seconds · 9:16.</b> For Reels, Shorts and TikTok.</figcaption>
 </figure>
 </div>
 <div class="loops">
-<figure><div class="box r11"><img src="/assets/video/orb/aic-loop-orb-idle-poster.jpg" alt="" width="720" height="720"><video data-loop autoplay muted loop playsinline preload="none" poster="/assets/video/orb/aic-loop-orb-idle-poster.jpg" aria-label="AI Chauffeur compass orb at rest"><source src="/assets/video/orb/aic-loop-orb-idle.mp4" type="video/mp4"><source src="/assets/video/orb/aic-loop-orb-idle.webm" type="video/webm"></video></div><figcaption class="cap"><b>AI Chauffeur orb at rest.</b> Ready for the next call.</figcaption></figure>
-<figure><div class="box r11"><img src="/assets/video/orb/aic-loop-live-transfer-poster.jpg" alt="" width="760" height="760"><video data-loop autoplay muted loop playsinline preload="none" poster="/assets/video/orb/aic-loop-live-transfer-poster.jpg" aria-label="Live Transfer: a short hold, a 10-second heads-up for your team, then the call connects."><source src="/assets/video/orb/aic-loop-live-transfer.mp4" type="video/mp4"><source src="/assets/video/orb/aic-loop-live-transfer.webm" type="video/webm"></video></div><figcaption class="cap"><b>Live Transfer.</b> A short hold, a 10-second heads-up, then connect.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/aic-loop-orb-idle-poster.jpg" alt="AI Chauffeur compass orb at rest" width="720" height="720"></div><figcaption class="cap"><b>AI Chauffeur orb at rest.</b> Ready for the next call.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/aic-loop-live-transfer-poster.jpg" alt="Live Transfer: a short hold, a 10-second heads-up for your team, then the call connects." width="760" height="760"></div><figcaption class="cap"><b>Live Transfer.</b> A short hold, a 10-second heads-up, then connect.</figcaption></figure>
 </div>
 </div></section>
 <section class="band b-white" aria-labelledby="h-ai100x"><div class="wrap">
@@ -95,17 +88,17 @@
 <h2 id="h-ai100x">AI100X films and loops</h2>
 <div class="films">
 <figure>
-<div class="box r169"><video src="/assets/video/orb/ai100x-orb-film-45s-16x9.mp4" poster="/assets/video/orb/ai100x-orb-film-45s-16x9-poster.jpg" controls playsinline preload="none" aria-label="45-second AI100X film"></video></div>
-<figcaption class="cap"><b>Website film · 45 seconds · 16:9.</b> Tap play for sound.</figcaption>
+<div class="box r169"><img src="/assets/video/orb/ai100x-orb-film-45s-16x9-poster.jpg" alt="Opening picture of the 45-second AI100X film" width="1280" height="720"></div>
+<figcaption class="cap"><b>Website film · 45 seconds · 16:9.</b></figcaption>
 </figure>
 <figure>
-<div class="box r916"><video src="/assets/video/orb/ai100x-orb-film-20s-9x16.mp4" poster="/assets/video/orb/ai100x-orb-film-20s-9x16-poster.jpg" controls playsinline preload="none" aria-label="20-second vertical cut of the AI100X film"></video></div>
+<div class="box r916"><img src="/assets/video/orb/ai100x-orb-film-20s-9x16-poster.jpg" alt="Opening picture of the 20-second AI100X phone cut" width="720" height="1280"></div>
 <figcaption class="cap"><b>Phone cut · 20 seconds · 9:16.</b> For Reels, Shorts and TikTok.</figcaption>
 </figure>
 </div>
 <div class="loops">
-<figure><div class="box r11"><img src="/assets/video/orb/ai100x-loop-orb-idle-poster.jpg" alt="" width="720" height="720"><video data-loop autoplay muted loop playsinline preload="none" poster="/assets/video/orb/ai100x-loop-orb-idle-poster.jpg" aria-label="AI100X switchboard orb at rest"><source src="/assets/video/orb/ai100x-loop-orb-idle.mp4" type="video/mp4"><source src="/assets/video/orb/ai100x-loop-orb-idle.webm" type="video/webm"></video></div><figcaption class="cap"><b>AI100X orb at rest.</b> Ready for the next call.</figcaption></figure>
-<figure><div class="box r11"><img src="/assets/video/orb/ai100x-loop-live-transfer-poster.jpg" alt="" width="760" height="760"><video data-loop autoplay muted loop playsinline preload="none" poster="/assets/video/orb/ai100x-loop-live-transfer-poster.jpg" aria-label="Live Transfer: a short hold, a 10-second heads-up for your team, then the call connects."><source src="/assets/video/orb/ai100x-loop-live-transfer.mp4" type="video/mp4"><source src="/assets/video/orb/ai100x-loop-live-transfer.webm" type="video/webm"></video></div><figcaption class="cap"><b>Live Transfer.</b> A short hold, a 10-second heads-up, then connect.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/ai100x-loop-orb-idle-poster.jpg" alt="AI100X switchboard orb at rest" width="720" height="720"></div><figcaption class="cap"><b>AI100X orb at rest.</b> Ready for the next call.</figcaption></figure>
+<figure><div class="box r11"><img src="/assets/video/orb/ai100x-loop-live-transfer-poster.jpg" alt="Live Transfer: a short hold, a 10-second heads-up for your team, then the call connects." width="760" height="760"></div><figcaption class="cap"><b>Live Transfer.</b> A short hold, a 10-second heads-up, then connect.</figcaption></figure>
 </div>
 </div></section>
 </main>
