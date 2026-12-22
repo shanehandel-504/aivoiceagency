@@ -709,6 +709,7 @@
   /* ---------- Warm deals (Closer deals v1, Dec 21 2026) ----------
      Everything on the cards comes from the server after the passcode and lives only on this screen. Read again on every open and
      on every return to the app. Plain text only: copy, or a mailto: link. Nothing here sends. */
+  function clock() { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
   function dealsCard() {
     var demo = false, paints = [], asked = 0, last = "", at = "", list = h("div", { class: "grid cols" }, [h("p", { class: "skel", text: "Loading…" })]);
     var held = h("button", { type: "button", "aria-pressed": "true", text: "Demo line held" }), inn = h("button", { type: "button", "aria-pressed": "false", text: "Demo line in" });
@@ -742,7 +743,6 @@
       (d.notes || []).forEach(function (n) { kids.push(h("p", { class: "sub", text: n })); });
       return h("article", { class: "card cd" }, kids);
     }
-    function clock() { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
     function one(d) {
       var mark = paints.length;
       try { return card(d); } catch (e) { paints.length = mark; return h("article", { class: "card" }, [h("p", { text: "One deal did not load. Use the launchpad file for it." })]); }
@@ -771,31 +771,50 @@
     return h("div", { class: "wrap cd-wrap" }, [box]);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && current === "closer" && RENDER.closerWake) RENDER.closerWake(); });
-  /* Day-1 cashier + Scope of Work v3 (BOX-018). The words and the status come from /api/hq; the form and the print page are hq-sow.js. Nothing typed is saved or sent. */
+  /* Day-1 cashier + Scope of Work v3 (BOX-018, BOX-023). The words and the status come from /api/hq; the form and the print page are
+     hq-sow.js. Read again on every open, on every return to the app and on Refresh status. A re-read repaints the status and the floors
+     only: the form and what is typed in it stay. Nothing typed is saved or sent. */
   function cashierCard() {
+    var asked = 0, seen = "", words = "", at = "", opt = { floors: null, copy: copyText, say: toast };
     var cash = h("div", { class: "grid cols", id: "cashier" }, [h("p", { class: "skel", text: "Loading…" })]), form = h("div", { class: "card sow", id: "scope-v3" }, [h("p", { class: "skel", text: "Loading…" })]);
+    var stamp = h("p", { class: "sub", role: "status" }), again = h("button", { type: "button", class: "btn cs-again", text: "Refresh status", onclick: function () { stamp.textContent = "Checking…"; load(); } });
     function steps(l) {
       return h("div", { class: "card cs-list" }, [h("h3", { text: l.t }), h("ol", null, (l.steps || []).map(function (x) { return h("li", { text: x }); }))]
         .concat((l.links || []).length ? [h("div", { class: "cd-more" }, l.links.map(function (a) { return ext(h("a", { class: "btn", href: a[1], text: a[0] })); }))] : []));
     }
-    function load() {
-      api("closer-scope").then(function (x) {
-        if (x.status !== 200 || !x.j.ok) return down(x.status === 401 ? "Lock, then enter your passcode again to see this." : "This did not load. Try again.");
-        var s = x.j.status; cash.textContent = ""; form.textContent = "";
-        if (s) {
-          cash.appendChild(h("div", { class: "card cs-top" }, [h("div", { class: "rowhead" }, [h("h3", { text: s.title }), h("span", { class: "pill " + s.s }, [h("i"), s.label])]), h("p", { text: s.lead })].concat(s.rows.map(function (r) {
-            return h("div", { class: "cs-row " + r.s }, [h("i", { "aria-hidden": "true" }), h("div", null, [h("b", { text: r.t }), h("p", { class: "sub", text: r.d })])]); }), [h("p", { class: "sub", text: "Checked " + s.asOf + "." })])));
-          cash.appendChild(h("div", { class: "grid" }, (s.lists || []).map(steps)));
-        } else cash.appendChild(h("div", { class: "card" }, [h("p", { text: "The cashier status did not load. The Scope of Work below still works." })]));
-        window.SOW.mount(form, x.j.sow, { floors: x.j.floors, copy: copyText, say: toast });
-      }, function () { down("No connection. Try again."); });
+    function draw(s) {
+      cash.textContent = "";
+      cash.appendChild(h("div", { class: "card cs-top" }, [h("div", { class: "rowhead" }, [h("h3", { text: s.title }), h("span", { class: "pill " + s.s }, [h("i"), s.label])]), h("p", { text: s.lead })].concat(s.rows.map(function (r) {
+        return h("div", { class: "cs-row " + r.s }, [h("i", { "aria-hidden": "true" }), h("div", null, [h("b", { text: r.t }), h("p", { class: "sub", text: r.d })])]); }), [h("p", { class: "sub", text: "Checked " + s.asOf + "." })])));
+      cash.appendChild(h("div", { class: "grid" }, (s.lists || []).map(steps)));
     }
+    function typed() { return Array.prototype.some.call(form.querySelectorAll("input,select"), function (i) { return i.type === "checkbox" ? i.checked : i.tagName === "SELECT" ? i.selectedIndex > 0 : !!i.value; }); }
+    function old(msg) { stamp.textContent = msg + (seen ? " This is from " + at + "." : ""); }
+    function load() {
+      var n = ++asked;
+      api("closer-scope").then(function (x) {
+        if (n !== asked) return;
+        if (x.status !== 200 || !x.j.ok) return down(x.status === 401 ? "Lock, then enter your passcode again to see this." : "This did not load. Try again.");
+        var s = x.j.status, now = JSON.stringify(s), w = JSON.stringify(x.j.sow), first = form.querySelector("input"), keep = words && w !== words && typed();
+        if (x.j.floors) opt.floors = x.j.floors;
+        if (!words || (w !== words && !keep)) { form.textContent = ""; window.SOW.mount(form, x.j.sow, opt); words = w; }
+        else if (first) first.dispatchEvent(new Event("input"));   /* same words: the form re-checks the typed rate against the fresh floors */
+        if (s) { if (now !== seen) { draw(s); seen = now; } at = clock(); stamp.textContent = "Refreshed " + at + "."; }
+        else if (seen) old("The status did not load.");
+        else { stamp.textContent = ""; cash.textContent = ""; cash.appendChild(h("div", { class: "card" }, [h("p", { text: "The cashier status did not load. The Scope of Work below still works." })])); }
+        if (keep) stamp.textContent += " The Scope of Work has new words. Tap Clear in the form, then Refresh status.";
+      }, function () { if (n === asked) down("No connection. Try again."); });
+    }
+    /* a failed read never wipes a good card or the form */
     function down(msg) {
-      cash.textContent = ""; form.textContent = "";
+      if (words) return old(msg);
+      stamp.textContent = ""; cash.textContent = ""; form.textContent = "";
       cash.appendChild(h("div", { class: "card" }, [h("p", { text: msg }), h("button", { type: "button", class: "btn", text: "Try again", onclick: load })]));
     }
+    var deals = RENDER.closerWake;
+    RENDER.closerWake = function () { if (deals) deals(); load(); };
     load();
-    return h("div", { class: "wrap cd-wrap" }, [sec("Day-1 cashier", [cash]), sec("Scope of Work v3 · one page", [form], "Fill in the blanks, print one page, sign it, then take the card. What you type here is not saved.")]);
+    return h("div", { class: "wrap cd-wrap" }, [sec("Day-1 cashier", [h("div", { class: "cs-bar" }, [stamp, again]), cash]), sec("Scope of Work v3 · one page", [form], "Fill in the blanks, print one page, sign it, then take the card. What you type here is not saved.")]);
   }
   RENDER.closer = function (v) {
     var outBox = h("div", { class: "grid" }, [h("p", { class: "skel", text: "Loading…" })]), flowBox = h("div", { class: "grid" });
