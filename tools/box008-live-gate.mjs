@@ -247,7 +247,8 @@ async function closerPass(browser, w, h, pg) {
       else { ok(`${T} bar says book`, sb.text === 'Book Your 20-Minute Discovery Call', sb.text); ok(`${T} book link carries brand`, /\/book\/?\?brand=(ava|aic|ai100x)/.test(sb.href), sb.href); }
       const pills = await p.$$('.tm-pills button[aria-controls]'); let opened = 0, maxSW = 0;
       for (const pl of pills) { await pl.scrollIntoViewIfNeeded(); await pl.click(); await p.waitForTimeout(200); const r = await p.evaluate(id => { const dr = document.getElementById(id); return { open: !dr.hidden, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth, len: dr.innerText.trim().length }; }, await pl.getAttribute('aria-controls')); if (r.open && r.len > 40) opened++; maxSW = Math.max(maxSW, r.sw); }
-      ok(`${T} transcript and connects drawers open`, opened === 2 && pills.length === 2, `${opened}/${pills.length}`); ok(`${T} no sideways scroll with drawers open`, maxSW <= 0);
+      const wantPills = /trip/.test(pg.label) ? 3 : 2;   // the trip page also has See Trip Details
+      ok(`${T} transcript, connects and trip details drawers open`, opened === wantPills && pills.length === wantPills, `${opened}/${pills.length}`); ok(`${T} no sideways scroll with drawers open`, maxSW <= 0);
       ok(`${T} 0 console errors`, st.errs.length === 0, st.errs.slice(0, 3).join(' ; ')); ok(`${T} 0 failed files`, st.bad.length === 0, st.bad.slice(0, 3).join(' ; '));
     } catch (e) { ok(`${T} ran to the end`, false, String(e).slice(0, 200)); }
     await ctx.close();
