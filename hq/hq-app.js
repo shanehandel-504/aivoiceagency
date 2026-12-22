@@ -691,9 +691,9 @@
       if (btn) { var t = doc.getElementById(btn.getAttribute("data-oq")); if (t) cap = String(t.textContent || "").trim(); }
       if (!cap) { var c2 = box.querySelector("[data-caption]"); if (c2) cap = c2.getAttribute("data-caption") || txt(c2); }
       var st = box.hasAttribute("data-staged") || !!box.querySelector("[data-staged]") || /staged in ghl drafts/i.test(box.textContent || "");
-      out.push({ src: src, file: file, title: b ? txt(b) : file, sub: s ? txt(s) : "", cap: cap, staged: st });
+      out.push({ src: src, file: file, title: b ? txt(b) : file, sub: s ? txt(s) : "", cap: cap, staged: st, draft: box.hasAttribute("data-draft") });
     });
-    var rank = function (v) { return /^loop-/i.test(v.file) ? 0 : /2026-12-16/.test(v.file) ? 1 : 2; };
+    var rank = function (v) { return v.draft ? -1 : /^loop-/i.test(v.file) ? 0 : /2026-12-16/.test(v.file) ? 1 : 2; };
     return out.map(function (v, i) { v.i = i; return v; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
   }
   RENDER.videos = function (v) {
@@ -735,7 +735,7 @@
         var vid = h("video", { playsinline: true, "webkit-playsinline": true, loop: true, preload: "metadata", "aria-label": item.title });
         vid.muted = true;
         var art = h("article", { class: "slide" });
-        var staged = item.staged || rx(CFG.staged, item.file);
+        var staged = !item.draft && (item.staged || rx(CFG.staged, item.file));
         var sb = h("button", { type: "button", class: "btn", "aria-pressed": "false", text: "Sound off" });
         sb.addEventListener("click", function () { setSound(!sound); if (sound && active === i) play(i); });
         soundBtns.push(sb);
@@ -745,14 +745,14 @@
         vid.addEventListener("pause", function () { art.classList.remove("playing"); });
         art.appendChild(h("div", { class: "slide-stage" }, [vid, tap, h("div", { class: "playmark" }, [(function () { var s = svg(PLAY, 30); s.firstChild.setAttribute("fill", "currentColor"); return s; })()])]));
         art.appendChild(h("div", { class: "slide-meta" }, [
-          h("div", { class: "slide-row" }, [h("h3", { text: item.title }), staged ? pill("ok", "Staged in GHL Drafts") : pill("", /^loop-/i.test(item.file) ? "New loop cut" : "Archive")]),
+          h("div", { class: "slide-row" }, [h("h3", { text: item.title }), item.draft ? pill("warn", "Draft · not posted") : staged ? pill("ok", "Staged in GHL Drafts") : pill("", /^loop-/i.test(item.file) ? "New loop cut" : "Archive")]),
           h("p", { class: "sub", text: (item.sub ? item.sub + " · " : "") + (i + 1) + " of " + list.length }),
-          h("div", { class: "slide-btns" }, [copyBtn("Copy Ad Caption", function () { return captionFor(item); }, "btn-pri"), sb])
+          h("div", { class: "slide-btns" }, [item.draft && !item.cap ? null : copyBtn("Copy Ad Caption", function () { return captionFor(item); }, "btn-pri"), sb])
         ]));
         reel.appendChild(art); slides.push({ el: art, vid: vid, item: item });
         var thumb = h("video", { muted: true, playsinline: true, preload: "none", tabindex: "-1", "aria-hidden": "true", "data-src": item.src + "#t=0.5" });
         thumb.muted = true;
-        var cell = h("button", { type: "button", class: "vcell" }, [thumb, h("span", { text: item.title }), h("small", { text: staged ? "Staged in GHL Drafts" : (/^loop-/i.test(item.file) ? "New loop cut" : "Archive") })]);
+        var cell = h("button", { type: "button", class: "vcell" }, [thumb, h("span", { text: item.title }), h("small", { text: item.draft ? "Draft · not posted" : staged ? "Staged in GHL Drafts" : (/^loop-/i.test(item.file) ? "New loop cut" : "Archive") })]);
         cell.addEventListener("click", function () { mode("reel"); art.scrollIntoView({ block: "start" }); activate(i); });
         grid.appendChild(cell); cells.push(cell);
       });
