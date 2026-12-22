@@ -279,6 +279,7 @@ PAGES = [
     dict(f='plumber-answering-service/index.html',         kind='circulant', trail=V+[('Plumber Answering Service', None)]),
     dict(f='hvac-answering-service/index.html',            kind='circulant', trail=V+[('HVAC Answering Service', None)]),
     dict(f='electrician-answering-service/index.html',     kind='circulant', trail=V+[('Electrician Answering Service', None)]),
+    dict(f='roofing-answering-service/index.html',         kind='circulant', trail=V+[('Roofing Answering Service', None)]),
     dict(f='24-hour-answering-service/index.html',         kind='circulant', trail=V+[('24-Hour Answering Service', None)]),
     dict(f='blog/index.html',                              kind='circulant', trail=[('Insights', None)]),
     dict(f='blog/what-happens-when-you-call-ava/index.html', kind='circulant', trail=[('Insights', '/blog'), ('What happens when you call AVA', None)]),
@@ -308,9 +309,9 @@ PAGES = [
     dict(f='tools/storm-weather-call-surge-readiness/index.html', kind='home2027', trail=None),
 ]
 # RUN 3 TRADE PAGES (Oct 31): a city-trade page whose trade has a national page links its
-# trade crumb up to it. Dental and roofing have no national page and stay unlinked.
+# trade crumb up to it. Dental has no national page and stays unlinked.
 NATIONAL = {'hvac': '/hvac-answering-service', 'plumbing': '/plumber-answering-service',
-            'electrical': '/electrician-answering-service'}
+            'electrical': '/electrician-answering-service', 'roofing': '/roofing-answering-service'}
 for city, hub in [('milwaukee', '/milwaukee'), ('madison', '/madison'), ('west-bend', '/west-bend'),
                   ('green-bay', '/green-bay'), ('waukesha', '/waukesha')]:
     cname = city.replace('-', ' ').title()
