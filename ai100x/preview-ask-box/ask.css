@@ -1,0 +1,26 @@
+/* ask-screen-2027.css · one white, one-phone-screen band with one Ask box (Dec 22 2026 preview).
+   Loads after clean-2027.css and uses its band, chip and type rules. Sits between the price band and the footer.
+   Body words measure 7:1 or better on white. The input edge and the chip edges are 2px and measure 3:1 or better. */
+.cb.t-white{--bg:#FFFFFF;--ink:#14161C;--quiet:#4A5262;--edge:#0A0A0F;--card:#FFFFFF;--tuck:#F2F4F8;--mark:#B42318;--focus:#1D4ED8;--cut:#6A7994}
+[data-brand=aic] .cb.t-white{--ink:#0A0D12;--quiet:#45413A;--edge:#0A0D12;--tuck:#F6F1E6;--mark:#0A0D12;--focus:#0A0D12;--cut:#C9933B}
+[data-brand=ai100x] .cb.t-white{--ink:#0B1020;--quiet:#46506A;--edge:#081226;--tuck:#E9EFF9;--mark:#0043D1;--focus:#0043D1;--cut:#2A6DFF}
+/* one full phone screen tall. The box sits a little above the middle and stays put when an answer opens under it. */
+.cb.ask{min-height:100vh;min-height:100svh;padding:26vh 0 48px;padding-top:26svh}
+.ask .wrap{width:min(100% - 40px,720px);display:grid;gap:18px}
+.ask h2{text-align:center}
+.askc{border:2px solid var(--edge);border-radius:30px;background:var(--card);padding:6px}
+.askc:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.askb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:0}
+.askb input{width:100%;min-width:0;min-height:52px;border:0;border-radius:24px;background:transparent;color:var(--ink);font:inherit;font-size:18px;line-height:1.3;padding:10px 6px 10px 16px;-webkit-appearance:none;appearance:none}
+.askb input::placeholder{color:var(--quiet);opacity:1}
+.cl .askb input:focus-visible{outline:none}
+.askb-go{min-width:72px;min-height:52px;padding:10px 20px;border-radius:999px;border:2px solid var(--edge);background:var(--ink);color:var(--card);font-weight:700;font-size:17px;line-height:1.15}
+.cl .askb-go{color:var(--card)}
+.askb-go:active{transform:translateY(1px)}
+.ask-ans{border-top:2px solid var(--edge);margin:6px 10px 0;padding:14px 4px 12px;display:grid;gap:6px;text-align:left}
+.ask-ans .aq{font-size:15px;line-height:1.35;font-weight:700;color:var(--quiet)}
+.ask-ans .aa{font-size:17px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ask-chips .chip{max-width:100%;line-height:1.2;padding:8px 16px}
+@media (min-width:760px){.cb.ask{padding:30vh 0 76px;padding-top:30svh}.askb input{font-size:19px;padding-left:20px}}
+@media (prefers-reduced-motion:reduce){.askb-go:active{transform:none}}
