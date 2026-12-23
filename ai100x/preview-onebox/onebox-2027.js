@@ -11,7 +11,7 @@
 
   /* ---------- Pillar 4 · the call-flow map drawer ---------- */
   var TILES = { caller: 'Caller', ava: 'AVA Answers', question: 'Answers Questions', book: 'Books the Job',
-    calendar: 'Your Calendar', software: 'Your Software', text: 'Text Recap', live_transfer: 'Live Transfer',
+    calendar: 'Your Calendar', software: 'Formatted for your software', text: 'Text Recap', live_transfer: 'Live Transfer',
     department: 'Right Department', location: 'Location', voicemail: 'Takes a Message', team: 'Your Team' };
   var NS = 'http://www.w3.org/2000/svg', MAX = 24, seen = {}, last = null, sig = '';
   function lines(spec, draw) {
@@ -61,7 +61,6 @@
 
   /* ---------- the planner: words in, the same map out every time ---------- */
   var WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
-  var TOOLS = [[/service\s?titan/, 'ServiceTitan'], [/jobber/, 'Jobber'], [/house\s?call\s?pro/, 'Housecall Pro'], [/hubspot/, 'HubSpot'], [/salesforce/, 'Salesforce'], [/google calendar/, 'Google Calendar']];
   function read(text) {
     var t = String(text || '').toLowerCase(), st = { loc: 0 };
     var m = t.match(/(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:[a-z-]+\s+)?(?:locations?|stores?|shops?|branch(?:es)?|offices?|clinics?|sites?)\b/);
@@ -73,7 +72,6 @@
     st.dept = /departments?|billing|parts|dispatch|sales team|service team/.test(t);
     st.vm = /voice ?mail|message/.test(t);
     st.price = /\$|price|cost|497|talk time|how much|meter/.test(t);
-    TOOLS.forEach(function (x) { if (!st.sw && x[0].test(t)) st.sw = x[1]; });
     return st;
   }
   function plan(st) {
@@ -94,7 +92,7 @@
     if (st.urgent) { add(5, 'lt', 'live_transfer', 'Live Transfer'); E.push(['question', 'lt']); }
     if (st.vm) { add(5, 'vm', 'voicemail', 'Takes a Message'); E.push(['question', 'vm']); }
     add(6, 'calendar', 'calendar', 'Your Calendar'); E.push(['book', 'calendar']);
-    add(6, 'software', 'software', st.sw || 'Your Software'); E.push(['book', 'software']);
+    add(6, 'software', 'software', 'Formatted for your software'); E.push(['book', 'software']);
     var dept = st.dept || st.price;
     if (dept) { add(6, 'dept', 'department', st.price && !st.dept ? 'Specialist Agents' : 'Right Department'); E.push([st.urgent ? 'lt' : 'question', 'dept']); }
     add(7, 'text', 'text', st.price ? 'Report Every Month' : 'Text Recap to You'); E.push(['calendar', 'text'], ['software', 'text']);
@@ -113,7 +111,7 @@
     L.push(st.ad ? 'AVA calls back in about 5 seconds.' : 'AVA answers in your company name.');
     if (st.loc > 1) L.push('The call goes to the right one of your ' + st.loc + ' locations. Each keeps its own number.');
     L.push('AVA answers questions with your hours, your service area and your prices.');
-    L.push('AVA books the next open time on your calendar' + (st.sw ? ' and sends it to ' + st.sw + '.' : '.'));
+    L.push('AVA books the next open time on your calendar. The job is formatted for your software.');
     if (st.urgent) L.push('Urgent callers get a Live Transfer With a 10-Second Heads-Up to your team.');
     if (st.vm) L.push('AVA takes a message for your team.');
     if (st.price) L.push('One shared talk time meter runs every agent, like an electric meter.');
