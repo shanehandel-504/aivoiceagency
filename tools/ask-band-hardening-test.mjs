@@ -10,10 +10,11 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) pass++; else { fail++; } console.log((cond ? '  PASS ' : '  FAIL ') + name + (cond || extra === undefined ? '' : ' · got ' + JSON.stringify(extra))); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fresh = f => { const p = require.resolve(path.join(ROOT, f)); delete require.cache[p]; return require(p); };
-const KEYS = ['CHAT_AGENT_LIVE', 'RETELL_CHAT_API_KEY', 'RETELL_API_KEY', 'RETELL_CHAT_AGENT_ID_AVA', 'RETELL_CHAT_AGENT_VERSION_AVA', 'RETELL_CHAT_AGENT_ID_AIC', 'RETELL_CHAT_AGENT_VERSION_AIC',
+const KEYS = ['CHAT_AGENT_LIVE', 'ASK_CID_SECRET', 'RETELL_CHAT_API_KEY', 'RETELL_API_KEY', 'RETELL_CHAT_AGENT_ID_AVA', 'RETELL_CHAT_AGENT_VERSION_AVA', 'RETELL_CHAT_AGENT_ID_AIC', 'RETELL_CHAT_AGENT_VERSION_AIC',
   'ASK_LOG_LIVE', 'LOG_MODE', 'BLOB_READ_WRITE_TOKEN', 'ASK_SEARCH_LIVE', 'AIC_WEBCALL_LIVE', 'PROSPECT_WEBCALL_URL'];
 const clean = () => KEYS.forEach(k => delete process.env[k]);
 const TEST_KEY = 'test_only_' + 'k'.repeat(30);   // made up here; not a real key
+const CID_SECRET = 'test_only_cid_' + 's'.repeat(30);   // made up here; not a real secret
 const call = (handler, { method = 'POST', origin, referer, body, ip }) => new Promise(resolve => {
   const res = { statusCode: 200, setHeader() {}, end(s) { resolve({ code: res.statusCode, json: s ? JSON.parse(s) : null }); } };
   const headers = { 'x-forwarded-for': ip || ('10.9.' + Math.floor(Math.random() * 250) + '.' + Math.floor(Math.random() * 250)) };
@@ -67,7 +68,14 @@ console.log('\n3 · chat sessions: signed, pinned, one brand, dedicated key only
   process.env.CHAT_AGENT_LIVE = 'true'; process.env.RETELL_API_KEY = TEST_KEY; process.env.RETELL_CHAT_AGENT_ID_AVA = 'agent_testava0001'; process.env.RETELL_CHAT_AGENT_VERSION_AVA = '7';
   ok('workspace master key alone never turns the chat on', CHAT.available('ava') === false);
   process.env.RETELL_CHAT_API_KEY = TEST_KEY;
-  ok('dedicated key + agent + whole-number version: available', CHAT.available('ava') === true);
+  ok('no signing secret (ASK_CID_SECRET unset): not available', CHAT.available('ava') === false);
+  process.env.ASK_CID_SECRET = 'short-secret'; ok('a signing secret under 32 characters: not available', CHAT.available('ava') === false);
+  process.env.ASK_CID_SECRET = TEST_KEY; ok('the chat key reused as the signing secret: not available', CHAT.available('ava') === false);
+  process.env.HQ_PASSCODE_HASH = 'h'.repeat(40); process.env.ASK_CID_SECRET = 'h'.repeat(40); ok('the HQ passcode value reused as the signing secret: not available', CHAT.available('ava') === false);
+  delete process.env.HQ_PASSCODE_HASH; process.env.ASK_CID_SECRET = CID_SECRET;
+  ok('dedicated key + own signing secret + agent + whole-number version: available', CHAT.available('ava') === true);
+  delete process.env.RETELL_CHAT_AGENT_VERSION_AVA; ok('version variable unset: not available (fails closed)', CHAT.available('ava') === false);
+  process.env.RETELL_CHAT_AGENT_VERSION_AVA = '7';
   process.env.RETELL_CHAT_AGENT_VERSION_AVA = 'latest'; ok('a version that is not a whole number: not available', CHAT.available('ava') === false);
   process.env.RETELL_CHAT_AGENT_VERSION_AVA = '7';
   process.env.RETELL_CHAT_AGENT_ID_AIC = 'agent_testaic0001'; process.env.RETELL_CHAT_AGENT_VERSION_AIC = '3';

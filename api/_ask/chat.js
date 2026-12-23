@@ -31,7 +31,17 @@ const WORDS_AIC = /\b(crm|desk|alerts?|ava)\b/i;
 const key = () => String(process.env.RETELL_CHAT_API_KEY || '').trim();           // dedicated key only
 const agent = brand => String(process.env[IDS[brand]] || '').trim();
 function version(brand) { const v = String(process.env[VERS[brand]] || '').trim(); return /^\d{1,6}$/.test(v) ? Number(v) : null; }
-const available = brand => process.env.CHAT_AGENT_LIVE === 'true' && !!IDS[brand] && key().length >= 20 &&
+// The session token is signed with its own secret, ASK_CID_SECRET: 32 characters or more, and never the value of
+// another key, passcode or secret this project holds. Missing, short or reused: the chat brain stays off.
+const NOT_FOR_SIGNING = ['RETELL_CHAT_API_KEY', 'RETELL_API_KEY', 'HQ_PASSCODE_HASH', 'HQ_FEED_SECRET', 'HQ_FEED_SECRET_SHA256', 'CONTINUITY_SECRET',
+  'PORTAL_LEAD_SECRET', 'PROSPECT_LOOKUP_SECRET', 'CALLBACK_WEBHOOK_SECRET', 'GEMINI_API_KEY', 'GA4_API_SECRET', 'BLOB_READ_WRITE_TOKEN', 'KV_REST_API_TOKEN',
+  'ANALYTICS_BRIDGE_TOKEN', 'GOOGLE_MAPS_SERVER_KEY', 'GOOGLE_MAPS_BROWSER_KEY', 'GOOGLE_SUITE_AGENT_TOKEN'];
+function cidSecret() {
+  const v = String(process.env.ASK_CID_SECRET || '').trim();
+  if (v.length < 32) return '';
+  return NOT_FOR_SIGNING.some(n => String(process.env[n] || '').trim() === v) ? '' : v;
+}
+const available = brand => process.env.CHAT_AGENT_LIVE === 'true' && !!IDS[brand] && key().length >= 20 && cidSecret() !== '' &&
   /^agent_[A-Za-z0-9]{6,64}$/.test(agent(brand)) && version(brand) !== null;
 
 // the brand as the request itself shows it (Origin, else Host). What the page sent in the body is never used here.
@@ -44,7 +54,7 @@ function hostBrand(req) {
 }
 
 // ---- the signed session token ----
-const signKey = () => crypto.createHmac('sha256', key()).update('ask-band-cid-v1').digest();
+const signKey = () => crypto.createHmac('sha256', cidSecret()).update('ask-band-cid-v1').digest();
 const sig = body => crypto.createHmac('sha256', signKey()).update(body).digest('base64url').slice(0, 43);
 function sign(chatId, brand, nowMs) {
   const body = [chatId, brand, version(brand), Math.floor((nowMs || Date.now()) / 1000) + TOKEN_TTL_S].join('.');
