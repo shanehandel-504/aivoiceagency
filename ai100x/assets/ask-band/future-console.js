@@ -1,6 +1,8 @@
 /* future-console.js · "The Future of AI" Ask console (Dec 22 2026). It builds itself inside <section data-future-band>,
    right above the footer. One file for aivoiceagency.ai, ai100x.ai and aichauffeur.ai (three copies, kept identical).
-   Every answer comes from brain.json through future-match.js, in the page. It sends nothing and books nothing.
+   The cards and every sure match answer from brain.json through future-match.js, in the page, at once.
+   A typed question with no sure match, or a typed follow-up in an open chat, goes to /api/ask. No answer there: the page's own line shows.
+   A band marked data-private never sends a typed question (pages whose own words say nothing typed leaves the page). It books nothing.
    Idle: a border spotlight steps across the 4 cards every 2.5 s and the set changes every 6.5 s (3 sets, 12 questions).
    It holds still on hover, touch, keyboard focus, typed text, the Pause button and "reduce motion".
    Actions kept from the white Ask band: speak your question (mic in the input row), Talk Live in Browser (wide
@@ -181,7 +183,20 @@
   }
 
   /* ---------- asking ---------- */
-  var turn = 0;
+  var turn = 0, cid = '', PRIVATE = band.hasAttribute('data-private');
+  /* only an answer the page does not hold itself is taken from the server; anything else, or no reply in 12 s, is '' */
+  function askServer(q) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+    return fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid }), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(t);
+        if (j && j.cid) cid = String(j.cid);
+        return j && j.ok && (j.mode === 'chat' || j.mode === 'grounded') && typeof j.reply === 'string' ? j.reply : '';
+      }).catch(function () { clearTimeout(t); return ''; });
+  }
   function render(q, a) {
     live.textContent = '';
     var card = el('div', 'fc-ans');
@@ -213,10 +228,14 @@
     Promise.all([load(), wait]).then(function (v) {
       if (mine !== turn) return;
       var m = v[0], r = (id && m.byId(id, brand)) || m.answer(q, brand);
-      if (r.id) { asked[r.id] = 1; last = r.id; }
-      render(q, r.a || m.fallback(brand));
-      how.textContent = 'Tap a question \u2014 or type your own';
-      swap(deal());
+      var out = !id && !PRIVATE && r.kind !== 'card' && (cid || r.kind === 'fallback');
+      return (out ? askServer(q) : Promise.resolve('')).then(function (reply) {
+        if (mine !== turn) return;
+        if (!reply && r.id) { asked[r.id] = 1; last = r.id; }
+        render(q, reply || r.a || m.fallback(brand));
+        how.textContent = 'Tap a question \u2014 or type your own';
+        swap(deal());
+      });
     }).catch(function () {
       if (mine !== turn) return;
       render(q, 'Our team can walk through how that works for your exact business on a 20-Minute Discovery Call.');

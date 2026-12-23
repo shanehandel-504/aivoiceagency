@@ -67,7 +67,7 @@
       if (!qs.length) return { pair: null, score: 0, cover: 0 };
       var best = null, top = 0, cover = 0, hits = 0;
       INDEX.forEach(function (e) {
-        if (pool.indexOf(e.p.b) < 0) return;
+        if (pool.indexOf(e.p.b) < 0 || /^consent-no/.test(e.p.id || '')) return;   /* an opt-out is only ever read by its own intent */
         var s = 0, hit = 0;
         qs.forEach(function (w) { var i = idf(w); if (e.q[w]) { s += 3 * i; hit++; } else if (e.k[w]) { s += 2.5 * i; hit++; } else if (e.a[w]) s += 0.8 * i; });
         s = s / Math.sqrt(qs.length + 1);

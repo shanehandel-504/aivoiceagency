@@ -155,7 +155,7 @@ async function handler(req, res) {
   if (band && CHAT.available(brand)) {
     const followUp = !!CHAT.verify(body.cid, brand);
     if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
-      const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: safe after-call fields, ready for the chat agent's dynamic variables
+      const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: the safe after-call fields the chat agent is told when the chat opens
       const reply = c && offerGuard(BLACKBOX.guard(c.reply));
       if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
     }

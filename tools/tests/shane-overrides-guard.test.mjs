@@ -22,6 +22,27 @@ test('the callback words fail on a homepage only', () => {
   }
   assert.equal(rules('index.html', '<p>The call was over in 5 seconds</p><p>Call me</p><p>in 5 seconds</p>'), '');
 });
+test('a line break is a space, so it never hides a phrase', () => {
+  for (const br of ['<br>', '<br/>', '<br />', '<BR class="m">']) {
+    assert.equal(rules('index.html', '<h1>Call My Phone' + br + 'in 5' + br + 'Seconds</h1>'), 'five-seconds', br);
+    assert.equal(rules('about/index.html', '<p>Meet with' + br + 'the founder</p>'), 'founder', br);
+    assert.equal(rules('x/index.html', '<p>Made' + br + 'with AI</p>'), 'made-with-ai', br);
+  }
+});
+test('--staged reads what the commit will hold, not the file on disk', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'og-')), git = (...a) => execFileSync('git', a, { cwd: dir });
+  try {
+    fs.mkdirSync(path.join(dir, 'tools')); fs.copyFileSync(path.join(TOOLS, 'shane-overrides-guard.mjs'), path.join(dir, 'tools/shane-overrides-guard.mjs'));
+    const run = (...a) => spawnSync(process.execPath, ['tools/shane-overrides-guard.mjs', ...a], { cwd: dir, encoding: 'utf8' }), page = path.join(dir, 'about.html');
+    git('init', '-q'); fs.writeFileSync(path.join(dir, '.vercelignore'), 'private/\n'); fs.mkdirSync(path.join(dir, 'private')); fs.writeFileSync(path.join(dir, 'private/x.html'), '<p>Made with AI</p>');
+    fs.writeFileSync(page, '<p>Meet with<br>the founder \u2014 caf\u00e9</p>'); git('add', '.');
+    fs.writeFileSync(page, '<p>Meet with our team</p>');                    // fixed on disk, not staged
+    assert.equal(run().status, 0); const bad = run('--staged'); assert.equal(bad.status, 1); assert.match(bad.stdout, /founder {2}about\.html/); assert.doesNotMatch(bad.stdout, /private/);
+    git('add', 'about.html'); fs.writeFileSync(page, '<p>Meet with the founder</p>');   // broken on disk, clean in the commit
+    assert.equal(run('--staged').status, 0); assert.equal(run().status, 1);
+    assert.equal(run('--staged', '--write-known').status, 2);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 test('the callback form fails on a homepage only', () => {
   const form = '<form><input type="tel"><input type="checkbox"><input type="checkbox"></form>';
   for (const h of ['<div class="cbx" data-cbx></div>', '<form data-cbi="hero"></form>', form]) { assert.equal(rules('index.html', h), 'callback-form', h); assert.equal(rules('book/index.html', h), '', h); }

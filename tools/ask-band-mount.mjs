@@ -25,9 +25,13 @@ const WRITE = has('--write');
 const isAic = fs.existsSync(path.join(ROOT, 'tools', 'stamp_chauffeur.py'));
 
 const START = '<!-- ask-band:start -->', END = '<!-- ask-band:end -->';
-const block = (brand, local) => START +
+// These pages say in their own words that nothing typed leaves the page, so their box answers from the page alone.
+const PRIVATE = new Set(['ai100x/5-second-lead-callback/index.html', 'ai100x/facebook-lead-ads-instant-callback/index.html',
+  'ai100x/tools/shop-speed-and-missed-call-leak-audit/index.html', 'tools/storm-weather-call-surge-readiness/index.html',
+  'tools/limo-toll-and-deadhead-quote-calculator/index.html']);
+const block = (brand, local, priv) => START +
   `<link rel="stylesheet" href="/assets/ask-band/future-console.css?v=${V}">` +
-  `<section class="askband future-band" id="ask-band" data-future-band data-brand="${brand}"${local ? ' data-local="1"' : ''}></section>` +
+  `<section class="askband future-band" id="ask-band" data-future-band data-brand="${brand}"${local ? ' data-local="1"' : ''}${priv ? ' data-private' : ''}></section>` +
   `<script src="/assets/ask-band/future-data.js?v=${V}" defer></script>` +
   `<script src="/assets/ask-band/future-match.js?v=${V}" defer></script>` +
   `<script src="/assets/ask-band/future-console.js?v=${V}" defer></script>` + END + '\n';
@@ -70,7 +74,7 @@ function pages() {
 }
 const brandOf = rel => isAic ? 'aic' : rel.startsWith('ai100x/') ? 'ai100x' : 'ava';
 
-function mountOne(html, brand, local, refresh) {
+function mountOne(html, brand, local, refresh, priv) {
   let did = 'mounted';
   if (RE_BLOCK.test(html)) {
     if (!refresh) return { html, did: 'has it' };
@@ -88,7 +92,7 @@ function mountOne(html, brand, local, refresh) {
   const mark = /<!--\s*f360:start\s*-->\s*$/.exec(low.slice(0, at));
   if (mark) at = mark.index;
   if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html) && !val('--file')) return { html, did: 'noindex page' };
-  return { html: html.slice(0, at) + block(brand, local) + html.slice(at), did };
+  return { html: html.slice(0, at) + block(brand, local, priv) + html.slice(at), did };
 }
 
 // ---- the "demo" button words: visible text only, staged for Shane's WORDS OK ----
@@ -123,7 +127,7 @@ if (has('--words')) {
   for (const rel of pages()) {
     const p = path.join(ROOT, rel), html = fs.readFileSync(p, 'utf8');
     if (has('--unmount')) { if (RE_BLOCK.test(html)) { note('removed', rel); if (WRITE) fs.writeFileSync(p, html.replace(RE_BLOCK, '')); } continue; }
-    const r = mountOne(html, brandOf(rel), false, has('--refresh'));
+    const r = mountOne(html, brandOf(rel), false, has('--refresh'), PRIVATE.has(rel));
     note(r.did, rel); if (WRITE && r.html !== html) fs.writeFileSync(p, r.html);
   }
   for (const k of Object.keys(tally)) console.log(`${k}: ${tally[k].length}`);

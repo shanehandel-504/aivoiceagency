@@ -49,6 +49,31 @@ for (const b of BRANDS) {
 // Dec 23 2026 regression pack: the five review bugs, by the questions named in Shane's briefs. `has` = words the reply must carry.
 const LAD = ['$497/month + talk time', 'Custom build · scoped on your call'];
 const REGRESS = [
+  // Dec 23 2026, 4:32 PM CT brief: who am I talking to, starting with us, opt-out and price before the calendar
+  { brand: 'ava', q: "Are you a real person?", id: 'ava-is-ai' },
+  { brand: 'ai100x', q: "Are you a real person?", id: 'ai100x-is-ai' },
+  { brand: 'aic', q: "Are you a real person?", id: 'aic-is-ai' },
+  { brand: 'ava', q: "Am I talking to a real person or AI?", id: 'ava-is-ai' },
+  { brand: 'ai100x', q: "Am I talking to a real person or AI?", id: 'ai100x-is-ai' },
+  { brand: 'aic', q: "Am I talking to a real person or AI?", id: 'aic-is-ai' },
+  { brand: 'ava', q: "Are my customers talking to a real person?", id: 'ava-is-ai' },
+  { brand: 'ai100x', q: "Are my customers talking to a real person?", id: 'ai100x-is-ai' },
+  { brand: 'aic', q: "Are my customers talking to a real person?", id: 'aic-is-ai' },
+  { brand: 'ava', q: "How do I start using it for my customers?", id: 'ava-start' },
+  { brand: 'ai100x', q: "How do I start using it for my customers?", id: 'ava-start' },
+  { brand: 'aic', q: "How do I start using it for my customers?", id: 'band-aic-start' },
+  { brand: 'ava', q: "I missed your call. Do not call or text me again.", id: 'consent-no-ava' },
+  { brand: 'ai100x', q: "I missed your call. Do not call or text me again.", id: 'consent-no-ai100x' },
+  { brand: 'aic', q: "I missed your call. Do not call or text me again.", id: 'consent-no-aic' },
+  { brand: 'ava', q: "My customers often don't call back. Don't call me again.", id: 'consent-no-ava' },
+  { brand: 'ai100x', q: "My customers often don't call back. Don't call me again.", id: 'consent-no-ai100x' },
+  { brand: 'aic', q: "My customers often don't call back. Don't call me again.", id: 'consent-no-aic' },
+  { brand: 'ava', q: "How much does it cost to book appointments?", id: 'fut-offer' },
+  { brand: 'ai100x', q: "How much does it cost to book appointments?", id: 'fut-x-offer' },
+  { brand: 'aic', q: "How much does it cost to book appointments?", id: 'aic-offer' },
+  { brand: 'ava', q: "Does it cost extra to book appointments on my calendar?", id: 'fut-offer' },
+  { brand: 'ai100x', q: "Does it cost extra to book appointments on my calendar?", id: 'fut-x-offer' },
+  { brand: 'aic', q: "Does it cost extra to book appointments on my calendar?", id: 'aic-offer' },
   { brand: 'ava', q: 'How can I book directly in Jobber?', id: 'fut-software' },
   { brand: 'ai100x', q: 'How can I book directly in Jobber?', id: 'fut-x-software' },
   { brand: 'aic', q: 'How do I book directly in Limo Anywhere?', id: 'aic-software-named' },
@@ -194,6 +219,24 @@ if (process.argv.includes('--dom')) {
       const ok = got === c.a && c.page && !(await page.evaluate(() => window.__xss));
       if (!ok) { dfail++; console.log('DOM FAIL', brand, c.q, '|', String(got).slice(0, 80)); }
     }
+    // the live chat (a mock of /api/ask, no network): a typed question with no sure card goes out, a sure one and a tapped card never do
+    { const c3 = await b.newContext({ viewport: { width: 390, height: 844 } }), p3 = await c3.newPage(), sent = []; let chat = true;
+      await p3.route(/^https?:\/\/(?!127\.0\.0\.1)/, rt => rt.abort());
+      await p3.route('**/api/ask', rt => { const j = JSON.parse(rt.request().postData()); sent.push(j); return rt.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' },
+        body: JSON.stringify(chat ? { ok: true, mode: 'chat', reply: 'Chat answer <b>' + sent.length + '</b>', cid: 'tok' + sent.length } : { ok: true, mode: 'fallback', reply: 'server line' }) }); });
+      const go = async u => { await p3.goto(u, { waitUntil: 'load' }); await p3.waitForSelector('#ask-band .fc-q'); };
+      const say = async q => { await p3.fill('.fc-in', q); await p3.click('.fc-ask'); await p3.waitForFunction(x => (document.querySelector('.fc-aq') || {}).textContent === x, q, { timeout: 5000 }).catch(() => {}); return p3.locator('.fc-aa').textContent().catch(() => ''); };
+      const odd = 'Would it suit a tiny quilt museum in Ohio?', line = DATA.fallback[brand], t = (n, c, x) => { dn++; if (!c) { dfail++; console.log('DOM FAIL', brand, n, x === undefined ? '' : JSON.stringify(x)); } };
+      await go(URLS[brand]); await p3.click('.fc-q:visible >> nth=0'); await p3.waitForSelector('.fc-aa'); await say('How much does it cost?'); t('a tapped card and a sure match stay in the page', sent.length === 0, sent);
+      let a = await say(odd); t('no sure match: the chat answers, shown as plain text', a === 'Chat answer <b>1</b>' && sent[0].brand === brand && sent[0].src === 'band' && sent[0].cid === '', [a, sent[0]]);
+      a = await say('yes tell me more'); t('the follow-up carries the chat it belongs to', a === 'Chat answer <b>2</b>' && sent[1].cid === 'tok1', sent[1]);
+      await p3.click('.fc-q:visible >> nth=0'); await p3.waitForTimeout(700); t('a card tapped mid-chat still answers from the page', sent.length === 2, sent.length);
+      chat = false; await go(URLS[brand]); a = await say(odd); t('chat off: the page shows its own no-match line', a === line, a);
+      await p3.unroute('**/api/ask'); await go(URLS[brand]); a = await say(odd); t('server down: the page shows its own no-match line', a === line, a);
+      chat = true; sent.length = 0; await p3.route('**/api/ask', rt => { sent.push(1); return rt.abort(); });
+      await p3.route(URLS[brand], async rt => { const r = await rt.fetch(), h = (await r.text()).replace('id="ask-band"', 'id="ask-band" data-private'); return rt.fulfill({ response: r, body: h }); });
+      await go(URLS[brand]); a = await say(odd); t('a private page never sends a typed question', a === line && sent.length === 0, [a, sent.length]);
+      await c3.close(); console.log('  ' + brand + ': live chat path checked'); }
     // Next 4 Questions, 15 taps in a row after one answer: every deal differs from the one before it and the whole deck comes round
     await open(); await page.click('.fc-q:visible >> nth=0'); await page.waitForSelector('.fc-aa');
     const sig = () => page.$$eval('.fc-q', bs => bs.filter(b => !b.hidden).map(b => b.getAttribute('data-id')).join(','));
