@@ -32,7 +32,7 @@ const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
 const CONT = require('./_ask/continuity.js');
 
-const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
+const REPAIRS_LIVE = true;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
 const MAX_CHARS = 280;
 const BAND_CHARS = 1200;
@@ -44,6 +44,12 @@ const bandHits = new Map();  // the white Ask band: 12 questions per IP per hour
 
 const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://ai100x.ai', 'https://www.ai100x.ai',
   'https://aichauffeur.ai', 'https://www.aichauffeur.ai'];
+// The answer never waits on the private log. A slow store gets LOG_WAIT_MS at most, then the reply goes out.
+const LOG_WAIT_MS = 1200;
+function logged(q, brand, how, id) {
+  let t; const stop = new Promise(r => { t = setTimeout(() => r(false), LOG_WAIT_MS); });
+  return Promise.race([Promise.resolve().then(() => LOG.add(q, brand, how, id)).catch(() => false), stop]).then(v => { clearTimeout(t); return v; });
+}
 const NAMES = { ava: 'AI Voice Agency', ai100x: 'AI100X', aic: 'AI Chauffeur' };
 const LINES = { ava: '414-240-8930', ai100x: '414-240-8930', aic: '(414) 775-0019' };
 const BOOK = { ava: 'https://aivoiceagency.ai/book', ai100x: 'https://ai100x.ai/book/', aic: 'https://aichauffeur.ai/book/' };
@@ -102,7 +108,9 @@ function send(res, code, obj) {
 
 async function handler(req, res) {
   const origin = req.headers.origin;
-  if (origin && ORIGINS.includes(origin)) {
+  // The live after-call pages (/your-call/, /trip/, /your-plan/) are served in a sandbox, so their browser sends the word "null"
+  // as the origin. That caller gets the same public answers under the same per-visitor limits, with no cookies either way.
+  if (origin && (origin === 'null' || ORIGINS.includes(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -130,8 +138,8 @@ async function handler(req, res) {
   if (!q) return send(res, 400, { ok: false });
 
   // 1. black-box law, before anything else runs
-  if (BLACKBOX.asksHow(q)) { await LOG.add(q, brand, 'card', 'black-box'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
-  const done = async (obj) => { if (band) await LOG.add(q, brand, obj.mode, obj.id || obj.intent || ''); return send(res, 200, obj); };
+  if (BLACKBOX.asksHow(q)) { await logged(q, brand, 'card', 'black-box'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
+  const done = async (obj) => { if (band) await logged(q, brand, obj.mode, obj.id || obj.intent || ''); return send(res, 200, obj); };
 
   // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;

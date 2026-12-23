@@ -203,6 +203,8 @@ const draw = (full) => {
   const pts = {}; CORE.points(c).forEach((p) => { pts[p[0]] = p[1]; });
   const bub = (cls, label, k) => '<p class="tm-b ' + cls + '"' + (pts[k] ? '' : ' hidden') + '><b>' + label + '</b><span data-pc="' + k + '">' + esc(pts[k] || '') + '</span></p>\n';
   const bubbles = '<div class="tm">\n' + bub('in', 'What You Asked For', 'asked') + bub('in', 'What ' + (BRAND === 'aic' ? 'AI Chauffeur' : 'AVA') + ' Did', 'did') + bub('out', 'What Happens Next', 'next') + '</div>\n';
+  // The follow-up question drawer (assets/js/continuity-drawer.js fills it and shows the pill). A signed #c= link greets the caller; any other link just answers questions.
+  const cq = '<div class="tm-pills" data-cq-pill hidden><button type="button" aria-expanded="false" aria-controls="d-ask" data-event="continuity_open">Have a Follow-Up Question From Your Call? Ask Here</button></div>\n<div class="tm-drawer cq" id="d-ask" data-brand="' + BRAND + '" hidden></div>\n';
   const hasTx = D.transcript.length > 0, hasTrip = R.rows.length > 1;
   const pill = (id, label) => '<button type="button" aria-expanded="false" aria-controls="' + id + '">' + label + '</button>';
   let tx = hasTx || hasTrip ? '<div class="tm-pills"' + (hasTx ? ' data-pc="txpill"' : '') + '>' + (hasTx ? pill('d-tx', 'Tap to Unfold Full Transcript') : '') + (hasTrip ? pill('d-trip', 'See Trip Details') : '') + '</div>\n' : '';
@@ -212,7 +214,7 @@ const draw = (full) => {
   const url = CORE.BR[BRAND].book + (D.code ? '&call_id=' + encodeURIComponent(D.code) : '') + '&utm_source=sms&utm_medium=post_call&utm_campaign=box008';
   const book = (cls, ev) => booked ? '<a class="' + cls.split(' sheen').join('').trim() + ' booked" href="' + esc(D.booking_url || url) + '" data-pc="book" data-event="booked_view_change">Discovery Call Booked · View or Change Time</a>'
     : '<a class="' + cls + '" href="' + esc(url) + '" data-pc="book" data-event="' + ev + '">Book Your 20-Minute Discovery Call</a>';
-  const page = fill(T.page, { HEAD: head, H1: '<h1 data-pc="h1">' + esc(CORE.title(c)) + '</h1>' + (F.lead ? '\n<p class="pc-lead" data-pc="lead">' + esc(F.lead) + '</p>' : ''), PLAYER: player, BUBBLES: bubbles, TX: tx, MOVES: moves,
+  const page = fill(T.page, { HEAD: head, H1: '<h1 data-pc="h1">' + esc(CORE.title(c)) + '</h1>' + (F.lead ? '\n<p class="pc-lead" data-pc="lead">' + esc(F.lead) + '</p>' : ''), PLAYER: player, BUBBLES: bubbles + cq, TX: tx, MOVES: moves,
     BOOK: book('btn go wide sheen', 'book_click_textpage'), BAR: book('btn go', 'book_click_sticky'), DATA: inJson(D) });
   if (page.indexOf('</html>') < 0 || page.indexOf('id="mp-data"') < 0) throw new Error('short page');
   return page;

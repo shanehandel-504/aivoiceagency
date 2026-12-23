@@ -156,14 +156,14 @@
       .then(function () { clearTimeout(t); busy = false; go.removeAttribute('aria-busy'); });
   }
   function send() {
-    stopMic();
+    stopMic(); if (busy) return;
     var q = box.value.trim(); if (!q) { box.focus(); return; }
     redraw(); ask(q);
     if (window.matchMedia && matchMedia('(max-width: 1023px)').matches) $('map').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
   chips.addEventListener('click', function (e) {
-    var c = e.target.closest ? e.target.closest('.ob-chip') : null; if (!c) return;
+    var c = e.target.closest ? e.target.closest('.ob-chip') : null; if (!c || busy) return;   // while an answer is on its way the chips and the map stay as they are
     var on = c.getAttribute('aria-pressed') === 'true';
     Array.prototype.forEach.call(chips.children, function (x) { x.setAttribute('aria-pressed', x === c && !on ? 'true' : 'false'); });
     chipPlan = on ? '' : c.getAttribute('data-plan') || '';
