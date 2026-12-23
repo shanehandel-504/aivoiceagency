@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Try the draft Ask box</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#F7F8FA;color:#14161C;font:400 17px/1.5 Geist,system-ui,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}h1{font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:40px 0 12px;text-wrap:balance}h2{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}h3{font-size:19px;margin:0 0 10px}
+p{margin:0 0 14px;max-width:62ch}section{border-top:1px solid #D5DBE5;padding:40px 0}.q{color:#4A5262}
+.pr{display:grid;grid-template-columns:1fr;margin:0 0 14px;border:1px solid #D5DBE5;border-radius:14px;overflow:hidden;background:#FFFFFF}
+.pr>div{padding:12px 16px;overflow-wrap:anywhere}.pr .o{background:#EFF2F7;color:#4A5262}.pr b{display:block;font-size:14px;font-weight:650}.pr .n b{color:#15703A}
+@media(min-width:760px){.pr{grid-template-columns:1fr 1fr}}
+a{color:#14161C}.go,button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:999px;font:600 16px/1.2 Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.go{background:#14161C;color:#FFFFFF;border:0;margin:6px 8px 20px 0}.lt{background:#FFFFFF;color:#14161C;border:1px solid #AEB7C6}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}details{margin:0 0 8px}
+ul{padding-left:20px;margin:0 0 16px}li{margin:0 0 8px}.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+:focus-visible{outline:3px solid #2F7BFF;outline-offset:2px}input{width:100%;min-height:52px;border:1px solid #7C879A;border-radius:14px;padding:12px 16px;font:400 17px/1.3 Geist,system-ui,sans-serif;color:#14161C;background:#FFFFFF;margin:6px 0 12px}button[aria-pressed=true]{background:#14161C;color:#FFFFFF;border-color:#14161C}label{font-weight:600}</style>
+</head>
+<body>
+<main class="w">
+<h1>Try the draft Ask box</h1><p>Pick a site. Ask a question. See the answer now and the new one.</p>
+<div class="row" role="group" aria-label="Pick a site"><button type="button" class="lt" data-b="ava" aria-pressed="true">AI Voice Agency</button><button type="button" class="lt" data-b="aic" aria-pressed="false">AI Chauffeur</button><button type="button" class="lt" data-b="ai100x" aria-pressed="false">AI100X</button></div>
+<form id="f"><label for="q">Your question</label><input id="q" autocomplete="off" maxlength="200"><button class="go" type="submit">Ask</button></form>
+<div class="row"><button type="button" class="lt" data-q="Can I keep my number?">Can I keep my number?</button><button type="button" class="lt" data-q="Do you do limo?">Do you do limo?</button><button type="button" class="lt" data-q="Is this a bot?">Is this a bot?</button><button type="button" class="lt" data-q="Does it work with my software?">Does it work with my software?</button><button type="button" class="lt" data-q="How fast can it start?">How fast can it start?</button></div>
+<h2 id="asked"></h2><div class="pr" id="out" aria-live="polite"><div class="o"><b>Now</b><span id="old">Pick a question.</span></div><div class="n"><b>New</b><span id="new">Pick a question.</span></div></div>
+<p><a href="/preview-words/">Back to all the draft words</a></p>
+</main>
+<script src="/preview-words/ask/match.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, brand = 'ava', last = '', M = null;
+  var FALL = 'Good question for the team. Book your Discovery Call and we will map it with you.';
+  function say(m, q) { var r = m(q, brand); return r.pair && r.score >= 1.6 ? r.pair.a : FALL; }
+  function run(q) {
+    q = String(q || '').trim(); if (!q || !M) return; last = q;
+    $('asked').textContent = q; $('old').textContent = say(M[0], q); $('new').textContent = say(M[1], q);
+  }
+  Promise.all(['/assets/data/site-brain-2027.json', '/preview-words/ask/brain.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); }))
+    .then(function (d) { M = d.map(function (x) { return window.askMatcher(x); }); run('Can I keep my number?'); });
+  $('f').addEventListener('submit', function (e) { e.preventDefault(); run($('q').value); });
+  document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { $('q').value = b.getAttribute('data-q'); run($('q').value); }); });
+  document.querySelectorAll('[data-b]').forEach(function (b) { b.addEventListener('click', function () {
+    brand = b.getAttribute('data-b'); document.querySelectorAll('[data-b]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); run(last); }); });
+})();
+</script>
+</body>
+</html>

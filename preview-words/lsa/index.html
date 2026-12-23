@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-t27="wave1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Answer Every Google Local Services Ads Call | 24/7 | AVA</title>
+<meta name="description" content="Running Google Local Services Ads? AVA answers those calls day and night and books the job. $497/month + talk time. Month to month. Keep your number.">
+<meta property="og:title" content="Answer Every Google Local Services Ads Call | 24/7 | AVA">
+<meta property="og:description" content="Running Google Local Services Ads? AVA answers those calls day and night and books the job. $497/month + talk time. Month to month. Keep your number.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aivoiceagency.ai/assets/og-lsa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Answer Every Google Local Services Ads Call | 24/7 | AVA">
+<meta name="twitter:description" content="Running Google Local Services Ads? AVA answers those calls day and night and books the job. $497/month + talk time. Month to month. Keep your number.">
+<meta name="twitter:image" content="https://aivoiceagency.ai/assets/og-lsa.png">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- RUN 3.5 · this page WAS standalone. It now links the global stylesheet so the
+     GLASS-X recipe and the button physics reach it. It loads BEFORE this page's
+     own <style>, so every local token below (including --mono: Space Mono, which
+     is this lander's authored voice) still wins. Copy and layout are untouched. -->
+<link rel="stylesheet" href="/assets/circulant.css?v=9f8e4b6a">
+<link rel="stylesheet" href="/css/theme-2027.css?v=9f8e4b6a">
+<link rel="stylesheet" href="/css/theme-2027-sub.css?v=9f8e4b6a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://aivoiceagency.ai/#website",
+      "name": "AI Voice Agency",
+      "url": "https://aivoiceagency.ai/",
+      "publisher": {
+        "@id": "https://aivoiceagency.ai/#organization"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://aivoiceagency.ai/lsa/#ava-lsa-service",
+      "name": "AVA answers your Google ad calls. Even at 3 AM.",
+      "url": "https://aivoiceagency.ai/lsa/",
+      "description": "You pay Google for these calls. AVA answers them day and night. It asks the right questions and books the job.",
+      "provider": {
+        "@id": "https://aivoiceagency.ai/#organization"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "497",
+        "priceCurrency": "USD"
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --void:#0A0A0F;
+    --panel:#101018;
+    --panel-2:#0D0D14;
+    --text:#EEF0F4;
+    --muted:#8A93A6;
+    --cyan:#00D4FF;
+    --cyan-dim:rgba(0,212,255,.14);
+    --red:#FF3B4E;
+    --red-dim:rgba(255,59,78,.12);
+    --line:rgba(238,240,244,.08);
+    --mono:'Space Mono', ui-monospace, monospace;
+    /* RUN 3 · FINAL SKIN. Declared locally and kept as the source of truth for
+       this page (RUN 3.5 added the circulant.css link above, but these local
+       values load after it and deliberately still win). Measured on the #0A0A0F void:
+       CYAN inspect · GREEN advance · AMBER the cost of the miss · RED the miss. */
+    --green:#00D4FF;     /* 11.16:1 ✓ — the one cyan accent             */
+    --status-booked:#2EE6A8; /* 12.23:1 ✓ — BOOKED outcome only         */
+    --amber:#FFB020;     /* 10.80:1 ✓ — $28,458, the cost of the miss   */
+    --neutral:#8A93A6;   /*  6.40:1 ✓ — sources, inactive               */
+    --body-dim:#B7BFCE;  /* 10.68:1 ✓ — body copy                       */
+    /* the paper document card is a deliberate LIGHT surface in this dark page:
+       it holds Google's own words. Paper #F7F8FA · ink #14161C = 17.02:1 ✓ */
+    --paper:#F7F8FA; --paper-ink:#14161C; --light-link:#00688F;  /* 5.85:1 ✓ */
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--text);
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    font-weight:400;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:var(--cyan);text-decoration:none;}
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 22px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .eyebrow .tick{color:var(--cyan);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+  }
+  #ring{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    opacity:.9;
+  }
+  .hero-inner{
+    position:relative;
+    z-index:1;
+    padding:96px 0 72px;
+    width:100%;
+  }
+  .stamp-time{
+    font-weight:700;
+    font-size:clamp(72px, 19vw, 150px);
+    letter-spacing:-.04em;
+    line-height:.95;
+    margin:14px 0 6px;
+  }
+  .stamp-time .am{
+    color:var(--cyan);
+    font-size:.42em;
+    vertical-align:.62em;
+    letter-spacing:0;
+  }
+  .hero h1{
+    font-size:clamp(24px, 5.6vw, 40px);
+    font-weight:500;
+    letter-spacing:-.015em;
+    line-height:1.2;
+    max-width:14em;
+  }
+  .hero h1 .listen{color:var(--cyan);}
+  .hero p.sub{
+    color:var(--muted);
+    margin:18px 0 30px;
+    max-width:34em;
+    font-size:clamp(15px,2.4vw,17px);
+  }
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;}
+  .btn{
+    display:inline-block;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.01em;
+    padding:15px 24px;
+    border-radius:10px;
+    border:1px solid transparent;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-cyan{background:var(--cyan);color:#03181E;}
+  .btn-cyan:hover{background:#33DDFF;}
+  /* RUN 3: the hero's one solid green — the only "advance the sale" action
+     above the fold. Label on the fill is --canvas (12.23:1 ✓). */
+  .btn-green{background:var(--green);color:#0A0A0F;border-color:var(--green);}
+  .btn-green:hover{background:#4FF0BC;border-color:#4FF0BC;color:#0A0A0F;}
+  /* the number as a plain cyan link — dial it by hand if you'd rather */
+  .tel-plain{
+    display:inline-flex;align-items:center;min-height:48px;
+    font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.02em;
+    color:var(--cyan);text-decoration:none;font-variant-numeric:tabular-nums;
+  }
+  .tel-plain:hover{text-decoration:underline;}
+  .btn-ghost{border-color:rgba(0,212,255,.45);color:var(--cyan);}
+  .btn-ghost:hover{border-color:var(--cyan);background:var(--cyan-dim);}
+  .scroll-hint{
+    margin-top:56px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:84px 0;}
+  section.tight{padding:64px 0;}
+  .sec-head{margin-bottom:34px;}
+  .sec-head h2{
+    font-size:clamp(26px,5vw,36px);
+    font-weight:700;
+    letter-spacing:-.02em;
+    line-height:1.15;
+    margin-top:12px;
+  }
+  .sec-head p{color:var(--muted);margin-top:14px;max-width:36em;}
+  .red{color:var(--red);}
+  .cyan{color:var(--cyan);}
+
+  /* ---------- TRANSCRIPT CARDS (signature) ---------- */
+  .transcript{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 20px 20px;
+    font-family:var(--mono);
+    font-size:13.5px;
+    line-height:1.9;
+    position:relative;
+    overflow:hidden;
+  }
+  .transcript .bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:10.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    border-bottom:1px solid var(--line);
+    padding-bottom:12px;
+    margin-bottom:16px;
+  }
+  .transcript .line{white-space:pre-wrap;min-height:1.9em;}
+  .transcript .line b{font-weight:700;}
+  /* ---- RUN 3 · TWO-STATE RECORDS -------------------------------------
+     The two call records are the page's argument, so they read as opposites
+     at a glance: MISSED carries a red left edge and a red mono label, ANSWERED
+     carries green. The problem record lives UPSTREAM of the resolution record,
+     and the green CTA lives downstream of both — red is never adjacent to it.
+     Red is an edge and a label here, never a background wash. ---- */
+  .t-miss{border-left:2px solid var(--red);}
+  .t-book{border-left:2px solid var(--status-booked);}
+  .t-miss .bar .dot{color:var(--red);}
+  .t-book .bar .dot{color:var(--status-booked);}
+  .t-miss .bar span:first-child{color:var(--red);}
+  .t-book .bar span:first-child{color:var(--status-booked);}
+  .grade{
+    display:inline-block;
+    margin-top:14px;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.12em;
+    padding:8px 16px;
+    border-radius:8px;
+    opacity:0;
+    transform:scale(1.25) rotate(-3deg);
+  }
+  .grade.show{
+    animation:stamp .3s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes stamp{to{opacity:1;transform:scale(1) rotate(-2deg);}}
+  /* labels, not fills — a solid red block would be a background wash, and light
+     text on solid red measures 3.07:1. Tinted background + coloured label. */
+  .grade-miss{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,59,78,.5);}
+  .grade-book{background:color-mix(in srgb,var(--status-booked) 10%,transparent);color:var(--status-booked);border:1px solid color-mix(in srgb,var(--status-booked) 50%,transparent);}
+  .t-note{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:14px;
+    line-height:1.7;
+  }
+
+  /* ======================================================================
+     RUN 3 · GOOGLE DOCUMENT CARD
+     ----------------------------------------------------------------------
+     The ONE light surface on this site. It exists because the words inside
+     it are Google's own — a verbatim quote from the Local Services
+     documentation, not our paraphrase (§ 6: paraphrase is attribution
+     fraud). Rendering it as a printed page rather than another dark panel
+     is the whole point: it does not look like something we wrote.
+     Paper #F7F8FA · ink #14161C = 17.02:1 ✓. Links on paper use
+     --light-link #00688F = 5.85:1 ✓ (#0090C8 is 3.39:1 and is barred from
+     body copy). Flat: a hairline and a fold rule, no drop shadow.
+     ====================================================================== */
+  .gdoc{
+    background:#F7F8FA;
+    color:#14161C;
+    border:1px solid #D8DCE4;
+    border-radius:4px;
+    padding:26px 26px 22px;
+    margin-top:22px;
+    max-width:640px;
+  }
+  .gdoc-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#5A6272;
+    border-bottom:1px solid #D8DCE4;
+    padding-bottom:12px;
+    margin-bottom:18px;
+  }
+  .gdoc-quote{
+    font-size:clamp(19px,3.4vw,25px);
+    font-weight:600;
+    line-height:1.4;
+    letter-spacing:-.01em;
+    color:#14161C;
+    margin:0;
+  }
+  .gdoc-attr{
+    font-family:var(--mono);
+    font-size:11.5px;
+    line-height:1.7;
+    color:#3A4150;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid #D8DCE4;
+  }
+  /* RUN 4.7 · the citation is now the deep article path, not the hub. That URL is
+     44 mono characters — wider than the card interior at 390px, and it is a single
+     unbreakable token. Without this it pushes horizontal scroll onto the page. */
+  .gdoc-attr a{color:#00688F;text-decoration:underline;font-weight:600;overflow-wrap:anywhere;}
+  .gdoc-attr a:hover{color:#004E6B;}
+  .gdoc-gloss{font-size:15px;line-height:1.6;color:#3A4150;margin-top:14px;}
+  .gdoc-gloss b{color:#14161C;font-weight:700;}
+
+  /* ---------- PENALTY GRAPH ---------- */
+  .graph-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 20px 16px;
+    margin-top:26px;
+  }
+  .graph-card .bar{
+    display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:14px;
+  }
+  .graph-card svg{width:100%;height:auto;display:block;}
+  .facts{
+    margin-top:30px;
+    display:grid;
+    gap:14px;
+  }
+  .fact{
+    border-left:2px solid var(--line);
+    padding:4px 0 4px 18px;
+    color:var(--muted);
+    font-size:15px;
+  }
+  .fact b{color:var(--text);font-weight:500;}
+  .fact .src{
+    display:block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    margin-top:6px;
+    color:rgba(138,147,166,.7);
+  }
+
+  /* ---------- STATS ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:8px;
+  }
+  /* ---- RUN 3 · EVIDENCE CARDS ----------------------------------------
+     62% and 85% are DEMOTED. They used to be 58px hero numbers competing
+     with the $28,458 loss figure — three giant statistics on one page and
+     no hierarchy between them. They are now compact source-led evidence:
+     the number is small and neutral, and the SOURCE is promoted to sit
+     directly under it, because on a claims page the source is the point.
+     $28,458 stays the only hero number. ---- */
+  .stat{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:2px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .stat .num{
+    font-family:var(--mono);
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.2;
+    color:var(--text);
+    flex:none;
+  }
+  .stat p{color:var(--body-dim);font-size:14px;line-height:1.5;margin:0;flex:1;min-width:180px;}
+  /* the source is PROMOTED — on a claims page it carries more weight than the
+     number does, and it must be visible without hunting for it */
+  .stat .src{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--neutral);
+    display:block;
+    flex:1 0 100%;
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  @media(max-width:520px){.stats{grid-template-columns:1fr;}}
+
+  /* ---------- AVA FIX ---------- */
+  .fix-list{margin-top:26px;display:grid;gap:0;}
+  .fix{
+    display:flex;
+    gap:16px;
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+    align-items:baseline;
+  }
+  .fix:last-child{border-bottom:none;}
+  .fix .k{
+    font-family:var(--mono);
+    color:var(--cyan);
+    font-size:12px;
+    letter-spacing:.1em;
+    white-space:nowrap;
+  }
+  .fix .v{font-size:16px;}
+  .fix .v span{color:var(--muted);font-size:14px;display:block;margin-top:3px;}
+
+  /* ---------- MATH ---------- */
+  .math-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px 22px;
+    margin-top:26px;
+  }
+  .math-card .label{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:20px;
+  }
+  .inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:520px){.inputs{grid-template-columns:1fr;}}
+  .field label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:16px;
+    padding:12px 14px;
+  }
+  .formula{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--muted);
+    margin:22px 0 10px;
+    line-height:1.8;
+  }
+  .formula b{color:var(--text);}
+  .result{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  /* RUN 3: $28,458 is the page's ONE hero number, and it is AMBER — this is
+     the cost of the miss, not the miss itself. Red is reserved for the miss
+     (the voicemail record upstream). Amber measures 10.80:1 on the void. */
+  .result .big{
+    font-size:clamp(34px,8vw,50px);
+    font-weight:700;
+    letter-spacing:-.03em;
+    color:var(--amber);
+  }
+  .result .per{color:var(--muted);font-size:14px;}
+  .vs{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    font-size:15px;
+    color:var(--muted);
+  }
+  .vs b{color:var(--cyan);font-weight:700;}
+
+  /* ---------- END CARD ---------- */
+  .endcard{
+    text-align:center;
+    padding:110px 0 90px;
+    position:relative;
+  }
+  .endcard::before{
+    content:"";
+    position:absolute;
+    left:50%;top:40px;
+    transform:translateX(-50%);
+    width:min(420px,80vw);height:1px;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    opacity:.6;
+  }
+  .endcard .ava{
+    font-weight:700;
+    font-size:clamp(40px,10vw,64px);
+    letter-spacing:.08em;
+  }
+  .endcard .num{
+    font-family:var(--mono);
+    font-size:clamp(20px,5.4vw,28px);
+    color:var(--cyan);
+    margin:16px 0 6px;
+    display:block;
+  }
+  .endcard .site{
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--muted);
+    letter-spacing:.06em;
+  }
+  .endcard .terms{
+    margin-top:26px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .endcard .terms b{color:var(--text);}
+  .endcard .cta-row{justify-content:center;margin-top:32px;}
+  footer{
+    border-top:1px solid var(--line);
+    padding:26px 0 40px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    color:rgba(138,147,166,.6);
+    text-align:center;
+    text-transform:uppercase;
+  }
+
+  /* Dec 22 2026: every block shows from the first paint. The fade-in left whole screens blank on a quick flick. */
+  .reveal,.reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    .grade{opacity:1;transform:rotate(-2deg);animation:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ============================================================
+     RUN 3.5 · GLOSS — the C1 recipe reaches /lsa.
+     Copy, layout and structure are untouched (this lander is frozen
+     as authored); what changes is the physical treatment of the
+     surfaces and the buttons. The paper document card is deliberately
+     EXCLUDED — it is a light surface holding Google's own words and
+     must stay opaque paper, not frosted glass.
+     ============================================================ */
+  .transcript,.graph-card,.stat,.math-card{
+    background:var(--gx-fill);
+    -webkit-backdrop-filter:blur(var(--gx-blur));backdrop-filter:blur(var(--gx-blur));
+    border-color:var(--gx-line);
+    box-shadow:var(--gx-edge);
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .transcript,.graph-card,.stat,.math-card{background:var(--gx-solid);}
+  }
+  /* the transcript cards keep their semantic left hairline (miss = red,
+     booked = green) — re-stated because the shorthand above resets it */
+  .t-book{border-left:2px solid var(--status-booked);}
+  .btn{transition:transform .25s ease,box-shadow .25s ease,background .25s ease,border-color .25s ease;}
+  .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;}
+  .btn-green{box-shadow:inset 0 1px 0 rgba(255,255,255,.25);}
+  /* hover holds the fill instead of swapping in #4FF0BC — a second value in
+     the same hue slot is a second green. The light moves inside. */
+  .btn-green:hover{background:var(--green);border-color:var(--green);color:#0A0A0F;
+    transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 26px rgba(216,255,240,.50);}
+  .btn-green:active{transform:translateY(1px);
+    box-shadow:inset 0 2px 9px rgba(0,44,30,.34),inset 0 1px 0 rgba(255,255,255,.10);}
+  .btn-ghost{background:var(--gx-fill);box-shadow:var(--gx-edge);
+    -webkit-backdrop-filter:blur(var(--gx-blur));backdrop-filter:blur(var(--gx-blur));}
+  .btn-ghost:hover{background:var(--gx-fill);border-color:var(--cyan);transform:translateY(-2px);
+    box-shadow:var(--gx-edge),inset 0 0 0 1px rgba(0,212,255,.20),inset 0 0 20px rgba(0,212,255,.10);}
+  .btn-ghost:active{transform:translateY(1px);box-shadow:inset 0 2px 9px rgba(0,0,0,.30);}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .btn-ghost,.btn-ghost:hover{background:var(--gx-solid);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .btn{transition:none;}
+    .btn:hover,.btn:active{transform:none;}
+  }
+</style>
+<style id="lsa-2027">
+/* Dec 17 2026 · /lsa on the 2027 daylight skin. Same words, same URL. Measured on #F8F9FA. */
+html[data-t27][data-theme]{--void:#F8F9FA;--panel:#FFFFFF;--panel-2:#F2F2EE;--text:#090A0D;--muted:#475467;
+  --cyan:#A82316;--cyan-dim:#FCEAE7;--red:#B42318;--red-dim:#FCEAE7;--line:#E3E3DE;--green:#090A0D;
+  --status-booked:#166534;--amber:#6B4500;--neutral:#475467;--body-dim:#344054}
+html[data-t27] body{background:#F8F9FA;color:#090A0D}
+html[data-t27] #ring{display:none}
+html[data-t27] .hero-inner{padding:40px 22px 48px}
+html[data-t27] .hero{min-height:auto;background:#FFFFFF;border-bottom:1px solid #E3E3DE}
+html[data-t27] .btn-green,html[data-t27] .btn-green:hover{background:#090A0D;border-color:#090A0D;color:#FFFFFF;box-shadow:none}
+html[data-t27] .btn-cyan,html[data-t27] .btn-cyan:hover{background:#A82316;color:#FFFFFF}
+html[data-t27] .btn-ghost{border-color:#A82316;color:#A82316;box-shadow:none}
+html[data-t27] .grade-miss{border-color:#B42318}
+html[data-t27] :is(.scroll-hint,.src,.cite){color:#475467}
+html[data-t27] .gdoc *{--x:0}
+html[data-t27] .gdoc-attr a{color:#004E6B}
+html[data-t27] [class^=gdoc] span,html[data-t27] .gdoc span{color:#3A4150}
+html[data-t27] .result .big{color:#6B4500}
+html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-align:center}
+
+/* Dec 17 2026 · solid 2027 top bar (54px phone / 64px desktop), no blur, no see-through */
+.s27bar{position:sticky;top:0;z-index:950;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:54px;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right));
+  background:#FFFFFF;border-bottom:1px solid #E3E3DE;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+.s27bar a{text-decoration:none}
+.s27bar .s27b-brand{display:inline-flex;align-items:center;gap:8px;min-height:48px;color:#090A0D;font-weight:700;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.s27bar .s27b-dot{width:9px;height:9px;border-radius:50%;background:#E63926}
+.s27bar .s27b-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#090A0D;color:#FFFFFF;font-weight:700;font-size:13px;white-space:nowrap}
+@media(max-width:360px){.s27bar .s27b-cta{padding:0 10px;font-size:12px}}
+.s27bar .s27b-cta:hover{background:#262A33}
+@media(min-width:821px){.s27bar{min-height:64px;padding:0 32px}}
+/* shiny dark offer card */
+.s27card{max-width:720px;margin:0 auto;padding:32px 24px;background:#090B0F;border:1px solid #F0281D;border-radius:14px;color:#E5E7EB;text-align:center;
+  box-shadow:0 0 24px rgba(240,40,29,.35)}
+.s27card .s27c-price{font-size:clamp(28px,6vw,40px);font-weight:700;letter-spacing:-.02em;color:#FFFFFF;line-height:1.1}
+.s27card p{margin:12px auto 0;max-width:46ch;font-size:16px;line-height:1.55;color:#D1D5DB}
+.s27card .s27c-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:20px;padding:0 28px;border-radius:999px;background:#FFFFFF;color:#090A0D;font-weight:700;font-size:16px;text-decoration:none}
+.s27card .s27c-btn:hover{background:#E5E7EB}
+.s27wrap{padding:56px 20px;background:#F8F9FA}
+</style>
+<!-- ENTITY:GRAPH -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://aivoiceagency.ai/#organization","name":"AI Voice Agency","url":"https://aivoiceagency.ai","logo":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.","telephone":"+1-414-240-8930","email":"shane@aivoiceagency.ai","contactPoint":[{"@type":"ContactPoint","contactType":"sales","description":"24/7 Live Interactive AI Phone Agent Test Line & Sales","telephone":"+1-414-240-8930","areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"availableLanguage":["English"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}}],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.","knowsAbout":["AI phone agents","24/7 call answering and overflow","missed call backup for nights and weekends","Live Transfer With a 10-Second Heads-Up","live calendar booking by phone","multi-location AI phone rooms","AI phone agents for limousine and black car companies","5-second callbacks for new ad leads"],"brand":[{"@type":"Brand","name":"AVA","url":"https://aivoiceagency.ai"},{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"}],"subOrganization":[{"@id":"https://aichauffeur.ai/#organization"},{"@id":"https://ai100x.ai/#organization"}],"sameAs":["https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency","https://www.capterra.com/p/10302513/AVA/","https://www.getapp.com/all-software/a/ava-8/","https://www.softwareadvice.com/product/809840-AVA/"]},{"@type":"Organization","@id":"https://aichauffeur.ai/#organization","name":"AI Chauffeur","url":"https://aichauffeur.ai","logo":"https://aichauffeur.ai/assets/brand/lockup-short.svg","description":"Built for limousine, black car & chauffeured transportation companies. It answers calls in your company's name, quotes from your rate sheet in your service area, books the trip, and sends dispatch the trip sheet with the recording and transcript right after the call. Built in Wisconsin, set up for operators nationwide.","knowsAbout":["AI phone agents for limousine and black car companies","Executive black car and corporate travel reservations","Charter bus and motor coach quotes","Trucking and freight dispatch calls for FMCSA-registered fleets with 5 to 50 trucks","Towing and roadside call intake","Courier and same-day delivery quotes","Mobile field service fleets","Google Maps mileage, tolls and drive time on the call","Live Transfer With a 10-Second Heads-Up"],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"brand":{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States."},{"@type":"Organization","@id":"https://ai100x.ai/#organization","name":"AI100X","url":"https://ai100x.ai","description":"AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.","telephone":"+1-414-240-8930","contactPoint":[{"@type":"ContactPoint","contactType":"sales","description":"24/7 Live Interactive AI Phone Agent Test Line & Sales","telephone":"+1-414-240-8930","areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"availableLanguage":["English"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}}],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"brand":{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States."},{"@type":"LocalBusiness","@id":"https://aivoiceagency.ai/#localbusiness","name":"AI Voice Agency","url":"https://aivoiceagency.ai/","telephone":"+1-414-240-8930","image":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your team on missed calls, overflow, nights and weekends.","priceRange":"$497/month + talk time","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Milwaukee"},{"@type":"City","name":"Waukesha"},{"@type":"City","name":"West Bend"},{"@type":"City","name":"Kewaskum"},{"@type":"City","name":"Madison"},{"@type":"City","name":"Green Bay"},{"@type":"City","name":"Wauwatosa"},{"@type":"City","name":"West Allis"},{"@type":"City","name":"Brookfield"},{"@type":"City","name":"Menomonee Falls"},{"@type":"City","name":"Germantown"},{"@type":"City","name":"Mequon"},{"@type":"City","name":"Racine"},{"@type":"City","name":"Kenosha"},{"@type":"City","name":"Sheboygan"},{"@type":"City","name":"Fond du Lac"},{"@type":"City","name":"Oshkosh"},{"@type":"City","name":"Appleton"}],"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency","https://www.capterra.com/p/10302513/AVA/","https://www.getapp.com/all-software/a/ava-8/","https://www.softwareadvice.com/product/809840-AVA/"]}]}</script>
+<!-- /ENTITY:GRAPH -->
+</head>
+<body>
+<div data-draft-bar style="position:relative;z-index:9999;background:#14161C;color:#FFFFFF;font:600 15px/1.4 system-ui,sans-serif;padding:12px 16px;text-align:center">Draft words. <a href="/preview-words/" style="color:#FFFFFF;text-decoration:underline;display:inline-block;padding:4px 0">See old next to new</a></div>
+<header class="s27bar" role="banner"><a class="s27b-brand" href="/"><span class="s27b-dot" aria-hidden="true"></span>AI VOICE AGENCY</a><a class="s27b-cta" href="/book?brand=ava" data-event="book_click_lsa_bar">Book Your Discovery Call</a></header>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <canvas id="ring" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div class="eyebrow"><span class="tick">●</span> LOCAL SERVICES ADS · 2026</div>
+    <div class="stamp-time">3:00<span class="am">AM</span></div>
+    <h1>AVA answers your Google ad calls. <span class="listen">Even at 3 AM.</span></h1>
+    <p class="sub">You pay Google for these calls. AVA answers them day and night. It asks the right questions and books the job.</p>
+    <!-- RUN 3: the twin phone CTAs are merged. Two buttons pointing at the SAME
+         tel: link was a false choice — one solid green action, and the number
+         itself as a cyan text link for anyone who wants to dial it by hand. -->
+    <div class="cta-row">
+      <a class="btn btn-green" href="tel:14142408930" data-event="lsa_call_tap">Hear AVA Live</a>
+      <a class="tel-plain" href="tel:14142408930" data-event="lsa_demo_tap">(414) 240-8930</a>
+    </div>
+    <div class="scroll-hint">↓ SEE A CALL</div>
+  </div>
+</header>
+
+<!-- ================= THE RECORD (MISS) ================= -->
+<section id="record">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">THE CALL RECORD</div>
+      <h2>A caller needs help.<br><span class="cyan">AVA picks up.</span></h2>
+      <p>Here is a 3 AM call, line by line. AVA answers and gets the details. You wake up to a booked job.</p>
+    </div>
+    <div class="transcript t-book reveal" id="tMiss">
+      <div class="bar"><span><span class="dot">●</span> GOOGLE ADS CALL RECORD</span><span>3:00:41 AM</span></div>
+      <div class="line" data-type="INBOUND CALL ......... burst pipe, emergency"></div>
+      <div class="line" data-type="RING 1 ............... AVA picks up"></div>
+      <div class="line" data-type="RESULT ............... ANSWERED"></div>
+      <div class="line" data-type="CALLER ............... talking with AVA"></div>
+      <div class="line" data-type="NEXT ACTION .......... address and issue taken"></div>
+      <span class="grade grade-book" id="gMiss">ANSWERED AT 3 AM</span>
+    </div>
+
+    <!-- RUN 3 · GOOGLE DOCUMENT CARD. The quote is VERBATIM from Google's Local
+         Services documentation. It is set as a printed page — the only light
+         surface on the site — precisely so it cannot be mistaken for our copy.
+         § 6: "Google says" means a direct quote or it is not Google saying it. -->
+    <figure class="gdoc reveal">
+      <div class="gdoc-head">
+        <span>Google · Local Services Ads Help</span>
+        <span>VERBATIM</span>
+      </div>
+      <blockquote class="gdoc-quote">“Your responsiveness to customer inquiries and requests”</blockquote>
+      <figcaption class="gdoc-attr">
+        Google Local Services Ads documentation ·
+        <a href="https://support.google.com/localservices/answer/7527305" target="_blank" rel="noopener">support.google.com/localservices/answer/7527305</a>
+      </figcaption>
+      <p class="gdoc-gloss">Those are Google's words, not ours. <b>Google lists this as one of the things it looks at when it ranks these ads.</b> Answering your calls is a good habit to have.</p>
+    </figure>
+
+    <div class="facts">
+      <div class="fact reveal"><b>Your ad calls get answered.</b> AVA picks up day and night.</div>
+      <div class="fact reveal"><b>Every caller gets the right questions.</b> Name, address, the problem and how soon.</div>
+      <div class="fact reveal"><b>Night calls get booked too.</b> The 11 PM flooded basement gets a time on your calendar.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AVA ANSWERS (CYAN) ================= -->
+<section id="ava">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><span class="tick">●</span> HOW IT WORKS</div>
+      <h2>AVA answers. <span class="cyan">The job gets booked.</span></h2>
+      <p>AVA is a done-for-you AI phone agent built around your calls. It answers your Google leads, asks your questions and books the work.</p>
+    </div>
+
+    <div class="transcript t-book reveal" id="tBook">
+      <div class="bar"><span><span class="dot">●</span> GOOGLE ADS CALL RECORD</span><span>3:00:41 AM</span></div>
+      <div class="line" data-type="INBOUND CALL ......... burst pipe, emergency"></div>
+      <div class="line" data-type="ANSWERED ............. 00:01, every call"></div>
+      <div class="line" data-type="QUALIFIED ............ address + issue captured"></div>
+      <div class="line" data-type="BOOKED ............... TUE 7:00 AM, your calendar"></div>
+      <div class="line" data-type="OWNER NOTIFIED ....... summary emailed + texted"></div>
+      <span class="grade grade-book" id="gBook">ANSWERED — JOB BOOKED</span>
+      <div class="t-note">Built around your call flow before launch.</div>
+    </div>
+
+    <div class="fix-list">
+      <div class="fix reveal"><span class="k">24/7</span><div class="v">Every overflow and after-hours call answered<span>Nights, weekends, both lines ringing at once.</span></div></div>
+      <div class="fix reveal"><span class="k">LIVE</span><div class="v">Qualifies the caller on the spot<span>Emergency vs. estimate, address, issue — captured in the call.</span></div></div>
+      <div class="fix reveal"><span class="k">BOOK</span><div class="v">Appointments straight to your calendar<span>The job is scheduled before the caller hangs up.</span></div></div>
+      <div class="fix reveal"><span class="k">PROOF</span><div class="v">Email summary after every call<span>You see every lead AVA caught while you were on the tools.</span></div></div>
+      <div class="fix reveal"><span class="k">RING</span><div class="v">You stay easy to reach<span>Callers get help on the first ring, day or night.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= YOUR MATH ================= -->
+<section class="tight" id="math">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">RUN YOUR OWN NUMBERS</div>
+      <h2>What answered calls <span class="cyan">can book.</span></h2>
+    </div>
+    <div class="math-card reveal">
+      <div class="label">YOUR NUMBERS ONLY</div>
+      <div class="inputs">
+        <div class="field">
+          <label for="calls">Extra calls answered a month</label>
+          <input id="calls" type="number" inputmode="numeric" value="30" min="0">
+        </div>
+        <div class="field">
+          <label for="book">Out of 100, how many book?</label>
+          <input id="book" type="number" inputmode="numeric" value="30" min="0" max="100">
+        </div>
+        <div class="field">
+          <label for="ticket">Average job value ($)</label>
+          <input id="ticket" type="number" inputmode="numeric" value="450" min="0">
+        </div>
+      </div>
+      <div class="formula">
+        <b><span id="fCalls">30</span> calls</b> × <b><span id="fBook">30</span>%</b> who book × <b>$<span id="fTicket">450</span></b> average job. These start as example numbers. Type your own.
+      </div>
+      <div class="result">
+        <span class="big" id="loss">$4,050</span>
+        <span class="per">in jobs you could book / month</span>
+      </div>
+      <div class="vs">AVA answers those calls for <b>$497/month + talk time</b>. Month to month. Keep your existing phone number.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= END CARD ================= -->
+<section class="endcard">
+  <div class="wrap">
+    <div class="ava reveal">AVA</div>
+    <a class="num reveal" href="tel:14142408930" data-event="lsa_call_tap">414-240-8930</a>
+    <div class="site reveal">aivoiceagency.ai</div>
+    <p class="terms reveal">100% Done-For-You. Keep your existing phone number. <b>$497/month + talk time.</b></p>
+    <div class="cta-row reveal">
+      <!-- RUN 3: same merge as the hero — one green action, the number as a link -->
+      <a class="btn btn-green" href="tel:14142408930" data-event="lsa_demo_tap">Hear AVA Live</a>
+      <a class="tel-plain" href="tel:14142408930" data-event="lsa_call_tap">(414) 240-8930</a>
+    </div>
+  </div>
+</section>
+
+<section class="s27wrap" aria-label="Price"><div class="s27card"><div class="s27c-price">$497/month + talk time</div><p>Month to month. Keep your existing phone number. One-time setup scoped on your call.</p><a class="s27c-btn" href="/book?brand=ava" data-event="book_click_lsa_card">Book Your Discovery Call</a></div></section>
+<footer>© AI VOICE AGENCY · #AVAanswers<p style="margin:12px 0 0;font-size:13px;line-height:1.5;letter-spacing:0;text-transform:none">Platform family: <span style="display:inline-block">aivoiceagency.ai · aichauffeur.ai · ai100x.ai</span></p></footer>
+
+<script>
+(function(){
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- particle ring (hero) ---------- */
+  const cv = document.getElementById('ring');
+  const ctx = cv.getContext('2d');
+  let W, H, cx, cy, R, running = true, rafId = 0;
+  const N = 620, P = [];
+  function size(){
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * d; cv.height = H * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    cx = W * 0.78; cy = H * 0.30;
+    R = Math.min(W, H) * 0.34;
+  }
+  function seed(){
+    P.length = 0;
+    for(let i = 0; i < N; i++){
+      P.push({
+        a: Math.random() * Math.PI * 2,
+        r: R * (0.72 + Math.random() * 0.55),
+        s: 0.0012 + Math.random() * 0.0035,
+        z: 0.4 + Math.random() * 0.6,
+        tw: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function draw(t){
+    rafId = 0;
+    if(!running) return;
+    ctx.clearRect(0, 0, W, H);
+    for(const p of P){
+      p.a += p.s;
+      const wob = Math.sin(t * 0.0006 + p.tw) * R * 0.05;
+      const x = cx + Math.cos(p.a) * (p.r + wob);
+      const y = cy + Math.sin(p.a) * (p.r + wob) * 0.62;
+      const al = 0.12 + 0.5 * p.z * (0.6 + 0.4 * Math.sin(t * 0.002 + p.tw));
+      ctx.fillStyle = 'rgba(0,212,255,' + al.toFixed(3) + ')';
+      const s = 0.7 + p.z * 1.5;
+      ctx.fillRect(x, y, s, s);
+    }
+    rafId = requestAnimationFrame(draw);   // one loop only — guarded by rafId
+  }
+  function start(){ if(running && !rafId) rafId = requestAnimationFrame(draw); }
+  size(); seed();
+  window.addEventListener('resize', function(){
+    size(); seed();
+    // reduced-motion paints once then stops; size() blanks the canvas, so
+    // repaint the static frame on resize (mobile URL-bar collapse fires resize).
+    if(reduced){ running = true; draw(0); running = false; if(rafId){ cancelAnimationFrame(rafId); rafId = 0; } }
+  });
+  if(!reduced){
+    start();
+    new IntersectionObserver(function(e){
+      running = e[0].isIntersecting;
+      if(running){ start(); }
+      else if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+    }).observe(cv);
+  } else {
+    // static frame for reduced motion — paint once, never loop
+    draw(0);
+    running = false;
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  /* ---------- scroll reveals ---------- */
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold: 0.18});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  /* ---------- typing transcripts (signature) ---------- */
+  function typeCard(cardId, gradeId){
+    const card = document.getElementById(cardId);
+    const lines = card.querySelectorAll('.line');
+    const grade = document.getElementById(gradeId);
+    if(reduced){
+      lines.forEach(function(l){ l.textContent = l.dataset.type; });
+      grade.classList.add('show');
+      return;
+    }
+    let li = 0;
+    function typeLine(){
+      if(li >= lines.length){ grade.classList.add('show'); return; }
+      const el = lines[li], txt = el.dataset.type;
+      let ci = 0;
+      const iv = setInterval(function(){
+        el.textContent = txt.slice(0, ++ci);
+        if(ci >= txt.length){ clearInterval(iv); li++; setTimeout(typeLine, 140); }
+      }, 14);
+    }
+    typeLine();
+  }
+  let missDone = false, bookDone = false;
+  new IntersectionObserver(function(e){
+    if(e[0].isIntersecting && !missDone){ missDone = true; typeCard('tMiss', 'gMiss'); }
+  }, {threshold: 0.4}).observe(document.getElementById('tMiss'));
+  new IntersectionObserver(function(e){
+    if(e[0].isIntersecting && !bookDone){ bookDone = true; typeCard('tBook', 'gBook'); }
+  }, {threshold: 0.4}).observe(document.getElementById('tBook'));
+
+  /* ---------- labeled math calculator ---------- */
+  const calls = document.getElementById('calls');
+  const ticket = document.getElementById('ticket');
+  const book = document.getElementById('book');
+  function calc(){
+    const c = Math.max(0, parseFloat(calls.value) || 0);
+    const v = Math.max(0, parseFloat(ticket.value) || 0);
+    const b = Math.min(100, Math.max(0, parseFloat(book.value) || 0));
+    const loss = c * (b / 100) * v;
+    document.getElementById('fBook').textContent = b;
+    document.getElementById('fCalls').textContent = c;
+    document.getElementById('fTicket').textContent = v;
+    document.getElementById('loss').textContent =
+      '$' + Math.round(loss).toLocaleString('en-US');
+  }
+  calls.addEventListener('input', calc);
+  ticket.addEventListener('input', calc);
+  book.addEventListener('input', calc);
+  calc();
+})();
+</script>
+</body>
+</html>
