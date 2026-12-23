@@ -208,7 +208,8 @@
   /* the console fills what the top bar leaves, so screen one is one screen */
   var top = document.querySelector('.ob-top');
   function fit() { if (top) document.documentElement.style.setProperty('--top', top.offsetHeight + 'px'); }
-  fit(); window.addEventListener('resize', fit);
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
+  if (top && window.ResizeObserver) new ResizeObserver(fit).observe(top);
 
   redraw();
 })();
