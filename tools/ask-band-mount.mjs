@@ -36,7 +36,8 @@ const RE_BLOCK = /<!-- ask-band:start -->[\s\S]*?<!-- ask-band:end -->\n?/;
 // Never mounted: booking, legal, private, personal and staging paths. First path segment, per site.
 const SKIP = new Set(['book', 'booked', 'privacy', 'terms', 'sms-policy', 'hq', 'look', 'command-board', 'proposal', 'for',
   'your-call', 'trip', 'your-plan', 'shane', 'cockpit', 'legacy', 'templates', 'site', 'roger', 'tanya', 'staging', 'next',
-  'card', 'deck', 'try', 'thanks', 'thank-you', '404', 'offline', 'unsubscribe', 'portal', 'dashboard', 'call', 'go']);
+  'card', 'deck', 'try', 'thanks', 'thank-you', '404', 'offline', 'unsubscribe', 'portal', 'dashboard', 'call', 'go',
+  'future-of-ai']);
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.claude', '.vercel', 'reports', 'scripts', 'docs', 'automation', 'infra', 'archive',
   'ops', 'audits', 'bricks', 'api', 'assets', 'audio', 'video', 'img', 'images', 'css', 'js', 'fonts', 'retell-backups',
   'config-snapshots', '.ava_build_tmp', 'AVA_WEBSITE', '.githooks']);
