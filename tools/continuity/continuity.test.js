@@ -106,7 +106,7 @@ const call = body => new Promise(resolve => {
     const run = (json, vars) => new Function('$input', '$vars', 'require', code)({ first: () => ({ json }) }, vars, require)[0].json;
     await at('the staged automation snippet mints a token this service accepts', async () => {
       const out = run({ brand: 'ava', first: '[TEST] Dan', business_type: 'plumbing', pains: ['missed calls'], discovery_booked: false, page_url: 'https://aivoiceagency.ai/your-call/ABC123' }, { CONTINUITY_SECRET: SECRET });
-      const tok = new URL(out.page_url_c).searchParams.get('c'); const v = C.verifyContinuityToken(tok, 'ava', SECRET);
+      const tok = new URLSearchParams(new URL(out.page_url_c).hash.slice(1)).get('c'); assert.strictEqual(new URL(out.page_url_c).search, ''); const v = C.verifyContinuityToken(tok, 'ava', SECRET);
       assert.ok(v); assert.strictEqual(v.first_name, 'Dan'); assert.strictEqual(v.business_type, 'plumbing'); assert.ok(v.exp - Math.floor(Date.now() / 1000) <= 14 * 86400);
     });
     await at('the snippet with no secret leaves the link untouched', async () => { const out = run({ brand: 'aic', first: 'Mark', page_url: 'https://aichauffeur.ai/trip/XYZ' }, {}); assert.strictEqual(out.page_url_c, 'https://aichauffeur.ai/trip/XYZ'); });
