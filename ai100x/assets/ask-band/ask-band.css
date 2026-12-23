@@ -1,0 +1,49 @@
+/* ask-band.css · the white, one-phone-screen Ask band that sits right above the footer (Dec 22 2026).
+   Self-contained: it brings its own colors, sizes and resets, so it reads the same on every page type.
+   Body words measure 7:1 or better on white. Edges are 2px and measure 3:1 or better. Nothing loops. */
+.askband{--ab-ink:#14161C;--ab-quiet:#4A5262;--ab-edge:#0A0A0F;--ab-tuck:#F2F4F8;--ab-go:#14161C;--ab-go-ink:#FFFFFF;--ab-focus:#1D4ED8;--ab-cut:#6A7994;
+  display:block;box-sizing:border-box;width:100%;min-height:100vh;min-height:100svh;margin:0;padding:22vh 0 48px;padding-top:22svh;
+  background:#FFFFFF;color:var(--ab-ink);border:0;border-top:2px solid var(--ab-cut);text-align:left;position:relative;overflow:hidden;
+  font-size:17px;line-height:1.5;font-weight:400;letter-spacing:0;text-transform:none;-webkit-text-size-adjust:100%}
+.askband[data-brand=aic]{--ab-ink:#0A0D12;--ab-quiet:#45413A;--ab-edge:#0A0D12;--ab-tuck:#F6F1E6;--ab-go:#0A0D12;--ab-focus:#0A0D12;--ab-cut:#C9933B}
+.askband[data-brand=ai100x]{--ab-ink:#0B1020;--ab-quiet:#46506A;--ab-edge:#081226;--ab-tuck:#E9EFF9;--ab-go:#0B1020;--ab-focus:#0043D1;--ab-cut:#2A6DFF}
+.askband *,.askband *::before,.askband *::after{box-sizing:border-box}
+.askband .ab-wrap{width:min(100% - 40px,720px);margin:0 auto;display:grid;gap:18px;padding:0}
+.askband .ab-h{margin:0;padding:0;text-align:center;color:var(--ab-ink);font:inherit;font-weight:700;font-size:clamp(30px,7vw,44px);line-height:1.1;letter-spacing:-.01em;text-transform:none;background:none;border:0;max-width:none}
+.askband .ab-card{border:2px solid var(--ab-edge);border-radius:30px;background:#FFFFFF;padding:6px;margin:0}
+.askband .ab-card:focus-within{outline:3px solid var(--ab-focus);outline-offset:3px}
+.askband .ab-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:0;padding:0;background:none;border:0}
+.askband .ab-in{width:100%;min-width:0;height:auto;min-height:52px;margin:0;border:0;border-radius:24px;background:transparent;color:var(--ab-ink);font:inherit;font-size:18px;line-height:1.3;padding:10px 6px 10px 16px;box-shadow:none;outline:none;-webkit-appearance:none;appearance:none}
+.askband .ab-in::placeholder{color:var(--ab-quiet);opacity:1}
+.askband .ab-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;min-height:52px;padding:10px 20px;border-radius:999px;border:2px solid var(--ab-edge);background:#FFFFFF;color:var(--ab-ink);font:inherit;font-weight:700;font-size:17px;line-height:1.15;letter-spacing:0;text-transform:none;text-decoration:none;text-align:center;cursor:pointer;box-shadow:none;width:auto;max-width:100%;-webkit-appearance:none;appearance:none;transition:none}
+.askband .ab-btn:focus-visible{outline:3px solid var(--ab-focus);outline-offset:3px}
+.askband .ab-btn:active{transform:translateY(1px)}
+.askband .ab-go{min-width:72px;background:var(--ab-go);color:var(--ab-go-ink)}
+.askband .ab-mic{width:52px;min-width:52px;padding:0;border-color:transparent;background:var(--ab-tuck)}
+.askband .ab-mic[aria-pressed=true]{background:var(--ab-ink);color:#FFFFFF;border-color:var(--ab-edge)}
+.askband .ab-mic svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.askband .ab-ans{border-top:2px solid var(--ab-edge);margin:6px 10px 0;padding:14px 4px 12px;display:grid;gap:6px;text-align:left}
+.askband .ab-aq{margin:0;font-size:15px;line-height:1.35;font-weight:700;color:var(--ab-quiet)}
+.askband .ab-aa{margin:0;font-size:17px;line-height:1.5;color:var(--ab-ink);overflow-wrap:anywhere}
+.askband .ab-src{margin:4px 0 0;font-size:15px;color:var(--ab-quiet)}
+.askband .ab-src summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--ab-ink)}
+.askband .ab-src a{display:block;padding:6px 0;color:var(--ab-ink);text-decoration:underline;overflow-wrap:anywhere}
+.askband .ab-src iframe{width:100%;height:64px;border:0;display:block;margin-top:6px}
+.askband .ab-chips,.askband .ab-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0;padding:0}
+.askband .ab-chip{min-height:48px;padding:8px 16px;font-weight:600;font-size:16px;line-height:1.2}
+.askband .ab-chip[aria-pressed=true]{background:var(--ab-ink);color:#FFFFFF}
+.askband .ab-acts{margin-top:10px;padding-top:18px;border-top:2px solid var(--ab-tuck)}
+.askband .ab-acts .ab-btn{min-height:52px}
+.askband .ab-pri{background:var(--ab-go);color:var(--ab-go-ink)}
+.askband .ab-btn.is-live{background:#FFFFFF;color:var(--ab-ink)}
+@media (min-width:1024px){.askband .ab-has-talk .ab-book{background:#FFFFFF;color:var(--ab-ink)}}
+.askband .ab-talkwrap{display:contents}
+.askband .ab-status{flex-basis:100%;margin:0;text-align:center;font-size:15px;line-height:1.4;color:var(--ab-quiet);min-height:0}
+.askband .ab-status:empty{display:none}
+.askband .ab-d{display:none}
+.askband [hidden]{display:none!important}
+.askband .ab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:760px){.askband{padding:26vh 0 76px;padding-top:26svh}.askband .ab-in{font-size:19px;padding-left:20px}}
+@media (min-width:1024px){.askband .ab-m{display:none}.askband .ab-d{display:inline-flex}}
+@media (max-width:380px){.askband .ab-go{min-width:60px;padding:10px 14px}.askband .ab-mic{width:48px;min-width:48px}.askband .ab-in{padding-left:12px}}
+@media (prefers-reduced-motion:reduce){.askband .ab-btn:active{transform:none}}

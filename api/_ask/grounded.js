@@ -27,7 +27,8 @@
 'use strict';
 const BLACKBOX = require('./blackbox.js');
 
-const DAILY = Number(process.env.GROUNDED_DAILY_CAP || 200);
+// Dec 22 2026: ASK_DAILY_SEARCH_CAP is the name in Shane's brief; the older name still works. Never above 200.
+const DAILY = Math.min(200, Number(process.env.ASK_DAILY_SEARCH_CAP || process.env.GROUNDED_DAILY_CAP || 200) || 200);
 const MONTHLY = Number(process.env.GROUNDED_MONTHLY_CAP || 4500);
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const count = { day: '', d: 0, month: '', m: 0 };
@@ -59,8 +60,10 @@ const BLOCKED = ['retellai.com', 'retell.ai', 'elevenlabs.io', 'vapi.ai', 'bland
   'aira.fr', 'numa.com', 'getjerry.com', 'liveperson.com', 'replicant.com', 'polyai.com', 'callrail.com'];
 
 function today() { const d = new Date(Date.now() - 6 * 3600e3).toISOString(); return [d.slice(0, 10), d.slice(0, 7)]; } // US Central-ish day
+// Two switches, both needed: the key AND ASK_SEARCH_LIVE=true (Dec 22 2026). Past the cap it fails closed to the brain at $0.
+const on = () => !!process.env.GEMINI_API_KEY && process.env.ASK_SEARCH_LIVE === 'true';
 function available() {
-  if (!process.env.GEMINI_API_KEY) return false;
+  if (!on()) return false;
   const [day, month] = today();
   if (count.day !== day) { count.day = day; count.d = 0; }
   if (count.month !== month) { count.month = month; count.m = 0; }
@@ -115,4 +118,4 @@ async function ask(question, brandName, facts, ip) {
   } finally { clearTimeout(timer); }
 }
 
-module.exports = { ask, available: () => !!process.env.GEMINI_API_KEY, caps: { DAILY, MONTHLY } };
+module.exports = { ask, available: on, caps: { DAILY, MONTHLY } };
