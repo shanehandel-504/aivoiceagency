@@ -107,7 +107,7 @@ PAGES = [
             ('  <div class="section-label">// SMS Policy</div>\n', "", 1),
             ('  <div class="last-updated">Last updated: December 23, 2026</div>', f'  <p class="lg-date">Last updated: {SMS_UPDATED}</p>', 1),
             ('operated by AI Voice Agency ("we," "us," "AVA") under', 'operated by AI Voice Agency for AI100X ("we," "us") under', 1),
-            ('<div class="compliance-callout">\n    AI Voice Agency texts only people', '<div class="lg-box">\n    AI100X texts only people', 1),
+            ('<div class="compliance-callout">', '<div class="lg-box">', 1),
         ],
     },
 ]
