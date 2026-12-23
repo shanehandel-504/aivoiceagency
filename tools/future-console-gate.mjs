@@ -32,12 +32,15 @@ if (LIVE) {
   PAGES = [['ava', a + '/preview-ask-box/'], ['ava', a + '/preview-ask-box/pricing/'], ['ai100x', x + '/preview-ask-box/']];
   if (AIC) { const s2 = await serve(AIC); servers.push(s2); const c = 'http://127.0.0.1:' + s2.address().port; PAGES.push(['aic', c + '/preview-ask-box/'], ['aic', c + '/preview-ask-box/pricing/']); }
 }
+// --skin white opens every preview with ?skin=white: the same checks against a clean white band
+const SKIN = arg('--skin') === 'white' ? 'white' : '';
+if (SKIN) PAGES = PAGES.map(([b, u]) => [b, u + '?skin=white']);
 const VPS = [[360, 800], [390, 844], [1440, 900]];
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const cr = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
 const hex = rgb => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(rgb); return m ? '#' + [1, 2, 3].map(i => Number(m[i]).toString(16).padStart(2, '0')).join('').toUpperCase() : rgb; };
-const BAND = { ava: ['#FF5900', '#EC4E00'], aic: ['#D97706', '#D97706'], ai100x: ['#0052FF', '#0052FF'] };
-const HEAD = { eye: 'THE FUTURE OF AI · ONE SHARED COMPANY BRAIN', h: 'Way More Than a Phone Bot. One AI Brain Built to Run Your Front Office.',
+const BAND = SKIN ? { ava: ['#FFFFFF', '#FFFFFF'], aic: ['#FFFFFF', '#FFFFFF'], ai100x: ['#FFFFFF', '#FFFFFF'] } : { ava: ['#FF5900', '#EC4E00'], aic: ['#D97706', '#D97706'], ai100x: ['#0052FF', '#0052FF'] };
+const HEAD = { eye: 'THE FUTURE OF AI · ONE SHARED COMPANY BRAIN', h: 'One AI Brain Built to Run Your Front Office.',
   sub: 'Start on your existing phone number for $497/month + talk time — then expand that exact same trained brain across your website chat box, tap-to-talk, social messages, email drafts, custom dashboards, and next-phase AI avatar sales rooms.' };
 // offline mode: nothing leaves the machine. Outside files answer empty; the call-status check answers "not live" and is counted.
 const offline = rt => { const u = rt.request().url();
@@ -81,6 +84,14 @@ for (const eng of engines) {
         words: band.innerText, loops: [...band.querySelectorAll('*')].filter(e => getComputedStyle(e).animationIterationCount === 'infinite' && getComputedStyle(e).animationName !== 'none').length };
     });
     if (g.brand !== brand) bad(tag + ' brand ' + g.brand);
+    const look = await page.evaluate(() => { const b = document.querySelector('#ask-band'), r = b.querySelector('.fc').getBoundingClientRect(), t = b.querySelector('.fb-skin'), cs = getComputedStyle(b);
+      return { skin: b.getAttribute('data-skin') || '', bg: cs.backgroundImage + ' ' + cs.backgroundColor, w: Math.round(r.width), toggle: t ? t.getAttribute('href') : '', words: b.innerText }; });
+    if (look.skin !== SKIN) bad(tag + ' look is "' + look.skin + '", wanted "' + SKIN + '"');
+    if (SKIN && !/rgb\(255, 255, 255\)/.test(look.bg)) bad(tag + ' white band is not white: ' + look.bg.slice(0, 80));
+    if (!new RegExp('skin=' + (SKIN ? 'brand' : 'white')).test(look.toggle)) bad(tag + ' look switch link missing');
+    if (w >= 1440 && look.w < 1040) bad(tag + ' console is ' + look.w + 'px wide, wanted the 1080px site section');
+    if (/way more than a phone bot|made with ai/i.test(look.words)) bad(tag + ' retired words on the band');
+    if (!seen['w' + brand + w]) { seen['w' + brand + w] = 1; console.log('  console width ' + brand + ' at ' + w + ': ' + look.w + 'px'); }
     if (g.sw > g.cw || !g.inside) bad(tag + ' sideways scroll ' + g.sw + '>' + g.cw);
     if (g.eye.toUpperCase() !== HEAD.eye || g.h !== HEAD.h || g.sub !== HEAD.sub) bad(tag + ' header words differ: ' + g.eye + ' | ' + g.h);
     const top = cr(hex(g.ink), BAND[brand][0]), bot = cr(hex(g.ink), BAND[brand][1]), subC = cr(hex(g.subInk), BAND[brand][1]);

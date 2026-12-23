@@ -39,10 +39,11 @@ const idf = w => Math.log(1 + INDEX.length / (DF[w] || 1));
 
 // Intents (Dec 22 2026): explicit question types checked before any scoring. Only the repaired set carries them.
 const BYID = {}; DATA.pairs.forEach(p => { if (p.id) BYID[p.id] = p; });
-const INTENTS = (DATA.intents || []).map(i => ({ cat: i.cat, b: i.b, to: i.to, rx: i.rx.map(r => new RegExp(r, 'i')) }));
+const INTENTS = (DATA.intents || []).map(i => ({ cat: i.cat, b: i.b, to: i.to, rx: i.rx.map(r => new RegExp(r, 'i')), not: (i.not || []).map(r => new RegExp(r, 'i')) }));
 function intent(text, brand) {
   for (const it of INTENTS) {
     if (!it.b.includes(brand) || !BYID[it.to[brand]]) continue;
+    if (it.not.some(r => r.test(text))) continue;
     if (it.rx.some(r => r.test(text))) return { cat: it.cat, pair: BYID[it.to[brand]] };
   }
   return null;
