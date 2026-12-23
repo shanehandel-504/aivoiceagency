@@ -34,7 +34,7 @@
   band.classList.add('future-band'); band.setAttribute('data-brand', brand); band.setAttribute('aria-labelledby', 'fb-h');
   var wrap = el('div', 'fb-wrap');
   wrap.appendChild(el('p', 'fb-eye', 'The Future of AI \u00b7 One Shared Company Brain'));
-  wrap.appendChild(el('h2', 'fb-h', 'Way More Than a Phone Bot. One AI Brain Built to Run Your Front Office.', { id: 'fb-h' }));
+  wrap.appendChild(el('h2', 'fb-h', 'One AI Brain Built to Run Your Front Office.', { id: 'fb-h' }));
   wrap.appendChild(el('p', 'fb-sub', 'Start on your existing phone number for $497/month + talk time \u2014 then expand that exact same trained brain across your website chat box, tap-to-talk, social messages, email drafts, custom dashboards, and next-phase AI avatar sales rooms.'));
   var box = el('div', 'fc');
   var top = el('div', 'fc-top'), name = el('p', 'fc-name');
@@ -84,6 +84,13 @@
   acts.appendChild(callD); acts.appendChild(book);
   if (talkWrap) talkWrap.appendChild(status);
   wrap.appendChild(acts);
+  /* look: brand color by default. White when the section carries data-skin="white", or on a preview page opened with ?skin=white */
+  var preview = /^\/preview-/.test(location.pathname), skinQ = /[?&]skin=(white|brand)(&|$)/.exec(location.search);
+  if (preview && skinQ) { if (skinQ[1] === 'white') band.setAttribute('data-skin', 'white'); else band.removeAttribute('data-skin'); }
+  if (preview) {
+    var white = band.getAttribute('data-skin') === 'white';
+    wrap.appendChild(el('a', 'fb-skin', white ? 'Preview only \u00b7 Switch to brand color' : 'Preview only \u00b7 Switch to white', { href: location.pathname + '?skin=' + (white ? 'brand' : 'white') + '#ask-band' }));
+  }
   band.textContent = ''; band.appendChild(wrap);
 
   /* ---------- the answer set ---------- */
@@ -155,6 +162,8 @@
     if (all.length < 4) { asked = {}; if (last) asked[last] = 1; all = pool().filter(function (c) { return !asked[c.id]; }); }
     var want = last ? tagsOf(last) : [];
     /* fresh first: a card already dealt in this visit goes to the back of the line */
+    /* every card has had its turn: start the round again, holding back only the four on screen */
+    if (all.filter(function (c) { return !shown[c.id]; }).length < 4) { shown = {}; showing.forEach(function (c) { shown[c.id] = 1; }); }
     all.forEach(function (c, i) { var t = c.tags || tagsOf(c.id), s = 0; t.forEach(function (x) { if (want.indexOf(x) > -1) s++; }); c._s = s - (shown[c.id] ? 100 : 0); c._i = i; });
     all.sort(function (a, b) { return (b._s - a._s) || (a._i - b._i); });
     var out = all.slice(0, 4);

@@ -45,24 +45,13 @@
     "\\b(do not|don.?t|never|stop|no)\\b.{0,12}\\b(call|text|contact|phone|message)(ing)?\\b.{0,8}\\b(me|us|my)\\b",
     "\\b(do not|don.?t|never|no|stop)\\b.{0,24}\\b(calls?|callbacks?|texts?|messages?)\\b.{0,14}\\b(from you|from your|please|at all|ever)\\b",
     "\\b(no|without)\\b.{0,6}\\bconsent\\b",
-    "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b"
-   ]
-  },
-  {
-   "cat": "getting_started",
-   "b": [
-    "ava",
-    "ai100x",
-    "aic"
+    "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b",
+    "\\bopt(ing|ed)?[- ]?out\\b",
+    "\\bunsubscribe\\b",
+    "\\bstop (calling|texting|contacting)\\b"
    ],
-   "to": {
-    "ava": "ava-start",
-    "ai100x": "ava-start",
-    "aic": "band-aic-start"
-   },
-   "rx": [
-    "\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(book|start|begin|sign ?up|get started|get going|get this)\\b",
-    "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"
+   "not": [
+    "\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"
    ]
   },
   {
@@ -76,7 +65,7 @@
     "ai100x": "fut-x-software"
    },
    "rx": [
-    "\\b(jobber|service ?titan|housecall ?pro|house ?call ?pro|field ?edge|limo ?anywhere)\\b",
+    "\\b(jobber|service ?titan|housecall ?pro|house ?call ?pro|field ?edge|limo ?anywhere|fast ?trak)\\b",
     "\\b(my|our|the|your)\\b.{0,30}\\b(software|crm|system)\\b",
     "\\b(reservation|dispatch|scheduling|booking|field service)\\b.{0,20}\\bsoftware\\b",
     "\\bbook(s|ing)?\\b.{0,12}\\b(directly|straight|right)\\b.{0,8}\\b(in|into)\\b"
@@ -93,6 +82,64 @@
    "rx": [
     "\\blimo ?anywhere\\b",
     "\\bbook(s|ing)?\\b.{0,12}\\b(directly|straight|right)\\b.{0,8}\\b(in|into)\\b"
+   ]
+  },
+  {
+   "cat": "software_named",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "fut-c-software"
+   },
+   "rx": [
+    "\\b(fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"
+   ]
+  },
+  {
+   "cat": "calendar_booking",
+   "b": [
+    "ava",
+    "ai100x"
+   ],
+   "to": {
+    "ava": "fut-calendar",
+    "ai100x": "fut-x-calendar"
+   },
+   "rx": [
+    "\\bbook(s|ing)?\\b.{0,30}\\b(appointments?|jobs?|visits?|service calls?)\\b",
+    "\\b(my|our|the|google|outlook)\\b.{0,12}\\bcalendars?\\b"
+   ]
+  },
+  {
+   "cat": "calendar_booking",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "fut-c-quote"
+   },
+   "rx": [
+    "\\bbook(s|ing)?\\b.{0,30}\\b(appointments?|reservations?|trips?|rides?|transfers?)\\b",
+    "\\b(my|our|the|google|outlook)\\b.{0,12}\\bcalendars?\\b"
+   ]
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "ava-start",
+    "ai100x": "ava-start",
+    "aic": "band-aic-start"
+   },
+   "rx": [
+    "\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(start|begin|sign ?up|get started|get going|get this|get set ?up|onboard)\\b",
+    "\\bbook\\b.{0,24}\\b(discovery|a call|my call|the call|a time|a demo|with you|with your team)\\b",
+    "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"
    ]
   },
   {
@@ -207,6 +254,8 @@
     "aic": "fut-c-webchat"
    },
    "rx": [
+    "\\b(how much|cost|costs|price|priced|pricing|pay|charge|fee)\\b.{0,60}\\b(chat ?box|website chat|web ?chat|chat widget|ask ?box|ask console|tap[- ]to[- ]talk)\\b",
+    "\\b(chat ?box|website chat|web ?chat|chat widget|ask ?box|ask console|tap[- ]to[- ]talk)\\b.{0,60}\\b(how much|cost|costs|price|priced|pricing|pay|charge|fee)\\b",
     "\\b(chat ?box|website chat|web ?chat|chat widget|tap[- ]to[- ]talk)\\b.{0,60}\\b(my|our|website|site|get|add|put)\\b",
     "\\b(get|add|put)\\b.{0,40}\\b(chat ?box|website chat|web ?chat|tap[- ]to[- ]talk)\\b"
    ]
@@ -241,8 +290,26 @@
     "aic": "fut-c-one-brain"
    },
    "rx": [
+    "\\b(how much|cost|costs|price|priced|pricing|pay|charge|fee)\\b.{0,60}\\bemails?\\b",
+    "\\bemail (drafts?|drafting|replies)\\b",
     "\\b(answer|reply|replies|respond|draft|write)\\b.{0,30}\\bemails?\\b",
     "\\bemails?\\b.{0,20}\\b(replies|reply|answers?|drafts?)\\b"
+   ]
+  },
+  {
+   "cat": "dashboards",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-dash",
+    "ai100x": "fut-x-dash",
+    "aic": "fut-c-dash"
+   },
+   "rx": [
+    "\\b(dashboards?|cockpit)\\b"
    ]
   },
   {
@@ -260,6 +327,7 @@
    "rx": [
     "\\boverflow\\b",
     "\\b24 ?/ ?7\\b",
+    "\\b(missed calls?|miss(ing)? (a |any )?calls?|voice ?mail|unanswered|los(e|ing) calls?)\\b",
     "\\bafter[- ]hours?\\b.{0,40}\\b(busy|backup|calls?)\\b",
     "\\b(at night|nights? (and|or) weekends?|when (my|our|the) (team|office|staff) is busy)\\b"
    ]
@@ -1927,7 +1995,7 @@
   {
    "b": "ava",
    "q": "How do I get this chat box and tap-to-talk on my website?",
-   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time. Then add this Website Chat Box and Browser Tap-to-Talk as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
+   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add this Website Chat Box and Browser Tap-to-Talk as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
    "src": "future-2026-12-22",
    "k": "web channels",
    "id": "fut-webchat",
@@ -2024,7 +2092,7 @@
   {
    "b": "ava",
    "q": "What is the end game once my company brain is trained?",
-   "a": "Once one AVA brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This is the next phase for active clients. It is a Custom build · scoped on your call.",
+   "a": "Once one AVA brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a Custom build · scoped on your call. Day one stays your AI phone agent for $497/month + talk time, month to month.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-endgame",
@@ -2081,7 +2149,7 @@
   {
    "b": "ava",
    "q": "What is in the free Basic Dashboard vs. custom dashboards?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time. It shows every call, recording, transcript, booked job and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
+   "a": "Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked job and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
    "src": "future-2026-12-22",
    "k": "team price",
    "id": "fut-dash",
@@ -2109,7 +2177,7 @@
   {
    "b": "ava",
    "q": "How do social media and email replies follow my rules?",
-   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. On Facebook and Instagram, AVA answers customer messages. On email, it writes trained drafts for routine questions. Custom or high-ticket requests go straight to you or your team. Both are Connected Front-Office Add-Ons. Each is a Custom build · scoped on your call.",
+   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. AVA answers Facebook and Instagram messages. On email, it writes trained drafts. Custom or high-ticket requests go to your team. Each is a Custom build · scoped on your call. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "social email channels",
    "id": "fut-social-email",
@@ -2124,7 +2192,7 @@
   {
    "b": "ava",
    "q": "Can AVA reply to my Facebook and Instagram messages?",
-   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. AVA replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team.",
+   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. AVA replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "social channels",
    "id": "fut-social",
@@ -2138,7 +2206,7 @@
   {
    "b": "ava",
    "q": "Can AVA answer my customer emails?",
-   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. The shared AVA brain drafts replies to routine customer emails around your approved policies. Custom or high-ticket requests get flagged for you or your team. You review each draft before it goes out.",
+   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. The shared AVA brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "email channels",
    "id": "fut-email",
@@ -2289,7 +2357,7 @@
   {
    "b": "aic",
    "q": "What is the end game once my company brain is trained?",
-   "a": "Once one AI Chauffeur brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This is the next phase for active clients. It is a Custom build · scoped on your call.",
+   "a": "Once one AI Chauffeur brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a Custom build · scoped on your call. Day one stays your AI phone agent for $497/month + talk time, month to month.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-c-endgame",
@@ -2317,7 +2385,7 @@
   {
    "b": "aic",
    "q": "How do I get this chat box on my website?",
-   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time. Then add a Website Chat Box as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
+   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add a Website Chat Box as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
    "src": "future-2026-12-22",
    "k": "web channels",
    "id": "fut-c-webchat",
@@ -2344,7 +2412,7 @@
   {
    "b": "aic",
    "q": "What is in the free Basic Dashboard vs. custom dashboards?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time. It shows every call, recording, transcript, booked reservation and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
+   "a": "Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked reservation and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
    "src": "future-2026-12-22",
    "k": "team price",
    "id": "fut-c-dash",
@@ -2408,7 +2476,7 @@
   {
    "b": "ai100x",
    "q": "How do I get this chat box and tap-to-talk on my website?",
-   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time. Then add this Website Chat Box and Browser Tap-to-Talk as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
+   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add this Website Chat Box and Browser Tap-to-Talk as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
    "src": "future-2026-12-22",
    "k": "web channels",
    "id": "fut-x-webchat",
@@ -2505,7 +2573,7 @@
   {
    "b": "ai100x",
    "q": "What is the end game once my company brain is trained?",
-   "a": "Once one AI100X brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This is the next phase for active clients. It is a Custom build · scoped on your call.",
+   "a": "Once one AI100X brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a Custom build · scoped on your call. Day one stays your AI phone agent for $497/month + talk time, month to month.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-x-endgame",
@@ -2562,7 +2630,7 @@
   {
    "b": "ai100x",
    "q": "What is in the free Basic Dashboard vs. custom dashboards?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time. It shows every call, recording, transcript, booked job and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
+   "a": "Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked job and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
    "src": "future-2026-12-22",
    "k": "team price",
    "id": "fut-x-dash",
@@ -2590,7 +2658,7 @@
   {
    "b": "ai100x",
    "q": "How do social media and email replies follow my rules?",
-   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. On Facebook and Instagram, AI100X answers customer messages. On email, it writes trained drafts for routine questions. Custom or high-ticket requests go straight to you or your team. Both are Connected Front-Office Add-Ons. Each is a Custom build · scoped on your call.",
+   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. AI100X answers Facebook and Instagram messages. On email, it writes trained drafts. Custom or high-ticket requests go to your team. Each is a Custom build · scoped on your call. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "social email channels",
    "id": "fut-x-social-email",
@@ -2605,7 +2673,7 @@
   {
    "b": "ai100x",
    "q": "Can AI100X reply to my Facebook and Instagram messages?",
-   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. AI100X replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team.",
+   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. AI100X replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "social channels",
    "id": "fut-x-social",
@@ -2619,7 +2687,7 @@
   {
    "b": "ai100x",
    "q": "Can AI100X answer my customer emails?",
-   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. The shared AI100X brain drafts replies to routine customer emails around your approved policies. Custom or high-ticket requests get flagged for you or your team. You review each draft before it goes out.",
+   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. The shared AI100X brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "email channels",
    "id": "fut-x-email",
@@ -2631,5 +2699,5 @@
    ]
   }
  ],
- "hash": "4b652045f55f"
+ "hash": "6d50962f7a65"
 }

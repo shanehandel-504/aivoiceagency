@@ -1,7 +1,7 @@
 /* future-console.css · "The Future of AI" Ask console (Dec 22 2026). One file for aivoiceagency.ai, ai100x.ai and
    aichauffeur.ai (three copies, kept identical). Self-contained: own tokens, own resets. The band sits right above the footer.
    Brand colors come from data-brand on the section: Signal Orange (ava), Burnished Amber (aic), Electric Cobalt (ai100x).
-   Measured: headline ink on band 6.27 to 5.30 (ava), 6.18 (aic), 5.75 (ai100x) · console and card borders 3.89 and 3.56.
+   Measured: headline ink on band 6.27 to 5.30 (ava), 6.18 (aic), 5.75 (ai100x) · console and card borders 3.89 and 3.56 (3.78 on the cobalt console).
    Motion: one 8-second rim on the console and the live dot. Both hold still under "reduce motion". */
 @font-face{font-family:"Space Grotesk";src:url("/fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
 .future-band{
@@ -18,6 +18,10 @@
   letter-spacing:0;text-transform:none;text-align:left;overflow:hidden;position:relative;-webkit-text-size-adjust:100%}
 .future-band[data-brand="aic"]{--future-band-bg:#D97706;--future-band-top:#D97706;--future-band-bot:#D97706;--future-band-ink:#090B0F;--future-band-sub:#14161D;--future-console-bg:#0A0D12;--future-accent:#C9933B;--future-rim:#E8C27A}
 .future-band[data-brand="ai100x"]{--future-band-bg:#0052FF;--future-band-top:#0052FF;--future-band-bot:#0052FF;--future-band-ink:#FFFFFF;--future-band-sub:#FFFFFF;--future-console-bg:#071122;--future-accent:#7FA6FF;--future-rim:#7FA6FF}
+/* white look (Dec 23 2026): the same console on a clean white band. Ink on white 19.69, sub line 18.07. */
+.future-band[data-skin="white"][data-brand]{--future-band-bg:#FFFFFF;--future-band-top:#FFFFFF;--future-band-bot:#FFFFFF;--future-band-ink:#090B0F;--future-band-sub:#14161D}
+.future-band[data-skin="white"][data-brand] .fb-btn{border-color:#090B0F}
+.future-band .fb-skin{justify-self:center;display:inline-flex;align-items:center;min-height:48px;margin:0;padding:8px 16px;color:var(--future-band-ink);font-size:14px;line-height:1.2;font-weight:700;text-decoration:underline;text-underline-offset:3px;background:none;border:0}
 .future-band:empty{min-height:0;padding:0;border:0}
 .future-band *,.future-band *::before,.future-band *::after{box-sizing:border-box}
 .future-band .fb-wrap{width:min(100% - 32px,820px);margin:0 auto;display:grid;gap:12px}
@@ -103,15 +107,23 @@
 }
 @media (min-width:768px){
   .future-band{padding:44px 0}
-  .future-band .fb-wrap{gap:16px;justify-items:center;text-align:center}
+  /* wide like the rest of the site: the same 1080px section the homepages use */
+  .future-band .fb-wrap{width:min(100% - 80px,1080px);gap:16px;justify-items:center;text-align:center}
   .future-band .fb-eye{justify-self:center}
   .future-band .fb-h{max-width:24ch}
   .future-band .fb-sub{font-size:18px}
-  .future-band .fb-acts{justify-self:center;width:100%;max-width:560px}
+  .future-band .fb-acts{justify-self:center;width:100%;max-width:820px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px}
+  .future-band .fb-acts > *{flex:1 1 240px;max-width:300px}
+  .future-band .fb-talkwrap:has(> [data-pwc][hidden]){display:none}
   .future-band .fc{width:100%;padding:20px;gap:14px;text-align:left;border-radius:26px}
   .future-band .fc::after{border-radius:24px}
   .future-band .fc-cards{grid-template-columns:1fr 1fr;gap:10px}
   .future-band .fc-q{height:72px;font-size:17px;padding:8px 14px}
+}
+@media (min-width:1024px){
+  .future-band .fc{padding:24px 28px}
+  .future-band .fc-cards{gap:12px}
+  .future-band .fb-sub{max-width:70ch}
 }
 @media (max-width:380px){.future-band .fb-sub{font-size:14.5px}.future-band .fc{padding:12px}.future-band .fc-how{font-size:12.5px}.future-band .fb-btn{font-size:14.5px;padding:8px 10px}}
 
