@@ -20,4 +20,9 @@ if ! command -v node >/dev/null 2>&1; then
   echo "pre-commit: node not found, sitemap lastmod NOT refreshed" >&2
   exit 0
 fi
+# SHANE OVERRIDES GUARD · Dec 23 2026 — blocks the commit when a served page breaks a standing override. What was already live is listed
+# in tools/shane-overrides-known.json and does not block until "hardFail" there is true.
+if [ -f tools/shane-overrides-guard.mjs ]; then
+  OUT="$(node tools/shane-overrides-guard.mjs 2>&1)" || { echo "$OUT" >&2; exit 1; }
+fi
 exec node scripts/stamp-sitemap.mjs --hook
