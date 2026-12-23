@@ -1,6 +1,6 @@
 {
- "v": "2026-12-22-future",
- "n": 271,
+ "v": "2026-12-23-future",
+ "n": 277,
  "note": "Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.",
  "fallback": {
   "ava": "Our team can walk through how that works for your exact business on a 20-Minute Discovery Call — or tap one of the questions below to explore phones, website chat, texts, emails, and social replies.",
@@ -8,6 +8,57 @@
   "aic": "Our team can walk through how that works for your exact fleet on a 20-Minute Discovery Call — or tap one of the questions below."
  },
  "intents": [
+  {
+   "cat": "consent_negation",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "consent-no-ava",
+    "ai100x": "consent-no-ai100x",
+    "aic": "consent-no-aic"
+   },
+   "rx": [
+    "(?:^|(?:^|\\s)(?!(?:customers?|callers?|leads?|they|people|clients?|patients?|who|that|which|i|we|riders?|passengers?|guests?|drivers?|staff|team)\\s)\\S+\\s+)(?:do not|do ?n.?t|never)\\s+(?:(?:ever|you|dare|try|to|even|keep|please|just)\\s+){0,3}(?:call|text|contact|message|phone)(?:ing)?\\b",
+    "\\bnot (?:to )?(?:call|text|contact|message|phone)\\b.{0,16}\\b(?:me|us|my)\\b",
+    "\\b(?:no more|stop (?:your|these|the|all|sending|making)(?: me)?)\\b.{0,16}\\b(?:calls|texts|messages|emails)\\b",
+    "^(?!.*\\bhow (?:do|can|could|would) (?:i|we) stop (?:calling|texting|contacting|messaging)\\b(?!.{0,4}\\b(?:me|us)\\b)).*\\bstop (?:calling|texting|contacting|messaging)\\b",
+    "\\bunsubscribe",
+    "\\bopt(?:ing|ed|s)?[- ]?out\\b",
+    "\\b(?:no|without|did not give|didn.?t give|never gave)\\b.{0,14}\\bconsent\\b",
+    "\\bun-?(?:checked|ticked)\\b",
+    "\\b(?:do not|do ?n.?t|never)\\b.{0,8}\\bwant\\b.{0,24}\\b(?:calls?|callbacks?|texts?|messages?)\\b.{0,14}\\bfrom (?:you|your)\\b",
+    "\\b(?:do not|do ?n.?t|never)\\b.{0,8}\\bwant (?:you |anyone )?(?:to )?(?:be )?(?:call|text|contact|message)(?:ed|ing)?\\b",
+    "\\b(?:take|remove)\\b.{0,16}\\b(?:off|from)\\b.{0,16}\\blist\\b",
+    "^\\s*(?:please )?stop\\s*[.!]*\\s*$"
+   ]
+  },
+  {
+   "cat": "consent_negation",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "consent-no-ava",
+    "ai100x": "consent-no-ai100x",
+    "aic": "consent-no-aic"
+   },
+   "rx": [
+    "\\b(un-?checked|un-?ticked|not checked|not ticked|n.?t check|n.?t tick|without (checking|ticking))\\b",
+    "\\b(leave|left|skip|skipped)\\b.{0,40}\\b(consent|box)\\b.{0,20}\\b(blank|empty|off|open)\\b",
+    "\\b(do not|don.?t|did not|didn.?t|never|no|not)\\b.{0,24}\\b(consent|agree|opt(ed)? in)\\b",
+    "\\bno (calls?|callbacks?|texts?|messages?)\\b.{0,8}\\b(to me|to us|to my)\\b",
+    "\\b(do not|don.?t|never|no|stop)\\b.{0,24}\\b(calls?|callbacks?|texts?|messages?)\\b.{0,14}\\b(from you|from your|please|at all|ever)\\b",
+    "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b"
+   ],
+   "not": [
+    "\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"
+   ]
+  },
   {
    "cat": "end_game",
    "b": [
@@ -27,31 +78,76 @@
    ]
   },
   {
-   "cat": "consent_negation",
+   "cat": "discovery_prep",
    "b": [
     "ava",
     "ai100x",
     "aic"
    ],
    "to": {
-    "ava": "consent-no-ava",
-    "ai100x": "consent-no-ai100x",
-    "aic": "consent-no-aic"
+    "ava": "fut-prep",
+    "ai100x": "fut-x-prep",
+    "aic": "fut-c-prep"
    },
    "rx": [
-    "\\b(un-?checked|un-?ticked|not checked|not ticked|n.?t check|n.?t tick|without (checking|ticking))\\b",
-    "\\b(leave|left|skip|skipped)\\b.{0,40}\\b(consent|box)\\b.{0,20}\\b(blank|empty|off|open)\\b",
-    "\\b(do not|don.?t|did not|didn.?t|never|no|not)\\b.{0,24}\\b(consent|agree|opt(ed)? in)\\b",
-    "\\b(do not|don.?t|never|stop|no)\\b.{0,12}\\b(call|text|contact|phone|message)(ing)?\\b.{0,8}\\b(me|us|my)\\b",
-    "\\b(do not|don.?t|never|no|stop)\\b.{0,24}\\b(calls?|callbacks?|texts?|messages?)\\b.{0,14}\\b(from you|from your|please|at all|ever)\\b",
-    "\\b(no|without)\\b.{0,6}\\bconsent\\b",
-    "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b",
-    "\\bopt(ing|ed)?[- ]?out\\b",
-    "\\bunsubscribe\\b",
-    "\\bstop (calling|texting|contacting)\\b"
+    "\\b(should|do|can|must|need)\\b.{0,6}\\b(i|we)\\b.{0,24}\\b(bring|prepare|prep|have ready|get ready)\\b.{0,60}\\b(discovery|call|meeting)\\b",
+    "\\b(prepare|prep|get ready|ready)\\b.{0,20}\\bdiscovery\\b"
+   ]
+  },
+  {
+   "cat": "discovery_what",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-discovery",
+    "ai100x": "fut-x-discovery",
+    "aic": "fut-c-discovery"
+   },
+   "rx": [
+    "\\bwhat\\b.{0,30}\\b(happens?|go over|goes on|covers?|covered|expect|talk about|discuss|is)\\b.{0,30}\\bdiscovery (call|meeting)\\b"
+   ]
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "ava-start",
+    "ai100x": "ava-start",
+    "aic": "band-aic-start"
+   },
+   "rx": [
+    "\\b(book|booking|schedule|set ?up|make|get|arrange|reserve|have)\\b.{0,40}\\bdiscovery\\b",
+    "\\b(book|booking|schedule|set ?up|make|get|arrange|reserve)\\b.{0,30}\\b(appointments?|meetings?|calls?|time|demo|slot)\\b.{0,16}\\bwith (you|your (team|people|company|staff|office)|someone (on|from) your team)\\b(?!r)"
    ],
    "not": [
-    "\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"
+    "\\b(my|our) (customers?|callers?|clients?|leads?|patients?|passengers?)\\b"
+   ]
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-offer",
+    "ai100x": "fut-x-offer",
+    "aic": "aic-offer"
+   },
+   "rx": [
+    "\\b(how much|what (does|do|will|would|is|are)\\b.{0,24}\\b(cost|price|fee|charge)|do(es)? (you|it|ava|ai100x|ai chauffeur) charge|is there (a |an |any )?(extra )?(fee|charge|cost))\\b.{0,40}\\b(book|books|booking|booked|set|sets|setting|schedul\\w+)\\b.{0,20}\\b(appointments?|jobs?|visits?|reservations?|trips?|rides?|calls?)\\b",
+    "\\b(how much|cost|price|fee|charge|pay)\\b.{0,20}\\bper (booked )?(appointment|job|booking|reservation)\\b"
+   ],
+   "not": [
+    "\\b(dashboards?|cockpit|chat ?box|website chat|web ?chat|emails?|social|dms?|avatars?|call ?backs?)\\b"
    ]
   },
   {
@@ -93,7 +189,7 @@
     "aic": "fut-c-software"
    },
    "rx": [
-    "\\b(fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"
+    "\\b(jobber|service ?titan|housecall ?pro|fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"
    ]
   },
   {
@@ -138,8 +234,12 @@
    },
    "rx": [
     "\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(start|begin|sign ?up|get started|get going|get this|get set ?up|onboard)\\b",
-    "\\bbook\\b.{0,24}\\b(discovery|a call|my call|the call|a time|a demo|with you|with your team)\\b",
+    "\\bbook\\b.{0,24}\\b(discovery|with you|with your team)\\b",
+    "\\bbook (a|my|the|your) (call|time|demo)\\b",
     "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"
+   ],
+   "not": [
+    "\\b(customers?|callers?|clients?|leads?|patients?|passengers?|riders?)\\b"
    ]
   },
   {
@@ -186,13 +286,17 @@
    "cat": "live_transfer",
    "b": [
     "ava",
-    "ai100x"
+    "ai100x",
+    "aic"
    ],
    "to": {
     "ava": "fut-live-transfer",
-    "ai100x": "fut-x-live-transfer"
+    "ai100x": "fut-x-live-transfer",
+    "aic": "fut-c-live-transfer"
    },
    "rx": [
+    "\\blive transfers?\\b.{0,30}\\b(work|works|mean|means|is|happen|happens)\\b",
+    "\\bwhat (is|are) .{0,8}live transfers?\\b",
     "\\b(real|live|actual)\\b.{0,6}\\b(person|human|people)\\b",
     "\\b(speak|talk)\\b.{0,8}\\b(to|with)\\b.{0,8}\\b(a person|someone|a human|my team|staff)\\b"
    ]
@@ -313,6 +417,62 @@
    ]
   },
   {
+   "cat": "testing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-testing",
+    "ai100x": "fut-x-testing",
+    "aic": "fut-c-testing"
+   },
+   "rx": [
+    "\\b(how|do|does|will|is|did)\\b.{0,16}\\b(you|it|this|agent)\\b.{0,24}\\b(test|tested|testing|stress[- ]?test(ed)?)\\b",
+    "\\b90[- ]days?\\b.{0,40}\\b(tests?|testing|scenarios?)\\b",
+    "\\btest(ed|ing)?\\b.{0,40}\\b(before|scenarios?)\\b",
+    "\\bready before launch\\b"
+   ]
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-offer",
+    "ai100x": "fut-x-offer",
+    "aic": "aic-offer"
+   },
+   "rx": [
+    "\\b(is there|do i|do we|do you|have to|need to|sign|long[- ]term|any|a)\\b.{0,24}\\bcontracts?\\b",
+    "\\bmonth[- ]to[- ]month\\b",
+    "\\bcancel\\b.{0,20}\\b(any ?time|service|my plan|subscription)\\b"
+   ],
+   "not": [
+    "\\b(corporate|service|maintenance|affiliate) contracts?\\b"
+   ]
+  },
+  {
+   "cat": "languages",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "qa-012",
+    "ai100x": "qa-012",
+    "aic": "aic-languages"
+   },
+   "rx": [
+    "\\b(speak|speaks|answer|answers|talk|handle|in|support)\\b.{0,24}\\b(spanish|bilingual|other languages?|another language|french|polish|hmong)\\b"
+   ]
+  },
+  {
    "cat": "hours_overflow",
    "b": [
     "ava",
@@ -329,6 +489,7 @@
     "\\b24 ?/ ?7\\b",
     "\\b(missed calls?|miss(ing)? (a |any )?calls?|voice ?mail|unanswered|los(e|ing) calls?)\\b",
     "\\bafter[- ]hours?\\b.{0,40}\\b(busy|backup|calls?)\\b",
+    "\\b(work|works|answer|answers|cover|covers|available|open|run|runs)\\b.{0,20}\\bafter[- ]hours?\\b",
     "\\b(at night|nights? (and|or) weekends?|when (my|our|the) (team|office|staff) is busy)\\b"
    ]
   },
@@ -474,8 +635,7 @@
    "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
    "src": "https://aichauffeur.ai/pricing/",
    "k": "250 consultation consult pro office ai add-on addon",
-   "id": "aic-consult-book",
-   "core": 1
+   "id": "aic-consult-book"
   },
   {
    "b": "ava",
@@ -483,8 +643,7 @@
    "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
    "src": "https://aivoiceagency.ai/pricing",
    "k": "250 consultation consult pro office ai add-on addon",
-   "id": "ava-consult-book",
-   "core": 1
+   "id": "ava-consult-book"
   },
   {
    "b": "ava",
@@ -609,8 +768,7 @@
    "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
    "src": "https://aivoiceagency.ai/pricing",
    "k": "250 consultation consult pro office ai add-on addon",
-   "id": "qa-010",
-   "core": true
+   "id": "qa-010"
   },
   {
    "b": "ava",
@@ -1109,8 +1267,7 @@
    "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
    "src": "https://aichauffeur.ai/pricing/",
    "k": "250 consultation consult pro office ai add-on addon",
-   "id": "consult",
-   "core": true
+   "id": "consult"
   },
   {
    "b": "aic",
@@ -1340,7 +1497,7 @@
   {
    "b": "aic",
    "q": "How do I know it is ready before launch?",
-   "a": "We run practice calls before a single customer calls. It answers multiple callers at the same time.",
+   "a": "We build around your real calls, your vehicles, your service area and your rate sheet. Then we stress-test it with practice calls before one real customer hears it. We test background noise, accents, interruptions, quotes and Live Transfers. We tune what we find. You call it yourself last, and it goes live on your word.",
    "src": "https://aichauffeur.ai/",
    "k": "test tested stress ready launch spike practice calls reliable trust safe mistakes wrong",
    "id": "tested"
@@ -1792,7 +1949,8 @@
    "b": "aic",
    "q": "Does it speak other languages?",
    "a": "Yes, as an add-on. More than 50 languages, priced on a quote.",
-   "src": "https://aichauffeur.ai/what-it-can-do/"
+   "src": "https://aichauffeur.ai/what-it-can-do/",
+   "id": "aic-languages"
   },
   {
    "b": "aic",
@@ -2215,6 +2373,60 @@
    "tags": [
     "email",
     "channels"
+   ]
+  },
+  {
+   "b": "ava",
+   "q": "What should I bring to my 20-minute Discovery Call?",
+   "a": "Just a few facts about your business. Know about how many calls you get and when you miss them. Have your hours, your service area and your main prices. Tell us the calendar or software you use. Think about who on your team should get a Live Transfer. If you have past call recordings, those help too. Rough numbers are fine.",
+   "src": "future-2026-12-22",
+   "k": "setup",
+   "id": "fut-prep",
+   "core": true,
+   "set": 0,
+   "tags": [
+    "setup"
+   ]
+  },
+  {
+   "b": "ava",
+   "q": "What happens on the 20-minute Discovery Call?",
+   "a": "It is 20 focused minutes with our operator team. We look at your call volume, the software you use and who should get a Live Transfer. We map how your AI phone agent should answer and book. You get an exact setup scope, with the full price in writing before you start. Pick any open time on our booking calendar.",
+   "src": "future-2026-12-22",
+   "k": "setup price",
+   "id": "fut-discovery",
+   "core": true,
+   "set": 0,
+   "tags": [
+    "setup",
+    "price"
+   ]
+  },
+  {
+   "b": "aic",
+   "q": "What should I bring to my 20-minute Discovery Call?",
+   "a": "Just a few facts about your business. Know about how many calls you get and when you miss them. Have your vehicles, your service area and your rate sheet. Tell us the reservation software you use. Think about who on your team should get a Live Transfer. If you have past call recordings, those help too. Rough numbers are fine.",
+   "src": "future-2026-12-22",
+   "k": "setup",
+   "id": "fut-c-prep",
+   "core": true,
+   "set": 0,
+   "tags": [
+    "setup"
+   ]
+  },
+  {
+   "b": "aic",
+   "q": "What happens on the 20-minute Discovery Call?",
+   "a": "It is 20 focused minutes with our operator team. We look at your call volume, the software you use and who should get a Live Transfer. We map how your AI phone agent should answer and quote. You get an exact setup scope, with the full price in writing before you start. Pick any open time on our booking calendar.",
+   "src": "future-2026-12-22",
+   "k": "setup price",
+   "id": "fut-c-discovery",
+   "core": true,
+   "set": 0,
+   "tags": [
+    "setup",
+    "price"
    ]
   },
   {
@@ -2697,7 +2909,34 @@
     "email",
     "channels"
    ]
+  },
+  {
+   "b": "ai100x",
+   "q": "What should I bring to my 20-minute Discovery Call?",
+   "a": "Just a few facts about your business. Know about how many calls you get and when you miss them. Have your hours, your service area and your main prices. Tell us the calendar or software you use. Think about who on your team should get a Live Transfer. If you have past call recordings, those help too. Rough numbers are fine.",
+   "src": "future-2026-12-22",
+   "k": "setup",
+   "id": "fut-x-prep",
+   "core": true,
+   "set": 0,
+   "tags": [
+    "setup"
+   ]
+  },
+  {
+   "b": "ai100x",
+   "q": "What happens on the 20-minute Discovery Call?",
+   "a": "It is 20 focused minutes with our operator team. We look at your call volume, the software you use and who should get a Live Transfer. We map how your AI phone agent should answer and book. You get an exact setup scope, with the full price in writing before you start. Pick any open time on our booking calendar.",
+   "src": "future-2026-12-22",
+   "k": "setup price",
+   "id": "fut-x-discovery",
+   "core": true,
+   "set": 0,
+   "tags": [
+    "setup",
+    "price"
+   ]
   }
  ],
- "hash": "6d50962f7a65"
+ "hash": "824528861bf8"
 }

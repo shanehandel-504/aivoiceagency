@@ -110,6 +110,16 @@ const call = body => new Promise(resolve => {
       assert.ok(v); assert.strictEqual(v.first_name, 'Dan'); assert.strictEqual(v.business_type, 'plumbing'); assert.ok(v.exp - Math.floor(Date.now() / 1000) <= 14 * 86400);
     });
     await at('the snippet with no secret leaves the link untouched', async () => { const out = run({ brand: 'aic', first: 'Mark', page_url: 'https://aichauffeur.ai/trip/XYZ' }, {}); assert.strictEqual(out.page_url_c, 'https://aichauffeur.ai/trip/XYZ'); });
+    await at('the snippet cleans every field exactly the way the site does', async () => {
+      const inputs = ['plumbing dan@example.com 12 Birch Lane $89 www.site.com', '[TEST] Dan', 'heating & cooling', 'Suite 200 dental office', "O'Brien's roofing / gutters", 'limo — 25 cars', 'x'.repeat(60), 'multi location plumbing heating cooling and drain work', 'unknown', 'José', 'call 414 555 0100 now', '  ', 'https://a.co/x roofing', 'Mary & Bob', '-dash-'];
+      for (const x of inputs) {
+        const out = run({ brand: 'ava', first: x, business_type: x, pains: [x, x, 'missed calls'], discovery_booked: true, page_url: 'https://aivoiceagency.ai/your-call/ABC123#plan' }, { CONTINUITY_SECRET: SECRET });
+        assert.ok(out.page_url_c.startsWith('https://aivoiceagency.ai/your-call/ABC123#plan&c=v1.'));
+        const p = JSON.parse(Buffer.from(out.page_url_c.split('c=v1.')[1].split('.')[0], 'base64url').toString('utf8'));
+        const c = C.clean({ brand: 'ava', first_name: x, business_type: x, pains: [x, x, 'missed calls'], booked: true });
+        assert.deepStrictEqual([p.n, p.t, p.p, p.k], [c.first_name, c.business_type, c.pains, 1], x);
+      }
+    });
     await at('the snippet is 15 lines of code or fewer', async () => assert.ok(code.split('\n').filter(l => l.trim() && !/^\s*\/\//.test(l)).length <= 15));
   }
   console.log('\n' + (n - failed) + ' of ' + n + ' passed');

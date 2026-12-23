@@ -10,14 +10,18 @@
   var w = window, d = document, token = '', demo = '';
   try {
     // The link may carry the token after "#" (never sent to any server, so it is in no access log) or after "?".
-    var qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.replace(/^#/, ''));
-    var c = hs.get('c') || qs.get('c') || '', dm = qs.get('demo_c') || '';
+    // The hash is read as fields only when one of its parts is c=. A plain page anchor such as #plan is left exactly as it is.
+    var qs = new URLSearchParams(location.search), raw = location.hash.replace(/^#/, ''), parts = raw ? raw.split('&') : [], hc = '';
+    var keep = parts.filter(function (x) { if (!/^c=/.test(x)) return true; if (!hc) hc = x.slice(2); return false; });
+    if (hc.indexOf('%') > -1) { try { hc = decodeURIComponent(hc); } catch (e) { hc = ''; } }
+    var inHash = keep.length < parts.length, c = hc || qs.get('c') || '', dm = qs.get('demo_c') || '';
     if (c.length <= 600 && /^v1\.[A-Za-z0-9_-]{8,480}\.[A-Za-z0-9_-]{43}$/.test(c)) token = c;
     // The made-up demo caller shows on the noindex /preview-clean/ pages only. Any other path ignores ?demo_c=.
     if ((dm === '1' || dm === '2') && /^\/preview-clean\//.test(location.pathname)) demo = dm;
-    if (qs.has('c') || hs.has('c')) {
-      qs.delete('c'); hs.delete('c'); var rest = qs.toString(), hrest = hs.toString();
-      history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + (hrest ? '#' + hrest : ''));
+    if (qs.has('c') || inHash) {
+      var search = location.search, hrest = keep.join('&');
+      if (qs.has('c')) { qs.delete('c'); search = qs.toString(); search = search ? '?' + search : ''; }
+      history.replaceState(history.state, '', location.pathname + search + (hrest ? '#' + hrest : ''));
     }
   } catch (e) {}
 
@@ -97,11 +101,12 @@
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (busy) return;                       // an answer is on its way: the typed words stay in the box
       Array.prototype.forEach.call(chips.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
       var q = input.value; input.value = ''; ask(q);
     });
     chips.addEventListener('click', function (e) {
-      var x = e.target && e.target.closest ? e.target.closest('.cq-chip') : null; if (!x) return;
+      var x = e.target && e.target.closest ? e.target.closest('.cq-chip') : null; if (!x || busy) return;
       Array.prototype.forEach.call(chips.children, function (o) { o.setAttribute('aria-pressed', o === x ? 'true' : 'false'); });
       input.value = ''; ask(x.textContent);
     });

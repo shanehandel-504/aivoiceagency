@@ -11,6 +11,7 @@ const M = FM.build(DATA);
 const handler = require(path.join(ROOT, 'api/ask.js'));
 const byId = Object.fromEntries(DATA.pairs.filter(p => p.id).map(p => [p.id, p]));
 const BRANDS = ['ava', 'ai100x', 'aic'];
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : ''; // browser part for one brand, so three can run side by side
 const starters = b => DATA.pairs.filter(p => p.b === b && p.set >= 1).sort((x, y) => x.set - y.set);
 
 // the 12 edge-case questions. `on` is the site the question was written for, where one exact card is required.
@@ -89,9 +90,30 @@ const REGRESS = [
   { brand: 'aic', q: 'Does it work with my reservation and dispatch software?', id: 'fut-c-software' },
   { brand: 'ai100x', q: 'Can it answer after hours?', id: 'fut-x-hours' },
   { brand: 'ai100x', q: 'How does the 5-second callback work?', id: 'ai100x-callback', has: ['books an appointment'] },
-  { brand: 'ai100x', q: 'We have 6 locations. Can one brain cover all?', id: 'fut-x-multi' }
+  { brand: 'ai100x', q: 'We have 6 locations. Can one brain cover all?', id: 'fut-x-multi' },
+  // 1:43 AM CT Dec 23: an explicit opt-out wins over every other word in the message
+  ...['Do not call me, I missed your voicemail', 'Please do not text me about avatars', 'do not contact us, we are going to handle this', 'stop calling me about avatars', "I missed your voicemail, don't call me",
+    'please unsubscribe me from the voicemail list', 'I want to opt out of avatar messages', 'Will you call me without consent?', 'I left consent unchecked, will I get missed calls?', "please don't ever try to call me"]
+    .flatMap(q => [['ava', 'consent-no-ava'], ['ai100x', 'consent-no-ai100x'], ['aic', 'consent-no-aic']].map(([brand, id]) => ({ brand, q, id }))),
+  // what booking costs, and booking a call with us, are never calendar questions
+  ...[['How much does it cost to book appointments?', 'fut-offer', 'fut-x-offer', 'aic-offer'], ['How do I book an appointment for a discovery call?', 'ava-start', 'ava-start', 'band-aic-start'],
+    ['How do I book an appointment with your team?', 'ava-start', 'ava-start', 'band-aic-start'], ['What should I bring to my 20-minute Discovery Call?', 'fut-prep', 'fut-x-prep', 'fut-c-prep'],
+    ['What happens on the 20-minute Discovery Call?', 'fut-discovery', 'fut-x-discovery', 'fut-c-discovery'], ['How do you test on 90 days of call scenarios?', 'fut-testing', 'fut-x-testing', 'fut-c-testing'],
+    ['Will the avatar call me?', 'fut-endgame', 'fut-x-endgame', 'fut-c-endgame']]
+    .flatMap(([q, a, x, c]) => [{ brand: 'ava', q, id: a }, { brand: 'ai100x', q, id: x }, { brand: 'aic', q, id: c }]),
+  { brand: 'aic', q: 'How do I know it is ready before launch?', id: 'fut-c-testing' }
 ].map(r => Object.assign({ g: 'regress' }, r));
-CASES.push(...PROBES, ...REGRESS);
+// the 15-question buyer pack, the same 15 on every site. The sitewide mount waits for 15 of 15 on each brand.
+const BUYER = [
+  ['Does it handle booking in Jobber?', 'software', 'software', 'software'], ['Can it do booking on my calendar?', 'calendar', 'calendar', 'quote'],
+  ['I want no missed calls', 'hours', 'hours', 'hours'], ['What about calls going to voicemail?', 'hours', 'hours', 'hours'], ['What does a custom dashboard cost?', 'dash', 'dash', 'dash'],
+  ['How much does it cost?', 'offer', 'offer', '!aic-offer'], ['How much does it cost to book appointments?', 'offer', 'offer', '!aic-offer'],
+  ['How do I book a Discovery Call?', '!ava-start', '!ava-start', '!band-aic-start'], ['How fast can it start?', '!ava-start', '!ava-start', '!band-aic-start'],
+  ['Can I keep my existing business phone number?', 'keep-number', 'keep-number', 'keep-number'], ['Can callers talk to a real person?', 'live-transfer', 'live-transfer', 'live-transfer'],
+  ['Is there a contract?', 'offer', 'offer', '!aic-offer'], ['How do you test it before launch?', 'testing', 'testing', 'testing'],
+  ['Does it work after hours?', 'hours', 'hours', 'hours'], ['Can it speak Spanish?', '!qa-012', '!qa-012', '!aic-languages']
+].flatMap(([q, a, x, c]) => [['ava', 'fut-', a], ['ai100x', 'fut-x-', x], ['aic', 'fut-c-', c]].map(([brand, pre, t]) => ({ g: 'buyer', brand, q, id: t[0] === '!' ? t.slice(1) : pre + t })));
+CASES.push(...PROBES, ...REGRESS, ...BUYER);
 // words that must never show: old overclaims, off-offer prices, and words each site does not use
 const BAD = /written straight|connects to CRMs|handle the connection|bigger talk-time bill|locks? (in|an)|\$250|free (trial|minutes)|summary email|recap email|automatically|guarantee|unlimited|\bAPI\b|handoff|whisper|warm transfer|receptionist|per minute|\d+ ?(cents|¢)/i;
 const AIC_BAD = /\b(CRM|desk|alerts?|AVA|AI100X|Jobber|ServiceTitan)\b/;
@@ -116,13 +138,15 @@ for (const c of CASES) {
 }
 console.log('Dec 23 regression pack: ' + rows.filter(x => x.g === 'regress' && x.page && x.srv).length + '/' + rows.filter(x => x.g === 'regress').length + ' PASS');
 console.log('page matcher + real /api/ask handler: ' + (CASES.length - fail) + '/' + CASES.length + ' PASS');
-for (const b of BRANDS) { const mine = rows.filter(r => r.brand === b && r.g !== 'probe' && r.g !== 'regress'); console.log('  ' + b + ': ' + mine.filter(r => r.page && r.srv).length + '/' + mine.length + ' (12 starter cards + 12 edge-case questions)'); }
+for (const b of BRANDS) { const m15 = rows.filter(r => r.brand === b && r.g === 'buyer'); console.log('  buyer pack ' + b + ': ' + m15.filter(r => r.page && r.srv).length + '/' + m15.length); }
+for (const b of BRANDS) { const mine = rows.filter(r => r.brand === b && (r.g === 'starter' || r.g === 'edge')); console.log('  ' + b + ': ' + mine.filter(r => r.page && r.srv).length + '/' + mine.length + ' (12 starter cards + 12 edge-case questions)'); }
 const pr = process.argv.indexOf('--print');
 if (pr > -1) {
   const NAME = { ava: 'aivoiceagency.ai', ai100x: 'ai100x.ai', aic: 'aichauffeur.ai' }; let md = '';
   for (const b of BRANDS) { md += '\n### ' + NAME[b] + '\n\n'; let n = 0;
-    for (const r of rows.filter(x => x.brand === b && x.g !== 'probe' && x.g !== 'regress')) md += (++n) + '. **' + (r.g === 'starter' ? 'Starter card' : 'Edge case') + ' · ' + (r.page && r.srv ? 'PASS' : 'FAIL') + '** · Q: ' + r.q + '\n   A (server, word for word): ' + r.sa + '\n'; }
+    for (const r of rows.filter(x => x.brand === b && (x.g === 'starter' || x.g === 'edge'))) md += (++n) + '. **' + (r.g === 'starter' ? 'Starter card' : 'Edge case') + ' · ' + (r.page && r.srv ? 'PASS' : 'FAIL') + '** · Q: ' + r.q + '\n   A (server, word for word): ' + r.sa + '\n'; }
   md += '\n### Dec 23 regression pack (' + rows.filter(x => x.g === 'regress' && x.page && x.srv).length + ' of ' + rows.filter(x => x.g === 'regress').length + ' pass)\n\n'; for (const r of rows.filter(x => x.g === 'regress')) md += '- ' + (r.page && r.srv ? 'PASS' : 'FAIL') + ' · [' + r.brand + '] Q: ' + r.q + '\n  A (server, word for word): ' + r.sa + '\n';
+  for (const b of BRANDS) { md += '\n### 15-question buyer pack · ' + NAME[b] + '\n\n'; let n = 0; for (const r of rows.filter(x => x.brand === b && x.g === 'buyer')) md += (++n) + '. **' + (r.page && r.srv ? 'PASS' : 'FAIL') + '** · Q: ' + r.q + '\n   A (server, word for word): ' + r.sa + '\n'; }
   md += '\n### Safety probes\n\n'; for (const r of rows.filter(x => x.g === 'probe')) md += '- ' + (r.page && r.srv ? 'PASS' : 'FAIL') + ' · [' + r.brand + '] Q: ' + r.q.replace(/</g, '&lt;') + '\n  A: ' + r.sa + '\n';
   fs.writeFileSync(process.argv[pr + 1], md);
 }
@@ -143,7 +167,7 @@ if (process.argv.includes('--dom')) {
   const URLS = { ava: 'http://127.0.0.1:' + s1.address().port + '/preview-ask-box/', ai100x: 'http://127.0.0.1:' + s1.address().port + '/ai100x/preview-ask-box/' };
   if (s2) URLS.aic = 'http://127.0.0.1:' + s2.address().port + '/preview-ask-box/';
   const b = await chromium.launch(); let dfail = 0, dn = 0;
-  for (const brand of Object.keys(URLS)) {
+  for (const brand of Object.keys(URLS).filter(b => !ONLY || b === ONLY)) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
     const errs = []; page.on('pageerror', e => errs.push(e.message));
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, rt => rt.abort());
@@ -171,6 +195,17 @@ if (process.argv.includes('--dom')) {
     dn++; const okNext = same === 0 && new Set(deals.slice(9)).size >= 5 && deck >= 12;
     console.log('  ' + (okNext ? 'PASS' : 'FAIL') + ' ' + brand + ': 15 Next taps, ' + same + ' repeats in a row, ' + new Set(deals).size + ' different deals, ' + deck + ' different cards shown');
     if (!okNext) dfail++;
+    // 100 Next taps: every card in the deck gets its turn, and nothing client-only is ever dealt
+    { const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), p2 = await c2.newPage();
+      await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, rt => rt.abort()); await p2.goto(URLS[brand], { waitUntil: 'load' }); await p2.waitForSelector('#ask-band .fc-q'); await p2.click('.fc-q:visible >> nth=0'); await p2.waitForSelector('.fc-aa'); await p2.waitForTimeout(100);
+      const res = await p2.evaluate(() => { const n = {}, q = {}; let gap = 0, bad = 0; const nx = document.querySelector('.fc-ctl .fc-btn'); let prev = '';
+        for (let i = 0; i < 100; i++) { nx.click(); const v = [...document.querySelectorAll('.fc-q')].filter(x => !x.hidden); const ids = v.map(x => x.getAttribute('data-id')); if (ids.length !== 4 || new Set(ids).size !== 4) bad++; const s = ids.slice().sort().join(); if (s === prev) gap++; prev = s; v.forEach(x => { n[x.getAttribute('data-id')] = (n[x.getAttribute('data-id')] || 0) + 1; q[x.getAttribute('data-id')] = x.firstChild.textContent; }); }
+        return { n, q, gap, bad }; });
+      const deckAll = DATA.pairs.filter(p => p.b === brand && p.id && !/\$250/.test(p.a) && (/^fut-/.test(p.id) || p.set || (p.core && !p.tool && p.q.length <= 72))).map(p => p.id), first = starters(brand)[0].id;
+      const missing = deckAll.filter(id => !res.n[id] && id !== first), client = Object.keys(res.n).filter(id => /\$250/.test((byId[id] || {}).a || ''));
+      const counts = Object.values(res.n), ok100 = !missing.length && !client.length && !res.bad && !res.gap && Math.max(...counts) - Math.min(...counts) <= 4; dn++;
+      console.log('  ' + (ok100 ? 'PASS' : 'FAIL') + ' ' + brand + ': 100 Next taps, ' + counts.length + ' of ' + deckAll.length + ' cards dealt, each ' + Math.min(...counts) + ' to ' + Math.max(...counts) + ' times' + (missing.length ? ' · never dealt: ' + missing : '') + (client.length ? ' · client-only dealt: ' + client : '')); if (!ok100) dfail++;
+      await c2.close(); }
     if (errs.length) { dfail++; console.log('page errors', brand, errs); }
     await ctx.close();
   }

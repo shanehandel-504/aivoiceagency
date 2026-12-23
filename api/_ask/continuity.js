@@ -138,9 +138,7 @@ const chipsFor = ctx => (ctx && ctx.booked ? CHIPS.booked : CHIPS.open).slice();
 // The words of the answer always come from the answer set itself: nothing is written here.
 const SAME_AS = {
   aic: {
-    'What happens on the 20-minute Discovery Call?': 'How fast can it start, and how do I book?',
-    'What should I bring to my 20-minute Discovery Call?': 'How fast can it start, and how do I book?',
-    'How do you test on 90 days of call scenarios?': 'How do I know it is ready before launch?'
+    'How do you test on 90 days of call scenarios?': 'How do you test my AI phone agent before launch?'
   }
 };
 const chipQuestion = (q, brand) => (SAME_AS[brand] && SAME_AS[brand][String(q).trim()]) || q;

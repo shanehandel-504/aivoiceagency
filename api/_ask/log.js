@@ -14,6 +14,9 @@
 'use strict';
 const API = 'https://vercel.com/api/blob/';
 const MAX_PUTS = 60, MAX_PER_DAY = 2000, BATCH = 10, WAIT = 60000;
+// after a failed read the store is left alone for 30 s, then 60 s, 2 minutes, up to 10 minutes; one good read clears it
+const BACK_MIN = 30000, BACK_MAX = 600000;
+let fails = 0, holdUntil = 0;
 let buf = [], lastPut = 0, puts = { day: '', n: 0 };
 let chain = Promise.resolve();   // the in-flight write line: one flush at a time per instance
 
@@ -53,8 +56,12 @@ async function flush(force) {
   const mine = buf.filter(x => ctDay(x.at) === day);
   if (!mine.length || puts.n >= MAX_PUTS) return;
   if (!force && mine.length < BATCH && now - lastPut < WAIT) return;
+  if (now < holdUntil) return;                                          // backing off: the batch stays queued
   const f = module.exports._fetch || fetch; const path = 'hq/chats/' + day + '.json';
-  const old = await get(f, path); if (old === null) return;            // store busy: the batch stays for the next try
+  const old = await get(f, path); if (old === null) {                                                    // store busy: back off, the batch stays queued
+    holdUntil = Date.now() + Math.min(BACK_MAX, BACK_MIN * Math.pow(2, fails)); fails += 1; return;
+  }
+  fails = 0; holdUntil = 0;
   buf = buf.filter(x => mine.indexOf(x) < 0);                           // rows that arrived during the read stay queued
   lastPut = now; puts.n += 1;
   if (!(await put(f, path, old.concat(mine).slice(-MAX_PER_DAY)))) buf = mine.concat(buf);

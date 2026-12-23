@@ -34,8 +34,8 @@
   band.classList.add('future-band'); band.setAttribute('data-brand', brand); band.setAttribute('aria-labelledby', 'fb-h');
   var wrap = el('div', 'fb-wrap');
   wrap.appendChild(el('p', 'fb-eye', 'The Future of AI \u00b7 One Shared Company Brain'));
-  wrap.appendChild(el('h2', 'fb-h', 'One AI Brain Built to Run Your Front Office.', { id: 'fb-h' }));
-  wrap.appendChild(el('p', 'fb-sub', 'Start on your existing phone number for $497/month + talk time \u2014 then expand that exact same trained brain across your website chat box, tap-to-talk, social messages, email drafts, custom dashboards, and next-phase AI avatar sales rooms.'));
+  wrap.appendChild(el('h2', 'fb-h', 'One Shared AI Brain Built Around Your Business.', { id: 'fb-h' }));
+  wrap.appendChild(el('p', 'fb-sub', CFG.sub));
   var box = el('div', 'fc');
   var top = el('div', 'fc-top'), name = el('p', 'fc-name');
   name.appendChild(el('span', 'fc-dot', null, { 'aria-hidden': 'true' })); name.appendChild(d.createTextNode(CFG.name + ' Company Brain'));
@@ -94,7 +94,7 @@
   band.textContent = ''; band.appendChild(wrap);
 
   /* ---------- the answer set ---------- */
-  var showing = SETS[0].slice(), setAt = 0, spot = 0, asked = {}, shown = {}, last = null, mode = 'idle';
+  var showing = SETS[0].slice(), setAt = 0, spot = 0, asked = {}, shown = {}, last = null, mode = 'idle', typedAt = 0;
   var ready = null, M = null;
   function load() {
     if (!ready) {
@@ -151,23 +151,32 @@
     SETS.forEach(function (s) { s.forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; out.push(c); } }); });
     if (M) M.pairs.forEach(function (p) {
       if (!p.id || seen[p.id] || p.b !== brand) return;
+      if (/\$250/.test(p.a)) return;   /* the client-only consultation is never dealt as a card */
       var extra = /^fut-/.test(p.id) || (p.core && !p.tool && p.q.length <= 72);
       if (extra) { seen[p.id] = 1; out.push({ id: p.id, q: p.q, tags: p.tags || [] }); }
     });
     return out;
   }
   function tagsOf(id) { var hit = null; if (M) M.pairs.some(function (p) { if (p.id === id) { hit = p.tags || []; return true; } return false; }); return hit || []; }
+  /* Nobody waits forever: when only 1 to 3 cards are left in a round, those go first and the next round fills the rest. */
   function deal() {
-    var all = pool().filter(function (c) { return !asked[c.id]; });
-    if (all.length < 4) { asked = {}; if (last) asked[last] = 1; all = pool().filter(function (c) { return !asked[c.id]; }); }
-    var want = last ? tagsOf(last) : [];
-    /* fresh first: a card already dealt in this visit goes to the back of the line */
-    /* every card has had its turn: start the round again, holding back only the four on screen */
-    if (all.filter(function (c) { return !shown[c.id]; }).length < 4) { shown = {}; showing.forEach(function (c) { shown[c.id] = 1; }); }
-    all.forEach(function (c, i) { var t = c.tags || tagsOf(c.id), s = 0; t.forEach(function (x) { if (want.indexOf(x) > -1) s++; }); c._s = s - (shown[c.id] ? 100 : 0); c._i = i; });
-    all.sort(function (a, b) { return (b._s - a._s) || (a._i - b._i); });
-    var out = all.slice(0, 4);
-    out.forEach(function (c) { shown[c.id] = 1; });
+    var want = last ? tagsOf(last) : [], out = [], took = {}, on = {}, from = 0;
+    showing.forEach(function (c) { on[c.id] = 1; });
+    function rank(list) {
+      return list.map(function (c, i) {
+        var s = 0; (c.tags || tagsOf(c.id)).forEach(function (x) { if (want.indexOf(x) > -1) s++; });
+        return { c: c, s: s - (on[c.id] ? 100 : 0), i: i };
+      }).sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); }).map(function (x) { return x.c; });
+    }
+    function take(list) { rank(list).forEach(function (c) { if (out.length < 4 && !took[c.id]) { took[c.id] = 1; out.push(c); } }); }
+    var left = pool().filter(function (c) { return !asked[c.id]; });
+    take(left.filter(function (c) { return !shown[c.id]; }));       /* not seen yet this round */
+    if (out.length < 4) {
+      if (left.length < 4) { take(left); asked = {}; if (last) asked[last] = 1; left = pool().filter(function (c) { return !asked[c.id]; }); }
+      shown = {}; from = out.length;                                                   /* a new round; the ones that closed the old round still get their turn in it */
+      take(left);
+    }
+    out.slice(from).forEach(function (c) { shown[c.id] = 1; });
     return out;
   }
 
@@ -219,8 +228,9 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = input.value.replace(/\s+/g, ' ').trim();
+    if (!v && Date.now() - typedAt < 1500) return;   /* a double tap on Ask keeps the typed question */
     if (!v) { var b = btns[spot] && !btns[spot].hidden ? btns[spot] : btns[0]; b.click(); return; }
-    input.value = '';
+    input.value = ''; typedAt = Date.now();
     ask(v, null);
   });
   nextBtn.addEventListener('click', function () {
