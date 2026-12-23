@@ -29,6 +29,8 @@
   font-size:12px;line-height:1.2;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:none}
 .future-band .fb-h{margin:0;padding:0;color:var(--future-band-ink);font-family:"Space Grotesk",Geist,system-ui,sans-serif;font-weight:600;
   font-size:clamp(25px,6.9vw,44px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance;max-width:22ch;background:none;border:0}
+/* some pages style every h2 with !important or a longer selector: the box keeps its own headline there */
+.future-band[data-brand] .fb-wrap .fb-h{color:var(--future-band-ink) !important;font-family:"Space Grotesk",Geist,system-ui,sans-serif !important;letter-spacing:-.025em !important}
 .future-band .fb-sub{margin:0;padding:0;color:var(--future-band-sub);font-size:15px;line-height:1.38;font-weight:500;max-width:62ch;text-wrap:pretty}
 .future-band .fc-in:placeholder-shown{text-overflow:ellipsis}
 

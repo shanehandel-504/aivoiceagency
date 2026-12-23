@@ -32,7 +32,7 @@ const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
 const CONT = require('./_ask/continuity.js');
 
-const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
+const REPAIRS_LIVE = true;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
 const MAX_CHARS = 280;
 const BAND_CHARS = 1200;
