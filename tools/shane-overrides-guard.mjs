@@ -5,6 +5,7 @@
 //   node tools/shane-overrides-guard.mjs            every served page. Exit 1 on anything that is not on the known list
 //   node tools/shane-overrides-guard.mjs --strict   the known list counts too
 //   node tools/shane-overrides-guard.mjs --report   list everything, always exit 0
+//   node tools/shane-overrides-guard.mjs --staged   read what is about to be committed (the git index), not the files on disk. The pre-commit hook uses this
 //   node tools/shane-overrides-guard.mjs --write-known   save today's findings as the known list (owner's say only)
 //
 // It fails on: (a) a link that sends a visitor to the outside booking widget, (b) the "in 5 seconds" callback words on a homepage,
@@ -43,8 +44,8 @@ export function wordsOf(html) {
   h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_, attrs, body) => { if (/ld\+json/i.test(attrs)) out.push(body); return ' '; });
   h = h.replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ');
   for (const t of h.match(TAG) || []) for (const a of t.matchAll(/\s(?:alt|title|aria-label|placeholder|content|value)\s*=\s*("[^"]*"|'[^']*')/gi)) out.push(a[1].slice(1, -1));
-  // An inline tag is a space ("in <b>5</b> seconds"); a block tag is a wall, so two boxes never read as one sentence.
-  out.push(h.replace(TAG, (t) => (/^<\/?(?:a|abbr|b|bdi|em|i|mark|small|span|strong|sup|sub|u|wbr)\b/i.test(t) ? ' ' : ' \u0001 ')));
+  // An inline tag or a line break is a space ("in <b>5</b><br>seconds"); a block tag is a wall, so two boxes never read as one sentence.
+  out.push(h.replace(TAG, (t) => (/^<\/?(?:a|abbr|b|bdi|em|i|mark|small|span|strong|sup|sub|u|wbr|br)\b/i.test(t) ? ' ' : ' \u0001 ')));
   return out.map(flat).join(' \u0001 ');
 }
 
@@ -98,6 +99,24 @@ export function servedPages(root) {
   return [...new Set(list)].filter((f) => ok(f) && fs.existsSync(path.join(root, f))).sort();
 }
 
+// What the commit will hold: every page in the git index, with the text the index has. One git process reads them all.
+export function stagedPages(root) {
+  const git = (args, input) => execFileSync('git', args, { cwd: root, input, maxBuffer: 512e6 });
+  const ig = git(['ls-files', '-s', '-z', '--', '.vercelignore']).toString('utf8');
+  const ok = servedFilter(ig ? git(['cat-file', 'blob', ig.split(/\s/)[1]]).toString('utf8') : '');
+  const rows = git(['ls-files', '-s', '-z', '--', '*.html']).toString('utf8').split('\0').filter(Boolean)
+    .map((r) => { const [meta, file] = r.split('\t'), [mode, oid, stage] = meta.split(' '); return { mode, oid, stage, file }; })
+    .filter((r) => r.stage === '0' && r.mode !== '160000' && ok(r.file)).sort((a, b) => (a.file < b.file ? -1 : 1));
+  if (!rows.length) return [];
+  const buf = git(['cat-file', '--batch'], rows.map((r) => r.oid).join('\n') + '\n'); let at = 0;
+  return rows.map((r) => {
+    const nl = buf.indexOf(10, at), head = buf.toString('utf8', at, nl).split(' '), size = Number(head[2]);
+    if (head[0] !== r.oid || head[1] !== 'blob' || !Number.isInteger(size)) throw new Error('git index read failed at ' + r.file);
+    at = nl + 1 + size + 1;
+    return { page: r.file, html: buf.toString('utf8', nl + 1, nl + 1 + size) };
+  });
+}
+
 // A known line covers one rule on one page, up to the count it had. One more on the same page is new.
 export function judge(found, known, hard) {
   const have = new Map((known || []).map((k) => [k.rule + '|' + k.page, k.count]));
@@ -108,10 +127,12 @@ export function judge(found, known, hard) {
 
 function main() {
   const root = path.join(HERE, '..'), file = path.join(HERE, 'shane-overrides-known.json'), arg = new Set(process.argv.slice(2));
-  const odd = [...arg].filter((a) => !['--strict', '--report', '--write-known'].includes(a));
+  const odd = [...arg].filter((a) => !['--strict', '--report', '--write-known', '--staged'].includes(a));
   if (odd.length) { console.error('Unknown option: ' + odd.join(' ')); return 2; }
   const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { hardFail: true, known: [] };
-  const pages = servedPages(root), found = pages.flatMap((p) => check(p, fs.readFileSync(path.join(root, p), 'utf8')));
+  if (arg.has('--staged') && arg.has('--write-known')) { console.error('--staged only checks. Save the known list without it.'); return 2; }
+  const pages = arg.has('--staged') ? stagedPages(root) : servedPages(root).map((page) => ({ page, html: fs.readFileSync(path.join(root, page), 'utf8') }));
+  const found = pages.flatMap((p) => check(p.page, p.html));
   if (!pages.length) { console.error('SHANE OVERRIDES GUARD: no pages found, nothing was checked'); return 2; }
   if (arg.has('--write-known')) {
     fs.writeFileSync(file, JSON.stringify({ note: saved.note || 'Already live when the guard arrived. Set hardFail to true and these fail too.', hardFail: saved.hardFail === true && fs.existsSync(file), known: found.map(({ rule, page, count }) => ({ rule, page, count })) }, null, 1) + '\n');

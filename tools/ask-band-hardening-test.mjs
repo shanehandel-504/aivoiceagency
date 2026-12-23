@@ -107,6 +107,17 @@ console.log('\n3 · chat sessions: signed, pinned, one brand, dedicated key only
   ok('a forged chat id is never sent upstream', calls.every(c => c.body.chat_id !== 'chat_stolen0000001'));
   calls.length = 0; const r3 = await CHAT.ask('hello there', 'aic', '', { headers: { origin: AVA } });
   ok('a question from one site for another brand: refused, 0 upstream calls', r3 === null && calls.length === 0);
+  // what the agent is told when a chat opens, the sandboxed after-call pages, long questions, and the AI Chauffeur name
+  calls.length = 0; await CHAT.ask('x'.repeat(1300), 'ava', '', { headers: { origin: AVA } });
+  ok('a new chat says which brand it is, and a question keeps 1,200 characters', calls[0].body.retell_llm_dynamic_variables.brand_context === 'ava' && calls[0].body.retell_llm_dynamic_variables.booked_status === 'not booked' && calls[1].body.content.length === 1200, calls[0].body);
+  const CONT = fresh('api/_ask/continuity.js'), ctx = CONT.dynamicVariables(CONT.clean({ brand: 'aic', first_name: 'Mark 414-555-0100', business_type: 'black car', pains: ['airport quotes', 'a@b.co'], booked: true }));
+  calls.length = 0; await CHAT.ask('did it book', 'aic', '', { headers: { origin: 'null' } }, ctx); const dv = (calls[0] || { body: {} }).body.retell_llm_dynamic_variables || {};
+  ok('an after-call page (sandbox origin "null") reaches its own brand\'s agent', calls.length === 2 && calls[0].body.agent_id === 'agent_testaic0001' && calls[0].body.agent_version === 3 && dv.brand_context === 'aic', calls.map(c => c.path));
+  ok('the after-call notes carry a first name, the trade and booked, and no number or email', dv.caller_first_name === 'Mark' && dv.booked_status === 'booked' && /black car/.test(dv.prior_call_summary) && !/\d|@/.test(JSON.stringify([dv.caller_first_name, dv.prior_call_summary])), dv);
+  ok('every value sent is a string', Object.values(dv).every(v => typeof v === 'string'));
+  calls.length = 0; ok('another site still cannot reach a brand', (await CHAT.ask('hello there', 'aic', '', { headers: { origin: 'https://evil.example' } })) === null && calls.length === 0);
+  ok('AI Chauffeur: "am I talking to a person?" keeps its honest answer, under one name', CHAT.wordFilter("No, I'm AVA, AI Chauffeur's automated assistant. Our team is real.", 'aic') === "No, I'm AI Chauffeur's automated assistant. Our team is real." && CHAT.wordFilter("Hi, I\u2019m AVA, AI Chauffeur's assistant.", 'aic') === "Hi, I\u2019m AI Chauffeur's assistant.");
+  ok('AVA keeps its name on its own site', CHAT.wordFilter("Hi, I'm AVA, an AI assistant for AI Voice Agency.", 'ava') === "Hi, I'm AVA, an AI assistant for AI Voice Agency.");
   delete process.env.RETELL_CHAT_API_KEY; calls.length = 0;
   ok('no dedicated key: refused, 0 upstream calls (no fallback to the master key)', (await CHAT.ask('hello there', 'ava', '', { headers: { origin: AVA } })) === null && calls.length === 0);
   process.env.RETELL_CHAT_API_KEY = TEST_KEY;

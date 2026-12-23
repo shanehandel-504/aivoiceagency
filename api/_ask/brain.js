@@ -67,7 +67,7 @@ function match(text, brand) {
   if (!qs.length) return { pair: null, score: 0, cover: 0 };
   let best = null, top = 0, cover = 0, hits = 0;
   for (const e of INDEX) {
-    if (!pool.includes(e.p.b)) continue;
+    if (!pool.includes(e.p.b) || /^consent-no/.test(e.p.id || '')) continue;   // an opt-out is only ever read by its own intent, never by loose word score
     let s = 0, hit = 0;
     for (const w of qs) {
       const i = idf(w);

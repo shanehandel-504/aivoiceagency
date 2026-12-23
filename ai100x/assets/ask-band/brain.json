@@ -21,7 +21,7 @@
     "aic": "consent-no-aic"
    },
    "rx": [
-    "(?:^|(?:^|\\s)(?!(?:customers?|callers?|leads?|they|people|clients?|patients?|who|that|which|i|we|riders?|passengers?|guests?|drivers?|staff|team)\\s)\\S+\\s+)(?:do not|do ?n.?t|never)\\s+(?:(?:ever|you|dare|try|to|even|keep|please|just)\\s+){0,3}(?:call|text|contact|message|phone)(?:ing)?\\b",
+    "(?:^|^(?:often|usually|sometimes|always|just|still|really|simply|mostly|normally|typically|rarely|even|also|then|probably|generally)\\s+|(?:^|\\s)(?!(?:(?:customers?|callers?|leads?|they|people|clients?|patients?|who|that|which|i|we|riders?|passengers?|guests?|drivers?|staff|team)|(?:often|usually|sometimes|always|just|still|really|simply|mostly|normally|typically|rarely|even|also|then|probably|generally))\\s)\\S+\\s+|(?:^|\\s)(?!(?:customers?|callers?|leads?|they|people|clients?|patients?|who|that|which|i|we|riders?|passengers?|guests?|drivers?|staff|team)\\s)\\S+\\s+(?:often|usually|sometimes|always|just|still|really|simply|mostly|normally|typically|rarely|even|also|then|probably|generally)\\s+)(?:do not|do ?n.?t|never)\\s+(?:(?:ever|you|dare|try|to|even|keep|please|just)\\s+){0,3}(?:call|text|contact|message|phone)(?:ing)?\\b",
     "\\bnot (?:to )?(?:call|text|contact|message|phone)\\b.{0,16}\\b(?:me|us|my)\\b",
     "\\b(?:no more|stop (?:your|these|the|all|sending|making)(?: me)?)\\b.{0,16}\\b(?:calls|texts|messages|emails)\\b",
     "^(?!.*\\bhow (?:do|can|could|would) (?:i|we) stop (?:calling|texting|contacting|messaging)\\b(?!.{0,4}\\b(?:me|us)\\b)).*\\bstop (?:calling|texting|contacting|messaging)\\b",
@@ -143,7 +143,7 @@
     "aic": "aic-offer"
    },
    "rx": [
-    "\\b(how much|what (does|do|will|would|is|are)\\b.{0,24}\\b(cost|price|fee|charge)|do(es)? (you|it|ava|ai100x|ai chauffeur) charge|is there (a |an |any )?(extra )?(fee|charge|cost))\\b.{0,40}\\b(book|books|booking|booked|set|sets|setting|schedul\\w+)\\b.{0,20}\\b(appointments?|jobs?|visits?|reservations?|trips?|rides?|calls?)\\b",
+    "\\b(how much|what (does|do|will|would|is|are)\\b.{0,24}\\b(cost|price|fee|charge)|do(es)? (you|it|ava|ai100x|ai chauffeur) charge|(do|does|will|would) (it|that|this|you|ava|ai100x|ai chauffeur) (cost|charge)|is there (a |an |any )?(extra )?(fee|charge|cost))\\b.{0,40}\\b(book|books|booking|booked|set|sets|setting|schedul\\w+)\\b.{0,20}\\b(appointments?|jobs?|visits?|reservations?|trips?|rides?|calls?)\\b",
     "\\b(how much|cost|price|fee|charge|pay)\\b.{0,20}\\bper (booked )?(appointment|job|booking|reservation)\\b"
    ],
    "not": [
@@ -249,6 +249,22 @@
    ]
   },
   {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "ava-start",
+    "ai100x": "ava-start",
+    "aic": "band-aic-start"
+   },
+   "rx": [
+    "\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(start (using|with)|begin (using|with)|sign ?up|get started|get going|get set ?up|onboard)\\b.{0,40}\\b(for|with) (my|our|all my|all our) (customers?|callers?|clients?|leads?|patients?|passengers?|riders?|business|company|shop|team|fleet)\\b"
+   ]
+  },
+  {
    "cat": "vehicle_change",
    "b": [
     "aic"
@@ -310,6 +326,22 @@
    ],
    "not": [
     "\\b(my|our|a|the|when|if|does|do|can|will) (customers?|callers?|clients?|riders?|passengers?|patients?)\\b"
+   ]
+  },
+  {
+   "cat": "is_ai",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "ava-is-ai",
+    "ai100x": "ai100x-is-ai",
+    "aic": "aic-is-ai"
+   },
+   "rx": [
+    "\\b(are|is|will|would) (my|our|the) (customers?|callers?|clients?|riders?|passengers?|patients?)\\b.{0,14}\\b(talk|speak|talking|speaking)\\b.{0,8}\\b(to|with)\\b.{0,24}\\b(person|human|ai|bot|robot|machine|computer)\\b"
    ]
   },
   {
@@ -2968,5 +3000,5 @@
    ]
   }
  ],
- "hash": "58887d602e9c"
+ "hash": "4816417dcf35"
 }

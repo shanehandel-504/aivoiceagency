@@ -127,9 +127,11 @@ CARDS.find(c => c.id === 'ai100x-callback').set = 3;
 // "not" list on purpose. SUBJ keeps "my customers do not call back" out: there somebody else is the one not calling.
 // Written without lookbehind, so older Safari can read it.
 const SUBJ = "(?:customers?|callers?|leads?|they|people|clients?|patients?|who|that|which|i|we|riders?|passengers?|guests?|drivers?|staff|team)";
+// "My customers often don't call back": the same somebody else, with one small word in between.
+const OFTEN = "(?:often|usually|sometimes|always|just|still|really|simply|mostly|normally|typically|rarely|even|also|then|probably|generally)";
 const INTENTS = [
   { cat: 'consent_negation', b: ['ava', 'ai100x', 'aic'], to: { ava: 'consent-no-ava', ai100x: 'consent-no-ai100x', aic: 'consent-no-aic' },
-    rx: ["(?:^|(?:^|\\s)(?!" + SUBJ + "\\s)\\S+\\s+)(?:do not|do ?n.?t|never)\\s+(?:(?:ever|you|dare|try|to|even|keep|please|just)\\s+){0,3}(?:call|text|contact|message|phone)(?:ing)?\\b",
+    rx: ["(?:^|^" + OFTEN + "\\s+|(?:^|\\s)(?!(?:" + SUBJ + "|" + OFTEN + ")\\s)\\S+\\s+|(?:^|\\s)(?!" + SUBJ + "\\s)\\S+\\s+" + OFTEN + "\\s+)(?:do not|do ?n.?t|never)\\s+(?:(?:ever|you|dare|try|to|even|keep|please|just)\\s+){0,3}(?:call|text|contact|message|phone)(?:ing)?\\b",
       "\\bnot (?:to )?(?:call|text|contact|message|phone)\\b.{0,16}\\b(?:me|us|my)\\b",
       "\\b(?:no more|stop (?:your|these|the|all|sending|making)(?: me)?)\\b.{0,16}\\b(?:calls|texts|messages|emails)\\b",
       "^(?!.*\\bhow (?:do|can|could|would) (?:i|we) stop (?:calling|texting|contacting|messaging)\\b(?!.{0,4}\\b(?:me|us)\\b)).*\\bstop (?:calling|texting|contacting|messaging)\\b",
@@ -158,7 +160,7 @@ const INTENTS = [
     not: ["\\b(my|our) (customers?|callers?|clients?|leads?|patients?|passengers?)\\b"] },
   // what booking costs is a price question, not a calendar question
   { cat: 'pricing', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-offer', ai100x: 'fut-offer', aic: 'aic-offer' },
-    rx: ["\\b(how much|what (does|do|will|would|is|are)\\b.{0,24}\\b(cost|price|fee|charge)|do(es)? (you|it|ava|ai100x|ai chauffeur) charge|is there (a |an |any )?(extra )?(fee|charge|cost))\\b.{0,40}\\b(book|books|booking|booked|set|sets|setting|schedul\\w+)\\b.{0,20}\\b(appointments?|jobs?|visits?|reservations?|trips?|rides?|calls?)\\b",
+    rx: ["\\b(how much|what (does|do|will|would|is|are)\\b.{0,24}\\b(cost|price|fee|charge)|do(es)? (you|it|ava|ai100x|ai chauffeur) charge|(do|does|will|would) (it|that|this|you|ava|ai100x|ai chauffeur) (cost|charge)|is there (a |an |any )?(extra )?(fee|charge|cost))\\b.{0,40}\\b(book|books|booking|booked|set|sets|setting|schedul\\w+)\\b.{0,20}\\b(appointments?|jobs?|visits?|reservations?|trips?|rides?|calls?)\\b",
       "\\b(how much|cost|price|fee|charge|pay)\\b.{0,20}\\bper (booked )?(appointment|job|booking|reservation)\\b"],
     not: ["\\b(dashboards?|cockpit|chat ?box|website chat|web ?chat|emails?|social|dms?|avatars?|call ?backs?)\\b"] },
   { cat: 'software_named', b: ['ava', 'ai100x'], to: { ava: 'fut-software', ai100x: 'fut-software' },
@@ -181,6 +183,9 @@ const INTENTS = [
     rx: ["\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(start|begin|sign ?up|get started|get going|get this|get set ?up|onboard)\\b",
       "\\bbook\\b.{0,24}\\b(discovery|with you|with your team)\\b", "\\bbook (a|my|the|your) (call|time|demo)\\b", "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"],
     not: ["\\b(customers?|callers?|clients?|leads?|patients?|passengers?|riders?)\\b"] },
+  // the same question with "for my customers" on the end is still about starting with us
+  { cat: 'getting_started', b: ['ava', 'ai100x', 'aic'], to: { ava: 'ava-start', ai100x: 'ava-start', aic: 'band-aic-start' },
+    rx: ["\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(start (using|with)|begin (using|with)|sign ?up|get started|get going|get set ?up|onboard)\\b.{0,40}\\b(for|with) (my|our|all my|all our) (customers?|callers?|clients?|leads?|patients?|passengers?|riders?|business|company|shop|team|fleet)\\b"] },
   { cat: 'vehicle_change', b: ['aic'], to: { aic: 'aic-vehicle-change' },
     rx: ["\\b(change|swap|switch|upgrade|downgrade|move)\\b.{0,60}\\b(van|coach|sprinter|suv|sedan|vehicle|bus|limo|car)\\b"] },
   { cat: 'mileage_rules', b: ['aic'], to: { aic: 'aic-mileage-rules' },
@@ -196,6 +201,9 @@ const INTENTS = [
       "\\bis (this|that|it|there)\\b.{0,12}\\b(an? )?(ai|bot|robot|human|person|machine|computer|chat ?bot|automated)\\b(?! (phone|receptionist|agent|system))",
       "\\b(human|person) or (a |an )?(ai|bot|robot|machine|computer)\\b", "\\b(ai|bot|robot|machine|computer) or (a )?(real |live )?(human|person)\\b"],
     not: ["\\b(my|our|a|the|when|if|does|do|can|will) (customers?|callers?|clients?|riders?|passengers?|patients?)\\b"] },
+  // "Are my customers talking to a real person?" asks who answers the phone: the honest answer comes first, then Live Transfer
+  { cat: 'is_ai', b: ['ava', 'ai100x', 'aic'], to: { ava: 'ava-is-ai', ai100x: 'ai100x-is-ai', aic: 'aic-is-ai' },
+    rx: ["\\b(are|is|will|would) (my|our|the) (customers?|callers?|clients?|riders?|passengers?|patients?)\\b.{0,14}\\b(talk|speak|talking|speaking)\\b.{0,8}\\b(to|with)\\b.{0,24}\\b(person|human|ai|bot|robot|machine|computer)\\b"] },
   { cat: 'live_transfer', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-live-transfer', ai100x: 'fut-live-transfer', aic: 'fut-c-live-transfer' },
     rx: ["\\blive transfers?\\b.{0,30}\\b(work|works|mean|means|is|happen|happens)\\b", "\\bwhat (is|are) .{0,8}live transfers?\\b", "\\b(real|live|actual)\\b.{0,6}\\b(person|human|people)\\b", "\\b(speak|talk)\\b.{0,8}\\b(to|with)\\b.{0,8}\\b(a person|someone|a human|my team|staff)\\b"] },
   { cat: 'pricing', b: ['ai100x'], to: { ai100x: 'ai100x-callback' },
