@@ -36,7 +36,7 @@ const read = () => [...document.querySelectorAll('#pz-ai .airow')].map(r => ({ n
     cfg.aiSearch = rows; const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, deviceScaleFactor: 2, serviceWorkers: 'block' }), p = await c.newPage(), errs = [];
     p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push(e.message));
     await p.goto(base + '/hq/', { waitUntil: 'networkidle' }); const n = errs.length;
-    for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click();
+    for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); await p.locator('#pad-go').click();
     await p.waitForSelector('#pz-ai .airow', { timeout: 8000 }); await p.waitForTimeout(500);
     const got = await p.evaluate(read), id = size + ' ' + set, flat = rows.flatMap(s => s.rows);
     ok(id + ' one block per row', got.length === flat.length, got.length);

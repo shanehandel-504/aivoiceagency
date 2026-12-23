@@ -50,7 +50,7 @@ async function signedOut(base) {
     const p = await ctx.newPage(), errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
     await p.goto(BASE + '/hq/#closer', { waitUntil: 'networkidle' });
     ok(name + ' nothing drawn while locked', await p.evaluate(() => !document.getElementById('v-closer').children.length && !/Example C/.test(document.documentElement.outerHTML)));
-    for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click();
+    for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); await p.locator('#pad-go').click();
     await p.waitForSelector('#v-closer .cd'); await p.waitForTimeout(500);
     const read = () => p.evaluate(() => ({ cards: [...document.querySelectorAll('#v-closer .cd')].map(c => ({ h: c.querySelector('h3').textContent, btns: [...c.querySelectorAll('.cd-btns .btn')].map(x => x.textContent), mail: [...c.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href')), more: [...c.querySelectorAll('.cd-more a')].map(a => a.getAttribute('href')), pre: [...c.querySelectorAll('pre')].map(x => x.textContent) })), hold: [...document.querySelectorAll('.cd-hold')].map(x => x.innerText), first: document.querySelector('#v-closer h2').textContent, small: [...document.querySelectorAll('#v-closer .cd a,#v-closer .cd button,#v-closer .cd summary,.cd-seg button')].filter(e => { const r = e.getBoundingClientRect(); return r.height && r.height < 48; }).map(e => e.textContent), over: document.documentElement.scrollWidth > innerWidth || document.getElementById('v-closer').scrollWidth > document.getElementById('v-closer').clientWidth, stored: JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]) }));
     const dec = m => { const [a, q] = m.slice(7).split('?'), g = Object.fromEntries(q.split('&').map(x => [x.split('=')[0], decodeURIComponent(x.slice(x.indexOf('=') + 1))])); return { to: decodeURIComponent(a), subject: g.subject, body: g.body }; };
@@ -86,7 +86,7 @@ async function signedOut(base) {
     ok(name + ' failed re-read keeps the cards', q.cards.length === 2 && /These words are from/.test(await p.locator('.cd-at').innerText()), q.cards.length);
     // store down: a plain line and a Try again button, no console error
     served = null; await p.locator('#lock-btn').click(); ok(name + ' lock wipes the deals', await p.evaluate(() => !/Example C/.test(document.documentElement.outerHTML)));
-    for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); await p.locator('#tabbar [data-tab="closer"]').click().catch(() => {});
+    for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); await p.locator('#pad-go').click(); await p.locator('#tabbar [data-tab="closer"]').click().catch(() => {});
     await p.waitForSelector('#v-closer button:has-text("Try again")'); served = FIX; await p.locator('#v-closer button', { hasText: 'Try again' }).click(); await p.waitForSelector('#v-closer .cd');
     ok(name + ' retry works', (await p.locator('#v-closer .cd').count()) === 2);
     errs.filter(e => !/404/.test(e)).forEach(e => fails.push(name + ' console ' + e)); res[name + '-errors'] = errs;

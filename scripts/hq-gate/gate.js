@@ -39,7 +39,7 @@ async function inboxGate(b){
       q.on('console',m=>{if(m.type()==='error'&&!(opt.net&&/Failed to load resource/.test(m.text())))errs.push(m.text())});q.on('pageerror',e=>errs.push('PAGEERR '+e.message));
       q.on('request',x=>{const u=x.url();if(u.includes('op=responder-feed'))feeds++;if(u.includes('op=responder-approve'))sent.push((x.postDataJSON()||{}).id);if(u.includes('op=responder-review'))reviews.push(x.postDataJSON())});
       await q.clock.install();await q.goto(BASE+'/hq/',{waitUntil:'load'});
-      for(const d of PIN)await q.locator(`#pad [data-k="${d}"]`).click();
+      for(const d of PIN)await q.locator(`#pad [data-k="${d}"]`).click();await q.locator('#pad-go').click();
       await q.waitForSelector('#app:not([hidden])',{timeout:8000});await q.locator('#tabbar [data-tab="inbox"]').click();await q.waitForSelector('.ibcard');await q.waitForTimeout(300);
       await q.clock.pauseAt(new Date(Date.now()+1000));await q.waitForTimeout(150);
       const T={q,sent,reviews,feeds:()=>feeds,go:async(ms)=>{await q.clock.runFor(ms);await q.waitForTimeout(300)},real:(ms)=>q.waitForTimeout(ms),
@@ -204,9 +204,9 @@ const app=async([name,vp,mob])=>{
   r.lockContrast=await p.evaluate(CONTRAST);
   await p.screenshot({path:`${OUT}/hq-${name}-lock.png`});
   // wrong pin
-  for(const d of '111111')await p.locator(`#pad [data-k="${d}"]`).click();
+  for(const d of '111111')await p.locator(`#pad [data-k="${d}"]`).click();await p.locator('#pad-go').click();
   await p.waitForTimeout(1500);r.wrongMsg=await p.locator('#lock-msg').innerText();r.stillLocked=await p.locator('#lock').isVisible();
-  for(const d of PIN)await p.locator(`#pad [data-k="${d}"]`).click();
+  for(const d of PIN)await p.locator(`#pad [data-k="${d}"]`).click();await p.locator('#pad-go').click();
   await p.waitForSelector('#app:not([hidden])',{timeout:8000});await p.waitForTimeout(1500);
   r.tabs={};
   for(const t of ['pulse','inbox','videos','calls','builder','closer']){
@@ -256,7 +256,7 @@ const app=async([name,vp,mob])=>{
     q.on('request',x=>{if(x.url().includes('op=responder-feed'))feeds++});
     await q.clock.install();
     await q.goto(BASE+'/hq/',{waitUntil:'networkidle'});
-    for(const d of PIN)await q.locator(`#pad [data-k="${d}"]`).click();
+    for(const d of PIN)await q.locator(`#pad [data-k="${d}"]`).click();await q.locator('#pad-go').click();
     await q.waitForSelector('#app:not([hidden])',{timeout:8000});await q.waitForTimeout(800);
     await q.clock.pauseAt(new Date(Date.now()+1000));
     const step=async(ms)=>{const n=feeds;if(ms)await q.clock.runFor(ms);await q.waitForTimeout(250);return feeds-n};

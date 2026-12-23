@@ -20,10 +20,14 @@
 // The passcode itself is never in the repo, the env or the page. If that key is missing, the existing board
 // read token (ANALYTICS_BRIDGE_TOKEN) unlocks the app instead. With neither set the app stays locked.
 // The session token is signed with a key derived from that same env value, so changing the passcode signs
-// every device out. Wrong tries are slowed and capped per visitor and per instance.
+// every device out.
+//
+// Wrong tries (Dec 22 2026) are slowed and held to one shared count, the same for every copy of the server (see "wrong tries" below).
+//     GET/POST sign-in-tries   Authorization: Bearer <owner token>   how many wrong tries, and { link: true } to make a sign-in link
 'use strict';
 
 const crypto = require('crypto');
+const net = require('net');
 const tls = require('tls');
 const cfg = require('./config.js');
 const closer = require('./closer.js');
@@ -36,9 +40,6 @@ const pulseLib = require('../_analytics/ai-pulse.js');
 
 const LONG = 90 * 86400000;   // "remember this device"
 const SHORT = 12 * 3600000;   // this visit only
-const WINDOW = 15 * 60000;
-const fails = new Map();      // ip -> [t]
-let allFails = [];
 let pulseCache = { t: 0, v: null };
 const askHits = new Map();   // ip -> [t] for the public room-ask
 
@@ -85,18 +86,140 @@ function passOk(src, pass) {
   return crypto.timingSafeEqual(a, b);
 }
 function ipOf(req) { return String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim() || 'na'; }
-function blocked(ip) {
-  const now = Date.now();
-  allFails = allFails.filter(t => now - t < WINDOW);
-  const mine = (fails.get(ip) || []).filter(t => now - t < WINDOW);
-  fails.set(ip, mine);
-  return mine.length >= 6 || allFails.length >= 40;
+
+// ---- wrong tries --------------------------------------------------------------------------------------------
+// One list in the private store that the Inbox uses, so every copy of the server sees the same count and a restart forgets nothing.
+//   1. A try is written down BEFORE the passcode is looked at. A thousand tries in the same second cannot slip past the count.
+//   2. A device that signed in with "Remember this device" on carries a signed mark: a cookie no page script can read. It has a count of
+//      its own, so a stranger who keeps guessing never shuts the owner out on it. The mark lives on after a new passcode, but all marks
+//      from an older passcode share one count until that device signs in again.
+//   3. All new devices together share one count, so guessing from many addresses at once is as slow as guessing from one.
+//   4. While new devices are held off, a signed-in device can make a sign-in link: ten minutes long, five a day, with a count of its own.
+//      The link does not open the app. The right passcode still has to be typed on the new device.
+// The right passcode takes that caller's tries off the list. A new passcode starts every count again. Nothing else clears the list.
+// The list holds times and fingerprints only: no address, no passcode.
+const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR, WEEK = 7 * DAY;
+const CAPS = {   // [time, tries]
+  caller: [[15 * MIN, 6]],                               // one new device or address: a short wait after six wrong tries
+  device: [[15 * MIN, 8], [DAY, 40]],                    // one device we know, or one sign-in link
+  strangers: [[HOUR, 15], [DAY, 40], [WEEK, 120]],       // all new devices together
+  links: [[DAY, 5]],                                     // sign-in links made
+  local: [[15 * MIN, 3], [DAY, 12]],                     // one device we know or one link, in one copy of the server, only while the store does not answer
+};
+const tries = inbox._store('hq/sign-in-tries.json', 900);   // rows { t: when, w: who, d: 0 new device · 1 known device or link · 2 a link was made, k: which passcode }, newest first
+const held = new Map();       // who (or * for all new devices) -> { t, until, why }. A short memory of "wait", so a flood of tries is turned away without reading the store
+const local = new Map();      // who -> rows, used only while the store does not answer
+const flying = new Map();     // who -> { n: tries being written down right now in this copy, many: more than one at the same time }
+const mac = (key, text) => crypto.createHmac('sha256', key).update(text).digest();
+const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const codeKey = src => mac(src.v, 'ava-hq-tries-v1');     // changes with the passcode: counts and sign-in links
+const markKey = src => mac(String(process.env.BLOB_READ_WRITE_TOKEN || '').trim() || src.v, 'ava-hq-device-v1');   // does not: device marks
+const eraOf = src => mac(codeKey(src), 'era').toString('hex').slice(0, 8);   // which passcode a row or a mark belongs to
+const MARK = 'ava_hq_d', MARK_DAYS = 400;
+const signMark = (src, id) => 'd1.' + id + '.' + b64u(mac(markKey(src), 'd1.' + id));
+function deviceOf(src, req) {   // the id of a device we know, 'old' for a mark from an older passcode, or ''
+  const m = new RegExp('(?:^|;\\s*)' + MARK + '=(d1\\.([0-9a-f]{8}[A-Za-z0-9_-]{24})\\.[A-Za-z0-9_-]{43})(?:;|$)').exec(String((req.headers && req.headers.cookie) || '').slice(0, 4000));
+  if (!m || !same(signMark(src, m[2]), m[1])) return '';
+  return m[2].startsWith(eraOf(src)) ? m[2] : 'old';
 }
-function noteFail(ip) {
+function markDevice(res, src, id) {
+  res.setHeader('Set-Cookie', MARK + '=' + signMark(src, id || eraOf(src) + b64u(crypto.randomBytes(18))) + '; Path=/api/hq; Max-Age=' + MARK_DAYS * 86400 + '; HttpOnly; Secure; SameSite=Strict');
+}
+// A device that is already signed in and remembered gets its mark when it opens the app or the board, so nobody has to sign in again for
+// it. The mark is worked out from the sign-in itself: one sign-in can only ever make one mark.
+function markSignedIn(req, res, src, auth) {
+  const exp = auth.replace(/^Bearer\s+/i, '').split('.')[1], dev = deviceOf(src, req);
+  if (Number(exp) - Date.now() > SHORT && (!dev || dev === 'old')) markDevice(res, src, eraOf(src) + b64u(mac(markKey(src), 'signed-in|' + eraOf(src) + exp)).slice(0, 24));
+}
+const signLink = (src, body) => 'n1.' + body + '.' + b64u(mac(codeKey(src), 'link|' + body)).slice(0, 32);
+function linkOf(src, raw) {   // the id of a sign-in link that is real and still good, or ''
+  const m = /^n1\.((\d{13})\.([A-Za-z0-9_-]{12}))\.[A-Za-z0-9_-]{32}$/.exec(String(raw || '').slice(0, 200));
+  return m && Number(m[2]) > Date.now() && same(signLink(src, m[1]), m[0]) ? m[3] : '';
+}
+// One home or phone often holds a whole block of long addresses, so those count by block.
+function netOf(ip) {
+  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip); if (v4) return v4[1];
+  if (net.isIP(ip) !== 6) return ip;
+  const [a, b] = ip.toLowerCase().split('%')[0].split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : [];
+  const all = b === undefined ? l : l.concat(Array(Math.max(0, 8 - l.length - r.length)).fill('0'), r);
+  return all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+}
+const callerMark = (src, ip) => 'i' + mac(codeKey(src), 'from|' + netOf(ip)).toString('hex').slice(0, 24);
+function fullUntil(rows, caps) {   // rows newest first -> when there is room again, or 0 when there is room now
   const now = Date.now();
-  allFails.push(now);
-  fails.set(ip, (fails.get(ip) || []).concat(now));
-  if (fails.size > 5000) fails.clear();
+  return caps.reduce((end, [span, max]) => { const x = rows.filter(r => now - r.t < span); return x.length >= max ? Math.max(end, x[max - 1].t + span) : end; }, 0);
+}
+function within(p, ms) {   // the answer, or { ok: false, late: true } when it takes longer
+  let t; return Promise.race([p, new Promise(r => { t = setTimeout(() => r({ ok: false, late: true }), ms); })]).finally(() => clearTimeout(t));
+}
+const recent = list => list.filter(r => r && Date.now() - r.t < WEEK);   // rows worth keeping, whichever passcode they belong to
+const counted = (list, src) => { const k = eraOf(src), now = Date.now(); return recent(list).filter(r => r.k === k && r.t <= now + MIN); };   // rows that count against the passcode in use
+const strangersOf = rows => rows.filter(r => r.d === 0);
+// -> { who, dev } when this caller may try now, or { until, why } when it has to wait. why: slow | paused | busy
+// A caller can have up to three ways in, each with its own count: the mark on this device, a sign-in link, and as a new device. The first
+// way with room is used, so a full count on one never blocks the others.
+async function admit(f, src, req, link) {
+  const dev = deviceOf(src, req), pass = linkOf(src, link), t0 = Date.now(), waits = [];
+  const ways = [dev && { w: 'd' + dev, d: 1, dev }, pass && { w: 'n' + pass, d: 1 }, { w: callerMark(src, ipOf(req)), d: 0 }].filter(Boolean).filter(x => {
+    const h = [held.get(x.w), x.d ? null : held.get('*')].filter(y => y && y.t > t0).sort((y, z) => z.until - y.until)[0]; if (h) waits.push(h); return !h;
+  });
+  const later = () => { const h = waits.sort((y, z) => y.until - z.until)[0]; return { until: h.until, why: h.why }; };   // every way is full: say the shortest wait
+  if (!ways.length) return later();
+  const known = ways.filter(x => x.d && x.dev !== 'old');   // a mark from an older passcode counts in the store only
+  let way = null, shut = [], read = false, gone = false;
+  for (const x of known) { x.g = flying.get(x.w) || { n: 0, many: false }; x.g.many = ++x.g.n > 1 || x.g.many; flying.set(x.w, x.g); }
+  try {
+    const write = tries.change(f, list => {
+      if (gone) return null;   // this caller already has its answer
+      const now = Date.now(), rows = counted(list, src); read = true; way = null; shut = [];
+      for (const x of ways) {
+        const own = rows.filter(r => r.w === x.w), mine = fullUntil(own, x.d ? CAPS.device : CAPS.caller), all = x.d ? 0 : fullUntil(strangersOf(rows), CAPS.strangers);
+        if (!mine && !all) { way = x; break; }
+        shut.push({ w: all > mine ? '*' : x.w, until: Math.max(mine, all), why: all > mine ? 'paused' : 'slow' });
+      }
+      return way ? [{ t: now, w: way.w, d: way.d, k: eraOf(src) }].concat(recent(list)) : null;
+    }, true);
+    // A device we know does not sit through a store that is silent for 3 seconds. Once the store has shown the list, everybody waits for the
+    // write, nine seconds at most, so many tries sent to many copies of the server at once are all on the one list before any is looked at.
+    let wrote = await within(write, known.length ? 3000 : 9000);
+    if (wrote.late && known.length && read) wrote = await within(write, 6000);
+    gone = true;
+    if (held.size > 5000) held.clear();
+    for (const x of shut) held.set(x.w, { t: Math.min(x.until, Date.now() + 20000), until: x.until, why: x.why });
+    if (read && !way) { waits.push(...shut); return later(); }
+    if (wrote.ok) return { who: way.w, dev: way.dev };
+    // The store did not take the try, so a new device waits a minute, and so does a mark from an older passcode. A device or link we know may
+    // still try when the store is down or silent, held to a small count in this copy of the server, but not when it sends many at once while
+    // the store is silent: a person sends one at a time.
+    const slow = wrote.late || wrote.reason === 'store-busy'; let end = 0;
+    if (!(slow && read)) for (const x of known) {
+      if (shut.some(y => y.w === x.w) || (slow && x.g.many)) continue;
+      const mine = (local.get(x.w) || []).filter(r => Date.now() - r.t < DAY), full = fullUntil(mine, CAPS.local);
+      if (full) { end = end ? Math.min(end, full) : full; continue; }
+      if (local.size > 500) local.clear(); local.set(x.w, [{ t: Date.now() }].concat(mine));
+      return { who: x.w, dev: x.dev };
+    }
+    return end ? { until: end, why: 'slow' } : { until: Date.now() + MIN, why: 'busy' };
+  } finally { for (const x of known) if (!--x.g.n) flying.delete(x.w); }
+}
+async function forgive(f, who) {   // the right passcode: this caller starts clean
+  held.delete(who); local.delete(who);
+  await within(tries.change(f, list => (list.some(r => r && r.w === who) ? list.filter(r => r && r.w !== who) : null)), 1000).catch(() => {});
+}
+async function makeLink(f, src) {   // -> { ok, link, until } or { ok: false, reason: 'enough' | 'busy' }
+  let full = 0, gone = false;
+  const w = await within(tries.change(f, list => {
+    if (gone) return null; full = fullUntil(counted(list, src).filter(r => r.d === 2), CAPS.links); return full ? null : [{ t: Date.now(), w: 'link', d: 2, k: eraOf(src) }].concat(recent(list));
+  }, true), 9000);
+  gone = true; if (full || !w.ok) return { ok: false, reason: full ? 'enough' : 'busy' };
+  const until = Date.now() + 10 * MIN;
+  return { ok: true, link: signLink(src, until + '.' + b64u(crypto.randomBytes(9))), until };
+}
+function waitWords(a, link) {
+  const m = Math.max(1, Math.ceil((a.until - Date.now()) / MIN)), t = m < 90 ? m + (m === 1 ? ' minute' : ' minutes') : Math.ceil(m / 60) + ' hours';
+  return a.why === 'busy' ? 'Sign-in is busy. Try again in a minute.'
+    : a.why === 'paused' ? (link ? 'That sign-in link has run out. Make a new one, or try again in ' : 'New devices are paused after too many wrong tries. Use a device that remembers you, or try again in ') + t + '.'
+      : 'Too many tries. Try again in ' + t + '.';
 }
 async function readJson(req, max) {
   if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
@@ -214,18 +337,36 @@ async function handler(req, res, fetchImpl) {
   if (op === 'unlock') {
     if (req.method !== 'POST') return send(res, 405, { ok: false });
     if (!src) return send(res, 503, { ok: false, reason: 'unset', msg: 'The passcode is not set up yet.' });
-    const ip = ipOf(req);
-    if (blocked(ip)) return send(res, 429, { ok: false, reason: 'slow', msg: 'Too many tries. Wait 15 minutes.' });
     let body;
     try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
-    if (!passOk(src, body && body.passcode)) {
-      noteFail(ip);
+    const typed = body && /^(?:string|number)$/.test(typeof body.passcode) ? String(body.passcode) : '';
+    if (!typed || typed.length > 200) return send(res, 400, { ok: false });
+    const link = typeof body.link === 'string' ? body.link : '', a = await admit(f, src, req, link);
+    if (!a.who) return send(res, 429, { ok: false, reason: a.why, msg: waitWords(a, link) });
+    if (!passOk(src, typed)) {
       await wait(700);
       // 200 on purpose: a wrong try is an answer, not a transport error, so the browser console stays clean.
       return send(res, 200, { ok: false, reason: 'wrong', msg: 'That passcode did not match.' });
     }
-    const s = mint(src, body && body.remember === false ? SHORT : LONG);
+    await forgive(f, a.who);
+    if (body.remember !== false) markDevice(res, src, a.dev && a.dev !== 'old' ? a.dev : '');   // let in another way than by its mark: a fresh mark, with an empty count
+    const s = mint(src, body.remember === false ? SHORT : LONG);
     return send(res, 200, { ok: true, token: s.token, exp: s.exp, config: publicConfig() });
+  }
+
+  // The owner's look at the wrong tries, and the tap that makes a sign-in link for a new device while strangers are held off.
+  if (op === 'sign-in-tries') {
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    if (req.method === 'POST') {
+      let body; try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
+      if (!body || body.link !== true) return send(res, 400, { ok: false });
+      return send(res, 200, await makeLink(f, src));
+    }
+    if (req.method !== 'GET') return send(res, 405, { ok: false });
+    const cur = await tries.load(f); if (cur.state === 'failed') return send(res, 200, { ok: false });
+    const rows = counted(cur.list, src);
+    return send(res, 200, { ok: true, day: rows.filter(r => r.d !== 2 && Date.now() - r.t < DAY).length, paused: fullUntil(strangersOf(rows), CAPS.strangers) > 0 });
   }
 
   // Public deal-room reads (v1.2). They never return notes: only unlock state, the scoped setup when unlocked,
@@ -309,6 +450,7 @@ async function handler(req, res, fetchImpl) {
     if (req.method !== 'GET') return send(res, 405, { ok: false });
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    markSignedIn(req, res, src, auth);
     const part = new URL(req.url, 'https://x.local').searchParams.get('part');
     return send(res, 200, part === 'links' ? await boardStore.links(f) : await boardStore.get(f));
   }
@@ -328,7 +470,10 @@ async function handler(req, res, fetchImpl) {
     if (req.method !== 'GET') return send(res, 405, { ok: false });
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, op === 'boot' ? 200 : 401, { ok: false, reason: 'locked' });
-    if (op === 'boot') return send(res, 200, { ok: true, config: publicConfig() });
+    if (op === 'boot') {
+      markSignedIn(req, res, src, auth);
+      return send(res, 200, { ok: true, config: publicConfig() });
+    }
     return send(res, 200, await pulse(f));
   }
   return send(res, 404, { ok: false });
@@ -336,9 +481,9 @@ async function handler(req, res, fetchImpl) {
 
 module.exports = (req, res) => handler(req, res);
 module.exports.handler = handler;
-module.exports._reset = () => { visits._reset(); inbox._reset(); fails.clear(); allFails = []; pulseCache = { t: 0, v: null }; };
+module.exports._reset = () => { visits._reset(); inbox._reset(); tries._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; };
 // Make the env value for a new passcode (run on a private machine, never commit the output):
-//   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" 123456
+//   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" "the new passcode"
 module.exports.hashFor = pass => {
   const salt = crypto.randomBytes(16), rounds = 210000;
   return 'pbkdf2$' + rounds + '$' + salt.toString('hex') + '$' + crypto.pbkdf2Sync(String(pass), salt, rounds, 32, 'sha256').toString('hex');
