@@ -1,5 +1,5 @@
+**READ `00-SHANE-LOCKED-OVERRIDES.md` FIRST EVERY RUN.** (Drive `00-LIVE-BRAIN/`, copy in `PASTE\00-LIVE-BRAIN\`. Newest word wins; `tools/shane-overrides-guard.mjs` holds the pages to it.)
 # CLAUDE.md — HARD HOUSE RULES (aivoiceagency.ai + ai100x.ai)
-
 Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v8.3 (Dec 20 2026)**: Shane's newest word wins.
 Every hard house rule lives here, short. The long detail (design tokens, tables, API notes, dated rulings)
 lives word for word in `.claude/rules/factory-line-detail.md`, which loads with this file.
@@ -60,7 +60,7 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 
 ## 5 · Always Push Live (site, page, visual and tool work)
 
-- Gates, all green first: `blackbox_guard` 0/0 · `llms-verify` GREEN · body contrast 5.2:1 or better, measured · Playwright at 390x844 and 1440x900 with 0 console errors and 0 sideways scroll.
+- Gates, all green first: `blackbox_guard` 0/0 · `shane-overrides-guard` PASS · `llms-verify` GREEN · body contrast 5.2:1 or better, measured · Playwright at 390x844 and 1440x900 with 0 console errors and 0 sideways scroll.
 - Then squash-merge to `main` and deploy. No draft PR waiting on a second yes.
 - Log the squash SHA, the `main` SHA before it and the one-line `git revert <sha>` at the top of 00-SHARED-NOTES and in the Gemini drop.
 - **AUTO-DEMO CONTACT-SHEET ATLAS FOR GEMINI (Shane, Dec 17 2026; replaces Auto-Visual Proof):** after every visual, homepage, SMS-page or `/for/` build, run a headless Playwright click-through and stitch two labeled contact sheets, `<date> – CONTACT-SHEET-390-MOBILE.png` and `<date> – CONTACT-SHEET-1440-DESKTOP.png` (3x3 or 2x4 grid, dark title bar per tile: the 3 roots with laser-glaze buttons, `/your-call/` continuity card, `/for/roger/`, `/for/kewaskum-vet/`, `/for/pinnacle/`, `/preview-casting/` top pick bar). Save both to Drive `AI-VOICE-AGENCY-HQ > 01-WEBSITES-SEO-AEO`.
