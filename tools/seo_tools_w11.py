@@ -103,7 +103,7 @@ def audio_band(ev, rows, base=''):
     items = ''.join(
         '<li><button type="button" class="call" aria-pressed="false" data-src="%s/audio/samples/v4/%s.m4a">%s<span><span class="n">%s</span><span class="d">%s</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li>'
         % (base, f, S.PLAY.replace('</span>', HR + '</span>', 1), n, d) for f, n, d in rows)
-    return ('<div class="two" id="hear"><div><p class="eyebrow">Listen</p><h2 class="mt">Hear what your phone can sound like.</h2><p class="lede">Recorded calls. Made with AI · Scripted call examples. Press play.</p>'
+    return ('<div class="two" id="hear"><div><p class="eyebrow">Listen</p><h2 class="mt">Hear what your phone can sound like.</h2><p class="lede">Recorded calls. Scripted call examples. Press play.</p>'
             '<div class="cta"><a class="btn pri" href="tel:+14142408930" data-event="tel_tap_%s">Call AVA Live — 414-240-8930</a></div></div>'
             '<ul class="calls">%s</ul></div>') % (ev, items)
 

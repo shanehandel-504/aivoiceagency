@@ -43,7 +43,7 @@ test('the same film with other details in two files stops the run, whichever fil
   const hex = 'a'.repeat(64), two = (a, b) => { const k = kit(); k.put('calls.json', JSON.stringify({ calls: [CALL], films: { ava_unbooked: { ...FILM, ...a } } })); k.put('explainer-handoff-v10.json', JSON.stringify({ films: { 'concierge-ava-unbooked-28s': { ...FILM, ...b } } })); return [k.go('--write'), k.said.join('\n'), k]; };
   for (const [key, x] of [['both', { both: true }], ['title', { title: 'Another Title' }], ['title', { title: '' }], ['description', { description: 'What happens next.' }], ['note', { note: 'Another note.' }], ['captions', { captions: 'in-picture' }], ['sha256', { sha256: { mp4: hex } }]])
     for (const pair of [[x, {}], [{}, x]]) { const [c, t, k] = two(...pair); assert.equal(c, 1, key); assert.ok(t.includes('film ava_unbooked: named in two files, and they are not the same (' + key + ')'), key + '\n' + t); assert.equal(k.slots().ava_unbooked, undefined); assert.ok(!k.has('audio/calls/new-call.m4a')); }
-  const [c, t, k] = two({}, { both: false, title: ' Your  Next Step ', note: 'Made with AI.' }); assert.equal(c, 0, t); assert.ok(k.slots().ava_unbooked.mp4);   // the same thing said another way is no conflict
+  const [c, t, k] = two({}, { both: false, title: ' Your  Next Step ', note: '' }); assert.equal(c, 0, t); assert.ok(k.slots().ava_unbooked.mp4);   // the same thing said another way is no conflict
   assert.equal(two({ both: true }, { both: true })[0], 0);
 });
 test('the same call with another title or checksum in two files stops the run', () => {

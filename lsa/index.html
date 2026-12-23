@@ -45,9 +45,9 @@
     {
       "@type": "Service",
       "@id": "https://aivoiceagency.ai/lsa/#ava-lsa-service",
-      "name": "Your phone went to voicemail. Google was listening.",
+      "name": "AVA answers your Google ad calls. Even at 3 AM.",
       "url": "https://aivoiceagency.ai/lsa/",
-      "description": "Every Google Local Services Ads call runs through Google's own number. Google's AI transcribes it, grades it, and scores whether you answered. Voicemail counts against you — on every future search in your service area.",
+      "description": "You pay Google for these calls. AVA answers them day and night. It asks the right questions and books the job.",
       "provider": {
         "@id": "https://aivoiceagency.ai/#organization"
       },
@@ -671,8 +671,8 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
   <div class="wrap hero-inner">
     <div class="eyebrow"><span class="tick">●</span> LOCAL SERVICES ADS · 2026</div>
     <div class="stamp-time">3:00<span class="am">AM</span></div>
-    <h1>Your phone went to voicemail. <span class="listen">Google was listening.</span></h1>
-    <p class="sub">Every Google Local Services Ads call runs through Google's own number. Google's AI transcribes it, grades it, and scores whether you answered. Voicemail counts against you — on every future search in your service area.</p>
+    <h1>AVA answers your Google ad calls. <span class="listen">Even at 3 AM.</span></h1>
+    <p class="sub">You pay Google for these calls. AVA answers them day and night. It asks the right questions and books the job.</p>
     <!-- RUN 3: the twin phone CTAs are merged. Two buttons pointing at the SAME
          tel: link was a false choice — one solid green action, and the number
          itself as a cyan text link for anyone who wants to dial it by hand. -->
@@ -680,7 +680,7 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
       <a class="btn btn-green" href="tel:14142408930" data-event="lsa_call_tap">Hear AVA Live</a>
       <a class="tel-plain" href="tel:14142408930" data-event="lsa_demo_tap">(414) 240-8930</a>
     </div>
-    <div class="scroll-hint">↓ WHAT GOOGLE HEARD</div>
+    <div class="scroll-hint">↓ SEE A CALL</div>
   </div>
 </header>
 
@@ -689,17 +689,17 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="eyebrow">THE CALL RECORD</div>
-      <h2>Google heard the whole thing.<br><span class="red">Including the silence.</span></h2>
-      <p>These Google leads are routed through Google's number. Google sees whether the call was answered, how fast, and how long it lasted — then Google's AI transcribes and grades the lead.</p>
+      <h2>A caller needs help.<br><span class="cyan">AVA picks up.</span></h2>
+      <p>Here is a 3 AM call, line by line. AVA answers and gets the details. You wake up to a booked job.</p>
     </div>
-    <div class="transcript t-miss reveal" id="tMiss">
+    <div class="transcript t-book reveal" id="tMiss">
       <div class="bar"><span><span class="dot">●</span> GOOGLE ADS CALL RECORD</span><span>3:00:41 AM</span></div>
       <div class="line" data-type="INBOUND CALL ......... burst pipe, emergency"></div>
-      <div class="line" data-type="RING 1 ... RING 2 ... RING 3 ... RING 4"></div>
-      <div class="line" data-type="RESULT ............... VOICEMAIL"></div>
-      <div class="line" data-type="CALLER MESSAGE ....... none. hung up."></div>
-      <div class="line" data-type="NEXT ACTION .......... caller dialed competitor"></div>
-      <span class="grade grade-miss" id="gMiss">MISS — RESPONSIVENESS ↓</span>
+      <div class="line" data-type="RING 1 ............... AVA picks up"></div>
+      <div class="line" data-type="RESULT ............... ANSWERED"></div>
+      <div class="line" data-type="CALLER ............... talking with AVA"></div>
+      <div class="line" data-type="NEXT ACTION .......... address and issue taken"></div>
+      <span class="grade grade-book" id="gMiss">ANSWERED AT 3 AM</span>
     </div>
 
     <!-- RUN 3 · GOOGLE DOCUMENT CARD. The quote is VERBATIM from Google's Local
@@ -711,50 +711,18 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
         <span>Google · Local Services Ads Help</span>
         <span>VERBATIM</span>
       </div>
-      <blockquote class="gdoc-quote">“Missed calls may negatively affect your responsiveness.”</blockquote>
+      <blockquote class="gdoc-quote">“Your responsiveness to customer inquiries and requests”</blockquote>
       <figcaption class="gdoc-attr">
         Google Local Services Ads documentation ·
         <a href="https://support.google.com/localservices/answer/7527305" target="_blank" rel="noopener">support.google.com/localservices/answer/7527305</a>
       </figcaption>
-      <p class="gdoc-gloss">Those are Google's words, not ours. <b>Responsiveness is one of the inputs Google names</b> — so an unanswered call is not just a lost lead, it is a signal fed back into the system that decides who gets shown next.</p>
+      <p class="gdoc-gloss">Those are Google's words, not ours. <b>Google lists this as one of the things it looks at when it ranks these ads.</b> Answering your calls is a good habit to have.</p>
     </figure>
 
-    <div class="graph-card reveal">
-      <div class="bar"><span>YOUR GOOGLE ADS PLACEMENT</span><span class="red">AFTER THE MISS</span></div>
-      <svg viewBox="0 0 600 160" role="img" aria-label="Ranking line drops after a missed call">
-        <polyline points="0,52 90,48 180,54 270,46 330,50" fill="none" stroke="rgba(238,240,244,.5)" stroke-width="3"/>
-        <polyline points="330,50 400,78 470,104 540,124 600,138" fill="none" stroke="#FF3B4E" stroke-width="3"/>
-        <circle cx="330" cy="50" r="6" fill="#FF3B4E"/>
-        <text x="330" y="30" fill="#FF3B4E" font-family="Space Mono, monospace" font-size="12" text-anchor="middle" letter-spacing="2">MISS</text>
-      </svg>
-    </div>
-
     <div class="facts">
-      <div class="fact reveal"><b>Voicemail counts as a missed call.</b> A lead that hits voicemail reduces your placement on future searches in your service area.<span class="src">Google Local Services Ads industry reporting, 2026</span></div>
-      <div class="fact reveal"><b>Answer rate separates the ranked from the buried.</b> Businesses answering 95%+ of Google's ad calls consistently outrank those in the 70–80% range.<span class="src">Google Local Services Ads agency benchmarks, 2026</span></div>
-      <div class="fact reveal"><b>After-hours is where it hurts most.</b> The 11 PM flooded-basement call is the highest-intent lead Google sends — and the one most likely to hit voicemail.<span class="src">Home-services Google Local Services Ads analysis, 2026</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= LOCKED STATS ================= -->
-<section class="tight">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">THE LEAK, MEASURED</div>
-      <h2>The math Google is grading you on.</h2>
-    </div>
-    <div class="stats">
-      <div class="stat reveal">
-        <div class="num">62%</div>
-        <p>of calls to small service businesses go unanswered.</p>
-        <span class="src">411 LOCALS · SERVICETITAN</span>
-      </div>
-      <div class="stat reveal">
-        <div class="num">85%</div>
-        <p>of callers who hit voicemail never call back.</p>
-        <span class="src">PATLIVE · AIRCALL</span>
-      </div>
+      <div class="fact reveal"><b>Your ad calls get answered.</b> AVA picks up day and night.</div>
+      <div class="fact reveal"><b>Every caller gets the right questions.</b> Name, address, the problem and how soon.</div>
+      <div class="fact reveal"><b>Night calls get booked too.</b> The 11 PM flooded basement gets a time on your calendar.</div>
     </div>
   </div>
 </section>
@@ -763,9 +731,9 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
 <section id="ava">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="eyebrow"><span class="tick">●</span> THE FIX</div>
-      <h2>AVA answers. <span class="cyan">Google hears that too.</span></h2>
-      <p>AVA is a done-for-you AI phone agent built around your calls. Every ring gets answered — so every one of these Google leads gets caught, and your responsiveness stays protected.</p>
+      <div class="eyebrow"><span class="tick">●</span> HOW IT WORKS</div>
+      <h2>AVA answers. <span class="cyan">The job gets booked.</span></h2>
+      <p>AVA is a done-for-you AI phone agent built around your calls. It answers your Google leads, asks your questions and books the work.</p>
     </div>
 
     <div class="transcript t-book reveal" id="tBook">
@@ -784,7 +752,7 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
       <div class="fix reveal"><span class="k">LIVE</span><div class="v">Qualifies the caller on the spot<span>Emergency vs. estimate, address, issue — captured in the call.</span></div></div>
       <div class="fix reveal"><span class="k">BOOK</span><div class="v">Appointments straight to your calendar<span>The job is scheduled before the caller hangs up.</span></div></div>
       <div class="fix reveal"><span class="k">PROOF</span><div class="v">Email summary after every call<span>You see every lead AVA caught while you were on the tools.</span></div></div>
-      <div class="fix reveal"><span class="k">RANK</span><div class="v">Your responsiveness signals stay strong<span>Answered calls are what Google's grader wants to hear.</span></div></div>
+      <div class="fix reveal"><span class="k">RING</span><div class="v">You stay easy to reach<span>Callers get help on the first ring, day or night.</span></div></div>
     </div>
   </div>
 </section>
@@ -794,14 +762,18 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="eyebrow">RUN YOUR OWN NUMBERS</div>
-      <h2>What voicemail costs <span class="red">you.</span></h2>
+      <h2>What answered calls <span class="cyan">can book.</span></h2>
     </div>
     <div class="math-card reveal">
-      <div class="label">LABELED MATH — INDUSTRY RATES × YOUR NUMBERS</div>
+      <div class="label">YOUR NUMBERS ONLY</div>
       <div class="inputs">
         <div class="field">
-          <label for="calls">Inbound calls per month</label>
-          <input id="calls" type="number" inputmode="numeric" value="120" min="0">
+          <label for="calls">Extra calls answered a month</label>
+          <input id="calls" type="number" inputmode="numeric" value="30" min="0">
+        </div>
+        <div class="field">
+          <label for="book">Out of 100, how many book?</label>
+          <input id="book" type="number" inputmode="numeric" value="30" min="0" max="100">
         </div>
         <div class="field">
           <label for="ticket">Average job value ($)</label>
@@ -809,13 +781,13 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
         </div>
       </div>
       <div class="formula">
-        <b><span id="fCalls">120</span> calls</b> × <b>62%</b> unanswered (411 Locals / ServiceTitan) × <b>85%</b> never call back (PATLive / Aircall) × <b>$<span id="fTicket">450</span></b> avg job
+        <b><span id="fCalls">30</span> calls</b> × <b><span id="fBook">30</span>%</b> who book × <b>$<span id="fTicket">450</span></b> average job. These start as example numbers. Type your own.
       </div>
       <div class="result">
-        <span class="big" id="loss">$28,458</span>
-        <span class="per">walking out the door / month</span>
+        <span class="big" id="loss">$4,050</span>
+        <span class="per">in jobs you could book / month</span>
       </div>
-      <div class="vs">AVA catches those calls for <b>$497/month + talk time</b>. Month to month. Keep your existing phone number.</div>
+      <div class="vs">AVA answers those calls for <b>$497/month + talk time</b>. Month to month. Keep your existing phone number.</div>
     </div>
   </div>
 </section>
@@ -947,10 +919,13 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
   /* ---------- labeled math calculator ---------- */
   const calls = document.getElementById('calls');
   const ticket = document.getElementById('ticket');
+  const book = document.getElementById('book');
   function calc(){
     const c = Math.max(0, parseFloat(calls.value) || 0);
     const v = Math.max(0, parseFloat(ticket.value) || 0);
-    const loss = c * 0.62 * 0.85 * v;
+    const b = Math.min(100, Math.max(0, parseFloat(book.value) || 0));
+    const loss = c * (b / 100) * v;
+    document.getElementById('fBook').textContent = b;
     document.getElementById('fCalls').textContent = c;
     document.getElementById('fTicket').textContent = v;
     document.getElementById('loss').textContent =
@@ -958,6 +933,7 @@ html[data-t27] body > footer{background:#090A0D;color:#CBD5E1;padding:20px;text-
   }
   calls.addEventListener('input', calc);
   ticket.addEventListener('input', calc);
+  book.addEventListener('input', calc);
   calc();
 })();
 </script>
