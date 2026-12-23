@@ -71,7 +71,7 @@
   var F = {
     missed: function (v) { // calls a week, % missed, % of answered calls that book, average job
       var m = v.calls * 4.33 * Math.min(100, v.missed) / 100, jobs = m * Math.min(100, v.book) / 100;
-      return [[whole(m), 'missed calls a month'], [whole(jobs), 'jobs those calls could have booked'], [usd(jobs * v.job), 'a month in jobs, at your numbers']];
+      return [[whole(m), 'more calls answered a month'], [whole(jobs), 'jobs those calls could book'], [usd(jobs * v.job), 'a month in jobs, at your numbers']];
     },
     speed: function (v) { // leads a month, % reached now, % reached with a fast callback (your guess), % that buy, average job
       var now = v.leads * Math.min(100, v.now) / 100, fast = v.leads * Math.min(100, v.fast) / 100;
