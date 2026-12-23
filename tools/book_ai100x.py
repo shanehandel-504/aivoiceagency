@@ -135,7 +135,8 @@ def build():
     p.cut("<!-- Nov 29 2026 · Shane: the back button.", "</script>\n\n")
     p.cut("<!-- BRIDGE:CALLBAR -->", "<!-- /BRIDGE:CALLBAR -->\n")
     p.swap(f'/assets/js/book-energy-2027.js?v={energy}"', f'/assets/js/book-energy-2027.js?v={token(js)}"')
-    p.swap(f'/assets/js/callback-inline-2027.js?v={ver}"', f'/assets/js/callback-inline-2027.js?v={token(read("ai100x/assets/js/callback-inline-2027.js"))}"')
+    cb = re.search(r'/assets/js/callback-inline-2027\.js\?v=(\w+)"', p.t).group(1)  # its own token: the bar can change between stamp runs
+    p.swap(f'/assets/js/callback-inline-2027.js?v={cb}"', f'/assets/js/callback-inline-2027.js?v={token(read("ai100x/assets/js/callback-inline-2027.js"))}"')
     p.swap(f'<script src="/js/back-pill.js?v={ver}" defer></script>\n', "")
     p.swap("<!DOCTYPE html>\n", "<!DOCTYPE html>\n<!-- Built by tools/book_ai100x.py from book/index.html. Change that page, then run the tool. -->\n")
     return {PAGE: p.t, CSS: css, JS: js}

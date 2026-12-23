@@ -10,7 +10,7 @@
 <title>SMS &amp; A2P Messaging Policy | AI Voice Agency</title>
 <meta name="description" content="SMS and A2P 10DLC messaging policy for AI Voice Agency — what messages we send, opt-in consent, and how to stop.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://aivoiceagency.ai/sms-policy.html">
+<link rel="canonical" href="https://aivoiceagency.ai/sms-policy">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
    mode this policy rendered #EEF0F4 on #F4F6FA = 1.05:1 and was unreadable. */
 html[data-theme="light"]{
   --soft:rgba(16,19,26,.88);   /* 12.2:1 on #F4F6FA ✓ */
-  --muted:rgba(16,19,26,.64);  /*  5.27:1 on #F4F6FA ✓ */
+  --muted:rgba(16,19,26,.78);  /* over 7:1 on #F4F6FA */
 }
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
 body{background:var(--void);color:var(--soft);font-family:var(--font-body);font-size:16px;line-height:1.75;overflow-x:hidden}
@@ -53,8 +53,8 @@ h1{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.4rem);font-weigh
 .last-updated{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-bottom:3rem;letter-spacing:.04em}
 h2{font-family:var(--font-display);font-size:1.15rem;font-weight:600;color:var(--ink);margin:2.5rem 0 .75rem}
 p{margin-bottom:1rem;color:var(--soft)}
-ul{padding-left:1.5rem;margin-bottom:1rem}
-ul li{margin-bottom:.4rem;color:var(--soft)}
+ul,ol{padding-left:1.5rem;margin-bottom:1rem}
+ul li,ol li{margin-bottom:.4rem;color:var(--soft)}
 .compliance-callout{border:1px solid rgba(0,212,255,.35);background:#14141C;padding:1.5rem 1.75rem;border-radius:4px;margin:1.5rem 0;font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--ink)}
 /* RUN 4.7 · this callout hardcodes a DARK fill, but --ink correctly flips to
    #10131A in light mode — so the panel was dark-on-dark at 1.01:1, and the STOP
@@ -62,6 +62,8 @@ ul li{margin-bottom:.4rem;color:var(--soft)}
    same tokens measure ~17.9:1 body and ~5.3:1 keywords. */
 html[data-theme="light"] .compliance-callout{background:#FFFFFF;border-color:rgba(0,116,156,.35)}
 .compliance-callout strong{color:var(--cyan)}
+
+html[data-theme="light"] .page-wrap .section-label,html[data-theme="light"] .page-wrap a,html[data-theme="light"] .page-wrap .compliance-callout strong{color:#A01F14!important} /* over 7:1 on paper and white */
 
 footer{border-top:1px solid var(--glass-border);padding:2rem;margin-top:4rem;text-align:center}
 .footer-copy{font-family:var(--font-mono);font-size:.62rem;color:var(--muted)}
@@ -95,7 +97,7 @@ footer{border-top:1px solid var(--glass-border);padding:2rem;margin-top:4rem;tex
 <link rel="stylesheet" href="/css/theme-2027-sub.css?v=9f8e4b6a">
 <!-- /BRIDGE:HEAD -->
 <!-- BRIDGE:CRUMBLD -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aivoiceagency.ai/"},{"@type":"ListItem","position":2,"name":"SMS Policy","item":"https://aivoiceagency.ai/sms-policy.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aivoiceagency.ai/"},{"@type":"ListItem","position":2,"name":"SMS Policy","item":"https://aivoiceagency.ai/sms-policy"}]}</script>
 <!-- /BRIDGE:CRUMBLD -->
 <!-- ENTITY:GRAPH -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://aivoiceagency.ai/#organization","name":"AI Voice Agency","url":"https://aivoiceagency.ai","logo":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for local service businesses. AVA answers every call in the company's name, books the job on the calendar, and sends the details to the owner right after the call. Built in Kewaskum, Wisconsin; set up for businesses nationwide. Any voice. Any business.","telephone":"+1-414-240-8930","email":"shane@aivoiceagency.ai","contactPoint":[{"@type":"ContactPoint","contactType":"sales","description":"24/7 Live Interactive AI Phone Agent Test Line & Sales","telephone":"+1-414-240-8930","areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"availableLanguage":["English"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}}],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States.","knowsAbout":["AI phone agents","24/7 call answering and overflow","missed call backup for nights and weekends","Live Transfer With a 10-Second Heads-Up","live calendar booking by phone","multi-location AI phone rooms","AI phone agents for limousine and black car companies","5-second callbacks for new ad leads"],"brand":[{"@type":"Brand","name":"AVA","url":"https://aivoiceagency.ai"},{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"}],"subOrganization":[{"@id":"https://aichauffeur.ai/#organization"},{"@id":"https://ai100x.ai/#organization"}],"sameAs":["https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency","https://www.capterra.com/p/10302513/AVA/","https://www.getapp.com/all-software/a/ava-8/","https://www.softwareadvice.com/product/809840-AVA/"]},{"@type":"Organization","@id":"https://aichauffeur.ai/#organization","name":"AI Chauffeur","url":"https://aichauffeur.ai","logo":"https://aichauffeur.ai/assets/brand/lockup-short.svg","description":"Built for limousine, black car & chauffeured transportation companies. It answers calls in your company's name, quotes from your rate sheet in your service area, books the trip, and sends dispatch the trip sheet with the recording and transcript right after the call. Built in Wisconsin, set up for operators nationwide.","knowsAbout":["AI phone agents for limousine and black car companies","Executive black car and corporate travel reservations","Charter bus and motor coach quotes","Trucking and freight dispatch calls for FMCSA-registered fleets with 5 to 50 trucks","Towing and roadside call intake","Courier and same-day delivery quotes","Mobile field service fleets","Google Maps mileage, tolls and drive time on the call","Live Transfer With a 10-Second Heads-Up"],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"brand":{"@type":"Brand","name":"AI Chauffeur","url":"https://aichauffeur.ai"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States."},{"@type":"Organization","@id":"https://ai100x.ai/#organization","name":"AI100X","url":"https://ai100x.ai","description":"AI answers your phones and calls your new leads. We build it for your business. It books times on your calendar and passes ready callers to your team.","telephone":"+1-414-240-8930","contactPoint":[{"@type":"ContactPoint","contactType":"sales","description":"24/7 Live Interactive AI Phone Agent Test Line & Sales","telephone":"+1-414-240-8930","areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"availableLanguage":["English"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}}],"address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"brand":{"@type":"Brand","name":"AI100X","url":"https://ai100x.ai"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Kewaskum","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Milwaukee","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Waukesha","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Madison","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Green Bay","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Sheboygan","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"Fond du Lac","containedInPlace":{"@type":"State","name":"Wisconsin"}}],"disambiguatingDescription":"AI Voice Agency, AI Chauffeur and AI100X are one company based in Kewaskum, Wisconsin. AI Voice Agency is the parent company. AI Chauffeur is its brand for limousine, black car and chauffeured transportation companies. AI100X is its brand for larger and multi-location businesses. It serves businesses across the United States."},{"@type":"LocalBusiness","@id":"https://aivoiceagency.ai/#localbusiness","name":"AI Voice Agency","url":"https://aivoiceagency.ai/","telephone":"+1-414-240-8930","image":"https://aivoiceagency.ai/og-image.png","description":"AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your team on missed calls, overflow, nights and weekends.","priceRange":"$497/month + talk time","address":{"@type":"PostalAddress","addressLocality":"Kewaskum","addressRegion":"WI","addressCountry":"US"},"areaServed":[{"@type":"Country","name":"United States"},{"@type":"State","name":"Wisconsin"},{"@type":"City","name":"Milwaukee"},{"@type":"City","name":"Waukesha"},{"@type":"City","name":"West Bend"},{"@type":"City","name":"Kewaskum"},{"@type":"City","name":"Madison"},{"@type":"City","name":"Green Bay"},{"@type":"City","name":"Wauwatosa"},{"@type":"City","name":"West Allis"},{"@type":"City","name":"Brookfield"},{"@type":"City","name":"Menomonee Falls"},{"@type":"City","name":"Germantown"},{"@type":"City","name":"Mequon"},{"@type":"City","name":"Racine"},{"@type":"City","name":"Kenosha"},{"@type":"City","name":"Sheboygan"},{"@type":"City","name":"Fond du Lac"},{"@type":"City","name":"Oshkosh"},{"@type":"City","name":"Appleton"}],"parentOrganization":{"@id":"https://aivoiceagency.ai/#organization"},"sameAs":["https://www.facebook.com/AIVoiceAgency","https://www.instagram.com/aivoiceagency.ai","https://www.tiktok.com/@aivoiceagency.ai","https://www.youtube.com/@aivoiceagency","https://www.linkedin.com/company/aivoiceagency","https://x.com/AIVoiceAgency","https://www.capterra.com/p/10302513/AVA/","https://www.getapp.com/all-software/a/ava-8/","https://www.softwareadvice.com/product/809840-AVA/"]}]}</script>
@@ -115,35 +117,37 @@ footer{border-top:1px solid var(--glass-border);padding:2rem;margin-top:4rem;tex
 <div class="page-wrap">
   <div class="section-label">// SMS Policy</div>
   <h1>SMS &amp; A2P Messaging</h1>
-  <div class="last-updated">Last updated: May 13, 2026</div>
+  <div class="last-updated">Last updated: December 23, 2026</div>
 
   <p>This page explains the SMS messaging program operated by AI Voice Agency ("we," "us," "AVA") under A2P 10DLC compliance. It covers what messages we send, how you consent to receive them, and how to opt out at any time.</p>
 
   <div class="compliance-callout">
-    AI Voice Agency uses its business messaging number for setup confirmation and SMS follow-up. By submitting a contact form, you consent to receive SMS messages about your AVA Discovery Call and setup. Message and data rates may apply. Reply <strong>STOP</strong> to opt out. Reply <strong>HELP</strong> for help.
+    Sending us a form with your phone number does not sign you up for texts. Only a clear yes does. Message frequency varies. Message and data rates may apply. Reply <strong>STOP</strong> to opt out. Reply <strong>HELP</strong> for help.
   </div>
 
   <h2>1. Program Description</h2>
   <p>Our SMS program is a transactional and conversational messaging program used to:</p>
   <ul>
-    <li>Confirm scheduled Discovery Calls and onboarding calls</li>
-    <li>Send setup, deployment, and configuration status updates</li>
-    <li>Reply to operator support questions during active setup</li>
-    <li>Follow up after a Discovery Call with a written summary or next-step link</li>
+    <li>Confirm a Discovery Call you booked, and remind you about it</li>
+    <li>Send your call summary after a call with us</li>
+    <li>Send setup updates and next steps</li>
+    <li>Answer questions you text us</li>
   </ul>
-  <p>We do not send marketing blasts or promotional content on this number.</p>
+  <p>We do not send mass promotional texts.</p>
 
   <h2>2. Consent &amp; Opt-In</h2>
-  <p>You consent to receive SMS messages from our business messaging number when you do any of the following:</p>
-  <ul>
-    <li>Submit a contact form on aivoiceagency.ai that includes your phone number</li>
-    <li>Book a Discovery Call through our calendar widget</li>
-    <li>Reply to an inbound message we send confirming your interest</li>
-  </ul>
-  <p>Consent is not a condition of any purchase. Message frequency varies based on your active engagement with us — typically fewer than 10 messages per week during an active setup, and fewer than 2 per month otherwise.</p>
+  <p>There are four ways to say yes to texts. Each one stands on its own.</p>
+  <ol>
+    <li><strong>On a website form.</strong> Our call-me-back and booking forms have a separate box for texts. It starts empty. Tick it only if you want texts. You never have to tick it to get your call, book or buy.</li>
+    <li><strong>On a phone call.</strong> When you call us, or ask us to call you, our AI phone agent may ask if it is okay to text you. We text your call summary only if you clearly say yes. If you say no, we do not text it.</li>
+    <li><strong>When you text us first.</strong> If you text our business number, we answer in that conversation, about what you asked.</li>
+    <li><strong>On the Discovery Call calendar.</strong> The calendar has its own box for texts about your booking. It starts empty. If you leave it empty, your reminders come by email only.</li>
+  </ol>
+  <p>Sending us a form with your phone number does not sign you up for texts. Only a clear yes does.</p>
+  <p>Saying yes to texts is never a condition of buying anything. Message frequency varies. It depends on what you asked us for.</p>
 
   <h2>3. Opt-Out (STOP)</h2>
-  <p>You can opt out of SMS messages at any time. Reply <strong>STOP</strong> to any message we send and you will be removed from the program. You will receive a single confirmation message and then no further SMS from us.</p>
+  <p>You can opt out of SMS messages at any time. Reply <strong>STOP</strong> to any message we send and you will be removed from the program. You may get one final message that confirms it. Then the texts stop.</p>
   <p>If you later want to re-subscribe, reply <strong>START</strong> or contact us directly.</p>
 
   <h2>4. Help (HELP)</h2>
@@ -156,7 +160,8 @@ footer{border-top:1px solid var(--glass-border);padding:2rem;margin-top:4rem;tex
   <p>Our messaging program supports all major US carriers including AT&amp;T, Verizon, T-Mobile, Sprint, US Cellular, and others. Carriers are not liable for delayed or undelivered messages.</p>
 
   <h2>7. Privacy</h2>
-  <p>Phone numbers and SMS content are handled in accordance with our <a href="/privacy">Privacy Policy</a>. We do not share your number with third parties for their own marketing.</p>
+  <p>Phone numbers and SMS content are handled in accordance with our <a href="/privacy">Privacy Policy</a>. We never sell your mobile information.</p>
+  <p>No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties.</p>
 
   <h2>8. Contact</h2>
   <p>Questions about our SMS program:</p>
