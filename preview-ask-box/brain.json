@@ -25,8 +25,26 @@
     "\\b(leave|left|skip|skipped)\\b.{0,40}\\b(consent|box)\\b.{0,20}\\b(blank|empty|off|open)\\b",
     "\\b(do not|don.?t|did not|didn.?t|never|no|not)\\b.{0,24}\\b(consent|agree|opt(ed)? in)\\b",
     "\\b(do not|don.?t|never|stop|no)\\b.{0,12}\\b(call|text|contact|phone|message)(ing)?\\b.{0,8}\\b(me|us|my)\\b",
+    "\\b(do not|don.?t|never|no|stop)\\b.{0,24}\\b(calls?|callbacks?|texts?|messages?)\\b.{0,14}\\b(from you|from your|please|at all|ever)\\b",
     "\\b(no|without)\\b.{0,6}\\bconsent\\b",
-    "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,20}\\b(call|callback|text|contacted)\\b"
+    "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b"
+   ]
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "ava-start",
+    "ai100x": "ava-start",
+    "aic": "band-aic-start"
+   },
+   "rx": [
+    "\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(book|start|begin|sign ?up|get started|get going|get this)\\b",
+    "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"
    ]
   },
   {
@@ -229,7 +247,7 @@
   {
    "b": "ava",
    "q": "How does an AI phone agent work?",
-   "a": "It answers your phone like a trained front desk. It greets the caller, asks what they need and books the job on your calendar. Your team gets the details by text. When a caller needs a person, it makes a Live Transfer to your team. It is an AI phone agent, built around how your business runs.",
+   "a": "It is an AI phone agent. It handles the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team. It is built around how your business runs.",
    "src": "band",
    "k": "how work works working agent explain what is does do",
    "id": "band-ava-how",
@@ -238,7 +256,7 @@
   {
    "b": "ai100x",
    "q": "How does an AI phone agent work?",
-   "a": "It answers your phones like a trained support team at every location. It greets the caller, asks what they need and books the appointment on the right calendar. When a caller needs a person, it makes a Live Transfer to that team. It is an AI phone agent, built around how your business runs.",
+   "a": "They are AI phone agents. They handle the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team, at every location.",
    "src": "band",
    "k": "how work works working agent explain what is does do",
    "id": "band-ai100x-how",
@@ -247,7 +265,7 @@
   {
    "b": "aic",
    "q": "How does an AI phone agent work?",
-   "a": "It answers your phone like a trained reservation rep. It takes the trip details, quotes your rate sheet and books the reservation. Your team gets the full trip sheet. When a caller needs a person, it makes a Live Transfer to your team. It is an AI phone agent, built around how your fleet runs.",
+   "a": "It is an AI phone agent. It handles the phone work a reservation agent, customer support rep, or sales rep handles — answering questions, checking your rate sheet, booking reservations, or running a Live Transfer to your team. It is built around how your fleet runs.",
    "src": "band",
    "k": "how work works working agent explain what is does do",
    "id": "band-aic-how",
@@ -264,7 +282,7 @@
   {
    "b": "ava",
    "q": "Is this an AI bot or a real person?",
-   "a": "You are chatting with an AI helper. On the phone, AVA is an AI phone agent. It answers day and night, books the job and makes a Live Transfer to your team.",
+   "a": "Yes, it is AI. You are chatting with an AI helper right now. On the phone, AVA handles the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team.",
    "src": "https://aivoiceagency.ai/",
    "k": "bot robot ai real person machine computer chatbot talking",
    "id": "ava-is-ai"
@@ -272,7 +290,7 @@
   {
    "b": "ai100x",
    "q": "Is this an AI bot or a real person?",
-   "a": "You are chatting with an AI helper. On the phone, your AI phone agents answer day and night, book the job and make a Live Transfer to your team.",
+   "a": "Yes, it is AI. You are chatting with an AI helper right now. On the phone, your AI phone agents handle the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team.",
    "src": "https://ai100x.ai/",
    "k": "bot robot ai real person machine computer chatbot talking",
    "id": "ai100x-is-ai"
@@ -280,7 +298,7 @@
   {
    "b": "aic",
    "q": "Is this an AI bot or a real person?",
-   "a": "You are chatting with an AI helper. On the phone, AI Chauffeur is an AI phone agent. It answers day and night, books the trip and makes a Live Transfer to your team.",
+   "a": "Yes, it is AI. You are chatting with an AI helper right now. On the phone, AI Chauffeur handles the phone work a reservation agent, customer support rep, or sales rep handles — answering questions, checking your rate sheet, booking reservations, or running a Live Transfer to your team.",
    "src": "https://aichauffeur.ai/",
    "k": "bot robot ai real person machine computer chatbot talking",
    "id": "aic-is-ai"
@@ -288,7 +306,7 @@
   {
    "b": "ava",
    "q": "Does it work with my software?",
-   "a": "Yes. It books on Google Calendar. Jobs can go into ServiceTitan, Jobber or Housecall Pro too. Tell us what you use, and we check it on your Discovery Call.",
+   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and sends your team the summary and recording.",
    "src": "https://aivoiceagency.ai/",
    "k": "software work with my calendar trade system program app integrate integration",
    "id": "ava-software"

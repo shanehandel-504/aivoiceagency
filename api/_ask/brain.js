@@ -64,7 +64,7 @@ function match(text, brand) {
   if (it) return { pair: Object.assign({}, it.pair, { q: own(it.pair.q, brand), a: own(it.pair.a, brand) }), score: 99, cover: 1, intent: it.cat };
   const qs = [...new Set(words(text).map(stem))];
   if (!qs.length) return { pair: null, score: 0, cover: 0 };
-  let best = null, top = 0, cover = 0;
+  let best = null, top = 0, cover = 0, hits = 0;
   for (const e of INDEX) {
     if (!pool.includes(e.p.b)) continue;
     let s = 0, hit = 0;
@@ -75,9 +75,9 @@ function match(text, brand) {
     s = s / Math.sqrt(qs.length + 1);
     if (e.p.tool && !TOOLQ.test(text)) s *= 0.55; // a free-tool card only when they ask about tools
     if (pool[0] !== e.p.b) s *= 0.97; // the page's own brand first on a tie
-    if (s > top) { top = s; best = e.p; cover = hit / qs.length; }
+    if (s > top) { top = s; best = e.p; cover = hit / qs.length; hits = hit; }
   }
-  return { pair: best && Object.assign({}, best, { q: own(best.q, brand), a: own(best.a, brand) }), score: top, cover };
+  return { pair: best && Object.assign({}, best, { q: own(best.q, brand), a: own(best.a, brand) }), score: top, cover, hits };
 }
 
 // a few brand facts to brief a grounded answer (never more than the brain says)
