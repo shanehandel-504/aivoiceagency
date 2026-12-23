@@ -12,7 +12,7 @@
 // Every non-card answer goes through blackbox_guard (_ask/blackbox.js) before it leaves.
 //
 // Dec 22 2026, the white Ask band (requests that send src: "band"). Every switch below is OFF until Shane's word:
-//   Brain 1  CHAT_AGENT_LIVE=true + the brand's chat agent id: turns go server to server to the shared-brain chat
+//   Brain 1  CHAT_AGENT_LIVE=true + the brand's chat agent id, pinned version and dedicated key: turns go server to server to the shared-brain chat
 //            agent (_ask/chat.js). Off, slow or failing: the repaired compiled set answers in a few milliseconds.
 //   Brain 2  GEMINI_API_KEY + ASK_SEARCH_LIVE=true: outside questions get a live answer grounded on Google Search,
 //            inside ASK_DAILY_SEARCH_CAP (200 a day at most), then the offer filter and blackbox_guard.
@@ -30,7 +30,6 @@ const BRAIN = require('./_ask/brain.js');
 const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
-const LIVE = require('./_ask/live-brain.js');
 const CONT = require('./_ask/continuity.js');
 
 const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
@@ -62,10 +61,11 @@ function allowed(ip, band) {
 // Offer filter for answers a model wrote (chat agent or search). A sentence leaves whole if it prints a per-minute
 // price, a dollar figure other than $497 or $250, a free trial, free minutes, a wallet or a deposit.
 function offerGuard(text) {
-  const parts = String(text || '').match(/[^.!?]+[.!?]*["')\]]*\s*/g) || [];
+  // split only where a sentence really ends (end mark, then a space): "$0.15" and "$497.50" stay in one piece
+  const parts = String(text || '').split(/(?<=[.!?]["')\]]*)\s+/).filter(Boolean);
   const bad = p => /\d\s*(¢|cents?\b)|(\$\s?\d[\d,.]*|\d+\s*cents?)\s*(\/|per|a|each)\s*min|per[- ]minute (rate|price|cost|fee)|free (trial|minutes?)|prepaid|wallet|deposit|money[- ]back|guarantee|unlimited/i.test(p) ||
     (p.match(/\$\s?\d[\d,]*(\.\d+)?/g) || []).some(m => !/^\$\s?(497|250)$/.test(m.replace(/\.00$/, '')));
-  return parts.filter(p => !bad(p)).join('').replace(/\s{2,}/g, ' ').trim();
+  return parts.filter(p => !bad(p)).join(' ').replace(/\s{2,}/g, ' ').trim();
 }
 // Looks like a question about the outside world, not about us.
 const OUTSIDE = /\b(law|legal|rule|regulation|tcpa|fcc|ftc|hipaa|license|permit|statistic|stats?|average|industry|market|trend|study|survey|report|news|weather|near me|in my (city|state|area)|how many (calls|customers|businesses)|missed calls? (cost|rate)|google (ads|maps|business|reviews?))\b/i;
@@ -100,7 +100,7 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   const origin = req.headers.origin;
   if (origin && ORIGINS.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
@@ -111,7 +111,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live(), liveBrain: LIVE.enabled() });
+  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live(), logMode: LOG.mode(), repairs: REPAIRS_LIVE });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -130,8 +130,8 @@ module.exports = async function handler(req, res) {
   if (!q) return send(res, 400, { ok: false });
 
   // 1. black-box law, before anything else runs
-  if (BLACKBOX.asksHow(q)) { await LOG.add(q, brand, 'card'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
-  const done = async (obj) => { if (band) await LOG.add(q, brand, obj.mode); return send(res, 200, obj); };
+  if (BLACKBOX.asksHow(q)) { await LOG.add(q, brand, 'card', 'black-box'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
+  const done = async (obj) => { if (band) await LOG.add(q, brand, obj.mode, obj.id || obj.intent || ''); return send(res, 200, obj); };
 
   // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
@@ -141,17 +141,16 @@ module.exports = async function handler(req, res) {
   const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER && ((m.hits || 0) >= 2 || m.cover === 1)));
   const outside = band ? !sure : (m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q)));
 
-  // 2b. The certified answer-only chat brain (default OFF, see _ask/live-brain.js). Any miss falls closed to the compiled set.
-  if (band && LIVE.enabled()) {
-    const lv = await LIVE.answer({ q, req, filter: t => offerGuard(BLACKBOX.guard(t)) });
-    if (lv) return done({ ok: true, mode: 'live', reply: lv.reply });
-  }
-
-  // 3. Brain 1 live: the shared-brain chat agent answers company questions, server to server
-  if (band && !outside && CHAT.available(brand)) {
-    const c = await CHAT.ask(q, brand, body.cid, CONT.dynamicVariables(ctx));   // the fourth value is ready for the chat agent's dynamic variables
-    const reply = c && offerGuard(BLACKBOX.guard(c.reply));
-    if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+  // 3. The shared-brain chat agent (ONE door, ONE switch: CHAT_AGENT_LIVE, default OFF; see _ask/chat.js).
+  //    A follow-up like "yes" or "tell me more" has no match of its own, so a turn that carries a session token THIS
+  //    server signed for THIS brand goes straight to the chat. Anything unsigned is treated as a first question.
+  if (band && CHAT.available(brand)) {
+    const followUp = !!CHAT.verify(body.cid, brand);
+    if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
+      const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: safe after-call fields, ready for the chat agent's dynamic variables
+      const reply = c && offerGuard(BLACKBOX.guard(c.reply));
+      if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+    }
   }
   if (band ? sure : (m.pair && m.score >= GOOD)) return done(brainReply(m.pair));
 
@@ -165,3 +164,5 @@ module.exports = async function handler(req, res) {
   if (band) return done({ ok: true, mode: 'fallback', reply: brain.fallback(brand) || 'Our team can map that with you. Book your Discovery Call and we will walk through it.' });
   return send(res, 200, { ok: true, mode: 'fallback', reply: 'Good question for the team. Call ' + LINES[brand] + ' to hear it live, or pick a time for a 20-minute Discovery Call: ' + BOOK[brand] });
 };
+module.exports = handler;
+module.exports._offerGuard = offerGuard; // tests only

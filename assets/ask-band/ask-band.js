@@ -97,7 +97,7 @@
     q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
     if (!q || busy) return;
     if (count('ab_asks') >= MAX_ASKS) { show(q, FALL); return; }
-    busy = true; bump('ab_asks'); go.setAttribute('aria-busy', 'true');
+    busy = true; bump('ab_asks'); go.setAttribute('aria-busy', 'true'); go.disabled = true;
     show(q, '…');
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
@@ -106,16 +106,18 @@
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) { if (j && j.cid) cid = String(j.cid); show(q, (j && j.reply) || FALL, j); })
       .catch(function () { show(q, FALL); })
-      .then(function () { clearTimeout(t); busy = false; go.removeAttribute('aria-busy'); });
+      .then(function () { clearTimeout(t); busy = false; go.removeAttribute('aria-busy'); go.disabled = false; });
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', 'false'); });
+    if (busy) return;                       /* an answer is still loading: what the visitor is typing stays in the box */
     var q = input.value; input.value = ''; ask(q);
   });
   chips.addEventListener('click', function (e) {
     var c = e.target.closest ? e.target.closest('.ab-chip') : null; if (!c) return;
     Array.prototype.forEach.call(chips.children, function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+    if (busy) return;
     input.value = ''; ask(c.textContent);
   });
 
@@ -174,9 +176,20 @@
         }).catch(function () { plain(''); });
     };
     var wide = window.matchMedia ? window.matchMedia('(min-width:1024px)') : null;
-    if (wide && wide.matches && 'IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '300px' });
+    /* Load the call client when the band is near and the window is wide. A window that starts narrow and is widened
+       later is watched too, and a click on the button loads it on the spot, so the button is never left without its handler. */
+    var near = !('IntersectionObserver' in window);
+    var maybe = function () { if (!loaded && near && wide && wide.matches) load(); };
+    if (!near) {
+      var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); near = true; maybe(); } }, { rootMargin: '300px' });
       io.observe(host);
-    } else if (wide && wide.matches) load();
+    }
+    if (wide) { if (wide.addEventListener) wide.addEventListener('change', maybe); else if (wide.addListener) wide.addListener(maybe); }
+    talk.addEventListener('click', function () {
+      if (loaded) return;
+      near = true; load();
+      status.textContent = 'Getting the call ready. Tap Talk Live once more.';
+    });
+    maybe();
   }
 })();
