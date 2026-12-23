@@ -33,7 +33,7 @@ HOST = "ai100x.ai"
 UPDATED = "December 22, 2026"      # terms
 SMS_UPDATED = "December 23, 2026"  # privacy and SMS policy: the four ways to say yes
 IMG = "https://ai100x.ai/assets/og-ai100x-20261216.png?v=20261216b"
-CSS = "/assets/css/legal-2027.css?v=box027a"
+CSS = "/assets/css/legal-2027.css?v=sms1223"
 
 
 def read(rel):
