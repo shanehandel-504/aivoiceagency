@@ -61,7 +61,10 @@ const BLOCKED = ['retellai.com', 'retell.ai', 'elevenlabs.io', 'vapi.ai', 'bland
 
 function today() { const d = new Date(Date.now() - 6 * 3600e3).toISOString(); return [d.slice(0, 10), d.slice(0, 7)]; } // US Central-ish day
 // Two switches, both needed: the key AND ASK_SEARCH_LIVE=true (Dec 22 2026). Past the cap it fails closed to the brain at $0.
-const on = () => !!process.env.GEMINI_API_KEY && process.env.ASK_SEARCH_LIVE === 'true';
+// Dec 22 2026 (Shane, 10:57 PM CT): public web search is hard-locked OFF. No env value can turn it on.
+// Changing this line is a code change that needs Shane's typed word first.
+const PUBLIC_SEARCH_GROUNDING_ENABLED = false;
+const on = () => PUBLIC_SEARCH_GROUNDING_ENABLED && !!process.env.GEMINI_API_KEY && process.env.ASK_SEARCH_LIVE === 'true';
 function available() {
   if (!on()) return false;
   const [day, month] = today();

@@ -28,13 +28,15 @@ const BRAIN = require('./_ask/brain.js');
 const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
+const LIVE = require('./_ask/live-brain.js');
 
 const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
 const MAX_CHARS = 280;
 const BAND_CHARS = 1200;
 const GOOD = 3.2;            // brain score that counts as a sure answer
-const NEAR = 1.6;            // below this the brain's best guess is not shown
+const NEAR = 1.6;            // below this the brain's best guess is not shown (older Ask boxes only)
+const COVER = 0.5;           // band: at least half of the question's words must sit in the matched question
 const hits = new Map();      // per-instance soft limit: 30 questions per IP per 10 minutes
 const bandHits = new Map();  // the white Ask band: 12 questions per IP per hour
 
@@ -105,7 +107,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live() });
+  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live(), liveBrain: LIVE.enabled() });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -126,7 +128,15 @@ module.exports = async function handler(req, res) {
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
   const m = brain.match(q, brand);
   const brainReply = p => ({ ok: true, mode: 'brain', reply: BLACKBOX.guard(p.a), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
-  const outside = m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q));
+  // The band never shows a loose guess: a clear intent, or a strong match that covers the question, or the no-match line.
+  const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER));
+  const outside = band ? !sure : (m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q)));
+
+  // 2b. The certified answer-only chat brain (default OFF, see _ask/live-brain.js). Any miss falls closed to the compiled set.
+  if (band && LIVE.enabled()) {
+    const lv = await LIVE.answer({ q, req, filter: t => offerGuard(BLACKBOX.guard(t)) });
+    if (lv) return done({ ok: true, mode: 'live', reply: lv.reply });
+  }
 
   // 3. Brain 1 live: the shared-brain chat agent answers company questions, server to server
   if (band && !outside && CHAT.available(brand)) {
@@ -134,7 +144,7 @@ module.exports = async function handler(req, res) {
     const reply = c && offerGuard(BLACKBOX.guard(c.reply));
     if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
   }
-  if (m.pair && m.score >= GOOD) return done(brainReply(m.pair));
+  if (band ? sure : (m.pair && m.score >= GOOD)) return done(brainReply(m.pair));
 
   // 4. Brain 2: a live answer grounded on Google Search, only with both switches on and under the cap
   const g = await GROUNDED.ask(q, NAMES[brand], brain.facts(brand), ip);
@@ -142,7 +152,7 @@ module.exports = async function handler(req, res) {
   if (gReply) return done({ ok: true, mode: 'grounded', reply: gReply, sources: g.sources, suggest: g.suggest });
 
   // 5. the brain's closest answer, or the Discovery Call
-  if (m.pair && m.score >= NEAR) return done(brainReply(m.pair));
-  if (band) return done({ ok: true, mode: 'fallback', reply: 'Our team can map that with you. Book your Discovery Call and we will walk through it.' });
+  if (!band && m.pair && m.score >= NEAR) return done(brainReply(m.pair));
+  if (band) return done({ ok: true, mode: 'fallback', reply: brain.fallback(brand) || 'Our team can map that with you. Book your Discovery Call and we will walk through it.' });
   return send(res, 200, { ok: true, mode: 'fallback', reply: 'Good question for the team. Call ' + LINES[brand] + ' to hear it live, or pick a time for a 20-minute Discovery Call: ' + BOOK[brand] });
 };
