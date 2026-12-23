@@ -108,7 +108,9 @@ function send(res, code, obj) {
 
 async function handler(req, res) {
   const origin = req.headers.origin;
-  if (origin && ORIGINS.includes(origin)) {
+  // The live after-call pages (/your-call/, /trip/, /your-plan/) are served in a sandbox, so their browser sends the word "null"
+  // as the origin. That caller gets the same public answers under the same per-visitor limits, with no cookies either way.
+  if (origin && (origin === 'null' || ORIGINS.includes(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');

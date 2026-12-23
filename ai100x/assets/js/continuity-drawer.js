@@ -1,5 +1,5 @@
 /* continuity-drawer.js · "Have a Follow-Up Question From Your Call? Ask Here" on the after-call pages. Dec 22 2026.
- * One file for aivoiceagency.ai, ai100x.ai and aichauffeur.ai (three copies, kept identical). Previews only for now.
+ * One file for aivoiceagency.ai, ai100x.ai and aichauffeur.ai (three copies, kept identical). On the live after-call pages and their previews.
  * Load it in <head> WITHOUT defer: its first lines lift the signed ?c= token out of the address bar before anything
  * else can read the address. The token then lives in this script's memory only: never in localStorage,
  * sessionStorage or a cookie, never in a link, never in an event name. The server checks it; this page cannot make one.
