@@ -17,15 +17,19 @@ module.exports = {
   callbackUrl: AVA + '/api/callback',
   // AI search numbers · a snapshot, typed in by hand after a read. One card per source on Pulse. A figure shows on the card only when
   // the row has both the day it was read and its date range (hq-app.js aiCard checks that). No data found: say so in none. No read: leave
-  // read out, and say why in why.
+  // read out, and say why in why. The two Google cards turn live by themselves once GOOGLE_CLOUD_SA_JSON is in hosting (index.js liveSearch).
   aiSearch: [
+    { key: 'web', name: 'Google Search, all web results', source: 'Google Search Console', about: 'The AI numbers in the next card are part of these.', rows: [
+      { key: 'ai100x', name: 'AI100X', read: 'Dec 23 2026', range: 'Nov 24 to Dec 21 2026', figs: [['Clicks', 2], ['Views', 81]] },
+      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 23 2026', range: 'Nov 24 to Dec 21 2026', figs: [['Clicks', 5], ['Views', 5986]], note: 'The 28 days before: 7 clicks, 11,499 views.' },
+      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 23 2026', range: 'Nov 24 to Dec 21 2026', figs: [['Clicks', 9], ['Views', 1295]], note: 'The 28 days before: 18 clicks, 452 views.' }
+    ] },
     { key: 'google', name: 'Google AI Overviews and AI Mode', source: 'Google Search Console', rows: [
-      { key: 'ai100x', name: 'AI100X', read: 'Dec 22 2026', range: 'Nov 23 to Dec 20 2026', figs: [['Clicks', 1], ['Views', 15], ['Pages shown', 1]],
-        note: 'Its 3-month view: 1 click, 23 views.', top: '/ (15 views)' },
-      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 22 2026', range: 'Nov 23 to Dec 20 2026', figs: [['Clicks', 0], ['Views', 123], ['Pages shown', 29]],
-        note: 'Longer view, May 18 to Dec 17: 12 clicks, 712 views.', top: '/ground-transportation (62 views) · / (11) · /electrician-answering-service (6)' },
-      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 22 2026', range: 'Nov 23 to Dec 20 2026', figs: [['Clicks', 4], ['Views', 427], ['Pages shown', 39]],
-        note: 'Longer view, May 18 to Dec 17: 17 clicks, 668 views.', top: '/ (164 views) · /integrations/limo-anywhere/ (84) · /integrations/ (34)' }
+      { key: 'ai100x', name: 'AI100X', read: 'Dec 23 2026', range: 'Nov 24 to Dec 21 2026', figs: [['Clicks', 1], ['Views', 18]], top: '/ (17 views)' },
+      { key: 'ava', name: 'AI Voice Agency', read: 'Dec 23 2026', range: 'Nov 24 to Dec 21 2026', figs: [['Clicks', 0], ['Views', 125], ['Pages shown', 27]],
+        note: 'Longer view, May 18 to Dec 17: 12 clicks, 712 views.', top: '/ground-transportation (65 views) · / (12) · /home-services (7)' },
+      { key: 'aic', name: 'AI Chauffeur', read: 'Dec 23 2026', range: 'Nov 24 to Dec 21 2026', figs: [['Clicks', 4], ['Views', 433], ['Pages shown', 40]],
+        note: 'Longer view, May 18 to Dec 17: 17 clicks, 668 views.', topName: 'Pages with clicks', top: '/integrations/limo-anywhere/ (2) · /integrations/ (1) · /pricing/ (1)' }
     ] },
     { key: 'bing', name: 'Bing AI Performance', source: 'Bing Webmaster Tools', about: 'Copilot and partners. Bing shows a sample of all activity.', rows: [
       { key: 'ai100x', name: 'AI100X', read: 'Dec 22 2026', range: 'Dec 20 2026', none: 'Bing says \u201cNo data available\u201d. Its report holds one day so far.' },

@@ -102,3 +102,6 @@ module.exports = async function aiPulse(req, res) {
 // Shared with ./dropoff.js (same service account and GA4 read).
 module.exports.bearer = bearer;
 module.exports.ga4 = ga4;
+// Shared with ../_hq/index.js (the two Google cards on /hq/ Pulse).
+module.exports.gsc = gsc;
+module.exports.SITES = SITES;
