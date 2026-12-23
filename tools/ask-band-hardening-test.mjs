@@ -141,7 +141,7 @@ console.log('\n3 · chat sessions: signed, pinned, one brand, dedicated key only
   ok('a first question with a proven card is answered by the card, 0 chat calls', r6.json.mode === 'brain' && hits.length === 0, r6.json.mode);
   clean(); const ASK2 = fresh('api/ask.js'); hits.length = 0;
   const st = await call(ASK2, { method: 'GET', origin: AVA });
-  ok('with no switches set, status shows chat, search and log all off and repairs off', st.json.chat === false && st.json.live === false && st.json.log === false && st.json.repairs === false && st.json.logMode === 'intent_only', st.json);
+  ok('with no switches set, status shows chat, search and log all off, and repairs on', st.json.chat === false && st.json.live === false && st.json.log === false && st.json.repairs === true && st.json.logMode === 'intent_only', st.json);
 }
 
 console.log('\n6 · search caps: "0" means zero');
@@ -194,11 +194,11 @@ console.log('\n9 · the mount tool: served tool page, above the whole footer, sa
 {
   const run = (root, a) => execFileSync('node', [path.join(root, 'tools/ask-band-mount.mjs'), ...a], { encoding: 'utf8' });
   const n = (out, k) => Number((new RegExp('^' + k + ': (\\d+)', 'm').exec(out) || [0, 0])[1]);
-  const a = run(ROOT, ['--dry']); ok('aivoiceagency + ai100x dry run: 127 pages, nothing written', n(a, 'mounted') === 127 && /nothing written/.test(a), n(a, 'mounted'));
+  const a = run(ROOT, ['--dry']); ok('aivoiceagency + ai100x: 127 pages carry the box, nothing left to mount', n(a, 'has it') === 127 && n(a, 'mounted') === 0 && /nothing written/.test(a), n(a, 'mounted'));
   if (AIC) {
     const b = run(AIC, ['--dry', '--list']);
     ok('aichauffeur dry run lists the served toll calculator page', /tools\/limo-toll-and-deadhead-quote-calculator\/index\.html/.test(b));
-    console.log('     aichauffeur pages in the dry run: ' + n(b, 'mounted') + ' (82 before this fix + the toll calculator page)');
+    ok('aichauffeur: 83 pages carry the box, nothing left to mount', n(b, 'has it') === 83 && n(b, 'mounted') === 0);
     const pr = fs.readFileSync(path.join(AIC, 'preview-ask-box/pricing/index.html'), 'utf8');
     const iBand = pr.indexOf('<!-- ask-band:start -->'), iEnd = pr.indexOf('<!-- ask-band:end -->'), iF360 = pr.indexOf('<footer class="f360"'), iClose = pr.indexOf('</footer>', iF360), iSite = pr.lastIndexOf('<footer');
     ok('pricing preview: the band sits above the contact footer', iBand > -1 && iBand < iF360 && iEnd < iF360, [iBand, iF360]);
@@ -216,9 +216,12 @@ console.log('\n9 · the mount tool: served tool page, above the whole footer, sa
     const h = fs.readFileSync(tc, 'utf8'); ok('toll calculator page: band before its contact-footer marker', !/F360:START/i.test(h) || h.indexOf('ask-band:end') < h.search(/F360:START/i), [h.indexOf('ask-band:end'), h.search(/F360:START/i)]); }
   fs.rmSync(tmp, { recursive: true, force: true });
   const live = ['index.html', 'pricing/index.html', 'ai100x/index.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
-  ok('live roots and /pricing carry no band block (previews only)', live.every(t => !/ask-band:start|future-band/.test(t)));
+  ok('live roots and /pricing carry exactly one box (Shane, 1:43 AM CT Dec 23 2026)', live.every(t => t.split('<!-- ask-band:start -->').length === 2));
+  const off = ['book.html', 'book/index.html', 'privacy/index.html', 'terms.html', 'sms-policy.html', 'hq/index.html', 'ai100x/book/index.html', 'ai100x/future-of-ai/index.html'].filter(f => fs.existsSync(path.join(ROOT, f)));
+  ok('booking, legal, /hq/ and the one-screen demo page carry no box (' + off.length + ' read)', off.length > 3 && off.every(f => !/ask-band:start/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))));
+  ok('the homepage demo button is still there', /class="btn wide foa"/.test(live[2]));
   ok('top-level api files: 12', fs.readdirSync(path.join(ROOT, 'api')).filter(f => f.endsWith('.js')).length === 12);
-  ok('the sitewide repair switch is still off in the file', /const REPAIRS_LIVE = false;/.test(fs.readFileSync(path.join(ROOT, 'api/ask.js'), 'utf8')));
+  ok('the sitewide repair switch is on', /const REPAIRS_LIVE = true;/.test(fs.readFileSync(path.join(ROOT, 'api/ask.js'), 'utf8')));
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
