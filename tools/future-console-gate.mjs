@@ -41,7 +41,7 @@ const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) 
 const cr = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
 const hex = rgb => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(rgb); return m ? '#' + [1, 2, 3].map(i => Number(m[i]).toString(16).padStart(2, '0')).join('').toUpperCase() : rgb; };
 const BAND = SKIN ? { ava: ['#FFFFFF', '#FFFFFF'], aic: ['#FFFFFF', '#FFFFFF'], ai100x: ['#FFFFFF', '#FFFFFF'] } : { ava: ['#FF5900', '#EC4E00'], aic: ['#D97706', '#D97706'], ai100x: ['#0052FF', '#0052FF'] };
-const HEAD = { eye: 'THE FUTURE OF AI · ONE SHARED COMPANY BRAIN', h: 'One Shared AI Brain Built Around Your Business.',
+const HEAD = {   // eyebrow, headline and sub-line per brand come from the built data file
   sub: Object.assign({}, ...[ROOT, AIC].filter(Boolean).map(r => new Function('window', fs.readFileSync(path.join(r, 'assets/ask-band/future-data.js'), 'utf8') + '\nreturn window.futureData;')({}))) };
 // offline mode: nothing leaves the machine. Outside files answer empty; the call-status check answers "not live" and is counted.
 const offline = rt => { const u = rt.request().url();
@@ -94,7 +94,7 @@ for (const eng of engines) {
     if (/way more than a phone bot|made with ai/i.test(look.words)) bad(tag + ' retired words on the band');
     if (!seen['w' + brand + w]) { seen['w' + brand + w] = 1; console.log('  console width ' + brand + ' at ' + w + ': ' + look.w + 'px'); }
     if (g.sw > g.cw || !g.inside) bad(tag + ' sideways scroll ' + g.sw + '>' + g.cw);
-    if (g.eye.toUpperCase() !== HEAD.eye || g.h !== HEAD.h || g.sub !== HEAD.sub[brand].sub) bad(tag + ' header words differ: ' + g.eye + ' | ' + g.h);
+    if (g.eye.toUpperCase() !== HEAD.sub[brand].eye.toUpperCase() || g.h !== HEAD.sub[brand].h || g.sub !== HEAD.sub[brand].sub) bad(tag + ' header words differ: ' + g.eye + ' | ' + g.h);
     const top = cr(hex(g.ink), BAND[brand][0]), bot = cr(hex(g.ink), BAND[brand][1]), subC = cr(hex(g.subInk), BAND[brand][1]);
     const bCon = cr(hex(g.formBorder), hex(g.conBg)), bCard = cr(hex(g.cardBorder), hex(g.cardBg)), bCardOnCon = cr(hex(g.cardBorder), hex(g.conBg));
     const C = { headline_top: top, headline_bottom: bot, subhead_worst: subC, console_ink: cr(hex(g.conInk), hex(g.conBg)), console_ink2: cr(hex(g.ink2), hex(g.conBg)), card_ink: cr(hex(g.cardInk), hex(g.cardBg)),

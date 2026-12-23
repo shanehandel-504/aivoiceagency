@@ -33,8 +33,8 @@
   /* ---------- build ---------- */
   band.classList.add('future-band'); band.setAttribute('data-brand', brand); band.setAttribute('aria-labelledby', 'fb-h');
   var wrap = el('div', 'fb-wrap');
-  wrap.appendChild(el('p', 'fb-eye', 'The Future of AI \u00b7 One Shared Company Brain'));
-  wrap.appendChild(el('h2', 'fb-h', 'One Shared AI Brain Built Around Your Business.', { id: 'fb-h' }));
+  wrap.appendChild(el('p', 'fb-eye', CFG.eye));
+  wrap.appendChild(el('h2', 'fb-h', CFG.h, { id: 'fb-h' }));
   wrap.appendChild(el('p', 'fb-sub', CFG.sub));
   var box = el('div', 'fc');
   var top = el('div', 'fc-top'), name = el('p', 'fc-name');
@@ -286,6 +286,7 @@
     });
     var loadCall = function () {
       if (loaded) return; loaded = true;
+      if (window.__pwc && talk.__pwc) return;   // the homepage hero already brought the call client in and it owns this button too
       fetch(ORIGIN + '/api/create-web-call', { cache: 'no-store', credentials: 'omit' })
         .then(function (r) { return r.json(); })
         .then(function (j) {

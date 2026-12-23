@@ -169,8 +169,10 @@ console.log('\n7 · AI Chauffeur browser-call hold, on the server, before anythi
   ok('forged cross-brand POST (other site, body says aic): 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
   r = await call(WC, { origin: AVA, referer: 'https://aichauffeur.ai/pricing/', body: { slug: 'ask-band' } });
   ok('forged Referer from aichauffeur.ai: 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
-  r = await call(WC, { origin: AICO, body: { slug: 'guest' } });
-  ok('aichauffeur.ai walk-up "guest" call: 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
+  process.env.AIC_WEBCALL_LIVE = 'false'; r = await call(WC, { origin: AICO, body: { slug: 'guest' } });
+  ok('aichauffeur.ai homepage call with the switch off: 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
+  delete process.env.AIC_WEBCALL_LIVE; r = await call(WC, { origin: AICO, body: { slug: 'guest' } });
+  ok('aichauffeur.ai homepage call, live since Dec 23 2026: 200, 1 upstream (mock)', r.code === 200 && up === 1, [r.code, up]); up = 0;
   r = await call(WC, { origin: 'https://evil.example', body: { slug: 'ask-band', brand: 'aic' } });
   ok('unknown site: 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
   r = await call(WC, { origin: AVA, body: { slug: 'ask-band', brand: 'ava' } });

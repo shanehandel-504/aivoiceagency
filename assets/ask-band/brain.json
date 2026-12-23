@@ -189,7 +189,13 @@
     "aic": "fut-c-software"
    },
    "rx": [
-    "\\b(jobber|service ?titan|housecall ?pro|fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"
+    "\\b(jobber|service ?titan|housecall ?pro|fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits|book ?rides ?online|google calendar)\\b",
+    "\\b(connect|connects|integrate|integrates|integration|sync|syncs|hook|plug|link|links|compatible|work|works)\\b.{0,40}\\b(software|platform|tms|(reservation|dispatch|booking|limo) systems?)\\b",
+    "\\b(what|which)\\b.{0,16}\\bsoftware\\b",
+    "\\b(my|our)\\b.{0,24}\\b(software|(reservation|dispatch|booking|limo) systems?)\\b"
+   ],
+   "not": [
+    "\\bwho (assigns|dispatches|picks)\\b"
    ]
   },
   {
@@ -280,6 +286,30 @@
    "rx": [
     "\\bdispatch\\w*\\b.{0,40}\\b(does ?n.?t|do ?n.?t|is ?n.?t|not|no answer|unavailable|busy|away|closed)\\b",
     "\\b(nobody|no one)\\b.{0,30}\\b(dispatch|office|pick|answer)"
+   ]
+  },
+  {
+   "cat": "is_ai",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "ava-is-ai",
+    "ai100x": "ai100x-is-ai",
+    "aic": "aic-is-ai"
+   },
+   "rx": [
+    "\\b(are|r) (you|u)\\b.{0,12}\\b(an? )?(ai|bot|robot|human|person|machine|computer|chat ?bot|automated|real)\\b(?! (company|business|phone|estate))",
+    "\\b(am|m) i\\b.{0,12}\\b(talking|speaking|chatting|texting|typing|messaging)\\b.{0,12}\\b(to|with)\\b",
+    "\\bwho am i (talking|speaking|chatting)\\b",
+    "\\bis (this|that|it|there)\\b.{0,12}\\b(an? )?(ai|bot|robot|human|person|machine|computer|chat ?bot|automated)\\b(?! (phone|receptionist|agent|system))",
+    "\\b(human|person) or (a |an )?(ai|bot|robot|machine|computer)\\b",
+    "\\b(ai|bot|robot|machine|computer) or (a )?(real |live )?(human|person)\\b"
+   ],
+   "not": [
+    "\\b(my|our|a|the|when|if|does|do|can|will) (customers?|callers?|clients?|riders?|passengers?|patients?)\\b"
    ]
   },
   {
@@ -574,7 +604,7 @@
   {
    "b": "ava",
    "q": "Is this an AI bot or a real person?",
-   "a": "Yes, it is AI. You are chatting with an AI helper right now. On the phone, AVA handles the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team.",
+   "a": "You're chatting with our automated assistant trained on our business. On the phone, our automated front-desk agent answers on the first ring — and anytime a caller wants a person, Live Transfer (Levels 1, 2, or 3) brings in your team or books a 20-minute Discovery Call.",
    "src": "https://aivoiceagency.ai/",
    "k": "bot robot ai real person machine computer chatbot talking",
    "id": "ava-is-ai"
@@ -582,7 +612,7 @@
   {
    "b": "ai100x",
    "q": "Is this an AI bot or a real person?",
-   "a": "Yes, it is AI. You are chatting with an AI helper right now. On the phone, your AI phone agents handle the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team.",
+   "a": "You're chatting with our automated assistant trained on our business. On the phone, our automated front-desk agent answers on the first ring — and anytime a caller wants a person, Live Transfer (Levels 1, 2, or 3) brings in your team or books a 20-minute Discovery Call.",
    "src": "https://ai100x.ai/",
    "k": "bot robot ai real person machine computer chatbot talking",
    "id": "ai100x-is-ai"
@@ -590,7 +620,7 @@
   {
    "b": "aic",
    "q": "Is this an AI bot or a real person?",
-   "a": "Yes, it is AI. You are chatting with an AI helper right now. On the phone, AI Chauffeur handles the phone work a reservation agent, customer support rep, or sales rep handles — answering questions, checking your rate sheet, booking reservations, or running a Live Transfer to your team.",
+   "a": "You're chatting with our automated assistant trained on our business. On the phone, our automated front-desk agent answers on the first ring — and anytime a caller wants a person, Live Transfer (Levels 1, 2, or 3) brings in your team or books a 20-minute Discovery Call.",
    "src": "https://aichauffeur.ai/",
    "k": "bot robot ai real person machine computer chatbot talking",
    "id": "aic-is-ai"
@@ -623,7 +653,7 @@
   {
    "b": "aic",
    "q": "Does AI Chauffeur work with Book Rides Online?",
-   "a": "Yes. AI Chauffeur works beside Book Rides Online and other limo reservation software. It books the trip on the call and sends your team a full trip sheet: passenger, pickup and drop-off checked on Google Maps, miles, vehicle, quoted rate, recording and transcript. Your team keeps working in Book Rides Online the way it does today. How the trip sheet lands in your software is set on your Discovery Call.",
+   "a": "Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.",
    "src": "https://aichauffeur.ai/",
    "k": "book rides online bookridesonline reservation software trip sheet trip sheets booking software software",
    "id": "aic-bookrides",
@@ -1457,7 +1487,7 @@
   {
    "b": "aic",
    "q": "Does it work with my reservation software?",
-   "a": "Tell us what your fleet runs: Limo Anywhere · FASTTRAK · GNet · Moovs · Livery Coach · Hudson · SantaCruz (GroundWidgets) · LimoExpress · A to Z Dispatch · RideBits. Every trip is formatted for your reservation and dispatch software. We map your setup on your Discovery Call.",
+   "a": "Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.",
    "src": "https://aichauffeur.ai/",
    "k": "software crm limo anywhere fasttrak gnet moovs livery coach hudson santacruz groundwidgets limoexpress a to z ridebits integrate integration works with",
    "id": "software"
@@ -1888,7 +1918,7 @@
   {
    "b": "aic",
    "q": "How does AI Chauffeur work with Limo Anywhere?",
-   "a": "AI Chauffeur captures every trip detail, quotes from your approved rate sheet, and formats the trip sheet for your reservation and dispatch software, including Limo Anywhere. We scope your exact software workflow on your Discovery Call.",
+   "a": "Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.",
    "src": "https://aichauffeur.ai/works-with-your-software/"
   },
   {
@@ -1991,7 +2021,7 @@
   {
    "b": "aic",
    "q": "Does AI Chauffeur connect to Moovs?",
-   "a": "Yes. AI Chauffeur connects to Moovs by email or a direct software link. On day one you get the trip sheet, the recording and the transcript. AI Chauffeur adds the booking in Moovs.",
+   "a": "Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.",
    "src": "https://aichauffeur.ai/integrations/moovs/"
   },
   {
@@ -2542,7 +2572,7 @@
   {
    "b": "aic",
    "q": "Does it work with my reservation and dispatch software?",
-   "a": "Yes. Every trip is formatted for your reservation and dispatch software. AI Chauffeur captures the trip details and quotes from your approved rate sheet. Then it texts your team the trip sheet, ready to enter. We scope your exact software workflow on your Discovery Call, so it fits how your office already works.",
+   "a": "Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.",
    "src": "future-2026-12-22",
    "k": "software",
    "id": "fut-c-software",
@@ -2652,7 +2682,7 @@
   {
    "b": "aic",
    "q": "Do you book directly in Limo Anywhere?",
-   "a": "AI Chauffeur captures every trip detail, quotes from your approved rate sheet, and formats the trip sheet for your reservation and dispatch software, including Limo Anywhere. We scope your exact software workflow on your Discovery Call.",
+   "a": "Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.",
    "src": "future-2026-12-22",
    "k": "",
    "id": "aic-software-named",
@@ -2938,5 +2968,5 @@
    ]
   }
  ],
- "hash": "824528861bf8"
+ "hash": "58887d602e9c"
 }

@@ -41,6 +41,9 @@ const Q_DASH = 'What is in the free Basic Dashboard vs. custom dashboards?';
 // ---- the cards. set: which starter set a card opens in (1 to 3; 0 = follow-up only). tags: used to deal related follow-up cards.
 // Three tiers, in Shane's words (11:26 PM CT Dec 22): Day-1 Core ($497/month + talk time) · Connected Front-Office
 // Add-Ons (Custom build · scoped on your call) · End-Game Phase 3 (Custom build, for active clients).
+// Dec 23 2026 (Shane, word for word): the software answer on aichauffeur.ai, and the one answer to "am I talking to a real person?"
+const AIC_SOFTWARE = 'Yes. Every quote and reservation is captured cleanly and formatted for the reservation and dispatch software your fleet already runs — including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar, and custom rate sheets — with instant trip sheets, recordings, and transcripts sent to your team. We map your exact workflow on your 20-minute Discovery Call.';
+const IS_AI = "You're chatting with our automated assistant trained on our business. On the phone, our automated front-desk agent answers on the first ring — and anytime a caller wants a person, Live Transfer (Levels 1, 2, or 3) brings in your team or books a 20-minute Discovery Call.";
 const CARDS = [
   { id: 'fut-webchat', b: 'ava', set: 1, tags: ['web', 'channels'], q: 'How do I get this chat box and tap-to-talk on my website?',
     a: 'Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add this Website Chat Box and Browser Tap-to-Talk as a ' + ADDON + '. It is a ' + CUSTOM + '. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.' },
@@ -91,7 +94,7 @@ const CARDS = [
     a: 'Yes. ' + CORE + ' The same trained brain can then expand to your website chat box, Facebook and Instagram messages, and trained email drafts. Each added channel is a ' + CUSTOM + '. Every channel uses your approved rates, vehicles and policies.' },
   { id: 'fut-c-live-transfer', b: 'aic', set: 2, tags: ['team', 'calls'], q: 'What happens when a caller needs a dispatcher right now?', a: LT('AI Chauffeur', 'dispatcher') },
   { id: 'fut-c-software', b: 'aic', set: 2, tags: ['software'], q: 'Does it work with my reservation and dispatch software?',
-    a: 'Yes. Every trip is formatted for your reservation and dispatch software. AI Chauffeur captures the trip details and quotes from your approved rate sheet. Then it texts your team the trip sheet, ready to enter. We scope your exact software workflow on your Discovery Call, so it fits how your office already works.' },
+    a: AIC_SOFTWARE },
   { id: 'fut-c-after', b: 'aic', set: 2, tags: ['calls', 'team'], q: 'What does my team receive after every call?',
     a: 'Right after the call, your team gets a text with the trip sheet: pickup, drop-off, time, passengers, bags and the quoted price. Every trip is formatted for your reservation and dispatch software. Each call, recording and transcript shows in your free Basic Dashboard.' },
   { id: 'fut-c-endgame', b: 'aic', set: 2, tags: ['channels', 'web'], q: Q_END, a: ENDGAME('AI Chauffeur') },
@@ -104,7 +107,7 @@ const CARDS = [
   { id: 'fut-c-hours', b: 'aic', set: 0, tags: ['calls', 'team'], q: 'Does AI Chauffeur answer after hours and when my team is busy?',
     a: 'Yes. AI Chauffeur answers 24/7. You choose when it picks up: every call, only when your team is busy, or only nights and weekends. It quotes from your approved rate sheet, books the reservation, and texts your team the trip sheet. When a caller needs a person, it runs a Live Transfer to your team.' },
   { id: 'aic-software-named', b: 'aic', q: 'Do you book directly in Limo Anywhere?',
-    a: 'AI Chauffeur captures every trip detail, quotes from your approved rate sheet, and formats the trip sheet for your reservation and dispatch software, including Limo Anywhere. We scope your exact software workflow on your Discovery Call.' },
+    a: AIC_SOFTWARE },
   { id: 'aic-dispatch-out', b: 'aic', q: "What happens if dispatch doesn't pick up?",
     a: "AI Chauffeur captures the request and follows your company's rules for reaching the right person on your dispatch team, including Level 1, Level 2, or Level 3 Live Transfer or instant team texts. On a Level 2 · Live Transfer With a 10-Second Heads-Up, it comes back to the caller if nobody answers." },
   { id: 'aic-vehicle-change', b: 'aic', q: 'Can you change a mini coach to a 12-passenger van?',
@@ -165,7 +168,10 @@ const INTENTS = [
   { cat: 'software_named', b: ['aic'], to: { aic: 'aic-software-named' },
     rx: ["\\blimo ?anywhere\\b", "\\bbook(s|ing)?\\b.{0,12}\\b(directly|straight|right)\\b.{0,8}\\b(in|into)\\b"] },
   { cat: 'software_named', b: ['aic'], to: { aic: 'fut-c-software' },
-    rx: ["\\b(jobber|service ?titan|housecall ?pro|fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"] },
+    rx: ["\\b(jobber|service ?titan|housecall ?pro|fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits|book ?rides ?online|google calendar)\\b",
+      "\\b(connect|connects|integrate|integrates|integration|sync|syncs|hook|plug|link|links|compatible|work|works)\\b.{0,40}\\b(software|platform|tms|(reservation|dispatch|booking|limo) systems?)\\b",
+      "\\b(what|which)\\b.{0,16}\\bsoftware\\b", "\\b(my|our)\\b.{0,24}\\b(software|(reservation|dispatch|booking|limo) systems?)\\b"],
+    not: ["\\bwho (assigns|dispatches|picks)\\b"] },
   { cat: 'calendar_booking', b: ['ava', 'ai100x'], to: { ava: 'fut-calendar', ai100x: 'fut-calendar' },
     rx: ["\\bbook(s|ing)?\\b.{0,30}\\b(appointments?|jobs?|visits?|service calls?)\\b", "\\b(my|our|the|google|outlook)\\b.{0,12}\\bcalendars?\\b"] },
   { cat: 'calendar_booking', b: ['aic'], to: { aic: 'fut-c-quote' },
@@ -182,6 +188,14 @@ const INTENTS = [
   { cat: 'live_transfer', b: ['aic'], to: { aic: 'aic-dispatch-out' },
     rx: ["\\bdispatch\\w*\\b.{0,40}\\b(does ?n.?t|do ?n.?t|is ?n.?t|not|no answer|unavailable|busy|away|closed)\\b",
       "\\b(nobody|no one)\\b.{0,30}\\b(dispatch|office|pick|answer)"] },
+  // "Am I talking to a real person?" is about this chat and the voice on the phone. A caller who wants a person is the Live Transfer card below.
+  { cat: 'is_ai', b: ['ava', 'ai100x', 'aic'], to: { ava: 'ava-is-ai', ai100x: 'ai100x-is-ai', aic: 'aic-is-ai' },
+    rx: ["\\b(are|r) (you|u)\\b.{0,12}\\b(an? )?(ai|bot|robot|human|person|machine|computer|chat ?bot|automated|real)\\b(?! (company|business|phone|estate))",
+      "\\b(am|m) i\\b.{0,12}\\b(talking|speaking|chatting|texting|typing|messaging)\\b.{0,12}\\b(to|with)\\b",
+      "\\bwho am i (talking|speaking|chatting)\\b",
+      "\\bis (this|that|it|there)\\b.{0,12}\\b(an? )?(ai|bot|robot|human|person|machine|computer|chat ?bot|automated)\\b(?! (phone|receptionist|agent|system))",
+      "\\b(human|person) or (a |an )?(ai|bot|robot|machine|computer)\\b", "\\b(ai|bot|robot|machine|computer) or (a )?(real |live )?(human|person)\\b"],
+    not: ["\\b(my|our|a|the|when|if|does|do|can|will) (customers?|callers?|clients?|riders?|passengers?|patients?)\\b"] },
   { cat: 'live_transfer', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-live-transfer', ai100x: 'fut-live-transfer', aic: 'fut-c-live-transfer' },
     rx: ["\\blive transfers?\\b.{0,30}\\b(work|works|mean|means|is|happen|happens)\\b", "\\bwhat (is|are) .{0,8}live transfers?\\b", "\\b(real|live|actual)\\b.{0,6}\\b(person|human|people)\\b", "\\b(speak|talk)\\b.{0,8}\\b(to|with)\\b.{0,8}\\b(a person|someone|a human|my team|staff)\\b"] },
   { cat: 'pricing', b: ['ai100x'], to: { ai100x: 'ai100x-callback' },
@@ -243,6 +257,7 @@ const SWAPS = [
 // whole answers replaced by a card's words (same brand, same question kept)
 const REPLACE = [
   ['aic', 'How does AI Chauffeur work with Limo Anywhere?', 'aic-software-named'],
+  ['aic', 'Does AI Chauffeur connect to Moovs?', 'aic-software-named'],
   ['ava', 'Does AVA work with ServiceTitan, Jobber, Housecall Pro, or FieldEdge?', 'fut-software']
 ];
 
@@ -253,9 +268,11 @@ const SETA = [
   ['band-ava-how', 'It is an AI phone agent. It handles ' + JOB + '. It is built around how your business runs.'],
   ['band-ai100x-how', 'They are AI phone agents. They handle ' + JOB + ', at every location.'],
   ['band-aic-how', 'It is an AI phone agent. It handles ' + JOB_AIC + '. It is built around how your fleet runs.'],
-  ['ava-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, AVA handles ' + JOB + '.'],
-  ['ai100x-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, your AI phone agents handle ' + JOB + '.'],
-  ['aic-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, AI Chauffeur handles ' + JOB_AIC + '.'],
+  ['ava-is-ai', IS_AI],
+  ['ai100x-is-ai', IS_AI],
+  ['aic-is-ai', IS_AI],
+  ['aic-bookrides', AIC_SOFTWARE],
+  ['software', AIC_SOFTWARE],
   ['ava-software', null, 'fut-software'],
   ['tested', null, 'fut-c-testing']   // the short testing answer now explains the practice-call stress test
 ];
@@ -311,11 +328,14 @@ const OUT = { v: '2026-12-23-future', n: pairs.length, note: 'Repaired answer se
   fallback: FALLBACK, intents: INTENTS, pairs };
 // ---- what each site's console needs before the answer set loads: names, links and the 3 starter sets
 const SITE = {
-  ava: { sub: 'It answers your phone, day and night, for $497/month + talk time. Then add website chat, social replies, email drafts and custom dashboards. Same brain. Your hours, your prices, your way.',
+  ava: { eye: '24/7 Front Desk & Booking System', h: 'Your Best Front-Desk Rep. Trained on Everything About Your Business.',
+    sub: 'It answers every call, answers real questions and books the job. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number. Website chat, messaging and dashboards are scoped on your call.',
     name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book', talk: true },
-  ai100x: { sub: 'It answers your phones at every location for $497/month + talk time. Then add website chat, social replies, email drafts and custom dashboards. Same brain. Same facts. Every location.',
+  ai100x: { eye: '24/7 Front Desk & Booking System', h: 'Your Best Front-Desk Rep. Trained on Everything About Your Business.',
+    sub: 'It answers for every location, answers real questions and books the visit. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number. Website chat, messaging and dashboards are scoped on your call.',
     name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/', talk: true },
-  aic: { sub: 'It answers your phone, quotes from your rate sheet and books the trip, for $497/month + talk time. Then add website chat, social replies, email drafts and custom dashboards. Same brain. Your rates, your fleet.',
+  aic: { eye: '24/7 Reservations & Quoting Desk', h: 'A 24/7 Reservations Rep Trained on Your Exact Fleet, Rates, and Rules.',
+    sub: 'It answers every call, quotes your rate sheet and books the trip. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number. Website chat, messaging and dashboards are scoped on your call.',
     name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/', talk: false }
 };
 const setsOf = b => [1, 2, 3].map(n => pairs.filter(p => p.b === b && p.set === n).map(p => ({ id: p.id, q: p.q, tags: p.tags || [] })));

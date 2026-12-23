@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="ava">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Website Ask Box Demo | AI Voice Agency</title>
+<meta name="description" content="See how an Ask Box answers a customer on your website, fills the job ticket and brings in your team.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#F7F8FA">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Geist";src:url(/fonts/geist-variable.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<link rel="stylesheet" href="/assets/css/clean-2027.css?v=box027a">
+<link rel="stylesheet" href="/assets/css/tap-talk-2027.css?v=tt1">
+<noscript><style>[data-tt-talk]{display:none!important}</style></noscript>
+<style>
+/* preview-ask-bubble · Dec 23 2026 · a sales demo page. The live homepage look, plus the walk-through and the docking Ask pill. */
+.demo-tag{display:inline-flex;align-items:center;min-height:28px;padding:3px 12px;border:2px solid var(--edge);border-radius:999px;font-size:13px;font-weight:700;color:var(--ink);background:var(--card)}
+.hero .acts{display:grid;gap:10px}
+.hero .lede{font-size:18px;line-height:1.45;max-width:34em;text-wrap:pretty}
+.ab-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:18px}
+.ab-chips .chip{padding:6px 5px;font-size:14px;min-height:52px;border-radius:14px}
+.ab-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;counter-reset:s}
+.ab-steps li{display:grid;justify-items:center;gap:4px;font-size:12.5px;line-height:1.2;font-weight:700;text-align:center;color:var(--quiet)}
+.ab-steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--edge);font-size:14px;color:var(--ink);background:var(--card)}
+.ab-steps li.on{color:var(--ink)}.ab-steps li.on::before{background:var(--mark);border-color:var(--mark);color:var(--bg)}
+.ab-stage{display:grid;gap:12px;margin-top:14px;align-content:start}
+.ab-site,.ab-tix,.ab-team{border:2px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);padding:14px;display:grid;gap:10px;align-content:start}
+.ab-site{min-height:236px}
+.ab-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.ab-top small{font-size:13px;font-weight:600;color:var(--quiet)}
+.ab-site .tm{margin:0}
+.ab-src{font-size:13px;font-weight:600;color:var(--quiet);justify-self:end;text-align:right}
+.ab-tix dl{display:grid;gap:0;border:2px solid var(--edge);border-radius:12px;overflow:hidden}
+.ab-tix dl>div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:9px 12px;background:var(--tuck);font-size:15px;line-height:1.35}
+.ab-tix dl>div+div{border-top:1.5px solid var(--edge)}
+.ab-tix dt{font-weight:600;color:var(--quiet)}.ab-tix dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.ab-team p{font-size:16px;line-height:1.4}.ab-team .q{font-size:15px}
+.ab-wait{border-style:dashed;color:var(--quiet);font-size:15px;font-weight:600;place-content:center;text-align:center;min-height:84px}
+.ab-go{margin-top:14px}
+@media (min-width:900px){
+  .ab-stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ab-site{grid-row:span 2;min-height:330px}
+  .ab-go{width:auto!important;min-width:300px;justify-self:start}
+  .hero .acts{grid-template-columns:auto auto;justify-content:start}.hero .wrap{grid-template-columns:minmax(0,1fr)!important}.hero h1{font-size:62px!important;max-width:14ch}.hero .wrap>*{grid-row:auto!important;grid-column:1!important}
+  .ab-close{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:56px;align-items:center}
+}
+#ask-band .fb-skin{display:none}
+/* the docking Ask pill: never on screen 1, never on top of the Ask Box it points to */
+.ask-dock{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;min-height:44px;min-width:72px;padding:0 18px;border-radius:999px;border:2px solid #0A0A0F;background:#BE1A1A;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.ask-dock::after{content:"";position:absolute;inset:-4px;border-radius:inherit}
+.ask-dock.up{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+.ask-dock:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.ask-dock{transition:none;transform:none}}
+</style>
+</head>
+<body class="cl">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="ch"><div class="wrap"><a class="ch-mark" href="/" aria-label="AI Voice Agency home">AI VOICE AGENCY</a><div class="ch-r"><a class="btn sm" href="/book?brand=ava" data-event="book_click_nav">Book Call</a></div></div></header>
+<main id="main">
+<section class="band cb t-paper first hero" id="top"><div class="wrap">
+<p><span class="demo-tag">Illustrative demo</span></p>
+<h1>Your Website Answers Back.</h1>
+<p class="lede">A customer asks. Your Ask Box answers with words you approved. Then your team gets the job ticket.</p>
+<div class="acts"><a class="btn go" href="#walk" data-event="ask_demo_start">See It Work</a><a class="btn" href="/book?brand=ava" data-event="book_click_ask_demo_hero">Book Your Discovery Call</a></div>
+<p class="offer"><b>$497/month + talk time</b> · 100% Done-For-You · Month to month · Keep your existing phone number</p>
+</div></section>
+
+<section class="band cb t-obsidian" id="walk"><div class="wrap">
+<h2>One question. One job ticket.</h2>
+<div class="ab-chips" role="group" aria-label="Pick a business">
+<button type="button" class="chip" data-s="plumb" aria-pressed="true">Plumber</button>
+<button type="button" class="chip" data-s="dental" aria-pressed="false">Dentist</button>
+<button type="button" class="chip" data-s="roof" aria-pressed="false">Roofer</button>
+</div>
+<ol class="ab-steps" aria-label="The four steps"><li class="on">Customer asks</li><li>Approved answer</li><li>Job ticket</li><li>Your team</li></ol>
+<div class="ab-stage" aria-live="polite">
+<div class="ab-site"><p class="ab-top"><span data-k="shop">Example Plumbing Co.</span><small>Illustrative demo</small></p>
+<div class="tm"><p class="tm-b in"><b>Customer</b><span data-k="q">My water heater is leaking. Can someone come today?</span></p><p class="tm-b out" data-at="2" hidden><b>Ask Box</b><span data-k="a"></span></p></div>
+<p class="ab-src" data-at="2" hidden>From the answers this owner approved</p></div>
+<div class="ab-tix ab-wait" data-hold="3">The job ticket fills in here.</div>
+<div class="ab-tix" data-at="3" hidden><p class="ab-top"><span>Live Dispatch Ticket</span><small>Illustrative demo</small></p><dl>
+<div><dt>Job</dt><dd data-k="job"></dd></div><div><dt>Name</dt><dd data-k="who"></dd></div><div><dt>Time</dt><dd data-k="when"></dd></div><div><dt>Next step</dt><dd data-k="next"></dd></div></dl></div>
+<div class="ab-team" data-at="4" hidden><p class="ab-top"><span>Customer wants a person?</span><small>Level 2</small></p><p><b>Live Transfer With a 10-Second Heads-Up.</b> Your team hears this first:</p><p class="q" data-k="brief"></p></div>
+</div>
+<button type="button" class="btn go wide ab-go" data-next data-event="ask_demo_next">Send the Question</button>
+</div></section>
+
+<section class="band cb t-stone" id="where"><div class="wrap">
+<h2>It stays out of the way.</h2>
+<div class="kcs">
+<div class="kc"><span class="n" aria-hidden="true"></span><h3>First screen stays clean</h3><p>Your offer shows first. Nothing floats on top.</p></div>
+<div class="kc"><span class="n" aria-hidden="true"></span><h3>Scroll, and the Ask pill shows</h3><p>One small button in the corner. One tap to ask.</p></div>
+<div class="kc"><span class="n" aria-hidden="true"></span><h3>At the Ask Box, it tucks away</h3><p>The full box takes over. Try it below.</p></div>
+</div>
+</div></section>
+
+<section class="band cb t-paper" id="get"><div class="wrap ab-close">
+<div><h2>Put it on your website.</h2>
+<div class="tm"><p class="tm-b in"><b>Owner</b>What does it cost?</p><p class="tm-b out"><b>AI Voice Agency</b>Your phone agent is $497/month + talk time. The website Ask Box is scoped on your call.</p></div></div>
+<div class="tt" data-tt data-pwc-wrap style="margin-top:18px">
+<a class="tt-b tt-go" href="tel:+14142408930" data-tt-call data-event="tel_tap_ask_demo">Tap to Call Our Live Line</a>
+<button type="button" class="tt-b tt-ink" data-pwc data-tt-talk data-slug="guest" data-brand="ava" data-label="Talk Live Right Here" data-event="talk_live_ask_demo">Talk Live Right Here</button>
+<a class="tt-b" href="/book?brand=ava" data-event="book_click_ask_demo">Book Your Discovery Call</a>
+<p class="tt-line"><span>Picks up on the first ring ·</span> <span>Ask a real question or test how it books</span></p>
+<p class="tt-say" data-pwc-status aria-live="polite"></p>
+</div>
+</div></section>
+</main>
+<!-- ask-band:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css?v=3-0ea0f3927f79"><section class="askband future-band" id="ask-band" data-future-band data-brand="ava"></section><script src="/assets/ask-band/future-data.js?v=3-0ea0f3927f79" defer></script><script src="/assets/ask-band/future-match.js?v=3-0ea0f3927f79" defer></script><script src="/assets/ask-band/future-console.js?v=3-0ea0f3927f79" defer></script><!-- ask-band:end -->
+<footer class="cf" aria-label="AI Voice Agency footer"><div class="wrap">
+<p class="ft-b">AI VOICE AGENCY</p>
+<nav class="fl" aria-label="Links"><a href="/">Home</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms.html">Terms</a></nav>
+<p class="legal">© 2026 AI Voice Agency</p>
+</div></footer>
+<button type="button" class="ask-dock" data-dock data-event="ask_pill_open" tabindex="-1" aria-hidden="true" aria-label="Ask a question">Ask</button>
+<script>
+(function () {
+  'use strict';
+  var d = document;
+  function all(q) { return Array.prototype.slice.call(d.querySelectorAll(q)); }
+  // Every word below is preset. This demo sends nothing and calls nothing.
+  var S = {
+    plumb: { shop: 'Example Plumbing Co.', q: 'My water heater is leaking. Can someone come today?', a: 'Yes. We have 4:00 PM open today. Shut the water valve on top of the heater. What is your name and address?',
+      job: 'Water heater leak, urgent', who: 'Dana (example)', when: 'Today, 4:00 PM', next: 'Text the on-call plumber', brief: '“Dana. Leaking water heater. Wants help today.”' },
+    dental: { shop: 'Example Dental Office', q: 'Are you taking new patients? I need a cleaning.', a: 'Yes, we are. Friday at 9:30 AM is open. A first visit takes about one hour. What name should I put down?',
+      job: 'New patient cleaning', who: 'Robin (example)', when: 'Friday, 9:30 AM', next: 'Send the new patient form', brief: '“Robin. New patient. Wants a Friday cleaning.”' },
+    roof: { shop: 'Example Roofing Co.', q: 'Hail hit my roof last night. Can you take a look?', a: 'Yes. We can check it tomorrow at 10:00 AM. The roof check is free. What is the address?',
+      job: 'Hail damage roof check', who: 'Pat (example)', when: 'Tomorrow, 10:00 AM', next: 'Put it on the crew calendar', brief: '“Pat. Hail damage. Wants a roof check tomorrow.”' }
+  };
+  var NEXT = ['', 'Send the Question', 'Fill the Job Ticket', 'Bring In Your Team', 'Start Over'];
+  var key = 'plumb', at = 1, go = d.querySelector('[data-next]'), steps = all('.ab-steps li');
+  function paint() {
+    var x = S[key];
+    all('#walk [data-k]').forEach(function (n) { n.textContent = x[n.getAttribute('data-k')]; });
+    all('#walk [data-at]').forEach(function (n) { n.hidden = +n.getAttribute('data-at') > at; });
+    all('#walk [data-hold]').forEach(function (n) { n.hidden = +n.getAttribute('data-hold') <= at; });
+    steps.forEach(function (n, i) { n.classList.toggle('on', i < at); if (i === at - 1) n.setAttribute('aria-current', 'step'); else n.removeAttribute('aria-current'); });
+    go.textContent = NEXT[at];
+  }
+  go.addEventListener('click', function () { at = at === 4 ? 1 : at + 1; paint(); });
+  all('[data-s]').forEach(function (b) { b.addEventListener('click', function () {
+    key = b.getAttribute('data-s'); at = 1; all('[data-s]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); paint(); }); });
+  paint();
+
+  // ---------- the docking Ask pill ----------
+  var dock = d.querySelector('[data-dock]'), hero = d.getElementById('top'), box = d.getElementById('ask-band'), foot = d.querySelector('.cf'), t = 0;
+  function place() {
+    t = 0;
+    var h = window.innerHeight, up = hero.getBoundingClientRect().bottom < 0 && box.getBoundingClientRect().top > h * 0.92 && foot.getBoundingClientRect().top > h;
+    dock.classList.toggle('up', up); dock.tabIndex = up ? 0 : -1; dock.setAttribute('aria-hidden', String(!up));
+  }
+  function soon() { if (!t) t = requestAnimationFrame(place); }
+  window.addEventListener('scroll', soon, { passive: true }); window.addEventListener('resize', soon); place();
+  dock.addEventListener('click', function () {
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    var i = box.querySelector('input[type=text]'); if (i) i.focus({ preventScroll: true });
+  });
+})();
+</script>
+<script src="/assets/js/tap-talk-2027.js?v=tt1" defer></script>
+</body>
+</html>

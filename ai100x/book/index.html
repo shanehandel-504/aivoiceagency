@@ -24,7 +24,7 @@
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/preview-unified/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/book-2027.css?v=fc7f4119">
+<link rel="stylesheet" href="/assets/css/book-2027.css?v=eba5dd2a">
 <script src="https://aivoiceagency.ai/js/tracking.js?v=20261214c" async></script>
 <script type="application/ld+json">
 {
@@ -121,10 +121,10 @@
          the same on aivoiceagency.ai/book, aichauffeur.ai/book/ and ai100x.ai/book/. -->
     <p class="cal-say" role="status" data-cal-say></p>
     <div class="cal-fb" data-cal-fallback hidden>
-      <a class="bk-btn go" data-cal-fb-go data-event="book_click_fallback" href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ai100x&amp;utm_source=ai100x.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ai100x&amp;default=false&amp;primaryColor=%230052FFFF&amp;backgroundColor=%23FFFFFFFF&amp;buttonText=Book%20My%20Call&amp;showCalendarTitle=false">Book Your Discovery Call</a>
+      <button type="button" class="bk-btn go" data-cal-fb-go data-event="book_calendar_retry">Load the Calendar Again</button>
       <a class="bk-btn" data-cal-fb-tel data-event="tel_tap_fallback" href="tel:+14142408930">Call Live — <span class="nb">(414) 240-8930</span></a>
     </div>
-    <noscript><style>.cal-skel,[data-cal-shell] iframe{display:none!important}.cal-frame [data-cal-shell]{min-height:0!important}.cal-fb[hidden]{display:block!important}</style></noscript>
+    <noscript><style>.cal-skel,[data-cal-shell] iframe,[data-cal-fb-go],.bk-fullrow{display:none!important}.cal-frame [data-cal-shell]{min-height:0!important}.cal-fb[hidden]{display:block!important}</style></noscript>
 <script>
 (function(){
   'use strict';
@@ -136,13 +136,11 @@
   function frame(){ return document.getElementById(ID); }
   function part(q){ return shell.querySelector(q); }
   function parked(f){ var s = f.style; return s.visibility === 'hidden' || s.opacity === '0' || s.left === '-9999px'; }
-  /* Both links open the very address the frame was given: brand, color, tracking and size pick included. */
+  /* The call button in the fallback shows the same line as the call button lower on the page. */
   function link(){
-    var f = frame(), b = part('[data-cal-fallback]'), full = document.querySelector('.bk-fullrow a');
+    var b = part('[data-cal-fallback]');
     if (!b) return;
-    var go = b.querySelector('[data-cal-fb-go]'), tel = b.querySelector('[data-cal-fb-tel]'), call = document.querySelector('[data-bk-call]');
-    var u = f ? (f.getAttribute('src') || f.getAttribute('data-src') || '') : '';
-    if (u.indexOf('widget/booking') > -1) { if (go) go.setAttribute('href', u); if (full) full.setAttribute('href', u); }
+    var tel = b.querySelector('[data-cal-fb-tel]'), call = document.querySelector('[data-bk-call]');
     if (tel && call) {
       tel.setAttribute('href', call.getAttribute('href'));
       var mine = tel.querySelector('.nb'), theirs = call.querySelector('.nb');
@@ -156,7 +154,7 @@
     if (k) k.classList.toggle('gone', state !== 'wait');
     if (b) b.hidden = state !== 'fallback';
     /* Spoken by a screen reader; a keyboard user on the buttons moves to the calendar that takes their place. */
-    if (say) say.textContent = state === 'fallback' ? 'Book with the button here, or call us live.' : '';
+    if (say) say.textContent = state === 'fallback' ? 'Load the calendar again here, or call us live.' : '';
     if (here && state === 'ready' && frame()) frame().focus();
   }
   function set(s){
@@ -240,6 +238,17 @@
   }).observe(shell, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['src', 'style'] });
   set('wait'); arm();
   document.addEventListener('DOMContentLoaded', link);
+  /* Load the Calendar Again (Dec 23 2026): the frame is taken out and put back, which asks for the calendar once more right here.
+     It used to be a link to the outside booking page. No visitor leaves our own address now. */
+  var again = part('[data-cal-fb-go]');
+  if (again) again.addEventListener('click', function(){
+    var f = frame(); if (!f) return;
+    var home = f.parentNode, next = f.nextSibling;
+    home.removeChild(f);
+    if (!f.getAttribute('src') && f.getAttribute('data-src')) f.setAttribute('src', f.getAttribute('data-src'));
+    home.insertBefore(f, next);
+    state = ''; requested(true);
+  });
 })();
 </script>
     <iframe src="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ai100x&amp;utm_source=ai100x.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ai100x&amp;default=false&amp;primaryColor=%230052FFFF&amp;backgroundColor=%23FFFFFFFF&amp;buttonText=Book%20My%20Call&amp;showCalendarTitle=false"
@@ -282,7 +291,7 @@
   </div>
   </div><!-- /cal-frame -->
   <div class="bk-after">
-    <p class="bk-fullrow"><a class="bk-btn line" data-bk-full data-event="book_fullscreen" href="https://api.leadconnectorhq.com/widget/booking/aCIv7rUnCGrysobt6Mlg?brand=ai100x&amp;utm_source=ai100x.ai&amp;utm_medium=website&amp;utm_campaign=discovery-call&amp;utm_content=ai100x&amp;default=false&amp;primaryColor=%230052FFFF&amp;backgroundColor=%23FFFFFFFF&amp;buttonText=Book%20My%20Call&amp;showCalendarTitle=false" target="_blank" rel="noopener">Open Full-Screen Booking Calendar</a></p>
+    <p class="bk-fullrow"><button type="button" class="bk-btn line" data-bk-full data-event="book_fullscreen" aria-expanded="false" aria-haspopup="dialog">Expand Full-Screen Calendar</button></p>
   </div>
 <!-- WHALE:FILTER (Dec 13 2026). Runs after BOOK:BRAND, so the brand swap is already in the URLs.
      A tap (or a website change, a beat after the last key) rebuilds the booking URL with every
@@ -398,7 +407,7 @@
 <!-- Dec 22 2026: async, so a slow answer from this outside file can never hold up the page's own scripts below. -->
 <script src="https://link.msgsndr.com/js/form_embed.js" async></script>
 
-<script src="/assets/js/book-energy-2027.js?v=22a13c28" defer></script>
+<script src="/assets/js/book-energy-2027.js?v=bef5b6e5" defer></script>
 <script src="/assets/js/callback-inline-2027.js?v=801c418e" defer></script>
 </body>
 </html>

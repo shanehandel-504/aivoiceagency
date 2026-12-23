@@ -300,7 +300,12 @@
     var list = document.querySelectorAll('[data-pwc]');
     Array.prototype.forEach.call(list, bind);
     // warm the voice client while the visitor reads, so the tap connects fast
-    if (list.length) {
+    if (list.length && me && me.getAttribute('data-warm') === 'touch') {
+      // data-warm="touch" (Dec 23 2026, the homepage heroes): fetch the voice client on the first touch, hover or focus only
+      Array.prototype.forEach.call(list, function (b) {
+        ['pointerenter', 'touchstart', 'focus'].forEach(function (n) { b.addEventListener(n, function () { quiet(loadSdk()); }, { once: true, passive: true }); });
+      });
+    } else if (list.length) {
       var warm = function () { quiet(loadSdk()); };
       if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200);
     }

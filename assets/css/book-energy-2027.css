@@ -110,3 +110,14 @@ html[data-brand] body :is(.bfoot,.bkf) a{display:inline-flex;align-items:center;
 html body .bk-b4,html body .bk-b4 *{opacity:1!important;transform:none!important}
 html[data-brand] body :is(.bk-head,section.bk-head){border:0!important;padding-bottom:4px}
 html[data-brand] body .bk-head+*{border-top:0!important}
+
+/* Expand Full-Screen Calendar (Dec 23 2026): the same card, 100vw by 100dvh, on our own page. The frame inside never moves or reloads. */
+.cal-card .cal-x[hidden]{display:none}
+html.cal-full,html.cal-full body{overflow:hidden!important}
+html.cal-full body .cal-up{position:relative!important;z-index:2147483000!important;transform:none!important;opacity:1!important}
+html.cal-full[data-brand] body .cal-card{position:fixed;inset:0;z-index:2147483000;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
+html.cal-full[data-brand] body .cal-card .cal-bar{padding-left:104px;padding-right:104px;font-size:16px}
+html.cal-full[data-brand] body .cal-card .cal-x{position:sticky;top:8px;z-index:3;float:right;margin:8px 10px 0 0;min-width:84px;min-height:48px;padding:8px 16px;border:2px solid #0A0D12;border-radius:6px;background:#FFFFFF;color:#0A0D12;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+html.cal-full[data-brand] body .cal-card .cal-x:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+html.cal-full[data-brand] body .cal-card .cal-body{clear:both;max-width:1032px;margin:0 auto}
+@media(max-width:699px){html.cal-full[data-brand] body .cal-card .cal-bar{padding-left:14px;text-align:left}}

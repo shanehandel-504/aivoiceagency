@@ -129,7 +129,7 @@ def build():
     p.cut("  <script>(function(){var m=/[?&]brand=(aic|ai100x)", "</script>\n")
     p.swap('title="AVA discovery call calendar"', 'title="AI100X discovery call calendar"')
     amp = lambda q: q.replace("&", "&amp;")
-    p.swap(amp(book_brand.utm("aivoiceagency.ai", "ava")), amp(book_brand.utm(HOST, BRAND)), 3)
+    p.swap(amp(book_brand.utm("aivoiceagency.ai", "ava")), amp(book_brand.utm(HOST, BRAND)))
     p.cut("<!-- BOOK:BRAND -->", "<!-- /BOOK:BRAND -->", book_brand.BRAND_JS % {"brand": BRAND})
     p.cut("<!-- BRIDGE:FOOTER -->", "<!-- /BRIDGE:FOOTER -->", FOOTER)
     p.cut("<!-- Nov 29 2026 · Shane: the back button.", "</script>\n\n")

@@ -101,7 +101,15 @@ const REGRESS = [
     ['What happens on the 20-minute Discovery Call?', 'fut-discovery', 'fut-x-discovery', 'fut-c-discovery'], ['How do you test on 90 days of call scenarios?', 'fut-testing', 'fut-x-testing', 'fut-c-testing'],
     ['Will the avatar call me?', 'fut-endgame', 'fut-x-endgame', 'fut-c-endgame']]
     .flatMap(([q, a, x, c]) => [{ brand: 'ava', q, id: a }, { brand: 'ai100x', q, id: x }, { brand: 'aic', q, id: c }]),
-  { brand: 'aic', q: 'How do I know it is ready before launch?', id: 'fut-c-testing' }
+  { brand: 'aic', q: 'How do I know it is ready before launch?', id: 'fut-c-testing' },
+  // Dec 23 2026 (Shane): "am I talking to a real person?" gets the one true answer, and wanting a person still gets the Live Transfer card
+  ...['Am I talking to a real person?', 'Are you AI?', 'Is this a human?', 'Is this AI?', 'Are you a bot?', 'are you a real person', 'Am I chatting with a robot?', 'Is this a real person or a bot?', 'Who am I talking to?', 'Is this automated?', 'is it AI or human']
+    .flatMap(q => BRANDS.map(brand => ({ brand, q, id: brand + '-is-ai', has: ['our automated assistant trained on our business', 'Live Transfer (Levels 1, 2, or 3)'] }))),
+  ...['What happens when a caller needs a real person on my team?', 'Can my customers talk to a real person?', 'Can I talk to a real person?']
+    .flatMap(q => [['ava', 'fut-live-transfer'], ['ai100x', 'fut-x-live-transfer'], ['aic', 'fut-c-live-transfer']].map(([brand, id]) => ({ brand, q, id }))),
+  // the software answer on aichauffeur.ai, however an owner asks it
+  ...['Does it connect to my software?', 'does it connect to my reservation system', 'Do you work with Book Rides Online?', 'Does it integrate with Moovs?', 'Do you connect with FASTTRAK?', 'Will it work with our dispatch software?', 'Does it sync with Google Calendar?', 'Do you work with Limo Anywhere?', 'Does AI Chauffeur connect to Moovs?', 'What software do you connect to?']
+    .map(q => ({ brand: 'aic', q, has: ['including Limo Anywhere, Moovs, FASTTRAK, Book Rides Online, Google Calendar', '20-minute Discovery Call'] }))
 ].map(r => Object.assign({ g: 'regress' }, r));
 // the 15-question buyer pack, the same 15 on every site. The sitewide mount waits for 15 of 15 on each brand.
 const BUYER = [
@@ -116,7 +124,7 @@ const BUYER = [
 CASES.push(...PROBES, ...REGRESS, ...BUYER);
 // words that must never show: old overclaims, off-offer prices, and words each site does not use
 const BAD = /written straight|connects to CRMs|handle the connection|bigger talk-time bill|locks? (in|an)|\$250|free (trial|minutes)|summary email|recap email|automatically|guarantee|unlimited|\bAPI\b|handoff|whisper|warm transfer|receptionist|per minute|\d+ ?(cents|¢)/i;
-const AIC_BAD = /\b(CRM|desk|alerts?|AVA|AI100X|Jobber|ServiceTitan)\b/;
+const AIC_BAD = /\b(CRM|(?<!our automated front-)desk|alerts?|AVA|AI100X|Jobber|ServiceTitan)\b/;   // "our automated front-desk agent" is Shane's own line, Dec 23 2026
 const want = c => c.id ? byId[c.id].a : c.kind === 'card' ? FM.CARD : c.kind === 'fallback' ? M.fallback(c.brand) : null;
 
 async function server(c) {
