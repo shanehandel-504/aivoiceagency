@@ -63,7 +63,7 @@
       var pool = POOLS[brand] || POOLS.ava, seen = {}, qs = [];
       words(text).map(stem).forEach(function (w) { if (!seen[w]) { seen[w] = 1; qs.push(w); } });
       if (!qs.length) return { pair: null, score: 0, cover: 0 };
-      var best = null, top = 0, cover = 0;
+      var best = null, top = 0, cover = 0, hits = 0;
       INDEX.forEach(function (e) {
         if (pool.indexOf(e.p.b) < 0) return;
         var s = 0, hit = 0;
@@ -71,9 +71,9 @@
         s = s / Math.sqrt(qs.length + 1);
         if (e.p.tool && !TOOLQ.test(text)) s *= 0.55;
         if (pool[0] !== e.p.b) s *= 0.97;
-        if (s > top) { top = s; best = e.p; cover = hit / qs.length; }
+        if (s > top) { top = s; best = e.p; cover = hit / qs.length; hits = hit; }
       });
-      return { pair: best, score: top, cover: cover };
+      return { pair: best, score: top, cover: cover, hits: hits };
     }
     /* the one door: text in, one answer out */
     function answer(text, brand) {
@@ -83,7 +83,7 @@
       if (asksHow(q)) return { kind: 'card', a: CARD };
       var it = exact(q, brand) || intent(q, brand);
       var m = it ? null : score(q, brand);
-      var p = it ? it.pair : (m.pair && m.score >= GOOD && m.cover >= COVER ? m.pair : null);
+      var p = it ? it.pair : (m.pair && m.score >= GOOD && m.cover >= COVER && (m.hits >= 2 || m.cover === 1) ? m.pair : null);
       if (!p) return { kind: 'fallback', a: fallback(brand) };
       var a = own(p.a, brand);
       if (named(a)) return { kind: 'card', a: CARD };

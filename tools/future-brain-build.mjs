@@ -79,8 +79,11 @@ const INTENTS = [
       "\\b(leave|left|skip|skipped)\\b.{0,40}\\b(consent|box)\\b.{0,20}\\b(blank|empty|off|open)\\b",
       "\\b(do not|don.?t|did not|didn.?t|never|no|not)\\b.{0,24}\\b(consent|agree|opt(ed)? in)\\b",
       "\\b(do not|don.?t|never|stop|no)\\b.{0,12}\\b(call|text|contact|phone|message)(ing)?\\b.{0,8}\\b(me|us|my)\\b",
+      "\\b(do not|don.?t|never|no|stop)\\b.{0,24}\\b(calls?|callbacks?|texts?|messages?)\\b.{0,14}\\b(from you|from your|please|at all|ever)\\b",
       "\\b(no|without)\\b.{0,6}\\bconsent\\b",
-      "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,20}\\b(call|callback|text|contacted)\\b"] },
+      "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b"] },
+  { cat: 'getting_started', b: ['ava', 'ai100x', 'aic'], to: { ava: 'ava-start', ai100x: 'ava-start', aic: 'band-aic-start' },
+    rx: ["\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(book|start|begin|sign ?up|get started|get going|get this)\\b", "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"] },
   { cat: 'software_named', b: ['ava', 'ai100x'], to: { ava: 'fut-software', ai100x: 'fut-software' },
     rx: ["\\b(jobber|service ?titan|housecall ?pro|house ?call ?pro|field ?edge)\\b"] },
   { cat: 'software_named', b: ['aic'], to: { aic: 'aic-software-named' },
@@ -136,6 +139,19 @@ const REPLACE = [
   ['ava', 'Does AVA work with ServiceTitan, Jobber, Housecall Pro, or FieldEdge?', 'fut-software']
 ];
 
+// whole answers set by pair id (Shane's 11:04 PM CT Dec 22 brief: plain job terms, and honest that it is AI)
+const JOB = 'the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team';
+const JOB_AIC = 'the phone work a reservation agent, customer support rep, or sales rep handles — answering questions, checking your rate sheet, booking reservations, or running a Live Transfer to your team';
+const SETA = [
+  ['band-ava-how', 'It is an AI phone agent. It handles ' + JOB + '. It is built around how your business runs.'],
+  ['band-ai100x-how', 'They are AI phone agents. They handle ' + JOB + ', at every location.'],
+  ['band-aic-how', 'It is an AI phone agent. It handles ' + JOB_AIC + '. It is built around how your fleet runs.'],
+  ['ava-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, AVA handles ' + JOB + '.'],
+  ['ai100x-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, your AI phone agents handle ' + JOB + '.'],
+  ['aic-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, AI Chauffeur handles ' + JOB_AIC + '.'],
+  ['ava-software', null, 'fut-software']
+];
+
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim();
 const cardById = Object.fromEntries(CARDS.map(c => [c.id, c]));
 const log = [];
@@ -156,6 +172,12 @@ for (const [b, q, id] of REPLACE) {
   const p = pairs.find(x => x.b === b && x.q === q);
   if (!p) throw new Error('replace target missing: [' + b + '] ' + q);
   if (p.a !== cardById[id].a) { p.a = cardById[id].a; log.push('replaced answer: [' + b + '] ' + q); }
+}
+for (const [id, text, from] of SETA) {
+  const p = pairs.find(x => x.id === id);
+  if (!p) throw new Error('pair id missing: ' + id);
+  const t = text || cardById[from].a;
+  if (p.a !== t) { p.a = t; log.push('set answer: ' + id); }
 }
 const words = s => s.trim().split(/\s+/).length;
 for (const c of CARDS.filter(c => c.id.startsWith('fut-'))) {

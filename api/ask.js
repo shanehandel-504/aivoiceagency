@@ -129,7 +129,7 @@ module.exports = async function handler(req, res) {
   const m = brain.match(q, brand);
   const brainReply = p => ({ ok: true, mode: 'brain', reply: BLACKBOX.guard(p.a), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
   // The band never shows a loose guess: a clear intent, or a strong match that covers the question, or the no-match line.
-  const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER));
+  const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER && ((m.hits || 0) >= 2 || m.cover === 1)));
   const outside = band ? !sure : (m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q)));
 
   // 2b. The certified answer-only chat brain (default OFF, see _ask/live-brain.js). Any miss falls closed to the compiled set.
