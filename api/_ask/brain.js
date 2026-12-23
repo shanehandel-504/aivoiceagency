@@ -4,9 +4,12 @@
 // Brand rule: aichauffeur.ai only ever answers from AI Chauffeur pairs; aivoiceagency.ai and ai100x.ai
 // answer from the AVA and AI100X pairs. One brand never fills the other's gap.
 'use strict';
-let DATA;
-try { DATA = require('../../assets/data/site-brain-2027.json'); if (!DATA.pairs || !DATA.pairs.length) throw new Error('empty'); }
-catch (e) { DATA = require('../../assets/ask-brain.json'); }
+let LIVE;
+try { LIVE = require('../../assets/data/site-brain-2027.json'); if (!LIVE.pairs || !LIVE.pairs.length) throw new Error('empty'); }
+catch (e) { LIVE = require('../../assets/ask-brain.json'); }
+// The repaired set for the white Ask band (Dec 22 2026). Band requests read it; every other Ask box keeps the live set
+// until REPAIRS_LIVE is set in api/ask.js on Shane's GO.
+let BAND; try { BAND = require('./brain-band.json'); if (!BAND.pairs || !BAND.pairs.length) throw new Error('empty'); } catch (e) { BAND = LIVE; }
 
 const STOP = new Set('a an the and or of to in on for is are do does did i my me we our you your it its can how what when where who why with at be this that there as if so will would could should about any have has get got from by'.split(' '));
 const words = s => String(s || '').toLowerCase().replace(/[^a-z0-9$/:' -]+/g, ' ').replace(/'/g, '').split(/[\s/-]+/).filter(w => w.length > 1 && !STOP.has(w));
@@ -19,6 +22,10 @@ const stem = w => SYN[w] || w.replace(/(ers|er|ing|ed|es|s)$/, '').slice(0, 7);
 
 const TOOLQ = /tool|calculat|checker|guide|free|jobber|servicetitan|housecall|speed to lead|mileage|service area/i;
 const POOLS = { aic: ['aic'], ava: ['ava', 'ai100x'], ai100x: ['ai100x', 'ava'] };
+// aivoiceagency.ai speaks as AVA: an AI100X pair may answer there, but never prints the other brand's name
+const own = (t, brand) => (POOLS[brand] || POOLS.ava)[0] === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : t;
+
+function build(DATA) {
 const INDEX = DATA.pairs.map(p => ({
   p,
   q: new Set(words(p.q).map(stem)),
@@ -55,8 +62,9 @@ function facts(brand) {
   const pool = POOLS[brand] || POOLS.ava;
   return DATA.pairs.filter(p => pool.includes(p.b) && p.core).slice(0, 8).map(p => '- ' + own(p.q + ' ' + p.a, brand)).join('\n');
 }
+  return { match, facts, size: DATA.pairs.length, version: DATA.v };
+}
 
-// aivoiceagency.ai speaks as AVA: an AI100X pair may answer there, but never prints the other brand's name
-const own = (t, brand) => (POOLS[brand] || POOLS.ava)[0] === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : t;
-
-module.exports = { match, facts, size: DATA.pairs.length, version: DATA.v };
+const live = build(LIVE);
+const band = build(BAND);
+module.exports = { match: live.match, facts: live.facts, size: live.size, version: live.version, live, band };

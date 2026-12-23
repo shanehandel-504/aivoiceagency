@@ -11,17 +11,32 @@
 //   4. Otherwise the brain's closest answer, or a short pointer to the Discovery Call.
 // Every non-card answer goes through blackbox_guard (_ask/blackbox.js) before it leaves.
 //
+// Dec 22 2026, the white Ask band (requests that send src: "band"). Every switch below is OFF until Shane's word:
+//   Brain 1  CHAT_AGENT_LIVE=true + the brand's chat agent id: turns go server to server to the shared-brain chat
+//            agent (_ask/chat.js). Off, slow or failing: the repaired compiled set answers in a few milliseconds.
+//   Brain 2  GEMINI_API_KEY + ASK_SEARCH_LIVE=true: outside questions get a live answer grounded on Google Search,
+//            inside ASK_DAILY_SEARCH_CAP (200 a day at most), then the offer filter and blackbox_guard.
+//   Log      ASK_LOG_LIVE=true: the scrubbed question is added to the private store (_ask/log.js). No automation runs.
+//   Band requests: 1,200 characters, 12 questions per IP per hour. Other Ask boxes keep 280 and 30 per 10 minutes.
+//   REPAIRS_LIVE (below) moves every Ask box to the repaired set. It flips on Shane's typed GO, not before.
+//
 // Request:  POST { q: "question", brand: "ava" | "ai100x" | "aic" }   (or the older { messages: [...] })
 // Reply:    { ok, mode: "card" | "brain" | "grounded" | "fallback", reply, id?, src?, sources?, suggest? }
 'use strict';
 const BLACKBOX = require('./_ask/blackbox.js');
 const BRAIN = require('./_ask/brain.js');
 const GROUNDED = require('./_ask/grounded.js');
+const CHAT = require('./_ask/chat.js');
+const LOG = require('./_ask/log.js');
+
+const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
 const MAX_CHARS = 280;
+const BAND_CHARS = 1200;
 const GOOD = 3.2;            // brain score that counts as a sure answer
 const NEAR = 1.6;            // below this the brain's best guess is not shown
 const hits = new Map();      // per-instance soft limit: 30 questions per IP per 10 minutes
+const bandHits = new Map();  // the white Ask band: 12 questions per IP per hour
 
 const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://ai100x.ai', 'https://www.ai100x.ai',
   'https://aichauffeur.ai', 'https://www.aichauffeur.ai'];
@@ -29,14 +44,26 @@ const NAMES = { ava: 'AI Voice Agency', ai100x: 'AI100X', aic: 'AI Chauffeur' };
 const LINES = { ava: '414-240-8930', ai100x: '414-240-8930', aic: '(414) 775-0019' };
 const BOOK = { ava: 'https://aivoiceagency.ai/book', ai100x: 'https://ai100x.ai/book/', aic: 'https://aichauffeur.ai/book/' };
 
-function allowed(ip) {
+function allowed(ip, band) {
+  const map = band ? bandHits : hits, win = band ? 3600000 : 600000, max = band ? 12 : 30;
   const now = Date.now();
-  const rec = hits.get(ip) || { n: 0, t: now };
-  if (now - rec.t > 600000) { rec.n = 0; rec.t = now; }
-  rec.n += 1; hits.set(ip, rec);
-  if (hits.size > 5000) hits.clear();
-  return rec.n <= 30;
+  const rec = map.get(ip) || { n: 0, t: now };
+  if (now - rec.t > win) { rec.n = 0; rec.t = now; }
+  rec.n += 1; map.set(ip, rec);
+  if (map.size > 5000) map.clear();
+  return rec.n <= max;
 }
+
+// Offer filter for answers a model wrote (chat agent or search). A sentence leaves whole if it prints a per-minute
+// price, a dollar figure other than $497 or $250, a free trial, free minutes, a wallet or a deposit.
+function offerGuard(text) {
+  const parts = String(text || '').match(/[^.!?]+[.!?]*["')\]]*\s*/g) || [];
+  const bad = p => /\d\s*(¢|cents?\b)|(\$\s?\d[\d,.]*|\d+\s*cents?)\s*(\/|per|a|each)\s*min|per[- ]minute (rate|price|cost|fee)|free (trial|minutes?)|prepaid|wallet|deposit|money[- ]back|guarantee|unlimited/i.test(p) ||
+    (p.match(/\$\s?\d[\d,]*(\.\d+)?/g) || []).some(m => !/^\$\s?(497|250)$/.test(m.replace(/\.00$/, '')));
+  return parts.filter(p => !bad(p)).join('').replace(/\s{2,}/g, ' ').trim();
+}
+// Looks like a question about the outside world, not about us.
+const OUTSIDE = /\b(law|legal|rule|regulation|tcpa|fcc|ftc|hipaa|license|permit|statistic|stats?|average|industry|market|trend|study|survey|report|news|weather|near me|in my (city|state|area)|how many (calls|customers|businesses)|missed calls? (cost|rate)|google (ads|maps|business|reviews?))\b/i;
 
 async function readJson(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -78,31 +105,44 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available() });
+  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live() });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   let body;
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
   const brand = brandOf(body || {}, req);
-  if (!allowed(ip)) return send(res, 429, { ok: false, reply: 'That is a lot of questions in a short time. Call ' + LINES[brand] + ', or try again in a few minutes.' });
+  const band = !!(body && body.src === 'band');
+  if (!allowed(ip, band)) return send(res, 429, { ok: false, reply: 'That is a lot of questions in a short time. Call ' + LINES[brand] + ', or try again in a few minutes.' });
 
-  const q = String(question(body || {})).replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
+  const q = String(question(body || {})).replace(/\s+/g, ' ').trim().slice(0, band ? BAND_CHARS : MAX_CHARS);
   if (!q) return send(res, 400, { ok: false });
 
   // 1. black-box law, before anything else runs
-  if (BLACKBOX.asksHow(q)) return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL });
+  if (BLACKBOX.asksHow(q)) { await LOG.add(q, brand, 'card'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
+  const done = async (obj) => { if (band) await LOG.add(q, brand, obj.mode); return send(res, 200, obj); };
 
-  // 2. the compiled brain
-  const m = BRAIN.match(q, brand);
+  // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
+  const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
+  const m = brain.match(q, brand);
   const brainReply = p => ({ ok: true, mode: 'brain', reply: BLACKBOX.guard(p.a), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
-  if (m.pair && m.score >= GOOD) return send(res, 200, brainReply(m.pair));
+  const outside = m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q));
 
-  // 3. live answer grounded on Google Search, only with a key and under the cap
-  const g = await GROUNDED.ask(q, NAMES[brand], BRAIN.facts(brand), ip);
-  if (g) return send(res, 200, { ok: true, mode: 'grounded', reply: g.reply, sources: g.sources, suggest: g.suggest });
+  // 3. Brain 1 live: the shared-brain chat agent answers company questions, server to server
+  if (band && !outside && CHAT.available(brand)) {
+    const c = await CHAT.ask(q, brand, body.cid);
+    const reply = c && offerGuard(BLACKBOX.guard(c.reply));
+    if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+  }
+  if (m.pair && m.score >= GOOD) return done(brainReply(m.pair));
 
-  // 4. the brain's closest answer, or the Discovery Call
-  if (m.pair && m.score >= NEAR) return send(res, 200, brainReply(m.pair));
+  // 4. Brain 2: a live answer grounded on Google Search, only with both switches on and under the cap
+  const g = await GROUNDED.ask(q, NAMES[brand], brain.facts(brand), ip);
+  const gReply = g && offerGuard(g.reply);
+  if (gReply) return done({ ok: true, mode: 'grounded', reply: gReply, sources: g.sources, suggest: g.suggest });
+
+  // 5. the brain's closest answer, or the Discovery Call
+  if (m.pair && m.score >= NEAR) return done(brainReply(m.pair));
+  if (band) return done({ ok: true, mode: 'fallback', reply: 'Our team can map that with you. Book your Discovery Call and we will walk through it.' });
   return send(res, 200, { ok: true, mode: 'fallback', reply: 'Good question for the team. Call ' + LINES[brand] + ' to hear it live, or pick a time for a 20-minute Discovery Call: ' + BOOK[brand] });
 };

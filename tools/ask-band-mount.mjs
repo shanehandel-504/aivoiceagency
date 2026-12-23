@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// ask-band-mount.mjs · puts the white Ask band right above the footer on every public content page. Dec 22 2026.
+// Same file in the aivoiceagency and aichauffeur repos. Safe to run twice: a page that has the band is left alone,
+// or refreshed in place with --refresh. It writes one marked block and nothing else.
+//
+//   node tools/ask-band-mount.mjs --dry                 list what would change, write nothing
+//   node tools/ask-band-mount.mjs --write               mount on every public content page (ONLY on Shane's typed GO)
+//   node tools/ask-band-mount.mjs --write --refresh     also rewrite a block that is already there (new cache token)
+//   node tools/ask-band-mount.mjs --unmount --write     take the block back out everywhere
+//   node tools/ask-band-mount.mjs --file a.html --brand ava [--local] --write    one file (used for the previews)
+//   node tools/ask-band-mount.mjs --words --dry         list the "demo" button words and their staged swaps
+//   node tools/ask-band-mount.mjs --words --write       apply those swaps (ONLY on Shane's typed WORDS OK)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const V = '1';
+const args = process.argv.slice(2);
+const has = f => args.includes(f);
+const val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : ''; };
+const WRITE = has('--write');
+const isAic = fs.existsSync(path.join(ROOT, 'tools', 'stamp_chauffeur.py'));
+
+const START = '<!-- ask-band:start -->', END = '<!-- ask-band:end -->';
+const block = (brand, local) => START +
+  `<section class="askband" id="ask-band" data-ask-band data-brand="${brand}"${local ? ' data-local="1"' : ''}></section>` +
+  `<link rel="stylesheet" href="/assets/ask-band/ask-band.css?v=${V}">` +
+  `<script src="/assets/ask-band/ask-band.js?v=${V}" defer></script>` + END + '\n';
+const RE_BLOCK = /<!-- ask-band:start -->[\s\S]*?<!-- ask-band:end -->\n?/;
+
+// Never mounted: booking, legal, private, personal and staging paths. First path segment, per site.
+const SKIP = new Set(['book', 'booked', 'privacy', 'terms', 'sms-policy', 'hq', 'look', 'command-board', 'proposal', 'for',
+  'your-call', 'trip', 'your-plan', 'shane', 'cockpit', 'legacy', 'templates', 'site', 'roger', 'tanya', 'staging', 'next',
+  'card', 'deck', 'try', 'thanks', 'thank-you', '404', 'offline', 'unsubscribe', 'portal', 'dashboard', 'call', 'go']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.claude', '.vercel', 'reports', 'scripts', 'docs', 'automation', 'infra', 'archive',
+  'ops', 'audits', 'bricks', 'api', 'assets', 'audio', 'video', 'img', 'images', 'css', 'js', 'fonts', 'retell-backups',
+  'config-snapshots', '.ava_build_tmp', 'AVA_WEBSITE', '.githooks']);
+// tools/ is not served, apart from the public tool pages the AVA repo lists in .vercelignore
+const servedTool = rel => !isAic && /^(ai100x\/)?tools\/[^/]+\/index\.html$/.test(rel) && (() => {
+  const ig = fs.existsSync(path.join(ROOT, '.vercelignore')) ? fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8') : '';
+  return rel.startsWith('ai100x/') || ig.includes('!' + rel.replace(/\/index\.html$/, ''));
+})();
+
+function walk(dir, out) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name), rel = path.relative(ROOT, p).split(path.sep).join('/');
+    if (e.isDirectory()) {
+      const top = rel.replace(/^ai100x\//, '').split('/')[0];
+      if (SKIP_DIRS.has(e.name) && e.name !== 'tools') continue;
+      if (e.name === 'tools' && rel !== 'tools' && rel !== 'ai100x/tools') continue;
+      if (rel === 'tools' && isAic) continue;
+      if (SKIP.has(top) || /^preview/.test(top) || top.startsWith('.')) continue;
+      walk(p, out);
+    } else if (e.name.endsWith('.html')) out.push(rel);
+  }
+  return out;
+}
+function pages() {
+  return walk(ROOT, []).filter(rel => {
+    if (/^(ai100x\/)?tools\//.test(rel) && !servedTool(rel)) return false;
+    const base = rel.replace(/^ai100x\//, '');
+    if (!base.includes('/') && SKIP.has(base.replace(/\.html$/, ''))) return false;
+    return true;
+  }).sort();
+}
+const brandOf = rel => isAic ? 'aic' : rel.startsWith('ai100x/') ? 'ai100x' : 'ava';
+
+function mountOne(html, brand, local, refresh) {
+  if (RE_BLOCK.test(html)) return refresh ? { html: html.replace(RE_BLOCK, () => block(brand, local)), did: 'refreshed' } : { html, did: 'has it' };
+  const at = html.toLowerCase().lastIndexOf('<footer');
+  if (at < 0) return { html, did: 'no footer' };
+  if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html) && !val('--file')) return { html, did: 'noindex page' };
+  return { html: html.slice(0, at) + block(brand, local) + html.slice(at), did: 'mounted' };
+}
+
+// ---- the "demo" button words: visible text only, staged for Shane's WORDS OK ----
+const WORDS = [
+  [/>Call the demo · \(/g, '>Call Live · ('], [/>Call the demo · </g, '>Call Live · <'],
+  [/>Call the demo\. Hear it take a trip\.</g, '>Call Live. Hear it take a trip.<'],
+  [/>Call the demo</g, '>Call Live<'], [/>Try our demo</g, '>Talk Live<'], [/>Call our AI demo</g, '>Give Us a Call<'],
+  [/>Test the demo</g, '>Talk Live<'], [/>Call Demo \(/g, '>Call Live ('], [/>&rarr; CALL DEMO \(/g, '>&rarr; CALL LIVE ('],
+  [/>\/\/ Call demo</g, '>// Call live<'], [/>Live demo line for limo &amp; fleet: </g, '>Live line for limo &amp; fleet: <']
+];
+const WORD_FILES = isAic ? [] : ['tanya/index.html', 'templates/prospect-page/index.html', 'templates/vertical.html', 'templates/city.html'];
+
+const tally = {};
+const note = (k, rel) => { (tally[k] = tally[k] || []).push(rel); };
+
+if (has('--words')) {
+  const files = WORD_FILES.concat(pages().filter(r => !WORD_FILES.includes(r)));
+  let n = 0;
+  for (const rel of files) {
+    const p = path.join(ROOT, rel); if (!fs.existsSync(p)) continue;
+    const before = fs.readFileSync(p, 'utf8'); let after = before, hits = 0;
+    for (const [re, to] of WORDS) after = after.replace(re, m => { hits++; console.log(`  ${rel}: ${m}  ->  ${to}`); return to; });
+    if (hits) { n += hits; if (WRITE) fs.writeFileSync(p, after); }
+  }
+  console.log(`${n} button word(s) ${WRITE ? 'swapped' : 'found (dry run, nothing written)'}`);
+} else if (val('--file')) {
+  const p = path.resolve(val('--file')), brand = val('--brand') || brandOf(path.relative(ROOT, p));
+  const r = mountOne(fs.readFileSync(p, 'utf8'), brand, has('--local'), true);
+  if (WRITE) fs.writeFileSync(p, r.html);
+  console.log(`${path.relative(ROOT, p)}: ${r.did}${WRITE ? '' : ' (dry run)'}`);
+} else {
+  for (const rel of pages()) {
+    const p = path.join(ROOT, rel), html = fs.readFileSync(p, 'utf8');
+    if (has('--unmount')) { if (RE_BLOCK.test(html)) { note('removed', rel); if (WRITE) fs.writeFileSync(p, html.replace(RE_BLOCK, '')); } continue; }
+    const r = mountOne(html, brandOf(rel), false, has('--refresh'));
+    note(r.did, rel); if (WRITE && r.html !== html) fs.writeFileSync(p, r.html);
+  }
+  for (const k of Object.keys(tally)) console.log(`${k}: ${tally[k].length}`);
+  if (has('--list')) for (const k of Object.keys(tally)) console.log(`\n[${k}]\n` + tally[k].join('\n'));
+  if (!WRITE) console.log('dry run, nothing written');
+}
