@@ -9,10 +9,16 @@
   'use strict';
   var w = window, d = document, token = '', demo = '';
   try {
-    var qs = new URLSearchParams(location.search), c = qs.get('c') || '', dm = qs.get('demo_c') || '';
+    // The link may carry the token after "#" (never sent to any server, so it is in no access log) or after "?".
+    var qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var c = hs.get('c') || qs.get('c') || '', dm = qs.get('demo_c') || '';
     if (c.length <= 600 && /^v1\.[A-Za-z0-9_-]{8,480}\.[A-Za-z0-9_-]{43}$/.test(c)) token = c;
-    if (dm === '1' || dm === '2') demo = dm;
-    if (qs.has('c')) { qs.delete('c'); var rest = qs.toString(); history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }
+    // The made-up demo caller shows on the noindex /preview-clean/ pages only. Any other path ignores ?demo_c=.
+    if ((dm === '1' || dm === '2') && /^\/preview-clean\//.test(location.pathname)) demo = dm;
+    if (qs.has('c') || hs.has('c')) {
+      qs.delete('c'); hs.delete('c'); var rest = qs.toString(), hrest = hs.toString();
+      history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + (hrest ? '#' + hrest : ''));
+    }
   } catch (e) {}
 
   function start() {
