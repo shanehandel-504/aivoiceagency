@@ -19,9 +19,11 @@
 //   Log      ASK_LOG_LIVE=true: the scrubbed question is added to the private store (_ask/log.js). No automation runs.
 //   Band requests: 1,200 characters, 12 questions per IP per hour. Other Ask boxes keep 280 and 30 per 10 minutes.
 //   REPAIRS_LIVE (below) moves every Ask box to the repaired set. It flips on Shane's typed GO, not before.
+//   Call continuity: a request may carry c (the signed 14-day token from an after-call text link). When it verifies for
+//            this brand the reply also carries context_banner and context. Needs CONTINUITY_SECRET; without it, ignored.
 //
-// Request:  POST { q: "question", brand: "ava" | "ai100x" | "aic" }   (or the older { messages: [...] })
-// Reply:    { ok, mode: "card" | "brain" | "grounded" | "fallback", reply, id?, src?, sources?, suggest? }
+// Request:  POST { q: "question", brand: "ava" | "ai100x" | "aic", c?: "v1.x.y" }   (or the older { messages: [...] })
+// Reply:    { ok, mode: "card" | "brain" | "grounded" | "fallback" | "hello", reply, id?, src?, sources?, suggest?, context_banner?, context? }
 'use strict';
 const BLACKBOX = require('./_ask/blackbox.js');
 const BRAIN = require('./_ask/brain.js');
@@ -29,6 +31,7 @@ const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
 const LIVE = require('./_ask/live-brain.js');
+const CONT = require('./_ask/continuity.js');
 
 const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
@@ -91,6 +94,7 @@ function brandOf(body, req) {
 }
 
 function send(res, code, obj) {
+  if (res._cont && obj && obj.ok) obj = Object.assign({}, obj, res._cont);   // a verified ?c= link: the greeting rides with every answer
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(obj));
@@ -115,6 +119,11 @@ module.exports = async function handler(req, res) {
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
   const brand = brandOf(body || {}, req);
   const band = !!(body && body.src === 'band');
+  // Call continuity (_ask/continuity.js): a signed 14-day ?c= link from an after-call text. A bad, expired or other-brand
+  // token is simply ignored and the box answers as it does for any visitor. "hello" asks only for the greeting.
+  const ctx = CONT.fromBody(body, brand);
+  if (ctx) res._cont = CONT.replyFields(ctx);
+  if (body && body.hello === true) return allowed(ip, false) ? send(res, 200, { ok: true, mode: 'hello' }) : send(res, 429, { ok: false });
   if (!allowed(ip, band)) return send(res, 429, { ok: false, reply: 'That is a lot of questions in a short time. Call ' + LINES[brand] + ', or try again in a few minutes.' });
 
   const q = String(question(body || {})).replace(/\s+/g, ' ').trim().slice(0, band ? BAND_CHARS : MAX_CHARS);
@@ -126,7 +135,7 @@ module.exports = async function handler(req, res) {
 
   // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
-  const m = brain.match(q, brand);
+  const m = brain.match(band ? CONT.chipQuestion(q, brand) : q, brand);   // an after-call chip reads the stored card that answers it
   const brainReply = p => ({ ok: true, mode: 'brain', reply: BLACKBOX.guard(p.a), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
   // The band never shows a loose guess: a clear intent, or a strong match that covers the question, or the no-match line.
   const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER && ((m.hits || 0) >= 2 || m.cover === 1)));
@@ -140,7 +149,7 @@ module.exports = async function handler(req, res) {
 
   // 3. Brain 1 live: the shared-brain chat agent answers company questions, server to server
   if (band && !outside && CHAT.available(brand)) {
-    const c = await CHAT.ask(q, brand, body.cid);
+    const c = await CHAT.ask(q, brand, body.cid, CONT.dynamicVariables(ctx));   // the fourth value is ready for the chat agent's dynamic variables
     const reply = c && offerGuard(BLACKBOX.guard(c.reply));
     if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
   }
