@@ -31,6 +31,10 @@ const ENDGAME = who => 'Once one ' + who + ' brain knows your phones, website, s
 const MULTI = 'Yes. One $497 a month service fee runs your shared company brain. That brain can power up to 10 specialist AI phone agents, like after-hours answering, daytime overflow booking and quote follow-up. All agents share one talk-time meter. Each added agent has a one-time setup scoped on your call.';
 const DASH = job => 'Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked ' + job + ' and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a ' + CUSTOM + '.';
 const LADDER = 'Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.';
+const Q_PREP = 'What should I bring to my 20-minute Discovery Call?';
+const Q_DISC = 'What happens on the 20-minute Discovery Call?';
+const PREP = (facts, tools) => 'Just a few facts about your business. Know about how many calls you get and when you miss them. Have ' + facts + '. Tell us ' + tools + '. Think about who on your team should get a Live Transfer. If you have past call recordings, those help too. Rough numbers are fine.';
+const DISC = job => 'It is 20 focused minutes with our operator team. We look at your call volume, the software you use and who should get a Live Transfer. We map how your AI phone agent should answer and ' + job + '. You get an exact setup scope, with the full price in writing before you start. Pick any open time on our booking calendar.';
 const Q_END = 'What is the end game once my company brain is trained?';
 const Q_DASH = 'What is in the free Basic Dashboard vs. custom dashboards?';
 
@@ -66,6 +70,11 @@ const CARDS = [
     a: 'Yes. Facebook and Instagram DM Replies are a ' + ADDON + '. It is a ' + CUSTOM + '. AVA replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. ' + LADDER },
   { id: 'fut-email', b: 'ava', set: 0, tags: ['email', 'channels'], q: 'Can AVA answer my customer emails?',
     a: 'Yes. Trained Email Drafts are a ' + ADDON + '. It is a ' + CUSTOM + '. The shared AVA brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. ' + LADDER },
+  // Discovery Call: getting ready for it, and what happens on it, are two different questions with two different answers
+  { id: 'fut-prep', b: 'ava', set: 0, tags: ['setup'], q: Q_PREP, a: PREP('your hours, your service area and your main prices', 'the calendar or software you use') },
+  { id: 'fut-discovery', b: 'ava', set: 0, tags: ['setup', 'price'], q: Q_DISC, a: DISC('book') },
+  { id: 'fut-c-prep', b: 'aic', set: 0, tags: ['setup'], q: Q_PREP, a: PREP('your vehicles, your service area and your rate sheet', 'the reservation software you use') },
+  { id: 'fut-c-discovery', b: 'aic', set: 0, tags: ['setup', 'price'], q: Q_DISC, a: DISC('quote') },
   // consent: one card per brand, the same words
   { id: 'consent-no-ava', b: 'ava', q: 'What happens if I leave the callback consent box unchecked?', a: CONSENT },
   { id: 'consent-no-ai100x', b: 'ai100x', q: 'What happens if I leave the callback consent box unchecked?', a: CONSENT },
@@ -111,18 +120,44 @@ CARDS.find(c => c.id === 'fut-x-testing').set = 0;
 CARDS.find(c => c.id === 'ai100x-callback').set = 3;
 
 // ---- intents: checked before any scoring. First match wins. rx are plain regular expressions, case ignored.
+// An explicit opt-out always wins, whatever else the message mentions (missed calls, voicemail, avatars, prices). It has no
+// "not" list on purpose. SUBJ keeps "my customers do not call back" out: there somebody else is the one not calling.
+// Written without lookbehind, so older Safari can read it.
+const SUBJ = "(?:customers?|callers?|leads?|they|people|clients?|patients?|who|that|which|i|we|riders?|passengers?|guests?|drivers?|staff|team)";
 const INTENTS = [
+  { cat: 'consent_negation', b: ['ava', 'ai100x', 'aic'], to: { ava: 'consent-no-ava', ai100x: 'consent-no-ai100x', aic: 'consent-no-aic' },
+    rx: ["(?:^|(?:^|\\s)(?!" + SUBJ + "\\s)\\S+\\s+)(?:do not|do ?n.?t|never)\\s+(?:(?:ever|you|dare|try|to|even|keep|please|just)\\s+){0,3}(?:call|text|contact|message|phone)(?:ing)?\\b",
+      "\\bnot (?:to )?(?:call|text|contact|message|phone)\\b.{0,16}\\b(?:me|us|my)\\b",
+      "\\b(?:no more|stop (?:your|these|the|all|sending|making)(?: me)?)\\b.{0,16}\\b(?:calls|texts|messages|emails)\\b",
+      "^(?!.*\\bhow (?:do|can|could|would) (?:i|we) stop (?:calling|texting|contacting|messaging)\\b(?!.{0,4}\\b(?:me|us)\\b)).*\\bstop (?:calling|texting|contacting|messaging)\\b",
+      "\\bunsubscribe", "\\bopt(?:ing|ed|s)?[- ]?out\\b", "\\b(?:no|without|did not give|didn.?t give|never gave)\\b.{0,14}\\bconsent\\b",
+      "\\bun-?(?:checked|ticked)\\b",
+      "\\b(?:do not|do ?n.?t|never)\\b.{0,8}\\bwant\\b.{0,24}\\b(?:calls?|callbacks?|texts?|messages?)\\b.{0,14}\\bfrom (?:you|your)\\b",
+      "\\b(?:do not|do ?n.?t|never)\\b.{0,8}\\bwant (?:you |anyone )?(?:to )?(?:be )?(?:call|text|contact|message)(?:ed|ing)?\\b",
+      "\\b(?:take|remove)\\b.{0,16}\\b(?:off|from)\\b.{0,16}\\blist\\b", "^\\s*(?:please )?stop\\s*[.!]*\\s*$"] },
   { cat: 'consent_negation', b: ['ava', 'ai100x', 'aic'], to: { ava: 'consent-no-ava', ai100x: 'consent-no-ai100x', aic: 'consent-no-aic' },
     rx: ["\\b(un-?checked|un-?ticked|not checked|not ticked|n.?t check|n.?t tick|without (checking|ticking))\\b",
       "\\b(leave|left|skip|skipped)\\b.{0,40}\\b(consent|box)\\b.{0,20}\\b(blank|empty|off|open)\\b",
       "\\b(do not|don.?t|did not|didn.?t|never|no|not)\\b.{0,24}\\b(consent|agree|opt(ed)? in)\\b",
-      "\\b(do not|don.?t|never|stop|no)\\b.{0,12}\\b(call|text|contact|phone|message)(ing)?\\b.{0,8}\\b(me|us|my)\\b",
+      "\\bno (calls?|callbacks?|texts?|messages?)\\b.{0,8}\\b(to me|to us|to my)\\b",
       "\\b(do not|don.?t|never|no|stop)\\b.{0,24}\\b(calls?|callbacks?|texts?|messages?)\\b.{0,14}\\b(from you|from your|please|at all|ever)\\b",
-      "\\b(no|without)\\b.{0,6}\\bconsent\\b",
-      "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b",
-      "\\bopt(ing|ed)?[- ]?out\\b", "\\bunsubscribe\\b", "\\bstop (calling|texting|contacting)\\b"],
+      "\\b(do not|don.?t|never)\\b.{0,12}\\bwant\\b.{0,24}\\b(calls?|callbacks?|texts?|contacted|called|texted)\\b"],
     // a visitor talking about their own customers' calls is asking about the service, not declining contact
     not: ["\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"] },
+  // the Discovery Call itself: what to bring, what happens, and booking one with us. All three come before calendar booking.
+  { cat: 'discovery_prep', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-prep', ai100x: 'fut-prep', aic: 'fut-c-prep' },
+    rx: ["\\b(should|do|can|must|need)\\b.{0,6}\\b(i|we)\\b.{0,24}\\b(bring|prepare|prep|have ready|get ready)\\b.{0,60}\\b(discovery|call|meeting)\\b", "\\b(prepare|prep|get ready|ready)\\b.{0,20}\\bdiscovery\\b"] },
+  { cat: 'discovery_what', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-discovery', ai100x: 'fut-discovery', aic: 'fut-c-discovery' },
+    rx: ["\\bwhat\\b.{0,30}\\b(happens?|go over|goes on|covers?|covered|expect|talk about|discuss|is)\\b.{0,30}\\bdiscovery (call|meeting)\\b"] },
+  { cat: 'getting_started', b: ['ava', 'ai100x', 'aic'], to: { ava: 'ava-start', ai100x: 'ava-start', aic: 'band-aic-start' },
+    rx: ["\\b(book|booking|schedule|set ?up|make|get|arrange|reserve|have)\\b.{0,40}\\bdiscovery\\b",
+      "\\b(book|booking|schedule|set ?up|make|get|arrange|reserve)\\b.{0,30}\\b(appointments?|meetings?|calls?|time|demo|slot)\\b.{0,16}\\bwith (you|your (team|people|company|staff|office)|someone (on|from) your team)\\b(?!r)"],
+    not: ["\\b(my|our) (customers?|callers?|clients?|leads?|patients?|passengers?)\\b"] },
+  // what booking costs is a price question, not a calendar question
+  { cat: 'pricing', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-offer', ai100x: 'fut-offer', aic: 'aic-offer' },
+    rx: ["\\b(how much|what (does|do|will|would|is|are)\\b.{0,24}\\b(cost|price|fee|charge)|do(es)? (you|it|ava|ai100x|ai chauffeur) charge|is there (a |an |any )?(extra )?(fee|charge|cost))\\b.{0,40}\\b(book|books|booking|booked|set|sets|setting|schedul\\w+)\\b.{0,20}\\b(appointments?|jobs?|visits?|reservations?|trips?|rides?|calls?)\\b",
+      "\\b(how much|cost|price|fee|charge|pay)\\b.{0,20}\\bper (booked )?(appointment|job|booking|reservation)\\b"],
+    not: ["\\b(dashboards?|cockpit|chat ?box|website chat|web ?chat|emails?|social|dms?|avatars?|call ?backs?)\\b"] },
   { cat: 'software_named', b: ['ava', 'ai100x'], to: { ava: 'fut-software', ai100x: 'fut-software' },
     rx: ["\\b(jobber|service ?titan|housecall ?pro|house ?call ?pro|field ?edge|limo ?anywhere|fast ?trak)\\b",
       "\\b(my|our|the|your)\\b.{0,30}\\b(software|crm|system)\\b", "\\b(reservation|dispatch|scheduling|booking|field service)\\b.{0,20}\\bsoftware\\b",
@@ -130,7 +165,7 @@ const INTENTS = [
   { cat: 'software_named', b: ['aic'], to: { aic: 'aic-software-named' },
     rx: ["\\blimo ?anywhere\\b", "\\bbook(s|ing)?\\b.{0,12}\\b(directly|straight|right)\\b.{0,8}\\b(in|into)\\b"] },
   { cat: 'software_named', b: ['aic'], to: { aic: 'fut-c-software' },
-    rx: ["\\b(fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"] },
+    rx: ["\\b(jobber|service ?titan|housecall ?pro|fast ?trak|moovs|livery ?coach|gnet|hudson|santa ?cruz|ground ?widgets|limo ?express|a to z dispatch|ride ?bits)\\b"] },
   { cat: 'calendar_booking', b: ['ava', 'ai100x'], to: { ava: 'fut-calendar', ai100x: 'fut-calendar' },
     rx: ["\\bbook(s|ing)?\\b.{0,30}\\b(appointments?|jobs?|visits?|service calls?)\\b", "\\b(my|our|the|google|outlook)\\b.{0,12}\\bcalendars?\\b"] },
   { cat: 'calendar_booking', b: ['aic'], to: { aic: 'fut-c-quote' },
@@ -138,7 +173,8 @@ const INTENTS = [
   // starting service with us only: onboarding, signing up, or booking the Discovery Call. Software and calendar questions are checked first.
   { cat: 'getting_started', b: ['ava', 'ai100x', 'aic'], to: { ava: 'ava-start', ai100x: 'ava-start', aic: 'band-aic-start' },
     rx: ["\\bhow\\b.{0,12}\\b(do|can|would|should)\\b.{0,6}\\b(i|we)\\b.{0,12}\\b(start|begin|sign ?up|get started|get going|get this|get set ?up|onboard)\\b",
-      "\\bbook\\b.{0,24}\\b(discovery|a call|my call|the call|a time|a demo|with you|with your team)\\b", "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"] },
+      "\\bbook\\b.{0,24}\\b(discovery|with you|with your team)\\b", "\\bbook (a|my|the|your) (call|time|demo)\\b", "^\\s*(get started|sign ?up|book( a| my)? call)\\s*[?.!]*$"],
+    not: ["\\b(customers?|callers?|clients?|leads?|patients?|passengers?|riders?)\\b"] },
   { cat: 'vehicle_change', b: ['aic'], to: { aic: 'aic-vehicle-change' },
     rx: ["\\b(change|swap|switch|upgrade|downgrade|move)\\b.{0,60}\\b(van|coach|sprinter|suv|sedan|vehicle|bus|limo|car)\\b"] },
   { cat: 'mileage_rules', b: ['aic'], to: { aic: 'aic-mileage-rules' },
@@ -146,8 +182,8 @@ const INTENTS = [
   { cat: 'live_transfer', b: ['aic'], to: { aic: 'aic-dispatch-out' },
     rx: ["\\bdispatch\\w*\\b.{0,40}\\b(does ?n.?t|do ?n.?t|is ?n.?t|not|no answer|unavailable|busy|away|closed)\\b",
       "\\b(nobody|no one)\\b.{0,30}\\b(dispatch|office|pick|answer)"] },
-  { cat: 'live_transfer', b: ['ava', 'ai100x'], to: { ava: 'fut-live-transfer', ai100x: 'fut-live-transfer' },
-    rx: ["\\b(real|live|actual)\\b.{0,6}\\b(person|human|people)\\b", "\\b(speak|talk)\\b.{0,8}\\b(to|with)\\b.{0,8}\\b(a person|someone|a human|my team|staff)\\b"] },
+  { cat: 'live_transfer', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-live-transfer', ai100x: 'fut-live-transfer', aic: 'fut-c-live-transfer' },
+    rx: ["\\blive transfers?\\b.{0,30}\\b(work|works|mean|means|is|happen|happens)\\b", "\\bwhat (is|are) .{0,8}live transfers?\\b", "\\b(real|live|actual)\\b.{0,6}\\b(person|human|people)\\b", "\\b(speak|talk)\\b.{0,8}\\b(to|with)\\b.{0,8}\\b(a person|someone|a human|my team|staff)\\b"] },
   { cat: 'pricing', b: ['ai100x'], to: { ai100x: 'ai100x-callback' },
     rx: ["\\b(5|five)[- ]second\\b", "\\bcall ?backs?\\b.{0,30}\\b(work|happen|fast|quick)"] },
   { cat: 'ecosystem_channels', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-one-brain', ai100x: 'fut-one-brain', aic: 'fut-c-one-brain' },
@@ -168,11 +204,19 @@ const INTENTS = [
 ];
 
 INTENTS.splice(INTENTS.length - 1, 0,
+  { cat: 'testing', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-testing', ai100x: 'fut-testing', aic: 'fut-c-testing' },
+    rx: ["\\b(how|do|does|will|is|did)\\b.{0,16}\\b(you|it|this|agent)\\b.{0,24}\\b(test|tested|testing|stress[- ]?test(ed)?)\\b", "\\b90[- ]days?\\b.{0,40}\\b(tests?|testing|scenarios?)\\b", "\\btest(ed|ing)?\\b.{0,40}\\b(before|scenarios?)\\b", "\\bready before launch\\b"] },
+  { cat: 'pricing', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-offer', ai100x: 'fut-offer', aic: 'aic-offer' },
+    rx: ["\\b(is there|do i|do we|do you|have to|need to|sign|long[- ]term|any|a)\\b.{0,24}\\bcontracts?\\b", "\\bmonth[- ]to[- ]month\\b", "\\bcancel\\b.{0,20}\\b(any ?time|service|my plan|subscription)\\b"],
+    not: ["\\b(corporate|service|maintenance|affiliate) contracts?\\b"] },
+  { cat: 'languages', b: ['ava', 'ai100x', 'aic'], to: { ava: 'qa-012', ai100x: 'qa-012', aic: 'aic-languages' },
+    rx: ["\\b(speak|speaks|answer|answers|talk|handle|in|support)\\b.{0,24}\\b(spanish|bilingual|other languages?|another language|french|polish|hmong)\\b"] },
   { cat: 'hours_overflow', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-hours', ai100x: 'fut-hours', aic: 'fut-c-hours' },
-    rx: ["\\boverflow\\b", "\\b24 ?/ ?7\\b", "\\b(missed calls?|miss(ing)? (a |any )?calls?|voice ?mail|unanswered|los(e|ing) calls?)\\b", "\\bafter[- ]hours?\\b.{0,40}\\b(busy|backup|calls?)\\b", "\\b(at night|nights? (and|or) weekends?|when (my|our|the) (team|office|staff) is busy)\\b"] },
+    rx: ["\\boverflow\\b", "\\b24 ?/ ?7\\b", "\\b(missed calls?|miss(ing)? (a |any )?calls?|voice ?mail|unanswered|los(e|ing) calls?)\\b", "\\bafter[- ]hours?\\b.{0,40}\\b(busy|backup|calls?)\\b", "\\b(work|works|answer|answers|cover|covers|available|open|run|runs)\\b.{0,20}\\bafter[- ]hours?\\b", "\\b(at night|nights? (and|or) weekends?|when (my|our|the) (team|office|staff) is busy)\\b"] },
   { cat: 'multi_location', b: ['ava', 'ai100x'], to: { ava: 'fut-multi', ai100x: 'fut-multi' },
     rx: ["\\bmulti[- ]?(location|site|shop|office|branch)s?\\b", "\\b(several|multiple|many|all (my|our)|more than one) (locations?|shops?|offices?|branches|stores?)\\b"] });
-INTENTS.unshift({ cat: 'end_game', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-endgame', ai100x: 'fut-endgame', aic: 'fut-c-endgame' },
+// the end-game card is checked right after consent, so an opt-out that mentions avatars is still an opt-out
+INTENTS.splice(INTENTS.map(i => i.cat).lastIndexOf('consent_negation') + 1, 0, { cat: 'end_game', b: ['ava', 'ai100x', 'aic'], to: { ava: 'fut-endgame', ai100x: 'fut-endgame', aic: 'fut-c-endgame' },
   rx: ["\\bend[- ]?game\\b", "\\bavatars?\\b", "\\b(phase (3|three)|next phase)\\b"] });
 for (const it of INTENTS) if (it.to.ai100x && /^fut-(?!x-)/.test(it.to.ai100x)) it.to.ai100x = XID(it.to.ai100x);
 
@@ -212,8 +256,14 @@ const SETA = [
   ['ava-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, AVA handles ' + JOB + '.'],
   ['ai100x-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, your AI phone agents handle ' + JOB + '.'],
   ['aic-is-ai', 'Yes, it is AI. You are chatting with an AI helper right now. On the phone, AI Chauffeur handles ' + JOB_AIC + '.'],
-  ['ava-software', null, 'fut-software']
+  ['ava-software', null, 'fut-software'],
+  ['tested', null, 'fut-c-testing']   // the short testing answer now explains the practice-call stress test
 ];
+// The $250 consultation is for active clients only: its answer stays for people who ask for it by name, and never sits in a
+// deck of starter or follow-up cards.
+const CLIENT_ONLY = p => /\$250/.test(p.a);
+// ids for older pairs an intent points at
+const SETID = [['aic', 'Does it speak other languages?', 'aic-languages']];
 
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim();
 const cardById = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -242,6 +292,12 @@ for (const [id, text, from] of SETA) {
   const t = text || cardById[from].a;
   if (p.a !== t) { p.a = t; log.push('set answer: ' + id); }
 }
+for (const [b, q, id] of SETID) {
+  const p = pairs.find(x => x.b === b && x.q === q);
+  if (!p) throw new Error('id target missing: [' + b + '] ' + q);
+  if (p.id !== id) { p.id = id; log.push('named: [' + b + '] ' + q); }
+}
+for (const p of pairs) if (CLIENT_ONLY(p) && p.core) { delete p.core; log.push('client-only card taken out of the decks: [' + p.b + '] ' + p.id); }
 const words = s => s.trim().split(/\s+/).length;
 for (const c of CARDS.filter(c => c.id.startsWith('fut-') || c.set)) {
   const n = words(c.a);
@@ -251,13 +307,16 @@ pairs = pairs.concat(CARDS.map(c => Object.assign({ b: c.b, q: c.q, a: c.a, src:
   c.set !== undefined ? { set: c.set } : {}, c.tags ? { tags: c.tags } : {})));
 
 const json = o => JSON.stringify(o, null, 1) + '\n';
-const OUT = { v: '2026-12-22-future', n: pairs.length, note: 'Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.',
+const OUT = { v: '2026-12-23-future', n: pairs.length, note: 'Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.',
   fallback: FALLBACK, intents: INTENTS, pairs };
 // ---- what each site's console needs before the answer set loads: names, links and the 3 starter sets
 const SITE = {
-  ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book', talk: true },
-  ai100x: { name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/', talk: true },
-  aic: { name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/', talk: false }
+  ava: { sub: 'It answers your phone, day and night, for $497/month + talk time. Then add website chat, social replies, email drafts and custom dashboards. Same brain. Your hours, your prices, your way.',
+    name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book', talk: true },
+  ai100x: { sub: 'It answers your phones at every location for $497/month + talk time. Then add website chat, social replies, email drafts and custom dashboards. Same brain. Same facts. Every location.',
+    name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/', talk: true },
+  aic: { sub: 'It answers your phone, quotes from your rate sheet and books the trip, for $497/month + talk time. Then add website chat, social replies, email drafts and custom dashboards. Same brain. Your rates, your fleet.',
+    name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/', talk: false }
 };
 const setsOf = b => [1, 2, 3].map(n => pairs.filter(p => p.b === b && p.set === n).map(p => ({ id: p.id, q: p.q, tags: p.tags || [] })));
 for (const b of Object.keys(SITE)) { const st = setsOf(b); if (st.some(x => x.length !== 4)) throw new Error(b + ' starter sets are not 4 + 4 + 4: ' + st.map(x => x.length)); }
@@ -273,6 +332,13 @@ if (AIC) {
     pairs: pairs.filter(p => p.b === 'aic') });
   aic.n = aic.pairs.length;
   targets.push([path.join(AIC, 'assets/ask-band/brain.json'), json(aic)], [path.join(AIC, 'assets/ask-band/future-data.js'), dataJs(['aic'])]);
+}
+// an intent that points at a missing card would be skipped in silence: stop the build instead
+for (const it of INTENTS) for (const b of it.b) if (!pairs.some(p => p.id === it.to[b])) throw new Error(it.cat + ' points at a missing card: ' + b + ' ' + it.to[b]);
+// the hand-written console files are the same in all three folders
+for (const f of ['future-console.css', 'future-console.js', 'future-match.js']) {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/ask-band', f), 'utf8');
+  targets.push([path.join(ROOT, 'ai100x/assets/ask-band', f), src]); if (AIC) targets.push([path.join(AIC, 'assets/ask-band', f), src]);
 }
 for (const [file, next] of targets) {
   const had = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';

@@ -1,7 +1,7 @@
 // ask-band-hardening-test.mjs · offline proof for the nine backend and mount fixes (Dec 22 2026).
 // Every network call is a mock inside this file. It places no call, opens no chat, writes no log and spends nothing.
 //   node tools/ask-band-hardening-test.mjs [--aic ../aichauffeur]
-import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,6 +44,12 @@ console.log('\n1 · question log: one write at a time, and only the card id by d
   process.env.LOG_MODE = 'scrubbed_text'; store = [];
   await LOG.add('call me at 414 555 0100, my email is a@b.co', 'ava', 'brain', 'x'); await LOG._flush();
   ok('scrubbed_text mode strips the phone and the email', store.length === 1 && !/\d{3}|@/.test(store[0].q) && /\[number\]/.test(store[0].q) && /\[email\]/.test(store[0].q), store[0]);
+  // a store that hangs or fails: the visitor's answer still goes out, and failed reads back off
+  let reads = 0; const slow = fresh('api/_ask/log.js'); slow._fetch = async (u, o = {}) => { reads++; await sleep(3500); return { ok: false, status: 500 }; };
+  const H = fresh('api/ask.js'); const t0 = Date.now(); const rs = await Promise.all(Array.from({ length: 11 }, () => call(H, { origin: AVA, body: { q: 'How much does it cost?', brand: 'ava', src: 'band' } })));
+  ok('a hanging log store holds an answer 1.2 seconds at most', Date.now() - t0 < 1600 && rs.every(r => r.code === 200 && r.json.ok), Date.now() - t0);
+  await sleep(2600); const r1 = reads; for (let i = 0; i < 12; i++) await slow.add('x', 'ava', 'brain', 'y');
+  ok('after a failed read the store is left alone (back off), rows wait', reads === r1, [r1, reads]);
   process.env.ASK_LOG_LIVE = 'false'; const before = writes;
   ok('switch off: nothing is stored', (await LOG.add('q', 'ava', 'brain', 'x')) === false && writes === before);
 }
@@ -199,6 +205,16 @@ console.log('\n9 · the mount tool: served tool page, above the whole footer, sa
     ok('pricing preview: contact footer and site footer are joined again', /^(\s|<!--\s*F360:END\s*-->)*$/.test(pr.slice(iClose + 9, iSite)), pr.slice(iClose + 9, iSite).slice(0, 60));
     ok('pricing preview: exactly one band block', pr.split('<!-- ask-band:start -->').length === 2);
   }
+  // a page whose only footer is the contact footer: the band goes above its start marker, never between the marker and the footer
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'askmount-')), one = path.join(tmp, 'one.html'), two = path.join(tmp, 'two.html');
+  fs.writeFileSync(one, '<html><body><main>x</main>\n<!-- F360:START -->\n<footer class="f360">a</footer>\n<!-- F360:END -->\n</body></html>');
+  fs.writeFileSync(two, '<html><body><main>x</main>\n<!-- F360:START -->\n<footer class="f360">a</footer>\n<!-- F360:END -->\n<footer>b</footer></body></html>');
+  for (const f of [one, two]) { run(ROOT, ['--file', f, '--brand', 'ava', '--write']); run(ROOT, ['--file', f, '--brand', 'ava', '--write']); }
+  ok('single contact footer: band sits before <!-- F360:START -->, once', /ask-band:end -->\s*<!-- F360:START -->\s*<footer class="f360"/.test(fs.readFileSync(one, 'utf8')) && fs.readFileSync(one, 'utf8').split('ask-band:start').length === 2);
+  ok('two footers: band sits before <!-- F360:START -->, once', /ask-band:end -->\s*<!-- F360:START -->\s*<footer class="f360"/.test(fs.readFileSync(two, 'utf8')) && fs.readFileSync(two, 'utf8').split('ask-band:start').length === 2);
+  if (AIC) { const tc = path.join(tmp, 'toll.html'); fs.copyFileSync(path.join(AIC, 'tools/limo-toll-and-deadhead-quote-calculator/index.html'), tc); run(AIC, ['--file', tc, '--brand', 'aic', '--write']);
+    const h = fs.readFileSync(tc, 'utf8'); ok('toll calculator page: band before its contact-footer marker', !/F360:START/i.test(h) || h.indexOf('ask-band:end') < h.search(/F360:START/i), [h.indexOf('ask-band:end'), h.search(/F360:START/i)]); }
+  fs.rmSync(tmp, { recursive: true, force: true });
   const live = ['index.html', 'pricing/index.html', 'ai100x/index.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   ok('live roots and /pricing carry no band block (previews only)', live.every(t => !/ask-band:start|future-band/.test(t)));
   ok('top-level api files: 12', fs.readdirSync(path.join(ROOT, 'api')).filter(f => f.endsWith('.js')).length === 12);
