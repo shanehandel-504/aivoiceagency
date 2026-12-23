@@ -11,12 +11,13 @@
 //   node tools/ask-band-mount.mjs --words --dry         list the "demo" button words and their staged swaps
 //   node tools/ask-band-mount.mjs --words --write       apply those swaps (ONLY on Shane's typed WORDS OK)
 import fs from 'node:fs';
-import path from 'node:path';
+import path from 'node:path'; import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA = path.join(ROOT, 'assets/ask-band/future-data.js');
-const V = '2-' + ((fs.existsSync(DATA) && /"v":"([a-f0-9]+)"/.exec(fs.readFileSync(DATA, 'utf8')) || [])[1] || '0');
+// the version is a hash of all four served files, so a change to any of them reaches every visitor
+const V = '3-' + ['future-console.css', 'future-data.js', 'future-match.js', 'future-console.js'].reduce((h, f) =>
+  h.update(fs.readFileSync(path.join(ROOT, 'assets/ask-band', f), 'utf8').replace(/\r\n/g, '\n')), createHash('sha256')).digest('hex').slice(0, 12);
 const args = process.argv.slice(2);
 const has = f => args.includes(f);
 const val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : ''; };
@@ -35,7 +36,8 @@ const RE_BLOCK = /<!-- ask-band:start -->[\s\S]*?<!-- ask-band:end -->\n?/;
 // Never mounted: booking, legal, private, personal and staging paths. First path segment, per site.
 const SKIP = new Set(['book', 'booked', 'privacy', 'terms', 'sms-policy', 'hq', 'look', 'command-board', 'proposal', 'for',
   'your-call', 'trip', 'your-plan', 'shane', 'cockpit', 'legacy', 'templates', 'site', 'roger', 'tanya', 'staging', 'next',
-  'card', 'deck', 'try', 'thanks', 'thank-you', '404', 'offline', 'unsubscribe', 'portal', 'dashboard', 'call', 'go']);
+  'card', 'deck', 'try', 'thanks', 'thank-you', '404', 'offline', 'unsubscribe', 'portal', 'dashboard', 'call', 'go',
+  'future-of-ai']);
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.claude', '.vercel', 'reports', 'scripts', 'docs', 'automation', 'infra', 'archive',
   'ops', 'audits', 'bricks', 'api', 'assets', 'audio', 'video', 'img', 'images', 'css', 'js', 'fonts', 'retell-backups',
   'config-snapshots', '.ava_build_tmp', 'AVA_WEBSITE', '.githooks']);
@@ -81,9 +83,10 @@ function mountOne(html, brand, local, refresh) {
   const prev = low.lastIndexOf('<footer', at - 1);
   if (prev >= 0 && /^<footer[^>]*class="[^"]*\bf360\b[^"]*"[\s\S]*<\/footer>(\s|<!--[\s\S]*?-->)*$/.test(low.slice(prev, at))) {
     at = prev;
-    const mark = /<!--\s*f360:start\s*-->\s*$/.exec(low.slice(0, at)); // its own start marker travels with it
-    if (mark) at = mark.index;
   }
+  // the contact footer's own start marker travels with it, on pages with two footers and on pages with that one footer only
+  const mark = /<!--\s*f360:start\s*-->\s*$/.exec(low.slice(0, at));
+  if (mark) at = mark.index;
   if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html) && !val('--file')) return { html, did: 'noindex page' };
   return { html: html.slice(0, at) + block(brand, local) + html.slice(at), did };
 }
