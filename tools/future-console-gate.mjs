@@ -46,7 +46,8 @@ const offline = rt => { const u = rt.request().url();
 let fail = 0, checks = 0; const bad = m => { fail++; console.log('  FAIL ' + m); };
 const seen = {};
 for (const eng of engines) {
-  const b = await pw[eng].launch();
+  const px = LIVE && (process.env.HTTPS_PROXY || process.env.https_proxy);
+  const b = await pw[eng].launch(px ? { proxy: { server: px } } : {});
   for (const [brand, url] of PAGES) for (const [w, h] of VPS) {
     checks++;
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1 });
