@@ -1,30 +1,31 @@
-/* future-console.css · "The Future of AI" band for aivoiceagency.ai/preview-ask-box/ (Dec 22 2026).
-   One full phone screen between the black price band and the black footer. Self-contained: own tokens, own resets.
-   Brand tokens sit on the wrapper, so the next site is a one-class swap (.future-band--aic, .future-band--ai100x).
+/* future-console.css · "The Future of AI" Ask console (Dec 22 2026). One file for aivoiceagency.ai, ai100x.ai and
+   aichauffeur.ai (three copies, kept identical). Self-contained: own tokens, own resets. The band sits right above the footer.
+   Brand colors come from data-brand on the section: Signal Orange (ava), Burnished Amber (aic), Electric Cobalt (ai100x).
+   Measured: headline ink on band 6.27 to 5.30 (ava), 6.18 (aic), 5.75 (ai100x) · console and card borders 3.89 and 3.56.
    Motion: one 8-second rim on the console and the live dot. Both hold still under "reduce motion". */
 @font-face{font-family:"Space Grotesk";src:url("/fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
 .future-band{
   --future-band-bg:#FF5500;--future-band-top:#FF5900;--future-band-bot:#EC4E00;
   --future-band-ink:#090B0F;--future-band-sub:#14161D;
-  --future-console-bg:#0B0D12;--future-console-card:#141821;--future-console-border:#3A4356;--future-console-edge:#62708A;
+  --future-console-bg:#0B0D12;--future-console-card:#141821;--future-console-border:#62708A;--future-console-edge:#62708A;
   --future-console-ink:#FFFFFF;--future-console-ink2:#CBD5E1;--future-card-ink:#F8FAFC;
   --future-accent:#FF5500;--future-accent-ink:#090B0F;--future-live:#16A34A;--future-rim:#FF8A3D;
-  box-sizing:border-box;width:100%;min-height:100vh;min-height:100svh;margin:0;padding:28px 0;
+  box-sizing:border-box;width:100%;min-height:100vh;min-height:100svh;margin:0;padding:20px 0;
   display:flex;flex-direction:column;justify-content:center;
   background:var(--future-band-bg);background:linear-gradient(180deg,var(--future-band-top) 0%,var(--future-band-bot) 100%);
-  color:var(--future-band-ink);border:0;border-top:2px solid #090B0F;border-bottom:2px solid #090B0F;
+  color:var(--future-band-ink);border:0;border-top:2px solid #090B0F;border-bottom:2px solid #090B0F;scroll-margin-top:0;
   font-family:Inter,Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;font-weight:500;
   letter-spacing:0;text-transform:none;text-align:left;overflow:hidden;position:relative;-webkit-text-size-adjust:100%}
-/* pre-declared, inactive until Shane orders the rollout */
-.future-band--aic{--future-band-bg:#D97706;--future-band-top:#D97706;--future-band-bot:#D97706;--future-band-ink:#090B0F;--future-console-bg:#0A0D12;--future-accent:#C9933B}
-.future-band--ai100x{--future-band-bg:#0052FF;--future-band-top:#0052FF;--future-band-bot:#0052FF;--future-band-ink:#FFFFFF;--future-band-sub:#FFFFFF;--future-console-bg:#071122;--future-accent:#38BDF8}
+.future-band[data-brand="aic"]{--future-band-bg:#D97706;--future-band-top:#D97706;--future-band-bot:#D97706;--future-band-ink:#090B0F;--future-band-sub:#14161D;--future-console-bg:#0A0D12;--future-accent:#C9933B;--future-rim:#E8C27A}
+.future-band[data-brand="ai100x"]{--future-band-bg:#0052FF;--future-band-top:#0052FF;--future-band-bot:#0052FF;--future-band-ink:#FFFFFF;--future-band-sub:#FFFFFF;--future-console-bg:#071122;--future-accent:#7FA6FF;--future-rim:#7FA6FF}
+.future-band:empty{min-height:0;padding:0;border:0}
 .future-band *,.future-band *::before,.future-band *::after{box-sizing:border-box}
-.future-band .fb-wrap{width:min(100% - 32px,780px);margin:0 auto;display:grid;gap:14px}
+.future-band .fb-wrap{width:min(100% - 32px,820px);margin:0 auto;display:grid;gap:12px}
 .future-band .fb-eye{justify-self:start;margin:0;padding:6px 12px;border:2px solid var(--future-band-ink);border-radius:999px;color:var(--future-band-ink);
   font-size:12px;line-height:1.2;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:none}
 .future-band .fb-h{margin:0;padding:0;color:var(--future-band-ink);font-family:"Space Grotesk",Geist,system-ui,sans-serif;font-weight:600;
-  font-size:clamp(28px,7.4vw,48px);line-height:1.06;letter-spacing:-.025em;text-wrap:balance;max-width:16ch;background:none;border:0}
-.future-band .fb-sub{margin:0;padding:0;color:var(--future-band-sub);font-size:17px;line-height:1.4;font-weight:500;max-width:46ch;text-wrap:pretty}
+  font-size:clamp(25px,6.9vw,44px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance;max-width:22ch;background:none;border:0}
+.future-band .fb-sub{margin:0;padding:0;color:var(--future-band-sub);font-size:15px;line-height:1.38;font-weight:500;max-width:62ch;text-wrap:pretty}
 
 /* the console */
 .future-band .fc{position:relative;margin:4px 0 0;padding:14px;background:var(--future-console-bg);color:var(--future-console-ink);
@@ -35,7 +36,7 @@
 .future-band .fc-dot{width:9px;height:9px;border-radius:50%;background:var(--future-live);flex:none;position:relative}
 .future-band .fc-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--future-live);opacity:0}
 .future-band .fc-how{margin:0;color:var(--future-console-ink2);font-size:13px;line-height:1.3;font-weight:500}
-.future-band .fc-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0;padding:6px;background:var(--future-console-card);
+.future-band .fc-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin:0;padding:6px;background:var(--future-console-card);
   border:2px solid var(--future-console-edge);border-radius:16px}
 .future-band .fc-form:focus-within{border-color:var(--future-accent)}
 .future-band .fc-in{width:100%;min-width:0;min-height:48px;margin:0;padding:8px 8px 8px 12px;border:0;border-radius:10px;background:transparent;color:var(--future-console-ink);
@@ -44,6 +45,11 @@
 .future-band .fc-ask{min-height:48px;min-width:76px;margin:0;padding:8px 20px;border:0;border-radius:12px;background:var(--future-accent);color:var(--future-accent-ink);
   font:inherit;font-size:17px;line-height:1.1;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none}
 .future-band .fc-ask:active{transform:translateY(1px)}
+.future-band .fc-mic{width:48px;min-height:48px;margin:0;padding:0;border:2px solid var(--future-console-edge);border-radius:12px;background:transparent;color:var(--future-console-ink);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+.future-band .fc-mic[hidden]{display:none}
+.future-band .fc-mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.future-band .fc-mic[aria-pressed="true"]{background:var(--future-accent);border-color:var(--future-accent);color:var(--future-accent-ink)}
 .future-band :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
 .future-band .fc-in:focus-visible{outline:0}
 
@@ -62,9 +68,9 @@
 
 .future-band .fc-cards{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;transition:opacity .28s ease,transform .28s ease}
 .future-band .fc-cards.is-out{opacity:0;transform:translateY(4px)}
-.future-band .fc-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:64px;margin:0;padding:8px 14px;
+.future-band .fc-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:58px;margin:0;padding:6px 14px;
   background:var(--future-console-card);color:var(--future-card-ink);border:2px solid var(--future-console-edge);border-radius:14px;
-  font:inherit;font-size:16px;line-height:1.3;font-weight:600;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color .2s ease}
+  font:inherit;font-size:15.5px;line-height:1.28;font-weight:600;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color .2s ease}
 .future-band .fc-q span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .future-band .fc-q .fc-arr{color:var(--future-console-ink2);font-size:18px;line-height:1}
 .future-band .fc-q.is-spot{border-color:var(--future-accent)}
@@ -76,19 +82,38 @@
   font:inherit;font-size:15px;line-height:1.1;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none}
 .future-band .fc-btn[hidden]{display:none}
 
+
+/* the actions kept from the white Ask band: Call Live, Talk Live in Browser, Book */
+.future-band .fb-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0;align-items:start}
+.future-band .fb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;width:100%;margin:0;padding:8px 14px;border-radius:999px;
+  border:2px solid #090B0F;background:#FFFFFF;color:#090B0F;font:inherit;font-size:15.5px;line-height:1.15;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.future-band .fb-btn.fb-pri{background:#090B0F;color:#FFFFFF;border-color:#090B0F}
+.future-band[data-brand="ai100x"] .fb-btn{border-color:#FFFFFF}
+.future-band .fb-btn[hidden],.future-band .fb-d{display:none}
+.future-band .fb-talkwrap{display:none}
+.future-band .fb-status{grid-column:1/-1;margin:0;min-height:0;color:var(--future-band-ink);font-size:14px;line-height:1.35;font-weight:600}
+.future-band .fb-status:empty{display:none}
+.future-band .fb-btn[aria-pressed="true"]{background:#FFFFFF;color:#090B0F}
 @media (max-width:767.98px){.future-band .fc-cta .fc-tel{display:inline-flex}}
+@media (min-width:1024px){
+  .future-band .fb-m{display:none}
+  .future-band .fb-d:not([hidden]){display:inline-flex}
+  .future-band .fb-talkwrap{display:grid;gap:6px}
+  .future-band .fb-acts{width:100%;max-width:560px}
+}
 @media (min-width:768px){
   .future-band{padding:44px 0}
   .future-band .fb-wrap{gap:16px;justify-items:center;text-align:center}
   .future-band .fb-eye{justify-self:center}
-  .future-band .fb-h{max-width:20ch}
-  .future-band .fb-sub{font-size:19px}
+  .future-band .fb-h{max-width:24ch}
+  .future-band .fb-sub{font-size:18px}
+  .future-band .fb-acts{justify-self:center;width:100%;max-width:560px}
   .future-band .fc{width:100%;padding:20px;gap:14px;text-align:left;border-radius:26px}
   .future-band .fc::after{border-radius:24px}
   .future-band .fc-cards{grid-template-columns:1fr 1fr;gap:10px}
-  .future-band .fc-q{height:72px;font-size:17px}
+  .future-band .fc-q{height:72px;font-size:17px;padding:8px 14px}
 }
-@media (max-width:380px){.future-band .fb-sub{font-size:16px}.future-band .fc{padding:12px}.future-band .fc-how{font-size:12.5px}}
+@media (max-width:380px){.future-band .fb-sub{font-size:14.5px}.future-band .fc{padding:12px}.future-band .fc-how{font-size:12.5px}.future-band .fb-btn{font-size:14.5px;padding:8px 10px}}
 
 @media (prefers-reduced-motion:no-preference){
   .future-band .fc::after{animation:fc-breathe 8s ease-in-out infinite}

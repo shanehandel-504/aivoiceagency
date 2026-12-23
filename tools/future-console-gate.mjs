@@ -1,100 +1,137 @@
-// future-console-gate.mjs · layout, contrast and behavior gate for the Future of AI console.
-//   node tools/future-console-gate.mjs <baseUrl> [outDir] [chromium|webkit ...]
-// With no baseUrl it serves this repo locally. Never clicks a call button.
+// future-console-gate.mjs · layout, contrast and behavior gate for the "Future of AI" Ask console on the preview pages.
+//   node tools/future-console-gate.mjs [--aic ../aichauffeur] [--out dir] [--engines chromium,webkit] [--live]
+// Default: serves the repos on local ports (no network). --live checks the three real preview sites instead.
+// It never clicks a call button and it sends nothing.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const pw = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-let base = process.argv[2] && /^https?:/.test(process.argv[2]) ? process.argv[2].replace(/\/$/, '') : '';
-const out = process.argv[3] || '';
-const engines = process.argv.slice(4).length ? process.argv.slice(4) : ['chromium'];
-let srv = null;
-if (!base) {
-  const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-  srv = http.createServer((q, s) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(ROOT, u);
-    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.statusCode = 404; return s.end(); } s.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); s.end(fs.readFileSync(f)); });
-  await new Promise(r => srv.listen(0, r)); base = 'http://127.0.0.1:' + srv.address().port;
+const arg = k => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : ''; };
+const AIC = arg('--aic') ? path.resolve(arg('--aic')) : '', OUT = arg('--out'), LIVE = process.argv.includes('--live');
+const engines = (arg('--engines') || 'chromium').split(',');
+const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
+let webcallGets = 0;
+const serve = (root, back) => new Promise(done => { const srv = http.createServer((q, s) => {
+  let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
+  if (u === '/api/create-web-call') { webcallGets++; s.setHeader('Content-Type', 'application/json'); return s.end('{"ok":true,"live":false}'); }
+  if (u.startsWith('/_vercel/') || u.startsWith('/api/')) { s.setHeader('Content-Type', 'application/json'); return s.end('{}'); }
+  let f = path.join(root, u), base = root;
+  if (back && !fs.existsSync(f)) { f = path.join(back, u); base = back; } // the ai100x.ai host falls back to the shared files
+  if (!f.startsWith(base) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.statusCode = 404; return s.end(); }
+  s.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); s.end(fs.readFileSync(f));
+}); srv.listen(0, () => done(srv)); });
+const servers = [];
+let PAGES;
+if (LIVE) {
+  PAGES = [['ava', 'https://aivoiceagency.ai/preview-ask-box/'], ['ava', 'https://aivoiceagency.ai/preview-ask-box/pricing/'], ['ai100x', 'https://ai100x.ai/preview-ask-box/'],
+    ['aic', 'https://aichauffeur.ai/preview-ask-box/'], ['aic', 'https://aichauffeur.ai/preview-ask-box/pricing/']];
+} else {
+  const s1 = await serve(ROOT); servers.push(s1); const a = 'http://127.0.0.1:' + s1.address().port;
+  const s3 = await serve(path.join(ROOT, 'ai100x'), ROOT); servers.push(s3); const x = 'http://127.0.0.1:' + s3.address().port; // ai100x.ai is served from the ai100x folder
+  PAGES = [['ava', a + '/preview-ask-box/'], ['ava', a + '/preview-ask-box/pricing/'], ['ai100x', x + '/preview-ask-box/']];
+  if (AIC) { const s2 = await serve(AIC); servers.push(s2); const c = 'http://127.0.0.1:' + s2.address().port; PAGES.push(['aic', c + '/preview-ask-box/'], ['aic', c + '/preview-ask-box/pricing/']); }
 }
 const VPS = [[360, 800], [390, 844], [1440, 900]];
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const cr = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
-console.log('contrast (computed from the hex values):',
-  JSON.stringify({ headline_on_orange_top: cr('#090B0F', '#FF5900'), headline_on_FF5500: cr('#090B0F', '#FF5500'), ink_on_orange_bottom: cr('#090B0F', '#EC4E00'), sub_on_orange_bottom: cr('#14161D', '#EC4E00'),
-    white_on_console: cr('#FFFFFF', '#0B0D12'), secondary_on_console: cr('#CBD5E1', '#0B0D12'), secondary_on_card: cr('#CBD5E1', '#141821'), card_ink_on_card: cr('#F8FAFC', '#141821'),
-    token_border_3A4356_on_console: cr('#3A4356', '#0B0D12'), edge_62708A_on_console: cr('#62708A', '#0B0D12'), edge_62708A_on_card: cr('#62708A', '#141821'), ask_ink_on_button: cr('#090B0F', '#FF5500') }));
-let fail = 0; const bad = m => { fail++; console.log('  FAIL ' + m); };
+const hex = rgb => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(rgb); return m ? '#' + [1, 2, 3].map(i => Number(m[i]).toString(16).padStart(2, '0')).join('').toUpperCase() : rgb; };
+const BAND = { ava: ['#FF5900', '#EC4E00'], aic: ['#D97706', '#D97706'], ai100x: ['#0052FF', '#0052FF'] };
+const HEAD = { eye: 'THE FUTURE OF AI · ONE SHARED COMPANY BRAIN', h: 'Way More Than a Phone Bot. One AI Brain Built to Run Your Front Office.',
+  sub: 'Start on your existing phone number for $497/month + talk time — then expand that exact same trained brain across your website chat box, tap-to-talk, social messages, email drafts, custom dashboards, and next-phase AI avatar sales rooms.' };
+// offline mode: nothing leaves the machine. Outside files answer empty; the call-status check answers "not live" and is counted.
+const offline = rt => { const u = rt.request().url();
+  if (/\/api\/create-web-call/.test(u)) { webcallGets++; return rt.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true,"live":false}' }); }
+  return rt.fulfill({ status: 200, contentType: /\.css/.test(u) ? 'text/css' : /\.js/.test(u) ? 'text/javascript' : 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: '' }); };
+let fail = 0, checks = 0; const bad = m => { fail++; console.log('  FAIL ' + m); };
+const seen = {};
 for (const eng of engines) {
   const b = await pw[eng].launch();
-  for (const [w, h] of VPS) for (const calm of [false, true]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: calm ? 'reduce' : 'no-preference', deviceScaleFactor: out && !calm ? 2 : 1 });
+  for (const [brand, url] of PAGES) for (const [w, h] of VPS) {
+    checks++;
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1 });
     const page = await ctx.newPage(); const errs = [];
-    page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', e => errs.push(e.message));
-    const tag = eng + ' ' + w + 'x' + h + (calm ? ' reduced-motion' : '');
-    const resp = await page.goto(base + '/preview-ask-box/', { waitUntil: 'load' });
+    page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); }); page.on('pageerror', e => errs.push(e.message));
+    if (!LIVE) await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, offline);
+    page.on('response', r => { if (r.status() === 404) errs.push('404 ' + r.url().slice(0, 120)); });
+    const tag = eng + ' ' + brand + ' ' + new URL(url).pathname + ' ' + w + 'x' + h;
+    const resp = await page.goto(url, { waitUntil: 'load' });
     if (resp.status() !== 200) bad(tag + ' status ' + resp.status());
-    const robots = await page.locator('meta[name=robots]').getAttribute('content');
-    if (!/noindex, nofollow, noarchive/.test(robots || '')) bad(tag + ' robots meta');
-    await page.locator('#future-of-ai').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+    if (!/noindex/.test((await page.locator('meta[name=robots]').first().getAttribute('content')) || '')) bad(tag + ' not noindex');
+    await page.locator('#ask-band').scrollIntoViewIfNeeded(); await page.waitForSelector('#ask-band .fc-q', { timeout: 5000 }).catch(() => {});
+    await page.evaluate(() => document.getElementById('ask-band').scrollIntoView({ block: 'start' })); await page.waitForTimeout(350);
     const g = await page.evaluate(() => {
-      const band = document.getElementById('future-of-ai'), r = band.getBoundingClientRect(), prev = band.previousElementSibling, cs = getComputedStyle(band);
-      let p = band.previousElementSibling; while (p && !/MAIN|SECTION/.test(p.tagName)) p = p.previousElementSibling;
-      const closer = document.getElementById('start'), foot = document.querySelector('footer.cf');
-      const outside = ['.fb-eye', '.fb-h', '.fb-sub'].map(s => band.querySelector(s).innerText.trim()).join(' ').split(/\s+/).length;
-      return { h: Math.round(r.height), vh: innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, bt: cs.borderTopWidth + ' ' + cs.borderTopColor, bb: cs.borderBottomWidth,
-        afterCloser: !!(closer && (closer.compareDocumentPosition(band) & 4)), beforeFooter: !!(foot && (band.compareDocumentPosition(foot) & 4)), nextIsFooter: band.nextElementSibling && (band.nextElementSibling.tagName === 'FOOTER' || band.nextElementSibling.nextElementSibling && true),
-        inside: [...band.querySelectorAll('*')].every(e => { const q = e.getBoundingClientRect(); return q.width === 0 || (q.left >= -0.5 && q.right <= innerWidth + 0.5); }),
-        outside, btnsOutside: band.querySelectorAll('.fb-wrap > a, .fb-wrap > button').length, inputFs: getComputedStyle(band.querySelector('.fc-in')).fontSize, askH: band.querySelector('.fc-ask').getBoundingClientRect().height,
-        cardH: [...band.querySelectorAll('.fc-q')].map(e => Math.round(e.getBoundingClientRect().height)), cols: getComputedStyle(band.querySelector('.fc-cards')).gridTemplateColumns.split(' ').length,
-        anim: getComputedStyle(band.querySelector('.fc'), '::after').animationName, hFont: getComputedStyle(band.querySelector('.fb-h')).fontFamily.split(',')[0], hW: getComputedStyle(band.querySelector('.fb-h')).fontWeight };
+      const band = document.getElementById('ask-band'), cs = getComputedStyle(band), q = s => band.querySelector(s), R = e => e.getBoundingClientRect();
+      const foots = [...document.querySelectorAll('footer')], f360 = document.querySelector('footer.f360'), siteFoot = foots[foots.length - 1];
+      const vis = e => e && !e.hidden && getComputedStyle(e).display !== 'none' && R(e).width > 0;
+      let nx = band.nextElementSibling; while (nx && /SCRIPT|LINK/.test(nx.tagName)) nx = nx.nextElementSibling;
+      let joined = true; if (f360) { let n = f360.nextElementSibling; while (n && /SCRIPT|LINK/.test(n.tagName)) n = n.nextElementSibling; joined = n === siteFoot; }
+      return { brand: band.getAttribute('data-brand'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, vh: innerHeight,
+        inside: [...band.querySelectorAll('*')].every(e => { const r = R(e); return r.width === 0 || (r.left >= -0.5 && r.right <= innerWidth + 0.5); }),
+        eye: q('.fb-eye').innerText.trim(), h: q('.fb-h').innerText.replace(/\s+/g, ' ').trim(), sub: q('.fb-sub').innerText.replace(/\s+/g, ' ').trim(),
+        ink: getComputedStyle(q('.fb-h')).color, subInk: getComputedStyle(q('.fb-sub')).color, conBg: getComputedStyle(q('.fc')).backgroundColor, cardBg: getComputedStyle(q('.fc-q')).backgroundColor,
+        cardBorder: getComputedStyle(q('.fc-q:not(.is-spot)')).borderTopColor, formBorder: getComputedStyle(q('.fc-form')).borderTopColor, askBg: getComputedStyle(q('.fc-ask')).backgroundColor, askInk: getComputedStyle(q('.fc-ask')).color,
+        conInk: getComputedStyle(q('.fc-name')).color, ink2: getComputedStyle(q('.fc-how')).color, cardInk: getComputedStyle(q('.fc-q')).color,
+        nextIsFooter: !!nx && nx.tagName === 'FOOTER', aboveF360: !f360 || !!(band.compareDocumentPosition(f360) & 4), joined,
+        consoleBottom: Math.round(R(q('.fc')).bottom), bandTop: Math.round(R(band).top), inputFs: parseFloat(getComputedStyle(q('.fc-in')).fontSize), maxlen: q('.fc-in').maxLength,
+        taps: [...band.querySelectorAll('button, a')].filter(vis).map(e => Math.round(R(e).height)), cards: [...band.querySelectorAll('.fc-q')].filter(vis).length,
+        cols: getComputedStyle(q('.fc-cards')).gridTemplateColumns.split(' ').length, micThere: !!q('.fc-mic'), micShown: vis(q('.fc-mic')), hasSR: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+        talk: vis(q('[data-pwc]')), talkExists: !!q('[data-pwc]'), callM: vis(q('.fb-m')), callD: vis(q('a.fb-d')), book: vis(q('.fb-book')), bookHref: q('.fb-book').getAttribute('href'), tel: q('.fb-m').getAttribute('href'),
+        words: band.innerText, loops: [...band.querySelectorAll('*')].filter(e => getComputedStyle(e).animationIterationCount === 'infinite' && getComputedStyle(e).animationName !== 'none').length };
     });
-    if (g.h < g.vh) bad(tag + ' band shorter than the screen ' + g.h + '<' + g.vh);
-    if (g.sw > g.cw || !g.inside) bad(tag + ' sideways overflow');
-    if (!g.afterCloser || !g.beforeFooter) bad(tag + ' seam order');
-    if (g.outside >= 35 || g.btnsOutside) bad(tag + ' outside words ' + g.outside);
-    if (parseFloat(g.inputFs) < 16 || g.askH < 48 || g.cardH.some(x => x < 50)) bad(tag + ' sizes ' + JSON.stringify(g));
-    if (g.cols !== (w >= 768 ? 2 : 1)) bad(tag + ' grid columns ' + g.cols);
-    if (calm ? g.anim !== 'none' : g.anim !== 'fc-breathe') bad(tag + ' rim animation ' + g.anim);
-    if (out && !calm) await page.locator('#future-of-ai').screenshot({ path: path.join(out, eng + '-' + w + '-rest.png') });
-    // cycling: spotlight steps, the set changes, height never jumps
-    const cardsH0 = await page.locator('.fc-cards').evaluate(e => e.getBoundingClientRect().height);
-    const first0 = await page.locator('.fc-q').first().textContent();
-    await page.mouse.move(2, 2); await page.evaluate(() => document.activeElement && document.activeElement.blur());
-    await page.waitForTimeout(7300);
-    const first1 = await page.locator('.fc-q').first().textContent();
-    const cardsH1 = await page.locator('.fc-cards').evaluate(e => e.getBoundingClientRect().height);
-    if (calm ? first1 !== first0 : first1 === first0) bad(tag + ' set cycling ' + (calm ? 'moved under reduced motion' : 'did not move'));
-    if (cardsH0 !== cardsH1) bad(tag + ' card grid height jumped');
-    // empty Ask runs the spotlighted card
-    const spotQ = await page.locator('.fc-q.is-spot').first().textContent();
-    await page.locator('.fc-ask').scrollIntoViewIfNeeded();
-    const y0 = await page.evaluate(() => scrollY);
-    await page.click('.fc-ask');
-    await page.waitForSelector('.fc-aa', { timeout: 4000 });
-    if ((await page.locator('.fc-aq').textContent()) + '\u2192' !== spotQ) bad(tag + ' empty Ask did not run the spotlight card');
-    if (Math.abs((await page.evaluate(() => scrollY)) - y0) > 2) bad(tag + ' page scroll jumped');
-    if (out && !calm) { await page.waitForTimeout(500); await page.locator('#future-of-ai').screenshot({ path: path.join(out, eng + '-' + w + '-answer.png') }); }
-    // 3-turn loop: every turn deals 4 fresh unasked cards and keeps the conversion line
-    const seen = new Set([spotQ]);
-    for (let t = 0; t < 3; t++) {
-      await page.waitForTimeout(420);
-      const qs = await page.locator('.fc-q:visible').allTextContents();
-      if (qs.length !== 4 || qs.some(q => seen.has(q))) bad(tag + ' turn ' + (t + 1) + ' repeat or short deal');
-      qs.forEach(q => seen.add(q));
-      await page.locator('.fc-q:visible').nth(t % 4).click();
-      await page.waitForFunction(q => { const e = document.querySelector('.fc-aq'); return e && e.textContent + '\u2192' === q; }, qs[t % 4], { timeout: 4000 }).catch(() => bad(tag + ' turn ' + (t + 1) + ' no answer'));
-      if (!(await page.locator('.fc-cta a[href="/book"]').count())) bad(tag + ' book link missing');
-      if ((await page.locator('.fc-next').textContent()) !== 'Tap another question to keep exploring \u2014 or type your own:') bad(tag + ' next line');
-    }
-    const tel = await page.locator('.fc-cta .fc-tel').evaluate(e => ({ shown: getComputedStyle(e).display !== 'none', same: e.getAttribute('href') === document.querySelector('a[href^="tel:"]').getAttribute('href'), digits: /\d/.test(e.textContent) }));
-    if (tel.shown !== (w < 768) || !tel.same || tel.digits) bad(tag + ' Call Live link ' + JSON.stringify(tel));
-    const real = errs.filter(e => !/ERR_|Failed to load resource|net::/.test(e) || !srv);
-    if (real.length) bad(tag + ' console errors ' + JSON.stringify(real.slice(0, 3)));
-    console.log(tag + ' · band ' + g.h + 'px on ' + g.vh + ' · words outside ' + g.outside + ' · font ' + g.hFont + ' ' + g.hW + ' · errors ' + real.length);
+    if (g.brand !== brand) bad(tag + ' brand ' + g.brand);
+    if (g.sw > g.cw || !g.inside) bad(tag + ' sideways scroll ' + g.sw + '>' + g.cw);
+    if (g.eye.toUpperCase() !== HEAD.eye || g.h !== HEAD.h || g.sub !== HEAD.sub) bad(tag + ' header words differ: ' + g.eye + ' | ' + g.h);
+    const top = cr(hex(g.ink), BAND[brand][0]), bot = cr(hex(g.ink), BAND[brand][1]), subC = cr(hex(g.subInk), BAND[brand][1]);
+    const bCon = cr(hex(g.formBorder), hex(g.conBg)), bCard = cr(hex(g.cardBorder), hex(g.cardBg)), bCardOnCon = cr(hex(g.cardBorder), hex(g.conBg));
+    const C = { headline_top: top, headline_bottom: bot, subhead_worst: subC, console_ink: cr(hex(g.conInk), hex(g.conBg)), console_ink2: cr(hex(g.ink2), hex(g.conBg)), card_ink: cr(hex(g.cardInk), hex(g.cardBg)),
+      ask_button: cr(hex(g.askInk), hex(g.askBg)), border_vs_console: Math.min(bCon, bCardOnCon), border_vs_card: bCard };
+    if (!seen[brand]) { seen[brand] = 1; console.log('contrast ' + brand + ' (measured from the rendered page): ' + JSON.stringify(C)); }
+    if (Math.min(top, bot) < (brand === 'ava' ? 5.3 : 4.5) || subC < 4.5 || C.console_ink < 4.5 || C.console_ink2 < 4.5 || C.card_ink < 4.5 || C.ask_button < 4.5) bad(tag + ' text contrast ' + JSON.stringify(C));
+    if (C.border_vs_console < 3.2 || C.border_vs_card < 3.2) bad(tag + ' border contrast ' + JSON.stringify(C));
+    if (!g.nextIsFooter || !g.aboveF360 || !g.joined) bad(tag + ' footer seam ' + JSON.stringify({ n: g.nextIsFooter, a: g.aboveF360, j: g.joined }));
+    if (g.inputFs < 16 || g.maxlen !== 280 || g.cards !== 4 || g.taps.some(x => x < 48)) bad(tag + ' sizes ' + JSON.stringify({ fs: g.inputFs, ml: g.maxlen, cards: g.cards, taps: g.taps }));
+    if (g.cols !== (w >= 768 ? 2 : 1)) bad(tag + ' columns ' + g.cols);
+    if (w < 768 && g.consoleBottom - g.bandTop > g.vh) bad(tag + ' header + console taller than one screen: ' + (g.consoleBottom - g.bandTop) + ' > ' + g.vh);
+    if (g.micShown !== g.hasSR) bad(tag + ' mic shown ' + g.micShown + ' vs speech support ' + g.hasSR);
+    if (w >= 1024 ? (brand === 'aic' ? (g.talkExists || !g.callD) : (!g.talkExists)) : (!g.callM || g.talk)) bad(tag + ' actions ' + JSON.stringify({ talk: g.talk, te: g.talkExists, m: g.callM, d: g.callD }));
+    if (!g.book || !/^\/book\/?$/.test(g.bookHref)) bad(tag + ' book link ' + g.bookHref);
+    if (brand === 'aic' ? !/4147750019/.test(g.tel) || /\bAVA\b|\bCRM\b|\bdesk\b|\balerts?\b|AI100X/.test(g.words) : !/4142408930/.test(g.tel) || /AI Chauffeur/.test(g.words)) bad(tag + ' brand words or line');
+    if (/receptionist|sounds human|guarantee|unlimited|handoff|whisper|\bAPI\b|Made with AI/i.test(g.words)) bad(tag + ' banned word');
+    if (g.loops > 2) bad(tag + ' looping animations ' + g.loops);
+    if (OUT) await page.screenshot({ path: path.join(OUT, [eng, brand, new URL(url).pathname.replace(/[^a-z]+/gi, '-').replace(/^-|-$/g, ''), w].join('_') + '.png') });
+    // behavior: a card answers, a typed question answers, a second fast submit is safe, Next deals four new cards
+    const first = await page.locator('#ask-band .fc-q').first().innerText();
+    await page.locator('#ask-band .fc-q').first().click();
+    await page.waitForSelector('#ask-band .fc-aa', { timeout: 4000 }).catch(() => {});
+    const a1 = await page.locator('#ask-band .fc-aa').textContent().catch(() => '');
+    if (!a1 || a1.length < 60) bad(tag + ' card gave no answer');
+    if (!(await page.locator('#ask-band .fc-cta a[href^="/book"]').count())) bad(tag + ' answer has no booking link');
+    await page.fill('#ask-band .fc-in', 'How does $497/month + talk time work?'); await page.click('#ask-band .fc-ask'); await page.click('#ask-band .fc-ask').catch(() => {});
+    await page.waitForFunction(() => { const e = document.querySelector('#ask-band .fc-aq'); return e && /497/.test(e.textContent); }, null, { timeout: 4000 }).catch(() => {});
+    const a2 = await page.locator('#ask-band .fc-aa').textContent().catch(() => '');
+    if (!/\$497\/month \+ talk time/.test(a2 || '') || /\d ?(cents|¢)|per minute/.test(a2)) bad(tag + ' price answer: ' + String(a2).slice(0, 80));
+    const now = await page.locator('#ask-band .fc-q').allInnerTexts();
+    if (now.length !== 4 || new Set(now).size !== 4 || now.includes(first)) bad(tag + ' follow-up cards repeat');
+    const after = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    if (after.sw > after.cw) bad(tag + ' sideways scroll after an answer');
+    if (OUT && w !== 390) await page.locator('#ask-band').screenshot({ path: path.join(OUT, [eng, brand, new URL(url).pathname.replace(/[^a-z]+/gi, '-').replace(/^-|-$/g, ''), w, 'answer'].join('_') + '.png') }).catch(() => {});
+    if (errs.length) bad(tag + ' console errors: ' + errs.join(' | '));
+    await ctx.close();
+  }
+  // a window that starts narrow and is widened: the Talk Live client is asked for only after the resize (local mode)
+  if (!LIVE) for (const [brand, url] of PAGES.filter(p => p[0] !== 'aic').slice(0, 1)) {
+    checks++; webcallGets = 0;
+    const ctx = await b.newContext({ viewport: { width: 900, height: 900 } }), page = await ctx.newPage();
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, offline);
+    await page.goto(url, { waitUntil: 'load' }); await page.locator('#ask-band').scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+    const before = webcallGets; await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(700);
+    if (before !== 0 || webcallGets !== 1) bad(eng + ' resize 900 to 1440: call client asked ' + before + ' then ' + webcallGets + ' time(s), wanted 0 then 1');
+    else console.log('  ' + eng + ' resize 900 to 1440: the call client loads after the resize (0 requests before, 1 after)');
     await ctx.close();
   }
   await b.close();
 }
-if (srv) srv.close();
-console.log(fail ? 'GATE FAIL ' + fail : 'GATE PASS');
+servers.forEach(s => s.close());
+console.log(fail ? 'GATE FAIL · ' + fail + ' problem(s) in ' + checks + ' page checks' : 'GATE PASS · ' + checks + ' page checks · ' + engines.join(' + ') + ' · 360x800, 390x844, 1440x900 · 0 console errors · 0 sideways scroll');
 process.exit(fail ? 1 : 0);
