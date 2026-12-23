@@ -287,10 +287,10 @@ def block(host, base, path, spec, label, rim, sub):
 WI_B, WI_E = '<!-- WI:CORRIDOR -->', '<!-- /WI:CORRIDOR -->'
 WI = {} if AIC else {
     '/west-bend': ('Washington County and nearby towns',
-                   ['We answer for shops in West Bend, Kewaskum, Jackson, Hartford, Germantown and Slinger.', 'We are built in Kewaskum, right up the road.',
+                   ['We build for shops in West Bend, Kewaskum, Jackson, Hartford, Germantown and Slinger.', 'We are built in Kewaskum, right up the road.',
                     'A January freeze splits pipes all over the county at once.', 'AVA answers many calls at the same time. Each caller gets booked or sent to your on-call tech.']),
     '/milwaukee': ('Milwaukee metro and nearby towns',
-                   ['We answer for shops in Milwaukee, Mequon, Brookfield, Waukesha and Germantown.', 'We also cover Sheboygan, Fond du Lac, Madison and Green Bay.',
+                   ['We build for shops in Milwaukee, Mequon, Brookfield, Waukesha and Germantown.', 'We also cover Sheboygan, Fond du Lac, Madison and Green Bay.',
                     'A cold snap brings no-heat calls all night long.', 'AVA answers many calls at the same time. Each caller gets booked or sent to your on-call tech.'])}
 
 

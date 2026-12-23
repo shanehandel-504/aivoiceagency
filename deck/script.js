@@ -199,7 +199,7 @@
       ctx.clearRect(0, 0, w, h);
       amp += (ampTarget - amp) * 0.10;
       var mid = h * 0.5;
-      var color = dropped ? '255,84,112' : '0,212,255';
+      var color = dropped ? '22,163,74' : '0,212,255';
       for (var i = 0; i < waves.length; i++) {
         var wv = waves[i];
         ctx.beginPath();
@@ -228,23 +228,24 @@
     function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
 
     function drop() {
-      dropped = true; ampTarget = 0;
-      stage.classList.add('dropped');
-      label.textContent = 'CALL DROPPED';
+      dropped = true; ampTarget = 1.25;
+      stage.classList.add('answered');
+      label.textContent = 'AVA ANSWERED';
       hintEl.textContent = '';
-      if (reduceMotion) { amp = 0; draw(); }
+      if (reduceMotion) { amp = 1.25; draw(); }
     }
     function restore() {
       dropped = false; ampTarget = 1;
-      stage.classList.remove('dropped');
+      stage.classList.remove('answered');
       label.textContent = 'INCOMING CALL';
-      hintEl.textContent = 'click to restore';
+      hintEl.textContent = 'tap to answer the call';
       if (reduceMotion) { amp = 1; draw(); }
     }
     stage.addEventListener('click', function () { dropped ? restore() : drop(); });
 
     enter[0] = start;
     leave[0] = stop;
+    start(); // the picture is on screen first, so it draws right away
     window.addEventListener('resize', function () { if (current === 0) size(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && current === 0) start(); });
   })();
@@ -441,8 +442,8 @@
       if (!roiStatus) return;
       clearTimeout(statusTimer);
       statusTimer = setTimeout(function () {
-        roiStatus.textContent = 'Calls missed per month ' + fInt(mc) + '. Lost monthly revenue ' + fUSD(lm) +
-          '. Lost annual revenue ' + fUSD(la) + '. Lost over three years ' + fUSD(l3) + '.';
+        roiStatus.textContent = 'Calls AVA can answer per month ' + fInt(mc) + '. You could book per month ' + fUSD(lm) +
+          '. You could book per year ' + fUSD(la) + '. You could book over three years ' + fUSD(l3) + '.';
       }, 450);
     }
     function compute() {

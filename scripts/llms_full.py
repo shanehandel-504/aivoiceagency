@@ -240,6 +240,7 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 
 Pages on ai100x.ai:
 - https://ai100x.ai/ (home: AI phone agents, pricing, dashboards)
+- https://ai100x.ai/future-of-ai/ (interactive demo: type one sentence, watch the order build, then say yes; example accounts, $0.00 charged)
 - https://ai100x.ai/5-second-lead-callback/ (5-second lead callback timeline and Ad-Leak Calculator)
 - https://ai100x.ai/google-lsa-missed-call-ranking-fix/ (Google Local Services Ads missed calls: answer-rate check and overflow)
 - https://ai100x.ai/facebook-lead-ads-instant-callback/ (Facebook and Instagram lead-form contact-rate calculator)
@@ -247,6 +248,7 @@ Pages on ai100x.ai:
 """
 # The ai100x.ai pages below the homepage, in sitemap order (Dec 13 2026).
 X_PAGES = [
+    ("/future-of-ai/", "ai100x/future-of-ai/index.html"),
     ("/5-second-lead-callback/", "ai100x/5-second-lead-callback/index.html"),
     ("/google-lsa-missed-call-ranking-fix/", "ai100x/google-lsa-missed-call-ranking-fix/index.html"),
     ("/facebook-lead-ads-instant-callback/", "ai100x/facebook-lead-ads-instant-callback/index.html"),

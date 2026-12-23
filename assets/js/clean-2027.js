@@ -167,7 +167,7 @@
       var w = !!wide && MP4.test(media(s.mp4Wide)), mp4 = media(w ? s.mp4Wide : s.mp4); if (!MP4.test(mp4)) mp4 = '';
       if (!mp4 && !preview) return null;
       return { key: key, live: live, wide: w, mp4: mp4, poster: media(w ? s.posterWide : s.poster), vtt: (w && media(s.vttWide)) || media(s.vtt),
-        title: plain(s.title) || 'Your Next Step', note: plain(s.note) || 'Made with AI.', burned: s.captions === 'in-picture' };
+        title: plain(s.title) || 'Your Next Step', note: plain(s.note) || '', burned: s.captions === 'in-picture' };
     };
 
     return { BR: BR, LT: LT, plain: plain, bad: bad, dot: dot, clip: clip, title: title, points: points, facts: facts, plan: plan, film: film, mmss: mmss, ownUrl: ownUrl, V: 'box024a' };

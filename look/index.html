@@ -146,7 +146,7 @@ details.more{margin-top:12px;border-top:1.5px solid #DCDCD5}details.more>summary
         if(OK.test(cc||'')){var t=el('track');t.kind='captions';t.srclang='en';t.label='English';t.src=cc;t.default=s.captions!=='in-picture';v.appendChild(t)}
         v.src=src;f.appendChild(v);
       }else f.appendChild(el('p','','Film slot ready.'));
-      f.appendChild(el('small','',s.note||'Made with AI.'));box.appendChild(f);
+      f.appendChild(el('small','',s.note||''));box.appendChild(f);
     });
     box.scrollIntoView();
   }).catch(function(){box.appendChild(el('p','','The film list did not load. Pull down to try again.'))});

@@ -25,7 +25,7 @@
        "sha256": { "m4a": "…", "mp3": "…" },              checked when given
        "duration_s": 73.1 } ] }                 optional: must match the file within 1 second
    Films:  { "films": { "ava_booked": { "mp4": "x.mp4", "vtt": "x.vtt", "poster": "x.jpg",
-       "mp4Wide": "", "vttWide": "", "posterWide": "", "title": "", "description": "", "note": "Made with AI.",
+       "mp4Wide": "", "vttWide": "", "posterWide": "", "title": "", "description": "", "note": "",
        "sha256": { "mp4": "…" }, "duration": "PT30S", "uploadDate": "2026-12-22", "captions": "" }, … } }
      A film plays only for its own case. If one film really fits both, fill <brand>_unbooked and add "both": true.
      Slot keys: ava_booked · ava_unbooked · aic_booked · aic_unbooked · ai100x_booked · ai100x_unbooked. They may also sit at the top of the file.
@@ -189,7 +189,7 @@ export function main(argv) {
     for (const [key, s] of films) {
       if (!s.mp4) { if (s.mp4Wide) no('film ' + key + ': a wide film needs the phone film too'); continue; } const name = 'film ' + key, set = {}, S = s.sha256 || {}, b0 = bad.length, F = Object.fromEntries(KEYS.map(k => [k, s[k] ? at(s[k]) : ''])), old = E0[key] || {}, both = s.both ?? old.both;
       // What the page would show or do with this entry, read against the slot as it was before this run.
-      if (twice(name, Object.values(F), { both: both === true, title: text(s.title || old.title), description: text(s.description || old.description), note: text(s.note || 'Made with AI.'), captions: String(s.captions || old.captions || ''), sha256: sums(S, F) })) continue;
+      if (twice(name, Object.values(F), { both: both === true, title: text(s.title || old.title), description: text(s.description || old.description), note: text(s.note || ''), captions: String(s.captions || old.captions || ''), sha256: sums(S, F) })) continue;
       for (const k of KEYS) {
         set[k] = ''; if (!s[k]) continue; const f = at(s[k]);
         if (!existsSync(f)) { no(name + ': ' + k + ' file not found'); continue; } const h = checkSha(name + ' ' + k, f, S[k]), ext = path.extname(f).toLowerCase();
@@ -200,7 +200,7 @@ export function main(argv) {
         const file = key + (/Wide$/.test(k) ? '-16x9' : '-9x16') + '-' + h.slice(0, 8) + ext; jobs.push([f, path.join(dir, file)]); set[k] = '/assets/video/closer/' + file;
       }
       words(name, [s.title, s.description, s.note].join(' ')); if (!s.vtt && s.captions !== 'in-picture') no(name + ': no captions'); if (s.mp4Wide && !s.vttWide && s.captions !== 'in-picture') no(name + ': no captions for the wide film');
-      const now = E[key] || {}; E[key] = { ...now, ...set, approved: false, title: s.title || now.title || '', description: s.description || now.description || '', note: s.note || 'Made with AI.', duration: s.duration || '', uploadDate: s.uploadDate || '', ...(s.captions ? { captions: s.captions } : {}), ...(typeof (s.both ?? now.both) === 'boolean' ? { both: s.both ?? now.both } : {}) }; n++;
+      const now = E[key] || {}; E[key] = { ...now, ...set, approved: false, title: s.title || now.title || '', description: s.description || now.description || '', note: s.note || '', duration: s.duration || '', uploadDate: s.uploadDate || '', ...(s.captions ? { captions: s.captions } : {}), ...(typeof (s.both ?? now.both) === 'boolean' ? { both: s.both ?? now.both } : {}) }; n++;
       say((bad.length > b0 ? 'NOT OK ' : 'ok     ') + name + ' · switched off · see it at ?video=preview' + (/_booked$/.test(key) ? '&booked=1' : ''));
     }
     if (n) edits.set(exp, JSON.stringify(E, null, 1) + '\n'); else if (!films.some(([k]) => seen.has('film ' + k))) say('NOTE  no closer slot is filled in this file. Slot keys: ' + SLOTS.join(', '));
