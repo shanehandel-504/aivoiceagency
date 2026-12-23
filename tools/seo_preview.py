@@ -226,7 +226,7 @@ AUDIO_JS = r"""<script>
 PLAY = '<span class="pb" aria-hidden="true"><svg class="i1" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i2" viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg></span>'
 
 
-def audio_band(slug, rows, head='Hear what your phone can sound like.', lede='Recorded calls. Made with AI · Scripted call examples. Press play.'):
+def audio_band(slug, rows, head='Hear what your phone can sound like.', lede='Recorded calls. Scripted call examples. Press play.'):
     items = ''.join(
         '<li><button type="button" class="call" aria-pressed="false" data-src="/audio/samples/v4/%s.m4a">%s<span><span class="n">%s</span><span class="d">%s</span></span><span class="tm"></span></button><div class="bar"><i></i></div></li>' % (f, PLAY, n, d)
         for f, n, d in rows)
@@ -484,7 +484,7 @@ def p2():
 </div>
 </div>
 """ % dict(book=BOOK)
-    body = audio_band('calc_hear', AUDIO_ROWS, lede='Recorded calls. Made with AI · Scripted call examples. Press play. This is how AVA picks up the calls your team cannot get to.')
+    body = audio_band('calc_hear', AUDIO_ROWS, lede='Recorded calls. Scripted call examples. Press play. This is how AVA picks up the calls your team cannot get to.')
     white = """
 <p class="eyebrow">How to read your result</p>
 <h2 class="mt">AVA backs up your team. It does not replace them.</h2>
