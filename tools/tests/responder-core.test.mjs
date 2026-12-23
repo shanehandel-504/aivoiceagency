@@ -457,6 +457,19 @@ test('W8 · our hours never get out, one end or both, and "what are your hours" 
   for (const b of C.BRANDS) for (const t of ['what are your hours', 'when are you open', 'are you guys open today', 'what time do you close', 'hours?', 'whats ur hours']) { const p = house(t, { brand: b }); assert.deepEqual([p.why, p.needs_shane], ['our-hours', false], t); assert.match(p.reply, /picks up day and night/); assert.match(p.reply, /booking page shows the open times/, p.reply); assert.equal(/\b(?:am|pm|central|noon)\b|\d:\d|\b1\b|\b7\b(?!\W)/i.test(p.reply.replace(/24\/7/g, '').replace(/https?:\S+/g, '')), false, p.reply); }
   assert.equal(kept('AVA answers 24/7, nights and weekends too.', { message_text: 'does it answer after hours?' }), true);
 });
+test('W8b · a price is never read as office hours, and a clock time still is (Dec 23 2026)', () => {
+  const price = ['Plans start at $497 a month plus talk time.', 'We start at $497 a month plus talk time.', 'We start at 497 a month plus talk time.', 'Our service is $497 a month plus talk time.', 'It starts at four hundred ninety seven a month plus talk time.',
+    'We start at $497.00 a month plus talk time.', 'We start at 497.00 a month plus talk time.', 'Our plans start at $497 per month plus talk time.', 'Plans start at $497 a month, plus talk time.', 'We built it for shops that miss 5 a day.'];
+  for (const b of C.BRANDS) for (const t of price) assert.deepEqual(C.houseSafe(t, b), { ok: true, why: '' }, b + ' ' + t);
+  const clock = ['We open at 9 a.', 'We start at 9a.', 'We open at 930am.', 'We open at 12.30pm.', 'We open at 1230 pm.', 'Our team starts at 9 a and ends at 5.', 'We are open till 9 p.', 'We start at 7 a on weekdays.', 'We open at 7 a.m.', 'Our office opens 7 a m.',
+    'We open at 9 a here.', 'Our line is open 8 a through 6 p.', 'Does 3 p work for you?', 'We close at 5.', 'We stop at 7:00.',
+    // a lone "a" before any word that is not a rate, a time glued to a comma or a period, and a list number before a time
+    'How about 9 a your time?', 'Does 9 a work for you?', 'We open 9 a EST.', 'Our team is in from 9 a each day.', 'We start at 9 a Mondays.', 'Our team is free 9 a onward.', 'How about tomorrow,9am?', 'How about Tuesday,9am or Wednesday,2pm?',
+    'Our office opens approx.9pm.', 'We open at 9,30am.', 'We open at 9.30 am.', 'Our team is in at 9p.Call us then.', 'Our team is in at 9a.We are ready.', 'Option 1.1 pm is when we open.', 'Option 2,930 pm is when our lines open.'];
+  for (const b of C.BRANDS) for (const t of clock) assert.equal(C.houseSafe(t, b).why, 'hours', b + ' ' + t);
+  // a customer who names an hour and a draft that only says yes: still refused
+  for (const ask of ['So you open at 9 a your time, right?', 'Are you open tomorrow,9am?', 'so your office opens at 9 a each day right?']) assert.equal(V('Yes, that is right.', { message_text: ask }).ok, false, ask);
+});
 test('W9 · a fleet of five or more is seen on a form, in an answer to our own question, and beside every kind of noun', () => {
   const big = ['Fleet size: 25', 'we miss late night airport calls\nFleet size: 25', 'Number of vehicles: 12', 'Trucks: 18', 'How many locations do you have?: 8', 'our fleet is 18', 'fleet size 18', '8 clinics', 'six restaurants', '9 salons', '5 hotels', '22 motorcoaches', '30 semis', '15 technicians', '50 employees', 'we have 12 insurance agents'];
   for (const t of big) { assert.ok(C.hotOf(t), 'missed ' + t); const p = law(say(t, HOUSE_OFF, { brand: 'aic' }), t); assert.deepEqual([p.hot, p.needs_shane], [true, true], t); assert.equal(/How many cars are in your fleet|How many locations/i.test(p.reply), false, t + ' ' + p.reply); }
