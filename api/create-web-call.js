@@ -68,6 +68,9 @@ async function handler(req, res) {
   if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) return send(res, 400, { ok: false, error: 'bad_slug' });
   const brand = body.brand === 'aic' || /aichauffeur/.test(origin) ? 'aic' : (body.brand === 'ai100x' || /ai100x/.test(origin) ? 'ai100x' : 'ava');
 
+  // The Ask band's browser call stays held on AI Chauffeur. Held here on the server, before anything is passed on.
+  if (band && brand === 'aic') return send(res, 403, { ok: false, error: 'held' });
+
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (band ? !allowed(ip, bandHits, 2) : !allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });
   if (!/^https:\/\//.test(url)) return send(res, 503, { ok: false, error: 'off' });
