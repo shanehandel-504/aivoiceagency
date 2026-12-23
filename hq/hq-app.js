@@ -5,7 +5,7 @@
    read live from the command board, so both screens always match. Nothing here sends, posts or spends. */
 (function () {
   "use strict";
-  var API = "/api/hq", KEY = "avahq.t", PIN_LEN = 6;
+  var API = "/api/hq", KEY = "avahq.t", CODE_MAX = 12;   /* the most digits the keypad holds. Any length up to that works; the Unlock key sends it */
   var CFG = null, current = "", done = {}, boardP = null, pulseTimer = 0, sound = false;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -71,15 +71,17 @@
   /* ---------- lock ---------- */
   var code = "", busy = false;
   function dots() {
-    var d = $("dots").children, i;
-    for (i = 0; i < d.length; i++) d[i].className = i < code.length ? "on" : "";
-    $("dots").setAttribute("aria-label", code.length + " of " + PIN_LEN + " digits entered");
+    var d = $("dots");
+    while (d.children.length > code.length) d.removeChild(d.lastChild);
+    while (d.children.length < code.length) d.appendChild(h("i", { class: "on" }));
+    d.setAttribute("aria-label", code.length + (code.length === 1 ? " digit entered" : " digits entered"));
+    $("pad-go").disabled = !code.length;
   }
   function lockMsg(t) { $("lock-msg").textContent = t || ""; }
   function tryUnlock(pass) {
     if (busy || !pass) return;
     busy = true; lockMsg(""); $("lock-sub").textContent = "Checking…";
-    api("unlock", { passcode: pass, remember: $("remember").checked }).then(function (x) {
+    api("unlock", { passcode: pass, remember: $("remember").checked, link: /^#in=/.test(location.hash) ? location.hash.slice(4) : undefined }).then(function (x) {
       busy = false; $("lock-sub").textContent = "Enter your passcode";
       if (x.status === 200 && x.j.ok && x.j.token) { setTok(x.j.token, $("remember").checked); code = ""; dots(); $("longcode").value = ""; start(x.j.config); return; }
       code = ""; dots(); $("longcode").value = "";
@@ -90,27 +92,33 @@
   function press(k) {
     if (busy) return;
     if (k === "del") code = code.slice(0, -1);
-    else if (code.length < PIN_LEN) code += k;
+    else if (code.length < CODE_MAX) code += k;
     lockMsg(""); dots();
-    if (code.length === PIN_LEN) tryUnlock(code);
   }
+  function keypad(on) { ["pad", "pad-go", "dots"].forEach(function (x) { $(x).hidden = !on; }); $("longform").hidden = on; }
   function showLock() {
     $("app").hidden = true; $("lock").hidden = false; document.title = "AVA HQ";
   }
   function initLock() {
-    $("pad").addEventListener("click", function (e) { var b = e.target.closest("button[data-k]"); if (b) press(b.getAttribute("data-k")); });
-    $("pad-long").addEventListener("click", function () { $("pad").hidden = true; $("dots").hidden = true; $("longform").hidden = false; $("longcode").focus(); });
-    $("pad-back").addEventListener("click", function () { $("pad").hidden = false; $("dots").hidden = false; $("longform").hidden = true; });
+    /* A saved older page has no Unlock key. Make one, so the app still opens on a weak signal. */
+    if (!$("pad-go")) $("pad").parentNode.insertBefore(h("button", { type: "button", class: "btn btn-pri pad-go", id: "pad-go", text: "Unlock" }), $("pad").nextSibling);
+    dots();
+    $("pad").addEventListener("click", function (e) { var b = e.target.closest("button[data-k]"); if (!b) return; press(b.getAttribute("data-k")); if (e.detail) b.blur(); });   /* after a mouse click, Enter means Unlock, not the same key again */
+    $("pad-long").addEventListener("click", function () { keypad(false); $("longcode").focus(); });
+    $("pad-go").addEventListener("click", function () { tryUnlock(code); });
+    $("pad-back").addEventListener("click", function () { keypad(true); });
     $("longform").addEventListener("submit", function (e) { e.preventDefault(); tryUnlock($("longcode").value); });
     document.addEventListener("keydown", function (e) {
       if ($("lock").hidden || !$("longform").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("del");
+      else if (e.key === "Enter" && code && !(e.target.closest && e.target.closest("button,a,input:not(#remember)"))) tryUnlock(code);
     });
   }
   function lockNow() {
     clearTok(); stopPulse(); inboxOn = false; stopInbox(); pauseAll(); if (window.SOW) window.SOW.clear();
     ["pulse", "inbox", "videos", "calls", "builder", "closer"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
-    CFG = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg("");
+    CFG = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg(""); signLink = guardLast = null; clearInterval(guardTimer); if ($("guard")) $("guard").hidden = true;
+    keypad(true);
     showLock();
   }
 
@@ -130,7 +138,7 @@
     pauseAll();
     if (name === "closer" && done.closer && RENDER.closerWake) RENDER.closerWake();   /* a fresh read of the deals on every open */
     if (!done[name]) { done[name] = true; RENDER[name]($("v-" + name)); }
-    if (name === "pulse") startPulse(); else stopPulse();
+    if (name === "pulse") { startPulse(); if (inboxOn) guard(); } else stopPulse();
     if (name === "inbox" && inboxTimer) loadInbox();   /* a fresh read on open; the 30-second Inbox poll below runs on every tab */
     if (name === "videos" && RENDER.videosWake) RENDER.videosWake();
   }
@@ -138,8 +146,37 @@
     CFG = config || {};
     $("lock").hidden = true; $("app").hidden = false;
     show((location.hash || "").replace("#", "") || "pulse");
-    inboxOn = true; startInbox();
+    inboxOn = true; startInbox(); guard(); clearInterval(guardTimer); guardTimer = setInterval(guard, 60000);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/hq/sw.js", { scope: "/hq/" }).catch(function () {});
+  }
+  /* Wrong tries on the sign-in, shown only when there are many. While strangers are held off, a phone or computer you never used here
+     waits too. A device that is already in can make a sign-in link for it. The link works for ten minutes and still needs the passcode. */
+  var signLink = null, guardSaw = "", guardLast = null, guardTimer = 0;
+  function guard() {   /* once a minute on every tab while the app is open. A read that fails leaves the banner as it was */
+    if (!CFG || document.hidden) return;
+    api("sign-in-tries").then(function (x) { if (CFG && x.status === 200 && x.j.ok) guardLast = x.j; guardPaint(); }, function () { guardPaint(); });
+  }
+  function guardPaint() {
+    var g = $("guard"), j = guardLast; if (!g || !CFG) return;   /* a saved older page has no banner */
+    if (!j || !(j.paused || j.day >= 10)) { g.hidden = true; return; }
+    var link = signLink && signLink.until > Date.now() ? signLink.url : "", saw = link || (j.paused ? "paused" : "many");
+    var words = link ? "Open this link on the new device in the next 10 minutes. Then type your passcode there."
+      : (j.day ? j.day + " wrong passcode " + (j.day === 1 ? "try" : "tries") + " in the last day. " : "Many wrong passcode tries this week. ") + (j.paused ? "New devices are paused. This one still works." : "This device still works.");
+    if (g.hidden || saw !== guardSaw) {   /* otherwise only the words change, so a button never moves under a finger */
+      guardSaw = saw; g.textContent = ""; g.hidden = false; g.appendChild(h("p", {}));
+      if (link && navigator.share) g.appendChild(h("button", { type: "button", class: "btn btn-pri", text: "Share link", onclick: function () { navigator.share({ title: "AVA HQ", url: link }).catch(function () {}); } }));
+      if (link) g.appendChild(copyBtn("Copy link", link)); else if (j.paused) g.appendChild(h("button", { type: "button", class: "btn", text: "Let a new device in", onclick: makeSignLink }));
+    }
+    if (g.firstChild.textContent !== words) g.firstChild.textContent = words;
+  }
+  function makeSignLink() {
+    var b = this; b.disabled = true;
+    api("sign-in-tries", { link: true }).then(function (y) {
+      b.disabled = false; if (!CFG) return;
+      if (!y.j.ok) return toast(y.j.reason === "enough" ? "That is five links today. Try again tomorrow." : "That did not work. Try again.");
+      signLink = { url: location.origin + "/hq/#in=" + y.j.link, until: Date.now() + 600000 }; guardPaint();
+      setTimeout(function () { guardPaint(); guard(); }, 600500);   /* the link has run out: offer a new one */
+    }).catch(function () { b.disabled = false; toast("No connection. Try again."); });
   }
   function pauseAll() {
     Array.prototype.forEach.call(document.querySelectorAll("#views video, #views audio"), function (m) { try { m.pause(); } catch (e) {} });
@@ -410,6 +447,7 @@
   }
   function startInbox() { stopInbox(); if (!inboxOn || document.hidden) return; loadInbox(); inboxTimer = setInterval(loadInbox, 30000); }
   document.addEventListener("visibilitychange", startInbox);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && inboxOn) guard(); });
   window.addEventListener("pagehide", ibHoldAll);
   /* Leaving the Inbox tab stops a running countdown, and a card sent on this visit goes to Reviewed the next time you open it. */
   new MutationObserver(function () { if ($("v-inbox").hidden) { ibHoldAll(); ibPin = {}; } }).observe($("v-inbox"), { attributes: true, attributeFilter: ["hidden"] });
@@ -971,7 +1009,7 @@
   /* ---------- Warm deals (Closer deals v1, Dec 21 2026) ----------
      Everything on the cards comes from the server after the passcode and lives only on this screen. Read again on every open and
      on every return to the app. Plain text only: copy, or a mailto: link. Nothing here sends. */
-  function clock() { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function timeNow() { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
   function dealsCard() {
     var demo = false, paints = [], asked = 0, last = "", at = "", list = h("div", { class: "grid cols" }, [h("p", { class: "skel", text: "Loading…" })]);
     var held = h("button", { type: "button", "aria-pressed": "true", text: "Demo line held" }), inn = h("button", { type: "button", "aria-pressed": "false", text: "Demo line in" });
@@ -1019,7 +1057,7 @@
       api("closer-deals").then(function (x) {
         if (n !== asked) return;
         if (x.status !== 200 || !x.j.ok) return miss(x.status === 401 ? "Lock, then enter your passcode again to see the deals." : (x.j.msg || "The deals did not load. Try again."));
-        at = clock(); stamp.textContent = "Checked " + at + ".";
+        at = timeNow(); stamp.textContent = "Checked " + at + ".";
         var now = JSON.stringify(x.j); if (now === last) return;
         last = now; paints = []; list.textContent = "";
         if (x.j.title) box.querySelector("h2").textContent = x.j.title;
@@ -1061,7 +1099,7 @@
         if (x.j.floors) opt.floors = x.j.floors;
         if (!words || (w !== words && !keep)) { form.textContent = ""; window.SOW.mount(form, x.j.sow, opt); words = w; }
         else if (first) first.dispatchEvent(new Event("input"));   /* same words: the form re-checks the typed rate against the fresh floors */
-        if (s) { if (now !== seen) { draw(s); seen = now; } at = clock(); stamp.textContent = "Refreshed " + at + "."; }
+        if (s) { if (now !== seen) { draw(s); seen = now; } at = timeNow(); stamp.textContent = "Refreshed " + at + "."; }
         else if (seen) old("The status did not load.");
         else { stamp.textContent = ""; cash.textContent = ""; cash.appendChild(h("div", { class: "card" }, [h("p", { text: "The cashier status did not load. The Scope of Work below still works." })])); }
         if (keep) stamp.textContent += " The Scope of Work has new words. Tap Clear in the form, then Refresh status.";

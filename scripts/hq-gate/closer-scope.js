@@ -50,7 +50,7 @@ async function signedOut(base) {
     const mob = name !== '1440', ctx = await b.newContext({ viewport: vp, hasTouch: mob, isMobile: mob, permissions: ['clipboard-read', 'clipboard-write'] });
     await ctx.addInitScript(() => { window.__prints = 0; window.print = () => { window.__prints++; }; });
     ctx.setDefaultTimeout(8000); const p = await ctx.newPage(), errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-    const unlock = async () => { for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); };
+    const unlock = async () => { for (const d of '246810') await p.locator(`#pad [data-k="${d}"]`).click(); await p.locator('#pad-go').click(); };
     await p.goto(BASE + '/hq/#closer', { waitUntil: 'networkidle' });
     ok(name + ' nothing drawn while locked', await p.evaluate(() => !document.getElementById('v-closer').children.length && !/Scope of Work v3|Gate cashier/.test(document.body.innerHTML)));
     await unlock(); await p.waitForSelector('#cashier .cs-top'); await p.waitForTimeout(400);
