@@ -1,0 +1,26 @@
+/* continuity-drawer.css · the after-call follow-up question drawer (Dec 22 2026). Three identical copies.
+   It reads the band's own tokens (--ink, --quiet, --edge, --card, --tuck, --go, --focus), so it takes each site's
+   palette with no color of its own. 2px outlines, no shadow, nothing loops. */
+.tm-pills[data-cq-pill]{margin-top:14px}
+.tm-pills[data-cq-pill][hidden]{display:none}
+.cq>*+*{margin-top:12px}
+.cq .cq-hi{margin:0;padding:12px 14px;border:2px solid var(--edge);border-radius:18px 18px 18px 6px;background:var(--tuck);color:var(--ink);font-weight:700;font-size:17px;line-height:1.35}
+.cq .cq-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0}
+.cq .cq-in{min-width:0;width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;line-height:1.2}
+.cq .cq-in::placeholder{color:var(--quiet);opacity:1}
+.cq .cq-mic{width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--edge);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.cq .cq-mic[hidden]{display:none}
+.cq .cq-mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cq .cq-mic[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.cq .cq-send{min-height:52px;padding:10px 20px;cursor:pointer}
+.cq .cq-send[aria-busy=true]{opacity:1;cursor:progress}
+.cq .cq-chips{display:grid;gap:8px}
+.cq .cq-chip{min-height:48px;padding:10px 14px;border:2px solid var(--edge);border-radius:14px;background:var(--tuck);color:var(--ink);font:inherit;font-weight:700;font-size:16px;line-height:1.3;text-align:left;cursor:pointer}
+.cq .cq-chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.cq .cq-ans{border-top:2px solid var(--edge);padding-top:12px}
+.cq .cq-ans[hidden]{display:none}
+.cq .cq-aq{margin:0;color:var(--quiet);font-weight:700;font-size:15px}
+.cq .cq-aa{margin:6px 0 0;color:var(--ink);font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+.cq .cq-in:focus-visible,.cq .cq-mic:focus-visible,.cq .cq-chip:focus-visible,.cq .cq-send:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+@media (min-width:768px){.cq .cq-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:479px){.cq .cq-row{grid-template-columns:auto minmax(0,1fr)}.cq .cq-in{grid-column:1/-1}}

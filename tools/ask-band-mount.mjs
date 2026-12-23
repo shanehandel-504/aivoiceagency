@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ask-band-mount.mjs · puts the white Ask band right above the footer on every public content page. Dec 22 2026.
+// ask-band-mount.mjs · puts the "Future of AI" Ask console right above the footer on every public content page. Dec 22 2026.
 // Same file in the aivoiceagency and aichauffeur repos. Safe to run twice: a page that has the band is left alone,
 // or refreshed in place with --refresh. It writes one marked block and nothing else.
 //
@@ -15,7 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const V = '1';
+const DATA = path.join(ROOT, 'assets/ask-band/future-data.js');
+const V = '2-' + ((fs.existsSync(DATA) && /"v":"([a-f0-9]+)"/.exec(fs.readFileSync(DATA, 'utf8')) || [])[1] || '0');
 const args = process.argv.slice(2);
 const has = f => args.includes(f);
 const val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : ''; };
@@ -24,9 +25,11 @@ const isAic = fs.existsSync(path.join(ROOT, 'tools', 'stamp_chauffeur.py'));
 
 const START = '<!-- ask-band:start -->', END = '<!-- ask-band:end -->';
 const block = (brand, local) => START +
-  `<section class="askband" id="ask-band" data-ask-band data-brand="${brand}"${local ? ' data-local="1"' : ''}></section>` +
-  `<link rel="stylesheet" href="/assets/ask-band/ask-band.css?v=${V}">` +
-  `<script src="/assets/ask-band/ask-band.js?v=${V}" defer></script>` + END + '\n';
+  `<link rel="stylesheet" href="/assets/ask-band/future-console.css?v=${V}">` +
+  `<section class="askband future-band" id="ask-band" data-future-band data-brand="${brand}"${local ? ' data-local="1"' : ''}></section>` +
+  `<script src="/assets/ask-band/future-data.js?v=${V}" defer></script>` +
+  `<script src="/assets/ask-band/future-match.js?v=${V}" defer></script>` +
+  `<script src="/assets/ask-band/future-console.js?v=${V}" defer></script>` + END + '\n';
 const RE_BLOCK = /<!-- ask-band:start -->[\s\S]*?<!-- ask-band:end -->\n?/;
 
 // Never mounted: booking, legal, private, personal and staging paths. First path segment, per site.
@@ -36,8 +39,8 @@ const SKIP = new Set(['book', 'booked', 'privacy', 'terms', 'sms-policy', 'hq', 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.claude', '.vercel', 'reports', 'scripts', 'docs', 'automation', 'infra', 'archive',
   'ops', 'audits', 'bricks', 'api', 'assets', 'audio', 'video', 'img', 'images', 'css', 'js', 'fonts', 'retell-backups',
   'config-snapshots', '.ava_build_tmp', 'AVA_WEBSITE', '.githooks']);
-// tools/ is not served, apart from the public tool pages the AVA repo lists in .vercelignore
-const servedTool = rel => !isAic && /^(ai100x\/)?tools\/[^/]+\/index\.html$/.test(rel) && (() => {
+// tools/ is not served, apart from the public tool pages each repo lists in .vercelignore
+const servedTool = rel => /^(ai100x\/)?tools\/[^/]+\/index\.html$/.test(rel) && (() => {
   const ig = fs.existsSync(path.join(ROOT, '.vercelignore')) ? fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8') : '';
   return rel.startsWith('ai100x/') || ig.includes('!' + rel.replace(/\/index\.html$/, ''));
 })();
@@ -49,7 +52,6 @@ function walk(dir, out) {
       const top = rel.replace(/^ai100x\//, '').split('/')[0];
       if (SKIP_DIRS.has(e.name) && e.name !== 'tools') continue;
       if (e.name === 'tools' && rel !== 'tools' && rel !== 'ai100x/tools') continue;
-      if (rel === 'tools' && isAic) continue;
       if (SKIP.has(top) || /^preview/.test(top) || top.startsWith('.')) continue;
       walk(p, out);
     } else if (e.name.endsWith('.html')) out.push(rel);
@@ -67,11 +69,23 @@ function pages() {
 const brandOf = rel => isAic ? 'aic' : rel.startsWith('ai100x/') ? 'ai100x' : 'ava';
 
 function mountOne(html, brand, local, refresh) {
-  if (RE_BLOCK.test(html)) return refresh ? { html: html.replace(RE_BLOCK, () => block(brand, local)), did: 'refreshed' } : { html, did: 'has it' };
-  const at = html.toLowerCase().lastIndexOf('<footer');
+  let did = 'mounted';
+  if (RE_BLOCK.test(html)) {
+    if (!refresh) return { html, did: 'has it' };
+    html = html.replace(RE_BLOCK, ''); did = 'refreshed'; // taken out and put back, so it always lands above the whole footer
+  }
+  const low = html.toLowerCase();
+  let at = low.lastIndexOf('<footer');
   if (at < 0) return { html, did: 'no footer' };
+  // a contact footer (.f360) sits right on top of the site footer: the band goes above both, never between them
+  const prev = low.lastIndexOf('<footer', at - 1);
+  if (prev >= 0 && /^<footer[^>]*class="[^"]*\bf360\b[^"]*"[\s\S]*<\/footer>(\s|<!--[\s\S]*?-->)*$/.test(low.slice(prev, at))) {
+    at = prev;
+    const mark = /<!--\s*f360:start\s*-->\s*$/.exec(low.slice(0, at)); // its own start marker travels with it
+    if (mark) at = mark.index;
+  }
   if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html) && !val('--file')) return { html, did: 'noindex page' };
-  return { html: html.slice(0, at) + block(brand, local) + html.slice(at), did: 'mounted' };
+  return { html: html.slice(0, at) + block(brand, local) + html.slice(at), did };
 }
 
 // ---- the "demo" button words: visible text only, staged for Shane's WORDS OK ----

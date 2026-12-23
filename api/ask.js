@@ -12,29 +12,33 @@
 // Every non-card answer goes through blackbox_guard (_ask/blackbox.js) before it leaves.
 //
 // Dec 22 2026, the white Ask band (requests that send src: "band"). Every switch below is OFF until Shane's word:
-//   Brain 1  CHAT_AGENT_LIVE=true + the brand's chat agent id: turns go server to server to the shared-brain chat
+//   Brain 1  CHAT_AGENT_LIVE=true + the brand's chat agent id, pinned version and dedicated key: turns go server to server to the shared-brain chat
 //            agent (_ask/chat.js). Off, slow or failing: the repaired compiled set answers in a few milliseconds.
 //   Brain 2  GEMINI_API_KEY + ASK_SEARCH_LIVE=true: outside questions get a live answer grounded on Google Search,
 //            inside ASK_DAILY_SEARCH_CAP (200 a day at most), then the offer filter and blackbox_guard.
 //   Log      ASK_LOG_LIVE=true: the scrubbed question is added to the private store (_ask/log.js). No automation runs.
 //   Band requests: 1,200 characters, 12 questions per IP per hour. Other Ask boxes keep 280 and 30 per 10 minutes.
 //   REPAIRS_LIVE (below) moves every Ask box to the repaired set. It flips on Shane's typed GO, not before.
+//   Call continuity: a request may carry c (the signed 14-day token from an after-call text link). When it verifies for
+//            this brand the reply also carries context_banner and context. Needs CONTINUITY_SECRET; without it, ignored.
 //
-// Request:  POST { q: "question", brand: "ava" | "ai100x" | "aic" }   (or the older { messages: [...] })
-// Reply:    { ok, mode: "card" | "brain" | "grounded" | "fallback", reply, id?, src?, sources?, suggest? }
+// Request:  POST { q: "question", brand: "ava" | "ai100x" | "aic", c?: "v1.x.y" }   (or the older { messages: [...] })
+// Reply:    { ok, mode: "card" | "brain" | "grounded" | "fallback" | "hello", reply, id?, src?, sources?, suggest?, context_banner?, context? }
 'use strict';
 const BLACKBOX = require('./_ask/blackbox.js');
 const BRAIN = require('./_ask/brain.js');
 const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
+const CONT = require('./_ask/continuity.js');
 
 const REPAIRS_LIVE = false;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
 const MAX_CHARS = 280;
 const BAND_CHARS = 1200;
 const GOOD = 3.2;            // brain score that counts as a sure answer
-const NEAR = 1.6;            // below this the brain's best guess is not shown
+const NEAR = 1.6;            // below this the brain's best guess is not shown (older Ask boxes only)
+const COVER = 0.5;           // band: at least half of the question's words must sit in the matched question
 const hits = new Map();      // per-instance soft limit: 30 questions per IP per 10 minutes
 const bandHits = new Map();  // the white Ask band: 12 questions per IP per hour
 
@@ -57,10 +61,11 @@ function allowed(ip, band) {
 // Offer filter for answers a model wrote (chat agent or search). A sentence leaves whole if it prints a per-minute
 // price, a dollar figure other than $497 or $250, a free trial, free minutes, a wallet or a deposit.
 function offerGuard(text) {
-  const parts = String(text || '').match(/[^.!?]+[.!?]*["')\]]*\s*/g) || [];
+  // split only where a sentence really ends (end mark, then a space): "$0.15" and "$497.50" stay in one piece
+  const parts = String(text || '').split(/(?<=[.!?]["')\]]*)\s+/).filter(Boolean);
   const bad = p => /\d\s*(¢|cents?\b)|(\$\s?\d[\d,.]*|\d+\s*cents?)\s*(\/|per|a|each)\s*min|per[- ]minute (rate|price|cost|fee)|free (trial|minutes?)|prepaid|wallet|deposit|money[- ]back|guarantee|unlimited/i.test(p) ||
     (p.match(/\$\s?\d[\d,]*(\.\d+)?/g) || []).some(m => !/^\$\s?(497|250)$/.test(m.replace(/\.00$/, '')));
-  return parts.filter(p => !bad(p)).join('').replace(/\s{2,}/g, ' ').trim();
+  return parts.filter(p => !bad(p)).join(' ').replace(/\s{2,}/g, ' ').trim();
 }
 // Looks like a question about the outside world, not about us.
 const OUTSIDE = /\b(law|legal|rule|regulation|tcpa|fcc|ftc|hipaa|license|permit|statistic|stats?|average|industry|market|trend|study|survey|report|news|weather|near me|in my (city|state|area)|how many (calls|customers|businesses)|missed calls? (cost|rate)|google (ads|maps|business|reviews?))\b/i;
@@ -89,12 +94,13 @@ function brandOf(body, req) {
 }
 
 function send(res, code, obj) {
+  if (res._cont && obj && obj.ok) obj = Object.assign({}, obj, res._cont);   // a verified ?c= link: the greeting rides with every answer
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(obj));
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   const origin = req.headers.origin;
   if (origin && ORIGINS.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
@@ -105,7 +111,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live() });
+  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live(), logMode: LOG.mode(), repairs: REPAIRS_LIVE });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -113,28 +119,40 @@ module.exports = async function handler(req, res) {
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false }); }
   const brand = brandOf(body || {}, req);
   const band = !!(body && body.src === 'band');
+  // Call continuity (_ask/continuity.js): a signed 14-day ?c= link from an after-call text. A bad, expired or other-brand
+  // token is simply ignored and the box answers as it does for any visitor. "hello" asks only for the greeting.
+  const ctx = CONT.fromBody(body, brand);
+  if (ctx) res._cont = CONT.replyFields(ctx);
+  if (body && body.hello === true) return allowed(ip, false) ? send(res, 200, { ok: true, mode: 'hello' }) : send(res, 429, { ok: false });
   if (!allowed(ip, band)) return send(res, 429, { ok: false, reply: 'That is a lot of questions in a short time. Call ' + LINES[brand] + ', or try again in a few minutes.' });
 
   const q = String(question(body || {})).replace(/\s+/g, ' ').trim().slice(0, band ? BAND_CHARS : MAX_CHARS);
   if (!q) return send(res, 400, { ok: false });
 
   // 1. black-box law, before anything else runs
-  if (BLACKBOX.asksHow(q)) { await LOG.add(q, brand, 'card'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
-  const done = async (obj) => { if (band) await LOG.add(q, brand, obj.mode); return send(res, 200, obj); };
+  if (BLACKBOX.asksHow(q)) { await LOG.add(q, brand, 'card', 'black-box'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
+  const done = async (obj) => { if (band) await LOG.add(q, brand, obj.mode, obj.id || obj.intent || ''); return send(res, 200, obj); };
 
   // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
-  const m = brain.match(q, brand);
+  const m = brain.match(band ? CONT.chipQuestion(q, brand) : q, brand);   // an after-call chip reads the stored card that answers it
   const brainReply = p => ({ ok: true, mode: 'brain', reply: BLACKBOX.guard(p.a), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
-  const outside = m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q));
+  // The band never shows a loose guess: a clear intent, or a strong match that covers the question, or the no-match line.
+  const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER && ((m.hits || 0) >= 2 || m.cover === 1)));
+  const outside = band ? !sure : (m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q)));
 
-  // 3. Brain 1 live: the shared-brain chat agent answers company questions, server to server
-  if (band && !outside && CHAT.available(brand)) {
-    const c = await CHAT.ask(q, brand, body.cid);
-    const reply = c && offerGuard(BLACKBOX.guard(c.reply));
-    if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+  // 3. The shared-brain chat agent (ONE door, ONE switch: CHAT_AGENT_LIVE, default OFF; see _ask/chat.js).
+  //    A follow-up like "yes" or "tell me more" has no match of its own, so a turn that carries a session token THIS
+  //    server signed for THIS brand goes straight to the chat. Anything unsigned is treated as a first question.
+  if (band && CHAT.available(brand)) {
+    const followUp = !!CHAT.verify(body.cid, brand);
+    if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
+      const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: safe after-call fields, ready for the chat agent's dynamic variables
+      const reply = c && offerGuard(BLACKBOX.guard(c.reply));
+      if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+    }
   }
-  if (m.pair && m.score >= GOOD) return done(brainReply(m.pair));
+  if (band ? sure : (m.pair && m.score >= GOOD)) return done(brainReply(m.pair));
 
   // 4. Brain 2: a live answer grounded on Google Search, only with both switches on and under the cap
   const g = await GROUNDED.ask(q, NAMES[brand], brain.facts(brand), ip);
@@ -142,7 +160,9 @@ module.exports = async function handler(req, res) {
   if (gReply) return done({ ok: true, mode: 'grounded', reply: gReply, sources: g.sources, suggest: g.suggest });
 
   // 5. the brain's closest answer, or the Discovery Call
-  if (m.pair && m.score >= NEAR) return done(brainReply(m.pair));
-  if (band) return done({ ok: true, mode: 'fallback', reply: 'Our team can map that with you. Book your Discovery Call and we will walk through it.' });
+  if (!band && m.pair && m.score >= NEAR) return done(brainReply(m.pair));
+  if (band) return done({ ok: true, mode: 'fallback', reply: brain.fallback(brand) || 'Our team can map that with you. Book your Discovery Call and we will walk through it.' });
   return send(res, 200, { ok: true, mode: 'fallback', reply: 'Good question for the team. Call ' + LINES[brand] + ' to hear it live, or pick a time for a 20-minute Discovery Call: ' + BOOK[brand] });
 };
+module.exports = handler;
+module.exports._offerGuard = offerGuard; // tests only

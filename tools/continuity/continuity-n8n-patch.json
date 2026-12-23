@@ -1,0 +1,51 @@
+{
+  "name": "continuity-n8n-patch",
+  "status": "STAGED · NOT PUBLISHED · 0 executions",
+  "date": "2026-12-22",
+  "go_line": "GO CONTINUITY LIVE",
+  "go_conditions": [
+    "24-hour automation runs are under 330",
+    "CONTINUITY_SECRET is set in the site project and as an automation Variable, same value, 32 characters or more",
+    "Shane types GO CONTINUITY LIVE in the work thread"
+  ],
+  "variable": { "key": "CONTINUITY_SECRET", "note": "Name only. The value lives in the key vault, never in this file, a commit or a node body." },
+  "workflows": [
+    {
+      "workflow_name": "WF-AVA-CALL-PAGE",
+      "look_up": "Find the workflow by this name through the automation API at go time. Never trust a pasted id.",
+      "add_node": {
+        "name": "Continuity Token v1",
+        "type": "n8n-nodes-base.code",
+        "mode": "runOnceForAllItems",
+        "code_file": "tools/continuity/n8n-staged-continuity-token-snippet-2026-12-22.js",
+        "place": "Right after the step that sets page_url, before the step that writes the text message."
+      },
+      "inputs": { "brand": "ava | ai100x", "first": "caller first name", "business_type": "kind of business", "pains": "up to 3 short tags", "discovery_booked": "true only when a Discovery Call is booked", "page_url": "the https after-call page link" },
+      "output": "page_url_c",
+      "text_change": "The text message step reads page_url_c in place of page_url. No other word in the text changes."
+    },
+    {
+      "workflow_name": "WF-TRIP-SHEET",
+      "look_up": "Find the workflow by this name through the automation API at go time. Never trust a pasted id.",
+      "add_node": {
+        "name": "Continuity Token v1",
+        "type": "n8n-nodes-base.code",
+        "mode": "runOnceForAllItems",
+        "code_file": "tools/continuity/n8n-staged-continuity-token-snippet-2026-12-22.js",
+        "place": "Right after the step that sets page_url, before the step that writes the text message."
+      },
+      "inputs": { "brand": "aic", "first": "caller first name", "business_type": "kind of fleet", "pains": "up to 3 short tags", "discovery_booked": "true only when a Discovery Call is booked", "page_url": "the https trip page link" },
+      "output": "page_url_c",
+      "text_change": "The text message step reads page_url_c in place of page_url. No other word in the text changes."
+    }
+  ],
+  "never_in_the_token": ["phone number", "email", "street address", "transcript", "dollar amount", "any internal id"],
+  "link_shape": "The token is added after # (page_url#c=v1...), so no server, access log or link preview ever receives it. The page lifts it out of the address at once and also accepts ?c=.",
+  "fail_safe": "No secret, a short secret, an unknown brand or a non-https link: page_url_c equals page_url and the page opens as it does today.",
+  "page_side_at_go": [
+    "Mount the drawer block and the two drawer files on the live after-call pages (the same two lines as the previews).",
+    "The live after-call pages are served under a sandbox content policy, so their requests arrive with no site origin. The answer service needs one allow line for that case, or the drawer file moves to a same-site relay. Decide with the Ask box owner at go time.",
+    "Run the offline checks (node tools/continuity/continuity.test.js) and the saved-page browser checks again. Test on saved data only: a live page load costs one automation run."
+  ],
+  "rollback": "Remove the Continuity Token v1 node and point the text step back at page_url. Old links keep opening: a link with c still loads the page, and the token ends by itself after 14 days."
+}

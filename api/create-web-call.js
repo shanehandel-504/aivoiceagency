@@ -66,7 +66,16 @@ async function handler(req, res) {
   const band = slug === 'ask-band';       // the white Ask band: its own count, and the automation sees its normal guest slug
   if (band) slug = 'guest';
   if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) return send(res, 400, { ok: false, error: 'bad_slug' });
-  const brand = body.brand === 'aic' || /aichauffeur/.test(origin) ? 'aic' : (body.brand === 'ai100x' || /ai100x/.test(origin) ? 'ai100x' : 'ava');
+  // The brand is read from where the request really came from (Origin, then Referer). A body that names AI Chauffeur
+  // from another site counts as AI Chauffeur too, so a forged cross-brand POST cannot step around the hold.
+  const from = String(origin || '') + ' ' + String(req.headers.referer || '');
+  const hostBrand = /\/\/(www\.)?aichauffeur\.ai(\/|\s|$)/.test(from) ? 'aic' : /\/\/(www\.)?ai100x\.ai(\/|\s|$)/.test(from) ? 'ai100x' : 'ava';
+  const brand = hostBrand === 'aic' || (body && body.brand === 'aic') ? 'aic' : hostBrand;
+
+  // The walk-up browser call (the Ask band, and its "guest" slug) stays held on AI Chauffeur until AIC_WEBCALL_LIVE is
+  // "true". Held here on the server, before the visitor count and before anything is passed on. Named private deal
+  // room slugs keep working as they did.
+  if (brand === 'aic' && (band || slug === 'guest') && process.env.AIC_WEBCALL_LIVE !== 'true') return send(res, 403, { ok: false, error: 'held', held: true });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (band ? !allowed(ip, bandHits, 2) : !allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });

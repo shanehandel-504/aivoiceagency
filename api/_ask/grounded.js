@@ -2,7 +2,7 @@
  * !!! GEMINI_API_KEY PRE-FLIGHT — KEEP OFF UNTIL ALL CHECKED !!!
  * This file stays dark (available() returns false) until GEMINI_API_KEY exists in Vercel. Do not add
  * that key until every box below is checked, in order:
- *   [ ] 1. Model ID is 'gemini-2.5-flash' (MODEL below). Confirm it appears in the Generative Language
+ *   [ ] 1. Set GEMINI_MODEL to a current model id (no default lives in this file). Confirm it appears in the Generative Language
  *          API models list (GET https://generativelanguage.googleapis.com/v1beta/models) before keying.
  *   [ ] 2. The DAILY cap counter is per server instance today (a soft cap: each warm instance counts on
  *          its own and a cold start begins at zero). Add a shared daily counter in Upstash Redis /
@@ -28,9 +28,18 @@
 const BLACKBOX = require('./blackbox.js');
 
 // Dec 22 2026: ASK_DAILY_SEARCH_CAP is the name in Shane's brief; the older name still works. Never above 200.
-const DAILY = Math.min(200, Number(process.env.ASK_DAILY_SEARCH_CAP || process.env.GROUNDED_DAILY_CAP || 200) || 200);
-const MONTHLY = Number(process.env.GROUNDED_MONTHLY_CAP || 4500);
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+// The first of the two names that holds a real number wins, and "0" means zero searches a day.
+function capOf(list, dflt, max) {
+  for (const v of list) {
+    if (v === undefined || v === null || String(v).trim() === '') continue;
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 0) return Math.min(max, Math.floor(n));
+  }
+  return dflt;
+}
+const DAILY = capOf([process.env.ASK_DAILY_SEARCH_CAP, process.env.GROUNDED_DAILY_CAP], 200, 200);
+const MONTHLY = capOf([process.env.GROUNDED_MONTHLY_CAP], 4500, 4500);
+const MODEL = String(process.env.GEMINI_MODEL || '').trim(); // no default: an empty value keeps search off
 const count = { day: '', d: 0, month: '', m: 0 };
 const IP_MAX = 12, IP_WINDOW = 600000;
 const perIp = new Map();
@@ -61,7 +70,10 @@ const BLOCKED = ['retellai.com', 'retell.ai', 'elevenlabs.io', 'vapi.ai', 'bland
 
 function today() { const d = new Date(Date.now() - 6 * 3600e3).toISOString(); return [d.slice(0, 10), d.slice(0, 7)]; } // US Central-ish day
 // Two switches, both needed: the key AND ASK_SEARCH_LIVE=true (Dec 22 2026). Past the cap it fails closed to the brain at $0.
-const on = () => !!process.env.GEMINI_API_KEY && process.env.ASK_SEARCH_LIVE === 'true';
+// Dec 22 2026 (Shane, 10:57 PM CT): public web search is hard-locked OFF. No env value can turn it on.
+// Changing this line is a code change that needs Shane's typed word first.
+const PUBLIC_SEARCH_GROUNDING_ENABLED = false;
+const on = () => PUBLIC_SEARCH_GROUNDING_ENABLED && !!process.env.GEMINI_API_KEY && /^[a-z0-9.-]{3,60}$/.test(MODEL) && process.env.ASK_SEARCH_LIVE === 'true';
 function available() {
   if (!on()) return false;
   const [day, month] = today();
@@ -118,4 +130,4 @@ async function ask(question, brandName, facts, ip) {
   } finally { clearTimeout(timer); }
 }
 
-module.exports = { ask, available: on, caps: { DAILY, MONTHLY } };
+module.exports = { ask, available: on, caps: { DAILY, MONTHLY }, capOf };

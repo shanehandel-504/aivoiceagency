@@ -37,24 +37,48 @@ const DF = {};
 INDEX.forEach(e => new Set([...e.q, ...e.k, ...e.a]).forEach(w => { DF[w] = (DF[w] || 0) + 1; }));
 const idf = w => Math.log(1 + INDEX.length / (DF[w] || 1));
 
+// Intents (Dec 22 2026): explicit question types checked before any scoring. Only the repaired set carries them.
+const BYID = {}; DATA.pairs.forEach(p => { if (p.id) BYID[p.id] = p; });
+const INTENTS = (DATA.intents || []).map(i => ({ cat: i.cat, b: i.b, to: i.to, rx: i.rx.map(r => new RegExp(r, 'i')), not: (i.not || []).map(r => new RegExp(r, 'i')) }));
+function intent(text, brand) {
+  for (const it of INTENTS) {
+    if (!it.b.includes(brand) || !BYID[it.to[brand]]) continue;
+    if (it.not.some(r => r.test(text))) continue;
+    if (it.rx.some(r => r.test(text))) return { cat: it.cat, pair: BYID[it.to[brand]] };
+  }
+  return null;
+}
+
+// the very same question as a card (any case, any punctuation) gets that card
+const nq = s => String(s).toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim();
+const EXACT = {};
+DATA.pairs.forEach(p => { const k = p.b + '|' + nq(p.q); if (!EXACT[k] || /^fut-/.test(p.id || '')) EXACT[k] = p; });
+function exact(text, pool) {
+  const k = nq(text);
+  for (const b of pool) if (EXACT[b + '|' + k]) return { cat: 'exact', pair: EXACT[b + '|' + k] };
+  return null;
+}
+
 function match(text, brand) {
   const pool = POOLS[brand] || POOLS.ava;
+  const it = exact(String(text || ''), pool) || intent(String(text || ''), POOLS[brand] ? brand : 'ava');
+  if (it) return { pair: Object.assign({}, it.pair, { q: own(it.pair.q, brand), a: own(it.pair.a, brand) }), score: 99, cover: 1, intent: it.cat };
   const qs = [...new Set(words(text).map(stem))];
-  if (!qs.length) return { pair: null, score: 0 };
-  let best = null, top = 0;
+  if (!qs.length) return { pair: null, score: 0, cover: 0 };
+  let best = null, top = 0, cover = 0, hits = 0;
   for (const e of INDEX) {
     if (!pool.includes(e.p.b)) continue;
-    let s = 0;
+    let s = 0, hit = 0;
     for (const w of qs) {
       const i = idf(w);
-      if (e.q.has(w)) s += 3 * i; else if (e.k.has(w)) s += 2.5 * i; else if (e.a.has(w)) s += 0.8 * i;
+      if (e.q.has(w)) { s += 3 * i; hit++; } else if (e.k.has(w)) { s += 2.5 * i; hit++; } else if (e.a.has(w)) s += 0.8 * i;
     }
     s = s / Math.sqrt(qs.length + 1);
     if (e.p.tool && !TOOLQ.test(text)) s *= 0.55; // a free-tool card only when they ask about tools
     if (pool[0] !== e.p.b) s *= 0.97; // the page's own brand first on a tie
-    if (s > top) { top = s; best = e.p; }
+    if (s > top) { top = s; best = e.p; cover = hit / qs.length; hits = hit; }
   }
-  return { pair: best && Object.assign({}, best, { q: own(best.q, brand), a: own(best.a, brand) }), score: top };
+  return { pair: best && Object.assign({}, best, { q: own(best.q, brand), a: own(best.a, brand) }), score: top, cover, hits };
 }
 
 // a few brand facts to brief a grounded answer (never more than the brain says)
@@ -62,7 +86,8 @@ function facts(brand) {
   const pool = POOLS[brand] || POOLS.ava;
   return DATA.pairs.filter(p => pool.includes(p.b) && p.core).slice(0, 8).map(p => '- ' + own(p.q + ' ' + p.a, brand)).join('\n');
 }
-  return { match, facts, size: DATA.pairs.length, version: DATA.v };
+  const fallback = brand => (DATA.fallback && (DATA.fallback[brand] || DATA.fallback.ava)) || '';
+  return { match, facts, fallback, size: DATA.pairs.length, version: DATA.v };
 }
 
 const live = build(LIVE);
