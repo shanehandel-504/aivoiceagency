@@ -8,6 +8,7 @@
 // No keys live here or in the page. No names, numbers or notes come back to the browser: only the token,
 // the call id, the connection details the browser client needs and a small check of the call's setup ({ is_known_prospect, call_channel, var_count, empty_or_bad }).
 // Limits: 4 starts per IP per hour here, plus daily and per-visitor caps inside the automation.
+// The white Ask band (slug "ask-band", Dec 22 2026) gets its own tighter count: 2 starts per IP per hour.
 'use strict';
 
 const crypto = require('crypto');
@@ -15,14 +16,16 @@ const crypto = require('crypto');
 const ORIGINS = ['https://aivoiceagency.ai', 'https://www.aivoiceagency.ai', 'https://aichauffeur.ai', 'https://www.aichauffeur.ai',
   'https://ai100x.ai', 'https://www.ai100x.ai'];
 const hits = new Map();
+const bandHits = new Map();
 
-function allowed(ip) {
+function allowed(ip, map, max) {
+  const m = map || hits, cap = max || 4;
   const now = Date.now();
-  const rec = hits.get(ip) || { n: 0, t: now };
+  const rec = m.get(ip) || { n: 0, t: now };
   if (now - rec.t > 3600000) { rec.n = 0; rec.t = now; }
-  rec.n += 1; hits.set(ip, rec);
-  if (hits.size > 5000) hits.clear();
-  return rec.n <= 4;
+  rec.n += 1; m.set(ip, rec);
+  if (m.size > 5000) m.clear();
+  return rec.n <= cap;
 }
 
 async function readJson(req) {
@@ -59,12 +62,14 @@ async function handler(req, res) {
 
   let body;
   try { body = await readJson(req); } catch (e) { return send(res, 400, { ok: false, error: 'body' }); }
-  const slug = String((body && body.slug) || '').toLowerCase().trim();
+  let slug = String((body && body.slug) || '').toLowerCase().trim();
+  const band = slug === 'ask-band';       // the white Ask band: its own count, and the automation sees its normal guest slug
+  if (band) slug = 'guest';
   if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug)) return send(res, 400, { ok: false, error: 'bad_slug' });
   const brand = body.brand === 'aic' || /aichauffeur/.test(origin) ? 'aic' : (body.brand === 'ai100x' || /ai100x/.test(origin) ? 'ai100x' : 'ava');
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (!allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });
+  if (band ? !allowed(ip, bandHits, 2) : !allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });
   if (!/^https:\/\//.test(url)) return send(res, 503, { ok: false, error: 'off' });
 
   const vh = crypto.createHash('sha256').update('pwc|' + ip).digest('hex').slice(0, 16);

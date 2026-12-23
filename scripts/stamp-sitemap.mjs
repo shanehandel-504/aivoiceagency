@@ -191,6 +191,8 @@ const STAMPED_REGIONS = [
 // section.s27wrap.
 // The list is the same in both repos: the three sites share these templates.
 const SITE_CHROME = new Set([
+  // the white Ask band above the footer, the same block on every page (Dec 22 2026)
+  'section.askband',
   // aichauffeur.ai: about 79 pages type these by hand
   'nav.top', 'div#nav-drawer', 'div.rail', 'footer[data-rail-hide]', 'dialog#call-qr',
   // aichauffeur.ai /for/ pages, /book and /dashboard; aivoiceagency.ai /lsa
