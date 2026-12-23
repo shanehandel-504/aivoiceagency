@@ -396,7 +396,11 @@
         <div class="tcpa" id="tcpaBox">
           <label>
             <input type="checkbox" id="tcpa_consent">
-            <span class="txt">I agree that AI Voice Agency and AVA may call and text the number(s) I provided about my build and account, including via automated systems. Consent isn't a condition of purchase. Msg &amp; data rates may apply; reply STOP to opt out. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms.html" target="_blank" rel="noopener">Terms</a>.</span>
+            <span class="txt">I agree that AI Voice Agency and AVA may call the number(s) I provided about my build and account, including via automated systems. Consent isn't a condition of purchase. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms.html" target="_blank" rel="noopener">Terms</a>.</span>
+          </label>
+          <label style="margin-top:14px">
+            <input type="checkbox" id="sms_consent">
+            <span class="txt">Optional. Text me too about my build and account, including via automated systems. Message frequency varies. Msg &amp; data rates may apply; reply STOP to opt out, HELP for help. Consent isn't a condition of purchase. See our <a href="/sms-policy" target="_blank" rel="noopener">SMS Policy</a>.</span>
           </label>
         </div>
         <span class="field-err" id="tcpaErr" style="display:none">Please check the box so we can build and reach you.</span>
@@ -451,6 +455,7 @@
   var statusEl = document.getElementById('status');
   var banner = document.getElementById('customBanner');
   var consent = document.getElementById('tcpa_consent');
+  var smsBox = document.getElementById('sms_consent');
   var tcpaBox = document.getElementById('tcpaBox');
   var tcpaErr = document.getElementById('tcpaErr');
 
@@ -558,7 +563,8 @@
       transfer_number: val('transfer_number'), vip_callers: val('vip_callers'), trigger_words: val('trigger_words'), message_vs_transfer: val('message_vs_transfer'),
       greeting: val('greeting'), ok_recording: val('ok_recording'), ok_text_callers: val('ok_text_callers'),
       tier: val('tier'), go_live_date: val('go_live_date'), billing_email: val('billing_email'),
-      tcpa_consent: true, tcpa_consent_at: new Date().toISOString(),
+      tcpa_consent: true, tcpa_consent_at: new Date().toISOString() + ' | calls: yes | texts: ' + (smsBox && smsBox.checked ? 'yes' : 'no'),
+      sms_consent: !!(smsBox && smsBox.checked),
       custom_flag: reasons.length > 0, custom_reasons: reasons.join('; '),
       field_mapping: document.getElementById('field_mapping').checked,
       live_transfer: document.getElementById('live_transfer').checked,

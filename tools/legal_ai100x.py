@@ -30,7 +30,8 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "scripts")]
 import entity_schema  # noqa: E402  (owner of the ENTITY:GRAPH block)
 
 HOST = "ai100x.ai"
-UPDATED = "December 22, 2026"
+UPDATED = "December 22, 2026"      # terms
+SMS_UPDATED = "December 23, 2026"  # privacy and SMS policy: the four ways to say yes
 IMG = "https://ai100x.ai/assets/og-ai100x-20261216.png?v=20261216b"
 CSS = "/assets/css/legal-2027.css?v=box027a"
 
@@ -80,18 +81,17 @@ PAGES = [
         "swaps": [
             ('  <p class="pv-eyebrow">Legal</p>\n', "", 1),
             ('<p class="pv-lede">', '<p class="lg-lead">', 1),
-            ('<p class="pv-stamp">Last updated: October 31, 2026</p>', f'<p class="lg-date">Last updated: {UPDATED}</p>', 1),
+            ('<p class="pv-stamp">Last updated: December 23, 2026</p>', f'<p class="lg-date">Last updated: {SMS_UPDATED}</p>', 1),
             ('AI Voice Agency ("we," "us," "our") runs AVA, an AI phone agent that answers calls for local service businesses.',
              'AI100X ("we," "us," "our") is an AI Voice Agency property. We run AI phone agents that answer calls for businesses with more than one location.', 1),
-            ('<a href="/book?brand=ava">aivoiceagency.ai/book</a>', '<a href="/book/?brand=ai100x">ai100x.ai/book</a>', 2),
+            ('<a href="/book?brand=ava">aivoiceagency.ai/book</a>', '<a href="/book/?brand=ai100x">ai100x.ai/book</a>', 1),
             ("when AVA handles a call, we keep the recording and the written transcript so we can improve how AVA answers",
              "when our AI phone agent handles a call, we keep the recording and the written transcript so we can improve how it answers", 1),
             ("To make AVA better at answering calls.", "To make our AI phone agents better at answering calls.", 1),
             ("your AVA Discovery Call", "your Discovery Call", 1),
-            ("Fill out a form on aivoiceagency.ai that", "Fill out a form on ai100x.ai that", 1),
             ("<p>AVA may record calls", "<p>Our AI phone agents may record calls", 1),
             ('<a href="https://aivoiceagency.ai">aivoiceagency.ai</a>', '<a href="https://ai100x.ai/">ai100x.ai</a>', 1),
-            ('<a href="/sms-policy.html">', '<a href="/sms-policy">', 1),
+            ('<a href="/sms-policy">', '<a href="/sms-policy/">', 1),
             ('<div class="pv-sms">', '<div class="lg-box">', 1),
             ('<div class="pv-panel">', '<div class="lg-box">', 2),
             ('<ul class="pv-contact">', '<ul class="lg-contact">', 1),
@@ -105,11 +105,9 @@ PAGES = [
         "desc": "The AI100X text message policy: what we send, how you say yes, and how to stop.",
         "swaps": [
             ('  <div class="section-label">// SMS Policy</div>\n', "", 1),
-            ('  <div class="last-updated">Last updated: May 13, 2026</div>', f'  <p class="lg-date">Last updated: {UPDATED}</p>', 1),
+            ('  <div class="last-updated">Last updated: December 23, 2026</div>', f'  <p class="lg-date">Last updated: {SMS_UPDATED}</p>', 1),
             ('operated by AI Voice Agency ("we," "us," "AVA") under', 'operated by AI Voice Agency for AI100X ("we," "us") under', 1),
-            ('<div class="compliance-callout">\n    AI Voice Agency uses its', '<div class="lg-box">\n    AI100X uses the AI Voice Agency', 1),
-            ("your AVA Discovery Call and setup", "your Discovery Call and setup", 1),
-            ("Submit a contact form on aivoiceagency.ai that", "Submit a contact form on ai100x.ai that", 1),
+            ('<div class="compliance-callout">\n    AI Voice Agency texts only people', '<div class="lg-box">\n    AI100X texts only people', 1),
         ],
     },
 ]

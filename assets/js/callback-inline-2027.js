@@ -11,9 +11,10 @@
     (/aichauffeur/.test(host) ? 'aic' : /ai100x/.test(host) || /^\/ai100x\//.test(path) ? 'ai100x' : 'ava');
   if (brand === 'chauffeur') brand = 'aic';
   var AIC = brand === 'aic', LINE = AIC ? '(414) 775-0019' : '(414) 240-8930', TEL = AIC ? '+14147750019' : '+14142408930';
-  var OK = { ava: 'Yes, call and text me at this number about my request. Message and data rates may apply.',
-    aic: 'Yes, call and text me at this number about AI Chauffeur. Message and data rates may apply.',
-    ai100x: 'Yes, call or text this number now for my one live demo call from your automated phone system.' };
+  var NAME = AIC ? 'AI Chauffeur' : brand === 'ai100x' ? 'AI100X' : 'AI Voice Agency';
+  /* Two boxes, never one (Dec 23 2026). Box 1 is the call and is needed for it. Box 2 is texts: its own box, empty at first, never needed. */
+  var CALL = 'Yes, ' + NAME + ' may place one automated AI phone agent call to this number now, from ' + LINE + '.';
+  var TEXT = 'Also send me up to 2 follow-up texts or emails about my setup. Reply STOP to opt out.';
   var local = /(^|\.)aivoiceagency\.ai$/.test(host), API = (local ? '' : 'https://aivoiceagency.ai') + '/api/callback';
   var GO = 'Call My Phone in 5 Seconds', n = 0;
 
@@ -31,16 +32,34 @@
       '<div class="cbi-r"><input id="' + id + '-t" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="414-555-0123">' +
       '<button type="submit" class="cbi-go">' + GO + ' <span aria-hidden="true">→</span></button></div>' +
       '<label class="cbi-ok" for="' + id + '-c"><input id="' + id + '-c" name="consent" type="checkbox"><span></span></label>' +
+      '<label class="cbi-ok" for="' + id + '-m"><input id="' + id + '-m" name="consent_followup" type="checkbox"><span></span></label>' +
+      '<p class="cbi-f"></p>' +
       '<input class="cbi-hp" type="text" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<p class="cbi-s" role="status" aria-live="polite"></p>';
-    f.querySelector('.cbi-ok span').textContent = OK[brand] || OK.ava;
     f.querySelector('.cbi-go').setAttribute('data-event', 'callback_submit_' + (where || 'inline'));
     return f;
   }
 
+  /* a bar already in the page gets the same two boxes and the same small print */
+  function boxes(f) {
+    var a = f.querySelector('.cbi-ok'); if (!a) return;
+    if (!f.querySelector('input[name=consent_followup]')) {
+      var b = a.cloneNode(true), i = b.querySelector('input'); i.id = (i.id || 'cbi') + '-m'; i.name = 'consent_followup'; i.checked = false; i.required = false; b.htmlFor = i.id;
+      a.parentNode.insertBefore(b, a.nextSibling);
+    }
+    var s = f.querySelectorAll('.cbi-ok span'), p = f.querySelector('.cbi-f');
+    s[0].textContent = CALL; s[1].textContent = 'Optional. ' + TEXT;
+    if (!p) { p = d.createElement('p'); p.className = 'cbi-f'; s[1].parentNode.parentNode.insertBefore(p, s[1].parentNode.nextSibling); }
+    p.textContent = 'Texts are your choice and never a condition of buying. Message frequency varies. Message and data rates may apply. ';
+    [['SMS Policy', '/sms-policy/'], ['Privacy', '/privacy/']].forEach(function (x, k) {
+      if (k) p.appendChild(d.createTextNode(' · '));
+      var l = d.createElement('a'); l.href = x[1]; l.textContent = x[0]; p.appendChild(l);
+    });
+  }
+
   function wire(f) {
-    if (f._cbi) return; f._cbi = 1;
-    var tel = f.querySelector('input[type=tel]'), ok = f.querySelector('input[type=checkbox]'), go = f.querySelector('button[type=submit]');
+    if (f._cbi) return; f._cbi = 1; boxes(f);
+    var tel = f.querySelector('input[type=tel]'), ok = f.querySelector('input[type=checkbox]'), more = f.querySelector('input[name=consent_followup]'), go = f.querySelector('button[type=submit]');
     var hp = f.querySelector('.cbi-hp'), s = f.querySelector('.cbi-s'), t0 = 0, busy = false, tick = 0;
     function first() { if (!t0) t0 = Date.now(); }
     f.addEventListener('focusin', first); f.addEventListener('pointerdown', first);
@@ -57,13 +76,14 @@
       e.preventDefault(); if (busy) return; first();
       var x = String(tel.value || '').replace(/\D/g, ''); if (x.length === 11 && x.charAt(0) === '1') x = x.slice(1);
       if (x.length !== 10) { say('Add your 10-digit cell number.', true); tel.focus({ preventScroll: true }); return; }
-      if (!ok.checked) { say('Check the box so we can call you.', true); ok.focus({ preventScroll: true }); return; }
+      if (!ok.checked) { say('Check the first box so we can call you.', true); ok.focus({ preventScroll: true }); return; }
       busy = true; go.disabled = true; go.setAttribute('aria-busy', 'true'); say('Starting your call…');
       var c = window.AbortController ? new AbortController() : null, stop = 0;
       setTimeout(function () {
         stop = setTimeout(function () { if (c) c.abort(); }, 9000);
         fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: c ? c.signal : undefined,
-          body: JSON.stringify({ phone: x, consent: true, brand: brand, page: path, hp: hp ? hp.value : '', ms: Date.now() - t0 })
+          body: JSON.stringify({ phone: x, consent: true, consent_followup: !!(more && more.checked), brand: brand, page: path, hp: hp ? hp.value : '', ms: Date.now() - t0,
+            consent_receipt: { v: 'sms4-1223', at: new Date().toISOString(), call_text: CALL, followup_text: 'Optional. ' + TEXT, page: location.protocol + '//' + location.host + path } })
         }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (j) {
           clearTimeout(stop);
           if (!j || !j.ok || j.mode !== 'queued') { miss(j && j.msg ? String(j.msg).slice(0, 200) : ''); return; }
