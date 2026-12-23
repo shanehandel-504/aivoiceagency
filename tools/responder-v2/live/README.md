@@ -1,6 +1,6 @@
 # Live responder and Approve & Send (n8n source)
 
-Two n8n workflows. Both were created switched off and unpublished on Dec 22 2026. Neither has ever run in n8n.
+Two n8n workflows, both created on Dec 22 2026. The responder is on since Dec 23 2026, 2:13 AM Central: it writes drafts and has no step that sends. Its first five `ZZ-TEST` messages ran clean. The sender is off and has never run.
 The rules and the words are not here. They live on our server: `api/_hq/responder-core.js` (rules, house lines) and `api/_hq/responder-desk.js` (the steps these files call).
 
 | File | Workflow | n8n id | What it does |
@@ -21,7 +21,7 @@ At the end of a run the responder deletes its own `in` rows of the same contact 
 
 - The server part must be live first. Both workflows only ask it what to do.
 - The owner's typed yes comes first, once for the responder and once for the sender.
-- n8n Variables used, by name: `HQ_FEED_URL` `HQ_FEED_SECRET` `RESPONDER_SHARED_SECRET` `OUR_NUMBERS` `OWNER_ALERT_CONTACT_ID` `AI_PAUSED_UNTIL_FIELD_ID` `OWNER_SMS_FROM` `AIC_SMS_FROM`. Check that all eight are filled. The sender refuses to send without the owner id, our numbers or a from number. The responder answers 401 without its secret and 503 without the server address, but a blank owner id, numbers list or pause field only makes it draft for people it should skip.
+- n8n Variables used, by name: `HQ_FEED_URL` `HQ_FEED_SECRET` `RESPONDER_SHARED_SECRET` `OUR_NUMBERS` `OWNER_ALERT_CONTACT_ID` `AI_PAUSED_UNTIL_FIELD_ID` `OWNER_SMS_FROM` `AIC_SMS_FROM`. Check that all eight are filled. `AI_PAUSED_UNTIL_FIELD_ID` was empty on Dec 23 2026, so the responder falls back to the id of the contact box "AI paused until" written in `Pack for the desk`. The sender refuses to send without the owner id, our numbers or a from number. The responder answers 401 without its secret and 503 without the server address, but a blank owner id, numbers list or pause field only makes it draft for people it should skip.
 - Test with a `ZZ-TEST` message and a made-up number. A test makes no note, no tag and no Do Not Disturb, and its card can only reach the stand-in. A test STOP does leave one row on the stop list, marked `test = true`. When it is not clear if a message is a test, it is treated as one.
 
 ## Changing a workflow

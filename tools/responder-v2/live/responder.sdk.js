@@ -672,9 +672,11 @@ const rows = (n, own, keys) => { let a = []; try { a = $(n).all(); } catch (e) {
   return a.map((i) => { const r = i.json || {}; return i.error || r.error || (Object.keys(r).length && !(own in r)) ? { error: 'read-failed' } : pick(r, keys); }).filter((r) => Object.keys(r).length); };
 const ticket = (r) => { let t = null; try { t = JSON.parse(r.ticket_json); } catch (e) { t = null; } delete r.ticket_json;
   if (t && typeof t === 'object') r.ticket_json = { summary: t.summary, booking_status: t.booking_status, booked: t.booked, quote: t.quote && { total: t.quote.total } }; return r; };
+// The CRM box that holds the end of a 24-hour pause. The n8n Variable wins; the id is the box made on Dec 23 2026. Not a secret.
+const PAUSE_FIELD = $vars.AI_PAUSED_UNTIL_FIELD_ID || 'DgwGPSLm7gWZ2lRcq6gq';
 const k = one('Lookup keys'), rc = one('Read contact'), raw = rc.statusCode === 200 && rc.body && rc.body.contact ? rc.body.contact : null;
 const contact = raw ? pick(raw, ['id', 'name', 'contactName', 'firstName', 'lastName', 'phone', 'email', 'source', 'dnd', 'dndSettings']) : null;
-if (contact) { contact.tags = (Array.isArray(raw.tags) ? raw.tags : []).slice(0, 40); contact.customFields = (Array.isArray(raw.customFields) ? raw.customFields : []).filter((x) => x && x.id === $vars.AI_PAUSED_UNTIL_FIELD_ID); }
+if (contact) { contact.tags = (Array.isArray(raw.tags) ? raw.tags : []).slice(0, 40); contact.customFields = (Array.isArray(raw.customFields) ? raw.customFields : []).filter((x) => x && x.id === PAUSE_FIELD); }
 const lm = one('Read last 15 messages'); let list = lm.statusCode === 200 && lm.body ? lm.body.messages : [];
 if (list && !Array.isArray(list)) list = list.messages;
 const messages = (Array.isArray(list) ? list : []).slice(0, 15).map((m) => ({ direction: m.direction, dateAdded: m.dateAdded, body: String(m.body || '').slice(0, 500) }));
@@ -685,7 +687,7 @@ return [{ json: {
   trips: rows('Trip sheet', 'call_id', ['call_id', 'ticket_json', 'caller_phone', 'call_start_ms', 'call_end_ms', 'created_at']).map(ticket),
   stops: rows('Stop rows', 'contact_key', ['contact_key', 'phone10', 'email', 'channel', 'reason', 'at', 'test']).map((r) => r.error ? r : Object.assign({ contact_key: '', phone10: '', email: '' }, r)),
   client: rows('Client row', 'ghl_contact_id', ['ghl_contact_id', 'status', 'test']),
-  vars: { ours: $vars.OUR_NUMBERS || '', owner: $vars.OWNER_ALERT_CONTACT_ID || '', pausedField: $vars.AI_PAUSED_UNTIL_FIELD_ID || '' }
+  vars: { ours: $vars.OUR_NUMBERS || '', owner: $vars.OWNER_ALERT_CONTACT_ID || '', pausedField: PAUSE_FIELD }
 } }];`
     }
   },
