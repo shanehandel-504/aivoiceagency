@@ -310,6 +310,29 @@ function n8nBudget() {
   return { budget: n.budget, perDay: n.perDay, asOf: n.asOf, console: n.console, day, daysInMonth: dim,
     usedEst: Math.min(n.budget, n.perDay * day), monthEst: n.perDay * dim, estimate: true };
 }
+// The two Google cards on Pulse, read live (28 days, read only) once the service account is in hosting. Any miss keeps the saved snapshot row.
+let searchCache = { t: 0, v: null };
+async function liveSearch(list) {
+  if (searchCache.v && Date.now() - searchCache.t < 3600000) return searchCache.v;
+  let tok = ''; try { tok = await pulseLib.bearer(); } catch (e) { tok = ''; }
+  if (!tok) return list;
+  const ymd = d => d.toISOString().slice(0, 10), word = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+  const end = ymd(new Date(Date.now() - 2 * 864e5)), start = ymd(new Date(Date.now() - 29 * 864e5));
+  const read = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
+  const range = word(start) + ' to ' + word(end) + ' ' + end.slice(0, 4);
+  let hit = 0;
+  const v = await Promise.all(list.map(async src => {
+    if (src.key !== 'web' && src.key !== 'google') return src;
+    const rows = await Promise.all(src.rows.map(async r => {
+      const site = pulseLib.SITES.find(s => s.brand === r.key), n = site ? await pulseLib.gsc(tok, site.siteUrl, start, end, src.key === 'google' ? 'generativeAi' : undefined) : null;
+      if (!n || !n.ok) return r;
+      hit++; return { key: r.key, name: r.name, read, range, figs: [['Clicks', n.clicks], ['Views', n.impressions]] };
+    }));
+    return Object.assign({}, src, { rows });
+  }));
+  if (hit) searchCache = { t: Date.now(), v };
+  return v;
+}
 async function pulse(f) {
   if (pulseCache.v && Date.now() - pulseCache.t < 45000) return pulseCache.v;
   const [sites, callback, count] = await Promise.all([
@@ -472,7 +495,10 @@ async function handler(req, res, fetchImpl) {
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, op === 'boot' ? 200 : 401, { ok: false, reason: 'locked' });
     if (op === 'boot') {
       markSignedIn(req, res, src, auth);
-      return send(res, 200, { ok: true, config: publicConfig() });
+      const config = publicConfig();
+      // Sign-in never waits long on Google: after 4 seconds the saved snapshot shows.
+      if (config.aiSearch) config.aiSearch = await Promise.race([liveSearch(config.aiSearch).catch(() => config.aiSearch), new Promise(r => setTimeout(r, 4000, config.aiSearch).unref())]);
+      return send(res, 200, { ok: true, config });
     }
     return send(res, 200, await pulse(f));
   }
@@ -481,7 +507,7 @@ async function handler(req, res, fetchImpl) {
 
 module.exports = (req, res) => handler(req, res);
 module.exports.handler = handler;
-module.exports._reset = () => { visits._reset(); inbox._reset(); tries._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; };
+module.exports._reset = () => { visits._reset(); inbox._reset(); tries._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; searchCache = { t: 0, v: null }; };
 // Make the env value for a new passcode (run on a private machine, never commit the output):
 //   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" "the new passcode"
 module.exports.hashFor = pass => {

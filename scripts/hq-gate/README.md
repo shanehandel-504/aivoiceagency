@@ -35,9 +35,10 @@ a failed read keeps the last good card, typed words are gone after Lock, and the
 `BASE=https://aivoiceagency.ai node scripts/hq-gate/closer-scope.js --signed-out`. The words live in `api/_hq/scope.js`. The status rows
 live in the private lookup store under the key `closer_cashier`, never in this repo.
 
-AI search numbers check (Dec 22 2026): `node scripts/hq-gate/ai-numbers.js` runs its own mock on port 8768. It proves the Pulse cards show a
+Google and AI search numbers check (Dec 22 2026): `node scripts/hq-gate/ai-numbers.js` runs its own mock on port 8768. It proves the Pulse cards show a
 figure only when its row in `api/_hq/config.js` (`aiSearch`) has the day it was read and its date range. To add a new read, change the row in
 that file: `read`, `range`, `figs`, and `top`. Nothing found: `none`. Not readable: leave `read` out and say why in `why`.
+The two Google cards read live, 28 days and read only, once `GOOGLE_CLOUD_SA_JSON` is in hosting; any miss keeps the saved row.
 
 Sign-in check (Dec 22 2026): `node scripts/hq-gate/sign-in.js` runs its own mock on port 8769 with a made-up passcode of a random size on
 every run. It proves the keypad takes a code of any length up to twelve digits and never says how long the right one is, the Unlock key is on

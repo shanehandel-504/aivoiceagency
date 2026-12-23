@@ -359,7 +359,7 @@
         h("p", { class: "note", id: "pz-at", text: "" })
       ]),
       sec("Today", [h("div", { class: "stats", id: "pz-stats" }), h("p", { class: "note", id: "pz-stats-note", text: "" })]),
-      (CFG.aiSearch || []).length ? sec("AI search numbers", [h("div", { class: "grid cols", id: "pz-ai" }, CFG.aiSearch.map(aiCard))]) : null,
+      (CFG.aiSearch || []).length ? sec("Google and AI search numbers", [h("div", { class: "grid cols", id: "pz-ai" }, CFG.aiSearch.map(aiCard))]) : null,
       sec("Systems", [h("div", { class: "grid cols", id: "pz-sys" })]),
       sec("Quick links", [h("div", { class: "grid cols3" }, q)])
     ]));
