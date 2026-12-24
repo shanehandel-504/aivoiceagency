@@ -20,22 +20,13 @@ Black-box 0 new hits on both repos, words guard clean, overrides guard PASS on b
 Tests: reissue 24, price 10, bookings 8, hq sign-in 30, hq inbox 62, mail desk 46, hardening 81, all pass. Provider, calls-plain and console tests exit 0.
 Four older tests fail the same way on the live code: `pr240-bugs` 1, 5 and 6, and `blitz-1220` 8. Not touched.
 
-## Not tested
-- No browser check of today's final pages or the changed live Ask box files. The Left PC answers ping but SSH on port 22 times out since about 3:14 PM. The prompt puts all renders on Left. Only one early Chromium 1440 run on the AVA home passed, before later changes.
-- `seo_quality_audit.py` and `llms-verify --live` not run.
-- Google Analytics and Google Ads conversion settings could not be read: the Windsor connector is paused by its free plan, and GSC Wizard has no Analytics property linked.
+## Finished after the hold
+Browser checks (on the Dell), pictures, proof report, notes and two draft pull requests: aivoiceagency 341, aichauffeur 172.
 
 ## Left to do
-1. Left PC: WebKit 360x800, 390x844, 430x932 and Chromium 1440x900 on the 8 previews, reduced motion, keyboard, contact sheets.
-2. DONE, in the proof report: six-case answer table, frozen-exceptions table (include the ai100x H1 "Calls Leads Back.").
-3. Friendly gate words, found in visitor forms:
-   - aichauffeur `reserve/`: "no charge, no card required" -> "no charge, no card needed"; "Saying yes is not required to buy anything." -> "You can say no and still buy."
-   - aivoiceagency `intake/`: "Anything AVA must NEVER say or do" -> "Anything AVA should never say or do"
-   - `map3d-box2*.js`: "Address not verified" -> "Address not found yet"; "Your team still gets the verified address." -> "Your team still gets the address."
-   These are proposals only. No page was changed.
-4. Before a GO: refresh the `?v=` marks (`tools/ask-band-mount.mjs --refresh --write`; tracking.js too), since shared files changed.
-5. Proof report, 01-CURRENT-STATE, sync feed, shared notes, draft pull requests, readback.
-6. Reissued Prompt 2 (solar): not started.
+1. Shane's typed GO for the merge. Then refresh the `?v=` marks (`tools/ask-band-mount.mjs --refresh --write`; tracking.js too), merge both, set `GHL_PIT` and `GHL_LOCATION_ID` in hosting for the HQ booking tile.
+2. Shane picks the proposed form words and warm replies (proof report).
+3. Reissued Prompt 2 (solar) runs next on this account, on Shane's word at 3:28 PM CT.
 
 ## Undo
 Nothing is live, so there is nothing to undo on the sites. Override 8: restore "00-SHANE-LOCKED-OVERRIDES (old, replaced Dec 24 3-25 PM).md".

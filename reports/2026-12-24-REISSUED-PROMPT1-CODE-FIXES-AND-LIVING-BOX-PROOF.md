@@ -1,7 +1,7 @@
 # PROOF · Reissued Prompt 1 · code fixes and the living Ask box · Dec 24 2026
 
 **Nothing is live.** All of it sits on two work branches. It goes live only on Shane's typed GO.
-**Not proven yet: the browser checks and the picture sheets.** The Left PC stopped taking remote sign-in about 3:14 PM CT, and the prompt puts all renders there.
+**Browser checks passed on the Dell.** The Left PC refused remote sign-in from about 3:14 PM CT, and Shane opened both computers at 3:27 PM CT. Pull requests, both drafts: aivoiceagency 341 and aichauffeur 172.
 
 ## What was done
 | Step | Result |
@@ -57,11 +57,16 @@ One bug note: on the live box, the wrong-chat mix-up could only happen when a br
 - Page audit: highest repeated text 62 percent (limit 65), 30 of 30 hub pages pass, same as live.
 - Facts files match the pages: GREEN, local check. Node crashed while closing after it printed GREEN. The live version was not run.
 - Tests: reissue 24, price 10, bookings 8, HQ sign-in 30, HQ inbox 62, mail desk 46, hardening 81. All pass. 12 of 12 api files. Proposals untouched. $0.00 spent.
+- Browsers: all 8 previews in WebKit 360x800, 390x844 and 430x932 and Chromium 1440x900. No sideways scroll, no small tap targets, no low contrast in the Ask box. The box was also used end to end on the three homepages, the plumber page and the Future of AI page. The less-motion setting and the keyboard passed on the homepages.
+- One browser error remains on the plumber page in the WebKit test browser only. It comes from that browser's own audio player and the live plumber page has it today. It was not tried on a real iPhone.
+- The phone pictures do not show "Push to Talk Right Here". The button hides when a browser has no microphone, and this test browser has none. No call was started in any test.
+- The spoken screen reader (VoiceOver) was not run. Every button has a name and answers sit in an area that is read out.
+- Pictures: `01-WEBSITES-SEO-AEO/2026-12-24 – LIVING-ASK-BOX-390-MOBILE.png` and `-1440-DESKTOP.png`.
 - Four older tests fail on the live code too and were left alone: `pr240-bugs` 1, 5 and 6, `blitz-1220` 8.
 - Not read: Google Analytics and Google Ads conversion settings. The connector is paused by its free plan. Look at these by hand before any paid bidding.
 
 ## See it, publish it, undo it
 - See: `git diff 1cb8a250...origin/claude/project-thread-gn9hyj` and `git diff 6428b1ca...origin/claude/living-box-preview-1224`.
 - What a GO publishes: the bug fixes, the better Ask answers on the live box, the booking count, and the hidden previews. The live page layouts and price spots do not change.
-- Before a GO: browser checks, then refresh the `?v=` marks so phones load the new files. HQ needs `GHL_PIT` and `GHL_LOCATION_ID` in hosting for the booking tile.
+- At a GO: refresh the `?v=` marks so phones load the new files. HQ needs `GHL_PIT` and `GHL_LOCATION_ID` in hosting for the booking tile.
 - Undo now: nothing is live. After a merge: `git revert <squash SHA>` in each repo.
