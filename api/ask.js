@@ -31,6 +31,7 @@ const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
 const LOG = require('./_ask/log.js');
 const CONT = require('./_ask/continuity.js');
+const callsPlain = require('./_ask/calls-plain.js');   // "no limit on how many calls" is said our way, before any filter can drop the sentence
 
 const REPAIRS_LIVE = true;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
 
@@ -156,7 +157,7 @@ async function handler(req, res) {
     const followUp = !!CHAT.verify(body.cid, brand);
     if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
       const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: the safe after-call fields the chat agent is told when the chat opens
-      const reply = c && offerGuard(BLACKBOX.guard(c.reply));
+      const reply = c && offerGuard(callsPlain(BLACKBOX.guard(c.reply)));
       if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
     }
   }
@@ -164,7 +165,7 @@ async function handler(req, res) {
 
   // 4. Brain 2: a live answer grounded on Google Search, only with both switches on and under the cap
   const g = await GROUNDED.ask(q, NAMES[brand], brain.facts(brand), ip);
-  const gReply = g && offerGuard(g.reply);
+  const gReply = g && offerGuard(callsPlain(g.reply));
   if (gReply) return done({ ok: true, mode: 'grounded', reply: gReply, sources: g.sources, suggest: g.suggest });
 
   // 5. the brain's closest answer, or the Discovery Call

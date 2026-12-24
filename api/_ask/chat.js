@@ -19,6 +19,7 @@
 // compiled set before the page's own 12-second limit.
 'use strict';
 const crypto = require('crypto');
+const callsPlain = require('./calls-plain.js');   // before WORDS, or a sentence with "unlimited calls" leaves whole
 const BASE = 'https://api.retellai.com';
 const TURN_MS = 9500, TOKEN_TTL_S = 1800, MAX_CHARS = 1200;
 const IDS = { ava: 'RETELL_CHAT_AGENT_ID_AVA', ai100x: 'RETELL_CHAT_AGENT_ID_AI100X', aic: 'RETELL_CHAT_AGENT_ID_AIC' };
@@ -81,7 +82,7 @@ function verify(token, brand, nowMs) {
 // must never be dropped by the word filter, so the name leaves and the sentence stays: "I'm AI Chauffeur's assistant."
 const oneName = (text, brand) => brand === 'aic' ? String(text || '').replace(/\b(I['\u2019]m|I am|this is) AVA,? (?=(?:an?|the|your|AI Chauffeur)\b)/gi, '$1 ') : text;
 function wordFilter(text, brand) {
-  text = oneName(text, brand);
+  text = callsPlain(oneName(text, brand));
   const parts = String(text || '').split(/(?<=[.!?]["')\]]*)\s+/);
   return parts.filter(p => p && !WORDS.test(p) && !(brand === 'aic' && WORDS_AIC.test(p))).join(' ').replace(/\s{2,}/g, ' ').trim();
 }
