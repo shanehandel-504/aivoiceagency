@@ -5,7 +5,7 @@ window.livingLines = (function () {
   'use strict';
   var USE = [
     'Type anything about our company. Push Ask, and I\u2019ll answer right here.',
-    'Rather talk? Push the mic and say it out loud.',
+    'Ask me what I do when two people call at once.',
     'Not sure where to start? Push a question below.',
     'Want to hear me on your phone? Push Call and I\u2019ll pick up.',
     'Push to Talk and we\u2019ll talk right on this page. No dialing.',

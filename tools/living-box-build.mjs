@@ -29,11 +29,11 @@ function cut(html, a, b, to) {                                   /* from the fir
   if (i < 0 || j < 0 || html.indexOf(a, i + a.length) > -1 && html.indexOf(a, i + a.length) < j) throw new Error('cut: ' + a.slice(0, 90));
   return html.slice(0, i) + to + html.slice(j + b.length);
 }
-const slim = (brand, line, q, cls = '') => `<a class="lv-slim${cls ? ' ' + cls : ''}" href="#ask-band" data-ask-slim data-brand="${brand}" data-q="${esc(q)}" data-event="ask_slim_open"><span>${line}</span><b>Ask</b></a>`;
+const slim = (brand, line, q, cls = '') => `<a class="lv-slim${cls ? ' ' + cls : ''}" href="#ask-band" data-ask-slim data-brand="${brand}" data-q="${esc(q)}" data-event="ask_slim_open"><span data-nosnippet>${line}</span><b>Ask</b></a>`;
 
 const shared = ['living.js', 'living.css', 'lines.js'];
 const V = crypto.createHash('sha1').update(shared.map(f => read(path.join(ROOT, DIR, f))).join('') + read(path.join(ROOT, DIR, 'brain.json'))).digest('hex').slice(0, 10);
-const band = (brand, page, price) => `<!-- living-box:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css"><link rel="stylesheet" href="/${DIR}/living.css?v=${V}"><section class="askband future-band living" id="ask-band" data-living-band data-brand="${brand}" data-page="${page}" data-brain="/${DIR}/brain.json?v=${V}" data-price="${price}"></section><script src="/assets/ask-band/future-data.js" defer></script><script src="/assets/ask-band/future-match.js" defer></script><script src="/${DIR}/lines.js?v=${V}" defer></script><script src="/${DIR}/living.js?v=${V}" defer></script><!-- living-box:end -->`;
+const band = (brand, page, price) => `<!-- living-box:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css"><link rel="stylesheet" href="/${DIR}/living.css?v=${V}"><section class="askband future-band living" data-nosnippet id="ask-band" data-living-band data-brand="${brand}" data-page="${page}" data-brain="/${DIR}/brain.json?v=${V}" data-price="${price}"></section><script src="/assets/ask-band/future-data.js" defer></script><script src="/assets/ask-band/future-match.js" defer></script><script src="/${DIR}/lines.js?v=${V}" defer></script><script src="/${DIR}/living.js?v=${V}" defer></script><!-- living-box:end -->`;
 const putBand = (h, brand, page, price) => cut(h, '<!-- ask-band:start -->', '<!-- ask-band:end -->', band(brand, page, price));
 
 /* title and H1 stay word for word. A preview carries no canonical, no share card, no schema and no visit counter. */
@@ -44,6 +44,20 @@ function hide(h) {
     .replace(/<script>window\.va=window\.va[^<]*<\/script>\n?/g, '');
   return h.replace(/<head>/, () => '<head>\n<meta name="robots" content="noindex, nofollow, noarchive">');
 }
+/* The price in the page's data sits only where the price card can be seen. Every other preview carries no offer and no price question in its data. */
+const NAMES = { ava: ['AI Voice Agency', 'https://aivoiceagency.ai/'], ai100x: ['AI100X', 'https://ai100x.ai/'], aic: ['AI Chauffeur', 'https://aichauffeur.ai/'] };
+const offerData = (h, brand) => h.replace('</head>', () => '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Service', name: 'AI phone agent', provider: { '@type': 'Organization', name: NAMES[brand][0], url: NAMES[brand][1] },
+  offers: { '@type': 'Offer', price: '497.00', priceCurrency: 'USD', description: '$497/month + talk time', url: NAMES[brand][1] + '#start' } }) + '</script>\n</head>');
+/* the promises in plain, true words: who gets a call, which calendar, who gets the urgent ones. [page name, live words, preview words] */
+const SCOPE = [
+  ['AVA home', 'Books the job. Urgent callers get a Live Transfer.', 'Books the job when connected to your approved calendar. Routes urgent calls to your team.'],
+  ['AVA home', 'AVA answers on ring one, books the job on your calendar and sends urgent callers by Live Transfer.', 'AVA answers on ring one, books the job when connected to your approved calendar, and routes urgent calls to your team.'],
+  ['AVA home', 'Calls new website quote forms in seconds. Books jobs right onto your calendar.', 'Calls new leads who asked for a call. Books jobs when connected to your approved calendar.'],
+  ['AI100X home', 'Four ways to call new leads and answer every location.', 'Four ways to call new leads who asked for a call, and answer every location.'],
+  ['AI100X home', '<th scope="row">First call to a new lead</th>', '<th scope="row">First call to a lead who asked for one</th>'],
+  ['Plumber page', 'A slow drip gets a visit on your calendar.', 'A slow drip gets a visit when connected to your approved calendar.'],
+  ['Milwaukee page', 'books the job and passes along urgent calls.', 'books the job and routes urgent calls to your team.']
+];
 /* what a visitor can read */
 const seen = h => h.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<head>[\s\S]*?<\/head>/, ' ').replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const bad = [];
@@ -61,7 +75,9 @@ function check(name, before, after, card) {
   const left = seen(rest).match(new RegExp('.{0,50}(' + PRICEY.source + ').{0,40}', 'gi')) || [];
   if (left.length) bad.push(name + ': price left outside the card: ' + left.join(' | '));
   if (/[“"]?\bdata-h="[^"]*\$497/.test(after)) bad.push(name + ': price in a table label');
-  if (!/noindex, nofollow, noarchive/.test(after) || /rel="canonical"|ld\+json|tracking\.js/.test(after)) bad.push(name + ': preview head is not clean');
+  if (!/noindex, nofollow, noarchive/.test(after) || /rel="canonical"|tracking\.js/.test(after)) bad.push(name + ': preview head is not clean');
+  if ((after.match(/ld\+json/g) || []).length !== (card ? 1 : 0) || (after.match(/"@type":"Offer"/g) || []).length !== (card ? 1 : 0)) bad.push(name + ': offer data and price card do not match');
+  if (/id="ask-band"/.test(after) && !/<section class="askband[^>]*data-nosnippet/.test(after)) bad.push(name + ': the Ask box is not marked data-nosnippet');
   console.log(name.padEnd(28), 'slim boxes', (after.match(/data-ask-slim/g) || []).length, '· price words before', (seen(before).match(new RegExp(PRICEY.source, 'gi')) || []).length, '· after', left.length, card ? '+ ' + inCard + ' in the one card' : '');
 }
 
@@ -188,42 +204,21 @@ function dp(h) {
 /* ---------- Future of AI: the friendly text code ---------- */
 {
   let h = read(path.join(ROOT, 'ai100x/future-of-ai/index.html')); const b = h;
-  h = swap(h, '6-Digit SMS Code Verified', 'Quick Text Code');
   h = h.replace(/<p class="ab-jump"><a href="#ask-band"[^>]*>[^<]*<\/a><\/p>/, () => slim('ai100x', 'Ask me about anything on this page.', 'How would a box like this work for my company?'));
   h = h.replace(/\/future-of-ai\/action-box\.js\?v=[^"]+/, `/${DIR}/future-of-ai/action-box.js?v=${V}`);
   h = hide(putBand(h, 'ai100x', 'foa', HOMECARD));
   if (/SMS Code Verified/.test(h)) throw new Error('old text code words left');
   pages.push([ROOT, `ai100x/${DIR}/future-of-ai/index.html`, [b, h], 'Future of AI page', '']);
 
-  let s = read(path.join(ROOT, 'ai100x/future-of-ai/action-box.js'));
-  s = swap(s, "'6-Digit SMS Code Verified'", "'Quick Text Code'");
-  s = swap(s, "'Identity Verified'", "'Code Matched'", 4);
-  s = swap(s, "'✓ Verified'", "'✓ All set'");
-  s = swap(s, 'orders use your verified account or saved payment token on file', 'your order uses the account or card you already saved');
-  s = cut(s, "    var code = el('div', { 'class': 'ab-code'", "    show([\n      head('First, prove it’s you', S.f.shop), bubble(),", `    /* one box for the code. A phone can offer the code from a real text here (one-time-code). */
-    var code = el('input', { 'class': 'lv-code', id: 'ab-code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', pattern: '[0-9]*', 'aria-describedby': 'ab-code-msg' });
-    var msg = el('p', { 'class': 'ab-msg', id: 'ab-code-msg', hidden: true, role: 'status' });
-    var ok = btn('Fill In the Example Code', 'demo_code_actionbox', function () { code.value = CODE; look(); });
-    function look() {
-      code.value = code.value.replace(/\\D/g, '').slice(0, 6);
-      if (S.busy || code.value.length < 6) { msg.hidden = true; return; }
-      if (code.value !== CODE) { msg.textContent = 'That one is a little off. The example code is ' + CODE + '.'; msg.className = 'ab-msg warn'; msg.hidden = false; return; }
-      S.busy = true; ok.disabled = true; code.readOnly = true; code.setAttribute('data-r', 'ok');
-      msg.textContent = 'Code Matched'; msg.className = 'ab-msg ok'; msg.hidden = false; say('Code matched. All set.');
-      wait(900, readback);
-    }
-    code.addEventListener('input', look);
-    show([
-      head('Check your phone for a quick code', S.f.shop), bubble(),`);
-  s = cut(s, "      el('p', { 'class': 'ab-note' }, el('b', { text: S.key === 'solar'", "el('div', { 'class': 'ab-acts' }, ok, no)\n", `      el('p', { 'class': 'ab-note', text: 'On a real order, we text a quick code to your phone first.' }),
-      el('label', { 'class': 'lv-codelab', 'for': 'ab-code', text: 'Your 6-digit code (example: ' + CODE + ')' }), code, msg,
-      el('div', { 'class': 'ab-acts' }, ok)
-`);
-  s = swap(s, "/* AI100X Action Box demo:", "/* PREVIEW COPY with the friendly text code (tools/living-box-build.mjs). AI100X Action Box demo:");
+  const s = read(path.join(ROOT, 'ai100x/future-of-ai/action-box.js'));   // the text code lives in the page's own script since Dec 24: copied as it is
   if (/\bprove\b|Wrong Code|homeowner, on a real/.test(s)) throw new Error('old text code words left in the script');
   write(path.join(ROOT, `ai100x/${DIR}/future-of-ai/action-box.js`), s);
 }
 
+for (const pg of pages) {
+  for (const [n, from, to] of SCOPE) if (n === pg[3]) pg[2][1] = swap(pg[2][1], from, to);
+  if (pg[4]) pg[2][1] = offerData(pg[2][1], pg[0] === AIC ? 'aic' : pg[1].startsWith('ai100x/') ? 'ai100x' : 'ava');
+}
 for (const [root, rel, [before, after], name, card] of pages) { check(name, before, after, card); write(path.join(root, rel), after); }
 for (const f of shared) { const s = read(path.join(ROOT, DIR, f)); write(path.join(ROOT, 'ai100x', DIR, f), s); if (AIC) write(path.join(AIC, DIR, f), s); }
 if (bad.length) { console.error('\nFAILED\n' + bad.join('\n')); process.exit(1); }

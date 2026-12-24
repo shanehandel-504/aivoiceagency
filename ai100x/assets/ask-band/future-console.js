@@ -180,12 +180,14 @@
     var mine = ++turn, t = open(q);
     Promise.all([load(), new Promise(function (r) { setTimeout(r, WAIT_MS); })]).then(function (v) {
       var m = v[0], r = (id && m.byId(id, brand)) || m.answer(q, brand);
-      var out = !id && !PRIVATE && r.kind !== 'card' && (cid || r.kind === 'fallback');
+      var out = !id && !PRIVATE && r.kind !== 'card' && !r.price && (cid || r.kind === 'fallback');   /* a price question is always answered from the page's own card */
       return (out ? askServer(q, mine) : Promise.resolve(null)).then(function (j) {
         if (mine !== turn) return;
         var reply = j ? j.reply : '';
         if (!reply && r.id) { asked[r.id] = 1; last = r.id; }
         close(t, q, reply || r.a || m.fallback(brand), reply ? '' : r.id, j);
+        var card = !reply && r.price && d.querySelector('[data-price-card],#start-price,#price,#pricing');   /* point at the one price card, only on a page that has it */
+        if (card && card.id) t.appendChild(el('a', 'fc-price', 'See the price card', { href: '#' + card.id, 'data-event': 'price_card_link' }));
         paint(deal());
       });
     }).catch(function () { if (mine === turn) close(t, q, 'Our team can walk through how that works for your exact business on a 20-Minute Discovery Call.'); });

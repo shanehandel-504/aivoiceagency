@@ -1,4 +1,4 @@
-/* PREVIEW COPY with the friendly text code (tools/living-box-build.mjs). AI100X Action Box demo: five flows (solar joined Dec 23 2026). Runs in the page only: no network, no storage, no real accounts.
+/* AI100X Action Box demo: five flows (solar joined Dec 23 2026). Runs in the page only: no network, no storage, no real accounts.
    /preview-future-of-ai/ loads this same file. */
 (function () {
   'use strict';
@@ -49,8 +49,9 @@
     next: 'Show Rep’s OK'
   };
   var HOME = [['Interest', 'Solar + battery'], ['Territory', 'Scottsdale · in your area'], ['Utility Bill', 'About $240 a month'], ['Home', 'Owns it · Roof 6 years old']];
-  var HELP = 'These five orders use example accounts. $0.00 is charged. Tap one to watch it build. Have a question about your business? Ask it in the big box at the top of this page.';
+  var HELP = 'Pick one of the five examples above to watch it build. ' + 'They use made-up accounts, and your words change nothing. Have a question about your business? Ask it in the big box at the top of this page.';
   var FIELDS = [['Company', 'Example Mechanical'], ['Locations / Vehicles', '2 shops · 12 trucks'], ['Primary Contact', 'Taylor'], ['Billing Mode', 'Monthly invoice'], ['Service Area', 'Milwaukee area']];
+  var ONLY = 'Example only. No order, booking, message or payment sent.';
   var S = null, token = 0;
 
   function money(c) { return '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -96,18 +97,20 @@
     return true;
   }
 
-  /* ---- match a typed line to one of the five demos ---- */
+  /* ---- match a typed line to one of the five demos ----
+     Only a clear match plays one (Dec 24 2026): the line has to name the thing that example is about. "Send a plumber" is not a dog walk and
+     "Send a solar tech" is not a solar quote. Anything else shows the five examples to pick from. */
   function match(v) {
     var s = v.toLowerCase();
-    /* solar words always open the solar appointment demo, asked as a question or not */
-    if (/\b(solar|photovoltaic|pv (system|panels?)|(roof|sun) panels?|(home|house|wall) batter(y|ies)|battery (quote|backup|storage)|net metering|power ?wall|sat appointments?)\b/.test(s)) return 'solar';
-    /* a question about the business is for the Ask box at the top of the page. It never builds an example order. */
-    if (/^\W*(how|what|why|who|when|where|which|do|does|did|is|are|can|could|will|would|should)\b/.test(s) && !/\b(my account|for me|send (a|someone|my)|(can|could) (i|you) (get|have|re-?order|send|bring))\b/.test(s) && !/\b(dose|dosage|side effects?|is it safe|symptoms?)\b/.test(s)) return '';
     if (/\b(dose|dosage|how much .*give|side effects?|is it safe|symptoms?|diagnos\w*)\b/.test(s)) return 'advice';
-    if (/\b(vet|vets|veterinar\w*|kibble|chews?|refills?|prescriptions?|rx|pills?|clinic|(dog|cat|pet) food)\b/.test(s)) return 'vet';
-    if (/\b(appl(y|ication)|sign (me|us) up|open (an?|a new|a fleet) .*account|new account|fill out|form)\b/.test(s)) return 'app';
-    if (/\b(walk\w*|dispatch\w*|pick ?up|send (a|someone|my)|driver|tech|crew|ride|dog)\b/.test(s)) return 'walk';
-    if (/\b(re-?orders?|orders?|suppl(y|ies)|filters?|gloves|purchase|corporate|net-?30|restock|buy)\b/.test(s)) return 'corp';
+    /* solar: a homeowner who wants a quote or a call. A repair visit, a cleaning or a bare battery is something else. */
+    if (/\b(solar|photovoltaic|pv system)\b/.test(s) && /\b(quote|call|appointment|interested|consult\w*|go solar|bill)\b/.test(s) && !/\b(tech|technician|repair|fix|broken|clean\w*|service|crew|leads?|agents?|compan(y|ies)|how|why|what|who)\b/.test(s)) return 'solar';
+    /* a question about the business is for the Ask box at the top of the page. It never builds an example order. */
+    if (/^\W*(how|what|why|who|when|where|which|do|does|did|is|are|can|could|will|would|should)\b/.test(s) && !/\b(my account|for me|send (a|someone|my)|(can|could) (i|you) (get|have|re-?order|send|bring))\b/.test(s)) return '';
+    if (/\b(kibble|chews?|(dog|cat|pet) food|vet (order|refill)|(pet|dog|cat)('s)? (refills?|prescriptions?|meds?|medicine))\b/.test(s)) return 'vet';
+    if (/\b(open|start|apply for|application for|need|want|get)\b.{0,16}\b(fleet|business|company|commercial|new) account\b|\b(fleet|account) application\b/.test(s)) return 'app';
+    if (/\bdog[- ]?walk\w*\b|\bwalker\b|\bwalk\b.{0,24}\b(dogs?|pup(py)?|pet|buster)\b/.test(s)) return 'walk';
+    if (/\bre-?order\b|\brestock\b|\b(shop|monthly|office) supplies\b|\bnet-?30\b|\b(air filters|nitrile gloves|drain tablets)\b/.test(s)) return 'corp';
     return '';
   }
 
@@ -183,13 +186,14 @@
     app.setAttribute('data-run', '1');
     chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-flow') === key)); });
     setStep(1);
-    show([head(f.name, f.shop), bubble(), el('p', { 'class': 'ab-note', text: 'Reading the request. Checking for card numbers.' })], true);
+    show([head(f.name, f.shop), only(), bubble(), el('p', { 'class': 'ab-note', text: 'Reading the request. Checking for card numbers.' })], true);
     say('Step one. Command received.');
     wait(1100, verify);
   }
+  function only() { return el('p', { 'class': 'ab-note ab-ex', text: ONLY }); }
   function bubble() {
     return el('p', { 'class': 'ab-say' },
-      el('small', { text: S.typed ? 'You typed · closest order: ' + S.f.name : 'Example command' }), S.typed || S.f.say);
+      el('small', { text: S.typed ? 'You typed · example shown: ' + S.f.name : 'Example command' }), S.typed || S.f.say);
   }
 
   function desk(n) { n.className += ' ab-desk'; return n; }
@@ -291,17 +295,17 @@
       body = [el('ul', { 'class': 'ab-items' },
         line('Adult Kibble Bags', '$58.00 each · Ready Today', '', prices[0], stepper(0, 'Adult Kibble Bags', refresh)),
         line('1x Joint Chew Refill', 'Queued for Veterinarian Approval — Charged Only After Doctor OK', 'w', el('span', { 'class': 'pr', text: '$64.00' }))),
-        el('p', { 'class': 'ab-total' }, el('span', { text: 'Total' }), tot)];
+        el('p', { 'class': 'ab-total' }, el('span', { text: 'Example cart total' }), tot)];
     } else if (S.key === 'corp') {
       body = [el('ul', { 'class': 'ab-items' }, CORP.map(function (r, i) {
         prices[i] = el('span', { 'class': 'pr' });
         return line(r[0], money(r[1]) + ' each', '', prices[i], stepper(i, r[0], refresh));
-      })), el('p', { 'class': 'ab-total' }, el('span', { text: 'Total · PO MH-1094-27' }), tot)];
+      })), el('p', { 'class': 'ab-total' }, el('span', { text: 'Example order total · PO MH-1094-27' }), tot)];
     } else if (S.key === 'walk') {
       body = [el('ul', { 'class': 'ab-items' },
         line('30-Minute Dog Walk · Buster', 'Tomorrow morning', '', el('span', { 'class': 'pr', text: '$32.00' })),
         line('Address on file', 'Side gate · Pickup OK on file', '', el('span', { 'class': 'ab-tag ok', text: 'Checked' }))),
-        slotRow(), el('p', { 'class': 'ab-total' }, el('span', { text: 'Total' }), tot)];
+        slotRow(), el('p', { 'class': 'ab-total' }, el('span', { text: 'Example cart total' }), tot)];
     } else if (S.key === 'solar') {
       var info = el('dl', { 'class': 'ab-form' });
       HOME.forEach(function (r) { info.appendChild(el('div', { 'class': 'f' }, el('dt', { text: r[0] }), el('dd', { text: r[1] }))); });
@@ -394,14 +398,13 @@
       HOME.concat([['Set for', slot], ['Charged', '$0.00']]).forEach(function (r) { pack.appendChild(el('dt', { text: r[0] })); pack.appendChild(el('dd', { text: r[1] })); });
     }
     show([
-      head(k === 'app' ? 'Application sent' : k === 'solar' ? 'Appointment set' : (k === 'walk' ? 'Request sent' : 'Order placed'), S.f.shop),
+      head(k === 'app' ? 'Application sent' : k === 'solar' ? 'Appointment set' : (k === 'walk' ? 'Request sent' : 'Order placed'), S.f.shop), only(),
       el('p', { 'class': 'ab-sms' }, el('small', { text: 'Example text message' }), S.f.shop.replace('Commercial Fleet Account Application', 'Fleet Accounts') + ': ' + text),
       pack, ul,
-      el('p', { 'class': 'ab-note ab-ex', text: k === 'solar' ? 'Example only. No appointment was set. $0.00 charged.' : k === 'app' ? 'Example only. No application was sent. $0.00 charged.' : 'Example only. No order was placed. $0.00 charged.' }),
       el('div', { 'class': 'ab-acts' }, el('div', { 'class': 'ab-pair' }, next, btn('Watch Another Order', 'demo_another_actionbox', reset, 'ab-2nd')),
         el('a', { 'class': 'ab-btn', href: 'https://ai100x.ai/book/', 'data-event': 'book_click_actionbox', text: 'Book Your 20-Minute Discovery Call' }))
     ], true);
-    say(k === 'solar' ? 'Step five. Example receipts shown. No appointment was set.' : 'Step five. Example text receipt shown. No order was placed.');
+    say('Step five. Example receipt shown. ' + ONLY);
   }
 
   /* ---- wiring ---- */

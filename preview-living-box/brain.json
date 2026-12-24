@@ -1,6 +1,6 @@
 {
  "v": "2026-12-24-living-preview",
- "n": 292,
+ "n": 320,
  "note": "Preview only. One price card per site: no answer brings up the price first. Built by tools/living-brain-build.mjs.",
  "fallback": {
   "ava": "Our team can walk through how that works for your exact business on a 20-Minute Discovery Call — or tap one of the questions below to explore phones, website chat, texts, emails, and social replies.",
@@ -60,20 +60,68 @@
    ]
   },
   {
-   "cat": "ecosystem_channels",
+   "cat": "pricing",
    "b": [
     "ava",
     "ai100x",
     "aic"
    ],
    "to": {
-    "ava": "fut-webchat",
-    "ai100x": "fut-x-webchat",
-    "aic": "fut-c-webchat"
+    "ava": "which-price-ava",
+    "ai100x": "which-price-ai100x",
+    "aic": "which-price-aic"
    },
    "rx": [
-    "\\b(how much|cost|costs|price|pricing|charge|fee)\\b.{0,60}\\b((chat|ask) ?box|this box|(a|the) box|web ?chat|chat widget|on my (web)?site)\\b"
-   ]
+    "^\\W*(so |ok(ay)? |and |but |hey |hi )*(how much|what)('?s| is| does| do| for| would)? (this|this thing|that|both|all of (it|this)|everything|the whole thing)( all)?( cost| run( me)?| price)?\\W*$",
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w).{0,40}\\b(phone|agent)\\b.{0,24}\\b(and|plus)\\b.{0,24}\\b(box|chat|website)\\b",
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w).{0,40}\\b(box|chat|website)\\b.{0,24}\\b(and|plus)\\b.{0,24}\\b(phone|agent)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "box-price-ava",
+    "ai100x": "box-price-ai100x",
+    "aic": "box-price-aic"
+   },
+   "rx": [
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w).{0,60}\\b((chat|ask|action|ai|web(site)?) ?box|(this|the|a|your) (little |white |website |web |chat |ask |action )*(box|chat|chatbot|widget)|web(site)? ?chat|chat ?bot|chat widget|box (on|for) (my|our|the) (web)?site)\\b",
+    "\\b((chat|ask|action|ai|web(site)?) ?box|(this|the|a|your) (little |white |website |web |chat |ask |action )*(box|chat|chatbot|widget)|web(site)? ?chat|chat ?bot|chat widget|box (on|for) (my|our|the) (web)?site)\\b.{0,60}(\\b|(?=\\$))(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w)"
+   ],
+   "not": [
+    "\\bfeel free\\b",
+    "\\b(both|and|plus)\\b.{0,24}\\b(phone|agent)\\b",
+    "\\b(phone|agent)\\b.{0,24}\\b(and|plus)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "addon-price-ava",
+    "ai100x": "addon-price-ai100x",
+    "aic": "addon-price-aic"
+   },
+   "rx": [
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?)\\b.{0,60}\\b(dashboards?|avatars?|dms?|social|instagram|facebook|messenger|emails?|tap[- ]to[- ]talk|talk button|add-?ons?)\\b",
+    "\\b(dashboards?|avatars?|dms?|dm replies|email draft\\w*|tap[- ]to[- ]talk|add-?ons?)\\b.{0,30}\\b(costs?|prices?|pricing|fees?)\\b"
+   ],
+   "not": [
+    "\\b(email|message|dm) me\\b",
+    "\\bfacebook (ads?|leads?)\\b"
+   ],
+   "t": "living-2026-12-24"
   },
   {
    "cat": "terms",
@@ -94,7 +142,225 @@
    ],
    "not": [
     "\\b(corporate|service|maintenance|affiliate) contracts?\\b"
-   ]
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "qa-002",
+    "ai100x": "qa-002",
+    "aic": "talk"
+   },
+   "rx": [
+    "\\b(per|a|each|by the) minutes?\\b",
+    "\\bminutes?\\b.{0,20}\\b(rate|price|cost|charge)s?\\b",
+    "\\b(how|what)\\b.{0,20}\\btalk time\\b"
+   ],
+   "not": [
+    "\\b(wait|give|take|have|got|in|last|every|calls?) (a|per) minute\\b",
+    "\\bcalls? (per|a) minute\\b",
+    "\\$ ?497"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "call-now-ava",
+    "ai100x": "call-now-ai100x",
+    "aic": "call-now-aic"
+   },
+   "rx": [
+    "^\\W*((hi|hey|hello|ok(ay)?|yes|please|can|could|will|would|you|u|just|someone|somebody|anyone|your team|have|get) ){0,6}(please )?(call|ring|phone) (me|us)\\b",
+    "\\b(want|need|like|get|request|schedule)\\b.{0,14}\\b(a |the )?(call ?back|return call|phone call from you)\\b",
+    "\\bcall me (back|now|right now|asap|today|tomorrow|please)\\b"
+   ],
+   "not": [
+    "\\b(customers?|callers?|leads?|people|they|clients?|riders?|patients?|homeowners?|someone|somebody|when .{0,20} calls?)\\b",
+    "\\bcall (me|us) back (leads?|customers?)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "hear-it-ava",
+    "ai100x": "hear-it-ai100x",
+    "aic": "hear-it-aic"
+   },
+   "rx": [
+    "\\b(send|show|give|see|get|have|try|hear|watch|play)\\b.{0,16}\\b(a |the |your |it )?(live )?demo\\b",
+    "\\b(can|could) (i|we) (hear|try|test) (it|ava|one)\\b"
+   ],
+   "not": [
+    "\\bdemo (account|company|dashboard)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "calendar_booking",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "calendar-full-ava",
+    "ai100x": "calendar-full-ai100x",
+    "aic": "calendar-full-aic"
+   },
+   "rx": [
+    "\\b(calendars?|schedules?|days?|slots?|appointments?|we|i)\\b.{0,20}\\b(is|are|get|gets|all|completely|totally|'?re|'?m) (all )?(full|booked (up|solid)|filled up|packed)\\b",
+    "\\bno (more )?(openings?|open (times?|slots?)|times? (left|open)|slots?|availability)\\b",
+    "\\b(double|over)[- ]?book"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "team",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "beside-team-ava",
+    "ai100x": "beside-team-ai100x",
+    "aic": "beside-team-aic"
+   },
+   "rx": [
+    "\\b(replace|get rid of|instead of|take over (for|from)|let go|lay off|fire)\\b.{0,24}\\b(teams?|staff|people|employees?|workers?|csrs?|receptionists?|dispatchers?|office (girl|lady|manager|person)|front desk|phone room|setters?)\\b",
+    "\\b(take|taking|steal|cost)\\b.{0,14}\\b(jobs?|work) (from|away)\\b"
+   ],
+   "not": [
+    "\\bpress 1\\b",
+    "\\bphone (menu|tree)\\b",
+    "\\b(how much|cost of|salary|wages?|pay)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "solar",
+   "b": [
+    "ava",
+    "ai100x"
+   ],
+   "to": {
+    "ava": "solar-battery-ava",
+    "ai100x": "solar-battery-ai100x"
+   },
+   "rx": [
+    "\\b(batter(y|ies)|storage|power ?wall)\\b.{0,30}\\b(leads?|callers?|calls?|inquir\\w+|homeowners?|requests?)\\b",
+    "\\b(leads?|callers?|calls?|homeowners?)\\b.{0,30}\\b(batter(y|ies)|storage|power ?wall)\\b"
+   ],
+   "not": [
+    "\\b(car|phone|golf|truck) batter"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "solar",
+   "b": [
+    "ava",
+    "ai100x"
+   ],
+   "to": {
+    "ava": "solar-panels-ava",
+    "ai100x": "solar-panels-ai100x"
+   },
+   "rx": [
+    "\\b(sell|buy|install|quote|order|get|offer|provide|need|want|carry|price)\\b.{0,24}\\b(solar (panels?|system|batter(y|ies)|power|roof)|panels?|power ?wall|solar)\\b"
+   ],
+   "not": [
+    "\\b(leads?|callers?|calls?|customers?|homeowners?|phones?|agent|company|companies|team|appointments?|setters?|work with|business)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "hours_overflow",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-hours",
+    "ai100x": "fut-x-hours",
+    "aic": "fut-c-hours"
+   },
+   "rx": [
+    "\\bwhat happens\\b.{0,50}\\b(after[- ]hours|at night|when (you|we|i)('?re| are|'?m| am) closed|on (the )?weekends?)\\b",
+    "\\b(call|calls|calling) (you |in )?(after[- ]hours|at night|on (the )?weekends?)\\b"
+   ],
+   "not": [
+    "\\b(law|legal|attorney|matter|clinic|patients?|vet|dental|triage|servicetitan|emergency)\\b",
+    "\\b(quote|limo fleet|existing clients)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "flight",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "book-flight-aic"
+   },
+   "rx": [
+    "\\b(book|buy|get|reserve|find|need)\\b.{0,14}\\b(flights?|airfare|plane tickets?|airline tickets?|a plane)\\b"
+   ],
+   "not": [
+    "\\b(ride|car|pick ?up|transfer|limo|numbers?|track\\w*|late|delay\\w*|status|info\\w*|details?)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "dispatch",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "do-dispatch-aic"
+   },
+   "rx": [
+    "\\b(do|does|can|will) (you|it|ai chauffeur)\\b.{0,14}\\bdispatch(ing)?\\b(?! (software|system|team|sheet))"
+   ],
+   "not": [
+    "\\b(connect|work|integrate|call|reach|transfer|pick up|answer|automate|part)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "change_trip",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "change-trip-aic"
+   },
+   "rx": [
+    "\\b(change|cancel|move|update|reschedule|modify|edit)\\b.{0,16}\\b(my |a |an |the |our )?(reservations?|bookings?|trips?|rides?|pick ?ups?( time)?)\\b"
+   ],
+   "not": [
+    "\\b(customers?|riders?|callers?|passengers?|clients?|van|coach|sprinter|suv|sedan|vehicle|bus|limo|car)\\b"
+   ],
+   "t": "living-2026-12-24"
   },
   {
    "cat": "pricing",
@@ -123,7 +389,8 @@
     "\\bdashboards?\\b",
     "\\b(missed calls?|voice ?mail|csr|receptionists?|hire|hiring|staff|no-?shows?|phone person)\\b",
     "\\b((chat|ask) ?box|this box|(a|the|this) box|web ?chat|chat widget|on my (web)?site|avatars?|emails?|consultation)\\b"
-   ]
+   ],
+   "t": "living-2026-12-24"
   },
   {
    "cat": "end_game",
@@ -3271,7 +3538,212 @@
    "q": "Is there a contract?",
    "a": "It is month to month. To stop, give 30 days’ written notice. We settle the final talk time and send you a full export of your trips, leads and recordings. Your phone number always stays yours.",
    "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "addon-price-ava",
+   "q": "What do the add-ons cost?",
+   "a": "That part is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ai100x",
+   "id": "addon-price-ai100x",
+   "q": "What do the add-ons cost?",
+   "a": "That part is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "aic",
+   "id": "addon-price-aic",
+   "q": "What do the add-ons cost?",
+   "a": "That part is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ava",
+   "id": "box-price-ava",
+   "q": "What does this website box cost?",
+   "a": "The website box is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ai100x",
+   "id": "box-price-ai100x",
+   "q": "What does this website box cost?",
+   "a": "The website box is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "aic",
+   "id": "box-price-aic",
+   "q": "What does this website box cost?",
+   "a": "The website box is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ava",
+   "id": "which-price-ava",
+   "q": "What does this cost?",
+   "a": "Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ai100x",
+   "id": "which-price-ai100x",
+   "q": "What does this cost?",
+   "a": "Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "aic",
+   "id": "which-price-aic",
+   "q": "What does this cost?",
+   "a": "Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ava",
+   "id": "call-now-ava",
+   "q": "Can you call me right now?",
+   "a": "You can talk to AVA right now at 414-240-8930. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "call-now-ai100x",
+   "q": "Can you call me right now?",
+   "a": "You can talk to AI100X right now at 414-240-8930. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "call-now-aic",
+   "q": "Can you call me right now?",
+   "a": "You can talk to AI Chauffeur right now at (414) 775-0019. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "hear-it-ava",
+   "q": "Can I hear it first?",
+   "a": "Yes. Call 414-240-8930 and talk to AVA yourself. Ask it what your customers ask you. It is live day and night.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "hear-it-ai100x",
+   "q": "Can I hear it first?",
+   "a": "Yes. Call 414-240-8930 and talk to AI100X yourself. Ask it what your customers ask you. It is live day and night.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "hear-it-aic",
+   "q": "Can I hear it first?",
+   "a": "Yes. Call (414) 775-0019 and book a make-believe trip with AI Chauffeur. Ask it what your riders ask you. It is live day and night.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "calendar-full-ava",
+   "q": "What if the calendar is full?",
+   "a": "AVA offers the next open times on your connected calendar. If none of them work, it takes the details and what days are best. Your team gets the note and follows up. A job is booked only after the caller picks an open time.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "calendar-full-ai100x",
+   "q": "What if the calendar is full?",
+   "a": "AI100X offers the next open times on your connected calendar. If none of them work, it takes the details and what days are best. Your team gets the note and follows up. A job is booked only after the caller picks an open time.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "calendar-full-aic",
+   "q": "What if the calendar is full?",
+   "a": "AI Chauffeur takes the trip details and the times that work for the rider. Your team gets the trip sheet and picks the car. A trip is set only after your team or your connected calendar has room.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "beside-team-ava",
+   "q": "Does it replace my phone team?",
+   "a": "AVA works beside your team. It takes the calls your people are too busy to get, plus nights and weekends if you want. Your team keeps the calls that need a person. You choose which calls it answers.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "beside-team-ai100x",
+   "q": "Does it replace my phone team?",
+   "a": "AI100X works beside your team. It takes the calls your people are too busy to get, plus nights and weekends if you want. Your team keeps the calls that need a person. You choose which calls it answers.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "beside-team-aic",
+   "q": "Does it replace my phone team?",
+   "a": "AI Chauffeur works beside your team. It takes the calls your office is too busy to get, plus nights and weekends if you want. Your dispatchers keep the cars, the drivers and the calls that need a person.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "solar-panels-ava",
+   "q": "Do you sell solar panels?",
+   "a": "We build AI phone agents for solar companies. Your own crew quotes, sells and installs the panels. AVA answers the call, asks about the home and the power bill, and sets the visit with your team. Do you run a solar company?",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "solar-panels-ai100x",
+   "q": "Do you sell solar panels?",
+   "a": "We build AI phone agents for solar companies. Your own crew quotes, sells and installs the panels. AI100X answers the call, asks about the home and the power bill, and sets the visit with your team. Do you run a solar company?",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "solar-battery-ava",
+   "q": "How do you handle a solar battery lead?",
+   "a": "AVA asks if the home has solar now, what they want the battery for, the ZIP code and the best day. Then it sets the visit with the person on your team who does storage, or makes a Live Transfer. You choose the questions.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "solar-battery-ai100x",
+   "q": "How do you handle a solar battery lead?",
+   "a": "AI100X asks if the home has solar now, what they want the battery for, the ZIP code and the best day. Then it sets the visit with the person on your team who does storage, or makes a Live Transfer. You choose the questions.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "book-flight-aic",
+   "q": "Can I book a flight?",
+   "a": "The airline books the flight. AI Chauffeur takes the ride to or from the airport for your limo company. It asks for the flight number, pickup time, riders and bags, then writes up the trip sheet.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "do-dispatch-aic",
+   "q": "Do you do dispatch?",
+   "a": "AI Chauffeur takes the reservation and hands your team a full trip sheet. Your dispatchers pick the car and the driver. A caller who needs dispatch gets a Live Transfer to your team.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "change-trip-aic",
+   "q": "I need to change a reservation",
+   "a": "Is it your own ride? Call the limo company you booked with, and its team makes the change. Do you run the limo company? AI Chauffeur writes down the change and gives it to your team, or makes a Live Transfer.",
+   "src": "living-2026-12-24"
   }
  ],
- "hash": "3a936658d234"
+ "hash": "e2d75488b01f"
 }

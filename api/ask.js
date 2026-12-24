@@ -32,6 +32,7 @@ const CHAT = require('./_ask/chat.js');
 const PROVIDER = require('./_ask/provider.js');   // a second engine behind ASK_PROVIDER. OFF unless its switch, model and key are all set.
 const LOG = require('./_ask/log.js');
 const CONT = require('./_ask/continuity.js');
+const MATCH = require('../assets/ask-band/future-match.js');   // the price rule lives there once, for the page and for this service
 const callsPlain = require('./_ask/calls-plain.js');   // "no limit on how many calls" is said our way, before any filter can drop the sentence
 
 const REPAIRS_LIVE = true;  // false: only the white Ask band reads the repaired set. true: every Ask box does.
@@ -164,10 +165,20 @@ async function handler(req, res) {
   // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
   const m = brain.match(band ? CONT.chipQuestion(q, brand) : q, brand);   // an after-call chip reads the stored card that answers it
-  const brainReply = p => ({ ok: true, mode: 'brain', reply: BLACKBOX.guard(p.a), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
+  const brainReply = p => ({ ok: true, mode: 'brain', reply: MATCH.priceGuard(BLACKBOX.guard(p.a), !!p.price) || brain.fallback(brand), q: p.q, id: p.id, src: p.src, score: Math.round(m.score * 10) / 10 });
   // The band never shows a loose guess: a clear intent, or a strong match that covers the question, or the no-match line.
   const sure = !!m.pair && (!!m.intent || (m.score >= GOOD && (m.cover || 0) >= COVER && ((m.hits || 0) >= 2 || m.cover === 1)));
   const outside = band ? !sure : (m.score < NEAR || (m.score < GOOD && OUTSIDE.test(q)));
+
+  // The price: asked, it is one stored card, every time, before any model is reached. Not asked, no reply below may bring it up.
+  // A money question the cards did not catch, answered with our price by a model, is swapped for the stored card too.
+  const said = text => {
+    const clean = offerGuard(callsPlain(BLACKBOX.guard(text)));
+    if (!MATCH.hasPrice(clean)) return clean;
+    if (MATCH.moneyQ(q)) { const box = /\b(box|chat|widget|website)\b/i.test(q) && brain.byId('box-price-' + brand, brand), offer = brain.match('What does it cost?', brand).pair; return (box || offer || {}).a || ''; }
+    return MATCH.priceGuard(clean, false);
+  };
+  if (band && sure && m.pair.price) return done(brainReply(m.pair));
 
   // 3. The shared-brain chat agent (ONE door, ONE switch: CHAT_AGENT_LIVE, default OFF; see _ask/chat.js).
   //    A follow-up like "yes" or "tell me more" has no match of its own, so a turn that carries a session token THIS
@@ -176,14 +187,14 @@ async function handler(req, res) {
   const began = Date.now(), before = earlier(body.thread, brand, brain);
   if (band && PROVIDER.available() && (!sure || (body.cid && before.length))) {
     const c = await PROVIDER.ask(q, brand, before, req);
-    const reply = c && offerGuard(callsPlain(BLACKBOX.guard(c.reply)));
+    const reply = c && said(c.reply);
     if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
   }
   if (band && CHAT.available(brand) && Date.now() - began < 2500) {   // the page waits 12 seconds in all
     const followUp = !!CHAT.verify(body.cid, brand);
     if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
       const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx), before);   // fifth value: the safe after-call fields the chat agent is told when the chat opens. Sixth: a stored answer just read on the page
-      const reply = c && offerGuard(callsPlain(BLACKBOX.guard(c.reply)));
+      const reply = c && said(c.reply);
       if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
     }
   }
@@ -191,7 +202,7 @@ async function handler(req, res) {
 
   // 4. Brain 2: a live answer grounded on Google Search, only with both switches on and under the cap
   const g = await GROUNDED.ask(q, NAMES[brand], brain.facts(brand), ip);
-  const gReply = g && offerGuard(callsPlain(g.reply));
+  const gReply = g && said(g.reply);
   if (gReply) return done({ ok: true, mode: 'grounded', reply: gReply, sources: g.sources, suggest: g.suggest });
 
   // 5. the brain's closest answer, or the Discovery Call

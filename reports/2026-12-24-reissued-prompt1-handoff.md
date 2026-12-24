@@ -12,7 +12,7 @@ Done
 - 47 stored answers cleaned of a price nobody asked for (preview set only)
 
 Next
-- tools/tests/reissue-1224.test.mjs: each bug fails on the old code, passes on the new
+- Step 2 done too: 55-question score 25 to 55, price rule + tests, provider hardened and off, Future of AI clear match (all on the branch)
 - Mail desk test fixtures (From header, read-only getAll)
 - Provider hardening, price-intent guard, website-box price answer, 55-question before and after, Future of AI clear-match rule
 - noindex headers for /preview-living-box in the three vercel.json files, one-price-card rule in the overrides file and both CLAUDE.md
