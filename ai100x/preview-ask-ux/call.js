@@ -1,0 +1,294 @@
+/* call.js · hidden preview copy (Dec 23 2026). The three buttons: Call On Your Phone · Push to Talk in Browser · Book Your Discovery Call.
+   One file for the three sites, kept identical. The live homepage files are not touched by it.
+   What is different from the live copy:
+   1. The microphone comes first. The page waits for Allow, then asks for a call. No mic, no call request, nothing spent.
+   2. While it connects the button reads "Tap to cancel". A cancel lets go of the microphone on the spot.
+   3. A second tap inside 0.6 seconds is a double tap and does nothing.
+   4. Mic off, no mic or a missed connection shows one line under the buttons. No pop-up covers the page.
+   5. Live: a "Live · Speak now" pill with three moving bars, and its own End Call button.
+   On a phone the first button is a plain tel: link with no script on it. On a computer it opens the number and a code to scan.
+   Sound: the tap itself unlocks audio (iPhone rule), before anything waits. No keys or private numbers live here. */
+(function () {
+  'use strict';
+  if (window.callKit) return;
+  var d = document, host = location.hostname, ua = navigator.userAgent || '';
+  var ORIGIN = /(^|\.)aivoiceagency\.ai$/.test(host) || host === 'localhost' || host === '127.0.0.1' ? '' : 'https://aivoiceagency.ai';
+  var API = ORIGIN + '/api/create-web-call', SDK = ORIGIN + '/assets/js/vendor/voice-web-3.0.2.js';
+  var CAP_MS = 5 * 60 * 1000, HEAR_MS = 5000, DOUBLE_MS = 600, REST_MS = 900;
+  var MIC = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+  var SILENT = 'data:audio/wav;base64,UklGRqQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+  var MIC_OFF = 'Microphone is off in this browser \u2014 tap Call On Your Phone right beside this button';
+  var NO_LINE = 'That did not connect. Tap Call On Your Phone right beside this button';
+  var BUSY = 'Lots of calls right now. Tap Call On Your Phone right beside this button';
+  var canDial = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var QR = {
+    '+14142408930': 'M4 4.5h7m1 0h1m3 0h2m1 0h1m2 0h7m-25 1h1m5 0h1m2 0h1m3 0h3m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m3 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m1 0h3m2 0h1m2 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h1m1 0h2m1 0h2m-15 1h7m1 0h4m2 0h2m2 0h2m3 0h1m-25 1h1m3 0h2m7 0h2m2 0h1m4 0h1m-21 1h1m1 0h4m1 0h1m2 0h5m1 0h1m2 0h1m1 0h2m-24 1h1m2 0h1m2 0h1m5 0h1m5 0h1m1 0h1m1 0h2m-25 1h1m1 0h7m1 0h1m1 0h1m1 0h3m1 0h3m1 0h3m-25 1h1m2 0h1m1 0h1m2 0h2m1 0h2m4 0h1m3 0h2m-23 1h1m1 0h2m1 0h5m5 0h5m1 0h4m-25 1h1m3 0h1m2 0h1m2 0h6m2 0h1m2 0h1m2 0h1m-25 1h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h9m-17 1h3m1 0h3m1 0h1m3 0h4m-24 1h7m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h3m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h2m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h6m1 0h6m1 0h1m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h1m3 0h4m2 0h4m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h3m6 0h1m-25 1h1m5 0h1m1 0h3m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1m-25 1h7m2 0h1m1 0h1m3 0h1m2 0h2m2 0h3',
+    '+14147750019': 'M4 4.5h7m1 0h1m4 0h1m1 0h1m2 0h7m-25 1h1m5 0h1m2 0h7m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h3m2 0h2m-15 1h7m2 0h1m5 0h1m2 0h2m3 0h1m-25 1h4m6 0h5m2 0h1m4 0h1m-23 1h1m3 0h1m1 0h2m1 0h1m3 0h6m2 0h1m1 0h2m-25 1h1m2 0h3m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m-24 1h2m3 0h1m1 0h3m1 0h1m1 0h3m1 0h3m1 0h3m-25 1h1m1 0h3m3 0h1m1 0h1m6 0h1m3 0h2m-23 1h1m1 0h1m1 0h1m1 0h2m6 0h2m1 0h3m1 0h4m-25 1h1m2 0h1m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m-25 1h1m1 0h1m3 0h1m1 0h6m1 0h10m-17 1h1m5 0h1m1 0h1m3 0h4m-24 1h7m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m-25 1h1m5 0h1m1 0h5m1 0h3m3 0h2m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h8m1 0h1m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h5m2 0h4m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h1m6 0h1m-25 1h1m5 0h1m1 0h2m1 0h2m3 0h3m2 0h1m2 0h1m-25 1h7m2 0h2m2 0h1m1 0h1m1 0h3m2 0h3'
+  };
+  var T = window.__pwc = { state: 'idle', events: [], errors: [], posts: 0, last: null, out: { routed: false, peak: 0, playing: false } };
+  var sdk = null, client = null, act = null, run = 0, cut = 0, hearT = 0, routeT = 0, pressAt = 0, endAt = 0;
+  var probe = null, net = null, AC = null, OUT = null, AN = null, anSrc = null, anStream = null, peakT = 0;
+
+  function el(t, c, x, at) { var n = d.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; if (at) for (var k in at) n.setAttribute(k, at[k]); return n; }
+  function log(e) { T.events.push({ e: e, t: Date.now() }); if (T.events.length > 80) T.events.shift(); }
+  function err(e) { T.errors.push(String(e && e.message || e)); if (T.errors.length > 20) T.errors.shift(); }
+  function quiet(p) { try { if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function within(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
+  function loadSdk() { return sdk || (sdk = import(SDK).catch(function (e) { sdk = null; throw e; })); }
+  function pretty(n) { var x = n.replace(/\D/g, '').slice(-10); return '(' + x.slice(0, 3) + ') ' + x.slice(3, 6) + '-' + x.slice(6); }
+
+  /* ---------- sound: runs inside the tap, before anything waits ---------- */
+  function outEl() {
+    if (OUT) return OUT;
+    OUT = el('audio', '', null, { playsinline: '', 'webkit-playsinline': '', 'data-pwc-out': '' });
+    OUT.playsInline = true; OUT.autoplay = true; OUT.preload = 'auto';
+    OUT.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+    d.body.appendChild(OUT);
+    OUT.addEventListener('playing', function () { T.out.playing = true; });
+    OUT.addEventListener('pause', function () { T.out.playing = false; });
+    return OUT;
+  }
+  function unlock() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) {
+        if (!AC) AC = new C();
+        if (AC.state !== 'running') quiet(AC.resume());
+        var s = AC.createBufferSource(); s.buffer = AC.createBuffer(1, 1, 22050); s.connect(AC.destination); s.start(0);
+      }
+    } catch (e) { err(e); }
+    try { Array.prototype.forEach.call(d.querySelectorAll('audio,video'), function (m) { if (m !== OUT && !m.paused) m.pause(); }); } catch (e) {}
+    try { var o = outEl(); o.muted = false; o.srcObject = null; o.src = SILENT; quiet(o.play()); } catch (e) { err(e); }
+  }
+  function chime() {
+    try {
+      if (!AC) return;
+      quiet(AC.resume());
+      var now = AC.currentTime + 0.02, g = AC.createGain();
+      g.connect(AC.destination); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.07, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      [880, 1318.5].forEach(function (f, i) { var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(now + i * 0.12); o.stop(now + 0.44); });
+    } catch (e) { err(e); }
+  }
+  function remoteStream() {
+    var tr = client && client.transport, ms = null;
+    if (!tr) return null;
+    try {
+      if (tr.room && tr.room.remoteParticipants) {
+        tr.room.remoteParticipants.forEach(function (p) {
+          var pubs = p.audioTrackPublications || p.audioTracks;
+          if (!pubs) return;
+          pubs.forEach(function (pub) {
+            var t = pub && pub.track;
+            if (!t || !t.mediaStreamTrack) return;
+            ms = ms || new MediaStream(); ms.addTrack(t.mediaStreamTrack);
+            (t.attachedElements || []).forEach(function (x) { if (x !== OUT) x.muted = true; });
+          });
+        });
+      } else if (tr.audioEl && tr.audioEl.srcObject) { ms = tr.audioEl.srcObject; tr.audioEl.muted = true; }
+    } catch (e) { err(e); }
+    return ms;
+  }
+  function ids(s) { return s.getAudioTracks().map(function (t) { return t.id; }).sort().join(); }
+  function route() {
+    var ms = remoteStream();
+    if (!ms || !ms.getAudioTracks().length) return false;
+    var o = outEl();
+    if (!o.srcObject || ids(o.srcObject) !== ids(ms)) { o.removeAttribute('src'); o.srcObject = ms; }
+    o.muted = false; o.volume = 1;
+    if (o.paused) quiet(o.play());
+    T.out.routed = true; watchLevel(ms);
+    return true;
+  }
+  /* the three bars follow the real sound of the call */
+  function watchLevel(ms) {
+    if (!AC || (anStream && ids(anStream) === ids(ms))) return;
+    try {
+      if (anSrc) { try { anSrc.disconnect(); } catch (e) {} }
+      anStream = ms; anSrc = AC.createMediaStreamSource(ms); AN = AC.createAnalyser(); AN.fftSize = 512; anSrc.connect(AN);
+      var buf = new Uint8Array(AN.fftSize);
+      clearInterval(peakT);
+      peakT = setInterval(function () {
+        if (!AN) return;
+        AN.getByteTimeDomainData(buf);
+        var m = 0; for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > m) m = v; }
+        if (m > T.out.peak) T.out.peak = m;
+        if (act) act.pill.style.setProperty('--lv', Math.min(1, m / 48).toFixed(2));
+      }, 90);
+    } catch (e) { err(e); }
+  }
+  function stopAudio() {
+    clearInterval(peakT); clearTimeout(hearT); clearInterval(routeT); peakT = hearT = routeT = 0;
+    try { if (anSrc) anSrc.disconnect(); } catch (e) {}
+    anSrc = AN = anStream = null;
+    if (OUT) { try { OUT.pause(); OUT.srcObject = null; OUT.removeAttribute('src'); } catch (e) {} }
+    T.out.routed = T.out.playing = false;
+  }
+  function letGoMic() { if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} probe = null; log('mic released'); } }
+
+  /* ---------- the call ---------- */
+  function reset(k, msg) {
+    run++; clearTimeout(cut); cut = 0;
+    letGoMic();
+    if (net) { try { net.abort(); } catch (e) {} net = null; }
+    var c = client; client = null;
+    if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
+    stopAudio(); act = null; T.state = 'idle'; endAt = Date.now();
+    if (k) { k.idle(); k.say(msg || ''); }
+  }
+  function live(k) {
+    if (T.state === 'live') return;
+    T.state = 'live'; log('live'); k.live();
+    chime(); route();
+    var n = 0; clearInterval(routeT);
+    routeT = setInterval(function () { route(); if (++n >= 16) { clearInterval(routeT); routeT = 0; } }, 400);
+    clearTimeout(hearT); hearT = setTimeout(function () { check(k); }, HEAR_MS);
+    cut = setTimeout(function () { reset(k, 'That was 5 minutes. Tap to talk again.'); }, CAP_MS);
+  }
+  function check(k) {
+    if (T.state !== 'live' || act !== k) return;
+    route();
+    if (T.out.routed && OUT && !OUT.paused && T.out.peak > 3) return;
+    k.rescue();
+  }
+  async function start(k) {
+    var mine = ++run;
+    act = k; T.state = 'connecting'; T.out.peak = 0; pressAt = Date.now(); log('press');
+    k.connecting('Waiting for your mic');
+    var lib = loadSdk(); quiet(lib);                       /* a file from our own site: no call, no cost */
+    /* 1. the microphone, and nothing else, until the visitor taps Allow */
+    var got;
+    try { got = await navigator.mediaDevices.getUserMedia(MIC); }
+    catch (e) { err(e); if (mine === run) { reset(k); k.banner(MIC_OFF); log('mic off'); } return; }
+    if (mine !== run) { got.getTracks().forEach(function (t) { t.stop(); }); log('mic released'); return; }
+    probe = got; log('mic on');
+    /* 2. only now ask for a call */
+    try {
+      k.connecting('Connecting you now');
+      net = typeof AbortController === 'function' ? new AbortController() : null;
+      T.posts++; log('post');
+      var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: k.slug, brand: k.brand }), signal: net ? net.signal : undefined }), 15000);
+      var j = await r.json().catch(function () { return {}; });
+      if (mine !== run) return;
+      net = null; T.last = { status: r.status, ok: !!j.ok };
+      if (!r.ok || !j.access_token) throw new Error(r.status === 429 ? 'limit' : 'start ' + r.status);
+      var mod = await within(lib, 15000);
+      if (mine !== run) return;
+      letGoMic();                                          /* the call opens the mic itself */
+      var Client = mod[Object.keys(mod).filter(function (n) { return /WebClient$/.test(n); })[0]], c = client = new Client();
+      c.on('call_started', function () { if (mine === run) live(k); });
+      c.on('call_ready', function () { if (mine === run) route(); });
+      c.on('call_ended', function () { if (mine === run) reset(k, 'Call ended. Tap to talk again.'); });
+      c.on('agent_start_talking', function () { if (mine === run) { route(); k.pill.classList.add('is-talk'); } });
+      c.on('agent_stop_talking', function () { k.pill.classList.remove('is-talk'); });
+      c.on('error', function (e) { err(e); if (mine === run) { reset(k); k.banner(NO_LINE); } });
+      await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
+      if (mine !== run) { try { c.stopCall(); } catch (e) {} return; }
+      try { var room = c.transport && c.transport.room; if (room && room.on) room.on('trackSubscribed', function () { if (mine === run) route(); }); } catch (e) {}
+      live(k);
+    } catch (e) {
+      err(e);
+      if (mine === run) { reset(k); k.banner(String(e && e.message) === 'limit' ? BUSY : NO_LINE); }
+    }
+  }
+
+  /* ---------- one set of buttons ---------- */
+  function mount(box) {
+    if (!box || box.__ck) return; box.__ck = 1;
+    var link = box.querySelector('[data-tt-call]'), talk = box.querySelector('[data-tt-talk]'), sayAt = box.querySelector('[data-pwc-status]');
+    var tel = link ? (link.getAttribute('href') || '').replace('tel:', '') : '', dialBtn = link, card = null;
+    if (link && !canDial) {
+      /* a computer: the same button opens the number and a code to scan */
+      var b = el('button', link.className, null, { type: 'button', 'aria-haspopup': 'dialog', 'data-event': 'dial_card_open' });
+      b.innerHTML = link.innerHTML;
+      var sub = b.querySelector('[data-tt-sub]'); if (sub) sub.textContent = 'See our number and call.';
+      link.parentNode.insertBefore(b, link); link.hidden = true; dialBtn = b;
+      b.addEventListener('click', openCard);
+    }
+    function openCard() {
+      if (card) card.remove();
+      var mine = card = el('dialog', 'tt-card', null, { 'aria-label': 'Call our live line' });
+      card.appendChild(el('p', 'tt-h', 'Call Our Live Line', { role: 'heading', 'aria-level': '2' }));
+      var n = el('p', 'tt-num'), a = el('a', '', pretty(tel), { href: 'tel:' + tel }); n.appendChild(a); card.appendChild(n);
+      if (QR[tel]) {
+        var NS = 'http://www.w3.org/2000/svg', s = d.createElementNS(NS, 'svg'), p = d.createElementNS(NS, 'path');
+        [['viewBox', '0 0 33 33'], ['class', 'tt-qr'], ['role', 'img'], ['aria-label', 'Code that dials ' + pretty(tel)], ['shape-rendering', 'crispEdges']].forEach(function (x) { s.setAttribute(x[0], x[1]); });
+        p.setAttribute('d', QR[tel]); p.setAttribute('stroke', '#0A0A0F'); p.setAttribute('fill', 'none'); s.appendChild(p); card.appendChild(s);
+        card.appendChild(el('p', 'tt-how', 'Point your phone camera here. Tap the number to call.'));
+      }
+      var x = el('button', 'tt-b', 'Close', { type: 'button' }); card.appendChild(x);
+      function shut() { if (mine.open && mine.close) mine.close(); mine.remove(); if (card === mine) card = null; dialBtn.focus({ preventScroll: true }); }
+      x.addEventListener('click', shut);
+      mine.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
+      mine.addEventListener('click', function (e) { if (e.target === mine) shut(); });
+      box.appendChild(mine);
+      if (mine.showModal) mine.showModal(); else mine.setAttribute('open', '');
+    }
+    if (!talk) return;
+
+    var T1 = talk.querySelector('[data-pwc-text]'), T2 = talk.querySelector('[data-pwc-sub]'), W1 = T1.textContent, W2 = T2 ? T2.textContent : '';
+    var row = el('div', 'tt-live', null, { hidden: '' }), pill = el('p', 'tt-pill', null, { role: 'status' });
+    pill.appendChild(bars()); pill.appendChild(el('span', '', 'Live \u00b7 Speak now'));
+    var end = el('button', 'tt-b tt-end', 'End Call', { type: 'button', 'data-event': 'talk_live_end' });
+    row.appendChild(pill); row.appendChild(end);
+    talk.parentNode.insertBefore(row, talk.nextSibling);
+    var ban = null;
+    function clearBan() { box.classList.remove('has-ban'); if (ban) { ban.remove(); ban = null; } }
+    function note(kids) {
+      clearBan(); ban = el('div', 'tt-ban', null, { role: 'alert' }); kids.forEach(function (n) { ban.appendChild(n); });
+      row.parentNode.insertBefore(ban, row.nextSibling); return ban;
+    }
+    function words(a, b) { T1.textContent = a; if (T2) T2.textContent = b; }
+    var k = {
+      slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill,
+      say: function (m) { if (sayAt) sayAt.textContent = m; },
+      idle: function () { var had = row.contains(d.activeElement); words(W1, W2); talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = false; row.hidden = true; pill.classList.remove('is-talk'); pill.style.removeProperty('--lv'); clearBan(); if (had) talk.focus({ preventScroll: true }); },
+      connecting: function (m) { clearBan(); k.say(''); talk.classList.add('is-wait'); talk.setAttribute('aria-busy', 'true'); words('Tap to cancel', m); },
+      live: function () { var had = d.activeElement === talk; talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = true; row.hidden = false; if (had) end.focus({ preventScroll: true }); },
+      banner: function (m) {
+        var n = note([el('p', '', m)]); box.classList.add('has-ban');
+        if (tel) n.appendChild(canDial ? el('a', '', pretty(tel), { href: 'tel:' + tel, 'data-event': 'tel_tap_mic_line' }) : el('b', '', pretty(tel)));
+      },
+      rescue: function () {
+        var u = el('button', 'tt-b', 'No sound? Tap here', { type: 'button', 'data-event': 'webcall_unmute' });
+        u.addEventListener('click', function () { try { if (AC) quiet(AC.resume()); var o = outEl(); o.muted = false; quiet(o.play()); if (client && client.startAudioPlayback) quiet(client.startAudioPlayback()); } catch (e) {} route(); clearBan(); clearTimeout(hearT); hearT = setTimeout(function () { check(k); }, 4000); });
+        note([u]);
+      }
+    };
+    talk.addEventListener('click', function () {
+      var now = Date.now();
+      if (T.state === 'idle') {
+        if (now - endAt < REST_MS) return;                 /* the second half of a double tap on End Call or cancel */
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { k.banner(MIC_OFF); return; }
+        unlock(); start(k); return;
+      }
+      if (act !== k) { k.say('You are already on a call on this page.'); return; }
+      if (now - pressAt < DOUBLE_MS) return;               /* a double tap */
+      reset(k, 'Canceled. Your mic is off.'); log('cancel');
+    });
+    end.addEventListener('click', function () { if (act === k) reset(k, 'Call ended. Tap to talk again.'); });
+    ['pointerenter', 'touchstart', 'focus'].forEach(function (n) { talk.addEventListener(n, function () { quiet(loadSdk()); }, { once: true, passive: true }); });
+  }
+  function bars() { var b = el('span', 'tt-eq', null, { 'aria-hidden': 'true' }); for (var i = 0; i < 3; i++) b.appendChild(el('i')); return b; }
+
+  /* the same three buttons, made by script (the row under an Ask box reply) */
+  var IC = {
+    phone: '<svg class="tt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.4v2.8a2 2 0 0 1-2.2 2 18 18 0 0 1-7.8-2.8 17.6 17.6 0 0 1-5.4-5.4A18 18 0 0 1 2.8 5.2 2 2 0 0 1 4.8 3h2.8a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.4 2.100L8.6 10.5a14.4 14.4 0 0 0 5.4 5.4l1.2-1.2a2 2 0 0 1 2.1-.4c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.2 1.5z"/></svg>',
+    mic: '<svg class="tt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>'
+  };
+  function make(o) {
+    var x = el('div', 'tt ' + (o.cls || ''), null, { 'data-tt': '' });
+    if (o.tone) x.setAttribute('data-tone', o.tone);
+    x.innerHTML = '<a class="tt-b tt-go" data-tt-call>' + IC.phone + '<span class="tt-w"><b>Call On Your Phone</b><small data-tt-sub>Dials from your phone.</small></span></a>' +
+      '<button type="button" class="tt-b tt-ink" data-tt-talk data-slug="guest">' + IC.mic + '<span class="tt-w"><b data-pwc-text>Push to Talk in Browser</b><small data-pwc-sub>Uses your mic \u00b7 No phone call</small></span><span class="tt-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
+      '<a class="tt-b tt-book">Book Your Discovery Call</a><p class="tt-say" data-pwc-status aria-live="polite"></p>';
+    x.querySelector('[data-tt-call]').setAttribute('href', o.tel);
+    x.querySelector('[data-tt-talk]').setAttribute('data-brand', o.brand);
+    x.querySelector('.tt-book').setAttribute('href', o.book);
+    return x;
+  }
+  window.callKit = { mount: mount, make: make, canDial: canDial, icons: IC };
+  function boot() { Array.prototype.forEach.call(d.querySelectorAll('[data-tt]'), mount); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('pagehide', function () { if (act) reset(act); });
+})();

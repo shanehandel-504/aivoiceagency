@@ -1,0 +1,15 @@
+/* frame.css · the slim strip and small helpers that only the hidden preview pages use */
+html{scroll-padding-top:56px}
+.pv{position:sticky;top:0;z-index:30;background:#FFE08A;color:#0A0A0F;border-bottom:2px solid #0A0A0F;font:600 15px/1.2 Geist,Inter,system-ui,sans-serif}
+.pv-in{display:flex;align-items:center;gap:4px;max-width:1080px;margin:0 auto;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.pv p{margin:0 auto 0 0;padding-right:10px;color:#0A0A0F;font-size:14px;font-weight:600;white-space:nowrap}
+.pv a{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:#0A0A0F;font-weight:700;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.pv a[aria-current]{border-bottom-color:#0A0A0F}
+.pv a:focus-visible{outline:3px solid #0043D1;outline-offset:-3px}
+@media (max-width:479.98px){.pv p{font-size:0;padding:0;width:0;overflow:hidden}.pv-in{justify-content:space-between}.pv p{margin:0}.pv a{padding:0 8px}}
+.pv-doc .lede{margin-top:12px;font-size:18px;line-height:1.45;max-width:60ch;color:var(--ink)}
+.pv-doc>p a{display:inline-flex;align-items:center;min-height:48px;color:var(--ink);font-weight:700;text-underline-offset:4px}
+.pv-l{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--quiet)}
+.pv-two{display:grid;gap:10px;margin-top:18px;max-width:640px}
+.pv-pair{margin-top:18px;max-width:640px}
+@media (min-width:768px){.pv-two{grid-template-columns:1fr 1fr}.pv-pair .tt{grid-template-columns:1fr 1fr}.pv-pair .tt-ban,.pv-pair .tt-say{grid-column:1/-1}.pv-pair .tt-live{grid-column:2}}
