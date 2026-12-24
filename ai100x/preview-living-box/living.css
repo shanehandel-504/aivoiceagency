@@ -1,0 +1,113 @@
+/* living.css · the living Ask box, preview only (Dec 24 2026). It sits on top of assets/ask-band/future-console.css and changes none of it.
+   One file for the three sites (three copies, kept identical). Ring color: the site's own accent, lightened on the navy card.
+   Motion is opacity and transform only. "Reduce motion" keeps the ring still and swaps the lines with no movement. */
+.living{--ring:#FF5500;--ring-hi:#FFB08A}
+.living[data-brand="aic"]{--ring:#D9A441;--ring-hi:#F6DFAE}
+.living[data-brand="ai100x"]{--ring:#5B8DFF;--ring-hi:#C9DAFF}
+.living .lv-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* top row: the ring, its words, Pause and Next */
+.living .lv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.living .lv-name{display:flex;align-items:center;gap:12px;min-width:0;margin:0;color:#FFFFFF;font-size:16px;line-height:1.25;font-weight:700;letter-spacing:0;text-transform:none}
+.living .lv-label{min-width:0;text-wrap:balance}
+.living .lv-ctl{flex:none;display:flex;gap:6px}
+.living .lv-mini{min-height:44px;min-width:58px;margin:0;padding:6px 12px;border:2px solid var(--future-console-edge);border-radius:999px;background:transparent;color:#FFFFFF;font:inherit;font-size:14px;line-height:1.1;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
+
+/* the ring light: a solid ring, an arc that travels while it waits, two rings that go out when the answer lands */
+.living .lv-ring{position:relative;flex:none;width:26px;height:26px;border-radius:50%}
+.living .lv-ring{background:radial-gradient(closest-side,transparent 62%,var(--ring) 64% 96%,transparent 100%)}
+.living .lv-ring::before,.living .lv-ring::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none}
+.living .lv-ring::before{background:conic-gradient(from 0deg,transparent 0 62%,#FFFFFF 100%);-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 63% 98%,transparent 100%);mask:radial-gradient(closest-side,transparent 60%,#000 63% 98%,transparent 100%)}
+.living .lv-ring::after{border:2px solid var(--ring-hi)}
+.living [data-state="read"] .lv-ring::before,.living [data-state="think"] .lv-ring::before,.living [data-state="slow"] .lv-ring::before{opacity:1}
+.living [data-state="listen"] .lv-ring{background:radial-gradient(closest-side,#FFFFFF 40%,transparent 44% 62%,var(--ring) 64% 96%,transparent 100%)}
+.living [data-state="stuck"] .lv-ring{background:radial-gradient(closest-side,transparent 62%,#8FA0BF 64% 96%,transparent 100%)}
+@media (prefers-reduced-motion:no-preference){
+  .living [data-state="idle"] .lv-ring{animation:lv-breath 4.6s ease-in-out infinite}
+  .living [data-state="read"] .lv-ring::before,.living [data-state="think"] .lv-ring::before{animation:lv-arc 1.05s linear infinite}
+  .living [data-state="slow"] .lv-ring::before{animation:lv-arc 1.7s linear infinite}
+  .living [data-state="done"] .lv-ring::after{animation:lv-ripple .95s cubic-bezier(.2,.7,.3,1) 2 both}
+  .living .lv-w{animation:lv-in .22s ease-out both;animation-delay:calc(var(--i)*45ms)}
+  .living .lv-s{animation:lv-in .34s ease-out both;animation-delay:calc(var(--i)*110ms)}
+  .living .fc-aa.is-wait i{animation:lv-dot 1.1s ease-in-out infinite}
+  .living .fc-aa.is-wait i:nth-child(2){animation-delay:.16s}.living .fc-aa.is-wait i:nth-child(3){animation-delay:.32s}
+}
+@keyframes lv-breath{0%,100%{opacity:.62;transform:scale(.94)}50%{opacity:1;transform:scale(1)}}
+@keyframes lv-arc{to{transform:rotate(360deg)}}
+@keyframes lv-ripple{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2)}}
+@keyframes lv-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes lv-dot{0%,100%{opacity:.35}50%{opacity:1}}
+.living .fc-aa.is-wait{display:flex;gap:7px;min-height:26px;align-items:center}
+.living .fc-aa.is-wait i{width:9px;height:9px;border-radius:50%;background:#4A5262}
+.living .lv-w,.living .lv-s{display:inline-block}
+.living .lv-s{display:inline}
+
+/* the moving line: its height is held, so nothing below it ever jumps */
+.living .lv-line{display:block;min-height:3.9em;margin:0;color:#FFFFFF;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.005em;text-wrap:pretty}
+.living .lv-line b{font-weight:800;color:var(--ring-hi)}
+
+/* the one control a line is talking about */
+.living .lv-point{outline:3px solid var(--ring-hi);outline-offset:4px}
+.living .fc-form .lv-point{outline-color:var(--ask);outline-offset:3px}
+.living .fc-q.lv-point{border-radius:10px;outline-offset:-3px}
+.living .fc-q.lv-point span{padding-left:10px}.living .fc-q.lv-point i{padding-right:10px}
+
+/* answers */
+.living .lv-card{display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:48px;margin:2px 0 0;padding:8px 18px;border:2px solid #14161C;border-radius:999px;background:#FFFFFF;color:#14161C;font:inherit;font-size:16px;line-height:1.2;font-weight:700;text-decoration:none;cursor:pointer}
+
+/* Call · Push to Talk · Book, inside the box */
+.living .lv-acts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:4px 0 0}
+.living .lv-act{display:flex;align-items:center;justify-content:center;min-height:54px;margin:0;padding:8px 18px;border:2px solid #FFFFFF;border-radius:999px;background:transparent;color:#FFFFFF;font:inherit;font-size:17px;line-height:1.2;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
+.living .lv-act[aria-pressed="true"]{background:#FFFFFF;color:#14161C}
+.living .lv-book{border-color:var(--ask);background:var(--ask);color:var(--ask-ink)}
+.living .fb-acts{grid-template-columns:minmax(0,1fr)}
+
+/* the gifts and Send Me This: white cards, the same shape as the box */
+.living .lv-gift,.living .lv-keep{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:16px;border:0;border-radius:18px;background:#FFFFFF;color:#14161C;scroll-margin:80px}
+.living .lv-gift .lv-h,.living .lv-keep .lv-h{margin:0;color:#14161C !important;font-family:inherit !important;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-transform:none;text-wrap:balance}
+.living .lv-h:focus{outline:0}
+.living .lv-small{margin:0;color:#4A5262;font-size:15px;line-height:1.4;font-weight:600}
+.living .lv-small:empty{display:none}
+.living .lv-ask{margin:4px 0 0;color:#14161C;font-size:17px;line-height:1.35;font-weight:800}
+.living .lv-row{display:flex;flex-wrap:wrap;gap:8px}
+.living .lv-send{display:grid;gap:8px}
+.living .lv-chip{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:8px 18px;border:2px solid #14161C;border-radius:999px;background:#FFFFFF;color:#14161C;font:inherit;font-size:16px;line-height:1.2;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.living .lv-chip.is-on{border-color:var(--ask);background:var(--ask);color:var(--ask-ink)}
+.living .lv-no{justify-self:start;min-height:44px;margin:0;padding:4px 0;border:0;background:none;color:#4A5262;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.living .lv-plan{counter-reset:p;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.living .lv-plan li{counter-increment:p;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;margin:0;padding:0;color:#14161C;font-size:17px;line-height:1.4;font-weight:600;list-style:none}
+.living .lv-plan li::before{content:counter(p);width:30px;height:30px;border-radius:50%;background:var(--ask);color:var(--ask-ink);font-size:16px;font-weight:800;line-height:30px;text-align:center}
+.living .lv-greet{display:grid;gap:8px;margin:0}
+.living .lv-in{flex:1 1 200px;min-width:0;min-height:48px;margin:0;padding:8px 14px;border:2px solid #6B7586;border-radius:14px;background:#FFFFFF;color:#14161C;font:inherit;font-size:17px;font-weight:600}
+.living .lv-out{display:grid;gap:10px}.living .lv-out:empty{display:none}
+.living .lv-say{margin:0;padding:14px 16px;border:0;border-left:4px solid var(--ask);border-radius:4px 14px 14px 4px;background:#F1F4F9;color:#14161C;font-size:18px;line-height:1.4;font-weight:600;font-style:normal}
+.living .lv-say span{display:block}
+.living .lv-gift :focus-visible,.living .lv-keep :focus-visible{outline-color:#1D4ED8}
+.lv-under{margin:0;font-size:15px;line-height:1.4;font-weight:600;color:inherit}.lv-under:empty{display:none}
+
+/* a slim Ask box: one line about this spot and one tap. It opens the big box above the footer. */
+.lv-slim{--ask:#FF5500;--ask-ink:#090B0F;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;max-width:640px;min-height:60px;margin:0;padding:6px 6px 6px 18px;border:3px solid var(--ask);border-radius:26px;background:#FFFFFF;color:#14161C !important;
+  font-family:Inter,Geist,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.3;font-weight:600;letter-spacing:0;text-align:left;text-transform:none;text-decoration:none !important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lv-slim[data-brand="aic"]{--ask:#C9933B;--ask-ink:#0A0D12}
+.lv-slim[data-brand="ai100x"]{--ask:#0052FF;--ask-ink:#FFFFFF}
+.lv-slim span{flex:1 1 auto;min-width:0;text-wrap:pretty;color:#14161C}
+.lv-slim b{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:var(--ask);color:var(--ask-ink) !important;font-size:17px;font-weight:700}
+.lv-slim:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+.t-obsidian .lv-slim:focus-visible,.t-noir .lv-slim:focus-visible{outline-color:#FFFFFF}
+.lv-slim.mt{margin-top:16px}
+.lv-slot{box-sizing:border-box;padding:28px 20px;background:#FFFFFF}
+.lv-slot>.lv-slim{margin:0 auto}
+@media print{.lv-slim{display:none}}
+@media (min-width:768px){
+  .living .lv-line{min-height:2.7em;font-size:22px}
+  .living .lv-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .living .lv-act{font-size:16px;padding:8px 12px}
+  .living .lv-gift,.living .lv-keep{padding:20px}
+}
+@media (max-width:380px){.living .lv-line{font-size:18px}.living .lv-mini{padding:6px 10px;min-width:54px}.living .lv-name{gap:9px;font-size:15px}}
+
+/* Future of AI: one box for the example text code */
+.lv-code{box-sizing:border-box;width:100%;max-width:330px;height:60px;margin:0;padding:0 16px;border:2px solid #6B7586;border-radius:14px;background:#FFFFFF;color:#0B1020;font:inherit;font-size:28px;font-weight:800;letter-spacing:.28em;font-variant-numeric:tabular-nums}
+.lv-code[data-r="ok"]{border-color:#16A34A}
+.lv-code:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+.lv-codelab{display:block;margin:0;color:#46506A;font-size:15px;line-height:1.4;font-weight:600}
