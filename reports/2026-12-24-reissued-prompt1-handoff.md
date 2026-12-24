@@ -1,4 +1,4 @@
-# HANDOFF · Reissued Prompt 1 · stopped Dec 24 2026, 3:26 PM CT, on Shane's word ("hold for a second", 3:24 PM CT)
+# HANDOFF · Reissued Prompt 1 · updated Dec 24 2026, 3:35 PM CT. Shane lifted the hold at 3:25 PM CT
 
 Newest state is this top part. Shane is moving to a new account. Nothing is merged and nothing is live. Shane has not typed a GO.
 
@@ -27,7 +27,7 @@ Four older tests fail the same way on the live code: `pr240-bugs` 1, 5 and 6, an
 
 ## Left to do
 1. Left PC: WebKit 360x800, 390x844, 430x932 and Chromium 1440x900 on the 8 previews, reduced motion, keyboard, contact sheets.
-2. Six-case answer table with cost per turn. Frozen-exceptions table (include the ai100x H1 "Calls Leads Back.").
+2. DONE, in the proof report: six-case answer table, frozen-exceptions table (include the ai100x H1 "Calls Leads Back.").
 3. Friendly gate words, found in visitor forms:
    - aichauffeur `reserve/`: "no charge, no card required" -> "no charge, no card needed"; "Saying yes is not required to buy anything." -> "You can say no and still buy."
    - aivoiceagency `intake/`: "Anything AVA must NEVER say or do" -> "Anything AVA should never say or do"
