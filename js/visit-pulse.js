@@ -6,7 +6,8 @@
  * one beacon for a visit from an AI answer engine, one per tap-to-call. It sends three tiny beacons to /api/hq:
  *   enter (page open) · beat (still here, visible time) · exit (page hidden).
  * It sends the page path, the referrer's host, utm_source / medium / campaign
- * and the seconds the page was visible, plus a 'tel' beacon when a tap-to-call link is clicked. Nothing else: no IP, no cookies,
+ * and the seconds the page was visible, plus a 'tel' beacon when a tap-to-call link is clicked and an 'ask' beacon
+ * when the Ask box is used (never the question). Nothing else: no IP, no cookies,
  * no names, no form fields. A random id per page view ties the three together.
  * Our own devices and test robots are skipped (same off-switches as
  * /js/tracking.js: ?notrack=1, localStorage ava_internal, webdriver, non-prod).
@@ -40,7 +41,7 @@
   function secs() { return Math.round((total + (shown ? Date.now() - shown : 0)) / 1000); }
   function payload(e) {
     var b = { e: e, id: id, p: location.pathname, h: location.hostname, s: secs() };
-    if (e === 'enter' || e === 'tel') {
+    if (e === 'enter' || e === 'tel' || e === 'ask') {
       b.r = document.referrer || '';
       b.u = { s: q.get('utm_source') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' };
     }
@@ -84,6 +85,11 @@
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="tel:"]') : null;
     if (a) beacon('tel');
+    // Dec 23 2026: count Ask box use (a starter tap or the microphone). The question itself is never sent.
+    else if (ev.target && ev.target.closest && ev.target.closest('#ask-band .fc-q, #ask-band .fc-mic')) beacon('ask');
+  }, true);
+  document.addEventListener('submit', function (ev) {
+    if (ev.target && ev.target.matches && ev.target.matches('#ask-band .fc-form')) beacon('ask');
   }, true);
   if (lite) {
     var refHost = ''; try { refHost = new URL(document.referrer).hostname; } catch (x) {}

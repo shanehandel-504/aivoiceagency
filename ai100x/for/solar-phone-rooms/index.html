@@ -482,7 +482,7 @@ h3{font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
           if(ok(tg)){var more=Math.max(0,l*Math.min(tg,100)/100-r);put('more',num(more));
             if(ok(b,sl)){put('moreval',usd(more*Math.min(b,100)/100*sl))}}}
       }
-      if(kind==='bdc'){
+      if(kind==='team'){
         var rf=v('roofs'),cd=v('perday'),ms=v('missed');
         if(ok(rf,cd)){put('week',num(rf*cd*7));if(ok(ms)){put('missweek',num(rf*cd*7*Math.min(ms,100)/100));put('missmonth',num(rf*cd*30*Math.min(ms,100)/100))}}
       }

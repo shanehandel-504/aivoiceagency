@@ -57,7 +57,7 @@
    * Full on the high-intent pages (/for/, /your-call, /trip, /your-plan,
    * /pricing, /book); lite everywhere else since Dec 20 2026 (AI-search
    * arrivals and tap-to-call only). Own off-switches; no IP, no names.     */
-  try { if (!NOTRACK) { var vp = document.createElement('script'); vp.async = true; vp.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/js/visit-pulse.js?v=20261222a'; document.head.appendChild(vp); } } catch (e) {}
+  try { if (!NOTRACK) { var vp = document.createElement('script'); vp.async = true; vp.src = ((document.currentScript && document.currentScript.src.match(/^https?:\/\/[^/]+/)) || [''])[0] + '/js/visit-pulse.js?v=20261223a'; document.head.appendChild(vp); } } catch (e) {}
 
   /* -------------------------------------------- /booked QUERY SCRUB ------ */
   /* The GHL post-booking redirect may carry query params. Strip them BEFORE

@@ -9,6 +9,8 @@
    nothing spent. Nothing takes the cursor on load, so no keyboard opens by itself. 3 minutes a call; the server holds the hourly count. */
 (function () {
   'use strict';
+  // The visit counter (AI-search visits, call taps, Ask box use; never the question). It loads once: a page that has it already is left alone.
+  try { if (!window.__avaVisitPulse && !document.querySelector('script[src*="visit-pulse.js"]')) { var vp = document.createElement('script'); vp.async = true; vp.src = 'https://aivoiceagency.ai/js/visit-pulse.js?v=20261223a'; document.head.appendChild(vp); } } catch (e) {}
   var d = document, band = d.querySelector('[data-future-band]');
   if (!band || band.__fc || !window.fetch || !window.futureMatch || !window.futureData) return; band.__fc = 1;
   var hn = location.hostname;
