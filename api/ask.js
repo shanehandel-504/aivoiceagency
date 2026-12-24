@@ -29,6 +29,7 @@ const BLACKBOX = require('./_ask/blackbox.js');
 const BRAIN = require('./_ask/brain.js');
 const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
+const PROVIDER = require('./_ask/provider.js');   // a second engine behind ASK_PROVIDER. OFF unless its switch, model and key are all set.
 const LOG = require('./_ask/log.js');
 const CONT = require('./_ask/continuity.js');
 const callsPlain = require('./_ask/calls-plain.js');   // "no limit on how many calls" is said our way, before any filter can drop the sentence
@@ -67,10 +68,13 @@ function allowed(ip, band) {
 
 // Offer filter for answers a model wrote (chat agent or search). A sentence leaves whole if it prints a per-minute
 // price, a dollar figure other than $497 or $250, a free trial, free minutes, a wallet or a deposit.
+// Dec 23 2026: a sentence also leaves if it says a website box or chat comes free or included. That box is its own build.
+const BOX = /\b(chat ?box|ask ?box|ai box|website box|(this|the|your|a) box|website chat|web ?chat|chat widget)\b/i, FREEBIE = /\b((?<!feel )free|included|comes? with (the|your|it|every|\$)|no (extra|added|additional) (cost|charge|fee)|part of (the|your) (plan|\$?497))\b/i;
 function offerGuard(text) {
   // split only where a sentence really ends (end mark, then a space): "$0.15" and "$497.50" stay in one piece
   const parts = String(text || '').split(/(?<=[.!?]["')\]]*)\s+/).filter(Boolean);
   const bad = p => /\d\s*(¢|cents?\b)|(\$\s?\d[\d,.]*|\d+\s*cents?)\s*(\/|per|a|each)\s*min|per[- ]minute (rate|price|cost|fee)|free (trial|minutes?)|prepaid|wallet|deposit|money[- ]back|guarantee|unlimited/i.test(p) ||
+    (BOX.test(p) && FREEBIE.test(p) && !/\b(not|n[o\u2019']t|isn.t|does ?n.t|never)\b/i.test(p)) ||
     (p.match(/\$\s?\d[\d,]*(\.\d+)?/g) || []).some(m => !/^\$\s?(497|250)$/.test(m.replace(/\.00$/, '')));
   return parts.filter(p => !bad(p)).join(' ').replace(/\s{2,}/g, ' ').trim();
 }
@@ -120,7 +124,7 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), log: LOG.live(), logMode: LOG.mode(), repairs: REPAIRS_LIVE });
+  if (req.method === 'GET') return send(res, 200, { ok: true, brain: BRAIN.size, v: BRAIN.version, live: GROUNDED.available(), band: BRAIN.band.size, chat: CHAT.available('ava'), provider: PROVIDER.available(), log: LOG.live(), logMode: LOG.mode(), repairs: REPAIRS_LIVE });
   if (req.method !== 'POST') return send(res, 405, { ok: false });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -153,7 +157,14 @@ async function handler(req, res) {
   // 3. The shared-brain chat agent (ONE door, ONE switch: CHAT_AGENT_LIVE, default OFF; see _ask/chat.js).
   //    A follow-up like "yes" or "tell me more" has no match of its own, so a turn that carries a session token THIS
   //    server signed for THIS brand goes straight to the chat. Anything unsigned is treated as a first question.
-  if (band && CHAT.available(brand)) {
+  //    First, only when ASK_PROVIDER is on: the second engine. A tapped question or a proven card still answers from the set at $0.
+  const began = Date.now();
+  if (band && PROVIDER.available() && (!sure || (body.cid && Array.isArray(body.thread) && body.thread.length))) {
+    const c = await PROVIDER.ask(q, brand, body.thread, req);
+    const reply = c && offerGuard(callsPlain(BLACKBOX.guard(c.reply)));
+    if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+  }
+  if (band && CHAT.available(brand) && Date.now() - began < 2500) {   // the page waits 12 seconds in all
     const followUp = !!CHAT.verify(body.cid, brand);
     if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
       const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: the safe after-call fields the chat agent is told when the chat opens

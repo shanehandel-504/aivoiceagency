@@ -172,8 +172,8 @@ console.log('\n7 · AI Chauffeur browser-call hold, on the server, before anythi
   clean(); process.env.PROSPECT_WEBCALL_URL = 'https://upstream.invalid/hook';
   const WC = fresh('api/create-web-call.js'); let up = 0;
   WC._fetch = async () => { up++; return { ok: true, status: 200, json: async () => ({ access_token: 'tok_test', call_id: 'call_test' }) }; };
-  let r = await call(WC, { origin: AICO, body: { slug: 'ask-band', brand: 'aic' } });
-  ok('aichauffeur.ai Ask band: HTTP 403 held, 0 upstream requests', r.code === 403 && r.json.held === true && up === 0, [r.code, up]);
+  process.env.AIC_WEBCALL_LIVE = 'false'; let r = await call(WC, { origin: AICO, body: { slug: 'ask-band', brand: 'aic' } });
+  ok('switch off, aichauffeur.ai Ask box: HTTP 403 held, 0 upstream requests', r.code === 403 && r.json.held === true && up === 0, [r.code, up]);
   r = await call(WC, { origin: AICO, body: { slug: 'ask-band', brand: 'ava' } });
   ok('aichauffeur.ai page claiming another brand: still 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
   r = await call(WC, { origin: AVA, body: { slug: 'ask-band', brand: 'aic' } });
@@ -188,8 +188,8 @@ console.log('\n7 · AI Chauffeur browser-call hold, on the server, before anythi
   ok('unknown site: 403, 0 upstream', r.code === 403 && up === 0, [r.code, up]);
   r = await call(WC, { origin: AVA, body: { slug: 'ask-band', brand: 'ava' } });
   ok('aivoiceagency.ai Ask band still connects (mock upstream, 1 request)', r.code === 200 && up === 1, [r.code, up]);
-  process.env.AIC_WEBCALL_LIVE = 'true'; up = 0; r = await call(WC, { origin: AICO, body: { slug: 'ask-band', brand: 'aic' } });
-  ok('with the AI Chauffeur switch on, the same request passes (mock)', r.code === 200 && up === 1, [r.code, up]);
+  up = 0; r = await call(WC, { origin: AICO, body: { slug: 'ask-band', brand: 'aic' } });
+  ok('the aichauffeur.ai Ask box microphone connects, live since Dec 23 2026 (mock)', r.code === 200 && up === 1, [r.code, up]);
 }
 
 console.log('\n8 · the band script: busy guard, resize watch, click load (3 copies)');
@@ -200,14 +200,14 @@ console.log('\n8 · the band script: busy guard, resize watch, click load (3 cop
   ok('a second submit while busy is dropped before the input is cleared', /if \(busy\) return;/.test(txt[0]) && /go\.disabled = true/.test(txt[0]));
   ok('the wide-screen watch listens for a resize', /wide\.addEventListener\('change'/.test(txt[0]));
   const con = ['assets/ask-band/future-console.js', 'ai100x/assets/ask-band/future-console.js'].map(f => path.join(ROOT, f)).concat(AIC ? [path.join(AIC, 'assets/ask-band/future-console.js')] : []).map(f => fs.readFileSync(f, 'utf8'));
-  ok('the ' + con.length + ' console copies are identical and watch for a resize too', con.every(t => t === con[0]) && /wide\.addEventListener\('change', maybe\)/.test(con[0]));
+  ok('the ' + con.length + ' console copies are identical and ask for the microphone before they ask for a call', con.every(t => t === con[0]) && con[0].indexOf('getUserMedia({') > 0 && con[0].indexOf('getUserMedia({') < con[0].indexOf('within(fetch(API'));
 }
 
 console.log('\n9 · the mount tool: served tool page, above the whole footer, safe to run twice');
 {
   const run = (root, a) => execFileSync('node', [path.join(root, 'tools/ask-band-mount.mjs'), ...a], { encoding: 'utf8' });
   const n = (out, k) => Number((new RegExp('^' + k + ': (\\d+)', 'm').exec(out) || [0, 0])[1]);
-  const a = run(ROOT, ['--dry']); ok('aivoiceagency + ai100x: 127 pages carry the box, nothing left to mount', n(a, 'has it') === 127 && n(a, 'mounted') === 0 && /nothing written/.test(a), n(a, 'mounted'));
+  const a = run(ROOT, ['--dry']); ok('aivoiceagency + ai100x: 128 pages carry the box, nothing left to mount', n(a, 'has it') === 128 && n(a, 'mounted') === 0 && /nothing written/.test(a), n(a, 'mounted'));
   if (AIC) {
     const b = run(AIC, ['--dry', '--list']);
     ok('aichauffeur dry run lists the served toll calculator page', /tools\/limo-toll-and-deadhead-quote-calculator\/index\.html/.test(b));
@@ -230,8 +230,8 @@ console.log('\n9 · the mount tool: served tool page, above the whole footer, sa
   fs.rmSync(tmp, { recursive: true, force: true });
   const live = ['index.html', 'pricing/index.html', 'ai100x/index.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   ok('live roots and /pricing carry exactly one box (Shane, 1:43 AM CT Dec 23 2026)', live.every(t => t.split('<!-- ask-band:start -->').length === 2));
-  const off = ['book.html', 'book/index.html', 'privacy/index.html', 'terms.html', 'sms-policy.html', 'hq/index.html', 'ai100x/book/index.html', 'ai100x/future-of-ai/index.html'].filter(f => fs.existsSync(path.join(ROOT, f)));
-  ok('booking, legal, /hq/ and the one-screen demo page carry no box (' + off.length + ' read)', off.length > 3 && off.every(f => !/ask-band:start/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))));
+  const off = ['book.html', 'book/index.html', 'privacy/index.html', 'terms.html', 'sms-policy.html', 'hq/index.html', 'ai100x/book/index.html'].filter(f => fs.existsSync(path.join(ROOT, f)));
+  ok('booking, legal and /hq/ pages carry no box (' + off.length + ' read)', off.length > 3 && off.every(f => !/ask-band:start/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))));
   ok('the homepage demo button is still there', /class="btn wide foa"/.test(live[2]));
   ok('top-level api files: 12', fs.readdirSync(path.join(ROOT, 'api')).filter(f => f.endsWith('.js')).length === 12);
   ok('the sitewide repair switch is on', /const REPAIRS_LIVE = true;/.test(fs.readFileSync(path.join(ROOT, 'api/ask.js'), 'utf8')));

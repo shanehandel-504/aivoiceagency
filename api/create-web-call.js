@@ -73,11 +73,11 @@ async function handler(req, res) {
   const brand = hostBrand === 'aic' || (body && body.brand === 'aic') ? 'aic' : hostBrand;
 
   // AI Chauffeur walk-up calls. The homepage button ("guest") is live since Dec 23 2026 (Shane). AIC_WEBCALL_LIVE = "false"
-  // turns it off again with no deploy of code. The Ask band on that site has no call button, so its slug stays held
-  // until the same setting is "true". Held here on the server, before the visitor count and before anything is passed on.
+  // turns it off again with no deploy of code, and turns off the Ask box microphone on that site with it (Shane, Dec 23 2026,
+  // 10:24 PM CT: "tap the microphone to talk live"). Held here on the server, before the visitor count and before anything is passed on.
   // Named private deal room slugs keep working as they did.
   const aicSwitch = process.env.AIC_WEBCALL_LIVE;
-  if (brand === 'aic' && ((band && aicSwitch !== 'true') || (slug === 'guest' && aicSwitch === 'false'))) return send(res, 403, { ok: false, error: 'held', held: true });
+  if (brand === 'aic' && slug === 'guest' && aicSwitch === 'false') return send(res, 403, { ok: false, error: 'held', held: true });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (band ? !allowed(ip, bandHits, 2) : !allowed(ip)) return send(res, 429, { ok: false, error: 'limit' });

@@ -1,4 +1,4 @@
-// future-console-test.mjs · 24 questions a brand (its 12 starter cards + the 12 edge-case questions), on all 3 brands, against
+// future-console-test.mjs · 16 questions a brand (its 4 starter cards + the 12 edge-case questions), on all 3 brands, against
 // (1) the page matcher on brain.json, (2) the real /api/ask handler, and (3) the real console in a browser (--dom; local port,
 // no network, never clicks a call button).   node tools/future-console-test.mjs [--dom] [--aic ../aichauffeur] [--print out.md]
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
@@ -209,13 +209,12 @@ if (process.argv.includes('--dom')) {
     for (const c of rows.filter(r => r.brand === brand)) {
       dn++;
       if (c.g === 'starter') {
-        // tap the real card: flip sets with the Next button until the card is showing (fresh page state each time)
+        // tap the real card on a fresh page: all four starters show from the first paint
         await open();
-        for (let i = 0; i < 4 && !(await page.locator('.fc-q[data-id="' + c.id + '"]:visible').count()); i++) { await page.click('.fc-ctl .fc-btn:first-child'); await page.waitForTimeout(380); }
         await page.click('.fc-q[data-id="' + c.id + '"]');
       } else { await page.fill('.fc-in', c.q); await page.click('.fc-ask'); }
-      await page.waitForFunction(q => { const e = document.querySelector('.fc-aq'); return e && e.textContent === q; }, c.q.slice(0, 280), { timeout: 4000 }).catch(() => {});
-      const got = await page.locator('.fc-aa').textContent().catch(() => '');
+      await page.waitForFunction(q => { const e = document.querySelector('.fc-turn:last-child .fc-aq'); return e && e.textContent === q && !document.querySelector('.fc-aa.is-wait'); }, c.q.slice(0, 280), { timeout: 4000 }).catch(() => {});
+      const got = await page.locator('.fc-turn:last-child .fc-aa').textContent().catch(() => '');
       const ok = got === c.a && c.page && !(await page.evaluate(() => window.__xss));
       if (!ok) { dfail++; console.log('DOM FAIL', brand, c.q, '|', String(got).slice(0, 80)); }
     }
@@ -225,9 +224,9 @@ if (process.argv.includes('--dom')) {
       await p3.route('**/api/ask', rt => { const j = JSON.parse(rt.request().postData()); sent.push(j); return rt.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' },
         body: JSON.stringify(chat ? { ok: true, mode: 'chat', reply: 'Chat answer <b>' + sent.length + '</b>', cid: 'tok' + sent.length } : { ok: true, mode: 'fallback', reply: 'server line' }) }); });
       const go = async u => { await p3.goto(u, { waitUntil: 'load' }); await p3.waitForSelector('#ask-band .fc-q'); };
-      const say = async q => { await p3.fill('.fc-in', q); await p3.click('.fc-ask'); await p3.waitForFunction(x => (document.querySelector('.fc-aq') || {}).textContent === x, q, { timeout: 5000 }).catch(() => {}); return p3.locator('.fc-aa').textContent().catch(() => ''); };
+      const say = async q => { await p3.fill('.fc-in', q); await p3.click('.fc-ask'); await p3.waitForFunction(x => (document.querySelector('.fc-turn:last-child .fc-aq') || {}).textContent === x && !document.querySelector('.fc-aa.is-wait'), q, { timeout: 5000 }).catch(() => {}); return p3.locator('.fc-turn:last-child .fc-aa').textContent().catch(() => ''); };
       const odd = 'Would it suit a tiny quilt museum in Ohio?', line = DATA.fallback[brand], t = (n, c, x) => { dn++; if (!c) { dfail++; console.log('DOM FAIL', brand, n, x === undefined ? '' : JSON.stringify(x)); } };
-      await go(URLS[brand]); await p3.click('.fc-q:visible >> nth=0'); await p3.waitForSelector('.fc-aa'); await say('How much does it cost?'); t('a tapped card and a sure match stay in the page', sent.length === 0, sent);
+      await go(URLS[brand]); await p3.click('.fc-q:visible >> nth=0'); await p3.waitForSelector('.fc-aa:not(.is-wait)'); await say('How much does it cost?'); t('a tapped card and a sure match stay in the page', sent.length === 0, sent);
       let a = await say(odd); t('no sure match: the chat answers, shown as plain text', a === 'Chat answer <b>1</b>' && sent[0].brand === brand && sent[0].src === 'band' && sent[0].cid === '', [a, sent[0]]);
       a = await say('yes tell me more'); t('the follow-up carries the chat it belongs to', a === 'Chat answer <b>2</b>' && sent[1].cid === 'tok1', sent[1]);
       await p3.click('.fc-q:visible >> nth=0'); await p3.waitForTimeout(700); t('a card tapped mid-chat still answers from the page', sent.length === 2, sent.length);
@@ -237,26 +236,18 @@ if (process.argv.includes('--dom')) {
       await p3.route(URLS[brand], async rt => { const r = await rt.fetch(), h = (await r.text()).replace('id="ask-band"', 'id="ask-band" data-private'); return rt.fulfill({ response: r, body: h }); });
       await go(URLS[brand]); a = await say(odd); t('a private page never sends a typed question', a === line && sent.length === 0, [a, sent.length]);
       await c3.close(); console.log('  ' + brand + ': live chat path checked'); }
-    // Next 4 Questions, 15 taps in a row after one answer: every deal differs from the one before it and the whole deck comes round
-    await open(); await page.click('.fc-q:visible >> nth=0'); await page.waitForSelector('.fc-aa');
-    const sig = () => page.$$eval('.fc-q', bs => bs.filter(b => !b.hidden).map(b => b.getAttribute('data-id')).join(','));
-    await page.waitForTimeout(700); let prev = await sig(), same = 0; const seen = new Set(prev.split(',')), deals = [prev];
-    for (let i = 0; i < 15; i++) { await page.click('.fc-ctl .fc-btn:first-child'); await page.waitForTimeout(420); const now = await sig(); if (now === prev || now.split(',').length !== 4) same++; now.split(',').forEach(x => seen.add(x)); deals.push(now); prev = now; }
-    const deck = await page.evaluate(() => 0).then(() => new Set(deals.join(',').split(',')).size);
-    dn++; const okNext = same === 0 && new Set(deals.slice(9)).size >= 5 && deck >= 12;
-    console.log('  ' + (okNext ? 'PASS' : 'FAIL') + ' ' + brand + ': 15 Next taps, ' + same + ' repeats in a row, ' + new Set(deals).size + ' different deals, ' + deck + ' different cards shown');
-    if (!okNext) dfail++;
-    // 100 Next taps: every card in the deck gets its turn, and nothing client-only is ever dealt
+    // 40 follow-up taps: always four different questions, never a price in one, never the client-only card, and most of the deck comes round
     { const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), p2 = await c2.newPage();
-      await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, rt => rt.abort()); await p2.goto(URLS[brand], { waitUntil: 'load' }); await p2.waitForSelector('#ask-band .fc-q'); await p2.click('.fc-q:visible >> nth=0'); await p2.waitForSelector('.fc-aa'); await p2.waitForTimeout(100);
-      const res = await p2.evaluate(() => { const n = {}, q = {}; let gap = 0, bad = 0; const nx = document.querySelector('.fc-ctl .fc-btn'); let prev = '';
-        for (let i = 0; i < 100; i++) { nx.click(); const v = [...document.querySelectorAll('.fc-q')].filter(x => !x.hidden); const ids = v.map(x => x.getAttribute('data-id')); if (ids.length !== 4 || new Set(ids).size !== 4) bad++; const s = ids.slice().sort().join(); if (s === prev) gap++; prev = s; v.forEach(x => { n[x.getAttribute('data-id')] = (n[x.getAttribute('data-id')] || 0) + 1; q[x.getAttribute('data-id')] = x.firstChild.textContent; }); }
-        return { n, q, gap, bad }; });
-      const deckAll = DATA.pairs.filter(p => p.b === brand && p.id && !/\$250/.test(p.a) && (/^fut-/.test(p.id) || p.set || (p.core && !p.tool && p.q.length <= 72))).map(p => p.id), first = starters(brand)[0].id;
-      const missing = deckAll.filter(id => !res.n[id] && id !== first), client = Object.keys(res.n).filter(id => /\$250/.test((byId[id] || {}).a || ''));
-      const counts = Object.values(res.n), ok100 = !missing.length && !client.length && !res.bad && !res.gap && Math.max(...counts) - Math.min(...counts) <= 4; dn++;
-      console.log('  ' + (ok100 ? 'PASS' : 'FAIL') + ' ' + brand + ': 100 Next taps, ' + counts.length + ' of ' + deckAll.length + ' cards dealt, each ' + Math.min(...counts) + ' to ' + Math.max(...counts) + ' times' + (missing.length ? ' · never dealt: ' + missing : '') + (client.length ? ' · client-only dealt: ' + client : '')); if (!ok100) dfail++;
-      await c2.close(); }
+      await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, rt => rt.abort()); await p2.goto(URLS[brand], { waitUntil: 'load' }); await p2.waitForSelector('#ask-band .fc-q');
+      const seen = new Set(); let odd = 0, turns = 0;
+      for (let i = 0; i < 40; i++) {
+        await p2.click('.fc-q >> nth=' + (i % 4)); await p2.waitForFunction(() => !document.querySelector('.fc-aa.is-wait')); await p2.waitForTimeout(20);
+        const v = await p2.$$eval('.fc-q', bs => bs.filter(x => !x.hidden).map(x => [x.getAttribute('data-id'), x.textContent]));
+        if (v.length !== 4 || new Set(v.map(x => x[0])).size !== 4 || v.some(x => /\$|dealership/i.test(x[1]) || /\$250/.test((byId[x[0]] || {}).a || ''))) odd++;
+        v.forEach(x => seen.add(x[0])); turns = Math.max(turns, await p2.locator('.fc-turn').count());
+      }
+      dn++; const good = !odd && seen.size >= 16 && turns === 3; if (!good) dfail++;
+      console.log('  ' + (good ? 'PASS' : 'FAIL') + ' ' + brand + ': 40 follow-up taps, ' + seen.size + ' different questions, ' + odd + ' bad deals, ' + turns + ' turns kept'); await c2.close(); }
     if (errs.length) { dfail++; console.log('page errors', brand, errs); }
     await ctx.close();
   }

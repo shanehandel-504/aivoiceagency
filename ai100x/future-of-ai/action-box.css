@@ -223,3 +223,24 @@ body.ab{margin:0;background:var(--bg);color:var(--ink);font-family:"Geist",syste
 @media (min-width:1024px) and (max-width:1240px){.ab-mark small{display:none}}
 @media (max-width:374px){.ab-book{font-size:12.5px;padding:8px 10px}.ab-mark small{font-size:11px;letter-spacing:0}.ab-chip{font-size:13.5px}.ab-pill{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.ab-console::before{animation:none;opacity:.8}.ab-card.in>*{animation:none}}
+
+/* Dec 23 2026: the big white box, the fifth demo, the jump to the Ask box */
+.ab-top{position:static}
+.ab .fx .ab-sr{color:#0A0A0F}
+.ab .fx{display:block;position:relative;background:#FFFFFF;border:2px solid #FFFFFF;border-radius:18px;padding:6px}
+.ab .fx:focus-within{border-color:var(--sky)}
+.fx-f{position:relative}
+.ab .fx textarea,.ab .fx-g{display:block;width:100%;height:84px;margin:0;padding:12px;font:inherit;font-size:18px;line-height:1.35;font-weight:500}
+.ab .fx textarea{border:0;border-radius:12px;background:#FFFFFF;color:#0A0A0F;resize:none;outline:0;-webkit-appearance:none;appearance:none}
+.ab .fx textarea::placeholder{color:#4A5876;opacity:1}
+.ab .fx textarea.is-ghost::placeholder{color:transparent}
+.ab .fx-g{position:absolute;inset:0;color:#4A5876;pointer-events:none;overflow:hidden}
+.fx-g i{display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-.18em;background:#0A0A0F;animation:fx-cur 1s steps(1) infinite}
+@keyframes fx-cur{50%{opacity:0}}
+.ab .fx .ab-go{display:flex;margin-left:auto;min-width:104px;min-height:48px;border-radius:14px;font-size:18px}
+.ab .ab-chips .ab-chip:last-child{grid-column:1/-1}
+.ab .ab-tip{font-size:16px;line-height:1.45;padding:12px 14px}
+.ab-jump a{display:inline-flex;align-items:center;min-height:48px;color:var(--nink);font-size:16px;font-weight:700;text-underline-offset:4px;text-decoration-color:var(--sky);text-decoration-thickness:2px}
+@media (min-width:768px){.ab .fx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 14px 0 6px}.ab .fx textarea,.ab .fx-g{height:92px;padding:18px 12px 6px;font-size:19px}}
+@media (min-width:768px){.ab-app{min-height:0}.ab-card{align-self:start;min-height:0}}
+@media (prefers-reduced-motion:reduce){.fx-g i{animation:none}}
