@@ -362,25 +362,31 @@ pairs = pairs.concat(CARDS.map(c => Object.assign({ b: c.b, q: c.q, a: c.a, src:
 const json = o => JSON.stringify(o, null, 1) + '\n';
 const OUT = { v: '2026-12-23-future', n: pairs.length, note: 'Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.',
   fallback: FALLBACK, intents: INTENTS, pairs };
-// ---- what each site's console needs before the answer set loads: names, links and the 4 starter questions
-// The three lines above the box are Shane's words, letter for letter (Dec 23 2026, 10:24 PM CT). No price in any of them.
+// ---- what each site's console needs before the answer set loads: words, names, links and the 12 starter questions
+// The words around the box are Shane's, letter for letter (Dec 23 2026, 10:54 PM CT). The same on all three brands. No price in any of them.
+const WORDS = { h: 'Ask Us Anything.', sub: 'This is our live AI agent. It knows our company and answers you right here.',
+  steps: ['Type your question in the box.', 'Push Ask.', 'Read your answer live.'], mic: 'Want to talk instead? Push the mic.',
+  hint: 'Type any question about our company here...', offer: 'Want this box on your website? We build it, teach it your company, and it answers your customers.',
+  btn: 'Book Your Discovery Call' };
 const SITE = {
-  ava: { eye: "LIVE ON OUR WEBSITE", h: "Test the AI Box Helping Run Our Sales.",
-    sub: "We put this AI box on our website to answer questions from everything our company knows and brainstorm ideas for your business. Type a question below or tap the microphone to talk live. If you want a box like this working on your own website, our team can set one up for your company too.",
-    name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
-  ai100x: { eye: "THE FUTURE OF YOUR WEBSITE", h: "One AI Box to Ask, Brainstorm, and Guide Customers.",
-    sub: "We run this AI box on our own website to answer multi-location questions and brainstorm ways AI can grow your sales floor. Type below or tap the microphone to talk live. If you want a box like this built around your company's knowledge and locations, our team can put one on your site too.",
-    name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
-  aic: { eye: "LIVE ON OUR WEBSITE", h: "Test the AI Box Helping Run Our Fleet Sales.",
-    sub: "We use this AI box on our own website to answer fleet questions from our rules and brainstorm how AI fits your operation. Type below or tap the microphone to talk live. If you want a box like this on your fleet website to help regular riders and new inquiries, our team can set one up for you too.",
-    name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
+  ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
+  ai100x: { name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
+  aic: { name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
 };
-const setsOf = b => [1].map(n => pairs.filter(p => p.b === b && p.set === n).map(p => ({ id: p.id, q: p.q, tags: p.tags || [] })));
-for (const b of Object.keys(SITE)) { const st = setsOf(b); if (st.some(x => x.length !== 4)) throw new Error(b + ' does not have 4 starter questions: ' + st.map(x => x.length)); }
+// the questions under the box: four at a time, twelve a brand, dealt in this order. No price, no dashboard and no "demo" in one.
+const DEAL = {
+  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar keep-number testing', 'hours software discovery prep'],
+  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-keep-number c-software', 'c-hours c-testing c-discovery c-prep'],
+  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-keep-number x-testing', 'x-hours x-software x-discovery x-prep']
+};
+const setsOf = b => DEAL[b].map(r => r.split(' ').map(k => {
+  const p = pairs.find(x => x.b === b && x.id === 'fut-' + k); if (!p) throw new Error(b + ' has no question fut-' + k);
+  if (/\$|dashboard|demo/i.test(p.q)) throw new Error('not a starter: ' + p.q);
+  return { id: p.id, q: p.q, tags: p.tags || [] }; }));
 const hash = crypto.createHash('sha256').update(JSON.stringify([pairs, INTENTS, FALLBACK])).digest('hex').slice(0, 12);
 OUT.hash = hash;
 const dataJs = brands => '/* future-data.js · made by tools/future-brain-build.mjs. Do not edit by hand. */\nwindow.futureData = ' +
-  JSON.stringify(Object.assign({ v: hash }, Object.fromEntries(brands.map(b => [b, Object.assign({}, SITE[b], { sets: setsOf(b) })])))) + ';\n';
+  JSON.stringify(Object.assign({ v: hash }, Object.fromEntries(brands.map(b => [b, Object.assign({}, WORDS, SITE[b], { sets: setsOf(b) })])))) + ';\n';
 const targets = [[SRC, json(OUT)], [path.join(ROOT, 'assets/ask-band/brain.json'), json(OUT)], [path.join(ROOT, 'ai100x/assets/ask-band/brain.json'), json(OUT)],
   [path.join(ROOT, 'assets/ask-band/future-data.js'), dataJs(['ava', 'ai100x'])], [path.join(ROOT, 'ai100x/assets/ask-band/future-data.js'), dataJs(['ava', 'ai100x'])]];
 if (AIC) {

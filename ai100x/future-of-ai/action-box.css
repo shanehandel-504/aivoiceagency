@@ -244,3 +244,11 @@ body.ab{margin:0;background:var(--bg);color:var(--ink);font-family:"Geist",syste
 @media (min-width:768px){.ab .fx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 14px 0 6px}.ab .fx textarea,.ab .fx-g{height:92px;padding:18px 12px 6px;font-size:19px}}
 @media (min-width:768px){.ab-app{min-height:0}.ab-card{align-self:start;min-height:0}}
 @media (prefers-reduced-motion:reduce){.fx-g i{animation:none}}
+
+/* Dec 24 2026: the live Ask box opens the page. The example orders sit under it, with their own label. */
+.ab-app{min-height:0;scroll-margin-top:64px}
+.ab-intro{box-sizing:border-box;width:100%;max-width:1380px;margin:0 auto;padding:36px 16px 10px;display:grid;gap:8px;justify-items:start}
+.ab-intro h2{margin:0;color:var(--ink);font-size:clamp(28px,7.4vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.ab-intro p{color:var(--quiet);font-size:17px;font-weight:600}
+.ab-intro .ab-pill{justify-self:start;color:var(--ink);font-size:14px;padding:6px 14px;grid-column:auto;grid-row:auto}
+.ab-main{padding-bottom:32px}

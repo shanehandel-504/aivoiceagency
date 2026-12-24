@@ -5,7 +5,7 @@
    match gets that answer. 4. Anything else gets the one no-match line. It never shows a loose guess. */
 (function (root) {
   'use strict';
-  var GOOD = 3.2, COVER = 0.5, MAX = 280;
+  var GOOD = 3.2, COVER = 0.5, MAX = 600;
   var CARD = 'Our systems run on proprietary enterprise voice infrastructure \u2014 tell me about your phone volume or locations and I\u2019ll map how it works for your team.';
 
   /* build questions and named tools. The names are stored shifted, so none is printed in this file. */
