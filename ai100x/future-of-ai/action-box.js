@@ -34,7 +34,7 @@
       next: 'Show Next Status'
     },
     app: {
-      name: 'Live Application', shop: 'Commercial Fleet Account Application', who: 'New applicant',
+      name: 'Job Application', shop: 'Commercial Fleet Account Application', who: 'New applicant',
       say: 'Open a fleet account for Example Mechanical. Two shops, twelve trucks, Milwaukee area. Taylor is the contact. Bill us monthly.',
       title: 'Your application', id: 'FA-0088',
       run: ['Identity Verified', 'Every Field Checked', 'Packet Formatted for Your Software', 'Sent to a Person for Review'],
@@ -49,7 +49,7 @@
     next: 'Show Rep’s OK'
   };
   var HOME = [['Interest', 'Solar + battery'], ['Territory', 'Scottsdale · in your area'], ['Utility Bill', 'About $240 a month'], ['Home', 'Owns it · Roof 6 years old']];
-  var HELP = 'These five demos use example accounts. $0.00 is charged. Tap one above to watch it build. Have a question about your business? Ask it in the AI box right below.';
+  var HELP = 'These five orders use example accounts. $0.00 is charged. Tap one to watch it build. Have a question about your business? Ask it in the big box at the top of this page.';
   var FIELDS = [['Company', 'Example Mechanical'], ['Locations / Vehicles', '2 shops · 12 trucks'], ['Primary Contact', 'Taylor'], ['Billing Mode', 'Monthly invoice'], ['Service Area', 'Milwaukee area']];
   var S = null, token = 0;
 
@@ -101,7 +101,7 @@
     var s = v.toLowerCase();
     /* solar words always open the solar appointment demo, asked as a question or not */
     if (/\b(solar|photovoltaic|pv (system|panels?)|(roof|sun) panels?|(home|house|wall) batter(y|ies)|battery (quote|backup|storage)|net metering|power ?wall|sat appointments?)\b/.test(s)) return 'solar';
-    /* a question about the business is for the Ask box under the demo. It never builds an example order. */
+    /* a question about the business is for the Ask box at the top of the page. It never builds an example order. */
     if (/^\W*(how|what|why|who|when|where|which|do|does|did|is|are|can|could|will|would|should)\b/.test(s) && !/\b(my account|for me|send (a|someone|my)|(can|could) (i|you) (get|have|re-?order|send|bring))\b/.test(s) && !/\b(dose|dosage|side effects?|is it safe|symptoms?)\b/.test(s)) return '';
     if (/\b(dose|dosage|how much .*give|side effects?|is it safe|symptoms?|diagnos\w*)\b/.test(s)) return 'advice';
     if (/\b(vet|vets|veterinar\w*|kibble|chews?|refills?|prescriptions?|rx|pills?|clinic|(dog|cat|pet) food)\b/.test(s)) return 'vet';
@@ -136,11 +136,16 @@
       keepInView();
     }
   }
+  /* the orders sit under the Ask box: go to their own top, never the page's */
+  function toTop() {
+    var t = $('order-flows'), bar = document.querySelector('.ab-top');
+    window.scrollTo(0, t ? Math.max(0, t.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0)) : 0);
+  }
   function keepInView() {
     requestAnimationFrame(function () {
       var r = card.getBoundingClientRect(), vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
       if (r.bottom > vh) window.scrollBy(0, Math.ceil(r.bottom - vh + 10));
-      else if (r.top < 90 && window.scrollY > 0) window.scrollTo(0, 0);
+      else if (r.top < 90 && window.scrollY > 0) toTop();
     });
   }
   function head(title, sub) {
@@ -156,15 +161,15 @@
       el('div', { 'class': 'ab-idle' },
         el('p', { 'class': 'ab-say', text: '“Two bags of kibble and the chew refill on my account.”' }),
         el('div', { 'class': 'out' }, el('span', { text: '2 Adult Kibble Bags' }), el('span', { text: '$116.00' }), el('span', { text: 'Joint Chew Refill' }), el('span', { text: 'Waits for the vet' }), el('span', { text: 'Your yes' }), el('span', { text: 'Always needed' }))),
-      el('div', { 'class': 'ab-acts' }, btn('Start the Vet Clinic Demo', 'demo_start_actionbox', function () { start('vet'); }))
+      el('div', { 'class': 'ab-acts' }, btn('Watch the Vet Clinic Order', 'demo_start_actionbox', function () { start('vet'); }))
     ]);
   }
   function reset() {
     token++; S = null; q.value = ''; alertBox.hidden = true; tip.hidden = true;
     app.setAttribute('data-run', '0');
     chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
-    setStep(0); idle(); window.scrollTo(0, 0);
-    say('Pick a demo to begin.');
+    setStep(0); idle(); toTop();
+    say('Pick an order to begin.');
     if (matchMedia('(min-width:1024px)').matches) q.focus({ preventScroll: true }); else card.querySelector('h2').focus({ preventScroll: true });
   }
 
@@ -184,7 +189,7 @@
   }
   function bubble() {
     return el('p', { 'class': 'ab-say' },
-      el('small', { text: S.typed ? 'You typed · closest demo: ' + S.f.name : 'Example command' }), S.typed || S.f.say);
+      el('small', { text: S.typed ? 'You typed · closest order: ' + S.f.name : 'Example command' }), S.typed || S.f.say);
   }
 
   function desk(n) { n.className += ' ab-desk'; return n; }
@@ -195,7 +200,7 @@
     var code = el('div', { 'class': 'ab-code', role: 'img', 'aria-label': 'Six-digit code' });
     for (var i = 0; i < 6; i++) code.appendChild(el('span', { text: '' }));
     var msg = el('p', { 'class': 'ab-msg bad', hidden: true, role: 'status' });
-    var ok = btn('Send & Verify 6-Digit Text Code (Demo: ' + CODE + ')', 'demo_verify_actionbox', function () { type(CODE, true); });
+    var ok = btn('Send & Verify 6-Digit Text Code (Example: ' + CODE + ')', 'demo_verify_actionbox', function () { type(CODE, true); });
     var no = btn('Try a Wrong Code', 'demo_wrongcode_actionbox', function () { type('111111', false); }, 'ab-2nd');
     function type(v, good) {
       if (S.busy) return;
@@ -337,7 +342,7 @@
     if (S.busy) return;
     token++; S.step = 0;
     show([head('Nothing was placed', S.f.shop), el('p', { 'class': 'ab-msg ok', text: 'You said no, so it stopped. $0.00 charged.' }),
-      el('div', { 'class': 'ab-acts' }, btn('Go Back to the Order', 'demo_back_actionbox', function () { token++; S.consent = false; S.filled = false; readback(); }), btn('Another Demo', 'demo_another_actionbox', reset, 'ab-2nd'))], true);
+      el('div', { 'class': 'ab-acts' }, btn('Go Back to the Order', 'demo_back_actionbox', function () { token++; S.consent = false; S.filled = false; readback(); }), btn('Watch Another Order', 'demo_another_actionbox', reset, 'ab-2nd'))], true);
   }
 
   /* ---- step 4: one yes, one order ---- */
@@ -347,7 +352,7 @@
     var ul = el('ul', { 'class': 'ab-run' });
     S.f.run.forEach(function (r) { ul.appendChild(el('li', null, el('i', { 'aria-hidden': 'true', text: '' }), el('span', { text: r }))); });
     show([head('You said yes. Here it goes.', S.f.shop), ul, el('p', { 'class': 'ab-note' }, el('b', { text: 'Formatted for your software. ' }), 'One yes makes one order, even on a double tap.')], true);
-    say('Step four. Running the order in demo mode.');
+    say('Step four. Running the example order.');
     S.f.run.forEach(function (r, i) {
       wait(620 * (i + 1), function () { ul.children[i].className = 'd'; ul.children[i].firstChild.textContent = '✓'; });
     });
@@ -399,7 +404,7 @@
       el('p', { 'class': 'ab-sms' }, el('small', { text: 'Example text message' }), S.f.shop.replace('Commercial Fleet Account Application', 'Fleet Accounts') + ': ' + text),
       pack, ul,
       el('p', { 'class': 'ab-note ab-ex', text: k === 'solar' ? 'Example only. No appointment was set. $0.00 charged.' : k === 'app' ? 'Example only. No application was sent. $0.00 charged.' : 'Example only. No order was placed. $0.00 charged.' }),
-      el('div', { 'class': 'ab-acts' }, el('div', { 'class': 'ab-pair' }, next, btn('Another Demo', 'demo_another_actionbox', reset, 'ab-2nd')),
+      el('div', { 'class': 'ab-acts' }, el('div', { 'class': 'ab-pair' }, next, btn('Watch Another Order', 'demo_another_actionbox', reset, 'ab-2nd')),
         el('a', { 'class': 'ab-btn', href: 'https://ai100x.ai/book/', 'data-event': 'book_click_actionbox', text: 'Book Your 20-Minute Discovery Call' }))
     ], true);
     say(k === 'solar' ? 'Step five. Example receipts shown. No appointment was set.' : 'Step five. Example text receipt shown. No order was placed.');

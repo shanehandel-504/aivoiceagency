@@ -7,7 +7,7 @@
  *      <audio playsinline autoplay> with a silent clip, and pause any other playing audio or video. iPhone then treats
  *      that element as started by the visitor, so the agent's voice can play through it later.
  *   2. The voice client is served from our own domain (vendor/voice-web-3.0.2.js beside this file), warmed on idle.
- *      Microphone and call setup run side by side.
+ *      The microphone comes first. Only after Allow does the page ask for a call (Dec 23 2026).
  *   3. The agent's audio is routed into the page-owned element. A short chime plays when the line is live.
  *      If no voice is heard 5 seconds after connect, a rescue bar shows: Tap Here to Unmute, or call live.
  * Events: the button fires a bubbling 'pwc' CustomEvent, detail.type = connecting | live | talk | quiet | update | ended |
@@ -244,9 +244,7 @@
     emit(b, 'connecting');
     var lib = loadSdk(); quiet(lib);
     var micP = navigator.mediaDevices.getUserMedia(MIC);
-    var callP = within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: slugOf(b), brand: brandOf(b) }) }), 15000);
-    quiet(micP); quiet(callP);
+    quiet(micP);
     var probe = null;
     try {
       probe = await micP;
@@ -257,7 +255,9 @@
     try {
       if (mine !== run) return;
       say(b, 'Connecting you now…');
-      var r = await callP;
+      // Dec 23 2026: the call is asked for only now, after the visitor allows the mic. A mic that is off spends nothing.
+      var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: slugOf(b), brand: brandOf(b) }) }), 15000);
       var j = await r.json().catch(function () { return {}; });
       T.last = { status: r.status, ok: !!j.ok, call_id: j.call_id || '', vars_check: j.vars_check || null, transport: j.transport || 'livekit' };
       if (mine !== run) return;

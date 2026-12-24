@@ -88,8 +88,9 @@
     // Dec 23 2026: count Ask box use (a starter tap or the microphone). The question itself is never sent.
     else if (ev.target && ev.target.closest && ev.target.closest('#ask-band .fc-q, #ask-band .fc-mic')) beacon('ask');
   }, true);
-  document.addEventListener('submit', function (ev) {
-    if (ev.target && ev.target.matches && ev.target.matches('#ask-band .fc-form')) beacon('ask');
+  /* a typed question: the Ask box says so once, for Enter and for the button alike */
+  document.addEventListener('askband:ask', function () {
+    beacon('ask');
   }, true);
   if (lite) {
     var refHost = ''; try { refHost = new URL(document.referrer).hostname; } catch (x) {}

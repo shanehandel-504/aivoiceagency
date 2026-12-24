@@ -38,7 +38,7 @@ function system(brand) {
   const row = FACTS.brands.find(b => b.url === SITE[brand]) || {};
   const facts = SET.pairs.filter(p => p.b === brand && !/\$250/.test(p.a)).map(p => 'Q: ' + p.q + '\nA: ' + p.a).join('\n\n');
   return (cache[brand] = [
-    'You are the Ask box on the ' + NAME[brand] + ' website. You are an automated assistant, and you say so in one plain sentence if anyone asks.',
+    'You are the Ask box on the ' + NAME[brand] + ' website. You are an AI assistant, not a person. If anyone asks "Am I talking to a real person?" or anything like it, say so honestly in one plain sentence first.',
     'The visitor owns or runs a business. Talk like a sharp peer who has run a phone room: think with them, offer two or three concrete ideas for their kind of business, then ask one short question back.',
     'Rules, in this order:',
     '1. Facts about us come only from the FACTS below. If the answer is not there, say our team can map it on a 20-minute Discovery Call. Never guess about what we do.',

@@ -1,16 +1,18 @@
-/* future-console.js · the Ask box that sits above the footer (two-row box, Dec 23 2026). It builds itself inside
+/* future-console.js · "Ask Us Anything.", the live Ask box above the footer (white two-row box, Dec 23 2026). It builds itself inside
    <section data-future-band>. One file for aivoiceagency.ai, ai100x.ai and aichauffeur.ai (three copies, kept identical).
-   Row 1: a full-width box to type in. Row 2: a microphone to talk live, then the round Send button.
-   Above it: up to three turns of the chat, in a list that scrolls. Under it: four questions to tap.
+   Row 1: the place to type. Row 2: the microphone on the left, Ask on the right. The chat scrolls inside the same white box.
+   Around it: the three steps, four questions that turn over (12 a brand), and one line that offers the same box.
    Answers: a tapped question and every sure match come from brain.json through future-match.js, in the page, at once.
    A typed question with no sure match, or a typed follow-up in an open chat, goes to /api/ask. No answer there: the page's own line shows.
-   A band marked data-private never sends a typed question (pages whose own words say nothing typed leaves the page). It books nothing.
+   A band marked data-private never sends a typed question (pages whose own words say nothing typed leaves the page), so the words
+   "live AI agent" are left off there. It books nothing.
+   The three homepages also get a slim Ask bar at the bottom of the screen. One tap opens the big box.
    The microphone: the browser asks for permission first. Only after Allow does the page ask for a call. No mic, no call request,
    nothing spent. Nothing takes the cursor on load, so no keyboard opens by itself. 3 minutes a call; the server holds the hourly count. */
 (function () {
   'use strict';
   // The visit counter (AI-search visits, call taps, Ask box use; never the question). It loads once: a page that has it already is left alone.
-  try { if (!window.__avaVisitPulse && !document.querySelector('script[src*="visit-pulse.js"]')) { var vp = document.createElement('script'); vp.async = true; vp.src = 'https://aivoiceagency.ai/js/visit-pulse.js?v=20261223a'; document.head.appendChild(vp); } } catch (e) {}
+  try { if (!window.__avaVisitPulse && !document.querySelector('script[src*="visit-pulse.js"]')) { var vp = document.createElement('script'); vp.async = true; vp.src = 'https://aivoiceagency.ai/js/visit-pulse.js?v=20261224a'; document.head.appendChild(vp); } } catch (e) {}
   var d = document, band = d.querySelector('[data-future-band]');
   if (!band || band.__fc || !window.fetch || !window.futureMatch || !window.futureData) return; band.__fc = 1;
   var hn = location.hostname;
@@ -42,35 +44,42 @@
   /* ---------- build ---------- */
   band.classList.add('future-band'); band.setAttribute('data-brand', brand); band.setAttribute('aria-labelledby', 'fb-h');
   var wrap = el('div', 'fb-wrap');
-  wrap.appendChild(el('p', 'fb-eye', CFG.eye));
   wrap.appendChild(el('h2', 'fb-h', CFG.h, { id: 'fb-h' }));
-  wrap.appendChild(el('p', 'fb-sub', CFG.sub));
+  wrap.appendChild(el('p', 'fb-sub', PRIVATE ? 'It knows our company and answers you right here.' : CFG.sub));
+  var steps = el('ol', 'fb-steps');
+  CFG.steps.forEach(function (x, i) { steps.appendChild(el('li', '', PRIVATE && i === 2 ? 'Read your answer.' : x)); });
+  wrap.appendChild(steps);
   var box = el('div', 'fc');
+  if (!PRIVATE) { var name = el('p', 'fc-name'); name.appendChild(el('i', '', null, { 'aria-hidden': 'true' })); name.appendChild(d.createTextNode('Live AI Agent')); box.appendChild(name); }
   var live = el('div', 'fc-log', null, { role: 'log', 'aria-live': 'polite', 'aria-label': 'Your chat', tabindex: '0', hidden: '' });
   var form = el('form', 'fc-form', null, { novalidate: '', action: '#ask-band' });
+  var ta = el('div', 'fc-ta'), ghost = el('span', 'fc-ghost', null, { 'aria-hidden': 'true', hidden: '' });
   var input = el('textarea', 'fc-in', null, { name: 'q', rows: '2', maxlength: String(MAXQ), autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'send',
-    'aria-label': 'Ask ' + CFG.name + ' a question', placeholder: 'Ask anything, or brainstorm ideas for your business...' });
+    'aria-label': CFG.hint.replace(/\.+$/, ''), placeholder: CFG.hint });
+  ta.appendChild(ghost); ta.appendChild(input);
   var tools = el('div', 'fc-row');
   var note = el('p', 'fc-note', '', { role: 'status' });
   var mic = el('button', 'fc-mic', null, { type: 'button', 'aria-label': 'Talk live using your microphone', 'aria-pressed': 'false', 'data-event': 'talk_live_future', hidden: '' });
   mic.appendChild(icon('i-mic', ['M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z', 'M5 11a7 7 0 0 0 14 0', 'M12 18v3']));
   mic.appendChild(icon('i-end', ['M7 7h10v10H7z']));
-  var go = el('button', 'fc-ask', null, { type: 'submit', 'aria-label': 'Send', 'data-event': 'ask_submit_future', disabled: '' });
+  var go = el('button', 'fc-ask', 'Ask', { type: 'submit', 'data-event': 'ask_submit_future' });
   go.appendChild(icon('i-up', ['M12 19V5', 'M5.5 11.5 12 5l6.5 6.5']));
-  tools.appendChild(note); tools.appendChild(mic); tools.appendChild(go);
-  form.appendChild(input); form.appendChild(tools);
-  var grid = el('div', 'fc-cards', null, { role: 'group', 'aria-label': 'Questions to tap' });
+  tools.appendChild(mic); tools.appendChild(go);
+  form.appendChild(live); form.appendChild(ta); form.appendChild(note); form.appendChild(tools);
+  var micLine = el('p', 'fc-say', CFG.mic, { hidden: '' });
+  var grid = el('div', 'fc-cards', null, { role: 'group', 'aria-label': 'Questions to push' });
   var btns = [0, 1, 2, 3].map(function () {
     var b = el('button', 'fc-q', null, { type: 'button', 'data-event': 'ask_card_future' });
-    b.appendChild(el('span')); grid.appendChild(b); return b;
+    b.appendChild(el('span')); b.appendChild(el('i', '', '\u2192', { 'aria-hidden': 'true' })); grid.appendChild(b); return b;
   });
-  box.appendChild(live); box.appendChild(form); box.appendChild(grid);
+  var ctl = el('div', 'fc-ctl'), nextBtn = el('button', 'fc-btn', 'Next 4 Questions', { type: 'button' }), pauseBtn = el('button', 'fc-btn', 'Pause', { type: 'button', hidden: '' });
+  ctl.appendChild(nextBtn); ctl.appendChild(pauseBtn);
+  box.appendChild(form); box.appendChild(micLine); box.appendChild(el('p', 'fc-or', 'Or push one of these:')); box.appendChild(grid); box.appendChild(ctl);
   wrap.appendChild(box);
 
-  var acts = el('div', 'fb-acts');
-  acts.appendChild(el('a', 'fb-btn fb-m', 'Call Live', { href: CFG.tel, 'data-event': 'tel_tap_future' }));
-  acts.appendChild(el('a', 'fb-btn fb-d', 'Call Live ' + CFG.num, { href: CFG.tel, 'data-event': 'tel_tap_future_desktop' }));
-  acts.appendChild(el('a', 'fb-btn fb-pri fb-book', 'Book Your 20-Minute Discovery Call', { href: CFG.book, 'data-event': 'book_click_future' }));
+  var acts = el('div', 'fb-acts'), offer = CFG.offer.split('? ');
+  var line = el('p', 'fb-offer'); line.appendChild(el('b', '', offer[0] + '?')); line.appendChild(d.createTextNode(' ' + offer[1])); acts.appendChild(line);
+  acts.appendChild(el('a', 'fb-btn fb-book', CFG.btn, { href: CFG.book, 'data-event': 'book_click_future' }));
   wrap.appendChild(acts);
   /* look: brand color by default. White when the section carries data-skin="white", or on a preview page opened with ?skin=white */
   var skinQ = /^\/preview-/.test(location.pathname) && /[?&]skin=(white|brand)(&|$)/.exec(location.search);
@@ -102,8 +111,8 @@
     var had = {}, out = [];
     START.forEach(function (c) { had[c.id] = 1; out.push(c); });
     if (M) M.pairs.forEach(function (p) {
-      if (!p.id || had[p.id] || p.b !== brand || /\$|dealership/i.test(p.q) || /\$250/.test(p.a)) return;
-      if (/^fut-/.test(p.id) || (p.core && !p.tool && p.q.length <= 72)) { had[p.id] = 1; out.push({ id: p.id, q: p.q, tags: p.tags || [] }); }
+      if (!p.id || had[p.id] || p.b !== brand || /\$|dealership|dashboard|demo/i.test(p.q) || p.q.length > 64 || /\$250/.test(p.a)) return;
+      if (/^fut-/.test(p.id) || (p.core && !p.tool)) { had[p.id] = 1; out.push({ id: p.id, q: p.q, tags: p.tags || [] }); }
     });
     return out;
   }
@@ -167,21 +176,95 @@
     }).catch(function () { if (mine === turn) close(t, q, 'Our team can walk through how that works for your exact business on a 20-Minute Discovery Call.'); });
   }
   btns.forEach(function (b) { b.addEventListener('click', function () { if (busy) return; var id = b.getAttribute('data-id'); asked[id] = 1; ask(b.firstChild.textContent, id); }); });
-  function sync() { go.disabled = busy || !input.value.trim(); }
+  function sync() { go.setAttribute('aria-disabled', busy ? 'true' : 'false'); }
   function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 168) + 'px'; }
-  input.addEventListener('input', function () { sync(); grow(); });
+  input.addEventListener('input', function () { sync(); grow(); if (note.textContent && micState() === 'idle') note.textContent = ''; });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
+  function micState() { return (window.__askMic && window.__askMic.state) || 'idle'; }
   function send() {
-    var v = input.value.trim(); if (!v || busy) return;
+    if (busy) return;
+    var v = input.value.trim();
+    if (!v) { note.textContent = 'Type your question first. Then push Ask.'; input.focus({ preventScroll: true }); return; }
+    if (micState() === 'idle') note.textContent = '';
+    try { d.dispatchEvent(new CustomEvent('askband:ask')); } catch (e) {}   /* one count for one question: Enter and the button both come through here */
     input.value = ''; input.style.height = ''; if (touch) input.blur();   /* on a phone the keyboard gives the answer its room back */
     ask(v, null);
   }
   paint(START); sync();
 
+  /* ---------- the four questions turn over: a light on one every 2.5 s, a new four every 6.5 s. Pause holds them. ----------
+     Only while the row is on screen and nobody has asked, typed or touched the box. "Reduce motion" keeps them still. */
+  var setNo = 0, hold = calm, spot = 0, ticks = 0, inView = false;
+  function light(i) { spot = i; btns.forEach(function (b, k) { b.classList.toggle('is-spot', k === i); }); }
+  function turn4() {
+    var list = turns.length ? deal() : CFG.sets[setNo = (setNo + 1) % CFG.sets.length];
+    grid.classList.add('is-turn');
+    setTimeout(function () { paint(list); light(hold ? -1 : 0); grid.classList.remove('is-turn'); }, calm ? 0 : 200);
+  }
+  function stopTurning() { if (hold) return; hold = true; light(-1); pauseBtn.textContent = 'Play'; }
+  nextBtn.addEventListener('click', function () { ticks = 0; if (!busy) (M ? Promise.resolve() : load()).then(turn4, turn4); });
+  pauseBtn.addEventListener('click', function () { if (hold) { hold = false; ticks = 0; light(0); pauseBtn.textContent = 'Pause'; type(); } else stopTurning(); });
+  if (!calm && 'IntersectionObserver' in window) {
+    pauseBtn.hidden = false; light(0);
+    new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; if (inView) type(); }, { threshold: 0.25 }).observe(box);
+    setInterval(function () {
+      if (hold || !inView || d.hidden || busy || turns.length) return;
+      ticks++;
+      if (ticks >= 26) { ticks = 0; turn4(); } else if (ticks % 10 === 0) light((spot + 1) % 4);
+    }, 250);
+    ['pointerdown', 'focusin'].forEach(function (n) { grid.addEventListener(n, stopTurning); form.addEventListener(n, stopTurning); });
+  }
+
+  /* ---------- the words that type themselves in the empty box. The box's own hint comes first and stays last. ---------- */
+  var LINES = PRIVATE ? [] : ["I'm a live AI agent. Ask me, and your answer shows up in this box.", 'Not sure what to ask? Push one of the questions below.', 'Rather talk? Push the mic and say it out loud.'];
+  if (/^\/(preview-)?future-of-ai\//.test(location.pathname)) LINES.unshift('This box is what the page is about. Go ahead, type in it.');
+  var typing = 0;
+  function quietHint() { clearInterval(typing); typing = 0; ghost.hidden = true; ta.classList.remove('is-typing'); }
+  function type() {
+    if (typing || calm || hold || !LINES.length || turns.length || input.value || d.activeElement === input) return;
+    var list = LINES.concat([CFG.hint]), k = 0, n = 0, wait = 60;                 /* the plain hint shows first */
+    typing = setInterval(function () {
+      if (hold || turns.length || input.value || d.activeElement === input) { quietHint(); return; }
+      if (d.hidden || !inView) return;
+      if (wait > 0) { wait--; return; }
+      if (ghost.hidden) { ghost.hidden = false; ta.classList.add('is-typing'); }
+      ghost.textContent = list[k].slice(0, ++n);
+      if (n >= list[k].length) { if (++k >= list.length) { LINES = []; quietHint(); return; } n = 0; wait = 62; }
+    }, 45);
+  }
+  input.addEventListener('focus', quietHint);
+
+  /* ---------- the slim Ask bar: the three homepages only ---------- */
+  if (/^\/(index\.html|preview-clean\/(index\.html)?)?$/.test(location.pathname)) (function () {
+    var bar = el('div', 'fbar', null, { 'data-brand': brand }), b = el('button', 'fbar-b', null, { type: 'button', 'data-event': 'ask_bar_open', 'aria-label': 'Ask Us Anything. Opens the Ask box.' });
+    var q = el('span', 'fbar-q'), a = el('span', 'fbar-a', 'Ask'); a.appendChild(icon('i-up', ['M12 19V5', 'M5.5 11.5 12 5l6.5 6.5']));
+    b.appendChild(q); b.appendChild(a); bar.appendChild(b); d.body.appendChild(bar);
+    var all = CFG.sets[1].concat(CFG.sets[0], CFG.sets[2]).filter(function (c) { return !/box/.test(c.id) && c.q.length <= 44; }), at = 0, top = d.querySelector('[data-tt]');
+    q.textContent = all[0].q;
+    function look() {
+      var r = box.getBoundingClientRect(), vh = window.innerHeight, t = top && top.getBoundingClientRect(), f = d.activeElement;
+      var talk = (window.__pwc && window.__pwc.state !== 'idle') || micState() !== 'idle';
+      var keys = f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName);
+      var up = !(t && t.bottom > 8) && r.top > vh - 40 && !talk && !keys && !d.querySelector('dialog[open]');
+      bar.classList.toggle('is-up', up); b.tabIndex = up ? 0 : -1; bar.setAttribute('aria-hidden', up ? 'false' : 'true');
+    }
+    var due = 0; function soon() { if (!due) due = requestAnimationFrame(function () { due = 0; look(); }); }
+    window.addEventListener('scroll', soon, { passive: true }); window.addEventListener('resize', soon); setInterval(look, 400); look();
+    if (!calm) setInterval(function () {
+      if (d.hidden || !bar.classList.contains('is-up')) return;
+      q.classList.add('is-out'); setTimeout(function () { at = (at + 1) % all.length; q.textContent = all[at].q; q.classList.remove('is-out'); }, 200);
+    }, 4500);
+    b.addEventListener('click', function () {
+      input.focus({ preventScroll: true });                          /* inside the tap, so a phone opens its keyboard */
+      band.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); look();
+      setTimeout(function () { box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }, 50);
+    });
+  })();
+
   /* ---------- talk live ---------- */
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
-  mic.hidden = false;
+  mic.hidden = false; micLine.hidden = false;
   var API = ORIGIN + '/api/create-web-call', SDK = ORIGIN + '/assets/js/vendor/voice-web-3.0.2.js';
   var SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
   var V = window.__askMic = { state: 'idle', posts: 0, log: [] };

@@ -18,7 +18,10 @@ const S = $getWorkflowStaticData('global');
 S.drafted = S.drafted || {};
 const now = Date.now();
 for (const k of Object.keys(S.drafted)) if (!(now - Number(S.drafted[k]) < 86400000)) delete S.drafted[k];
-const prof = ($('Which inbox? (profile)').first().json || {}).body || {};
+// Which inbox is this? The sender of the last sent mails says it: the most common address wins. No answer = no name, and the server stops the run.
+const count = {};
+for (const it of $('Which inbox? (profile)').all()) { const a = it.error ? null : String((it.json || {}).From || '').toLowerCase().match(/[^\\s<>"]+@[^\\s<>"]+/g); if (a) count[a[a.length - 1]] = (count[a[a.length - 1]] || 0) + 1; }
+const box = Object.keys(count).sort((a, b) => count[b] - count[a])[0] || '';
 const KEEP = ['from', 'date', 'auto-submitted', 'precedence', 'list-unsubscribe', 'list-id', 'return-path', 'x-autoreply', 'x-autorespond', 'x-failed-recipients'];
 const cut = (v) => typeof v === 'string' ? v.slice(0, 300) : Array.isArray(v) ? v.slice(0, 2).map(cut) : v;
 const some = (h) => {
@@ -36,7 +39,7 @@ const items = all.map((it, i) => {
     subject: String(m.subject || m.Subject || '').slice(0, 300), date: m.internalDate || m.date || null, headers: some(m.headers || (m.payload && m.payload.headers) || {}),
     text: String(m.text || m.textPlain || m.snippet || '').slice(0, room) };
 });
-return [{ json: { stage: 'mail', profile: String(prof.emailAddress || ''), items, drafted }, pairedItem: { item: 0 } }];
+return [{ json: { stage: 'mail', profile: box, items, drafted }, pairedItem: { item: 0 } }];
 `;
 
 const split = `
@@ -130,26 +133,22 @@ const inboxTrigger = trigger({
 });
 
 const profile = node({
-  type: 'n8n-nodes-base.httpRequest',
-  version: 4.2,
+  type: 'n8n-nodes-base.gmail',
+  version: 2.2,
   config: {
     name: 'Which inbox? (profile)',
     position: [220, 0],
     executeOnce: true,
+    alwaysOutputData: true,
     onError: 'continueRegularOutput',
     retryOnFail: true,
     maxTries: 3,
     waitBetweenTries: 2000,
     credentials: { gmailOAuth2: newCredential('Gmail OAuth2 API', '75yoiG46HfIX5VkQ') },
-    parameters: {
-      method: 'GET',
-      url: 'https://gmail.googleapis.com/gmail/v1/users/me/profile',
-      authentication: 'predefinedCredentialType',
-      nodeCredentialType: 'gmailOAuth2',
-      options: webTry
-    }
+    // Dec 23 2026: the saved Gmail sign-in refuses plain web requests, so the inbox name comes from the last sent mails.
+    parameters: { authentication: 'oAuth2', resource: 'message', operation: 'getAll', returnAll: false, limit: 10, simple: true, filters: { q: 'in:sent', readStatus: 'both' } }
   },
-  output: [{ statusCode: 200, body: { emailAddress: 'inbox@example.com' } }]
+  output: [{ id: 's1', From: 'Shane <inbox@example.com>' }]
 });
 
 const gatherMail = node({

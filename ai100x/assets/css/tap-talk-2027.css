@@ -1,6 +1,7 @@
-/* tap-talk-2027.css · Dec 23 2026 · the three hero buttons and the dial card. Three identical copies, same as tap-talk-2027.js.
-   Colors come from the band the box sits in (--ink, --bg, --card, --quiet, --edge). A page with no band sets data-tone="paper".
-   Button words measure 6.2:1 or better: white on #BE1A1A 6.26, white on #004DF0 6.33, #0A0D12 on #C9933B 7.15. */
+/* tap-talk-2027.css · Dec 23 2026 · the three hero buttons, the dial card, the live pill and the one-line mic note.
+   Three identical copies, same as tap-talk-2027.js. Colors come from the band the box sits in (--ink, --bg, --card, --quiet, --edge).
+   A page with no band sets data-tone="paper". Button words measure 6.2:1 or better: white on #BE1A1A 6.26, white on #004DF0 6.33,
+   #0A0D12 on #C9933B 7.15. */
 .tt{--tt-go:#BE1A1A;--tt-go-ink:#FFFFFF;--tt-ink:var(--ink,#14161C);--tt-paper:var(--bg,#F7F8FA);--tt-card:var(--card,#FFFFFF);--tt-quiet:var(--quiet,#4A5262);--tt-edge:var(--edge,#0A0A0F);--tt-go-edge:#0A0A0F;
   display:grid;gap:8px;min-width:0}
 [data-brand=aic] .tt{--tt-go:#C9933B;--tt-go-ink:#0A0D12;--tt-go-edge:#E8C27A}
@@ -17,8 +18,6 @@
 .tt .tt-line,.tt .tt-say{margin:0;padding:0;max-width:none;color:var(--tt-quiet);font-size:14px;line-height:1.4;font-weight:500;text-align:center;text-wrap:balance}
 .tt .tt-say{color:var(--tt-ink);font-weight:700}
 .tt .tt-say:empty{display:none}
-.tt .pwc-rescue{border-radius:14px;margin:0}
-.tt .pwc-rescue button,.tt .pwc-rescue a{width:100%;border-radius:999px;font-size:15px;padding:8px 14px}
 /* the dial card */
 .tt .tt-card{box-sizing:border-box;width:min(100vw - 32px,380px);max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:22px 20px 20px;border:2px solid var(--tt-edge);border-radius:18px;background:var(--tt-card);color:var(--tt-ink);text-align:center}
 .tt .tt-card[open]{display:grid;gap:12px;justify-items:center}
@@ -31,3 +30,30 @@
 .tt .tt-qr{display:block;width:200px;height:200px;background:#FFFFFF;border:2px solid var(--tt-edge);border-radius:12px}
 @media (prefers-reduced-motion:reduce){.tt .tt-b:active{transform:none}}
 .tt .tt-line span{display:inline-block}
+.tt .tt-b{min-height:60px;gap:12px;padding:8px 20px}
+.tt .tt-b.tt-book,.tt .tt-card .tt-b{min-height:52px}
+.tt .tt-ic{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tt .tt-w{flex:0 1 auto;min-width:0;display:grid;gap:2px;text-align:left;font-variant-numeric:tabular-nums}
+.tt .tt-w b{font-size:18px;line-height:1.15;font-weight:700;white-space:nowrap}
+.tt .tt-w small{font-size:14px;line-height:1.25;font-weight:600;color:inherit}
+/* three bars in the live pill. They move with the real voice. */
+.tt .tt-eq{flex:none;width:24px;height:22px;display:flex;align-items:center;justify-content:center;gap:4px}
+.tt .tt-eq i{display:block;width:4px;height:22px;border-radius:2px;background:currentColor;transform:scaleY(.4);transform-origin:center}
+.tt .tt-eq i:nth-child(2){transform:scaleY(.85)}
+.tt .tt-eq i:nth-child(3){transform:scaleY(.55)}
+.tt .is-wait{cursor:pointer}
+.tt .tt-live{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.tt .tt-pill{box-sizing:border-box;min-height:60px;margin:0;padding:8px 18px;max-width:none;display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid #16A34A;border-radius:999px;background:#0B0D12;color:#FFFFFF;font-size:17px;line-height:1.15;font-weight:700;white-space:nowrap}
+.tt .tt-pill .tt-eq{color:#4ADE80}
+.tt .tt-pill .tt-eq i{transform:scaleY(calc(.25 + var(--lv,.2)*.75));transition:transform .09s linear}
+.tt .tt-pill .tt-eq i:nth-child(2){transform:scaleY(calc(.35 + var(--lv,.2)*.65))}
+.tt .tt-pill .tt-eq i:nth-child(3){transform:scaleY(calc(.2 + var(--lv,.2)*.6))}
+.tt .tt-b.tt-end{width:auto;padding:8px 22px;background:var(--tt-paper);color:var(--tt-ink);border-color:var(--tt-ink);white-space:nowrap}
+.tt .tt-ban{box-sizing:border-box;display:grid;gap:4px;justify-items:center;padding:12px 16px;border:2px solid var(--tt-ink);border-radius:16px;background:var(--tt-card);color:var(--tt-ink);text-align:center}
+.tt .tt-ban p{margin:0;padding:0;max-width:44ch;color:var(--tt-ink);font-size:16px;line-height:1.4;font-weight:600;text-wrap:balance}
+.tt .tt-ban a,.tt .tt-ban b{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:var(--tt-ink);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tt .tt-ban a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.tt .tt-num a{color:inherit;text-decoration:none}
+@media (max-width:479.98px){.tt .tt-b{padding-left:14px;padding-right:14px;gap:8px}.tt .tt-w b{font-size:clamp(15.5px,4.4vw,18px)}}
+@media (max-width:374.98px){.tt .tt-pill{padding-left:12px;padding-right:12px;gap:8px}.tt .tt-pill{font-size:16px}.tt .tt-b.tt-end{padding:8px 16px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){.tt .tt-pill .tt-eq i{transition:none}}
