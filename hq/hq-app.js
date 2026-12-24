@@ -259,7 +259,7 @@
       });
       // Dec 20 2026 (Wave 5): its own row, counted on every page of the 3 sites.
       var ar = $("pz-vai"); if (ar) { ar.textContent = "";
-        [["AI referrals", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Phone taps", t.tel || 0, "tap-to-call today, all pages"], ["Phone taps from AI", t.aiTel || 0, "taps by AI-search visitors"]].forEach(function (r) {
+        [["AI referrals", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Phone taps", t.tel || 0, "tap-to-call today, all pages"], ["Phone taps from AI", t.aiTel || 0, "taps by AI-search visitors"], ["Ask box", t.ask || 0, "questions and mic taps today"]].forEach(function (r) {
           ar.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
         }); }
       // A new deal-room open since the last read gets a toast (not on the first read).

@@ -73,7 +73,7 @@ function pathInfo(raw) {
   if (seg[0] === 'pricing' || seg[0] === 'book') return { path: '/' + seg[0], room: '', hot: seg[0] };
   return { path: '/' + seg[0] + (seg.length > 1 ? '/•••' : ''), room: '', hot: 'caller' };
 }
-// Dec 20 2026 (Wave 5): any other public page counts only an AI-search arrival or a tap-to-call.
+// Dec 20 2026 (Wave 5): any other public page counts only an AI-search arrival, a tap-to-call or Ask box use.
 // Path kept to its first two parts; nothing else about the page is stored.
 function litePath(raw) {
   let p = String(raw || '').split(/[?#]/)[0].toLowerCase();
@@ -162,9 +162,9 @@ async function record(f, req, body, ip) {
   const b = body || {};
   const id = String(b.id || '');
   if (!/^[a-z0-9]{8,32}$/i.test(id)) return { ok: false, skip: 'id' };
-  const e = b.e === 'beat' || b.e === 'exit' || b.e === 'tel' ? b.e : 'enter';
+  const e = b.e === 'beat' || b.e === 'exit' || b.e === 'tel' || b.e === 'ask' ? b.e : 'enter';
   const u0 = b.u || {};
-  const info = pathInfo(b.p) || (e === 'tel' || aiOf(hostOf(b.r), u0.s) ? litePath(b.p) : null);
+  const info = pathInfo(b.p) || (e === 'tel' || e === 'ask' || aiOf(hostOf(b.r), u0.s) ? litePath(b.p) : null);
   if (!info) return { ok: false, skip: 'path' };
   const site = SITES[hostOf('https://' + String(b.h || '').toLowerCase())] || SITES[hostOf(header(req, 'origin'))] || 'AVA';
   const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.s) || 0)));
@@ -189,6 +189,7 @@ async function record(f, req, body, ip) {
   }
   r.last = now; r.s = Math.max(r.s || 0, secs);
   if (e === 'tel') { r.tel = Math.min(50, (r.tel || 0) + 1); x.urgent = true; }
+  else if (e === 'ask') r.ask = Math.min(50, (r.ask || 0) + 1);   // Ask box use: a count only, never the question
   else if (e === 'exit') { r.left = true; if (info.hot === 'room') x.urgent = true; } else if (e === 'beat') r.left = false;
   if (!x.dirty) { x.dirty = true; x.firstDirty = now; }
   await flush(f, d, false);
@@ -215,6 +216,7 @@ async function feed(f) {
     today: { visits: t.length, rooms: t.filter(r => r.hot === 'room').length, live: items.filter(r => r.live).length,
       pricing: t.filter(r => r.hot === 'pricing').length, book: t.filter(r => r.hot === 'book').length,
       tel: t.reduce((n, r) => n + (r.tel || 0), 0),
+      ask: t.reduce((n, r) => n + (r.ask || 0), 0),
       aiTel: t.reduce((n, r) => n + (r.ai ? (r.tel || 0) : 0), 0),
       ai: t.reduce((o, r) => { if (r.ai) o[r.ai] = (o[r.ai] || 0) + 1; return o; }, {}) }
   };
