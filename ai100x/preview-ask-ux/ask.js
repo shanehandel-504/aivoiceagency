@@ -26,16 +26,16 @@
   /* the same questions, worded to fit one line on a phone. The full question is what gets asked and shown. */
   var SHORT = {
     'fut-offer': 'How does $497/mo + talk time work?', 'aic-offer': 'How does $497/mo + talk time work?',
-    'fut-webchat': 'How do I get this box on my website?', 'fut-one-brain': 'Phones, emails and DMs on one brain?', 'fut-keep-number': 'Can I keep my phone number?',
-    'fut-live-transfer': 'What if a caller needs a real person?', 'fut-calendar': 'How does AVA book on my calendar?', 'fut-software': 'Does it link to Jobber or ServiceTitan?',
+    'fut-webchat': 'How do I get this box on my website?', 'fut-one-brain': 'One brain for phones and DMs?', 'fut-keep-number': 'Can I keep my phone number?',
+    'fut-live-transfer': 'What if a caller needs a real person?', 'fut-calendar': 'How does AVA book my calendar?', 'fut-software': 'Does it link to ServiceTitan?',
     'fut-endgame': 'What comes next once it is trained?', 'fut-testing': 'How do you test it before launch?', 'fut-after': 'What do I get after every call?',
     'fut-multi': 'Can one brain run many locations?', 'fut-dash': 'What is in the free Basic Dashboard?',
-    'fut-c-keep-number': 'Can I keep my phone number?', 'fut-c-quote': 'How does it quote and book a trip?', 'fut-c-one-brain': 'Phones, chat, messages on one brain?',
+    'fut-c-keep-number': 'Can I keep my phone number?', 'fut-c-quote': 'How does it quote and book a trip?', 'fut-c-one-brain': 'One brain for phones and chat?',
     'fut-c-live-transfer': 'What if a caller needs a dispatcher?', 'fut-c-software': 'Does it work with my software?', 'fut-c-after': 'What does my team get after a call?',
     'fut-c-endgame': 'What comes next once it is trained?', 'fut-c-testing': 'How do you test it before launch?', 'fut-c-webchat': 'How do I get this box on my website?',
     'fut-c-multi': 'Can one brain run several agents?', 'fut-c-dash': 'What is in the free Basic Dashboard?'
   };
-  Object.keys(SHORT).forEach(function (k) { if (/^fut-(?!c-)/.test(k)) SHORT[k.replace('fut-', 'fut-x-')] = SHORT[k].replace('AVA', 'AI100X'); });
+  Object.keys(SHORT).forEach(function (k) { if (/^fut-(?!c-)/.test(k)) SHORT[k.replace('fut-', 'fut-x-')] = SHORT[k].replace('AVA book', 'it book'); });
 
   /* fixed example builds. Nothing here is looked up, sold or booked. */
   var SHOP = [
@@ -130,7 +130,7 @@
       chips.forEach(function (b, i) {
         var c = cards[i]; b.hidden = !c; if (!c) return;
         b.setAttribute('data-id', c.id); b.setAttribute('aria-label', c.q);
-        b.firstChild.textContent = c.q; b.lastChild.textContent = SHORT[c.id] || c.q;
+        b.firstChild.textContent = c.q; b.lastChild.textContent = SHORT[c.id] || (/5-second callback/.test(c.q) ? 'How does the callback work?' : c.q);
       });
       mark();
     }
