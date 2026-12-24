@@ -132,17 +132,18 @@
   var turn = 0, cid = '', busy = false, turns = [], past = [];
   /* only an answer the page does not hold itself is taken from the server; anything else, or no reply in 12 s, is '' */
   function askServer(q, mine) {
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-    return fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, late = false, t = 0;
+    /* 12 s is the most a visitor waits, even when the browser cannot cancel the request: what comes in after that is dropped */
+    var limit = new Promise(function (r) { t = setTimeout(function () { late = true; if (ctl) ctl.abort(); r(null); }, 12000); });
+    return Promise.race([limit, fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid, n: mine, thread: past.slice(-2) }), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         clearTimeout(t);
-        if (mine !== turn || (j && j.n != null && j.n !== mine)) return null;   /* an older question: its answer and its chat id are both dropped */
+        if (late || mine !== turn || (j && j.n != null && j.n !== mine)) return null;   /* an older question: its answer and its chat id are both dropped */
         if (j && j.cid) cid = String(j.cid);
         return j && j.ok && (j.mode === 'chat' || j.mode === 'grounded') && typeof j.reply === 'string' ? j : null;
-      }).catch(function () { clearTimeout(t); return null; });
+      }).catch(function () { clearTimeout(t); return null; })]);
   }
   function settle(t) {
     live.scrollTop = Math.max(0, t.offsetTop - 2);                  /* the newest question sits at the top of the list */

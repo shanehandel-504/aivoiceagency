@@ -139,14 +139,14 @@
     return new Promise(function (done) {
       var t = setTimeout(function () { gone = true; if (stop) stop.abort(); done({ stuck: true }); }, STUCK_MS);
       fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid, thread: past.slice(-2) }), signal: stop ? stop.signal : undefined })
+        body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid, n: mine, thread: past.slice(-2) }), signal: stop ? stop.signal : undefined })
         .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j || {} }; }); })
         .then(function (r) {
           clearTimeout(t);
-          if (gone || mine !== turn) { wire.late++; return done({ late: true }); }      /* an old reply changes nothing: not the text, not the chat id */
+          if (gone || mine !== turn || (r.j.n != null && r.j.n !== mine)) { wire.late++; return done({ late: true }); }      /* an old reply changes nothing: not the text, not the chat id */
           if (r.status === 429) return done({ limit: true });
           if (r.j.cid) cid = String(r.j.cid);
-          done({ reply: r.j.ok && (r.j.mode === 'chat' || r.j.mode === 'grounded') && typeof r.j.reply === 'string' ? r.j.reply : '' });
+          done({ reply: r.j.ok && (r.j.mode === 'chat' || r.j.mode === 'grounded') && typeof r.j.reply === 'string' ? r.j.reply : '', j: r.j });
         }).catch(function () { clearTimeout(t); if (!gone) done({ stuck: true }); });
     });
   }
@@ -165,9 +165,18 @@
     log.appendChild(t); turns.push(t); while (turns.length > KEEP) turns.shift().remove();
     settle(t); return t;
   }
-  function close(t, q, a, how) {
+  function sources(j) {                                                /* a live web answer shows where it came from */
+    var list = j && j.mode === 'grounded' && Array.isArray(j.sources) ? j.sources.filter(function (s) { return s && /^https:\/\//.test(s.url); }).slice(0, 4) : [];
+    if (!list.length && !(j && j.mode === 'grounded' && j.suggest)) return null;
+    var x = el('details', 'fc-src', null, {}, el('summary', '', 'Web sources'));
+    list.forEach(function (s) { x.appendChild(el('a', '', String(s.title || 'Source').slice(0, 90), { href: s.url, target: '_blank', rel: 'noopener nofollow' })); });
+    if (j.suggest) { var f = el('iframe', '', null, { sandbox: 'allow-popups allow-popups-to-escape-sandbox', title: 'Related searches', loading: 'lazy' }); f.srcdoc = String(j.suggest); x.appendChild(f); }
+    return x;
+  }
+  function close(t, q, a, how, id, j) {
     var p = t.lastChild; p.className = 'fc-aa'; p.removeAttribute('aria-hidden'); p.textContent = '';
     sentences(a).forEach(function (s, i) { var x = el('span', 'lv-s', s); x.style.setProperty('--i', Math.min(i, 6)); if (i) p.appendChild(d.createTextNode(' ')); p.appendChild(x); });
+    var src = sources(j); if (src) t.appendChild(src);
     if (how === 'price') t.appendChild(el('a', 'lv-card', 'See the price card', { href: CARD, 'data-event': 'price_card_link' }));
     if (how === 'limit') { var c = btn('lv-card', 'Copy This Chat', 'chat_copy_limit'); c.addEventListener('click', function () { copy(chatText(), c); }); t.appendChild(c); }
     busy = false; sync(); state(how === 'stuck' ? 'stuck' : 'done');
@@ -176,7 +185,8 @@
     settle(t);
     if (how === 'stuck') { if (!input.value) { input.value = q; preset = q; grow(); } return; }        /* the question stays ready to ask again */
     if (how === 'limit') return;
-    past.push({ q: q.slice(0, 300), a: a.slice(0, 600) }); if (past.length > 2) past.shift();
+    /* back to the server go the visitor's own words, plus a stored answer's id or the server's own signed reply. Never a claim of ours it cannot check. */
+    past.push(j && j.p ? { q: q.slice(0, 300), a: j.reply.slice(0, 600), p: j.p } : { q: q.slice(0, 300), id: id || '' }); if (past.length > 2) past.shift();
     chat.push({ q: q, a: a }); if (chat.length > 20) chat.shift();
     answered++; if (answered >= 2) offerKeep();
   }
@@ -192,10 +202,10 @@
       if (mine !== turn) return;
       var r = (id && m.byId(id, brand)) || m.answer(q, brand), pair = r.id ? m.pairs.filter(function (p) { return p.id === r.id && p.b === brand; })[0] || m.pairs.filter(function (p) { return p.id === r.id; })[0] : null;
       var price = !!(pair && pair.price), out = !id && !price && r.kind !== 'card' && (cid || r.kind === 'fallback');
-      function finish(a, how) {
+      function finish(a, how, j) {
         off(); if (mine !== turn) return;
         if (r.id && how !== 'stuck') { asked[r.id] = 1; last = r.id; }
-        close(t, q, a, how); paint(deal());
+        close(t, q, a, how, j ? '' : r.id, j); paint(deal());
       }
       if (!out) return finish(r.a || m.fallback(brand), price ? 'price' : '');           /* a stored answer: straight to "Here you go" */
       /* the live agent. The question leaves now; the words keep pace with it and hold nothing up. */
@@ -207,7 +217,7 @@
         if (x.stuck) return finish(WORD.stuck, 'stuck');
         if (x.limit) return finish('We\u2019ve covered a lot! Copy this chat, push Call, or push Book.', 'limit');
         var a = noPrice(x.reply || '');
-        finish(a || r.a || m.fallback(brand), '');
+        finish(a || r.a || m.fallback(brand), '', a ? x.j : null);
       });
     }).catch(function () { off(); if (mine === turn) close(t, q, WORD.stuck, 'stuck'); });
   }

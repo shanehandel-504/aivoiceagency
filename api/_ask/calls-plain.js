@@ -8,7 +8,7 @@ const MANY = 'multiple calls at the same time with zero hold music';
 const NOT = /\b(?:not|never|cannot|without|neither|nor|nobody|nothing|hardly|no longer|instead of|rather than)\b|n['\u2019]t\b/i;
 // the part of the sentence that can turn a phrase around: from the last sentence end, "but", or a new "and it / so you ..." clause
 function turned(all, at) {
-  const before = all.slice(0, at).split(/[.!?;\n]["')\]]*\s|\bbut\b|,?\s+(?:and|so)\s+(?=(?:there|it|you|we|they|your|our|the|ava|ai)\b)/i).pop();
+  const before = (all.slice(0, at) + (/^(?:there|it|you|we|they)\b/i.test(all.slice(at)) ? 'it ' : '')).split(/[.!?;\n]["')\]]*\s|\bbut\b|,?\s+(?:and|so)\s+(?=(?:there|it|you|we|they|your|our|the|ava|ai)\b)/i).pop();
   return NOT.test(before);
 }
 function callsPlain(text) {

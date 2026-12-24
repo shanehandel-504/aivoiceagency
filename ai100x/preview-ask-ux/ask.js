@@ -175,12 +175,13 @@
 
     /* ---------- asking ---------- */
     var turns = [], turn = 0, cid = '', busy = false;
-    function askServer(q) {
+    function askServer(q, mine) {
       var ctl = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
       return fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid }), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json(); }).then(function (j) {
-          clearTimeout(t); if (j && j.cid) cid = String(j.cid);
+          clearTimeout(t); if (mine !== turn) return '';   /* cleared or asked again since: this reply and its chat id are both dropped */
+          if (j && j.cid) cid = String(j.cid);
           return j && j.ok && (j.mode === 'chat' || j.mode === 'grounded') && typeof j.reply === 'string' ? j.reply : '';
         }).catch(function () { clearTimeout(t); return ''; });
     }
@@ -218,7 +219,7 @@
         var m = v[0], r = (qid && m.byId(qid, brand)) || m.answer(q, brand), card = qid || r.kind === 'card' ? null : buildFor(q);
         if (r.id) asked[r.id] = 1;
         var out = !qid && r.kind !== 'card' && (cid || r.kind === 'fallback');
-        return (out ? askServer(q) : Promise.resolve('')).then(function (reply) {
+        return (out ? askServer(q, mine) : Promise.resolve('')).then(function (reply) {
           if (mine !== turn) return;
           close(x, reply || (r.kind === 'fallback' && card ? card.say : r.a) || m.fallback(brand), card);
           swap(fresh());
