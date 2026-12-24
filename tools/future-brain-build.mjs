@@ -119,8 +119,36 @@ const CARDS = [
 const XID = id => id.replace(/^fut-/, 'fut-x-');
 const toX = s => s.replace(/\bAVA\b/g, 'AI100X');
 for (const c of CARDS.filter(c => /^fut-(?!c-|x-)/.test(c.id))) CARDS.push(Object.assign({}, c, { id: XID(c.id), b: 'ai100x', q: toX(c.q), a: toX(c.a) }));
-CARDS.find(c => c.id === 'fut-x-testing').set = 0;
-CARDS.find(c => c.id === 'ai100x-callback').set = 3;
+// Dec 23 2026 (Shane, 10:24 PM CT): the four questions under the two-row Ask box, one set a brand. Business ideas and what it can do.
+// No price and no made-up scene in a question. Every other card above keeps its answer and is dealt as a follow-up.
+const STARTERS = [
+  { id: 'fut-a-box', b: 'ava', tags: ['web', 'channels'], q: 'What could an AI box like this do on my website?',
+    a: 'It answers questions from what your company knows: your services, hours, area and approved prices. It helps a visitor think through a job. It can be built to take their details and send them to your booking page. With the microphone, they can talk live. Our team builds it on the same facts your AI phone agent uses.' },
+  { id: 'fut-a-ideas', b: 'ava', tags: ['calls', 'web'], q: 'Give me 3 ways AI could help my business.',
+    a: 'First, answer every call, even at night and when your team is busy. Second, book jobs on your calendar while the caller is still on the phone. Third, answer the same questions on your website that your phone gets all day. Start with the one that costs you the most time. What kind of business do you run, and what do callers ask most?' },
+  { id: 'fut-a-first', b: 'ava', tags: ['calls', 'team'], q: 'Which calls should I let AI answer first?',
+    a: 'Start with nights, weekends and the hours your phones pile up. AVA answers, takes the details and books an open time. Next, give it the questions you hear every day, like hours, service area and prices. Keep the tricky calls with your people. When a caller needs a person, AVA runs a Live Transfer to your team.' },
+  { id: 'fut-a-brain', b: 'ava', tags: ['channels', 'social', 'email'], q: 'Can one brain run my phones, website and messages?',
+    a: 'Yes. Your business facts live in one place: services, hours, area and approved prices. Your AI phone agent starts with them. The same facts can then answer your website box and your Facebook and Instagram messages, and draft your email replies. Every channel uses the facts you approve. Your Discovery Call maps which one to add first.' },
+  { id: 'fut-x-box', b: 'ai100x', tags: ['web', 'locations'], q: 'What could a box like this do across my locations?',
+    a: 'It answers from one set of facts and knows the hours, area and services of each location. A visitor asks once, and the box points them to the right store. They can type or talk live with the microphone. It can be built to take their details and set a visit. Our team builds it on the same facts your AI phone agents use.' },
+  { id: 'fut-x-ideas', b: 'ai100x', tags: ['calls', 'team'], q: 'Give me 3 ways AI can grow my sales floor.',
+    a: 'First, call new ad leads back in about 5 seconds when they checked the box for a call. Second, answer the overflow, so a busy store still gets its calls answered. Third, have the answers from each lead ready before your rep picks up. How many locations do you run, and where do your leads come from?' },
+  { id: 'fut-x-leads', b: 'ai100x', tags: ['calls'], q: 'How fast can AI call back a new lead?',
+    a: 'About 5 seconds after a person checks the consent box and asks for a call. The AI phone agent says up front that it is automated. It asks your questions, sets a time on your calendar or runs a Live Transfer to your rep. People who do not ask for a call are not called. We set your questions with you before launch.' },
+  { id: 'fut-x-managers', b: 'ai100x', tags: ['team', 'locations'], q: 'What could my managers see for every location?',
+    a: 'Each call shows up with its recording, its transcript and what the caller needed. Your Basic Dashboard shows calls, booked appointments and talk time in one place. From there, we can build views by location, by team or for the owner. Tell us what you check each morning, and we map it on your Discovery Call.' },
+  { id: 'fut-c-box', b: 'aic', tags: ['web', 'channels'], q: 'What could a box like this do on my fleet website?',
+    a: 'It answers rider questions from your own rules: vehicles, service area, hours and approved rates. A rider can type the trip or talk live with the microphone. It can be built to take the pickup, the drop-off, the date and the bags, then send your team a clean trip request. Our team can build one for your site.' },
+  { id: 'fut-c-ideas', b: 'aic', tags: ['calls', 'software'], q: 'Give me 3 ways AI fits my fleet.',
+    a: 'First, answer every call, even at 2 AM and during a busy airport rush. Second, quote from your approved rate sheet while the rider is still on the phone. Third, send your team a clean trip sheet after each call. Anything outside your rules goes to your dispatcher. What do your riders call about most: airports, weddings or corporate trips?' },
+  { id: 'fut-c-riders', b: 'aic', tags: ['calls', 'team'], q: 'How can AI help my regular riders?',
+    a: 'It answers on the first ring, day or night. It can use the notes you approve for a regular rider, like the usual pickup or the vehicle they like. Then it quotes from your rate sheet and books the trip. When a rider wants a person, it runs a Live Transfer to your team. Tell us how your best accounts like to book.' },
+  { id: 'fut-c-first', b: 'aic', tags: ['calls', 'team'], q: 'Which calls should AI answer first?',
+    a: 'Start with nights, weekends and the hours your phones pile up. AI Chauffeur answers, takes the trip details and quotes from your rate sheet. Next, give it the questions riders ask every day, like vehicles, wait time and service area. Keep special trips with your people. When a rider needs a person, it runs a Live Transfer to your dispatcher.' }
+];
+for (const c of CARDS) if (c.set) c.set = 0;
+for (const c of STARTERS) CARDS.push(Object.assign({ set: 1 }, c));
 
 // ---- intents: checked before any scoring. First match wins. rx are plain regular expressions, case ignored.
 // An explicit opt-out always wins, whatever else the message mentions (missed calls, voicemail, avatars, prices). It has no
@@ -334,20 +362,21 @@ pairs = pairs.concat(CARDS.map(c => Object.assign({ b: c.b, q: c.q, a: c.a, src:
 const json = o => JSON.stringify(o, null, 1) + '\n';
 const OUT = { v: '2026-12-23-future', n: pairs.length, note: 'Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.',
   fallback: FALLBACK, intents: INTENTS, pairs };
-// ---- what each site's console needs before the answer set loads: names, links and the 3 starter sets
+// ---- what each site's console needs before the answer set loads: names, links and the 4 starter questions
+// The three lines above the box are Shane's words, letter for letter (Dec 23 2026, 10:24 PM CT). No price in any of them.
 const SITE = {
-  ava: { eye: '24/7 Front Desk & Booking System', h: 'Your Best Front-Desk Rep. Trained on Everything About Your Business.',
-    sub: 'It answers every call, answers real questions and books the job. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number. Website chat, messaging and dashboards are scoped on your call.',
-    name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book', talk: true },
-  ai100x: { eye: '24/7 Front Desk & Booking System', h: 'Your Best Front-Desk Rep. Trained on Everything About Your Business.',
-    sub: 'It answers for every location, answers real questions and books the visit. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number. Website chat, messaging and dashboards are scoped on your call.',
-    name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/', talk: true },
-  aic: { eye: '24/7 Reservations & Quoting Desk', h: 'A 24/7 Reservations Rep Trained on Your Exact Fleet, Rates, and Rules.',
-    sub: 'It answers every call, quotes your rate sheet and books the trip. $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number. Website chat, messaging and dashboards are scoped on your call.',
-    name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/', talk: false }
+  ava: { eye: "LIVE ON OUR WEBSITE", h: "Test the AI Box Helping Run Our Sales.",
+    sub: "We put this AI box on our website to answer questions from everything our company knows and brainstorm ideas for your business. Type a question below or tap the microphone to talk live. If you want a box like this working on your own website, our team can set one up for your company too.",
+    name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
+  ai100x: { eye: "THE FUTURE OF YOUR WEBSITE", h: "One AI Box to Ask, Brainstorm, and Guide Customers.",
+    sub: "We run this AI box on our own website to answer multi-location questions and brainstorm ways AI can grow your sales floor. Type below or tap the microphone to talk live. If you want a box like this built around your company's knowledge and locations, our team can put one on your site too.",
+    name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
+  aic: { eye: "LIVE ON OUR WEBSITE", h: "Test the AI Box Helping Run Our Fleet Sales.",
+    sub: "We use this AI box on our own website to answer fleet questions from our rules and brainstorm how AI fits your operation. Type below or tap the microphone to talk live. If you want a box like this on your fleet website to help regular riders and new inquiries, our team can set one up for you too.",
+    name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
 };
-const setsOf = b => [1, 2, 3].map(n => pairs.filter(p => p.b === b && p.set === n).map(p => ({ id: p.id, q: p.q, tags: p.tags || [] })));
-for (const b of Object.keys(SITE)) { const st = setsOf(b); if (st.some(x => x.length !== 4)) throw new Error(b + ' starter sets are not 4 + 4 + 4: ' + st.map(x => x.length)); }
+const setsOf = b => [1].map(n => pairs.filter(p => p.b === b && p.set === n).map(p => ({ id: p.id, q: p.q, tags: p.tags || [] })));
+for (const b of Object.keys(SITE)) { const st = setsOf(b); if (st.some(x => x.length !== 4)) throw new Error(b + ' does not have 4 starter questions: ' + st.map(x => x.length)); }
 const hash = crypto.createHash('sha256').update(JSON.stringify([pairs, INTENTS, FALLBACK])).digest('hex').slice(0, 12);
 OUT.hash = hash;
 const dataJs = brands => '/* future-data.js · made by tools/future-brain-build.mjs. Do not edit by hand. */\nwindow.futureData = ' +

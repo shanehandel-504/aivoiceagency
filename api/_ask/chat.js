@@ -38,7 +38,7 @@ function version(brand) { const v = String(process.env[VERS[brand]] || '').trim(
 // another key, passcode or secret this project holds. Missing, short or reused: the chat brain stays off.
 const NOT_FOR_SIGNING = ['RETELL_CHAT_API_KEY', 'RETELL_API_KEY', 'HQ_PASSCODE_HASH', 'HQ_FEED_SECRET', 'HQ_FEED_SECRET_SHA256', 'CONTINUITY_SECRET',
   'PORTAL_LEAD_SECRET', 'PROSPECT_LOOKUP_SECRET', 'CALLBACK_WEBHOOK_SECRET', 'GEMINI_API_KEY', 'GA4_API_SECRET', 'BLOB_READ_WRITE_TOKEN', 'KV_REST_API_TOKEN',
-  'ANALYTICS_BRIDGE_TOKEN', 'GOOGLE_MAPS_SERVER_KEY', 'GOOGLE_MAPS_BROWSER_KEY', 'GOOGLE_SUITE_AGENT_TOKEN'];
+  'ANTHROPIC_MODEL_KEY', 'OPENROUTER_MODEL_KEY', 'ANALYTICS_BRIDGE_TOKEN', 'GOOGLE_MAPS_SERVER_KEY', 'GOOGLE_MAPS_BROWSER_KEY', 'GOOGLE_SUITE_AGENT_TOKEN'];
 function cidSecret() {
   const v = String(process.env.ASK_CID_SECRET || '').trim();
   if (v.length < 32) return '';

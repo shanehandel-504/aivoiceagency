@@ -1,4 +1,5 @@
-/* AI100X Action Box demo. Runs in the page only: no network, no storage, no real accounts. */
+/* AI100X Action Box demo: five flows (solar joined Dec 23 2026). Runs in the page only: no network, no storage, no real accounts.
+   /preview-future-of-ai/ loads this same file. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -40,6 +41,15 @@
       next: 'Show Next Status'
     }
   };
+  FLOWS.solar = {
+    name: 'Solar Lead to Sat Appointment', shop: 'Example Solar Co.', who: 'Homeowner · Asked for a call on your form',
+    say: 'I checked the box for a call. I want a quote on solar and a battery for my home.',
+    title: 'Your appointment', id: 'ES-3150',
+    run: ['Permission to Call Checked', 'Territory & Utility Bill Logged', 'Calendar Slot Held', 'Pre-Appointment Note Sent to Rep'],
+    next: 'Show Rep’s OK'
+  };
+  var HOME = [['Interest', 'Solar + battery'], ['Territory', 'Scottsdale · in your area'], ['Utility Bill', 'About $240 a month'], ['Home', 'Owns it · Roof 6 years old']];
+  var HELP = 'These five demos use example accounts. $0.00 is charged. Tap one above to watch it build. Have a question about your business? Ask it in the AI box right below.';
   var FIELDS = [['Company', 'Example Mechanical'], ['Locations / Vehicles', '2 shops · 12 trucks'], ['Primary Contact', 'Taylor'], ['Billing Mode', 'Monthly invoice'], ['Service Area', 'Milwaukee area']];
   var S = null, token = 0;
 
@@ -86,9 +96,13 @@
     return true;
   }
 
-  /* ---- match a typed line to one of the four demos ---- */
+  /* ---- match a typed line to one of the five demos ---- */
   function match(v) {
     var s = v.toLowerCase();
+    /* solar words always open the solar appointment demo, asked as a question or not */
+    if (/\b(solar|photovoltaic|pv (system|panels?)|(roof|sun) panels?|(home|house|wall) batter(y|ies)|battery (quote|backup|storage)|net metering|power ?wall|sat appointments?)\b/.test(s)) return 'solar';
+    /* a question about the business is for the Ask box under the demo. It never builds an example order. */
+    if (/^\W*(how|what|why|who|when|where|which|do|does|did|is|are|can|could|will|would|should)\b/.test(s) && !/\b(my account|for me|send (a|someone|my)|(can|could) (i|you) (get|have|re-?order|send|bring))\b/.test(s) && !/\b(dose|dosage|side effects?|is it safe|symptoms?)\b/.test(s)) return '';
     if (/\b(dose|dosage|how much .*give|side effects?|is it safe|symptoms?|diagnos\w*)\b/.test(s)) return 'advice';
     if (/\b(vet|vets|veterinar\w*|kibble|chews?|refills?|prescriptions?|rx|pills?|clinic|(dog|cat|pet) food)\b/.test(s)) return 'vet';
     if (/\b(appl(y|ication)|sign (me|us) up|open (an?|a new|a fleet) .*account|new account|fill out|form)\b/.test(s)) return 'app';
@@ -199,7 +213,7 @@
     }
     show([
       head('First, prove it’s you', S.f.shop), bubble(),
-      el('p', { 'class': 'ab-note' }, el('b', { text: 'A name alone never unlocks an account. ' }), 'We text a code to the phone on file.'),
+      el('p', { 'class': 'ab-note' }, el('b', { text: S.key === 'solar' ? 'A real homeowner, on a real phone. ' : 'A name alone never unlocks an account. ' }), S.key === 'solar' ? 'We text a code to the phone on the form.' : 'We text a code to the phone on file.'),
       code, msg,
       el('div', { 'class': 'ab-acts' }, ok, no)
     ], true);
@@ -207,11 +221,13 @@
 
   /* ---- step 3 ---- */
   var CORP = [['Air Filters', 8400], ['Nitrile Gloves', 1800], ['Drain Tablets', 2250]];
+  var DAYS = [['Thu 4:00 PM', true], ['Fri 10:00 AM', false], ['Sat 11:00 AM', true]];
+  function slots() { return S.key === 'solar' ? DAYS : SLOTS; }
   var SLOTS = [['8:30 AM', true], ['10:00 AM', false], ['11:30 AM', true]];
   function total() {
     if (S.key === 'vet') return S.qty[0] * 5800;
     if (S.key === 'corp') return CORP.reduce(function (t, r, i) { return t + r[1] * S.qty[i]; }, 0);
-    return 3200;
+    return S.key === 'solar' ? 0 : 3200;
   }
   function stepper(i, name, refresh) {
     var out = el('output', { text: String(S.qty[i]), 'aria-label': name + ' quantity' });
@@ -249,13 +265,27 @@
       } else if (S.key === 'walk') {
         tot.textContent = money(t);
         yes.textContent = 'Confirm & Send Request (' + SLOTS[S.slot][0] + ' · ' + money(t) + ')';
+      } else if (S.key === 'solar') {
+        yes.textContent = 'Confirm & Set Appointment (' + DAYS[S.slot][0] + ')';
       } else {
         yes.textContent = 'Confirm & Submit Application';
       }
       yes.disabled = over || (S.key === 'app' && !(S.consent && S.filled));
       msg.hidden = !(over || S.changed);
       msg.textContent = over ? 'Over this buyer’s $1,000.00 limit. A manager must approve it.' :
-        (S.key === 'walk' ? 'Time changed. Confirm the new time.' : 'Order changed. Confirm the new total.');
+        (S.key === 'walk' || S.key === 'solar' ? 'Time changed. Confirm the new time.' : 'Order changed. Confirm the new total.');
+    }
+    function slotRow() {
+      var row = el('div', { 'class': 'ab-slots', role: 'group', 'aria-label': 'Pick a time' });
+      slots().forEach(function (s, i) {
+        row.appendChild(el('button', { type: 'button', 'data-event': 'demo_slot_actionbox', 'aria-pressed': String(i === S.slot), disabled: !s[1], on: function () {
+          if (S.busy || i === S.slot) return;
+          S.slot = i; S.changed = true;
+          [].forEach.call(row.children, function (b, n) { b.setAttribute('aria-pressed', String(n === i)); });
+          refresh();
+        } }, s[0], el('small', { text: s[1] ? 'Open' : 'Taken' })));
+      });
+      return row;
     }
     if (S.key === 'vet') {
       prices[0] = el('span', { 'class': 'pr' });
@@ -269,19 +299,14 @@
         return line(r[0], money(r[1]) + ' each', '', prices[i], stepper(i, r[0], refresh));
       })), el('p', { 'class': 'ab-total' }, el('span', { text: 'Total · PO MH-1094-27' }), tot)];
     } else if (S.key === 'walk') {
-      var slots = el('div', { 'class': 'ab-slots', role: 'group', 'aria-label': 'Pick a time' });
-      SLOTS.forEach(function (s, i) {
-        slots.appendChild(el('button', { type: 'button', 'data-event': 'demo_slot_actionbox', 'aria-pressed': String(i === S.slot), disabled: !s[1], on: function () {
-          if (S.busy || i === S.slot) return;
-          S.slot = i; S.changed = true;
-          [].forEach.call(slots.children, function (b, n) { b.setAttribute('aria-pressed', String(n === i)); });
-          refresh();
-        } }, s[0], el('small', { text: s[1] ? 'Open' : 'Taken' })));
-      });
       body = [el('ul', { 'class': 'ab-items' },
         line('30-Minute Dog Walk · Buster', 'Tomorrow morning', '', el('span', { 'class': 'pr', text: '$32.00' })),
         line('Address on file', 'Side gate · Pickup OK on file', '', el('span', { 'class': 'ab-tag ok', text: 'Checked' }))),
-        slots, el('p', { 'class': 'ab-total' }, el('span', { text: 'Total' }), tot)];
+        slotRow(), el('p', { 'class': 'ab-total' }, el('span', { text: 'Total' }), tot)];
+    } else if (S.key === 'solar') {
+      var info = el('dl', { 'class': 'ab-form' });
+      HOME.forEach(function (r) { info.appendChild(el('div', { 'class': 'f' }, el('dt', { text: r[0] }), el('dd', { text: r[1] }))); });
+      body = [info, slotRow()];
     } else {
       var dl = el('dl', { 'class': 'ab-form' });
       FIELDS.forEach(function (r) { dl.appendChild(el('div', null, el('dt', { text: r[0] }), el('dd', { text: '' }))); });
@@ -332,7 +357,7 @@
   /* ---- step 5 ---- */
   function receipt() {
     S.step = 5; S.busy = false; setStep(5, true);
-    var t = money(total()), k = S.key, slot = SLOTS[S.slot][0], id = S.f.id, text, stat, after;
+    var t = money(total()), k = S.key, slot = slots()[S.slot][0], id = S.f.id, text, stat, after;
     if (k === 'vet') {
       text = 'Order ' + id + ' is in. ' + S.qty[0] + ' Adult Kibble Bag' + (S.qty[0] > 1 ? 's' : '') + ', ' + t + ', ready today. Joint Chew Refill: sent to your vet for approval. $64.00 only after the doctor says OK.';
       stat = [['Adult Kibble · ' + t, 'Ready today', 'ok'], ['Joint Chew Refill · $64.00', 'Sent to your vet for approval', 'wait']];
@@ -345,6 +370,10 @@
       text = 'Order ' + id + ' is in. 3 items, ' + t + ', on Net-30. PO MH-1094-27. We text you when the warehouse accepts it.';
       stat = [['PO MH-1094-27 · ' + t, 'Sent to warehouse', 'wait']];
       after = [0, 'Warehouse accepted · Packing'];
+    } else if (k === 'solar') {
+      text = 'You are set for ' + slot + '. Your rep will look at your roof and your panel. Please have a recent utility bill handy.';
+      stat = [['Solar + battery visit · ' + slot, 'Set', 'ok'], ['Rep pre-appointment note', 'Sent to your rep', 'wait']];
+      after = [1, 'Rep confirmed · Ready to go'];
     } else {
       text = 'Application ' + id + ' is in. A person reviews it next.';
       stat = [['Fleet application', 'Waiting for review', 'wait']];
@@ -361,15 +390,19 @@
       pack = el('dl', { 'class': 'ab-pack', 'aria-label': 'Intake packet' });
       FIELDS.concat([['Terms Consent', 'Agreed']]).forEach(function (r) { pack.appendChild(el('dt', { text: r[0] })); pack.appendChild(el('dd', { text: r[1] })); });
     }
+    if (k === 'solar') {
+      pack = el('dl', { 'class': 'ab-pack', 'aria-label': 'Note for the rep' });
+      HOME.concat([['Set for', slot], ['Charged', '$0.00']]).forEach(function (r) { pack.appendChild(el('dt', { text: r[0] })); pack.appendChild(el('dd', { text: r[1] })); });
+    }
     show([
-      head(k === 'app' ? 'Application sent' : (k === 'walk' ? 'Request sent' : 'Order placed'), S.f.shop),
+      head(k === 'app' ? 'Application sent' : k === 'solar' ? 'Appointment set' : (k === 'walk' ? 'Request sent' : 'Order placed'), S.f.shop),
       el('p', { 'class': 'ab-sms' }, el('small', { text: 'Example text message' }), S.f.shop.replace('Commercial Fleet Account Application', 'Fleet Accounts') + ': ' + text),
       pack, ul,
-      el('p', { 'class': 'ab-note ab-ex', text: k === 'app' ? 'Example only. No application was sent. $0.00 charged.' : 'Example only. No order was placed. $0.00 charged.' }),
+      el('p', { 'class': 'ab-note ab-ex', text: k === 'solar' ? 'Example only. No appointment was set. $0.00 charged.' : k === 'app' ? 'Example only. No application was sent. $0.00 charged.' : 'Example only. No order was placed. $0.00 charged.' }),
       el('div', { 'class': 'ab-acts' }, el('div', { 'class': 'ab-pair' }, next, btn('Another Demo', 'demo_another_actionbox', reset, 'ab-2nd')),
         el('a', { 'class': 'ab-btn', href: 'https://ai100x.ai/book/', 'data-event': 'book_click_actionbox', text: 'Book Your 20-Minute Discovery Call' }))
     ], true);
-    say('Step five. Example text receipt shown. No order was placed.');
+    say(k === 'solar' ? 'Step five. Example receipts shown. No appointment was set.' : 'Step five. Example text receipt shown. No order was placed.');
   }
 
   /* ---- wiring ---- */
@@ -377,15 +410,31 @@
     if (guard()) return;
     var v = q.value.trim();
     alertBox.hidden = true;
-    if (!v) { tip.textContent = 'Tap one of the four demos, or type what you need.'; tip.hidden = false; q.focus(); return; }
+    if (!v) { tip.textContent = HELP; tip.hidden = false; q.focus(); return; }
     var k = match(v);
     if (k === 'advice') { tip.textContent = 'That one is for your vet. This box takes orders and gives no medical advice.'; tip.hidden = false; return; }
-    if (!k) { if (S) reset(); tip.textContent = 'This demo knows four jobs. Tap the one closest to yours.'; tip.hidden = false; return; }
+    if (!k) { if (S) reset(); tip.textContent = HELP; tip.hidden = false; return; }
     start(k, v);
   }
+  q.addEventListener('input', sync);
   q.addEventListener('input', function () { if (!guard() && q.value) { alertBox.hidden = true; tip.hidden = true; } });
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
   go.addEventListener('click', run);
   chips.forEach(function (c) { c.addEventListener('click', function () { start(c.getAttribute('data-flow')); }); });
   setStep(0); idle();
+  function sync() { go.disabled = !q.value.trim(); }
+  setInterval(sync, 300);                     /* the demo clears the box by itself after a run */
+
+  /* the typing hints: painted over the empty box, gone at the first tap, never put in it */
+  var g = $('fx-g'), gt = g.firstChild, L = ['Two bags of kibble on my account.', 'Send a dog walker tomorrow at 9.', 'Reorder our monthly shop supplies.'], li = 0, ci = 0, hold = 26, off = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function stop() { off = true; g.hidden = true; q.classList.remove('is-ghost'); }
+  q.addEventListener('focus', stop); q.addEventListener('pointerdown', stop);
+  setInterval(function () {
+    if (off || document.hidden) return;
+    if (q.value) { g.hidden = true; q.classList.remove('is-ghost'); return; }
+    if (hold > 0) { hold--; return; }
+    g.hidden = false; q.classList.add('is-ghost');
+    if (ci < L[li].length) { ci++; gt.textContent = L[li].slice(0, ci); if (ci === L[li].length) hold = 28; }
+    else { ci = 0; li = (li + 1) % L.length; gt.textContent = ''; hold = 4; }
+  }, 60);
 })();
