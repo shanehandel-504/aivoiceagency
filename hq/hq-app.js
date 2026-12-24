@@ -387,6 +387,9 @@
       [["Live call taps", c.callsToday, "today, all 3 sites"], ["Callback requests", c.callbacksToday, nfmt(c.callbacks7) + " in 7 days"], ["[WHALE] leads", c.whalesToday, nfmt(c.whales7) + " in 7 days"]].forEach(function (r) {
         st.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: c.configured ? nfmt(r[1]) : "—" }), h("p", { class: "sub", text: c.configured ? r[2] : "today" })]));
       });
+      var bk = p.bookings || {};   // counted from the calendar by appointment id, never from page events
+      st.appendChild(h("div", { class: "card" }, [h("h3", { text: "Real bookings" }), h("div", { class: "num", text: bk.ok ? nfmt(bk.days7) : "—" }),
+        h("p", { class: "sub", text: bk.ok ? "made in 7 days · " + nfmt(bk.upcoming) + " coming up · " + nfmt(bk.testsLeftOut) + " test bookings left out" : bk.configured ? "The calendar did not answer. Trying again in a minute." : "Fills in when the calendar read keys are set in hosting." })]));
       $("pz-stats-note").textContent = c.configured ? "Read live from site analytics." : "These fill when the analytics read keys are set in hosting.";
       var sys = $("pz-sys"); sys.textContent = "";
       var cb = p.callback || {};

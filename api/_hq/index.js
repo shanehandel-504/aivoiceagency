@@ -33,6 +33,7 @@ const cfg = require('./config.js');
 const closer = require('./closer.js');
 const scope = require('./scope.js');
 const visits = require('./visits.js');
+const bookings = require('./bookings.js');
 const inbox = require('./inbox.js');
 const checks = require('./checks.js');
 const boardStore = require('./board.js');
@@ -341,15 +342,16 @@ async function liveSearch(list) {
 }
 async function pulse(f) {
   if (pulseCache.v && Date.now() - pulseCache.t < 45000) return pulseCache.v;
-  const [sites, callback, count] = await Promise.all([
+  const [sites, callback, count, booked] = await Promise.all([
     Promise.all(cfg.sites.map(async s => {
       const [st, cert] = await Promise.all([siteStatus(s.host, f), (module.exports._cert || certDays)(s.host)]);
       return { key: s.key, name: s.name, host: s.host, status: st.status, ms: st.ms, cert };
     })),
     callbackStatus(f),
-    counters().catch(() => ({ configured: false }))
+    counters().catch(() => ({ configured: false })),
+    bookings.readBookings(f).catch(() => ({ configured: true, ok: false }))
   ]);
-  const v = { ok: true, at: new Date().toISOString(), sites, callback, counters: count, n8n: n8nBudget() };
+  const v = { ok: true, at: new Date().toISOString(), sites, callback, counters: count, bookings: booked, n8n: n8nBudget() };
   pulseCache = { t: Date.now(), v };
   return v;
 }
