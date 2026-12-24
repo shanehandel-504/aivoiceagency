@@ -56,7 +56,7 @@ function system(brand) {
 // the last two turns, as the page sent them: quoted as text, clipped, never replayed as our own words
 function past(thread) {
   return (Array.isArray(thread) ? thread : []).slice(-2).filter(t => t && typeof t.q === 'string' && typeof t.a === 'string')
-    .map(t => 'Visitor: ' + t.q.replace(/\s+/g, ' ').slice(0, 300) + '\nAnswer shown: ' + t.a.replace(/\s+/g, ' ').slice(0, 600)).join('\n');
+    .map(t => 'Visitor: ' + t.q.replace(/\s+/g, ' ').slice(0, 300) + (t.a ? '\nAnswer shown: ' + t.a.replace(/\s+/g, ' ').slice(0, 600) : '')).join('\n');
 }
 function request(question, brand, thread) {
   const before = past(thread), d = door();

@@ -311,6 +311,12 @@ function n8nBudget() {
     usedEst: Math.min(n.budget, n.perDay * day), monthEst: n.perDay * dim, estimate: true };
 }
 // The two Google cards on Pulse, read live (28 days, read only) once the service account is in hosting. Any miss keeps the saved snapshot row.
+// Both ways in (a saved sign-in and a typed passcode) get the same numbers. Neither waits long on Google: after 4 seconds the saved snapshot shows.
+async function freshConfig() {
+  const config = publicConfig();
+  if (config.aiSearch) config.aiSearch = await Promise.race([liveSearch(config.aiSearch).catch(() => config.aiSearch), new Promise(r => setTimeout(r, 4000, config.aiSearch).unref())]);
+  return config;
+}
 let searchCache = { t: 0, v: null };
 async function liveSearch(list) {
   if (searchCache.v && Date.now() - searchCache.t < 3600000) return searchCache.v;
@@ -374,7 +380,7 @@ async function handler(req, res, fetchImpl) {
     await forgive(f, a.who);
     if (body.remember !== false) markDevice(res, src, a.dev && a.dev !== 'old' ? a.dev : '');   // let in another way than by its mark: a fresh mark, with an empty count
     const s = mint(src, body.remember === false ? SHORT : LONG);
-    return send(res, 200, { ok: true, token: s.token, exp: s.exp, config: publicConfig() });
+    return send(res, 200, { ok: true, token: s.token, exp: s.exp, config: await freshConfig() });
   }
 
   // The owner's look at the wrong tries, and the tap that makes a sign-in link for a new device while strangers are held off.
@@ -495,10 +501,7 @@ async function handler(req, res, fetchImpl) {
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, op === 'boot' ? 200 : 401, { ok: false, reason: 'locked' });
     if (op === 'boot') {
       markSignedIn(req, res, src, auth);
-      const config = publicConfig();
-      // Sign-in never waits long on Google: after 4 seconds the saved snapshot shows.
-      if (config.aiSearch) config.aiSearch = await Promise.race([liveSearch(config.aiSearch).catch(() => config.aiSearch), new Promise(r => setTimeout(r, 4000, config.aiSearch).unref())]);
-      return send(res, 200, { ok: true, config });
+      return send(res, 200, { ok: true, config: await freshConfig() });
     }
     return send(res, 200, await pulse(f));
   }

@@ -147,6 +147,7 @@
   function live(k) {
     if (T.state === 'live') return;
     T.state = 'live'; log('live'); k.live(); track('talk_live_connected');
+    try { window.dispatchEvent(new CustomEvent('talk-live:connected')); } catch (e) {}   /* aichauffeur.ai counts it as its one call tap a page */
     chime(); route();
     var n = 0; clearInterval(routeT);
     routeT = setInterval(function () { route(); if (++n >= 16) { clearInterval(routeT); routeT = 0; } }, 400);
@@ -240,7 +241,7 @@
     }
     if (!talk) return;
 
-    var T1 = talk.querySelector('[data-pwc-text]'), T2 = talk.querySelector('[data-pwc-sub]'), W1 = T1.textContent, W2 = T2 ? T2.textContent : '';
+    var T1 = talk.querySelector('[data-pwc-text]') || talk, T2 = talk.querySelector('[data-pwc-sub]'), W1 = T1.textContent, W2 = T2 ? T2.textContent : '';
     var row = el('div', 'tt-live', null, { hidden: '' }), pill = el('p', 'tt-pill', null, { role: 'status' });
     pill.appendChild(bars()); pill.appendChild(el('span', '', 'Live \u00b7 Speak now'));
     var end = el('button', 'tt-b tt-end', 'End Call', { type: 'button', 'data-event': 'talk_live_end' });

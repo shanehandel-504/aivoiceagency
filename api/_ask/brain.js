@@ -86,8 +86,10 @@ function facts(brand) {
   const pool = POOLS[brand] || POOLS.ava;
   return DATA.pairs.filter(p => pool.includes(p.b) && p.core).slice(0, 8).map(p => '- ' + own(p.q + ' ' + p.a, brand)).join('\n');
 }
+  // a stored answer by its id, only for the page's own brands: this is how an earlier card is read back from here, never from the browser
+  const byId = (id, brand) => { const p = BYID[String(id || '')]; return p && (POOLS[brand] || POOLS.ava).includes(p.b) ? { id: p.id, q: own(p.q, brand), a: own(p.a, brand) } : null; };
   const fallback = brand => (DATA.fallback && (DATA.fallback[brand] || DATA.fallback.ava)) || '';
-  return { match, facts, fallback, size: DATA.pairs.length, version: DATA.v };
+  return { match, facts, fallback, byId, size: DATA.pairs.length, version: DATA.v };
 }
 
 const live = build(LIVE);

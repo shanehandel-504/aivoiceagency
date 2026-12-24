@@ -81,6 +81,16 @@ function offerGuard(text) {
 // Looks like a question about the outside world, not about us.
 const OUTSIDE = /\b(law|legal|rule|regulation|tcpa|fcc|ftc|hipaa|license|permit|statistic|stats?|average|industry|market|trend|study|survey|report|news|weather|near me|in my (city|state|area)|how many (calls|customers|businesses)|missed calls? (cost|rate)|google (ads|maps|business|reviews?))\b/i;
 
+// What was said before, in our own words only. The visitor's question comes as typed. An answer counts when it is one of our stored cards
+// (read back here by its id, for this brand) or a live reply that still carries this server's proof. Anything else the page sends as an
+// earlier answer is dropped, so nobody can put words in our mouth and no brand reads another's history.
+function earlier(thread, brand, brain) {
+  return (Array.isArray(thread) ? thread : []).slice(-2).filter(t => t && typeof t.q === 'string' && t.q.trim()).map(t => {
+    const q = t.q.replace(/\s+/g, ' ').trim().slice(0, 300), card = typeof t.id === 'string' && t.id ? brain.byId(t.id, brand) : null;
+    return card ? { q, a: card.a.slice(0, 600), card: true } : { q, a: CHAT.proven(t, brand) ? t.a.replace(/\s+/g, ' ').trim().slice(0, 600) : '' };
+  });
+}
+
 async function readJson(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
@@ -144,7 +154,12 @@ async function handler(req, res) {
 
   // 1. black-box law, before anything else runs
   if (BLACKBOX.asksHow(q)) { await logged(q, brand, 'card', 'black-box'); return send(res, 200, { ok: true, mode: 'card', reply: BLACKBOX.REFUSAL }); }
-  const done = async (obj) => { if (band) await logged(q, brand, obj.mode, obj.id || obj.intent || ''); return send(res, 200, obj); };
+  const turnNo = Number.isInteger(body.n) && body.n > 0 && body.n < 1e6 ? { n: body.n } : {};   // the page's own turn number, handed back so a late answer is easy to spot
+  const done = async (obj) => {
+    if (band) await logged(q, brand, obj.mode, obj.id || obj.intent || '');
+    const p = band && (obj.mode === 'chat' || obj.mode === 'grounded') ? CHAT.proofOf(q, obj.reply, brand) : '';
+    return send(res, 200, Object.assign({}, obj, turnNo, p ? { p } : {}));
+  };
 
   // 2. the compiled brain (the repaired set for the band, the live set for every other box until REPAIRS_LIVE)
   const brain = band || REPAIRS_LIVE ? BRAIN.band : BRAIN.live;
@@ -158,16 +173,16 @@ async function handler(req, res) {
   //    A follow-up like "yes" or "tell me more" has no match of its own, so a turn that carries a session token THIS
   //    server signed for THIS brand goes straight to the chat. Anything unsigned is treated as a first question.
   //    First, only when ASK_PROVIDER is on: the second engine. A tapped question or a proven card still answers from the set at $0.
-  const began = Date.now();
-  if (band && PROVIDER.available() && (!sure || (body.cid && Array.isArray(body.thread) && body.thread.length))) {
-    const c = await PROVIDER.ask(q, brand, body.thread, req);
+  const began = Date.now(), before = earlier(body.thread, brand, brain);
+  if (band && PROVIDER.available() && (!sure || (body.cid && before.length))) {
+    const c = await PROVIDER.ask(q, brand, before, req);
     const reply = c && offerGuard(callsPlain(BLACKBOX.guard(c.reply)));
     if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
   }
   if (band && CHAT.available(brand) && Date.now() - began < 2500) {   // the page waits 12 seconds in all
     const followUp = !!CHAT.verify(body.cid, brand);
     if (followUp || !sure) {                 // a proven card always wins a first question; the chat takes the rest
-      const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx));   // fifth value: the safe after-call fields the chat agent is told when the chat opens
+      const c = await CHAT.ask(q, brand, body.cid, req, CONT.dynamicVariables(ctx), before);   // fifth value: the safe after-call fields the chat agent is told when the chat opens. Sixth: a stored answer just read on the page
       const reply = c && offerGuard(callsPlain(BLACKBOX.guard(c.reply)));
       if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
     }
@@ -186,3 +201,4 @@ async function handler(req, res) {
 };
 module.exports = handler;
 module.exports._offerGuard = offerGuard; // tests only
+module.exports._earlier = earlier; // tests only

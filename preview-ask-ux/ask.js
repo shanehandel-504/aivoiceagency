@@ -227,7 +227,7 @@
     }
     function tapBuild(c) { if (busy) return; turn++; var x = open('Show me: ' + c.tab); close(x, c.say, c); }
     clear.addEventListener('click', function () {
-      turn++; busy = false; cid = ''; asked = {}; if (row.parentNode && !row.querySelector('.tt-live:not([hidden])')) row.remove();
+      turn++; busy = false; cid = ''; asked = {}; if (row.parentNode) { if (row.querySelector('.tt-live:not([hidden])') || row.querySelector('[aria-busy="true"]')) turns.length && turns[0].parentNode.insertBefore(row, turns[0]); else row.remove(); }   /* a live call moves out of the old answer first, so End Call never leaves the page */
       turns.forEach(function (t) { t.remove(); }); turns = []; clear.hidden = true; setAt = 0; spot = 0; paint(SETS[0]); sync(); input.focus({ preventScroll: true });
     });
 
