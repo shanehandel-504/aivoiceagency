@@ -30,6 +30,7 @@ const END = w => 'Once one ' + w + ' brain knows your phones, website, social me
 const BRAIN = (w, rules) => 'Yes. We start with an AI phone agent on your existing number. The same trained brain can then answer your website chat box and your Facebook and Instagram messages, and write email drafts. Every channel uses your approved ' + rules + '. We map which one to add first on your Discovery Call.';
 const WEB = 'We start with an AI phone agent on your existing number. Then we add the chat box to your website, trained on the same facts. Visitors get the same answers your callers get. Book your Discovery Call, and we map it for your site.';
 const SETA = {
+  'qa-051': ['When a homeowner asks for a call on your form, AVA calls them back in seconds. It asks if they own the home, how old the roof is and about how much the power bill is. Then your team gets a clear note, and your closer can take the call by Live Transfer.'],
   'qa-002': [METER, true], talk: [METER, true],
   'qa-009': [DASH('job')], office: [DASH('job')], dash: [DASH('reservation')], 'fut-dash': [DASH('job')], 'fut-x-dash': [DASH('job')], 'fut-c-dash': [DASH('reservation')],
   'qa-010': [CLIENT], 'ava-consult-book': [CLIENT], 'aic-consult-book': [CLIENT], consult: [CLIENT],
