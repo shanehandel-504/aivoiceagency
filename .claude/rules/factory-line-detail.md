@@ -18,6 +18,8 @@ Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sa
 
 **v8.4 SYNC (Dec 21 2026, BOX-001).** Shane's Dec 21 GO BUILD is newer than the square-corner, no-pill and no-gradient lines below (section 2 tokens, section 3 constraints, the Dec 12 evening band rules) and wins on the three homepages and the post-call pages: soft pills, tonal 1px cards, text-message bubbles, `+` pill drawers and one focal aurora light per screen. The client-only `$250` rule also replaces every older line that lists the `$250 Pro AI Setup Consultation` as a front-door offer. Full detail: the `BOX-001 KIT` section at the end of this file. GO BUILD also counted as the homepage un-freeze.
 
+**v11.1 SYNC (Dec 25 2026).** Shane un-froze every page. Read § POLISH FREEZE, § HOMEPAGE FREEZE LAW and every other page-freeze line below as history, not law. The live rule is `AGENTS.md` section 3: stage it, show Shane, merge on his typed `GO`, then re-index.
+
 ---
 
 ## § SKILL ROUTER (ratified 2026-08-06, RUN S1)
