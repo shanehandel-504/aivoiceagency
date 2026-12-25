@@ -18,6 +18,8 @@ Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sa
 
 **v8.4 SYNC (Dec 21 2026, BOX-001).** Shane's Dec 21 GO BUILD is newer than the square-corner, no-pill and no-gradient lines below (section 2 tokens, section 3 constraints, the Dec 12 evening band rules) and wins on the three homepages and the post-call pages: soft pills, tonal 1px cards, text-message bubbles, `+` pill drawers and one focal aurora light per screen. The client-only `$250` rule also replaces every older line that lists the `$250 Pro AI Setup Consultation` as a front-door offer. Full detail: the `BOX-001 KIT` section at the end of this file. GO BUILD also counted as the homepage un-freeze.
 
+**v11.1 SYNC (Dec 25 2026).** Shane un-froze every page. Read § POLISH FREEZE, § HOMEPAGE FREEZE LAW and every other page-freeze line below as history, not law. The live rule is `AGENTS.md` section 3: stage it, show Shane, merge on his typed `GO`, then re-index.
+
 ---
 
 ## § SKILL ROUTER (ratified 2026-08-06, RUN S1)
@@ -396,7 +398,7 @@ Source: claude/FACT-SHEET-v3.6-2026-11-20.md (project doc; a copy in OneDrive\De
 - Hard cap: 5 pushes per hour
 - Local preview FIRST
 - Before any push: have I batched all related changes?
-- **Publish-always** — finish the unit, push it live, end with a DONE table + the production URL.
+- **Publish-always** (REPEALED Dec 25 2026: merge only on Shane's typed `GO`) — finish the unit, push it live, end with a DONE table + the production URL.
   If it is NOT live, first line = `RUN INCOMPLETE — what / why / next step` in caps.
 
 ## FORBIDDEN WORDS
@@ -724,7 +726,9 @@ From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoi
 
 Never regex-splice or pass raw `$` replacement strings into HTML containing `<script>`; always syntax-check inline scripts and assert `!innerText.includes('function ')` + `left >= 16` at `390x844` on the real served URL.
 
-## ALWAYS PUSH LIVE LAW (Shane, Dec 14 2026 6:40 PM CT, permanent)
+## TYPED-GO DEPLOY GATE (Shane, Dec 25 2026) · the Dec 14 push-live law below is history
+
+**REPEALED Dec 25 2026:** live merges need Shane's typed `GO` (see `AGENTS.md` section 3). The gates, rollback and safety lines below still stand.
 
 When Shane asks for a website, page, visual or tool update, and the automated gates pass, squash-merge to `main` and deploy live right away. Do not leave the work in a draft PR waiting for a second "yes". This replaces the "merging waits on Shane's typed go" lines above for site work.
 

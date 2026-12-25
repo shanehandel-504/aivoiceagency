@@ -1,22 +1,20 @@
+@AGENTS.md
 **READ `00-SHANE-LOCKED-OVERRIDES.md` FIRST EVERY RUN.** (Drive `00-LIVE-BRAIN/`, copy in `PASTE\00-LIVE-BRAIN\`. Newest word wins; `tools/shane-overrides-guard.mjs` holds the pages to it.)
 # CLAUDE.md — HARD HOUSE RULES (aivoiceagency.ai + ai100x.ai)
-Auto-read at every Claude Code session. Do not delete. **Keep this file under 110 lines.** Synced to **v8.3 (Dec 20 2026)**: Shane's newest word wins.
+Auto-read at every Claude Code session. Do not delete. **Keep this file plus `AGENTS.md` under 150 lines.** Synced to **v11.1 (Dec 25 2026)**: Shane's newest word wins.
 Every hard house rule lives here, short. The long detail (design tokens, tables, API notes, dated rulings)
 lives word for word in `.claude/rules/factory-line-detail.md`, which loads with this file.
 Where the two disagree, this file wins. Memory files are soft context. This file is law.
 
 ## 0 · Precedence
+1. Shane, in this conversation. 2. `00-SHANE-LOCKED-OVERRIDES.md`. 3. This file and `AGENTS.md`. 4. `.claude/rules/`. 5. Skills. 6. Default model behavior.
 
-1. Shane, in this conversation. 2. This file. 3. `.claude/rules/`. 4. Skills. 5. Default model behavior.
-
-## 0A · Rooms, Drive spine and memory (v7.0)
-
-- Rooms: Gemini = Master Architect in 3 notebooks (`01 · GEMINI HQ`, `02 · GEMINI VOICE BUILD`, `03 · GEMINI SOCIAL & AVATAR STUDIO`), under the `<20%` Context-Chop Law; it writes `EXECUTE ONLY` prompts. `AVA MAIN` = business HQ, sites, deal rooms, `/hq/`, automations, all video. `AVA BUILD` (`C:\AI-HQ\voice-agent-build\`) = phone agents only. `Claude Duet` = phone chief of staff, never edits code or agents.
-- Read first: top of `00-SHARED-NOTES · MAIN + DUET · newest on top` (+ IN FLIGHT BOARD), `00-LIVE-BRAIN/01-CURRENT-STATE.md`, `00-SHANE-MASTER-BRAIN-BOOK.md`, `00-MASTER-INDEX.md`.
+## 0A · Rooms, Drive spine and memory (v11.1)
+- Rooms, computers, claim board and first-turn line: `AGENTS.md`. `AVA MAIN` = business HQ, sites, deal rooms, `/hq/`, automations and video scripts. `Claude Duet` = chief of staff, never edits code or agents.
+- Read next: `00-LIVE-BRAIN/00-START-HERE.md`, the overrides, `00-CLAIM-BOARD.md`, then the top of `00-SHARED-NOTES · MAIN + DUET · newest on top` (+ IN FLIGHT BOARD), `00-LIVE-BRAIN/01-CURRENT-STATE.md`, `00-SHANE-MASTER-BRAIN-BOOK.md`, `00-MASTER-INDEX.md`.
 - File only inside the numbered Drive spine `AI-VOICE-AGENCY-HQ/` (`00-LIVE-BRAIN` · `00-CHAT-VAULT` · `00-AI-DROPS` · `01-WEBSITES-SEO-AEO` · `02-VOICE-ENGINEERING` · `03-SALES-CONTRACTS-CONSULTING` · `04-PROFILES-AND-CITATIONS` · `05-VIDEO-AND-SOCIAL-LEFT-PC` · `06-CLIENTS` · `07-FUTURE-OF-AI` · `99-ARCHIVE-AND-FUTURE`), mirrored to `OneDrive\Desktop\PASTE\`. Zero loose Docs. Zero in-app PDFs for listen notes. Replaced brain docs are renamed `(old, replaced <date time>)`, never deleted.
 
 ## 1 · Every reply
-
 - First line: `SKILLS: [names loaded]` or `SKILLS: none — [why]`. The Stop hook `.claude/hooks/loadout-guard.py` blocks a reply without it.
 - A task that matches the routing table in the detail file: read those `SKILL.md` files before any output.
 - **100% Can-Do Positive-Only.** Lead with what we can build, ship and win. No "can't" or STOP sections, no critique of Shane's prompt, no prompt-feedback tail. Guardrails are enforced quietly inside the build.
@@ -25,7 +23,6 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Evidence before claims: run `verification-before-completion` before any commit or any "done".
 
 ## 2 · The offer and the words (every public surface, word for word)
-
 - **`$497/month + talk time`** · Month to month · Keep your existing phone number · One-time setup scoped on your call · Basic Dashboard "Included free with $497/month + talk time" · Up to 10 specialist AI phone agents on one shared brain · Office & Executive Dashboards "Custom build · scoped on your call". **Client-only add-on (Shane, Dec 21 2026):** "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards." It shows as ONE FAQ answer on `/pricing` and in the llms files. Zero `$250` pitch on any hero, band, `/book` page, footer strip or CTA: `Book Your Discovery Call` is the only public entry door.
 - Zero per-minute cent numbers. Talk time is one shared meter, like an electric meter. No free trial, no dollar price on a custom dashboard. **ONE PRICE CARD PER WEBSITE (Shane, Dec 24 2026):** the price shows in one card only, `"Put It on Your Phones." (ai100x.ai: "One done-for-you phone room for every location.")`; zero `$497`, "Custom build", "scoped on your call" or cold `$250` anywhere else, and never in, on, over or under an Ask box, which gives the price only when asked. `/pricing`, cost `/answers/`, legal and after-call pages keep theirs. Live pages change on Shane's typed `GO`.
 - **BILLING LAW (Shane, Dec 16–17 2026):** Day-1 Stripe card = One-Time Setup + `$497` Month 1 ONLY. `0` free minutes, `0` prepaid talk-time wallet, `0` deposit. Talk time bills post-paid off the meter. Never print or say a wallet, a deposit or free minutes.
@@ -40,7 +37,6 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Phone: 414-240-8930 is the only voice number in public copy. Private numbers never enter the repo.
 
 ## 3 · 0/0 Black-Box Law
-
 - Answer freely on WHAT our AI phone agents do. Never say HOW we build. Zero internal AI, voice or automation vendor names on any customer surface: pages, llms files, schema, ask boxes, social, video.
 - Deny-list: `Gemini`, `Carbon`, `Neon`, `Claude`, `Claude Code`, `Opus`, `Fable`, `Duet`, `ChatGPT`, `Codex`, `Grok`, `Perplexity`, `Retell`, `Tell-1`, `Conductor`, `n8n`, `GoHighLevel`, `HighLevel`, `Doppler`, `Vercel`, `Higgsfield`, `HyperFrames`, `onetake`, `OpenMotion`, `Anthropic`, `OpenAI`, `git worktree`, `system prompt`, `prompt engineering`.
 - `python tools/blackbox_guard.py` must print 0/0 before any push.
@@ -49,7 +45,6 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Internal files (this file, tools, reports) may name our tools. Nothing a customer can read may.
 
 ## 4 · Shane's Google-Search 5th-Grade Workflow (customer copy)
-
 "Before writing or updating customer-facing website headings, tabs, or pillar copy, run live Google web searches to check real owner search phrasing, then translate every visible sentence into crisp 5th-grade buyer English averaging under 9 words per sentence — zero 'API', zero 'speed-to-lead', zero 'simple/standard jobs'."
 
 1. Search the phrases real owners type. Save the queries and the words they use.
@@ -58,17 +53,16 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 4. Rich SEO and AEO phrases go in `<title>`, meta, JSON-LD and the llms files, never in visible copy.
 5. `llms.txt` lines that quote a page match it word for word (`node scripts/llms-verify.mjs --local`).
 
-## 5 · Always Push Live (site, page, visual and tool work)
-
+## 5 · Typed-GO deploy gate (site, page, visual and tool work)
 - Gates, all green first: `blackbox_guard` 0/0 · `shane-overrides-guard` PASS · `llms-verify` GREEN · body contrast 5.2:1 or better, measured · Playwright at 390x844 and 1440x900 with 0 console errors and 0 sideways scroll.
-- Then squash-merge to `main` and deploy. No draft PR waiting on a second yes.
-- Log the squash SHA, the `main` SHA before it and the one-line `git revert <sha>` at the top of 00-SHARED-NOTES and in the Gemini drop.
+- Then stage it: a branch, a hidden `noindex` preview and a draft PR. Squash-merge to `main` only after Shane types `GO`, and only from `CLAUDE AVA MAIN` on the Right PC.
+- Cloud Routines do not run these on their own. Each routine's prompt must name `node tools/shane-overrides-guard.mjs`, `python scripts/seo_full_audit.py --gate` and `node scripts/llms-verify.mjs --live`.
+- After a merge, log the squash SHA, the `main` SHA before it and the one-line `git revert <sha>` at the top of 00-SHARED-NOTES and in the Gemini drop.
 - **AUTO-DEMO CONTACT-SHEET ATLAS FOR GEMINI (Shane, Dec 17 2026; replaces Auto-Visual Proof):** after every visual, homepage, SMS-page or `/for/` build, run a headless Playwright click-through and stitch two labeled contact sheets, `<date> – CONTACT-SHEET-390-MOBILE.png` and `<date> – CONTACT-SHEET-1440-DESKTOP.png` (3x3 or 2x4 grid, dark title bar per tile: the 3 roots with laser-glaze buttons, `/your-call/` continuity card, `/for/roger/`, `/for/kewaskum-vet/`, `/for/pinnacle/`, `/preview-casting/` top pick bar). Save both to Drive `AI-VOICE-AGENCY-HQ > 01-WEBSITES-SEO-AEO`.
 - New designs stage on a noindex path on our own domain. Never send Shane PR code or a login-gated preview link.
 - One push = one complete unit. No more than 5 pushes an hour.
 
 ## 6 · Zero-Claude-Code Video Rendering Law (Shane, Dec 18 2026, v7.1, permanent)
-
 - Claude renders zero video frames. Claude scripts, word-checks, writes `QUOTE.txt`, runs the `-14 LUFS` + metadata-strip + black-box 0/0 gates and stages GHL Social Planner Drafts.
 - **"MANDATORY MONDAY DEC 21 VIDEO REDO LAW (SHANE'S HARD OWNER ORDER): Tonight's videos look bad because FFmpeg composited 85% flat static summary cards with a tiny 15% bottom-left presenter box covered by TikTok/Reels UI overlays. BANNED PERMANENTLY: Zero Claude Code video generation, zero FFmpeg flat text-card slideshows, zero Nano Banana static red/dark text slides, and zero tiny 15% corner-PiP boxes. TOMORROW'S FULL VIDEO REDO MUST USE ONLY SHANE'S PAID ~$300/MO FULL STUDIO STACK: Higgsfield AI Full Studio & Ad Maker (Cinema Studio 3.0, Marketing/Ads Studio, Kling, Seedance full-frame real scenes & actors) + ElevenLabs Full Studio (ElevenCreative Studio, Voice Changer/Design, SFX, Lip-Sync) + Blender & RunPod (true 3D/GPU rendering)."** (Shane, Dec 20 2026, 11:22 PM CT. Newest word: where an older video line names other tools, this one wins. Tonight's posted, scheduled and website videos stay up until the redo replaces them.) Older line, history: Rendering runs only in Google Flow (Nano Banana 3 start frames → Omni Flash 1.2 or Veo 3.1 clips, 8–15 s, 1080p), Higgsfield (Kling 3.0 / 4.0), HeyGen Studio Avatar IV and ElevenLabs (voice).
 - Local render folders (Remotion, HyperFrames, `C:\AI-HQ\video\ava-orb-studio`, `ava-video-factory`, avatar-booking-studio) stay archived: kept, never deleted, never used for new cuts. ChatGPT and Codex stay retired from video (`archived-chatgpt-retired\`).
@@ -78,7 +72,6 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - Proof cuts go to the noindex `/command-board/#videos` tab (feeds `/hq/`) and to the CRM Social Planner as `Draft` only. No public post or upload without Shane's typed yes.
 
 ## 7 · Hard safety
-
 - Never send, post, spend or delete without Shane's typed yes. Never auto-send an email, text or DM. Never spend above the cap.
 - Deal rooms (`/proposal/…`) and the live post-call text pages (`/your-call/`, `/trip/`, `/your-plan/`) change only when Shane's brief names them.
 - Phone agents: Claude Code never writes, edits or tests a phone agent or what it says (PROMPT AUTHORITY LOCK). That work belongs to AVA BUILD. Reading and auditing are fine.
@@ -91,14 +84,13 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 - **AD-TEXT DIGITS (Shane, Dec 18 2026, v7.1):** zero phone digits in ad headlines, descriptions or captions. Digits live only in the Google call asset.
 
 ## 7A · v8.3 operating rules (Shane, Dec 20 2026)
-- **Hard rules live in `CLAUDE.md` only.** Since Claude Code 2.1.348, `MEMORY.md` is context, not strict instructions. When both repos (`aivoiceagency` + `aichauffeur`) change together, review with the multi-repo `/diff` tabs and `/code-review --stack`.
+- **Hard rules live in `CLAUDE.md` and the `AGENTS.md` it imports.** Since Claude Code 2.1.348, `MEMORY.md` is context, not strict instructions. When both repos (`aivoiceagency` + `aichauffeur`) change together, review with the multi-repo `/diff` tabs and `/code-review --stack`.
 - **Browser sign-ins (Dec 18 2026):** Shane saves passkey-locked Saved Logins in Claude's cloud browser (beta; web, Mac, iOS) for non-financial portals only: Upwork (clears the 7 AM Buyer Radar `403` page checks), Bing Places, AlternativeTo, SaaSHub, G2, Capterra. Keep "approve each sign-in" on, never "Always allow". PINs and keys go in by the Secure Form or the Doppler CLI, never in chat text.
 - **Files and plugins (Dec 18 2026):** move Drive and PASTE screenshots, posters and Markdown with native Connector File Transfer. At `claude.ai/plugins` keep the legacy `retell-voice-engineer` and `voice-tuning-conductor` OFF. Claude Motion is Team and Enterprise only, and stays skipped under the video law.
 - **Social reels (v9.0 Pure Booking, Shane Dec 19 2026, newest word):** short reels show pure two-way Ring-1 booking proof, about 16-24 s, 9:16. Zero price pitches, zero narrator lines, zero phone digits. `C1-C3` are permanently HELD.
 - **TWO-COMPUTER LOAD-SPLIT LAW (RIGHT PC DELL + LEFT PC SSH) (Shane, Dec 20 2026):** **Right PC (Dell):** coordinator, git push, `n8n` / API checks, and signed-in Chrome OAuth tabs (GoHighLevel, Retell Conductor). Before browser tasks, reap only orphaned `--headless` Chromium processes (parent gone). Never touch Shane's visible Chrome, `claude.exe` or a live session's workers. **Left PC (`ssh left` / Left Claude Desktop):** mandatory offload engine whenever the Dell's free RAM is under 4.0 GB, and default runner for multi-page Playwright `360/390/1440` sweeps, real-browser `sameAs`/SERP checks, `PASTE\to-left\*` jobs and `FFmpeg 9.1` mastering. Workspace: `C:\AI-HQ\left-runner\`. Check Left's free RAM and tools first: on Dec 20 2026 it had no Node, Python or Playwright, and headless Chrome worked over ssh.
 
 ## 8 · Build laws
-
 - Vanilla HTML/CSS/JS only. No React, no Tailwind, no build system. Edit with `str_replace`, never a full-file rewrite.
 - Mobile-first: 390x844 fold check, 48px tap targets, zero sideways scroll, one URL with full phone and desktop parity.
 - Live 2027 pages: full-bleed solid bands, 0px blur, one signature palette per site, never crossed (AVA vermilion · AI Chauffeur forged gold · AI100X cobalt). **Homepages (Shane, Dec 21 2026, BOX-008 `swap root`, newest word):** zero maps, hard `2px` outline borders, full-bleed color cuts between bands, text-message bubbles with `+` pill drawers, fewer than 60 visible words per band, one thin border sheen on the hero capsule and its button, nothing else loops. The BOX-001 aurora look stays on the pages that still load it. Hex values and contrast floors are in the detail file and project memory.
