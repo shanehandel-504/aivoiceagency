@@ -32,7 +32,9 @@ const BOARDS = [
 const DONE = ['community.n8n.io/t/334379', 'community.make.com/t/121916', 'community.n8n.io/t/336171'];
 const VOICE = /\b(voice|phone|call(s|er|ers|ing)?|dialer|inbound|outbound|agency)\b/i;
 const HIRING = /\b(hiring|looking for|need(ed)?|seeking|wanted|help wanted|budget|paid|contract(or)?|freelance[r]?)\b/i;
-const SELLING = /\b(for hire|available for|i('m| am) (a|an) |i (build|offer|can build|provide)|my services|we (build|offer|provide)|hire me|open to work|portfolio|application for|apply for)\b/i;
+// Only someone offering their own work is a seller. "I am a business owner" and "send your portfolio" are buyers (Dec 24 2026).
+const TRADE = "(?:ai |voice |automation |n8n |make |retell |vapi |senior |certified |freelance |full[- ]?stack |software |web |no[- ]?code )*(?:developer|dev|engineer|freelancer|consultant|builder|specialist|expert|architect|programmer|integrator|automator|agency)";
+const SELLING = new RegExp("(?<!looking )\\bfor hire\\b|\\b(?:i(?:['\u2019]m| am)|we(?:['\u2019]re| are))(?: \\w+)? (?:available|open) (?:for|to)\\b|\\bavailable for (?:hire|work|projects?|freelance|new)\\b|\\b(?:i(?:['\u2019]m| am)|we(?:['\u2019]re| are)) (?:an? )?" + TRADE + "\\b(?! owner)|\\b(?:i|we) (?:can |will |also |mostly )?(?:build|offer|provide|specialize in|deliver)(?: \\w+){0,3} (?:ai|agents?|bots?|voice|automations?|workflows?|n8n|make|integrations?|chatbots?)\\b|\\b(?:my|our) (?:portfolio|services|rates?|past work)\\b|\\bhire (?:me|us)\\b|\\bopen to work\\b|\\b(?:my )?application for\\b|\\b(?:apply|applying) for (?:this|the|your) (?:job|role|position|post)\\b", "i");
 const DESK = /\b(dispatch(er|ing)?|csr|customer (service|care|experience)|call (center|taker)|contact center|appointment sett(er|ing)|booking (agent|specialist)|phone (agent|sales))\b/i;
 const NOT_DESK = /\b(talent community|technician|manager of|director|vice president|intern)\b/i;
 const HELD = /\b(car|auto|automobile|truck|motorcycle|powersports?|harley)[\s-]*(dealer(ship)?s?|sales)\b/i;
@@ -66,7 +68,8 @@ async function forum(s, now, hours, read) {
     if (t.closed !== false || t.archived !== false) continue;
     // The topic's own start date wins: a feed date can move when a post is edited.
     const at = Date.parse(t.created_at); if (!fresh(at, now, hours)) continue;
-    out.push({ who: s.host + ' poster', what: clean(p.title), where: 'not stated', url: p.url, at, open: 'topic open', kind: 'agency or build post' });
+    // the hold list reads the whole post, title and body, before the body is dropped from the lead line
+    out.push({ who: s.host + ' poster', what: clean(p.title), where: 'not stated', url: p.url, at, open: 'topic open', kind: 'agency or build post', all: p.title + ' ' + p.body });
   }
   return { seen, out };
 }
@@ -90,12 +93,13 @@ export async function run({ now = Date.now(), hours = 72, logs = [], hold = [], 
     try { const r = await f(); report.push({ source: k, ok: true, seen: r.seen, fresh: r.out.length }); all.push(...r.out); } catch (e) { report.push({ source: k, ok: false, why: String(e.message).slice(0, 60) }); } }));
   let dup = 0, held = 0; const got = new Set(), perCo = new Map(), leads = [];
   for (const x of all.sort((a, b) => b.at - a.at)) {
-    const k = linkKey(x.url), blob = x.who + ' ' + x.what + ' ' + x.kind;
+    const k = linkKey(x.url), blob = x.who + ' ' + (x.all || x.what) + ' ' + x.kind;
     if (!k || past.has(k) || got.has(k)) { dup++; continue; }
     if (HELD.test(blob) || names.some(n => squash(blob).includes(n))) { held++; continue; }
     got.add(k); const co = /poster$/.test(x.who) ? k : squash(x.who);
     if (perCo.has(co)) { perCo.get(co).more++; dup++; continue; }   // one line a company: the newest opening, with a count of the rest
-    const row = { ...x, more: 0 }; perCo.set(co, row); leads.push(row);
+    const row = { ...x, more: 0 }; delete row.all;   // only the title is ever printed
+    perCo.set(co, row); leads.push(row);
   }
   return { hours, leads, dup, held, report: report.sort((a, b) => a.source.localeCompare(b.source)) };
 }

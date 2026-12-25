@@ -247,13 +247,15 @@ test('the card carries every field the inbox reads, and the inbox keeps it as a 
 // ---- the flow itself, read from the builder file and run offline ---------------------------------------------
 const load = () => loadMail(join(ROOT, 'tools/gmail-drafter/live/drafter.sdk.js'));
 test('flow · the only Gmail write is "create draft" as plain text; nothing sends, replies, deletes or labels', () => {
-  const w = load(), gm = w.nodes.filter((n) => n.type === 'n8n-nodes-base.gmail'); assert.equal(gm.length, 1); assert.equal(gm[0].p.resource, 'draft'); assert.equal(gm[0].p.operation, 'create'); assert.equal(gm[0].p.emailType, 'text');
+  const w = load(), mail = w.nodes.filter((n) => n.type === 'n8n-nodes-base.gmail'), looks = mail.filter((n) => n.p.operation === 'getAll'), gm = mail.filter((n) => n.p.operation !== 'getAll');
+  // two Gmail steps, no more: one that only reads (which inbox is this?) and one that writes a draft
+  assert.equal(mail.length, 2); assert.equal(looks.length, 1); assert.equal(looks[0].name, 'Which inbox? (profile)'); assert.equal(looks[0].p.resource, 'message'); assert.equal(gm.length, 1); assert.equal(gm[0].p.resource, 'draft'); assert.equal(gm[0].p.operation, 'create'); assert.equal(gm[0].p.emailType, 'text');
   for (const n of w.nodes) { assert.ok(!/^(send|reply|sendAndWait|delete|addLabels|removeLabels|markAsRead|trash)$/i.test(String(n.p.operation || '')), n.name); assert.ok(['n8n-nodes-base.gmailTrigger', 'n8n-nodes-base.gmail', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.code', 'n8n-nodes-base.if', 'n8n-nodes-base.dataTable', 'n8n-nodes-base.wait', '@n8n/n8n-nodes-langchain.openAi'].includes(n.type), n.type); }
   assert.equal(w.nodes.filter((n) => /send|sms|whatsapp|smtp|emailSend/i.test(n.type)).length, 0);
   const dt = w.nodes.filter((n) => n.type.endsWith('dataTable')); assert.equal(dt.length, 1); assert.equal(dt[0].p.dataTableId.value, 'aq4fr6bHUadh69Oe'); assert.equal(dt[0].p.operation, 'upsert');
-  const http = w.nodes.filter((n) => n.type.endsWith('httpRequest')); assert.equal(http.length, 4);
+  const http = w.nodes.filter((n) => n.type.endsWith('httpRequest')); assert.equal(http.length, 3);
   // The engine tries a step again only when the step reports an error. A step that swallows a 500 is never tried again, so the two settings go together.
-  for (const n of http) { assert.deepEqual(n.p.options.response, { response: { fullResponse: true, neverError: n.config.retryOnFail !== true } }, n.name); assert.equal(n.config.retryOnFail, true, n.name); if (n.p.method !== 'GET') assert.ok(/^=\{\{ \$vars\.HQ_FEED_URL\.split\("\?"\)\[0\] \}\}\?op=responder-(desk|ingest)$/.test(n.p.url), n.name); else assert.ok(n.p.url.endsWith('/users/me/profile')); }
+  for (const n of http) { assert.deepEqual(n.p.options.response, { response: { fullResponse: true, neverError: n.config.retryOnFail !== true } }, n.name); assert.equal(n.config.retryOnFail, true, n.name); assert.equal(n.p.method, 'POST', n.name); assert.ok(/^=\{\{ \$vars\.HQ_FEED_URL\.split\("\?"\)\[0\] \}\}\?op=responder-(desk|ingest)$/.test(n.p.url), n.name); }
   assert.deepEqual(w.settings, { executionOrder: 'v1', errorWorkflow: 'SlnAeMrVRORsF0w7', timezone: 'America/Chicago' });
   assert.ok(!/S\.drafted\[[^\]]+\] = Date/.test(w.nodes.filter((n) => n.p.jsCode && !/^Draft confirmed/.test(n.name)).map((n) => n.p.jsCode).join('\n')), 'only the confirm step marks a thread');
 });
@@ -266,7 +268,7 @@ test('flow · the trigger reads the Primary tab by its search name plus the AI C
 const http = (code, body) => ({ statusCode: code, headers: {}, body: JSON.parse(JSON.stringify(body)) });
 function worldOf(mails, o = {}) {
   return Object.assign({ mails, store: {}, shuffle: true, table: o.table, call(n, v, calls) {
-    if (n.name.startsWith('Which inbox')) return http(200, { emailAddress: o.inbox || INBOX });
+    if (n.name.startsWith('Which inbox')) return { id: 's1', threadId: 's1', From: 'Shane <' + (o.inbox || INBOX) + '>' };   // the read-only look at the newest sent mail: its From line names the inbox
     if (n.type.endsWith('httpRequest')) { const body = JSON.parse(v(n.p.jsonBody)); if (/ingest$/.test(v(n.p.url))) { if (o.board && o.board(body) === false) return http(503, { ok: false }); calls.cards.push(body); return http(200, { ok: true }); } if (o.down || (o.finishDown && body.stage === 'mail-final' && body.ctx.threadId === o.finishDown)) return http(503, { ok: false }); const r = D.handle(body.stage, body, PRINTS); return http(r.code, r.body); }
     if (n.type.includes('openAi')) { const user = v(n.p.responses.values[1].content); calls.model.push(user); if (o.modelError) return { error: 'quota' }; const limo = /limo/i.test(user.split('Example words')[0]) && /12 limos/.test(user);
       return { status: 'completed', error: null, output: [{ type: 'reasoning', summary: [] }, { type: 'message', content: [{ type: 'output_text', text: limo ? GOOD.replace('Yes, we can cover your phones day and night.', 'Yes, AI Chauffeur can answer for your limos.') : GOOD }] }] }; }

@@ -131,17 +131,19 @@
   /* ---------- asking ---------- */
   var turn = 0, cid = '', busy = false, turns = [], past = [];
   /* only an answer the page does not hold itself is taken from the server; anything else, or no reply in 12 s, is '' */
-  function askServer(q) {
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-    return fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid, thread: past.slice(-2) }), signal: ctl ? ctl.signal : undefined })
+  function askServer(q, mine) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, late = false, t = 0;
+    /* 12 s is the most a visitor waits, even when the browser cannot cancel the request: what comes in after that is dropped */
+    var limit = new Promise(function (r) { t = setTimeout(function () { late = true; if (ctl) ctl.abort(); r(null); }, 12000); });
+    return Promise.race([limit, fetch(ORIGIN + '/api/ask', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: q, brand: brand, src: 'band', cid: cid, n: mine, thread: past.slice(-2) }), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         clearTimeout(t);
+        if (late || mine !== turn || (j && j.n != null && j.n !== mine)) return null;   /* an older question: its answer and its chat id are both dropped */
         if (j && j.cid) cid = String(j.cid);
-        return j && j.ok && (j.mode === 'chat' || j.mode === 'grounded') && typeof j.reply === 'string' ? j.reply : '';
-      }).catch(function () { clearTimeout(t); return ''; });
+        return j && j.ok && (j.mode === 'chat' || j.mode === 'grounded') && typeof j.reply === 'string' ? j : null;
+      }).catch(function () { clearTimeout(t); return null; })]);
   }
   function settle(t) {
     live.scrollTop = Math.max(0, t.offsetTop - 2);                  /* the newest question sits at the top of the list */
@@ -154,9 +156,21 @@
     live.appendChild(t); turns.push(t); while (turns.length > KEEP) turns.shift().remove();
     settle(t); return t;
   }
-  function close(t, q, a) {
+  /* a live web answer shows where it came from */
+  function sources(j) {
+    var list = j && j.mode === 'grounded' && Array.isArray(j.sources) ? j.sources.filter(function (s) { return s && /^https:\/\//.test(s.url); }).slice(0, 4) : [];
+    if (!list.length && !(j && j.mode === 'grounded' && j.suggest)) return null;
+    var x = el('details', 'fc-src'); x.appendChild(el('summary', '', 'Web sources'));
+    list.forEach(function (s) { x.appendChild(el('a', '', String(s.title || 'Source').slice(0, 90), { href: s.url, target: '_blank', rel: 'noopener nofollow' })); });
+    if (j.suggest) { var f = el('iframe', '', null, { sandbox: 'allow-popups allow-popups-to-escape-sandbox', title: 'Related searches', loading: 'lazy' }); f.srcdoc = String(j.suggest); x.appendChild(f); }
+    return x;
+  }
+  /* What goes back with the next question: the visitor's own words, plus the id of a stored answer or the server's own signed
+     answer. The page never sends an answer the server cannot check. */
+  function close(t, q, a, id, j) {
     var p = t.lastChild; p.classList.remove('is-wait'); p.textContent = a;
-    past.push({ q: q.slice(0, 300), a: a.slice(0, 600) }); if (past.length > 2) past.shift();
+    var s = sources(j); if (s) t.appendChild(s);
+    past.push(j && j.p ? { q: q.slice(0, 300), a: j.reply.slice(0, 600), p: j.p } : { q: q.slice(0, 300), id: id || '' }); if (past.length > 2) past.shift();
     busy = false; sync(); settle(t);
   }
   function ask(text, id) {
@@ -166,11 +180,14 @@
     var mine = ++turn, t = open(q);
     Promise.all([load(), new Promise(function (r) { setTimeout(r, WAIT_MS); })]).then(function (v) {
       var m = v[0], r = (id && m.byId(id, brand)) || m.answer(q, brand);
-      var out = !id && !PRIVATE && r.kind !== 'card' && (cid || r.kind === 'fallback');
-      return (out ? askServer(q) : Promise.resolve('')).then(function (reply) {
+      var out = !id && !PRIVATE && r.kind !== 'card' && !r.price && (cid || r.kind === 'fallback');   /* a price question is always answered from the page's own card */
+      return (out ? askServer(q, mine) : Promise.resolve(null)).then(function (j) {
         if (mine !== turn) return;
+        var reply = j ? j.reply : '';
         if (!reply && r.id) { asked[r.id] = 1; last = r.id; }
-        close(t, q, reply || r.a || m.fallback(brand));
+        close(t, q, reply || r.a || m.fallback(brand), reply ? '' : r.id, j);
+        var card = !reply && r.price && d.querySelector('[data-price-card],#start-price,#price,#pricing');   /* point at the one price card, only on a page that has it */
+        if (card && card.id) t.appendChild(el('a', 'fc-price', 'See the price card', { href: '#' + card.id, 'data-event': 'price_card_link' }));
         paint(deal());
       });
     }).catch(function () { if (mine === turn) close(t, q, 'Our team can walk through how that works for your exact business on a 20-Minute Discovery Call.'); });
@@ -195,14 +212,15 @@
 
   /* ---------- the four questions turn over: a light on one every 2.5 s, a new four every 6.5 s. Pause holds them. ----------
      Only while the row is on screen and nobody has asked, typed or touched the box. "Reduce motion" keeps them still. */
-  var setNo = 0, hold = calm, spot = 0, ticks = 0, inView = false;
+  var setNo = 0, hold = calm, spot = 0, ticks = 0, inView = false, turnT = 0;
   function light(i) { spot = i; btns.forEach(function (b, k) { b.classList.toggle('is-spot', k === i); }); }
   function turn4() {
     var list = turns.length ? deal() : CFG.sets[setNo = (setNo + 1) % CFG.sets.length];
     grid.classList.add('is-turn');
-    setTimeout(function () { paint(list); light(hold ? -1 : 0); grid.classList.remove('is-turn'); }, calm ? 0 : 200);
+    clearTimeout(turnT); turnT = setTimeout(function () { turnT = 0; paint(list); light(hold ? -1 : 0); grid.classList.remove('is-turn'); }, calm ? 0 : 200);
   }
-  function stopTurning() { if (hold) return; hold = true; light(-1); pauseBtn.textContent = 'Play'; }
+  /* a press stops the turn that is already on its way too, so a question never changes under a finger */
+  function stopTurning() { if (turnT) { clearTimeout(turnT); turnT = 0; grid.classList.remove('is-turn'); } if (hold) return; hold = true; light(-1); pauseBtn.textContent = 'Play'; }
   nextBtn.addEventListener('click', function () { ticks = 0; if (!busy) (M ? Promise.resolve() : load()).then(turn4, turn4); });
   pauseBtn.addEventListener('click', function () { if (hold) { hold = false; ticks = 0; light(0); pauseBtn.textContent = 'Pause'; type(); } else stopTurning(); });
   if (!calm && 'IntersectionObserver' in window) {
@@ -213,11 +231,11 @@
       ticks++;
       if (ticks >= 26) { ticks = 0; turn4(); } else if (ticks % 10 === 0) light((spot + 1) % 4);
     }, 250);
-    ['pointerdown', 'focusin'].forEach(function (n) { grid.addEventListener(n, stopTurning); form.addEventListener(n, stopTurning); });
   }
+  ['pointerdown', 'focusin'].forEach(function (n) { grid.addEventListener(n, stopTurning); form.addEventListener(n, stopTurning); });
 
   /* ---------- the words that type themselves in the empty box. The box's own hint comes first and stays last. ---------- */
-  var LINES = PRIVATE ? [] : ["I'm a live AI agent. Ask me, and your answer shows up in this box.", 'Not sure what to ask? Push one of the questions below.', 'Rather talk? Push the mic and say it out loud.'];
+  var LINES = PRIVATE ? [] : ["I'm a live AI agent. Ask me, and your answer shows up in this box.", 'Not sure what to ask? Push one of the questions below.'];   /* the mic has its own line under the box: it is said once */
   if (/^\/(preview-)?future-of-ai\//.test(location.pathname)) LINES.unshift('This box is what the page is about. Go ahead, type in it.');
   var typing = 0;
   function quietHint() { clearInterval(typing); typing = 0; ghost.hidden = true; ta.classList.remove('is-typing'); }
