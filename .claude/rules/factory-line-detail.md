@@ -396,7 +396,7 @@ Source: claude/FACT-SHEET-v3.6-2026-11-20.md (project doc; a copy in OneDrive\De
 - Hard cap: 5 pushes per hour
 - Local preview FIRST
 - Before any push: have I batched all related changes?
-- **Publish-always** — finish the unit, push it live, end with a DONE table + the production URL.
+- **Publish-always** (REPEALED Dec 25 2026: merge only on Shane's typed `GO`) — finish the unit, push it live, end with a DONE table + the production URL.
   If it is NOT live, first line = `RUN INCOMPLETE — what / why / next step` in caps.
 
 ## FORBIDDEN WORDS
@@ -724,7 +724,9 @@ From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoi
 
 Never regex-splice or pass raw `$` replacement strings into HTML containing `<script>`; always syntax-check inline scripts and assert `!innerText.includes('function ')` + `left >= 16` at `390x844` on the real served URL.
 
-## ALWAYS PUSH LIVE LAW (Shane, Dec 14 2026 6:40 PM CT, permanent)
+## TYPED-GO DEPLOY GATE (Shane, Dec 25 2026) · the Dec 14 push-live law below is history
+
+**REPEALED Dec 25 2026:** live merges need Shane's typed `GO` (see `AGENTS.md` section 3). The gates, rollback and safety lines below still stand.
 
 When Shane asks for a website, page, visual or tool update, and the automated gates pass, squash-merge to `main` and deploy live right away. Do not leave the work in a draft PR waiting for a second "yes". This replaces the "merging waits on Shane's typed go" lines above for site work.
 
