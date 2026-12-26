@@ -1,0 +1,423 @@
+/* ava-awakens-2027.css · Dec 26 2026 · AVA Awakens v3: four character shapes, six color states, real talk, one traveling AVA.
+   Staged for the hidden /preview-ava-awakens/ page only. No live page loads this file until Shane types GO.
+   Pairs with assets/js/ava-awakens-2027.js. One skin per brand, picked by data-brand on the dock or any parent.
+   Rules of the look: zero blur, zero drop shadows, hard 2px outlines, light comes from gradients inside the drawing.
+   Only transform and opacity move. At rest one thing loops: a slow 8 second mist inside AVA, about 8 percent strong, and it
+   stops while AVA is off screen or the tab is hidden. Everything holds still with "reduce motion" or Pause Motion.
+   The six color states (data-core): calm · curious (and draft) · think · listen and speak · burst · concern.
+   State colors: silver-cyan #9FD8E6, cyan #22D3EE, indigo #4F46E5 to violet #C084FC, aqua teal #2DD4BF, cool slate #6F86A8.
+   Each brand keeps its own accent as the ember, the rim and the outward voice wave. Words and an icon name every state. */
+
+/* ---------- skins (measured: every text color here is 7:1 or better on its own surface) ---------- */
+.aa-dock,.aa-chat,.aa-veil{
+  --aa-c:#E63926;--aa-hi:#FFC2B0;--aa-eye:#FFF3EC;
+  --aa-bg:#F7F8FA;--aa-card:#FFFFFF;--aa-tuck:#EFF2F7;--aa-ink:#14161C;--aa-quiet:#434A59;--aa-line:#D5DBE5;--aa-edge:#0A0A0F;
+  --aa-btn:#0A0A0F;--aa-btn-ink:#FFFFFF;--aa-me:#0A0A0F;--aa-me-ink:#FFFFFF;--aa-focus:#1D4ED8;
+  --aa-size:72px;--aa-zone:96px;
+  font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--aa-ink);-webkit-font-smoothing:antialiased}
+[data-brand=aic] .aa-dock,[data-brand=aic] .aa-chat,.aa-dock[data-brand=aic],.aa-chat[data-brand=aic]{
+  --aa-c:#F5A623;--aa-hi:#FFE3A8;--aa-eye:#FFF4D8;
+  --aa-bg:#0A0D12;--aa-card:#11141C;--aa-tuck:#161A24;--aa-ink:#F2EEE6;--aa-quiet:#B4BAC6;--aa-line:#262B38;--aa-edge:#C9933B;
+  --aa-btn:#161A24;--aa-btn-ink:#F2EEE6;--aa-me:#C9933B;--aa-me-ink:#0A0D12;--aa-focus:#E8C27A}
+[data-brand=ai100x] .aa-dock,[data-brand=ai100x] .aa-chat,.aa-dock[data-brand=ai100x],.aa-chat[data-brand=ai100x]{
+  --aa-c:#0052FF;--aa-hi:#A9C8FF;--aa-eye:#EDF3FF;
+  --aa-bg:#F5F7FB;--aa-card:#FFFFFF;--aa-tuck:#ECF0F8;--aa-ink:#0B1020;--aa-quiet:#3D4760;--aa-line:#D6DEEE;--aa-edge:#081226;
+  --aa-btn:#081226;--aa-btn-ink:#FFFFFF;--aa-me:#081226;--aa-me-ink:#FFFFFF;--aa-focus:#0043D1}
+@media (min-width:768px){.aa-dock{--aa-size:96px;--aa-zone:112px}}
+.aa-dock *,.aa-chat *{box-sizing:border-box}
+:where(.aa-dock,.aa-chat) button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aa-dock :focus-visible,.aa-chat :focus-visible{outline:3px solid var(--aa-focus);outline-offset:3px}
+.aa-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;padding:0;margin:-1px}
+.aa-dock [hidden],.aa-chat[hidden],.aa-chat [hidden],.aa-veil[hidden]{display:none!important}
+
+/* ================= the character ================= */
+.aa{--fx:0;--fy:0;--sl:1;--sr:1;--lv:0;position:relative;z-index:2;display:block;flex:0 0 auto;width:var(--aa-size);height:var(--aa-size);line-height:0;pointer-events:none;-webkit-user-select:none;user-select:none;transform-origin:50% 100%;transition:transform .5s ease,opacity .15s ease}
+.aa.is-away{opacity:0}
+.aa-fly{position:relative;display:block;width:100%;height:100%;transform-origin:50% 100%}
+.aa-rig{display:block;width:100%;height:100%;transform-origin:50% 86%;transition:transform .4s cubic-bezier(.3,1.35,.5,1)}
+.aa svg{display:block;width:100%;height:100%;overflow:visible}
+.aa-tilt{transform-origin:60px 98px;transform:rotate(calc(var(--fx)*4deg));transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
+.aa-face{transform:translate(calc(var(--fx)*11px),calc(var(--fy)*7px));transition:transform .34s cubic-bezier(.3,1.35,.5,1)}
+.aa-spec{transform:translate(calc(var(--fx)*-3px),calc(var(--fy)*-2px));transition:transform .42s ease}
+.aa-eye{transform-box:fill-box;transform-origin:50% 50%;transition:transform .2s ease}
+.aa-l{transform:scaleX(var(--sl))}
+.aa-r{transform:scaleX(var(--sr))}
+.aa-open{fill:var(--aa-eye);transform-box:fill-box;transform-origin:50% 56%;transition:transform .11s ease,opacity .12s ease}
+.aa-arc,.aa-smile,.aa-frown{fill:none;stroke:var(--aa-eye);stroke-width:4.8;stroke-linecap:round;opacity:0;transition:opacity .12s ease}
+.aa-mouth{fill:var(--aa-eye);opacity:0;transform-box:fill-box;transform-origin:50% 50%;transition:opacity .15s ease}
+.aa-rim{stroke:var(--aa-c)}
+/* the outward voice wave: the brand outline swells with the real voice. Still and unseen in every other state. */
+.aa-out{stroke:var(--aa-c);opacity:0;transform-origin:60px 70px}
+.aa[data-core=speak] .aa-out{opacity:calc(.15 + var(--lv)*.75);transform:scale(calc(1.04 + var(--lv)*.16))}
+.aa-core{transform-origin:61px 122px;opacity:.8;transition:opacity 1.6s ease,transform 1.6s ease}
+.aa-ember{transform-origin:61px 122px;transition:opacity .45s ease}
+
+/* ---------- the six color states: layers inside the body cross-fade, nothing strobes ---------- */
+.aa-mist{opacity:.08;transform-origin:60px 80px;animation:aa-mist 8s ease-in-out infinite}
+@keyframes aa-mist{0%,100%{opacity:.05;transform:scale(.94)}50%{opacity:.11;transform:scale(1.06)}}
+.aa:not([data-core=calm]) .aa-mist,.aa.is-asleep .aa-mist,.aa.is-away .aa-mist,.aa-hid .aa-mist{animation-play-state:paused}
+.aa-k{opacity:0;transition:opacity .55s ease}
+.aa-k-cy,.aa-k-te,.aa-k-sl{transform-origin:61px 118px;transition:opacity .55s ease,transform .3s ease}
+.aa-th{transform:translateY(calc((1 - var(--rise,0))*104px));transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+/* 2 · curious and playful: crisp cyan with the brand ember. A typing lean is the same color, softer, and never the mic color. */
+.aa[data-core=curious]{--aa-s:#22D3EE;--aa-eye:#E6FBFF}
+.aa[data-core=curious] .aa-k-cy{opacity:.82}
+.aa[data-core=draft]{--aa-s:#22D3EE}
+.aa[data-core=draft] .aa-k-cy{opacity:.46;transform:scale(.9)}
+/* 3 · working: indigo to violet climbs from the feet, one stage for each real step */
+.aa[data-core=think]{--aa-s:#A78BFA;--aa-eye:#EDE9FE}
+.aa[data-core=think] .aa-k-th{opacity:.94}
+.aa[data-core=think] .aa-ember,.aa[data-core=listen] .aa-ember,.aa[data-core=concern] .aa-ember{opacity:0}
+/* 4 · listening: aqua teal, as strong as the real mic. Speaking: the brand ember and the outward wave, as strong as the real voice. */
+.aa[data-core=listen]{--aa-s:#2DD4BF;--aa-eye:#D9FBF4}
+.aa[data-core=listen] .aa-k-te{opacity:calc(.5 + var(--lv)*.5);transform:scale(calc(.9 + var(--lv)*.32));transition:opacity .55s ease}
+/* 5 · the burst: the brand color and the cyan fuse for a moment */
+.aa[data-core=burst]{--aa-s:#22D3EE}
+.aa[data-core=burst] .aa-k-cy{opacity:.7;transition-duration:.12s}
+/* 6 · concerned: cool slate, dimmed. Every part lowers. */
+.aa[data-core=concern]{--aa-c:#6F86A8;--aa-hi:#C5CEDA;--aa-eye:#E6EBF2;--aa-s:#8FA3C0}
+.aa[data-core=concern] .aa-k-sl{opacity:.62}
+
+/* the parts that make each shape its own: ears, a tail, a crest, fins, a halo */
+.aa-ink{fill:#12141B;stroke:var(--aa-c);stroke-width:3;stroke-linejoin:round}
+.aa-lit{fill:var(--aa-s,var(--aa-c));opacity:.9}
+.aa-wave{fill:none;stroke:var(--aa-s,var(--aa-c));stroke-width:3;stroke-linecap:round;opacity:.72;transition:opacity .4s ease}
+/* the equalizer tips on Sonic-Fox's ears: they stand taller with the real voice */
+.aa-eq{fill:var(--aa-s,var(--aa-hi));transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(calc(.72 + var(--lv)*.9));transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .3s ease}
+.aa-eq:nth-of-type(2){transform:scaleY(calc(.66 + var(--lv)*1.15))}
+.aa-eq:nth-of-type(3){transform:scaleY(calc(.78 + var(--lv)*.7))}
+.aa[data-state=speaking] .aa-eq,.aa[data-state=listening] .aa-eq{transition:none}
+.aa.p-perk .aa-eq{transform:scaleY(1.4)}
+.aa.p-droop .aa-eq{transform:scaleY(.4);opacity:.45}
+.aa-wave.aa-w2{opacity:.38}
+.aa-p{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.aa-ear-l{transform:rotate(calc(var(--lv)*-10deg)) scaleY(calc(1 + var(--lv)*.12))}
+.aa-ear-r{transform:rotate(calc(var(--lv)*10deg)) scaleY(calc(1 + var(--lv)*.12))}
+.aa-crest{transform:rotate(calc(var(--lv)*12deg))}
+.aa.p-perk .aa-ear-l{transform:rotate(-13deg) scaleY(1.16)}
+.aa.p-perk .aa-ear-r{transform:rotate(13deg) scaleY(1.16)}
+.aa.p-perk .aa-crest{transform:rotate(16deg) scale(1.1)}
+.aa.p-perk .aa-fin-l,.aa.p-shrug .aa-fin-l{transform:rotate(30deg)}
+.aa.p-perk .aa-fin-r,.aa.p-shrug .aa-fin-r{transform:rotate(-30deg)}
+.aa.p-perk .aa-wave,.aa.is-charged .aa-wave,.aa.is-full .aa-wave{opacity:1}
+.aa.p-tuck .aa-ear{transform:scaleY(.3)}
+.aa.p-tuck .aa-crest{transform:rotate(-22deg) scaleY(.5)}
+.aa.p-tuck .aa-fin{transform:scaleX(.3)}
+.aa.p-droop .aa-ear-l{transform:rotate(-62deg) scaleY(.84)}
+.aa.p-droop .aa-ear-r{transform:rotate(62deg) scaleY(.84)}
+.aa.p-droop .aa-crest{transform:rotate(-30deg) scaleY(.74)}
+.aa.p-droop .aa-fin-l{transform:rotate(-38deg)}
+.aa.p-droop .aa-fin-r{transform:rotate(38deg)}
+.aa.p-droop .aa-tail{transform:rotate(-30deg) scale(.6)}
+.aa.p-droop .aa-wave{opacity:.2}
+.aa.p-wag .aa-tail{animation:aa-wag .9s ease-in-out both}
+.aa.p-wave .aa-fin-r{animation:aa-finwave 1.3s ease-in-out both}
+.aa.p-wave .aa-crest{animation:aa-crestwave 1.3s ease-in-out both}
+.aa.p-wave .aa-ear-r{animation:aa-earwave 1.3s ease-in-out both}
+.aa.p-trail .aa-tail{transform:rotate(22deg) scaleX(1.35)}
+.aa.p-point .aa-tail{transform:rotate(-58deg)}
+.aa.is-charged .aa-crest{transform:rotate(-12deg) scaleX(1.1);transition-duration:5s}
+.aa.is-full .aa-crest{transform:rotate(-20deg) scaleX(1.16);transition-duration:1.2s}
+@keyframes aa-wag{0%,100%{transform:none}18%{transform:rotate(18deg)}40%{transform:rotate(-16deg)}62%{transform:rotate(14deg)}82%{transform:rotate(-8deg)}}
+@keyframes aa-finwave{0%,100%{transform:none}15%{transform:rotate(-46deg)}35%{transform:rotate(-14deg)}55%{transform:rotate(-46deg)}75%{transform:rotate(-14deg)}}
+@keyframes aa-crestwave{0%,100%{transform:none}20%{transform:rotate(18deg)}45%{transform:rotate(-10deg)}70%{transform:rotate(12deg)}}
+@keyframes aa-earwave{0%,100%{transform:none}20%{transform:rotate(26deg)}45%{transform:rotate(2deg)}70%{transform:rotate(22deg)}}
+/* faces */
+.aa.is-blink .aa-open{transform:scaleY(.08)}
+.aa.is-happy .aa-open,.aa.is-wink .aa-r .aa-open{opacity:0}
+.aa.is-happy .aa-arc,.aa.is-wink .aa-r .aa-arc{opacity:1}
+.aa.is-smile .aa-smile{opacity:1}
+.aa.is-worry .aa-l,.aa.is-frown .aa-l{transform:rotate(15deg) scaleX(var(--sl))}
+.aa.is-worry .aa-r,.aa.is-frown .aa-r{transform:rotate(-15deg) scaleX(var(--sr))}
+.aa.is-worry .aa-rig{transform:rotate(-7deg)}
+.aa.is-frown .aa-frown{opacity:1}
+.aa.is-frown .aa-smile,.aa.is-frown .aa-mouth{opacity:0}
+.aa.is-back{transform:scale(.92)}
+.aa.is-bright .aa-ember{animation:aa-bright .8s ease both}
+@keyframes aa-bright{0%{opacity:1;transform:none}40%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:none}}
+
+/* an upset or urgent visitor, or a failed request: a soft, steady gaze */
+.aa[data-core=concern] .aa-core{opacity:.6;transform:none}
+.aa[data-core=concern] .aa-open{transform:scaleY(.8)}
+.aa[data-core=concern].is-blink .aa-open{transform:scaleY(.08)}
+
+/* the charge: richer glow while AVA's spot is on screen, drained when it scrolls away, full right before the burst */
+.aa.is-charged .aa-core{opacity:1;transform:scale(1.34);transition-duration:6s}
+.aa.is-full .aa-core{opacity:1;transform:scale(1.7);transition-duration:1.3s}
+.aa.is-boom .aa-core{animation:aa-flash .74s ease-out both}
+@keyframes aa-flash{0%{opacity:1;transform:scale(1.7)}22%{opacity:1;transform:scale(2.5)}100%{opacity:.8;transform:none}}
+
+/* voice: the levels come from real sound through --lv (0 to 1) */
+.aa[data-state=listening] .aa-open{transform:scale(1.16)}
+.aa[data-state=listening].is-blink .aa-open{transform:scaleY(.08)}
+.aa[data-state=speaking] .aa-mouth{opacity:1;transform:scaleY(calc(.35 + var(--lv)*2.2)) scaleX(calc(1 - var(--lv)*.22))}
+.aa[data-state=speaking] .aa-ember{transform:scale(calc(.96 + var(--lv)*.44))}
+.aa[data-state=speaking] .aa-rig{transition:none;transform:scaleX(calc(1 - var(--lv)*.03)) scaleY(calc(1 + var(--lv)*.06))}
+.aa[data-state=speaking] .aa-p,.aa[data-state=listening] .aa-p{transition:none}
+.aa[data-state=speaking] .aa-wave,.aa[data-state=listening] .aa-wave{opacity:calc(.35 + var(--lv)*.65)}
+.aa[data-state=working] .aa-rig{transform:rotate(-3deg)}
+
+/* one-shot body moves */
+.aa.is-breath .aa-rig{animation:aa-breath 2.6s ease-in-out both}
+.aa.is-rock .aa-rig{animation:aa-rock 1s ease-in-out both}
+.aa.is-nod .aa-rig{animation:aa-nod .56s ease-in-out both}
+.aa.is-press .aa-rig{animation:aa-press .38s both}
+.aa.is-throw .aa-rig{animation:aa-throw .6s both}
+.aa.is-bounce .aa-rig{animation:aa-bounce .9s both}
+.aa.is-lean .aa-rig{transform:rotate(var(--lean,5deg)) translateY(2px)}
+@keyframes aa-breath{0%,100%{transform:none}50%{transform:scaleX(.985) scaleY(1.035)}}
+@keyframes aa-rock{0%,100%{transform:none}30%{transform:rotate(-5deg)}68%{transform:rotate(3.5deg)}}
+@keyframes aa-nod{0%,100%{transform:none}25%{transform:translateY(5px) scaleY(.96)}50%{transform:none}75%{transform:translateY(3px) scaleY(.98)}}
+/* the 380ms press: 65ms down, a spring out, a settle */
+@keyframes aa-press{
+  0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  17%{transform:translateY(4px) scaleX(1.12) scaleY(.84);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  56%{transform:translateY(-7px) scaleX(.94) scaleY(1.12)}
+  100%{transform:none}}
+@keyframes aa-throw{
+  0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  22%{transform:scaleX(1.08) scaleY(.9) rotate(-4deg);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  52%{transform:translateY(-7px) scaleX(.96) scaleY(1.07) rotate(5deg)}
+  100%{transform:none}}
+@keyframes aa-bounce{
+  0%{transform:none;animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  24%{transform:translateY(-10px) scaleX(.95) scaleY(1.07);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  46%{transform:scaleX(1.07) scaleY(.93);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  66%{transform:translateY(-4px)}
+  100%{transform:none}}
+
+/* the small things AVA throws: an emoji, three vapor dots, the burst of light */
+.aa-fx{position:absolute;inset:0;pointer-events:none;line-height:1}
+.aa-toss{position:absolute;left:60%;top:12%;width:0;height:0;animation:aa-toss-x 1.25s linear both}
+.aa-toss span{position:absolute;left:-.6em;top:-.6em;width:1.2em;height:1.2em;display:grid;place-items:center;font-size:calc(var(--aa-size)*.3);animation:aa-toss-y 1.25s both}
+.aa-toss svg{display:block;width:100%;height:100%;overflow:visible;fill:var(--aa-c);stroke:var(--aa-ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+@keyframes aa-toss-x{from{transform:none}to{transform:translateX(calc(var(--aa-size)*var(--tx,.78)))}}
+@keyframes aa-toss-y{
+  0%{transform:translateY(calc(var(--aa-size)*.12)) scale(.3) rotate(-30deg);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.4,1)}
+  14%{opacity:1}
+  48%{transform:translateY(calc(var(--aa-size)*-.27)) scale(1.12) rotate(8deg);opacity:1;animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  82%{opacity:1}
+  100%{transform:translateY(calc(var(--aa-size)*.06)) scale(.9) rotate(16deg);opacity:0}}
+.aa-puff{position:absolute;left:78%;top:14%;width:calc(var(--aa-size)*.11);height:calc(var(--aa-size)*.11);border-radius:50%;background:var(--aa-card);border:2px solid var(--aa-edge);opacity:0;animation:aa-puff .62s ease-out both}
+.aa-puff:nth-child(2){animation-delay:.12s;--px:.3;--py:-.2;width:calc(var(--aa-size)*.14);height:calc(var(--aa-size)*.14)}
+.aa-puff:nth-child(3){animation-delay:.24s;--px:.52;--py:-.3;width:calc(var(--aa-size)*.17);height:calc(var(--aa-size)*.17)}
+@keyframes aa-puff{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:translate(calc(var(--aa-size)*var(--px,.1)),calc(var(--aa-size)*var(--py,-.08))) scale(1)}}
+.aa-boom{position:absolute;inset:0}
+.aa-ring{position:absolute;inset:6%;border-radius:50%;border:3px solid var(--aa-c);opacity:0;animation:aa-ring .38s ease-out both}
+.aa-ring.aa-r2{border-color:var(--aa-hi);border-width:2px;animation-delay:.07s}
+@keyframes aa-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
+/* the energy halo: two dashed rings turn against each other and fade */
+.aa-gyro{position:absolute;inset:-2%;border-radius:50%;border:3px dashed var(--aa-c);opacity:0;animation:aa-gyro .52s cubic-bezier(.2,.6,.3,1) both}
+.aa-gyro.aa-g2{inset:10%;border-color:#22D3EE;border-width:2px;animation-name:aa-gyro2}
+@keyframes aa-gyro{0%{opacity:1;transform:rotate(0deg) scale(.8)}70%{opacity:.9}100%{opacity:0;transform:rotate(210deg) scale(1.55)}}
+@keyframes aa-gyro2{0%{opacity:1;transform:rotate(0deg) scale(.7)}70%{opacity:.9}100%{opacity:0;transform:rotate(-240deg) scale(1.5)}}
+.aa-spark{position:absolute;left:50%;top:56%;width:4px;height:calc(var(--aa-size)*.16);margin:calc(var(--aa-size)*-.08) 0 0 -2px;border-radius:2px;background:var(--aa-c);opacity:0;animation:aa-spark .38s ease-out both}
+.aa-spark:nth-child(odd){background:var(--aa-hi)}
+@keyframes aa-spark{0%{opacity:1;transform:rotate(var(--a)) translateY(calc(var(--aa-size)*-.42)) scaleY(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--aa-size)*-.98)) scaleY(1)}}
+
+/* the same shape in one flat color, for tiny sizes */
+.aa-glyph{display:block;width:100%;height:100%}
+.aa-glyph-eye{fill:var(--aa-glyph-eye,var(--aa-card,#FFFFFF))}
+
+/* ================= the dock: AVA on top of the pill, one button, then the typing box ================= */
+.aa-dock{position:relative;display:grid;gap:10px;justify-items:center;max-width:560px;font-size:17px;line-height:1.5}
+.aa-stage{display:grid;justify-items:center;width:100%}
+.aa-zone{position:relative;width:100%;height:var(--aa-zone)}
+.aa-go{position:relative;display:grid;justify-items:center;max-width:100%;margin:0;padding:0;border:0;border-radius:28px;background:none;text-align:center}
+/* the hero button keeps AVA's room even while AVA is away at another spot, so nothing on the page moves */
+.aa-stage>.aa-go{padding-top:calc(var(--aa-size)*.83)}
+.aa-stage>.aa-go>.aa{position:absolute;z-index:2;left:50%;top:0;margin-left:calc(var(--aa-size)*-.5)}
+.aa-stage>.aa-go>.aa.is-behind{z-index:0;clip-path:inset(-300% -300% -32px -300%)}
+.aa-pill{position:relative;z-index:1;display:grid;place-items:end center;min-width:136px;min-height:54px;padding:0 20px 11px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;transition:transform .12s ease}
+.aa-pill-a,.aa-pill-b{grid-area:1 / 1;transition:opacity .6s ease}
+.aa-pill-b{display:none;opacity:0;font-size:14.5px;font-weight:700;letter-spacing:0;line-height:1.2;white-space:normal;text-wrap:balance}
+.aa-go:active .aa-pill{transform:translateY(2px)}
+.aa-go.is-cue .aa-pill{outline:3px solid var(--aa-c);outline-offset:4px}
+/* the color state reaches the pill AVA stands at: one more ring fades in over its own. The words never change color. */
+.aa-stage .aa-pill::after,.aa-row .aa-pill::after{content:"";position:absolute;inset:-2px;border:2px solid var(--aa-s,transparent);border-radius:inherit;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.aa-dock[data-core=curious] .aa-pill::after,.aa-dock[data-core=burst] .aa-pill::after{--aa-s:#22D3EE;opacity:1}
+.aa-dock[data-core=concern] .aa-pill::after{--aa-s:#8FA3C0;opacity:1}
+@media (min-width:768px){.aa-pill{min-width:168px;min-height:60px;padding-bottom:12px;font-size:21px}}
+/* Mode B: the resting pill fades gently between Let's Chat and one line. Its size never changes. */
+[data-mode=B] .aa-pill{width:300px;max-width:100%;min-height:64px}
+/* Mode A keeps the room Mode B's taller pill needs, so a switch between them moves nothing below */
+.aa-dock:not([data-mode=B])>.aa-stage{padding-bottom:10px}
+@media (min-width:768px){.aa-dock:not([data-mode=B])>.aa-stage{padding-bottom:4px}}
+[data-mode=B] .aa-pill-b{display:block}
+[data-mode=B] .aa-pill.is-b .aa-pill-a{opacity:0}
+[data-mode=B] .aa-pill.is-b .aa-pill-b{opacity:1}
+.aa-line{margin:0;font-size:15px;font-weight:600;color:var(--aa-quiet)}
+
+/* the little note AVA puffs out (Mode A). It sits in the reserved zone, so nothing on the page moves. */
+.aa-bub{position:absolute;z-index:5;left:50%;bottom:8px;width:max-content;max-width:min(270px,92%);margin-left:0;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-card);transform:translateX(-50%);animation:aa-bub .34s cubic-bezier(.34,1.56,.64,1) both}
+.aa-bub::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;border:2px solid var(--aa-edge);border-top:0;border-left:0;background:var(--aa-card);transform:rotate(45deg)}
+.aa-bub-go{position:relative;z-index:1;display:flex;align-items:center;width:100%;min-height:58px;margin:0;padding:8px 40px 8px 14px;border:0;border-radius:inherit;background:none;font-size:15.5px;font-weight:700;line-height:1.3;text-align:left;text-wrap:balance}
+.aa-dock .aa-bub-x{position:absolute;z-index:2;right:-6px;top:-6px;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:none;font-size:20px;line-height:1;color:var(--aa-quiet)}
+@keyframes aa-bub{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.86)}to{opacity:1;transform:translateX(-50%)}}
+
+.aa-bar,.aa-ask{display:flex;align-items:center;gap:6px;width:100%;min-height:60px;margin:0;padding:4px 4px 4px 18px;border:2px solid var(--aa-edge);border-radius:999px;background:var(--aa-card)}
+.aa-bar{padding-left:8px}
+.aa-bar:focus-within,.aa-ask:focus-within{outline:3px solid var(--aa-focus);outline-offset:3px}
+.aa-bar.is-cue,.aa-bar.is-hot{outline:3px solid var(--aa-c);outline-offset:3px}
+.aa-bar input,.aa-ask input{flex:1 1 0;width:0;min-width:0;height:48px;margin:0;padding:0;border:0;outline:0;background:none;color:var(--aa-ink);font:inherit;font-size:17px}
+/* the bar shows the focus ring, so the box inside it does not draw a second one */
+.aa-dock .aa-bar input:focus-visible,.aa-chat .aa-ask input:focus-visible,.aa-chat:focus{outline:0}
+.aa-bar input::placeholder,.aa-ask input::placeholder{color:var(--aa-quiet);opacity:1}
+.aa-dock .aa-send,.aa-chat .aa-send{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:var(--aa-ink);color:var(--aa-card)}
+.aa-send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.aa-send:active{transform:translateY(1px)}
+/* the seat: a place for AVA on the left of the box. A tiny AVA marks it while the real one is away. */
+.aa-seat{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;color:var(--aa-quiet)}
+.aa-seat svg{width:30px;height:30px;transition:opacity .15s ease}
+.aa-seat.is-taken svg{opacity:0}
+.aa-dock-bar{display:block;justify-items:normal;max-width:560px}
+
+/* ---------- the other spots: a perch for AVA beside a Let's Chat pill ---------- */
+.aa-spot{--aa-size:64px;position:relative;display:block;justify-items:normal;max-width:560px;padding-top:72px}
+@media (min-width:768px){.aa-spot{--aa-size:76px}}
+.aa-perch{display:block;flex:0 0 auto;width:var(--aa-size);height:var(--aa-size)}
+.aa-go.aa-row{display:inline-flex;align-items:flex-end;gap:8px;text-align:left}
+.aa-row .aa-pill{place-items:center;padding:0 22px;margin-bottom:6px}
+.aa-spot>.aa-bub{left:56px;bottom:calc(100% - 64px);transform:none;animation-name:aa-bub2}
+.aa-spot>.aa-bub::after{left:116px}
+.aa-spot[data-mode=B] .aa-go.aa-row{display:flex;width:100%;max-width:420px}
+.aa-spot[data-mode=B] .aa-row .aa-pill{flex:1 1 0;width:auto;min-width:0}
+@keyframes aa-bub2{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
+/* the somersault bar: the chat bar is always in the page. With motion on, AVA rolls a cover off it. */
+.aa-reveal{z-index:0;max-width:560px}
+.aa-go.aa-rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:76px;padding:0 6px 0 24px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);text-align:left}
+.aa-rbar .aa-pill{display:grid;place-items:center start;min-width:0;min-height:0;width:auto;padding:0;border:0;background:none;white-space:normal;font-size:20px}
+.aa-rbar small{display:block;grid-area:2 / 1;font-size:13.5px;font-weight:600;letter-spacing:0}
+.aa-rbar .aa-perch,.aa-rbar .aa{--aa-size:64px}
+.aa-reveal .aa{z-index:4}
+.aa-curtain{position:absolute;z-index:3;inset:68px -4px -4px -4px;background:var(--aa-bg);transform-origin:100% 50%;pointer-events:none}
+.aa-reveal>.aa-bub{left:auto;right:0}
+.aa-reveal>.aa-bub::after{left:auto;right:30px}
+
+/* ---------- the short tour: real sound, only after a tap ---------- */
+.aa-tourbox{display:flex;flex-wrap:wrap;align-items:center;justify-items:start;gap:4px 12px;max-width:560px}
+.aa-tour{display:inline-flex;align-items:center;gap:10px;min-height:52px;margin:0;padding:4px 18px 4px 8px;border:2px solid var(--aa-edge);border-radius:999px;background:var(--aa-card);font-size:15.5px;font-weight:700;line-height:1.2;text-align:left}
+.aa-tour-i{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--aa-ink);color:var(--aa-card)}
+.aa-tour-i svg{width:18px;height:18px;fill:currentColor}
+.aa-ic-stop,.aa-tour.is-on .aa-ic-play{display:none}
+.aa-tour.is-on .aa-ic-stop{display:block}
+.aa-tour-t{min-width:78px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--aa-quiet)}
+.aa-dock .aa-tour-r{flex:0 0 100%;min-height:48px;margin:0;padding:4px 6px;text-align:left;border:0;background:none;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.aa-tour-w{flex:1 1 100%;margin:0;font-size:15.5px;line-height:1.5;color:var(--aa-ink)}
+.aa-tour-w span{border-radius:5px}
+.aa-tour-w.is-type .aa-cue-type,.aa-tour-w.is-chat .aa-cue-chat{background:var(--aa-ink);color:var(--aa-card)}
+
+/* ================= the chat: AVA grows into it ================= */
+.aa-veil{position:fixed;inset:0;z-index:89;background:#0A0A0F;opacity:.42}
+.aa-chat{--aa-size:92px;position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;height:min(88dvh,680px);border:2px solid var(--aa-edge);border-bottom:0;border-radius:24px 24px 0 0;background:var(--aa-bg);font-size:16px;line-height:1.45}
+@supports not (height:1dvh){.aa-chat{height:min(88vh,680px)}}
+.aa-chat.is-in{animation:aa-up .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes aa-up{from{transform:translateY(100%)}to{transform:none}}
+@media (min-width:768px){
+  .aa-veil{display:none}
+  .aa-chat{--aa-size:104px;left:auto;right:24px;bottom:24px;width:420px;height:min(680px,calc(100vh - 48px));border-bottom:2px solid var(--aa-edge);border-radius:24px}
+  .aa-chat.is-in{animation-name:aa-pop}
+  @keyframes aa-pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+}
+.aa-head{position:relative;z-index:2;display:grid;justify-items:center;gap:2px;padding:40px 16px 10px;border-bottom:2px solid var(--aa-line);border-radius:22px 22px 0 0;background:var(--aa-card)}
+/* the state, in words and one icon. It changes with the color, so the color is never the only sign. */
+.aa-chip{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:248px;max-width:100%;min-height:28px;margin:4px 0 0;padding:2px 12px 2px 10px;white-space:nowrap;overflow:hidden;border:2px solid var(--aa-line);border-radius:999px;background:var(--aa-tuck);font-size:13.5px;font-weight:700;line-height:1.2;color:var(--aa-ink)}
+.aa-chip-i{display:grid;place-items:center;width:16px;height:16px}
+.aa-chip svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.aa-chip[data-k=ready] svg,.aa-chip[data-k=think] svg{fill:currentColor;stroke:none}
+.aa-who{margin:0;font-size:14px;line-height:1.35;color:var(--aa-quiet);font-weight:600;text-align:center}
+.aa-who b{color:var(--aa-ink);font-weight:800}
+.aa-x{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:none;font-size:24px;line-height:1;color:var(--aa-ink)}
+.aa-chat.is-tight{--aa-size:56px}
+.aa-chat.is-tight .aa-head{padding:24px 16px 6px}
+.aa-chat.is-tight .aa-who{display:none}
+.aa-chat.is-tight .aa-chip{margin-top:0}
+.aa-log{display:flex;flex-direction:column;gap:8px;min-height:0;padding:14px 14px 6px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.aa-m{max-width:86%;margin:0;padding:10px 14px;border:2px solid var(--aa-line);border-radius:18px 18px 18px 6px;background:var(--aa-card);overflow-wrap:anywhere}
+.aa-m.is-me{align-self:flex-end;border-color:var(--aa-me);border-radius:18px 18px 6px 18px;background:var(--aa-me);color:var(--aa-me-ink)}
+.aa-m.is-new,.aa-plan.is-new{animation:aa-msg .28s cubic-bezier(.2,.8,.3,1) both}
+@keyframes aa-msg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.aa-m p{margin:0}
+.aa-m p+p{margin-top:8px}
+.aa-m a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.aa-m .aa-retry{min-height:48px;margin:8px 0 0;padding:4px 16px;border:2px solid var(--aa-edge);border-radius:999px;background:none;font-weight:700}
+/* the plan card: shown only for a plan that passed the check */
+.aa-plan{max-width:92%;margin:0;padding:12px 14px;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-card)}
+.aa-plan-t{margin:0 0 8px;font-size:15px;font-weight:800}
+.aa-plan dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}
+.aa-plan dt{font-size:14px;font-weight:700;color:var(--aa-quiet)}
+.aa-plan dd{margin:0;font-size:15px;font-weight:600}
+.aa-plan-n{margin:8px 0 0;font-size:13.5px;font-weight:600;color:var(--aa-quiet)}
+/* the steps: each one is shown only while that real step is happening */
+.aa-steps{display:flex;flex-wrap:wrap;gap:6px;min-height:0;padding:0 14px}
+.aa-steps:not(:empty){padding-bottom:8px}
+/* the steps keep their whole room from the first one, so a second and third step push nothing */
+.aa-steps:not(:empty){align-content:flex-start;min-height:82px}
+.aa-steps[data-rows="3"]:not(:empty){min-height:118px}
+.aa-step{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px 3px 9px;border:2px solid var(--aa-line);border-radius:999px;background:var(--aa-tuck);font-size:13.5px;font-weight:700;line-height:1.2;color:var(--aa-ink);animation:aa-msg .22s ease both}
+.aa-step i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--aa-c)}
+.aa-step.is-on i{animation:aa-dot .9s ease-in-out infinite}
+.aa-step.is-done i{width:14px;height:14px;background:none}
+.aa-step svg{display:block;width:14px;height:14px;fill:none;stroke:var(--aa-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes aa-dot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.aa-ask{width:auto;margin:0 12px;min-height:56px}
+.aa-ask input{height:44px}
+.aa-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.aa-voice{display:inline-flex;align-items:center;gap:8px;min-height:52px;margin:0;padding:4px 16px 4px 12px;border:2px solid var(--aa-edge);border-radius:999px;background:none;font-size:15px;font-weight:700;text-align:left}
+.aa-voice svg{flex:0 0 auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aa-vw{display:grid;line-height:1.2}
+.aa-vw b{font-weight:800}
+.aa-vw small{font-size:12.5px;font-weight:600;color:var(--aa-quiet)}
+.aa-voice.is-wait{background:var(--aa-tuck)}
+/* the live row the talk button adds: what is happening in words, three bars on the real voice, and End Call */
+.aa-foot .tt-live{flex:1 1 100%;display:flex;align-items:center;gap:8px}
+.aa-foot .tt-pill{flex:1 1 auto;display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:4px 14px;border:2px solid var(--aa-edge);border-radius:999px;font-size:15px;font-weight:700}
+.aa-foot .tt-eq{flex:0 0 auto;display:flex;align-items:center;gap:3px;width:18px;height:18px}
+.aa-foot .tt-eq i{display:block;width:4px;height:18px;border-radius:2px;background:currentColor;transform:scaleY(calc(.25 + var(--lv,.2)*.75));transform-origin:center}
+.aa-foot .tt-eq i:nth-child(2){transform:scaleY(calc(.35 + var(--lv,.2)*.65))}
+.aa-foot .tt-eq i:nth-child(3){transform:scaleY(calc(.2 + var(--lv,.2)*.6))}
+.aa-foot .tt-end{flex:0 0 auto;min-height:48px;margin:0;padding:4px 18px;border:2px solid var(--aa-edge);border-radius:999px;background:var(--aa-ink);color:var(--aa-card);font-size:15px;font-weight:800}
+.aa-foot .tt-live[hidden],.aa-voice[hidden]{display:none}
+/* the talk button's own notes: its "No sound? Tap here" button shows; its call-us line is said in our own note under it */
+.aa-foot .tt-ban{flex:1 1 100%;margin:0}
+.aa-foot .tt-ban p{display:none}
+.aa-foot .tt-ban .tt-b{min-height:48px;margin:0;padding:4px 18px;border:2px solid var(--aa-edge);border-radius:999px;background:var(--aa-card);color:var(--aa-ink);font-size:15px;font-weight:800}
+.aa-note{flex:1 1 150px;min-width:0;margin:0;font-size:13.5px;line-height:1.35;font-weight:600;color:var(--aa-quiet)}
+
+@media (prefers-reduced-motion:reduce){
+  .aa,.aa *,.aa-bub,.aa-chat,.aa-m,.aa-plan,.aa-step,.aa-step i,.aa-pill,.aa-pill *,.aa-pill::after{animation:none!important;transition:none!important}
+  .aa-toss,.aa-puff,.aa-boom{display:none}
+  .aa-toss.is-badge{display:block;left:88%;top:6%}
+}
+.aa-paused .aa,.aa-paused .aa *,.aa-paused .aa-bub,.aa-paused .aa-chat,.aa-paused .aa-m,.aa-paused .aa-plan,.aa-paused .aa-step,.aa-paused .aa-step i,.aa-paused .aa-pill,.aa-paused .aa-pill *,.aa-paused .aa-pill::after{animation:none!important;transition:none!important}
+.aa-paused .aa-toss,.aa-paused .aa-puff,.aa-paused .aa-boom{display:none}
+.aa-paused .aa-toss.is-badge{display:block;left:88%;top:6%}
+
+/* ---------- on a homepage (ava-home-2027.js): one AVA, five spots. Each spot takes the colors of the band it sits in ---------- */
+.cb .aa-dock,.aa-band .aa-dock{--aa-bg:var(--bg);--aa-card:var(--card);--aa-tuck:var(--tuck);--aa-ink:var(--ink);--aa-quiet:var(--quiet)}
+.t-obsidian .aa-dock,.t-navy .aa-dock,.t-noir .aa-dock,.t-espresso .aa-dock,.t-gunmetal .aa-dock,.aa-band .aa-dock{--aa-line:#2A3140;--aa-edge:var(--aa-c);--aa-btn:var(--tuck);--aa-btn-ink:var(--ink);--aa-focus:#FFFFFF}
+.t-champagne .aa-dock{--aa-line:#CFC5B0;--aa-edge:#0A0D12;--aa-btn:#0A0D12;--aa-btn-ink:#F2EEE6;--aa-focus:#0A0D12}
+a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.aa-home{justify-self:center;min-height:252px;align-content:end}
+.aa-nojs{display:inline-grid;place-items:center;min-height:52px;padding:0 28px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);font-size:19px;font-weight:800;text-decoration:none}
+.cb .aa-spot{margin-top:18px}
+.aa-home-ask{margin:0 auto 6px}
+.aa-band{--bg:#0A0D12;--card:#12161F;--tuck:#171C27;--ink:#EDEFF3;--quiet:#B8C0CE;background:var(--ft,#0A0D12);padding:20px 0 22px}
+.aa-strip{background:#0A0D12;padding:4px 0 26px}
+.cb.aa-cont{border-top:0;padding:0 0 32px;margin-top:-22px}
+[data-brand=ai100x] .aa-strip{--bg:#060B16;--card:#0B1428;--tuck:#10224A;--ink:#EAF0FF;--quiet:#A9B7D9;background:#060B16}
+@media (min-width:760px){
+  .aa-home{min-height:288px}
+  .hero .aa-home{grid-column:1;grid-row:2;justify-self:start}
+  .hero .aa-home~.cap,.hero .aa-home~.deck{grid-row:1 / span 3}
+  .hero .aa-home~.offer{grid-row:3}
+  .hero .sub~.aa-home{grid-row:3}
+  .hero .sub~.aa-home~.cap,.hero .sub~.aa-home~.deck{grid-row:1 / span 4}
+  .hero .sub~.aa-home~.offer{grid-row:4}
+}
+@media (min-width:980px){.hero .wrap:has(>.sub):has(>.aa-home){grid-template-rows:auto auto auto auto;align-content:center}}
+/* one living character a page: the small companion on the Talk Live button keeps its motion and sound menu, drawn as a plain pause chip */
+html[data-aa-live] .lw-me .lw-icon{display:none}
+html[data-aa-live] .lw-me{display:grid;place-items:center;min-width:48px;min-height:48px;color:var(--ink,#14161C)}
+html[data-aa-live] .lw-me::before{content:"";width:30px;height:30px;border:2px solid currentColor;border-radius:50%;
+  background:linear-gradient(currentColor,currentColor) 8px 50% / 3px 10px no-repeat,linear-gradient(currentColor,currentColor) 15px 50% / 3px 10px no-repeat}

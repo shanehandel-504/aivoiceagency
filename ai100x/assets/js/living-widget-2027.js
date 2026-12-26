@@ -28,6 +28,7 @@
   var HOME = /(^|\.)aichauffeur\.ai$/.test(location.hostname) ? 'https://aivoiceagency.ai' : '';   /* the one plan endpoint lives on the parent site */
   var mq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
   var L = w.__lw = { log: [] };
+  var AA = !!d.getElementById('aa-hero');   /* the big AVA character is staged on this page (ava-home-2027.js) */
   function note(n) { L.log.push(n); if (L.log.length > 120) L.log.shift(); }
   function keep(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function tab(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
@@ -88,7 +89,7 @@
   var clocks = [], turnB = 0, turnC = 0;
   function rest() { clocks.forEach(clearInterval); clocks = []; }
   function wake() {
-    rest(); if (!main || still()) return;
+    rest(); if (!main || still() || AA) return;   /* one living character a page: where the big AVA is staged, this icon stays still */
     clocks.push(setInterval(function () { pose('blink', 340); }, 5300));
     clocks.push(setInterval(function () { if (turnB++ % 2) pose('breath', 1520); else pose('bounce', 640); }, 7900));
     clocks.push(setInterval(function () { if (turnC++ % 2) glance(); else pose('tilt', 1120); }, 11700));
@@ -285,7 +286,7 @@
     setTimeout(function () { vap.classList.add('is-on'); }, 90);                                   /* 90 to 200ms: three dots rise */
     setTimeout(function () { main.removeAttribute('data-pose'); showNudge(); }, 200);              /* 200 to 380ms: the bubble */
   }
-  if (talk && perch && !nudged) {
+  if (talk && perch && !nudged && !AA) {   /* the big AVA brings the one 45-second note on its own */
     ['scroll', 'keydown', 'pointerdown', 'input', 'touchstart', 'wheel'].forEach(function (n) { w.addEventListener(n, function () { last = Date.now(); }, { passive: true, capture: true }); });
     d.addEventListener('visibilitychange', function () { last = Date.now(); });
     if ('IntersectionObserver' in w) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }, { threshold: 0.6 }).observe(talk); else seen = true;
