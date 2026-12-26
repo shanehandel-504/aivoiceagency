@@ -321,9 +321,11 @@
       big.mood(mood); talked = true;
       if (!again) msg(q, true);
       steps.textContent = ''; set('submitted');
-      var ctl = w.AbortController ? new AbortController() : null, done = false, slow = 0, out = 0;
-      pending = ctl;
-      function end() { done = true; clearTimeout(slow); clearTimeout(out); steps.textContent = ''; if (pending === ctl) pending = null; }
+      var ctl = w.AbortController ? new AbortController() : null, done = false, slow = 0, out = 0, req;
+      function end() { done = true; clearTimeout(slow); clearTimeout(out); steps.textContent = ''; if (pending === req) pending = null; }
+      /* drop(): this question is over for good. Its late answer or late failure can no longer touch a newer one. */
+      req = { drop: function () { if (done) return; end(); if (ctl) { try { ctl.abort(); } catch (e) {} } } };
+      pending = req;
       function fail() {
         if (done) return; end(); if (!open) { set('idle'); return; }
         var m = msg(T.fail), b = make('button', 'aa-retry', T.retry, { type: 'button', 'data-event': 'chat_retry' });
@@ -384,7 +386,7 @@
     }
     function hide() {
       if (!open) return; open = false;
-      if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
+      if (pending) pending.drop();
       steps.textContent = ''; chat.hidden = true; veil.hidden = true; chat.classList.remove('is-in'); chat.style.height = ''; chat.style.bottom = '';
       go.setAttribute('aria-expanded', 'false'); go.classList.remove('is-out');
       big.cancel(); big.state('idle'); big.off = true; small.off = false; small.state('idle');
@@ -433,7 +435,14 @@
       state: function () { return state; }, isOpen: function () { return open; },
       mood: function (m) { mood = m || ''; big.mood(mood); return me; },
       setBrand: function (b) {
-        if (!WHO[b]) return me; brand = b;
+        if (!WHO[b]) return me;
+        if (b !== brand) {
+          /* a new brand starts a clean chat: no answer from one brand shows under another */
+          if (pending) pending.drop();
+          talked = false; asks = 0; mood = ''; big.cancel(); big.mood(''); big.state('idle');
+          if (state !== 'idle' && state !== 'draft') set('idle');
+        }
+        brand = b;
         [el, chat, veil].forEach(function (k) { k.setAttribute('data-brand', b); }); words(); return me;
       }
     };
