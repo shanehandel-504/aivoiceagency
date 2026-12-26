@@ -517,13 +517,22 @@
     var chipI = make('span', 'aa-chip-i'), chipT = make('span', null, T.cReady), chip = make('p', 'aa-chip', null, { 'data-k': 'ready' }, chipI, chipT); chipI.innerHTML = CHIP.ready;
     /* Talk instead is the page's own mic-first talk button. Its words name the AI and the recording before any tap. */
     var voice, note, foot;
+    /* The call service picks the brand from the site the page is on, and takes the Chauffeur brand from any of our sites.
+       A skin this site cannot connect gets no live talk button here, so one brand's phone agent never answers under another's name. */
+    function reach() {
+      var h = String(opt.host || (w.location && w.location.hostname) || '').toLowerCase();
+      var site = /(^|\.)aichauffeur\.ai$/.test(h) ? 'aic' : /(^|\.)ai100x\.ai$/.test(h) ? 'ai100x' : 'ava';
+      return site === 'aic' || brand === 'aic' ? 'aic' : site;
+    }
     function buildFoot() {
-      voice = make('button', 'aa-voice', null, { type: 'button', 'data-tt-talk': '', 'data-slug': 'guest', 'data-brand': brand, 'data-event': 'chat_voice_tap' });
+      var live = reach() === brand, va = { type: 'button', 'data-slug': 'guest', 'data-brand': brand, 'data-event': 'chat_voice_tap' }, fa = {};
+      if (live) { va['data-tt-talk'] = ''; fa['data-tt'] = ''; }
+      voice = make('button', 'aa-voice', null, va);
       voice.innerHTML = MIC + '<span class="aa-vw"><b data-pwc-text></b><small data-pwc-sub></small></span>';
       voice.querySelector('b').textContent = T.voice; voice.querySelector('small').textContent = T.voiceSub;
       note = make('p', 'aa-note', null, { 'data-pwc-status': '', 'aria-live': 'polite' });
       voice.addEventListener('click', talkTap);
-      return make('div', 'aa-foot', null, { 'data-tt': '' }, voice, note);
+      return make('div', 'aa-foot', null, fa, voice, note);
     }
     foot = buildFoot();
     var chat = make('section', 'aa-chat', null, { role: 'dialog', 'aria-modal': 'false', tabindex: '-1', hidden: '', 'data-brand': brand },
@@ -794,7 +803,7 @@
     chat.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); hide(); } });
 
     /* ---- Talk instead: the page's own talk button does the work. This part only watches it and moves AVA with what is real. ---- */
-    function mountTalk() { if (opt.voice !== false && w.callKit && w.callKit.mount && !foot.__ck) { try { w.callKit.mount(foot); } catch (e) {} } }
+    function mountTalk() { if (opt.voice !== false && foot.hasAttribute('data-tt') && w.callKit && w.callKit.mount && !foot.__ck) { try { w.callKit.mount(foot); } catch (e) {} } }
     function kit() { return foot.__ck && w.__pwc ? w.__pwc : null; }
     /* the listening glow reads the same mic stream the talk opens. Nothing is captured twice and nothing is kept. */
     function hookMic() {

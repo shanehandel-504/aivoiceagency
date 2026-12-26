@@ -530,6 +530,13 @@ async function voice(screen, base) {
   await page.evaluate(() => { document.querySelector('#skins [data-v="aic"]').click(); window.__aa.open(); }); await sleep(600);
   v = await snap();
   check(tag, 'a new skin gets its own talk button, mounted and idle', v.brand === 'aic' && v.mounted && !v.on && v.pwc === 'idle' && /^Talk instead/.test(v.text), JSON.stringify({ brand: v.brand, mounted: v.mounted, text: v.text }));
+  /* a skin this site cannot connect: the button starts nothing and says so, and typing stays */
+  const g0 = v.gum, p0 = v.posts, n0 = v.clients;
+  await page.evaluate(() => { document.querySelector('#skins [data-v="ai100x"]').click(); window.__aa.open(); }); await sleep(600);
+  await page.locator('.aa-chat .aa-voice').click(); await sleep(900);
+  v = await snap();
+  const typed = await page.evaluate(() => !!document.querySelector('.aa-chat .aa-ask input:not([disabled])'));
+  check(tag, 'a skin this site cannot connect: Talk instead asks for no mic, requests no call, says so in words, and typing stays', v.brand === 'ai100x' && !v.mounted && !v.on && !v.hooked && v.gum === g0 && v.posts === p0 && v.clients === n0 && /^Voice is not on this page/.test(v.note) && typed, JSON.stringify({ brand: v.brand, mounted: v.mounted, gum: [g0, v.gum], posts: [p0, v.posts], note: v.note, typed }));
   const end = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(tag, 'no sideways scroll with the talk row showing', end - (screen.slack || 0) <= 0, end);
   check(tag, '0 console errors', !st.errors.length, st.errors.join(' | '));
