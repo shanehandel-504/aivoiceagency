@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="ava">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AVA Awakens · Chat Character Preview</title>
+<meta name="theme-color" content="#0A0A0F">
+<meta name="format-detection" content="telephone=no, address=no">
+<link rel="icon" href="/favicon.ico?v=20261215b" sizes="any">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/ava-awakens-2027.css?v=aa1">
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* one skin per brand, never mixed: paper and vermilion, obsidian and forged gold, cool ice and cobalt */
+html[data-brand=ava]{--bg:#F7F8FA;--ink:#14161C;--quiet:#4A5262;--edge:#0A0A0F;--card:#FFFFFF;--brand:#E63926;--focus:#1D4ED8}
+html[data-brand=aic]{--bg:#0A0D12;--ink:#F2EEE6;--quiet:#A8AFBD;--edge:#C9933B;--card:#11141C;--brand:#C9933B;--focus:#E8C27A}
+html[data-brand=ai100x]{--bg:#F5F7FB;--ink:#0B1020;--quiet:#46506A;--edge:#081226;--card:#FFFFFF;--brand:#0052FF;--focus:#0043D1}
+body{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* ---------- the owner bar: pick a skin, try a move ---------- */
+.bar{position:sticky;top:0;z-index:30;background:#0A0A0F;color:#FFFFFF;border-bottom:2px solid var(--brand);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.bar :focus-visible{outline-color:#FFFFFF}
+.bar-in{display:grid;gap:8px;max-width:1160px;margin:0 auto}
+.seg{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:1fr;padding:0 12px}
+.seg button,.moves button{min-height:48px;margin:0;padding:4px 10px;border:2px solid #474E5C;border-radius:14px;background:transparent;color:#E8ECF2;font-size:15px;font-weight:700;line-height:1.15;text-align:center}
+.seg button[aria-checked=true]{background:#FFFFFF;border-color:#FFFFFF;color:#0A0A0F}
+.moves{display:flex;gap:6px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.moves::-webkit-scrollbar{display:none}
+.moves button{flex:0 0 auto;border-color:var(--brand);border-radius:999px;font-size:14px;white-space:nowrap}
+.moves button:active,.seg button:active{transform:translateY(1px)}
+.tip{padding:0 12px;font-size:13px;line-height:1.35;color:#C9CED8;font-weight:500}
+
+/* ---------- the stage: the top of the homepage in the skin you picked ---------- */
+.band{border-top:2px solid var(--edge);padding:28px 16px 32px}
+.band.first{border-top:0;padding-top:20px;padding-bottom:36px}
+.wrap{max-width:1160px;margin:0 auto}
+.kick{font-size:13px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--quiet)}
+.stage h1{margin:8px 0 0;font-size:clamp(30px,8.6vw,54px);line-height:1.04;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.stage h1 span{display:block}
+.keep{margin-top:14px;font-size:14.5px;line-height:1.4;color:var(--quiet);font-weight:500;max-width:560px}
+.band h2{font-size:24px;line-height:1.15;letter-spacing:-.015em;font-weight:800;margin:6px 0 14px}
+.list{display:grid;gap:10px;max-width:720px}
+.list li,.list div{padding:12px 14px;border:2px solid var(--edge);border-radius:18px;background:var(--card);font-size:16px;line-height:1.45}
+.list b,.list dt{display:block;font-weight:800}
+.list dd{color:var(--quiet)}
+@media (min-width:768px){
+  .bar-in{grid-template-columns:auto 1fr;align-items:center}
+  .tip{grid-column:1 / -1}
+  .band{padding:44px 32px 52px}
+  .band.first{padding-top:36px;padding-bottom:60px}
+  .list.two{grid-template-columns:1fr 1fr;max-width:none}
+}
+</style>
+</head>
+<body>
+<header class="bar" aria-label="Preview controls">
+<div class="bar-in">
+<div class="seg" role="radiogroup" aria-label="Brand skin" id="skins">
+<button type="button" role="radio" data-v="ava" aria-label="AI Voice Agency skin">Voice Agency</button>
+<button type="button" role="radio" data-v="aic" aria-label="AI Chauffeur skin">Chauffeur</button>
+<button type="button" role="radio" data-v="ai100x" aria-label="AI100X skin">100X</button>
+</div>
+<div class="moves" role="group" aria-label="Try a move" id="moves">
+<button type="button" data-m="nudge">Wake up</button>
+<button type="button" data-m="up">Thumbs up</button>
+<button type="button" data-m="spark">Sparkle</button>
+<button type="button" data-m="think">Thinking</button>
+<button type="button" data-m="answer">Answer</button>
+<button type="button" data-m="love">Compliment</button>
+<button type="button" data-m="calm">Serious</button>
+<button type="button" data-m="oops">Oops</button>
+<button type="button" data-m="listen">Listening</button>
+<button type="button" data-m="speak">Speaking</button>
+</div>
+<p class="tip">Tap a move to see it now. Or type a real question in the bar and watch.</p>
+</div>
+</header>
+
+<main>
+<section class="band first stage" aria-labelledby="head">
+<div class="wrap">
+<p class="kick">Top of the homepage</p>
+<h1 id="head"></h1>
+<div id="dock"></div>
+<p class="keep">Call Us and the recorded tour stay right below, the same as today.</p>
+</div>
+</section>
+
+<section class="band" aria-labelledby="new-h">
+<div class="wrap">
+<p class="kick">What changed</p>
+<h2 id="new-h">The character is the star now</h2>
+<ul class="list two">
+<li><b>It sits on top of the pill.</b> It is as wide as the words under it.</li>
+<li><b>It is one button.</b> Tap the character or the pill. The same chat opens.</li>
+<li><b>It reacts to you.</b> It looks at the box when you type. It throws a thumbs up when you send.</li>
+<li><b>It shows real work.</b> A step shows only while that step is happening.</li>
+<li><b>It reads the room.</b> A worried or upset question gets calm eyes and no emoji.</li>
+<li><b>It stays quiet.</b> One wake-up a visit. No sound. No mic. The rest of the page holds still.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" aria-labelledby="map-h">
+<div class="wrap">
+<p class="kick">Each move has a cause</p>
+<h2 id="map-h">What sets off each move</h2>
+<dl class="list two">
+<div><dt>You type</dt><dd>It glances at the box and leans in.</dd></div>
+<div><dt>You send</dt><dd>It throws a thumbs up or a sparkle and watches it fly.</dd></div>
+<div><dt>The answer is being found</dt><dd>Eyes go up. One step pill shows.</dd></div>
+<div><dt>The answer lands</dt><dd>It turns to the answer, glows and settles.</dd></div>
+<div><dt>You say something kind</dt><dd>One small heart, a grin and a hop.</dd></div>
+<div><dt>Something fails</dt><dd>A soft tilt and a Try again button. No party.</dd></div>
+<div><dt>45 still seconds</dt><dd>It looks up, puffs out a note, springs up big, then looks at the pill.</dd></div>
+<div><dt>You close the chat</dt><dd>It drops back on the pill with a small nod.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="band" aria-labelledby="words-h">
+<div class="wrap">
+<p class="kick">New words for your OK</p>
+<h2 id="words-h">What it says</h2>
+<ul class="list two" id="words"></ul>
+</div>
+</section>
+</main>
+
+<script src="/assets/js/ava-awakens-2027.js?v=aa1"></script>
+<script>
+(function (w, d) {
+  'use strict';
+  var root = d.documentElement, A = w.AvaAwakens; if (!A) return;
+  var HEAD = { ava: ['Answers Every Call.', 'Books the Job.'], aic: ['Quotes Your Rates.', 'Books Reservations.'], ai100x: ['Answers Every Location.', 'Calls Leads Back.'] };
+  var HI = { ava: "Hi, I'm AVA. Ask me anything about AI phone agents for your business.", aic: "Hi, I'm AI Chauffeur. Ask me anything about answering your fleet's calls.", ai100x: "Hi, I'm the AI100X guide. Ask me anything about AI phone rooms for every location." };
+  var q = {}, brand = 'ava', backT = 0;
+  (w.location.hash || '').replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = p[1] || ''; });
+  if (HEAD[q.b]) brand = q.b;
+  /* #nudge=8 shortens the 45 second wait, for a look on the phone */
+  var wait = /^\d{1,3}$/.test(q.nudge || '') ? Math.max(3, +q.nudge) * 1000 : 45000;
+  var k = A.dock(d.getElementById('dock'), { brand: brand, nudgeAfter: wait, nudgeAgain: true });
+  w.__aa = k;
+
+  function paint() {
+    root.setAttribute('data-brand', brand); k.setBrand(brand);
+    var h = d.getElementById('head'); h.textContent = '';
+    HEAD[brand].forEach(function (t) { var s = d.createElement('span'); s.textContent = t; h.appendChild(s); });
+    Array.prototype.forEach.call(d.querySelectorAll('#skins button'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === brand)); });
+    var list = d.getElementById('words'), T = A.words; list.textContent = '';
+    [['The pill', T.chat], ['Under it', T.line], ['In the bar', T.hint], ['First line in the chat', HI[brand]], ['The talk button', T.voice],
+      ['Step one', T.got], ['Step two', T.find], ['If it fails', T.fail]].concat(T.lines.map(function (t, i) { return ['Wake-up note ' + (i + 1), t]; }))
+      .forEach(function (row) { var li = d.createElement('li'), b = d.createElement('b'); b.textContent = row[0]; li.appendChild(b); li.appendChild(d.createTextNode(row[1])); list.appendChild(li); });
+    try { w.history.replaceState(null, '', '#b=' + brand + (q.nudge ? '&nudge=' + q.nudge : '')); } catch (e) {}
+  }
+  d.getElementById('skins').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-v]') : null; if (!b) return;
+    brand = b.getAttribute('data-v'); paint();
+  });
+  /* the owner buttons: each plays one move on whichever AVA is showing. Listening and Speaking use a stand-in rhythm here. */
+  d.getElementById('moves').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-m]') : null; if (!b) return;
+    var m = b.getAttribute('data-m'), c = k.char();
+    clearTimeout(backT); c.mood('').state('idle');
+    function back(ms) { backT = setTimeout(function () { c.mood('').state('idle'); }, ms); }
+    if (m === 'nudge') { if (k.isOpen()) k.close(); w.scrollTo({ top: 0 }); k.nudge(); }
+    else if (m === 'up') c.toss('\ud83d\udc4d');
+    else if (m === 'spark') c.toss('\u2728');
+    else if (m === 'think') { c.cancel(); c.state('working'); back(2800); }
+    else if (m === 'answer') c.answer();
+    else if (m === 'love') c.love();
+    else if (m === 'calm') { c.mood('calm'); c.nod(); back(3200); }
+    else if (m === 'oops') c.worry();
+    else if (m === 'listen') { c.cancel(); c.state('listening'); back(4200); }
+    else if (m === 'speak') { c.cancel(); c.state('speaking'); back(4200); }
+  });
+  paint();
+})(window, document);
+</script>
+</body>
+</html>
