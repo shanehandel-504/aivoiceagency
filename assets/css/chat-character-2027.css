@@ -1,0 +1,107 @@
+/* chat-character-2027.css · Dec 25 2026 · four small living characters that sit inside the chat button.
+   Staged for the hidden /preview-chat-character/ picker only. No live page loads this file until Shane picks one.
+   Pairs with assets/js/chat-character-2027.js. Colors come from the brand on the page (data-brand on any parent).
+   Rules of the look: zero blur, zero drop shadows, light comes from gradients inside the drawing.
+   Only transform, opacity and stroke dashes move. Everything stops with "reduce motion". */
+.cc{--cc:#E63926;--cc-hi:#FFC2B0;--cc-deep:#8A1206;--cc-m1:#FFFFFF;--cc-m2:#9AA4B5;--cc-m3:#EEF1F6;--cc-m4:#5C6676;
+  --l1:.3;--l2:.5;--l3:.4;--l4:.55;--l5:.3;--lv:0;--gx:2px;--gy:1.5px;--mx:0px;--my:0px;
+  position:relative;display:inline-block;flex:0 0 auto;width:46px;height:46px;line-height:0;pointer-events:none;-webkit-user-select:none;user-select:none}
+[data-brand=aic] .cc{--cc:#C58B2B;--cc-hi:#F6DFA6;--cc-deep:#6B470C;--cc-m1:#FFF4D6;--cc-m2:#B8862E;--cc-m3:#F0D79C;--cc-m4:#7A5617}
+[data-brand=ai100x] .cc{--cc:#0052FF;--cc-hi:#A9C8FF;--cc-deep:#00237A;--cc-m1:#FFFFFF;--cc-m2:#8FA6CC;--cc-m3:#E3ECFF;--cc-m4:#5A6F99}
+.cc .cc-rig{display:block;width:100%;height:100%;transform-origin:50% 96%}
+.cc svg{display:block;width:100%;height:100%;overflow:visible}
+.cc .cc-p{transform-box:fill-box;transform-origin:50% 50%}
+
+/* ---------- 1 · AVA Spark-Drop ---------- */
+.cc[data-cc=spark] .cc-body,.cc[data-cc=spark] .cc-wave{transition:opacity .26s ease,transform .34s cubic-bezier(.34,1.56,.64,1)}
+.cc[data-cc=spark] .cc-wave{opacity:0;transform:scale(.5)}
+.cc[data-cc=spark][data-state=speaking] .cc-body{opacity:0;transform:scaleX(.42) scaleY(.7)}
+.cc[data-cc=spark][data-state=speaking] .cc-wave{opacity:1;transform:none}
+.cc[data-cc=spark] .cc-bar{transform:scaleY(calc(.28 + var(--l,.3)*.72))}
+.cc[data-cc=spark] .cc-bar:nth-of-type(1){--l:var(--l1)}
+.cc[data-cc=spark] .cc-bar:nth-of-type(2){--l:var(--l2)}
+.cc[data-cc=spark] .cc-bar:nth-of-type(3){--l:var(--l3)}
+.cc[data-cc=spark] .cc-bar:nth-of-type(4){--l:var(--l4)}
+.cc[data-cc=spark] .cc-bar:nth-of-type(5){--l:var(--l5)}
+.cc[data-cc=spark] .cc-slit{transform-origin:0% 50%;transition:transform .2s ease}
+.cc[data-cc=spark][data-state=listening] .cc-slit{transform:scaleY(1.9)}
+.cc[data-cc=spark][data-state=listening] .cc-drop{transform:scale(calc(1 + var(--lv)*.07))}
+.cc[data-cc=spark].is-wink .cc-slit{animation:cc-wink .52s ease both}
+.cc[data-cc=spark].is-hop .cc-rig{animation:cc-spark-hop 1.5s both}
+@keyframes cc-wink{0%,100%{transform:none}38%,56%{transform:scaleX(.22) scaleY(.8)}}
+/* crouch, spring hop, land, then hold the 7 degree tilt for a beat */
+@keyframes cc-spark-hop{
+  0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  14%{transform:scaleX(1.08) scaleY(.92);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  36%{transform:translateY(-9px) scaleX(.95) scaleY(1.07) rotate(4deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  52%{transform:translateY(0) scaleX(1.07) scaleY(.93) rotate(6deg);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  66%{transform:rotate(7deg)}
+  86%{transform:rotate(7deg);animation-timing-function:ease-in-out}
+  100%{transform:none}
+}
+
+/* ---------- 2 · AVA Pulse-Pebble ---------- */
+.cc[data-cc=pebble] .cc-ember{opacity:.85;transform-origin:50% 100%;transition:opacity .2s ease}
+.cc[data-cc=pebble][data-state=speaking] .cc-ember{opacity:calc(.8 + var(--lv)*.2);transform:scale(calc(.95 + var(--lv)*.45))}
+.cc[data-cc=pebble][data-state=speaking] .cc-rig{transform:scaleX(calc(1 - var(--lv)*.03)) scaleY(calc(1 + var(--lv)*.07))}
+.cc[data-cc=pebble][data-state=listening] .cc-ember{opacity:calc(.75 + var(--lv)*.25)}
+.cc[data-cc=pebble] .cc-dot{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.cc[data-cc=pebble][data-state=listening] .cc-dot{transform:scale(1.28)}
+.cc[data-cc=pebble].is-blink .cc-dot{animation:cc-blink .3s ease both}
+.cc[data-cc=pebble].is-glance .cc-eyes{animation:cc-glance 1.5s ease-in-out both}
+.cc[data-cc=pebble].is-hop .cc-rig{animation:cc-pebble-perch 1.7s both}
+@keyframes cc-blink{0%,100%{transform:none}45%,60%{transform:scaleY(.12)}}
+@keyframes cc-glance{0%,50%,100%{transform:none}16%,36%{transform:translate(var(--gx),var(--gy))}64%,84%{transform:translate(var(--gx),var(--gy))}}
+/* crouch, hop up onto the inside rim of the button, sit there, drop back */
+@keyframes cc-pebble-perch{
+  0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  12%{transform:scaleX(1.08) scaleY(.92);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  32%{transform:translateY(-12px) scaleX(.96) scaleY(1.05)}
+  40%{transform:translateY(-11px) scaleX(1.05) scaleY(.95)}
+  47%{transform:translateY(-11px)}
+  74%{transform:translateY(-11px);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  86%{transform:translateY(0) scaleX(1.07) scaleY(.93);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  100%{transform:none}
+}
+
+/* ---------- 3 · AVA Magnetic Orbit ---------- */
+.cc[data-cc=orbit] .cc-lean{transform:translate(var(--mx),var(--my));transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.cc[data-cc=orbit] .cc-heart{transform:translate(calc(var(--mx)*-.45),calc(var(--my)*-.45));transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.cc[data-cc=orbit] .cc-ring-s,.cc[data-cc=orbit] .cc-ring,.cc[data-cc=orbit] .cc-core,.cc[data-cc=orbit] .cc-halo{transform-origin:24px 24px}
+.cc[data-cc=orbit] .cc-ring{animation:cc-orbit 14s linear infinite}
+.cc[data-cc=orbit] .cc-core{animation:cc-breathe 4.8s ease-in-out infinite}
+.cc[data-cc=orbit] .cc-ring-s{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.cc[data-cc=orbit] .cc-arc{stroke-dasharray:27 73;transition:stroke-dasharray .5s ease}
+.cc[data-cc=orbit] .cc-halo{opacity:.34;transition:opacity .3s ease}
+.cc[data-cc=orbit][data-state=listening] .cc-ring-s{transform:scale(.74)}
+.cc[data-cc=orbit][data-state=listening] .cc-arc{stroke-dasharray:45 55}
+.cc[data-cc=orbit][data-state=speaking] .cc-ring-s{transform:scale(calc(1.05 + var(--lv)*.14))}
+.cc[data-cc=orbit][data-state=speaking] .cc-arc{stroke-dasharray:20 80}
+.cc[data-cc=orbit][data-state=speaking] .cc-halo{opacity:calc(.45 + var(--lv)*.55);transform:scale(calc(1.05 + var(--lv)*.5))}
+.cc[data-cc=orbit].is-hop .cc-ring-s{animation:cc-orbit-snap 1s cubic-bezier(.34,1.56,.64,1) both}
+.cc[data-cc=orbit].is-paused .cc-ring,.cc[data-cc=orbit].is-paused .cc-core{animation-play-state:paused}
+@keyframes cc-orbit{to{transform:rotate(360deg)}}
+@keyframes cc-breathe{0%,100%{transform:scale(.9)}50%{transform:scale(1.1)}}
+@keyframes cc-orbit-snap{0%{transform:none}32%{transform:scale(.7) rotate(130deg)}100%{transform:scale(1) rotate(360deg)}}
+
+/* ---------- 4 · AVA Sound-Sprite ---------- */
+.cc[data-cc=sprite] .cc-sb{transform-origin:50% 100%}
+.cc[data-cc=sprite] .cc-sb:nth-of-type(1){--l:var(--l1);--k:1.15}
+.cc[data-cc=sprite] .cc-sb:nth-of-type(2){--l:var(--l3);--k:.82}
+.cc[data-cc=sprite] .cc-sb:nth-of-type(3){--l:var(--l5);--k:1.15}
+.cc[data-cc=sprite][data-state=speaking] .cc-sb,.cc[data-cc=sprite][data-state=listening] .cc-sb{transform-origin:50% 50%;transform:scaleY(calc(.55 + var(--l)*var(--k)))}
+.cc[data-cc=sprite].is-hop .cc-sb{animation:cc-sprite-hop .9s both}
+.cc[data-cc=sprite].is-hop .cc-sb:nth-of-type(2){animation-delay:.09s}
+.cc[data-cc=sprite].is-hop .cc-sb:nth-of-type(3){animation-delay:.18s}
+@keyframes cc-sprite-hop{
+  0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  16%{transform:scaleX(1.12) scaleY(.84);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  42%{transform:translateY(-7px) scaleX(.9) scaleY(1.16);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  62%{transform:translateY(0) scaleX(1.1) scaleY(.88);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  80%{transform:scaleX(.97) scaleY(1.04)}
+  100%{transform:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cc,.cc *{animation:none!important;transition:none!important}
+}
