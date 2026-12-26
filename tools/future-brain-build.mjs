@@ -5,6 +5,8 @@
 //   node tools/future-brain-build.mjs                 check only: prints what would change
 //   node tools/future-brain-build.mjs --write         write the canonical set and the two previews in this repo
 //   node tools/future-brain-build.mjs --write --aic ../aichauffeur    also write the AI Chauffeur preview copy
+//   node tools/future-brain-build.mjs --data [--write] [--aic ../aichauffeur]    future-data.js only: the words around the box and the
+//                                                     starter questions. No answer set is read for writing or written.
 //
 // It sends nothing and calls nothing. Safe to run again: the same input gives the same files.
 import fs from 'node:fs';
@@ -18,6 +20,53 @@ const aicArg = process.argv.indexOf('--aic');
 const AIC = aicArg > -1 ? path.resolve(process.argv[aicArg + 1]) : null;
 const SRC = path.join(ROOT, 'api/_ask/brain-band.json');
 const B = JSON.parse(fs.readFileSync(SRC, 'utf8'));
+
+// ---- what each site's console needs before the answer set loads: words, names, links and the 12 starter questions
+// The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), with his Dec 25 2026 Override 8 lines for the sub line and the talk line:
+// the box speaks as our company to a business owner. The same on all three brands. No price and no shop roleplay in any of them.
+const WORDS = { h: 'Ask Us Anything.', sub: 'This box answers questions about our company.',
+  steps: ['Type your question in the box.', 'Push Ask.', 'Read your answer live.'], mic: 'Push Talk Live to brainstorm how our shared AI brain stops missed calls and helps your business capture more work.',
+  hint: 'Type any question about our company here...', offer: 'Want this box on your website? We build it, teach it your company, and it answers your customers.',
+  btn: 'Book Your Discovery Call' };
+const SITE = {
+  ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
+  ai100x: { name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
+  aic: { name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
+};
+// the questions under the box: four at a time, twelve a brand, dealt in this order. No price, no dashboard and no "demo" in one.
+const DEAL = {
+  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar keep-number testing', 'hours software discovery prep'],
+  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-keep-number c-software', 'c-hours c-testing c-discovery c-prep'],
+  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-keep-number x-testing', 'x-hours x-software x-discovery x-prep']
+};
+// Override 8 (Dec 25 2026): nothing around an Ask box may carry a price or have the visitor play a shop's customer. The build stops on one.
+const NO_PRICE = /\$\s?\d|\b497\b|custom build|scoped on (your|a)\b/i;
+const ROLEPLAY = /\b(my (sink|toilet|furnace|pipe|drain|dog|cat|car|roof|water heater|flight|ride)\b|book me\b|pick me up|can you come (out |over )?(today|tomorrow|now)|i need a (ride|plumber|tech|tow|quote on))/i;
+for (const [k, v] of Object.entries(WORDS)) for (const t of [].concat(v)) {
+  if (NO_PRICE.test(t)) throw new Error('a price sits in the words around the box: ' + k);
+  if (ROLEPLAY.test(t)) throw new Error('shop roleplay sits in the words around the box: ' + k);
+}
+// ---- --data: write future-data.js only (the words, names, links and starter questions), from the answer set the pages load now.
+// It never touches an answer set, so it is safe after tools/living-brain-build.mjs has put the price rule on top.
+if (process.argv.includes('--data')) {
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-band/brain.json'), 'utf8'));
+  const sets = b => DEAL[b].map(r => r.split(' ').map(k => {
+    const p = D.pairs.find(x => x.b === b && x.id === 'fut-' + k); if (!p) throw new Error(b + ' has no question fut-' + k);
+    if (/\$|dashboard|demo/i.test(p.q) || ROLEPLAY.test(p.q)) throw new Error('not a starter: ' + p.q);
+    return { id: p.id, q: p.q, tags: p.tags || [] }; }));
+  const v = D.hash || crypto.createHash('sha256').update(JSON.stringify([D.pairs, D.intents, D.fallback])).digest('hex').slice(0, 12);
+  const js = brands => '/* future-data.js · made by tools/future-brain-build.mjs. Do not edit by hand. */\nwindow.futureData = ' +
+    JSON.stringify(Object.assign({ v }, Object.fromEntries(brands.map(b => [b, Object.assign({}, WORDS, SITE[b], { sets: sets(b) })])))) + ';\n';
+  const out = [[path.join(ROOT, 'assets/ask-band/future-data.js'), js(['ava', 'ai100x'])], [path.join(ROOT, 'ai100x/assets/ask-band/future-data.js'), js(['ava', 'ai100x'])]];
+  if (AIC) out.push([path.join(AIC, 'assets/ask-band/future-data.js'), js(['aic'])]);
+  for (const [file, next] of out) {
+    const had = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    console.log((had === next ? 'same     ' : WRITE ? 'written  ' : 'would write ') + path.relative(ROOT, file));
+    if (WRITE && had !== next) fs.writeFileSync(file, next);
+  }
+  console.log('future-data only · answer set ' + v);
+  process.exit(0);
+}
 
 const CUSTOM = 'Custom build · scoped on your call';
 const OFFER = '$497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup is scoped on your Discovery Call, and talk time is simply the minutes your agent spends on calls.';
@@ -110,7 +159,7 @@ const CARDS = [
     a: AIC_SOFTWARE },
   { id: 'aic-dispatch-out', b: 'aic', q: "What happens if dispatch doesn't pick up?",
     a: "AI Chauffeur captures the request and follows your company's rules for reaching the right person on your dispatch team, including Level 1, Level 2, or Level 3 Live Transfer or instant team texts. On a Level 2 · Live Transfer With a 10-Second Heads-Up, it comes back to the caller if nobody answers." },
-  { id: 'aic-vehicle-change', b: 'aic', q: 'Can you change a mini coach to a 12-passenger van?',
+  { id: 'aic-vehicle-change', b: 'aic', q: 'What if a rider wants a different vehicle?',
     a: 'AI Chauffeur records the vehicle-change request and checks your approved vehicle capacity and rate rules. Anything outside your preset rules goes straight to your dispatch team for review.' },
   { id: 'aic-mileage-rules', b: 'aic', q: 'How do you handle circular miles?',
     a: 'Your company sets the mileage rules. AI Chauffeur follows the exact rate sheet and garage-to-garage or point-to-point rules you approve — never its own guess.' }
@@ -362,23 +411,6 @@ pairs = pairs.concat(CARDS.map(c => Object.assign({ b: c.b, q: c.q, a: c.a, src:
 const json = o => JSON.stringify(o, null, 1) + '\n';
 const OUT = { v: '2026-12-23-future', n: pairs.length, note: 'Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.',
   fallback: FALLBACK, intents: INTENTS, pairs };
-// ---- what each site's console needs before the answer set loads: words, names, links and the 12 starter questions
-// The words around the box are Shane's, letter for letter (Dec 23 2026, 10:54 PM CT). The same on all three brands. No price in any of them.
-const WORDS = { h: 'Ask Us Anything.', sub: 'This is our live AI agent. It knows our company and answers you right here.',
-  steps: ['Type your question in the box.', 'Push Ask.', 'Read your answer live.'], mic: 'Want to talk instead? Push the mic.',
-  hint: 'Type any question about our company here...', offer: 'Want this box on your website? We build it, teach it your company, and it answers your customers.',
-  btn: 'Book Your Discovery Call' };
-const SITE = {
-  ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
-  ai100x: { name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
-  aic: { name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
-};
-// the questions under the box: four at a time, twelve a brand, dealt in this order. No price, no dashboard and no "demo" in one.
-const DEAL = {
-  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar keep-number testing', 'hours software discovery prep'],
-  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-keep-number c-software', 'c-hours c-testing c-discovery c-prep'],
-  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-keep-number x-testing', 'x-hours x-software x-discovery x-prep']
-};
 const setsOf = b => DEAL[b].map(r => r.split(' ').map(k => {
   const p = pairs.find(x => x.b === b && x.id === 'fut-' + k); if (!p) throw new Error(b + ' has no question fut-' + k);
   if (/\$|dashboard|demo/i.test(p.q)) throw new Error('not a starter: ' + p.q);

@@ -34,6 +34,14 @@
 .lv-code[data-r="ok"]{border-color:#16A34A}
 .lv-code:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
 .lv-codelab{display:block;margin:0;color:#46506A;font-size:15px;line-height:1.4;font-weight:600}
+/* the one-brand footer */
+.ab-foot{border-top:2px solid #071122;background:#F4F7FC;color:#3A4660;padding:24px 14px 32px;font-size:15px;line-height:1.5}
+.ab-foot p{margin:0 0 10px}
+.ab-foot .b{color:#071122;font-weight:800;font-size:18px}
+.ab-foot nav{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 10px}
+.ab-foot a{color:#071122;font-weight:600;min-height:48px;display:inline-flex;align-items:center}
+.ab-foot .fam{font-size:13px;margin:0}
+@media (min-width:768px){.ab-foot{padding:32px 28px 40px}}
 </style>
 <link rel="stylesheet" href="/future-of-ai/action-box.css?v=ab4">
 <script src="https://aivoiceagency.ai/js/tracking.js?v=20261214c" async></script>
@@ -45,7 +53,7 @@
 </header>
 <main>
 <!-- ask-band:here -->
-<!-- ask-band:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css?v=3-18c87e6ac4ee"><section class="askband future-band" id="ask-band" data-future-band data-brand="ai100x"></section><script src="/assets/ask-band/future-data.js?v=3-18c87e6ac4ee" defer></script><script src="/assets/ask-band/future-match.js?v=3-18c87e6ac4ee" defer></script><script src="/assets/ask-band/future-console.js?v=3-18c87e6ac4ee" defer></script><!-- ask-band:end -->
+<!-- ask-band:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css?v=3-f37094a104aa"><section class="askband future-band" id="ask-band" data-future-band data-brand="ai100x"></section><script src="/assets/ask-band/future-data.js?v=3-f37094a104aa" defer></script><script src="/assets/ask-band/future-match.js?v=3-f37094a104aa" defer></script><script src="/assets/ask-band/future-console.js?v=3-f37094a104aa" defer></script><!-- ask-band:end -->
 <div class="ab-app" id="ab-app" data-run="0" data-step="0">
 <div class="ab-intro" id="order-flows">
 <h2>Watch how an order runs</h2>
@@ -59,7 +67,7 @@
 <p class="ab-sub ab-hide">Then check it and say yes.</p>
 <div class="ab-ask fx">
 <label class="ab-sr" for="ab-q">Type an order to watch it build</label>
-<div class="fx-f"><textarea id="ab-q" rows="2" maxlength="300" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go" placeholder="Type an order or tap one below..."></textarea><div class="fx-g" id="fx-g" aria-hidden="true" hidden><span></span><i></i></div></div>
+<div class="fx-f"><textarea id="ab-q" rows="2" maxlength="300" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go" placeholder="Tap an example below to watch it run..."></textarea><div class="fx-g" id="fx-g" aria-hidden="true" hidden><span></span><i></i></div></div>
 <button type="button" class="ab-btn ab-go" id="ab-go" data-event="demo_run_actionbox" disabled>Run</button>
 </div>
 <p class="ab-guard"><i aria-hidden="true"></i>Card number blocker is on. Nothing you type is sent.</p>
@@ -88,6 +96,14 @@
 <p class="ab-sr" id="ab-live" role="status" aria-live="polite"></p>
 </div>
 </main>
-<script src="/future-of-ai/action-box.js?v=ab3" defer></script>
+<footer class="ab-foot" aria-label="AI100X footer">
+<p class="b">AI100X</p>
+<nav aria-label="More pages"><a href="/">Home</a><a href="/5-second-lead-callback/">5-Second Lead Callback</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/sms-policy">SMS policy</a></nav>
+<p>Built by U.S. Phone-Room Operators — 30 years in business, 25 years running high-volume phone rooms.</p>
+<p>Serving All 50 U.S. States · Live line: <a href="tel:+14142408930" data-event="tel_tap_footer">(414) 240-8930</a></p>
+<p>© 2026 AI100X</p>
+<p class="fam">Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai</p>
+</footer>
+<script src="/future-of-ai/action-box.js?v=ab4" defer></script>
 </body>
 </html>

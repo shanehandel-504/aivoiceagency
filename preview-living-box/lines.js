@@ -1,14 +1,15 @@
 /* lines.js · the moving lines for the living Ask box, by brand and by page. Preview only, Dec 24 2026.
-   Words: Duet's 8:45 AM bank with Indi's round-2 replacements folded in, plus eight helpful lines so every page has 52 or more.
-   h = how to use the box and what we do. s = selling, one or two in every ten. No price, no income promise and no clock line in any of them. */
+   Words: the 8:45 AM bank with the round-2 replacements folded in, plus eight helpful lines so every page has 52 or more.
+   h = how to use the box and what we do. s = selling, one or two in every ten. No price, no income promise and no clock line in any of them.
+   Dec 25 2026 (Override 8): every line speaks as our company to a business owner. No line has the visitor play a shop’s customer. */
 window.livingLines = (function () {
   'use strict';
   var USE = [
-    'Type anything about our company. Push Ask, and I\u2019ll answer right here.',
+    'This box answers questions about our company. Type one, then push Ask.',
     'Ask me what I do when two people call at once.',
     'Not sure where to start? Push a question below.',
     'Want to hear me on your phone? Push Call and I\u2019ll pick up.',
-    'Push to Talk and we\u2019ll talk right on this page. No dialing.',
+    'Push Talk Live to brainstorm how our shared AI brain stops missed calls and helps your business capture more work.',
     'Want to meet the team? Push Book and pick a time.',
     'Tell me what kind of company you run. I\u2019ll tell you how I\u2019d help.',
     'Ask me a hard one. Go ahead.',
@@ -41,7 +42,7 @@ window.livingLines = (function () {
         'Got 20 minutes? Let\u2019s plan your phones together. Push Book.', 'Tell us your busiest hour, and we\u2019ll build around it. Push Book.'],
       home: ['Three buttons up top: call me, talk to me here, or book a time.', 'Scroll up and play an example call. Hear what your phone can sound like.', 'Ask me about any part of this page. I\u2019ll walk you through it.',
         'Plumber? Vet? Roofer? Tell me, and I\u2019ll talk about your calls.', 'Ask me what I do when a caller wants a real person.'],
-      trade: ['This page is about how I answer the phone for a plumbing shop.', 'Slow drip? I put the visit on your calendar during the call.', 'No hot water at 2 AM? I pick up and get the address first.',
+      trade: ['This page is about how I answer the phone for a plumbing shop.', 'A caller has a slow drip? I book the visit during the call.', 'A caller has no hot water at 2 AM? I get the address first.',
         'Ask me how I tell a real emergency from a small leak.', 'Hands full? Push the mic and just talk.'],
       city: ['I can answer for your shop in this town. Ask me how.', 'Ask me how I check that an address is in your area.', 'Ask me about a busy storm day in Milwaukee.', 'Tell me your trade. I\u2019ll talk about your kind of call.', 'Ask me what your on-call person gets from me.'],
       tool: ['Got your number? Ask me what I\u2019d do about it.', 'Type your own numbers up top. Then ask me about them.', 'Ask me which calls to hand me first.', 'Ask me how I back up your phone person.', 'Not sure what to type in the calculator? Ask me.'],
@@ -57,7 +58,7 @@ window.livingLines = (function () {
       s: ['Want to book more of the rides that already call you? Push Book.', MORE, 'You run the cars. I get the phone. Push Book and we\u2019ll set it up.', 'Like how I answer here? Put me on your website too. Push Book.',
         'Want me on your phones? Let\u2019s map it in 20 minutes. Push Book.', 'Your next rider is about to call. Let\u2019s get me ready. Push Book.', 'Got 20 minutes? Let\u2019s plan your phones together. Push Book.', 'Bring your rate sheet, and we\u2019ll plan your setup with you. Push Book.'],
       home: ['Three buttons up top: call me, talk to me here, or book a time.', 'Ask me about any part of this page. I\u2019ll walk you through it.', 'Limo, charter bus or tow truck? Tell me, and I\u2019ll talk about your calls.', 'Ask me how I quote an airport run.', 'Ask me what your team gets after each call.'],
-      trade: ['This page is about how I answer the phone for a limo company.', 'Midnight airport pickup? I quote it and book it on the call.', 'Ask me how I handle extra stops.', 'Big wedding, two buses? I get the whole plan for your team.', 'On the road? Push the mic and just talk.'],
+      trade: ['This page is about how I answer the phone for a limo company.', 'A rider wants a midnight airport pickup? I quote it and book it.', 'Ask me how I handle extra stops.', 'A caller wants two buses for a wedding? I get the whole plan.', 'On the road? Push the mic and just talk.'],
       pricing: ['This page has the one price card. Ask me what any part means.', 'Talk time works like your electric meter. Ask me how.', 'Ask me what\u2019s included. I\u2019ll walk you through it.', 'Setup is one time, and you see it in writing before you start.', 'It\u2019s month to month. Ask me how that works.']
     },
     ai100x: {

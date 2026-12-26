@@ -43,11 +43,11 @@
     var root = $('#sr'); if (!root) return;
     var ROOFS = {
       phx: { sqft: '1,450 sq ft', sun: 'About 3,800 hours a year', fit: 'Whole-home battery plus a lease or PPA',
-        out: 'Your setter room hears the roof size and sun hours before the closer picks up. On a lease or PPA, the solar company that owns the system plans the Section 48E business credit with its tax advisor.' },
+        out: 'Your setter asks about the roof and the power bill before the closer picks up.' },
       mke: { sqft: '1,100 sq ft', sun: 'About 2,500 hours a year', fit: 'Whole-home battery backup plus a lease or PPA',
-        out: 'The setter leads with battery backup for winter outages. On a lease or PPA, the solar company that owns the system plans the Section 48E business credit with its tax advisor.' },
+        out: 'The setter leads with battery backup for winter outages.' },
       tpo: { sqft: '22,000 sq ft', sun: 'About 2,800 hours a year', fit: 'Commercial flat roof with a TPO surface',
-        out: 'The roof check goes to your commercial closer with a note for the building owner’s tax advisor about the Section 48E business credit.' }
+        out: 'The roof check goes to your commercial closer.' }
     };
     root.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-roof]') : null; if (!b) return;

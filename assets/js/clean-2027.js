@@ -3,7 +3,7 @@
    The three homepages load this file since the Dec 21 2026 root swap. A change here is a live change: bump ?v= on every page that loads it.
    1. "+" pills open one drawer per band.
    2. Scenario chips swap the words in the hero capsule and remember the tap.
-   3. Recorded call players: one plays at a time, real time and real length.
+   3. Recorded call players: one plays at a time, real time and real length. A play is counted only when the sound is really moving.
    4. Callback: ONE button turns into the number box and two consent boxes, then into real call status.
       One request per tap. No countdown. "Still waiting? Tap to Call Live" shows at 5.0 s unless ringing is verified.
    5. The thin border sheen runs only while its box is on screen.
@@ -268,12 +268,48 @@
       if (bar) { bar.setAttribute('aria-valuemax', String(Math.round(L))); bar.setAttribute('aria-valuenow', String(Math.round(t))); bar.setAttribute('aria-valuetext', CORE.mmss(t) + (L ? ' of ' + CORE.mmss(Math.round(L)) : '')); }
     }
     function state(on) { box.classList.toggle('on', on); btn.setAttribute('aria-label', (on ? 'Pause' : 'Play') + name.replace(/^(Play|Pause)/, '')); }
-    btn.addEventListener('click', function () {
-      if (a.paused) {
-        var p = a.play(); if (p && p.catch) p.catch(function () { state(false); });
-        if (!box._tracked) { box._tracked = 1; track(box.getAttribute('data-event') || 'audio_play'); }
-      } else a.pause();
-    });
+    // A tap is a request, not a play. The count goes out only when the sound is really moving (audio-session-2027.js).
+    // A try that fails shows "Try Play again" and "Read transcript" right under the player. A live talk holds the floor.
+    var S = window.avaSession, row = null;
+    function clearRow() { if (row) { row.remove(); row = null; } }
+    function words() {
+      var id = box.getAttribute('data-tx'), x = id ? d.getElementById(id) : null, want = name.replace(/^(Play|Pause) the /, '').replace(/ call$/i, '').toLowerCase();
+      if (!x) each(d.querySelectorAll('.tm-drawer'), function (dr) { var h = dr.querySelector('h3'); if (!x && h && dr.querySelector('.tx') && want.indexOf(h.textContent.replace(/&/g, 'and').trim().toLowerCase().split(' ')[0]) === 0) x = dr; });
+      if (!x) { var near = box.closest('.tm-drawer'); if (near && near.querySelector('.tx')) x = near; }
+      return x;
+    }
+    function tell(line, retry) {
+      clearRow(); row = el('p', 'cp-fail'); row.setAttribute('role', 'status'); row.appendChild(el('span', '', line));
+      if (retry) {
+        var again = el('button', 'cp-retry', 'Try Play again'); again.type = 'button'; again.setAttribute('data-event', 'audio_play_retry');
+        again.addEventListener('click', go); row.appendChild(again);
+        var tx = words();
+        if (tx) {
+          var read = el('button', 'cp-read', 'Read transcript'); read.type = 'button'; read.setAttribute('data-event', 'audio_read_transcript');
+          read.addEventListener('click', function () {
+            var det = tx.closest('details'); if (det) det.open = true;
+            try { tx.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } catch (e) {}
+          });
+          row.appendChild(read);
+        }
+      }
+      box.parentNode.insertBefore(row, box.nextSibling);
+    }
+    function go() {
+      clearRow();
+      var ev = box.getAttribute('data-event') || '';
+      if (!S) {   // the page did not load the session file: same honest count, kept small
+        track('audio_play_requested');
+        var p = a.play(), ok = function () { if (!a.__counted) { a.__counted = 1; track('audio_playing'); if (ev) track(ev); } };
+        if (p && p.then) p.then(ok, function () { state(false); track('audio_play_failed'); tell('That did not play.', true); }); else ok();
+        return;
+      }
+      S.play(a, { name: ev,
+        onFailed: function () { state(false); tell('That did not play.', true); },
+        onBusy: function (line) { tell(line + '.', false); } });
+    }
+    btn.addEventListener('click', function () { if (a.paused) go(); else a.pause(); });
+    window.addEventListener('ava-session:mode', function (e) { if (e.detail && e.detail.mode === 'idle' && row && !row.querySelector('button')) clearRow(); });
     a.addEventListener('play', function () { state(true); });
     a.addEventListener('pause', function () { state(false); });
     a.addEventListener('ended', function () { state(false); try { a.currentTime = 0; } catch (e) {} paint(); });
@@ -289,12 +325,12 @@
     // Swap in another of our own recordings: sound, length, title and labels move together, so the words and the call always match.
     box._load = function (rec) {
       var src = String(rec && rec.src || ''), L = Number(rec && rec.len) || 0, t = String(rec && rec.t || '').slice(0, 60), ev = String(rec && rec.e || '');
-      var list = a.querySelectorAll('source'); if (!list.length || !/^\/audio\/calls\/[a-z0-9-]+$/.test(src) || !L || !t) return;
+      var list = a.querySelectorAll('source'); if (!list.length || !/^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9-]+$/.test(src) || !L || !t) return;
       if (String(list[0].getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === src) return;   // already in the player: a second tap never restarts it
       try { a.pause(); } catch (e) {}
       each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=v5'); });
       box.setAttribute('data-len', String(L)); if (/^[a-z0-9_]{1,40}$/.test(ev)) box.setAttribute('data-event', ev);
-      known = L; swap = true; box._tracked = 0;
+      known = L; swap = true; a.__counted = 0; a.__try = null; clearRow();
       var h = box.querySelector('[data-call-t]'); if (h) h.textContent = t;
       t = t.replace(/ call$/i, ''); name = 'Play the ' + t + ' call'; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + ' call');
       a.load(); state(false); paint();

@@ -1,0 +1,199 @@
+/* living-widget-2027.css · Dec 25 2026 · v11.1 · the living icon, the Talk Live capsule and its 380ms press, the 45-second nudge,
+   the tour pill, the thinking pill with the phone plan card, and the dark "Keep Your Phone Plan" card.
+   Three identical copies, same as living-widget-2027.js: assets/css/, ai100x/assets/css/ and the aichauffeur repo assets/css/.
+   Only transform and opacity move. Zero blur, zero drop shadows (inset rings only). One brand palette per site, never crossed.
+   Measured on #090A0D: white 19.6, #C9CED8 12.3, #FFB4A8 11.1, #E8C27A 11.5, #9CC0FF 10.3. The press burst is capped at 34 percent,
+   so white words on the capsule stay at 8.1 to 1 or better under it. Bubble: #14161C on #F7F8FA 17.0. */
+:root{--lw-a:#C41C1C;--lw-hi:#FF7A5C;--lw-lo:#6E0E0E;--lw-face:#EDE9E1;--lw-face-hi:#FFFFFF;--lw-eye:#14161C;--lw-rim:#E63926;--lw-soft:#FFB4A8;--lw-vapor:196,28,28}
+[data-brand=aic]{--lw-a:#C9933B;--lw-hi:#F0D08C;--lw-lo:#6E4F16;--lw-face:#0D0C0A;--lw-face-hi:#2B2620;--lw-eye:#F0D08C;--lw-rim:#C9933B;--lw-soft:#E8C27A;--lw-vapor:201,147,59}
+[data-brand=ai100x]{--lw-a:#0052FF;--lw-hi:#7FA6FF;--lw-lo:#00227A;--lw-face:#F4F6FA;--lw-face-hi:#FFFFFF;--lw-eye:#0B1020;--lw-rim:#4D8DFF;--lw-soft:#9CC0FF;--lw-vapor:0,82,255}
+.lw-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[hidden].lw-x,.lw-x [hidden]{display:none!important}
+
+/* ---------- the living icon ---------- */
+.lw-icon{position:relative;display:inline-block;width:52px;height:56px;flex:none;line-height:0;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.lw-icon.is-s{width:36px;height:39px}
+.lw-icon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lw-icon .lw-sh{transform-box:fill-box;transform-origin:center;opacity:.34}
+.lw-icon .lw-bd{transform-box:view-box;transform-origin:50% 92%;will-change:transform}
+.lw-icon .lw-eyes{transform-box:fill-box;transform-origin:center;transition:transform .28s cubic-bezier(.3,.7,.3,1);transform:translate(var(--gx,0),var(--gy,0))}
+.lw-icon .lw-e{transform-box:fill-box;transform-origin:center}
+.lw-icon .lw-wv{opacity:0;transition:opacity .2s}
+.lw-icon .lw-wv rect{transform-box:fill-box;transform-origin:center;transform:scaleY(.3)}
+.lw-icon .lw-mo{transform-box:fill-box;transform-origin:center;transition:opacity .2s,transform .09s}
+.lw-icon[data-pose=bounce] .lw-bd{animation:lw-bounce .62s cubic-bezier(.3,.6,.4,1) 1}
+.lw-icon[data-pose=bounce] .lw-sh{animation:lw-shade .62s cubic-bezier(.3,.6,.4,1) 1}
+.lw-icon[data-pose=tilt] .lw-bd{animation:lw-tilt 1.1s cubic-bezier(.4,0,.3,1) 1}
+.lw-icon[data-pose=breath] .lw-bd{animation:lw-breath 1.5s ease-in-out 1}
+.lw-icon[data-pose=blink] .lw-e{animation:lw-blink .2s ease-in-out 1}
+.lw-icon[data-pose=blink] .lw-e + .lw-e{animation-duration:.26s;animation-delay:.05s}
+.lw-icon[data-pose=pucker] .lw-bd{transform:rotate(3deg);transition:transform .09s ease-out}
+.lw-icon[data-pose=pucker] .lw-mo{transform:scale(.55)}
+.lw-icon[data-live=true] .lw-wv{opacity:1}
+.lw-icon[data-live=true] .lw-mo{opacity:0}
+.lw-icon[data-voice=true] .lw-wv rect{animation:lw-wave .52s ease-in-out infinite alternate}
+.lw-icon[data-voice=true] .lw-wv rect:nth-child(2){animation-duration:.41s;animation-delay:-.2s}
+.lw-icon[data-voice=true] .lw-wv rect:nth-child(3){animation-duration:.63s;animation-delay:-.1s}
+.lw-icon[data-voice=true] .lw-wv rect:nth-child(4){animation-duration:.47s;animation-delay:-.3s}
+@keyframes lw-bounce{0%{transform:none}38%{transform:translateY(-7px) scale(.98,1.03)}74%{transform:translateY(0) scale(1.05,.94)}100%{transform:none}}
+@keyframes lw-shade{0%,100%{transform:none;opacity:.34}38%{transform:scale(.78);opacity:.2}74%{transform:scale(1.06);opacity:.38}}
+@keyframes lw-tilt{0%,100%{transform:none}28%,70%{transform:rotate(4deg)}}
+@keyframes lw-breath{0%,100%{transform:none}45%{transform:scale(1.04,.96)}75%{transform:scale(.985,1.02)}}
+@keyframes lw-blink{0%,100%{transform:none}50%{transform:scaleY(.08)}}
+@keyframes lw-wave{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+
+/* ---------- the seat: the icon perched on the capsule ---------- */
+.tt .lw-seat{position:relative;display:grid;gap:8px;min-width:0;margin-top:38px}
+.tt .lw-perch{position:absolute;left:18px;top:-47px;z-index:3;display:flex;align-items:flex-end;gap:6px}
+.lw-me{display:block;margin:0;padding:0;border:0;background:none;border-radius:16px;cursor:pointer;line-height:0;min-width:52px;min-height:56px}
+.lw-me:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.lw-menu{position:absolute;left:0;top:calc(100% + 10px);z-index:6;display:grid;gap:6px;width:max-content;max-width:min(280px,calc(100vw - 48px));margin:0;padding:8px;border:2px solid #14161C;border-radius:16px;background:#F7F8FA;color:#14161C}
+.lw-sw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;margin:0;padding:6px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
+.lw-sw:focus-visible{outline:3px solid #1D4ED8;outline-offset:1px}
+.lw-sw i{flex:none;position:relative;width:40px;height:24px;border-radius:999px;border:2px solid #14161C;background:#FFFFFF}
+.lw-sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#14161C;transition:transform .15s}
+.lw-sw[aria-checked=true] i{background:#14161C}
+.lw-sw[aria-checked=true] i::after{background:#FFFFFF;transform:translateX(16px)}
+
+/* ---------- the machined Talk Live capsule and its press ---------- */
+.tt .tt-b.lw-cap{min-height:64px;overflow:hidden;background:#090A0D;color:#FFFFFF;border-color:var(--lw-rim);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 4px #090A0D,inset 0 0 0 5px rgba(255,255,255,.1);isolation:isolate}
+.tt .tt-b.lw-cap > *{position:relative;z-index:1}
+.tt .tt-b.lw-cap small{color:#C9CED8}
+.tt .tt-b.lw-cap:active{transform:none}
+.tt .tt-b.lw-cap .lw-burst{position:absolute;z-index:0;left:var(--bx,50%);top:var(--by,50%);width:var(--bd,600px);height:var(--bd,600px);margin:calc(var(--bd,600px) / -2) 0 0 calc(var(--bd,600px) / -2);border-radius:50%;pointer-events:none;opacity:0;transform:scale(0);
+  background:radial-gradient(circle,rgba(0,240,255,.34) 0,rgba(41,121,255,.32) 30%,rgba(124,77,255,.3) 55%,rgba(0,230,118,.26) 76%,rgba(0,230,118,0) 80%)}
+.tt .tt-b.lw-cap.is-burst{animation:lw-press .38s linear 1}
+.tt .tt-b.lw-cap.is-burst .lw-burst{animation:lw-burst .38s linear 1}
+.tt .tt-b.lw-cap.is-ready{animation:lw-ready .38s ease-out 1}
+/* 0 to 65ms: 3px down. 65 to 180ms: the light runs out from the finger. 180 to 380ms: it settles. */
+@keyframes lw-press{0%{transform:none}17.1%,47.4%{transform:translateY(3px) scale(.988)}100%{transform:none}}
+@keyframes lw-burst{0%,17.1%{opacity:0;transform:scale(0)}18%{opacity:1;transform:scale(.04)}47.4%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lw-ready{0%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 4px #090A0D,inset 0 0 0 5px rgba(255,255,255,.1)}40%{box-shadow:inset 0 0 0 3px var(--lw-soft),inset 0 0 0 4px #090A0D,inset 0 0 0 5px rgba(255,255,255,.1)}100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 4px #090A0D,inset 0 0 0 5px rgba(255,255,255,.1)}}
+
+/* ---------- the 45-second nudge ---------- */
+.lw-vap{position:absolute;left:40px;top:-2px;width:30px;height:30px;pointer-events:none}
+.lw-vap i{position:absolute;bottom:0;border-radius:50%;background:rgba(var(--lw-vapor),.42);opacity:0}
+.lw-vap i:nth-child(1){left:0;width:7px;height:7px}
+.lw-vap i:nth-child(2){left:9px;width:10px;height:10px}
+.lw-vap i:nth-child(3){left:20px;width:13px;height:13px}
+.lw-vap.is-on i{animation:lw-rise .11s ease-out 1 both}
+.lw-vap.is-on i:nth-child(2){animation-delay:.035s}
+.lw-vap.is-on i:nth-child(3){animation-delay:.07s}
+@keyframes lw-rise{from{opacity:0;transform:translateY(6px) scale(.5)}to{opacity:1;transform:translateY(-10px) scale(1)}}
+.lw-nudge{position:absolute;left:-18px;bottom:calc(100% + 14px);z-index:7;box-sizing:border-box;width:min(340px,calc(100vw - 72px));margin:0;padding:14px 52px 14px 16px;border:2px solid #14161C;border-radius:18px 18px 18px 6px;background:#F7F8FA;color:#14161C;text-align:left;line-height:1.35;
+  transform-origin:12% 100%;animation:lw-pop .18s cubic-bezier(.2,.8,.3,1) 1 both}
+@keyframes lw-pop{from{opacity:0;transform:scale(.86) translateY(6px)}to{opacity:1;transform:none}}
+.lw-nudge p{margin:0 0 10px;padding:0;max-width:none;font-size:17px;font-weight:700;line-height:1.3;color:#14161C;text-wrap:pretty}
+.lw-nudge .lw-nr{display:flex;flex-wrap:wrap;gap:8px}
+.lw-nb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;margin:0;padding:6px 16px;border:2px solid #14161C;border-radius:999px;background:#FFFFFF;color:#14161C;font:inherit;font-size:16px;font-weight:700;line-height:1.15;cursor:pointer}
+.lw-nb small{font-size:12px;font-weight:600;color:#4A5262}
+.lw-nb.is-go{background:#090A0D;color:#FFFFFF}
+.lw-nb.is-go small{color:#C9CED8}
+.lw-nb:focus-visible,.lw-nx:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+.lw-nx{position:absolute;right:2px;top:2px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#14161C;font:inherit;font-size:24px;line-height:1;cursor:pointer}
+.lw-nudge .lw-nt{margin:8px 0 0;font-size:13px;font-weight:500;color:#4A5262}
+
+/* ---------- the tour pill, above the box you type in ---------- */
+.lw-tour{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;margin:0 0 8px;padding:0}
+.lw-tb{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:6px 16px 6px 12px;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lw-tb svg{flex:none;width:18px;height:18px;fill:currentColor}
+.lw-tb:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.lw-tb.is-fill{background:#090A0D;color:#FFFFFF;border-color:#090A0D}
+.lw-ts{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:4px 14px;border-radius:999px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.2}
+.lw-ts:empty{display:none}
+.lw-ts.is-ready{animation:lw-ring .38s ease-out 1}
+.lw-tg{flex-basis:100%;margin:0;padding:0;max-width:none;font-size:13px;line-height:1.35;font-weight:500;opacity:.82}
+.lw-tg:empty{display:none}
+.lw-tx{flex-basis:100%;margin:0;padding:10px 12px;max-width:none;border-left:3px solid currentColor;font-size:15px;line-height:1.45}
+.lw-hi{outline:3px solid var(--lw-rim);outline-offset:3px;border-radius:14px}
+.lw-hi-once{animation:lw-ring .38s ease-out 1}
+@keyframes lw-ring{0%{outline:0 solid var(--lw-rim);outline-offset:0}45%{outline:4px solid var(--lw-rim);outline-offset:4px}100%{outline:0 solid transparent;outline-offset:8px}}
+
+/* ---------- the explainer slot in the offer band ---------- */
+.lw-flag{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;max-width:520px;margin:14px auto 4px;padding:10px 14px 10px 10px;border:2px solid currentColor;border-radius:18px;text-align:left}
+.lw-fb{flex:none;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border:2px solid currentColor;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.lw-fb svg{width:18px;height:18px;fill:currentColor}
+.lw-fb .i-pa,.lw-fb[aria-pressed=true] .i-pl{display:none}
+.lw-fb[aria-pressed=true] .i-pa{display:block}
+.lw-fb:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.lw-ft{min-width:0;display:grid;gap:2px}
+.lw-ft b{font-size:16px;line-height:1.2;font-weight:700}
+.lw-ft span{font-size:13px;line-height:1.35;font-weight:500;opacity:.85}
+.lw-ft .lw-tb{justify-self:start;min-height:44px;margin-top:4px;font-size:15px}
+.lw-fx{grid-column:1 / -1;margin:6px 0 0;max-width:none;font-size:15px;line-height:1.45}
+
+/* ---------- the dock: thinking pill, the avatar slot, the plan card ---------- */
+.lw-dock{box-sizing:border-box;display:grid;gap:12px;width:100%;min-width:0;margin:14px 0 0;padding:14px;border:2px solid #090A0D;border-radius:20px;background:#090A0D;color:#FFFFFF;text-align:left}
+.lw-dh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+.lw-think{display:grid;gap:6px;min-width:0;margin:0;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px}
+.lw-think b{display:block;overflow:hidden;font-size:15px;font-weight:700;line-height:1.25;color:#FFFFFF;text-overflow:ellipsis;white-space:nowrap}
+.lw-think ol{display:flex;gap:5px;margin:0;padding:0;list-style:none}
+.lw-think li{width:100%;max-width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+.lw-think li.is-done{background:var(--lw-soft)}
+#ava-stage2-avatar-dock{box-sizing:border-box;width:72px;height:72px;border:1px dashed rgba(255,255,255,.26);border-radius:16px;overflow:hidden;contain:strict}
+.lw-plan{display:grid;gap:10px;min-width:0;margin:0;padding:14px;border:1px solid rgba(255,255,255,.28);border-radius:16px}
+.lw-plan h3{margin:0;padding:0;font-size:19px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#FFFFFF}
+.lw-plan .lw-pn{margin:0;padding:0;max-width:none;font-size:14px;line-height:1.4;color:#C9CED8}
+.lw-plan dl{display:grid;gap:10px;margin:0;padding:0}
+.lw-plan dt{margin:0;font-size:13px;font-weight:700;line-height:1.3;color:var(--lw-soft)}
+.lw-plan dd{margin:2px 0 0;padding:0;font-size:16px;line-height:1.4;color:#FFFFFF;overflow-wrap:anywhere}
+.lw-plan select{box-sizing:border-box;width:100%;min-height:48px;margin:4px 0 0;padding:8px 12px;border:2px solid #FFFFFF;border-radius:14px;background:#090A0D;color:#FFFFFF;font:inherit;font-size:16px}
+.lw-pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lw-pb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;margin:0;padding:8px 12px;border:2px solid #FFFFFF;border-radius:999px;background:transparent;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.lw-pb.is-wide{grid-column:1 / -1}
+.lw-pb.is-go{background:#FFFFFF;color:#090A0D}
+.lw-pb[disabled]{opacity:.45;cursor:default}
+.lw-pb:focus-visible,.lw-plan select:focus-visible{outline:3px solid var(--lw-soft);outline-offset:2px}
+
+/* ---------- Keep Your Phone Plan: the dark one-thumb card ---------- */
+.lw-sheet{box-sizing:border-box;width:min(100vw,460px);max-width:100vw;max-height:min(92dvh,860px);margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:#090A0D;color:#FFFFFF;overflow:auto;overscroll-behavior:contain;text-align:left}
+.lw-sheet::backdrop{background:rgba(6,8,12,.78)}
+.lw-sheet:not([open]):not(.is-page){display:none}
+.lw-sheet.is-page{display:block;position:static;width:100%;max-width:460px;max-height:none;margin:0 auto;border-radius:24px;border:1px solid rgba(255,255,255,.2)}
+@media (min-width:720px){.lw-sheet{margin:auto;border-radius:24px}}
+.lw-sin{display:grid;gap:14px;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.lw-sh1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.lw-sheet h2{margin:0;padding:0;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#FFFFFF}
+.lw-sheet h3{margin:0;padding:0;font-size:15px;line-height:1.3;font-weight:700;color:var(--lw-soft)}
+.lw-sx{width:44px;height:44px;margin:0;padding:0;border:1px solid rgba(255,255,255,.34);border-radius:50%;background:none;color:#FFFFFF;font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.lw-sheet ol.lw-sum{display:grid;gap:8px;margin:0;padding:12px 14px;border:1px solid rgba(255,255,255,.26);border-radius:16px;list-style:none}
+.lw-sheet ol.lw-sum li{font-size:15px;line-height:1.4;color:#FFFFFF;overflow-wrap:anywhere}
+.lw-sheet ol.lw-sum b{display:block;font-size:13px;color:var(--lw-soft)}
+.lw-sheet p{margin:0;padding:0;max-width:none;font-size:14px;line-height:1.45;color:#C9CED8}
+.lw-f{display:grid;gap:6px}
+.lw-f label{font-size:14px;font-weight:700;line-height:1.3;color:#FFFFFF}
+.lw-f input{box-sizing:border-box;width:100%;min-height:52px;margin:0;padding:10px 14px;border:2px solid #C9CED8;border-radius:14px;background:#090A0D;color:#FFFFFF;font:inherit;font-size:17px}
+.lw-f input:focus-visible{outline:3px solid var(--lw-soft);outline-offset:2px;border-color:#FFFFFF}
+.lw-f .lw-err{font-size:14px;font-weight:700;color:#FFB4A8}
+.lw-f .lw-err:empty{display:none}
+.lw-ck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin:0;padding:12px;border:1px solid rgba(255,255,255,.26);border-radius:16px;cursor:pointer}
+.lw-ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #FFFFFF;border-radius:8px;background:#090A0D;cursor:pointer}
+.lw-ck input:checked{background:#FFFFFF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23090A0D' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.lw-ck input:focus-visible{outline:3px solid var(--lw-soft);outline-offset:2px}
+.lw-ck span{font-size:15px;line-height:1.45;color:#FFFFFF}
+.lw-ck b{display:block;margin:0 0 2px;font-size:15px;color:var(--lw-soft)}
+.lw-lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0}
+.lw-lg a{display:inline-flex;align-items:center;min-height:44px;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lw-sa{display:grid;gap:8px}
+.lw-sheet .lw-pb{width:100%}
+.lw-msg{font-size:15px;font-weight:700;color:#FFFFFF}
+.lw-msg:empty{display:none}
+.lw-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.lw-page{min-height:100dvh;margin:0;padding:20px 12px 40px;background:#050608;color:#FFFFFF;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+
+/* phones: the step name may take two lines, and the pill keeps that height so the card under it never jumps */
+@media (max-width:520px){
+  .lw-think{border-radius:22px}
+  .lw-think b{display:flex;align-items:center;min-height:2.5em;overflow:visible;white-space:normal;text-wrap:balance}
+}
+@media (max-width:380px){
+  .lw-pa{grid-template-columns:minmax(0,1fr)}
+  .lw-dh{grid-template-columns:auto minmax(0,1fr)}
+  #ava-stage2-avatar-dock{grid-column:1 / -1;justify-self:end;width:56px;height:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lw-icon *,.lw-icon{animation:none!important;transition:none!important}
+  .tt .tt-b.lw-cap.is-burst,.tt .tt-b.lw-cap.is-burst .lw-burst,.tt .tt-b.lw-cap.is-ready,.lw-nudge,.lw-vap i,.lw-ts.is-ready,.lw-hi-once{animation:none!important}
+}
+.lw-still .lw-icon *,.lw-still .lw-icon{animation:none!important;transition:none!important}

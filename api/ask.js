@@ -30,6 +30,7 @@ const BRAIN = require('./_ask/brain.js');
 const GROUNDED = require('./_ask/grounded.js');
 const CHAT = require('./_ask/chat.js');
 const PROVIDER = require('./_ask/provider.js');   // a second engine behind ASK_PROVIDER. OFF unless its switch, model and key are all set.
+const BUDDY = require('./_ask/claude.js');   // the live brainstorm buddy. OFF unless ASK_PROVIDER=claude and its key are set; quiet when the engine above is fully set up.
 const LOG = require('./_ask/log.js');
 const CONT = require('./_ask/continuity.js');
 const MATCH = require('../assets/ask-band/future-match.js');   // the price rule lives there once, for the page and for this service
@@ -199,6 +200,14 @@ async function handler(req, res) {
     }
   }
   if (band ? sure : (m.pair && m.score >= GOOD)) return done(brainReply(m.pair));
+
+  // 3b. The live brainstorm buddy (_ask/claude.js; OFF unless ASK_PROVIDER=claude and its key are set). Only a typed question with
+  //     no stored answer gets here. Over its day cap, slow, failing or filtered, it returns nothing and the steps below answer as before.
+  if (BUDDY.available() && !PROVIDER.available()) {
+    const c = await BUDDY.ask(q, brand, before, req, { ms: 11000 - (Date.now() - began) });   // the page waits 12 seconds in all
+    const reply = c && said(c.reply);
+    if (reply) return done({ ok: true, mode: 'chat', reply, cid: c.cid });
+  }
 
   // 4. Brain 2: a live answer grounded on Google Search, only with both switches on and under the cap
   const g = await GROUNDED.ask(q, NAMES[brand], brain.facts(brand), ip);

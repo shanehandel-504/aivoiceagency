@@ -5,17 +5,20 @@
    2. While it connects the button reads "Tap to cancel". A cancel lets go of the microphone on the spot.
    3. A second tap inside 0.6 seconds is a double tap and does nothing.
    4. Mic off, no mic or a missed connection shows one line under the buttons. No pop-up covers the page.
-   5. Live: a "Live · Speak now" pill with three moving bars, and its own End Call button.
+   5. Live: a "Live · Listening" pill with three moving bars, and its own End Call button.
    On a phone the first button is a plain tel: link. On a computer it opens the number and a code to scan.
    Sound: the tap itself unlocks audio (iPhone rule), before anything waits. No keys or private numbers live here.
-   The codes come from tools/tap-talk-qr.py. Run it with --check after a number changes. */
+   The codes come from tools/tap-talk-qr.py. Run it with --check after a number changes.
+   Dec 25 2026 (v11.1): every Talk button asks audio-session-2027.js for the floor inside the tap. That pauses any recording on the
+   spot, and a second Talk button on the page starts nothing while a talk is on. The words follow the real steps:
+   "Allow your mic", then "Connecting…", then "Live · Listening". A tel: link never touches the microphone. */
 (function () {
   'use strict';
   if (window.callKit) return; window.__tt27 = 1;
   var d = document, host = location.hostname, ua = navigator.userAgent || '';
   var ORIGIN = /(^|\.)aivoiceagency\.ai$/.test(host) || host === 'localhost' || host === '127.0.0.1' ? '' : 'https://aivoiceagency.ai';
   var API = ORIGIN + '/api/create-web-call', SDK = ORIGIN + '/assets/js/vendor/voice-web-3.0.2.js';
-  var CAP_MS = 5 * 60 * 1000, HEAR_MS = 5000, DOUBLE_MS = 600, REST_MS = 900;
+  var CAP_MS = 12 * 60 * 1000, HEAR_MS = 5000, DOUBLE_MS = 600, REST_MS = 900;
   var MIC = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
   var SILENT = 'data:audio/wav;base64,UklGRqQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
   var MIC_OFF = 'Your mic is off in this browser. Call us here';
@@ -29,6 +32,8 @@
   var T = window.__pwc = { state: 'idle', events: [], errors: [], posts: 0, last: null, out: { routed: false, peak: 0, playing: false } };
   var sdk = null, client = null, act = null, run = 0, cut = 0, hearT = 0, routeT = 0, pressAt = 0, endAt = 0;
   var probe = null, net = null, AC = null, OUT = null, AN = null, anSrc = null, anStream = null, peakT = 0;
+  var S = window.avaSession || null, ME = { who: 'tap-talk' };   /* the page's one sound and microphone owner, when it is loaded */
+  function floor(m) { if (S) S.set(ME, m); }
 
   function track(n) { try { if (window.gtag) window.gtag('event', n, { page: location.pathname }); if (window.va) window.va('event', { name: n }); } catch (e) {} }
   /* a visitor who came from an ad may see a tracking line on aichauffeur.ai: its code sits in that site's ads file */
@@ -141,18 +146,18 @@
     if (net) { try { net.abort(); } catch (e) {} net = null; }
     var c = client; client = null;
     if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
-    stopAudio(); act = null; T.state = 'idle'; endAt = Date.now();
+    stopAudio(); act = null; T.state = 'idle'; endAt = Date.now(); floor('idle');
     if (k) { k.idle(); k.say(msg || ''); }
   }
   function live(k) {
     if (T.state === 'live') return;
-    T.state = 'live'; log('live'); k.live(); track('talk_live_connected');
+    T.state = 'live'; log('live'); k.live(); track('talk_live_connected'); floor('live');
     try { window.dispatchEvent(new CustomEvent('talk-live:connected')); } catch (e) {}   /* aichauffeur.ai counts it as its one call tap a page */
     chime(); route();
     var n = 0; clearInterval(routeT);
     routeT = setInterval(function () { route(); if (++n >= 16) { clearInterval(routeT); routeT = 0; } }, 400);
     clearTimeout(hearT); hearT = setTimeout(function () { check(k); }, HEAR_MS);
-    cut = setTimeout(function () { reset(k, 'That was 5 minutes. Tap to talk again.'); }, CAP_MS);
+    cut = setTimeout(function () { reset(k, 'That was 12 minutes. Continue by typing.'); }, CAP_MS);
   }
   function check(k) {
     if (T.state !== 'live' || act !== k) return;
@@ -163,7 +168,7 @@
   async function start(k) {
     var mine = ++run;
     act = k; T.state = 'connecting'; T.out.peak = 0; pressAt = Date.now(); log('press');
-    k.connecting('Say yes to your mic, then talk');
+    k.connecting('Allow your mic');
     var lib = loadSdk(); quiet(lib);                       /* a file from our own site: no call, no cost */
     /* 1. the microphone, and nothing else, until the visitor taps Allow */
     var got;
@@ -173,7 +178,7 @@
     probe = got; log('mic on');
     /* 2. only now ask for a call */
     try {
-      k.connecting('Connecting you now');
+      floor('connecting'); k.connecting('Connecting\u2026');
       net = typeof AbortController === 'function' ? new AbortController() : null;
       T.posts++; log('post');
       var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
@@ -182,6 +187,7 @@
       if (mine !== run) return;
       net = null; T.last = { status: r.status, ok: !!j.ok };
       if (!r.ok || !j.access_token) throw new Error(r.status === 429 ? 'limit' : 'start ' + r.status);
+      if (S) S.call(ME, j.call_id);
       var mod = await within(lib, 15000);
       if (mine !== run) return;
       letGoMic();                                          /* the call opens the mic itself */
@@ -189,8 +195,8 @@
       c.on('call_started', function () { if (mine === run) live(k); });
       c.on('call_ready', function () { if (mine === run) route(); });
       c.on('call_ended', function () { if (mine === run) reset(k, 'Call ended. Tap to talk again.'); });
-      c.on('agent_start_talking', function () { if (mine === run) { route(); k.pill.classList.add('is-talk'); } });
-      c.on('agent_stop_talking', function () { k.pill.classList.remove('is-talk'); });
+      c.on('agent_start_talking', function () { if (mine === run) { route(); k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
+      c.on('agent_stop_talking', function () { k.pill.classList.remove('is-talk'); if (mine === run && S) S.voice(ME, false); });
       c.on('error', function (e) { err(e); if (mine === run) { reset(k); k.banner(NO_LINE); } });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine !== run) { try { c.stopCall(); } catch (e) {} return; }
@@ -243,7 +249,7 @@
 
     var T1 = talk.querySelector('[data-pwc-text]') || talk, T2 = talk.querySelector('[data-pwc-sub]'), W1 = T1.textContent, W2 = T2 ? T2.textContent : '';
     var row = el('div', 'tt-live', null, { hidden: '' }), pill = el('p', 'tt-pill', null, { role: 'status' });
-    pill.appendChild(bars()); pill.appendChild(el('span', '', 'Live \u00b7 Speak now'));
+    pill.appendChild(bars()); pill.appendChild(el('span', '', 'Live \u00b7 Listening'));
     var end = el('button', 'tt-b tt-end', 'End Call', { type: 'button', 'data-event': 'talk_live_end' });
     row.appendChild(pill); row.appendChild(end);
     talk.parentNode.insertBefore(row, talk.nextSibling);
@@ -275,6 +281,7 @@
       if (T.state === 'idle') {
         if (now - endAt < REST_MS) return;                 /* the second half of a double tap on End Call or cancel */
         if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { k.banner(MIC_OFF); return; }
+        if (S && !S.claim(ME)) { k.say('You are already on a call on this page.'); return; }   /* the Ask box mic holds the floor */
         unlock(); start(k); return;
       }
       if (act !== k) { k.say('You are already on a call on this page.'); return; }

@@ -21,7 +21,7 @@
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
   function calm() { return !!mq.matches; }
   var touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
-  var KEEP = 3, MAXQ = 600, CALL_MS = 180000, SLOW_MS = 4000, STUCK_MS = 12000;
+  var KEEP = 3, MAXQ = 600, CALL_MS = 720000, SLOW_MS = 4000, STUCK_MS = 12000;
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' }[brand];
   /* the last look at a reply from the live agent: a sentence that brings up a price nobody asked about does not show */
   var PRICEY = /\$\s?497|\$\s?250|custom build|scoped on (your|a)\b[^.]{0,20}\bcall|one-time setup|free basic dashboard/i;
@@ -73,11 +73,11 @@
   var btns = [0, 1, 2, 3].map(function () { var b = btn('fc-q', null, 'ask_card_future'); b.appendChild(el('span')); b.appendChild(el('i', '', '\u2192', { 'aria-hidden': 'true' })); grid.appendChild(b); return b; });
   box.appendChild(grid);
   var more = btn('fc-btn', 'Next 4 Questions', 'ask_next4'), planBtn = btn('fc-btn lv-give', 'Make My Phone Plan', 'plan_open', { 'aria-expanded': 'false', 'aria-controls': 'lv-gift' }), greetBtn = btn('fc-btn lv-give', 'Hear Your Greeting', 'greet_open', { 'aria-expanded': 'false', 'aria-controls': 'lv-gift' });
-  box.appendChild(el('div', 'fc-ctl', null, {}, more, planBtn, greetBtn));
+  box.appendChild(el('div', 'fc-ctl', null, {}, more, planBtn));   /* Dec 25 2026: the greeting gift is off the page (0 shop roleplay) */
   var gift = el('section', 'lv-gift', null, { id: 'lv-gift', hidden: '', 'aria-label': 'Something to keep' }); box.appendChild(gift);
   /* the same three doors as the top of the page, close enough to point at */
   var callA = el('a', 'lv-act', null, { href: CFG.tel, 'data-event': 'tel_tap_future' }); callA.appendChild(el('span', '', 'Call ' + CFG.num));
-  var ptt = btn('lv-act', null, 'talk_live_future_btn', { 'aria-pressed': 'false', hidden: '' }), pttWord = el('span', '', 'Push to Talk Right Here'); ptt.appendChild(pttWord);
+  var ptt = btn('lv-act', null, 'talk_live_future_btn', { 'aria-pressed': 'false', hidden: '' }), TALK_WORD = band.getAttribute('data-talk-word') || 'Push to Talk Right Here', pttWord = el('span', '', TALK_WORD); ptt.appendChild(pttWord);
   var bookA = el('a', 'lv-act lv-book', null, { href: CFG.book, 'data-event': 'book_click_future' }); bookA.appendChild(el('span', '', CFG.btn));
   box.appendChild(el('div', 'lv-acts', null, {}, callA, ptt, bookA));
   wrap.appendChild(box);
@@ -163,7 +163,8 @@
     var t = el('div', 'fc-turn', null, {}, el('p', 'fc-aq', q), el('p', 'fc-aa is-wait', '', { 'aria-hidden': 'true' }));
     t.lastChild.appendChild(el('i')); t.lastChild.appendChild(el('i')); t.lastChild.appendChild(el('i'));
     log.appendChild(t); turns.push(t); while (turns.length > KEEP) turns.shift().remove();
-    settle(t); return t;
+    settle(t); try { band.dispatchEvent(new CustomEvent('askband:sent', { bubbles: true, detail: { q: q } })); } catch (e) {}
+    return t;
   }
   function sources(j) {                                                /* a live web answer shows where it came from */
     var list = j && j.mode === 'grounded' && Array.isArray(j.sources) ? j.sources.filter(function (s) { return s && /^https:\/\//.test(s.url); }).slice(0, 4) : [];
@@ -183,6 +184,7 @@
     if (micState() === 'live') setTimeout(function () { if (micState() === 'live' && !busy) state('listen'); }, 2400);
     heardLine.textContent = (how === 'stuck' ? '' : 'Here you go. ') + a;
     settle(t);
+    try { band.dispatchEvent(new CustomEvent('askband:answered', { bubbles: true, detail: { q: q, how: how || '', n: answered + 1 } })); } catch (e) {}
     if (how === 'stuck') { if (!input.value) { input.value = q; preset = q; grow(); } return; }        /* the question stays ready to ask again */
     if (how === 'limit') return;
     /* back to the server go the visitor's own words, plus a stored answer's id or the server's own signed reply. Never a claim of ours it cannot check. */
@@ -449,14 +451,17 @@
   var API = ORIGIN + '/api/create-web-call', SDK = ORIGIN + '/assets/js/vendor/voice-web-3.0.2.js';
   var SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
   var V = window.__askMic = { state: 'idle', posts: 0, log: [] };
+  /* Dec 25 2026: one owner for sound and the mic on a page (audio-session-2027.js). This box asks it for the floor inside the tap. */
+  var S = window.avaSession || null, ME = { who: 'ask-box' };
   var sdk = null, client = null, probe = null, net = null, run = 0, pressAt = 0, endAt = 0, cut = 0, routeT = 0, hearT = 0, AC = null, OUT = null;
   function quiet(p) { try { if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   function within(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
   function lib() { if (!sdk) { sdk = import(SDK); sdk.catch(function () { sdk = null; }); } return sdk; }
   function show(s) {
     V.state = s; V.log.push(s); box.setAttribute('data-voice', s);
+    if (S && s !== 'connecting') S.set(ME, s);                       /* "connecting" is told after the mic says yes */
     if (s === 'live') state('listen'); else if (s === 'idle' && box.getAttribute('data-state') === 'listen') state('idle');
-    pttWord.textContent = s === 'live' ? 'End Call' : s === 'connecting' ? 'Tap to cancel' : 'Push to Talk Right Here'; ptt.setAttribute('aria-pressed', s === 'live' ? 'true' : 'false');
+    pttWord.textContent = s === 'live' ? 'End Call' : s === 'connecting' ? 'Tap to cancel' : TALK_WORD; ptt.setAttribute('aria-pressed', s === 'live' ? 'true' : 'false');
     mic.setAttribute('aria-pressed', s === 'live' ? 'true' : 'false');
     mic.setAttribute('aria-label', s === 'live' ? 'End the live call' : s === 'connecting' ? 'Cancel' : 'Talk live using your microphone');
     if (s === 'connecting') mic.setAttribute('aria-busy', 'true'); else mic.removeAttribute('aria-busy');
@@ -505,25 +510,25 @@
   }
   function onAir() {
     if (V.state === 'live') return;
-    show('live'); say('Live \u00b7 Speak now'); route();
+    show('live'); say('Live \u00b7 Listening'); route();
     var n = 0; clearInterval(routeT); routeT = setInterval(function () { route(); if (++n >= 16) clearInterval(routeT); }, 400);
     hearT = setTimeout(function () {
       if (V.state !== 'live' || (route() && OUT && !OUT.paused)) return;
       say(''); var b = el('button', 'fc-un', 'No sound? Tap here', { type: 'button', 'data-event': 'webcall_unmute' });
-      b.addEventListener('click', function () { if (AC) quiet(AC.resume()); if (client && client.startAudioPlayback) quiet(client.startAudioPlayback()); if (OUT) quiet(OUT.play()); route(); say('Live \u00b7 Speak now'); });
+      b.addEventListener('click', function () { if (AC) quiet(AC.resume()); if (client && client.startAudioPlayback) quiet(client.startAudioPlayback()); if (OUT) quiet(OUT.play()); route(); say('Live \u00b7 Listening'); });
       note.appendChild(b);
     }, 5000);
-    cut = setTimeout(function () { hangUp('That was 3 minutes.'); }, CALL_MS);
+    cut = setTimeout(function () { hangUp('That was 12 minutes. Continue by typing.'); }, CALL_MS);
   }
   async function start(door) {
     var mine = ++run, got;
-    pressAt = Date.now(); show('connecting'); say(pick(door));
+    pressAt = Date.now(); show('connecting'); say('Allow your mic');
     quiet(lib());                                                   /* a file from our own site: no call, no cost */
     /* 1. the microphone, and nothing else, until the visitor taps Allow */
     try { got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) { if (mine === run) hangUp('Mic is off. Call ', true); return; }
     if (mine !== run) { got.getTracks().forEach(function (t) { t.stop(); }); return; }
-    probe = got; say('Connecting you now');
+    probe = got; if (S) S.set(ME, 'connecting'); say('Connecting\u2026');
     /* 2. only now ask for a call */
     try {
       net = typeof AbortController === 'function' ? new AbortController() : null; V.posts++;
@@ -532,12 +537,14 @@
       var j = await r.json().catch(function () { return {}; });
       if (mine !== run) return;
       net = null; if (!r.ok || !j.access_token) throw new Error('start');
+      if (S) S.call(ME, j.call_id);
       var mod = await within(lib(), 15000); if (mine !== run) return;
       letGo();                                                      /* the call opens the mic itself */
       var Client = mod[Object.keys(mod).filter(function (n) { return /WebClient$/.test(n); })[0]], c = client = new Client();
       c.on('call_started', function () { if (mine === run) onAir(); });
       c.on('call_ready', function () { if (mine === run) route(); });
-      c.on('agent_start_talking', function () { if (mine === run) route(); });
+      c.on('agent_start_talking', function () { if (mine === run) { route(); if (S) S.voice(ME, true); } });
+      c.on('agent_stop_talking', function () { if (mine === run && S) S.voice(ME, false); });
       c.on('call_ended', function () { if (mine === run) hangUp('Call ended.'); });
       c.on('error', function () { if (mine === run) hangUp('Busy now. Call ', true); });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
@@ -552,6 +559,7 @@
     if (V.state === 'connecting') { if (now - pressAt > 600) hangUp('Canceled. Mic is off.'); return; }   /* a double tap does nothing */
     if (now - endAt < 900) return;
     if (top === 'live' || top === 'connecting') { say('You are on a call up top.'); return; }
+    if (S && !S.claim(ME)) { say('You are on a call up top.'); return; }   /* one talk a page; the claim pauses any recording */
     unlock(); start(door);
   }
   mic.addEventListener('click', function () { press('mic'); });

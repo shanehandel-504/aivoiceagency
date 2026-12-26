@@ -11,7 +11,9 @@ Rules for a hub page:
   words     450 or more crawlable words (closed native drawers count, they are in the HTML)
   overlap   under 65 percent. Share of a page's 5-word runs that also sit on its closest sibling,
             header, nav and footer left out. A high number means two pages say the same thing.
-  capsule   one 45 to 55 word answer with the price line and a tap-to-call link
+  capsule   one 45 to 55 word answer with the price line and a tap-to-call link. Since Dec 25 2026 (one price card per
+            priced page) the price line outside the card reads "One monthly price plus talk time"; /pricing and cost
+            answers keep "$497/month + talk time".
   table     a real <table> with column headers
   data      Service with a 497.00 USD Offer, parses, no VideoObject, no Person
   head      one h1, self canonical, title 30 to 60 characters with no phone digits,
@@ -97,7 +99,7 @@ def capsule(m):
     for x in re.finditer(r'<p\b[^>]*>(.*?)</p>', m, re.S):
         if 'href="tel:' in x[1]:
             t = text(x[1])
-            if '$497/month + talk time' in t:
+            if '$497/month + talk time' in t or 'One monthly price plus talk time' in t:
                 n = len([w for w in t.split() if re.search(r'\w', w)])
                 if 45 <= n <= 55:
                     return n

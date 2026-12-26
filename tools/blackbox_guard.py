@@ -47,6 +47,17 @@ RX = _rx()
 # Remove an entry the day its line changes. Never add one without Shane's say.
 KNOWN = []  # Dec 12 night: every legacy line reworded (draft PR, waits on Shane's words ok)
 
+# Shane, Dec 25 2026, v11.2 voice-lab editorial pages. Shane ordered these three ai100x.ai pages by name. They
+# report what a voice maker publishes about its own voices, so they must print that maker's product name.
+# The allowance is this narrow on purpose: these exact files, these exact names, and nothing else. Every other
+# page, both llms files at the repo root and every other name on DENY still fail. aichauffeur.ai has no such
+# page, so this list matches nothing in that repo (0 of these names there, Shane's standing order).
+EDITORIAL = {
+    'ai100x/voice-lab/index.html': {'Grok'},
+    'ai100x/voice-lab/grok-eve-sal-voice-benchmark/index.html': {'Grok'},
+    'ai100x/voice-lab/elevenlabs-v4-expressive-business-voices/index.html': {'Grok'},
+}
+
 SKIP_DIRS = {'.git', 'node_modules', 'reports', 'tools', 'scripts', 'docs', 'automation', 'retell-backups',
              '.claude', 'infra', 'archive', 'ops', 'config-snapshots', 'audits', 'bricks', 'hq',
              'cockpit', 'preview-casting', 'legacy', 'voice-stack', '.ava_build_tmp', 'runs', 'work', 'scenarios'}
@@ -117,16 +128,21 @@ def served(root='.'):
 def main(argv):
     report = '--report' in argv
     paths = argv[argv.index('--paths') + 1:] if '--paths' in argv else list(served())
-    total = known = 0
+    total = known = editorial = 0
     for p in sorted(paths):
         for label, ctx in scan_file(p):
-            rel = p.replace(os.sep, '/')
+            rel = os.path.normpath(p).replace(os.sep, '/')
+            if label in EDITORIAL.get(rel, ()):
+                editorial += 1   # counted and shown in one line below, never failed
+                continue
             if any(rel == kp and piece in ctx for kp, piece in KNOWN):
                 known += 1
                 print(f'KNOWN {rel}: [{label}] ...{ctx}...')
                 continue
             total += 1
             print(f'{rel}: [{label}] ...{ctx}...')
+    if editorial:
+        print(f'EDITORIAL ALLOWANCE (Shane, Dec 25 2026): {editorial} line(s) on the voice-lab pages, not counted')
     print(f'BLACK-BOX GUARD: {total} new hit(s), {known} known live line(s), {len(paths)} file(s)')
     if '--paths' not in argv and '--no-audio' not in argv:
         # Worker 23 (Dec 14 2026): public call recordings + manifests, ffprobe tags and raw bytes.

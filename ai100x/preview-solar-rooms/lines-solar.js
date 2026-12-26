@@ -6,7 +6,7 @@
   var OWN = [
     'Ask me what I ask a homeowner before a visit.',
     'Homeowner wants battery backup? I put it in the note for your team.',
-    'System is down and the installer closed? Ask me how I take that call.',
+    'A caller\u2019s installer closed? Ask me how I take that call.',
     'I call back people who asked for a call. Ask me how that works.',
     'Your closer gets a 10-second heads-up first. Ask me what I say.',
     'Setters on other calls? I can take the next one.'

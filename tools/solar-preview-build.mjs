@@ -94,7 +94,8 @@ const rooms = p => {
   p.swap('<dt>Ad dollars spent on leads you do not reach</dt><dd data-o="unspent">', '<dt>Leads you could reach with a fast callback</dt><dd data-o="reachfast">', 'Loss row becomes a reach row.');
   p.swap("put('unreached',num(un));put('unspent',usd(un*sp/ld))}", "put('reachnow',num(ld-un))}");
   p.swap("put('gain',num(gain));", "put('reachfast',num(ld*Math.min(fast,100)/100));put('gain',num(gain));");
-  p.cut('<section class="band b-obs sr" id="roof-check"', '<div class="sr-geo" id="solar-compare">', `<section class="band b-obs sr" id="solar-calls" aria-labelledby="sr-h"><div class="wrap">
+  // Dec 25 2026: the live page lost the roof lookup, the tax lines and the roof widget script (they were not proven). Only the slim Ask link is added here now.
+  p.cut('<section class="band b-obs sr" id="solar-calls"', '<div class="sr-geo" id="solar-compare">', `<section class="band b-obs sr" id="solar-calls" aria-labelledby="sr-h"><div class="wrap">
 <p class="eyebrow">Two calls solar teams get</p>
 <h2 id="sr-h" class="mt">AVA takes the call. Your team gets one clear note.</h2>
 <h3 class="mt">A new homeowner</h3>
@@ -111,9 +112,8 @@ const rooms = p => {
 <h3 class="mt">A system from a closed installer</h3>
 <p class="lede mt">AVA takes the name, the address and what the system is doing. If the homeowner wants a battery too, AVA marks it in the same note. Your team calls back with the answers.</p>
 <p class="mt">${slim('ai100x', 'Ask how I take a service call.', 'How do you take a call about a solar system from a closed installer?')}</p>
-<div class="sr-geo" id="solar-compare">`, 'See the roof before AVA calls the homeowner back. AVA looks up the roof, the sun and the weather at that address. Roof size, sun hours and panels that fit from Google Solar data. Section 48E tax credit lines, buy, finance, lease or PPA question, and business buildings.', 'Roof lookup is not proven, so the claim is off. All tax and money lines are off. Workflows A and B are in.');
+<div class="sr-geo" id="solar-compare">`, 'AVA takes the call. Your team gets one clear note. (same words on the live page)', 'The slim Ask link joins the service-call part.');
   p.cut('<tr><th scope="row">How you pay</th>', '</tr>', '', 'How you pay: $497/month + talk time, month to month, and two other columns', 'Price row off the table.');
-  p.cut('<tr><th scope="row">Sees the roof first</th>', '</tr>', '', 'Sees the roof first: roof size, squares, pitch and sun hours before the first ring', 'Roof lookup claim off.');
   p.swap('Basic Dashboard included free · Office &amp; Pro Executive Command Dashboards: Custom build · scoped on your call</td>', 'Every call on one live screen</td>', 'Price words stay in the one card.');
   p.swap('<h2 class="mt">Five steps to call every new lead in seconds.</h2>', '<h2 class="mt">Five steps to call back leads who asked for a call.</h2>', 'Consent in.');
   p.swap('all point to one place, so no lead sits in an inbox.', 'all point to one place, so each lead who asked gets a quick call.', 'Positive words.');
@@ -127,7 +127,6 @@ const rooms = p => {
   p.cut('<details><summary>What does AVA cost?</summary>', '</details>', '', 'What does AVA cost? $497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call.', 'Second price spot off. The one price card stays.');
   p.swap('<p class="line">$497/month + talk time. Month to month. Keep your existing phone number.</p>', '<p class="line">Call the line, or pick a time to talk.</p>', 'Price off the closing band.');
   p.data(o => faq(o, ['What does AVA cost?'], [[R.cb[0], ...R.cb], [R.who[0], ...R.who], ['How does the Ad-Leak Calculator work?', ...R.calc]]));
-  p.cut("<script>\n(function(){\n  var S=document.getElementById('roof-check')", '</script>', '');
   p.swap('</main>', band('ai100x/', 'ai100x', 'preview-solar-rooms', '#price') + '\n</main>');
 }; rooms.card = '<div class="plan">'; rooms.end = '<div class="sub">';
 

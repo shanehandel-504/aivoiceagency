@@ -29,7 +29,10 @@ const CLIENT = 'That add-on is for our active voice clients. It plans full-offic
 const END = w => 'Once one ' + w + ' brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. Day one starts with your phones.';
 const BRAIN = (w, rules) => 'Yes. We start with an AI phone agent on your existing number. The same trained brain can then answer your website chat box and your Facebook and Instagram messages, and write email drafts. Every channel uses your approved ' + rules + '. We map which one to add first on your Discovery Call.';
 const WEB = 'We start with an AI phone agent on your existing number. Then we add the chat box to your website, trained on the same facts. Visitors get the same answers your callers get. Book your Discovery Call, and we map it for your site.';
+// Dec 25 2026 (Override 8 and the solar words): the roof lookup is not proven, so the stored answer says only what the agent asks.
+const SOLAR_HELP = 'It answers calls for solar and roofing companies. It asks for the address and the roof age. It asks about the power bill too. Your team gets a clear note before the first callback. See the solar page at ai100x.ai/for/solar-phone-rooms/.';
 const SETA = {
+  'maps-solar': [SOLAR_HELP],
   'qa-051': ['When a homeowner asks for a call on your form, AVA calls them back in seconds. It asks if they own the home, how old the roof is and about how much the power bill is. Then your team gets a clear note, and your closer can take the call by Live Transfer.'],
   'qa-002': [METER, true], talk: [METER, true],
   'qa-009': [DASH('job')], office: [DASH('job')], dash: [DASH('reservation')], 'fut-dash': [DASH('job')], 'fut-x-dash': [DASH('job')], 'fut-c-dash': [DASH('reservation')],
@@ -48,7 +51,7 @@ const NEW = [
   ['box-price', 'What does this website box cost?', '', BOXP, BOXP, true],
   ['which-price', 'What does this cost?', '', 'Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.', '=', true],
   ['call-now', 'Can you call me right now?', '', 'You can talk to NAME right now at 414-240-8930. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.', 'You can talk to AI Chauffeur right now at (414) 775-0019. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.'],
-  ['hear-it', 'Can I hear it first?', '', 'Yes. Call 414-240-8930 and talk to NAME yourself. Ask it what your customers ask you. It is live day and night.', 'Yes. Call (414) 775-0019 and book a make-believe trip with AI Chauffeur. Ask it what your riders ask you. It is live day and night.'],
+  ['hear-it', 'Can I hear it first?', '', 'Yes. Call 414-240-8930 and talk to NAME yourself. Ask it what your customers ask you. It is live day and night.', 'Yes. Call (414) 775-0019 and talk to AI Chauffeur yourself. Ask it what your riders ask you. It is live day and night.'],
   ['calendar-full', 'What if the calendar is full?', '', 'NAME offers the next open times on your connected calendar. If none of them work, it takes the details and what days are best. Your team gets the note and follows up. A job is booked only after the caller picks an open time.', 'AI Chauffeur takes the trip details and the times that work for the rider. Your team gets the trip sheet and picks the car. A trip is set only after your team or your connected calendar has room.'],
   ['beside-team', 'Does it replace my phone team?', '', 'NAME works beside your team. It takes the calls your people are too busy to get, plus nights and weekends if you want. Your team keeps the calls that need a person. You choose which calls it answers.', 'AI Chauffeur works beside your team. It takes the calls your office is too busy to get, plus nights and weekends if you want. Your dispatchers keep the cars, the drivers and the calls that need a person.'],
   ['solar-panels', 'Do you sell solar panels?', null, 'We build AI phone agents for solar companies. Your own crew quotes, sells and installs the panels. NAME answers the call, asks about the home and the power bill, and sets the visit with your team. Do you run a solar company?'],
@@ -81,7 +84,9 @@ const log = [], pairs = D.pairs.filter(p => p.src !== TAG).map(p0 => {
   else { p.a = flat(p.a) === p.a ? p.a : p.a; for (const [f, t] of SWAP) { const ix = flat(p.a).indexOf(flat(f)); if (ix > -1) p.a = p.a.slice(0, ix) + t + p.a.slice(ix + f.length); } }
   p.a = p.a.replace(/\s{2,}/g, ' ').trim();
   // a question that carries the price loses it too (the box never brings the number up first)
-  p.q = p.q.replace('Can one $497/month brain run', 'Can one brain run').replace('How does $497/month + talk time work?', 'What does it cost?').replace('What is in the free Basic Dashboard vs. custom dashboards?', 'What does each dashboard show?').replace('can I run on one $497 fee?', 'can I run on one brain?').replace('What does the one-time setup cover?', 'What does the setup cover?');
+  p.q = p.q.replace('Can one $497/month brain run', 'Can one brain run').replace('How does $497/month + talk time work?', 'What does it cost?').replace('What is in the free Basic Dashboard vs. custom dashboards?', 'What does each dashboard show?').replace('can I run on one $497 fee?', 'can I run on one brain?').replace('What does the one-time setup cover?', 'What does the setup cover?')
+    // Override 8 (Dec 25 2026): a question card is an owner asking us. It never has the visitor play a rider, and it never promises a roof lookup.
+    .replace('Can you change a mini coach to a 12-passenger van?', 'What if a rider wants a different vehicle?').replace("Can it check a caller's roof for solar or roofing leads?", 'How does it help solar and roofing companies?');
   if (p.a !== was) log.push({ id: p.id || '', b: p.b, q: p0.q, price: !!p.price, was, now: p.a });
   return p;
 });

@@ -427,8 +427,9 @@
   function sync() { go.disabled = !q.value.trim(); }
   setInterval(sync, 300);                     /* the demo clears the box by itself after a run */
 
-  /* the typing hints: painted over the empty box, gone at the first tap, never put in it */
-  var g = $('fx-g'), gt = g.firstChild, L = ['Two bags of kibble on my account.', 'Send a dog walker tomorrow at 9.', 'Reorder our monthly shop supplies.'], li = 0, ci = 0, hold = 26, off = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* the hints: painted over the empty box, gone at the first tap, never put in it. Dec 25 2026 (Override 8): they point at the
+     examples and the Ask box. None has the visitor play a shop's customer. */
+  var g = $('fx-g'), gt = g.firstChild, L = ['Tap an example below.', 'Watch each step run.', 'Have a question? Ask up top.'], li = 0, ci = 0, hold = 26, off = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function stop() { off = true; g.hidden = true; q.classList.remove('is-ghost'); }
   q.addEventListener('focus', stop); q.addEventListener('pointerdown', stop);
   setInterval(function () {

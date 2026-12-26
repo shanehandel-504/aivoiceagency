@@ -245,6 +245,9 @@ Pages on ai100x.ai:
 - https://ai100x.ai/google-lsa-missed-call-ranking-fix/ (Google Local Services Ads missed calls: answer-rate check and overflow)
 - https://ai100x.ai/facebook-lead-ads-instant-callback/ (Facebook and Instagram lead-form contact-rate calculator)
 - https://ai100x.ai/research/2027-5-second-ad-lead-callback-benchmark/ (2027 5-Second Ad-Lead Callback and Phone Room Benchmark: cited public data)
+- https://ai100x.ai/voice-lab/ (voice lab: a listening checklist for AI phone agent voices and one live call you run yourself)
+- https://ai100x.ai/voice-lab/grok-eve-sal-voice-benchmark/ (voice lab: what xAI publishes about its voices, cited and dated, and how to test a voice on a phone call)
+- https://ai100x.ai/voice-lab/elevenlabs-v4-expressive-business-voices/ (voice lab: what ElevenLabs publishes about Eleven v4, cited and dated, and how to test laughs and sighs)
 """
 # The ai100x.ai pages below the homepage, in sitemap order (Dec 13 2026).
 X_PAGES = [
@@ -253,6 +256,10 @@ X_PAGES = [
     ("/google-lsa-missed-call-ranking-fix/", "ai100x/google-lsa-missed-call-ranking-fix/index.html"),
     ("/facebook-lead-ads-instant-callback/", "ai100x/facebook-lead-ads-instant-callback/index.html"),
     ("/tools/shop-speed-and-missed-call-leak-audit/", "ai100x/tools/shop-speed-and-missed-call-leak-audit/index.html"),
+    # Dec 25 2026 (Shane, v11.2): the three voice-lab editorial pages
+    ("/voice-lab/", "ai100x/voice-lab/index.html"),
+    ("/voice-lab/grok-eve-sal-voice-benchmark/", "ai100x/voice-lab/grok-eve-sal-voice-benchmark/index.html"),
+    ("/voice-lab/elevenlabs-v4-expressive-business-voices/", "ai100x/voice-lab/elevenlabs-v4-expressive-business-voices/index.html"),
 ]
 # Lines retired by Shane's Dec 12 evening cleanups: never carried, even while a page still shows them.
 RETIRED = ("One prompt makes a demo.", "Testing makes an AI phone agent.", "Checks Your Rules", "Checks your rules",
