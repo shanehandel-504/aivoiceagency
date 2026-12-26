@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AVA Awakens v2 · Four Shapes · Hidden Preview</title>
+<title>AVA Awakens v3 · Four Shapes · Six Color States · Hidden Preview</title>
 <meta name="theme-color" content="#0A0A0F">
 <meta name="format-detection" content="telephone=no, address=no">
 <link rel="icon" href="/favicon.ico?v=20261215b" sizes="any">
@@ -17,7 +17,9 @@
   if (m) r.setAttribute('data-brand', m[1]);
 })(document.documentElement, location);
 </script>
-<link rel="stylesheet" href="/assets/css/ava-awakens-2027.css?v=aa2">
+<link rel="stylesheet" href="/assets/css/ava-awakens-2027.css?v=aa3">
+<script src="/assets/js/audio-session-2027.js?v=lw-ed31291cca" defer></script>
+<script src="/assets/js/tap-talk-2027.js?v=tt4" defer></script>
 <style>
 @font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
@@ -56,9 +58,11 @@ a{color:inherit}
 .strip::-webkit-scrollbar{display:none}
 .strip button{flex:0 0 auto;border-radius:999px;white-space:nowrap}
 .strip.moves button{border-color:var(--brand)}
+.strip.cores button{border-style:dashed}
+.strip b{flex:0 0 auto;align-self:center;padding:0 2px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#C9CED8;white-space:nowrap}
 .strip i{flex:0 0 2px;align-self:stretch;margin:8px 2px;background:#474E5C}
 .tabs a:active,.tabs button:active,.seg button:active,.strip button:active{transform:translateY(1px)}
-.tip{min-height:36px;padding:0 12px;font-size:13.5px;line-height:1.35;color:#C9CED8;font-weight:500}
+.tip{height:56px;overflow:hidden;padding:0 12px;font-size:13.5px;line-height:1.35;color:#C9CED8;font-weight:500}
 .tip b{color:#FFFFFF;font-weight:700}
 
 /* ---------- the page under it, in the skin you picked ---------- */
@@ -93,6 +97,17 @@ html[data-brand=ava] [data-b]:not([data-b=ava]),html[data-brand=aic] [data-b]:no
 .mini .g24{width:24px;height:24px}
 .mini small{display:block;font-size:13px;font-weight:600;color:var(--quiet)}
 .mini>span:last-child{grid-column:1 / -1}
+/* every shape on every skin, alive, each on its own brand surface */
+.trios{display:grid;gap:10px;margin-top:14px}
+.trio{--aa-size:72px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 8px 8px;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-bg)}
+/* each row keeps its own skin, whichever skin the page is in */
+.aa-dock.trio[data-brand=ava]{--aa-c:#E63926;--aa-hi:#FFC2B0;--aa-eye:#FFF3EC;--aa-bg:#F7F8FA;--aa-card:#FFFFFF;--aa-ink:#14161C;--aa-quiet:#434A59;--aa-line:#D5DBE5;--aa-edge:#0A0A0F;--aa-focus:#1D4ED8}
+.aa-dock.trio[data-brand=aic]{--aa-c:#F5A623;--aa-hi:#FFE3A8;--aa-eye:#FFF4D8;--aa-bg:#0A0D12;--aa-card:#11141C;--aa-ink:#F2EEE6;--aa-quiet:#B4BAC6;--aa-line:#262B38;--aa-edge:#C9933B;--aa-focus:#E8C27A}
+.aa-dock.trio[data-brand=ai100x]{--aa-c:#0052FF;--aa-hi:#A9C8FF;--aa-eye:#EDF3FF;--aa-bg:#F5F7FB;--aa-card:#FFFFFF;--aa-ink:#0B1020;--aa-quiet:#3D4760;--aa-line:#D6DEEE;--aa-edge:#081226;--aa-focus:#0043D1}
+.trio>p{grid-column:1 / -1;margin:0 4px 2px;font-size:13px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--aa-quiet)}
+.trio button{display:grid;justify-items:center;align-content:end;gap:6px;min-height:150px;min-width:0;margin:0;padding:28px 2px 8px;border:2px solid var(--aa-line);border-radius:14px;background:var(--aa-card);color:var(--aa-ink);font-size:13.5px;font-weight:800;line-height:1.15;text-align:center}
+.trio button[aria-pressed=true]{border-color:var(--aa-c);outline:3px solid var(--aa-c);outline-offset:1px}
+.trio button:active{transform:translateY(1px)}
 /* the one price card on this page */
 .card{max-width:560px;margin-top:14px;padding:22px 18px;border:2px solid var(--pc-edge);border-radius:20px;background:var(--pc);color:var(--pc-ink)}
 .card h2{margin:0 0 6px}
@@ -107,7 +122,7 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 @media (min-width:768px){
   .bar{top:calc(-56px - env(safe-area-inset-top))}
   .rows{grid-template-columns:minmax(0,3fr) minmax(0,5fr);align-items:center}
-  .tip{grid-column:1 / -1;min-height:20px}
+  .tip{grid-column:1 / -1;height:auto;min-height:20px}
   .band{padding:44px 32px 52px}
   .band.first{padding-top:30px;padding-bottom:52px}
   html[data-view=home] .band{padding-top:72px;padding-bottom:88px}
@@ -117,6 +132,8 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
   .acts.one{grid-template-columns:minmax(0,300px);margin-left:0}
   .list.two{grid-template-columns:1fr 1fr;max-width:none}
   .minis{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
+  .trios{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .trio{--aa-size:84px}
   .mini>span:last-child{grid-column:auto}
 }
 @media (min-width:1024px){
@@ -144,21 +161,32 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 <button type="button" role="radio" data-v="ai100x" aria-checked="false" aria-label="AI100X skin">100X</button>
 </div>
 <div class="seg" role="radiogroup" aria-label="Character shape" id="shapes">
-<button type="button" role="radio" data-v="chirp" aria-checked="true">1 · Chirp<small>(Ears)</small></button>
+<button type="button" role="radio" data-v="fox" aria-checked="true">1 · Sonic-Fox<small>(Wave-Ears)</small></button>
 <button type="button" role="radio" data-v="flick" aria-checked="false">2 · Flick<small>(Crest)</small></button>
-<button type="button" role="radio" data-v="comet" aria-checked="false">3 · Comet<small>(Tail+Halo)</small></button>
+<button type="button" role="radio" data-v="comet" aria-checked="false">3 · Comet<small>(Tail)</small></button>
 <button type="button" role="radio" data-v="wink" aria-checked="false">4 · Wink<small>(Fins)</small></button>
 </div>
 <div class="strip" role="group" aria-label="Copy mode and options" id="opts">
 <button type="button" data-o="mA" aria-pressed="true" aria-label="Mode A. Fixed Let's Chat pill and a rotating bubble.">Mode A</button>
 <button type="button" data-o="mB" aria-pressed="false" aria-label="Mode B. Gentle resting pill cross-fade.">Mode B</button>
 <i aria-hidden="true"></i>
-<button type="button" data-o="line" aria-pressed="false" id="o-line">“Go ahead. Push my buttons.”</button>
 <button type="button" data-o="next">Next line</button>
+<button type="button" data-o="scroll">5-Spot Scroll</button>
 <button type="button" data-o="roll" aria-pressed="true">Victory Roll</button>
 <button type="button" data-o="pause" aria-pressed="false">Pause Motion</button>
 </div>
+<div class="strip cores" role="group" aria-label="Try a color state" id="cores">
+<b aria-hidden="true">Color</b>
+<button type="button" data-c="calm">1 · Calm</button>
+<button type="button" data-c="curious">2 · Curious</button>
+<button type="button" data-c="typing">3 · Typing → Working</button>
+<button type="button" data-c="voice">4 · Listen + Speak</button>
+<button type="button" data-c="burst">5 · KABOOM</button>
+<button type="button" data-c="concern">6 · Concerned</button>
+<button type="button" data-c="fail">6 · Failed Request</button>
+</div>
 <div class="strip moves" role="group" aria-label="Try a move" id="moves">
+<b aria-hidden="true">Moves</b>
 <button type="button" data-m="peek">1 · Rim Peek</button>
 <button type="button" data-m="hop">2 · Hop &amp; Squash</button>
 <button type="button" data-m="kaboom">3 · Charge + KABOOM</button>
@@ -166,8 +194,9 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 <button type="button" data-m="somersault">5 · Somersault Bar</button>
 <button type="button" data-m="steps">6 · Emoji + Real Steps</button>
 <button type="button" data-m="upset">7 · Upset Step-Back</button>
+<button type="button" data-m="nudge">8 · Idle Nudge</button>
 </div>
-<p class="tip" id="tip" role="status">Tap a move. AVA does it now.</p>
+<p class="tip" id="tip" role="status">Tap a color or a move. AVA does it now.</p>
 </div>
 </div>
 </header>
@@ -231,7 +260,7 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 <div class="wrap">
 <h2 id="end-h">Meet With Our Team</h2>
 <p class="sub">Book a call. We map your phones with you.</p>
-<div class="aa-dock aa-spot" id="spot-footer" data-aa-spot="footer" data-aa-line="Psst. Down here.">
+<div class="aa-dock aa-spot" id="spot-footer" data-aa-spot="footer" data-aa-line="Psst. I'm more than a button.">
 <button type="button" class="aa-go aa-row" data-aa-go data-event="chat_open_footer"><span class="aa-pill"><span class="aa-pill-a">Let's Chat</span></span><span class="aa-perch" data-aa-perch></span></button>
 </div>
 <div class="acts one"><a class="act" href="/book" data-event="book_click_footer">Book Your Discovery Call</a></div>
@@ -241,24 +270,44 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 <section class="band" data-only="play" aria-labelledby="mini-h">
 <div class="wrap">
 <p class="kick">Side by side</p>
-<h2 id="mini-h">All four, big and tiny</h2>
-<p class="sub">One flat color at 64 and 24 pixels. Tap one to pick it.</p>
+<h2 id="mini-h">All four, on all three skins</h2>
+<p class="sub">Twelve live looks. Tap one to try it up top.</p>
+<div class="trios" id="trios"></div>
+<p class="sub" style="margin-top:18px">One flat color at 64 and 24 pixels.</p>
 <div class="minis" id="minis"></div>
 </div>
 </section>
 
-<section class="band tint" data-only="play" aria-labelledby="moves-h">
+<section class="band tint" data-only="play" aria-labelledby="cores-h">
+<div class="wrap">
+<p class="kick">Color with a meaning</p>
+<h2 id="cores-h">The six color states</h2>
+<dl class="list two">
+<div><dt>1 · Calm</dt><dd>Dark body. A slow, soft mist breathes inside. It blinks and glances. It rests when you scroll away.</dd></div>
+<div><dt>2 · Curious</dt><dd>Crisp cyan joins the brand color. It runs through the core, the eyes and the ears.</dd></div>
+<div><dt>3 · Typing, then Working</dt><dd>Typing gets a soft lean. Sending tosses one thumbs-up. Indigo climbs to violet, one stage for each real step.</dd></div>
+<div><dt>4 · Listening and Speaking</dt><dd>Aqua teal follows your real mic. The brand wave and the ears follow the real voice.</dd></div>
+<div><dt>5 · KABOOM</dt><dd>A tap sets off one quick burst with two spinning rings. The chat is already open.</dd></div>
+<div><dt>6 · Concerned</dt><dd>No jokes. Cool slate blue. Ears down. It steps back and shows the calm next step.</dd></div>
+<div><dt>Never color alone</dt><dd>A small label in the chat names each state in words, with its own icon.</dd></div>
+<div><dt>Talk instead</dt><dd>Inside the chat. Nothing starts before your tap. Your mic first. Typing always works.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="band" data-only="play" aria-labelledby="moves-h">
 <div class="wrap">
 <p class="kick">Each move has a line</p>
-<h2 id="moves-h">The seven moves</h2>
+<h2 id="moves-h">The eight moves</h2>
 <dl class="list two">
-<div><dt>1 · Rim Peek</dt><dd>“I'm not just here to look cute.” It dips behind the pill, peeks over the rim and winks.</dd></div>
+<div><dt>1 · Rim Peek</dt><dd>“I'm not just here to look cute.” The ears show first. It peeks over the rim and winks.</dd></div>
 <div><dt>2 · Hop &amp; Squash</dt><dd>“I can do more than bounce.” It squats, leaps big, lands soft and looks at the pill.</dd></div>
-<div><dt>3 · Charge + KABOOM</dt><dd>“Go ahead. Push my buttons.” The glow fills up. A tap sets off the burst and opens the chat.</dd></div>
+<div><dt>3 · Charge + KABOOM</dt><dd>“Go ahead. Push my buttons.” The glow fills up. Then the burst, and the chat opens.</dd></div>
 <div><dt>4 · Box Parkour</dt><dd>“Your toughest phone question. Go.” It runs the top of the box, peeks in and sits on the left.</dd></div>
 <div><dt>5 · Somersault Bar</dt><dd>“You found me. Now what?” It rolls in from the left. The chat bar shows behind it.</dd></div>
-<div><dt>6 · Emoji + Real Steps</dt><dd>One emoji flies. The steps show. It cheers only for a checked plan.</dd></div>
+<div><dt>6 · Emoji + Real Steps</dt><dd>One thumbs-up flies. The steps show. It cheers only for a checked plan.</dd></div>
 <div><dt>7 · Upset Step-Back</dt><dd>No jokes. The glow goes calm. It steps back, then gives a small nod.</dd></div>
+<div><dt>8 · Idle Nudge</dt><dd>After 45 quiet seconds it hops once and says one line. Once a visit.</dd></div>
 <div><dt>Mode A and Mode B</dt><dd>Mode A keeps “Let's Chat” on the pill and puts each line in a bubble. Mode B fades the line into the resting pill. A touch holds it still.</dd></div>
 </dl>
 </div>
@@ -274,7 +323,7 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 </main>
 <footer class="foot" data-only="home" hidden><p>Serving All 50 U.S. States · Hidden preview. Not a public page.</p></footer>
 
-<script src="/assets/js/ava-awakens-2027.js?v=aa2"></script>
+<script src="/assets/js/ava-awakens-2027.js?v=aa3"></script>
 <script>
 (function (w, d) {
   'use strict';
@@ -282,19 +331,30 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
   function $(id) { return d.getElementById(id); }
   function all(sel, fn) { Array.prototype.forEach.call(d.querySelectorAll(sel), fn); }
   var HEAD = { ava: 1, aic: 1, ai100x: 1 };
-  var NAMES = { chirp: ['Chirp', 'Sonic ears'], flick: ['Flick', 'Sound crest'], comet: ['Comet', 'Tail and halo'], wink: ['Wink', 'Sculpted fins'] };
+  var NAMES = { fox: ['Sonic-Fox', 'Acoustic wave-ears'], flick: ['Flick', 'Swept sound crest'], comet: ['Comet', 'Curled kinetic tail'], wink: ['Wink', 'Dual side-fins'] };
+  var SKINS = [['ava', 'Voice Agency'], ['aic', 'Chauffeur'], ['ai100x', '100X']], L = A.lines;
   /* the short tour: Pack A masters from the audio room, word for word, with the sound level of each 50 ms slice */
   var TOURS = {"ava": {"src": "/preview-ava-awakens/audio/tour-ava-general-lets-chat-12s", "text": "Hi, I'm AVA. This box explains how our trained front-desk coverage answers your phones. Type a question, or tap Let's Chat to map your business.", "len": 10.03, "env": "169976541111157766895675421000000002796211877335421177768435888835468888311686417751123752577443775237448316996553111111110000277576357521366795213884249951211886221143986410125798642584773255311111000", "type": 6320, "chat": 7740, "end": 8520}, "aic": {"src": "/preview-ava-awakens/audio/tour-aic-fleet-lets-chat-12s", "text": "Welcome to AI Chauffeur. This box shows how our trained reservations coverage backs up your reservation and dispatch lines. Type a question, or tap Let's Chat to map your business.", "len": 11.97, "env": "589934889426993488768876437831187543210000000189821178834243885258888535388886187286687436523475167633122986325921797872765764457846994931176222665333311111100112486282476433477882111099622798211059851213479852211027998722773862255311111000", "type": 8040, "chat": 9640, "end": 10400}, "ai100x": {"src": "/preview-ava-awakens/audio/tour-ai100x-locations-lets-chat-12s", "text": "Hi, I'm AVA. This box maps one trained customer service phone room across all your locations. Type a question, or tap Let's Chat to map your business.", "len": 10.75, "env": "169966431111677648872654310000000068921178774214987221568989944588896237413698414775721158999667655446862220787877878723653344433111111111112772854773224878951106872278832105886211338975221012898652285583275421111000", "type": 7040, "chat": 8480, "end": 9240}};
   var PAY = {
-    peek: ['Rim Peek', 0], hop: ['Hop & Squash', 2], kaboom: ['Charge + KABOOM', 1], parkour: ['Box Parkour', 12], somersault: ['Somersault Bar', 6],
-    steps: ['Emoji + Real Steps', 'One emoji, the real steps, a cheer only for a checked plan.'], upset: ['Upset Step-Back', 'No jokes. Calm glow. A small nod.']
+    peek: ['Rim Peek', L.peek], hop: ['Hop & Squash', L.hop], kaboom: ['Charge + KABOOM', L.kaboom], parkour: ['Box Parkour', L.parkour], somersault: ['Somersault Bar', L.reveal],
+    steps: ['Emoji + Real Steps', 'One thumbs-up, the real steps, a cheer only for a checked plan.'], upset: ['Upset Step-Back', 'No jokes. Cool slate. A small nod.'],
+    nudge: ['Idle Nudge', 'One hop and one line after 45 quiet seconds. Once a visit.']
   };
-  var S = { b: 'ava', s: 'chirp', m: 'A', l: '1', r: '1', p: '0' }, q = {}, lineAt = 0;
+  /* the six color states, each one tap. Every one runs the real move behind it. */
+  var CORE = {
+    calm: ['1 · Calm', 'Dark body. A slow mist breathes inside. Nothing else moves.'],
+    curious: ['2 · Curious', 'Cyan joins the brand color while AVA peeks over the rim.', 'peek'],
+    typing: ['3 · Typing → Working', 'A soft lean while the words land. Then a thumbs-up and three real steps in indigo to violet.', 'typing'],
+    voice: ['4 · Listen + Speak', 'Practice rhythm. No mic. No call. Teal listens, then the brand wave speaks.', 'voice'],
+    burst: ['5 · KABOOM', 'The charge, one burst with two spinning rings, and the chat opens.', 'kaboom'],
+    concern: ['6 · Concerned', 'No jokes. Cool slate blue. Ears down. One step back.', 'upset'],
+    fail: ['6 · Failed Request', 'The request fails on purpose. AVA cools, steps back and shows the calm next step.', 'fail']
+  };
+  var S = { b: 'ava', s: 'fox', m: 'A', r: '1', p: '0' }, q = {}, lineAt = 0, tourT = 0;
   (w.location.hash || '').replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = p[1] || ''; });
   if (HEAD[q.b]) S.b = q.b;
-  if (A.shapes[q.s]) S.s = q.s;
+  if (q.s && A.shapes[A.norm(q.s)]) S.s = A.norm(q.s);
   if (q.m === 'B') S.m = 'B';
-  if (q.l === '2') S.l = '2';
   if (q.r === '0') S.r = '0';
   if (q.p === '1') S.p = '1';
   var home = /(?:^|[?&])view=homepage-5spots(?:&|$)/.test(w.location.search.replace(/^\?/, ''));
@@ -306,11 +366,24 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 
   /* #n=8 shortens the 45 second wait, for a look on the phone */
   var wait = /^\d{1,3}$/.test(q.n || '') ? Math.max(3, +q.n) * 1000 : 45000;
-  var k = A.dock($('dock'), { brand: S.b, shape: S.s, mode: S.m, alt: S.l === '2', roll: S.r !== '0', bar: home ? $('ask-bar') : undefined, nudgeAfter: wait, nudgeAgain: !!q.n });
+  var k = A.dock($('dock'), { brand: S.b, shape: S.s, mode: S.m, roll: S.r !== '0', bar: home ? $('ask-bar') : undefined, nudgeAfter: wait, nudgeAgain: !!q.n });
   w.__aa = k;
   k.spot($('spot-reveal'));
   if (home) { k.spot($('spot-ask')); k.spot($('spot-price')); k.spot($('spot-footer')); k.auto = true; }
   k.tour($('tour'), TOURS);
+
+  /* side by side: every shape on every skin, alive. A tap picks that skin and that shape. */
+  var trios = $('trios'), looks = [];
+  if (!home) SKINS.forEach(function (sk) {
+    var row = d.createElement('div'), h = d.createElement('p'); row.className = 'aa-dock trio'; row.setAttribute('data-brand', sk[0]); h.textContent = sk[1]; row.appendChild(h);
+    A.order.forEach(function (key, i) {
+      var b = d.createElement('button'), c = d.createElement('span'), t = d.createElement('span');
+      b.type = 'button'; b.setAttribute('data-k', sk[0]); b.setAttribute('data-v', key); b.setAttribute('aria-label', sk[1] + ' skin, ' + NAMES[key][0]);
+      t.textContent = (i + 1) + ' · ' + NAMES[key][0]; b.appendChild(c); b.appendChild(t); row.appendChild(b);
+      looks.push(A.character(c, { shape: key }));
+    });
+    trios.appendChild(row);
+  });
 
   /* the tiny check: every shape in one flat color at 64 and 24 pixels */
   var minis = $('minis');
@@ -322,22 +395,23 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
   });
   var words = $('words'), T = A.words;
   [['The pill', T.chat], ['Under it', T.line], ['In the box', T.hint], ['After the tap', T.tap], ['Step one', T.s1], ['Step two', T.s2], ['Step three', T.s3], ['A fast answer', T.work], ['If it fails', T.fail],
-    ['Other spelling of line 2', 'Go ahead and push my buttons.'], ['Somersault bar, second line', 'Poke me. I talk back.'], ['Before the footer', 'Psst. Down here.']]
+    ['Voice button', T.voice], ['Under the voice button', T.voiceSub], ['After the voice tap', T.talkOn], ['If voice does not start', T.voiceOff],
+    ['State labels', [T.cReady, T.cType, T.cListen, T.cTalk, T.cAnswer, T.cPlan, T.cCare, T.cFail].join(' · ')]]
     .concat(A.cues.map(function (t, i) { return ['Line ' + (i + 1), t]; }))
     .forEach(function (row) { var li = d.createElement('li'), b = d.createElement('b'); b.textContent = row[0]; li.appendChild(b); li.appendChild(d.createTextNode(row[1])); words.appendChild(li); });
 
-  function hash() { return 'b=' + S.b + '&s=' + S.s + '&m=' + S.m + '&l=' + S.l + '&r=' + S.r + '&p=' + S.p + (q.n ? '&n=' + q.n : ''); }
+  function hash() { return 'b=' + S.b + '&s=' + S.s + '&m=' + S.m + '&r=' + S.r + '&p=' + S.p + (q.n ? '&n=' + q.n : ''); }
   function tip(head, line) { var t = $('tip'); t.textContent = ''; if (head) { var b = d.createElement('b'); b.textContent = head; t.appendChild(b); t.appendChild(d.createTextNode(' · ')); } t.appendChild(d.createTextNode(line)); }
   function paint() {
     root.setAttribute('data-brand', S.b); k.setBrand(S.b);
     all('#skins button', function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === S.b)); });
     all('#shapes button', function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === S.s)); });
     all('#minis button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === S.s)); });
+    all('#trios button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === S.s && b.getAttribute('data-k') === S.b)); });
     all('#opts button', function (b) {
       var o = b.getAttribute('data-o');
       if (o === 'mA') b.setAttribute('aria-pressed', String(S.m === 'A'));
       else if (o === 'mB') b.setAttribute('aria-pressed', String(S.m === 'B'));
-      else if (o === 'line') { b.textContent = S.l === '2' ? '\u201cGo ahead and push my buttons.\u201d' : '\u201cGo ahead. Push my buttons.\u201d'; b.setAttribute('aria-pressed', String(S.l === '2')); }
       else if (o === 'roll') b.setAttribute('aria-pressed', String(S.r !== '0'));
       else if (o === 'pause') b.setAttribute('aria-pressed', String(S.p === '1'));
     });
@@ -345,19 +419,45 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
     $('tab-play').setAttribute('href', '/preview-ava-awakens/' + hs); $('tab-home').setAttribute('href', '/preview-ava-awakens/?view=homepage-5spots' + hs);
     try { w.history.replaceState(null, '', w.location.pathname + w.location.search + hs); } catch (e) {}
   }
-  function pickShape(v) { if (!A.shapes[v]) return; S.s = v; k.setShape(v); paint(); if (!k.isOpen()) k.small.pop(); tip(NAMES[v][0], NAMES[v][1] + '.'); }
+  function pickShape(v) { v = A.norm(v); S.s = v; k.setShape(v); paint(); if (!k.isOpen()) k.small.pop(); tip(NAMES[v][0], NAMES[v][1] + '.'); }
   function hit(e, attr) { var b = e.target.closest ? e.target.closest('button[' + attr + ']') : null; return b ? b.getAttribute(attr) : null; }
   $('skins').addEventListener('click', function (e) { var v = hit(e, 'data-v'); if (!v) return; S.b = v; paint(); });
   $('shapes').addEventListener('click', function (e) { var v = hit(e, 'data-v'); if (v) pickShape(v); });
   minis.addEventListener('click', function (e) { var v = hit(e, 'data-v'); if (v) pickShape(v); });
+  trios.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-v]') : null; if (!b) return;
+    S.b = b.getAttribute('data-k'); pickShape(b.getAttribute('data-v'));
+    looks.forEach(function (c) { if (b.contains(c.el)) c.pop(); });
+    try { $('dock').scrollIntoView({ block: 'center', behavior: A.paused() ? 'auto' : 'smooth' }); } catch (x) {}
+  });
+  /* the five homepage spots, one after the other: the top, the Ask box, the bar, the price card, the footer */
+  function fiveSpots() {
+    var stops = [['dock', 'Spot 1 · Top of the page', 'AVA greets beside Call Us and Book Your Discovery Call.'], ['spot-ask', 'Spot 2 · Ask box', 'AVA runs the top of the box.'],
+      ['spot-reveal', 'Spot 3 · Mid page', 'AVA rolls in and the chat bar shows.'], ['spot-price', 'Spot 4 · Price card', 'AVA peeks at the one price card.'], ['spot-footer', 'Spot 5 · Footer', 'AVA waves.']], i = 0;
+    clearTimeout(tourT); if (k.isOpen()) k.close();
+    $('bar').classList.remove('is-shut'); $('shut').setAttribute('aria-expanded', 'true');
+    (function go() {
+      var st = stops[i++]; if (!st) { tip('5-Spot Scroll', 'Done. One AVA, five spots, one chat.'); return; }
+      tip(st[1], st[2]);
+      try { $(st[0]).scrollIntoView({ block: 'center', behavior: A.paused() ? 'auto' : 'smooth' }); } catch (x) {}
+      tourT = setTimeout(go, 3400);
+    })();
+  }
+  ['wheel', 'touchstart', 'keydown'].forEach(function (n) { w.addEventListener(n, function () { clearTimeout(tourT); }, { passive: true }); });
   $('opts').addEventListener('click', function (e) {
     var o = hit(e, 'data-o'); if (!o) return;
     if (o === 'mA' || o === 'mB') { S.m = o === 'mB' ? 'B' : 'A'; k.setMode(S.m); tip('Mode ' + S.m, S.m === 'B' ? 'The resting pill fades between Let\u2019s Chat and one line. A touch holds it.' : 'Let\u2019s Chat stays on the pill. Each line shows in a bubble.'); }
-    else if (o === 'line') { S.l = S.l === '2' ? '1' : '2'; k.setAlt(S.l === '2'); if (!k.isOpen()) k.speak(k.cue(1)); }
+    else if (o === 'scroll') { if (home) fiveSpots(); else { w.location.href = '/preview-ava-awakens/?view=homepage-5spots#' + hash() + '&t=1'; return; } }
     else if (o === 'next') { if (k.isOpen()) k.close(); var line = k.cue(lineAt); k.speak(line); tip('Line ' + ((lineAt % A.cues.length) + 1), line); lineAt++; }
     else if (o === 'roll') { S.r = S.r === '0' ? '1' : '0'; k.setRoll(S.r !== '0'); }
     else if (o === 'pause') { S.p = S.p === '1' ? '0' : '1'; A.pause(S.p === '1'); tip('', S.p === '1' ? 'Motion is paused. Every move shows its end pose and its line.' : 'Motion is back on.'); }
     paint();
+  });
+  $('cores').addEventListener('click', function (e) {
+    var c = hit(e, 'data-c'), C = CORE[c], ok = true; if (!C) return;
+    if (c === 'calm') { if (k.isOpen()) k.close(); k.small.recover(); k.small.core('calm'); try { $('dock').scrollIntoView({ block: 'center' }); } catch (x) {} }
+    else { if (k.isOpen() && !/^(typing|voice|fail)$/.test(C[2])) k.close(); ok = k.move(C[2]); }
+    tip(C[0], ok === false ? 'Not now. Let this one finish, then tap again.' : C[1]);
   });
   $('moves').addEventListener('click', function (e) {
     var m = hit(e, 'data-m'); if (!m) return;
@@ -371,6 +471,7 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
   if (home) { $('bar').classList.add('is-shut'); $('shut').setAttribute('aria-expanded', 'false'); }
   $('callus').addEventListener('click', function () { $('callnote').textContent = 'Call Us stays a one-tap call on the public page.'; });
   paint();
+  if (home && q.t === '1') setTimeout(fiveSpots, 900);
 })(window, document);
 </script>
 </body>
