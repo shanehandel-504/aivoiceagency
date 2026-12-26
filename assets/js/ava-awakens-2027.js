@@ -153,6 +153,7 @@
       timers.forEach(clearTimeout); timers = []; queued = null; busy = false;
       anims.slice().forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
       ONCE.forEach(function (c) { host.classList.remove(c); }); fx.innerHTML = '';
+      if (me && me.onCancel) { var undo = me.onCancel; me.onCancel = null; undo(); }
     }
     /* one reaction at a time: a new one ends the one before it */
     function begin(ms) { cancel(); busy = true; later(function () { busy = false; rest(); var q = queued; queued = null; if (q) q(); }, ms); }
@@ -178,7 +179,9 @@
       }, 2300 + Math.random() * 3100);
     }
     function frame(t) {
-      loop = raf(frame); half = !half; if (half) return;
+      loop = raf(frame);
+      if (still()) { if (lv !== .5) { lv = .5; host.style.setProperty('--lv', '.5'); } return; }   /* Pause Motion mid-tour: hold the still level */
+      half = !half; if (half) return;
       var v = read ? read(t) : sim(t); if (v && v.length) v = (v[0] + v[1] + v[2] + v[3] + v[4]) / 5;
       lv += (clamp(v || 0, 0, 1) - lv) * .5; host.style.setProperty('--lv', lv.toFixed(3));
     }
@@ -653,6 +656,7 @@
     bar.addEventListener('submit', function (e) {
       e.preventDefault(); var q = barIn.value.trim();
       if (!q) { barIn.focus(); return; }
+      if (state === 'submitted' || state === 'working') return;   /* one question at a time: the draft stays in the box */
       barIn.value = ''; concerned = false; small.cancel(); send(q);
     });
     ask.addEventListener('submit', function (e) {
@@ -758,6 +762,7 @@
       function sx(X) { return clamp(-X / span, 0, 1); }
       var xs = [from, from * .5, from * .22, 0], cur = cover(sp);
       small.begin(2500); small.once('p-tuck', 1700);
+      small.onCancel = function () { uncover(sp); };   /* cut short by another move or Pause Motion: never leave the bar covered */
       small.anim(small.fly, [
         { transform: T3(xs[0], -h.height * .9, 1, -720), offset: 0, easing: 'cubic-bezier(.3,.5,.5,1)' }, { transform: T3(xs[1], 0, 1, -400), offset: .42 },
         { transform: T3(xs[2], 0, 1, -176), offset: .64 }, { transform: T3(xs[3], 0, 1, 0), offset: .86, easing: SPRING },
@@ -765,7 +770,7 @@
       small.anim(cur, [
         { transform: 'scaleX(' + sx(xs[0]) + ')', offset: 0, easing: 'cubic-bezier(.3,.5,.5,1)' }, { transform: 'scaleX(' + sx(xs[1]) + ')', offset: .42 },
         { transform: 'scaleX(' + sx(xs[2]) + ')', offset: .64 }, { transform: 'scaleX(0)', offset: .86 }, { transform: 'scaleX(0)', offset: 1 }], 2200, { fill: 'forwards' });
-      small.later(function () { uncover(sp); small.once('is-happy', 600); small.once('p-perk', 900); speak(line, sp); }, 2230);
+      small.later(function () { small.onCancel = null; uncover(sp); small.once('is-happy', 600); small.once('p-perk', 900); speak(line, sp); }, 2230);
       return true;
     }
     function cover(sp) {
