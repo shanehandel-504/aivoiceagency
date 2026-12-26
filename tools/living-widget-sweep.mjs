@@ -67,18 +67,33 @@ const INIT = `(() => {
 })();`;
 
 const fails = [], rows = [];
+/* A scaled Windows display (the Left PC runs at about 120%) makes real WebKit lay a "390" window out about 325 CSS pixels wide and
+   report a one pixel overhang on an empty page. calibrate() finds the window size that gives the true CSS width and measures that
+   empty-page overhang, so the sideways-scroll checks judge our pages and not the display setting. On a 100% display it changes nothing. */
+let slack = 0, portNoise = 0;
+async function calibrate(br, screen) {
+  const BLANK = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div style="height:10px"></div>';
+  const probe = async (w, h) => { const c = await br.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); await p.setContent(BLANK);
+    const m = await p.evaluate(() => ({ iw: innerWidth, ih: innerHeight, over: document.documentElement.scrollWidth - innerWidth })); await c.close(); return m; };
+  let m = await probe(screen.w, screen.h); screen.vw = screen.w; screen.vh = screen.h; screen.slack = Math.max(0, m.over); screen.css = m.iw;
+  if (m.iw === screen.w) return;
+  const k = screen.w / m.iw, vh = Math.round(screen.h * k);
+  for (let w = Math.floor(screen.w * k) - 2; w <= Math.ceil(screen.w * k) + 3; w++) { m = await probe(w, vh); if (m.iw === screen.w) { screen.vw = w; screen.vh = vh; screen.slack = Math.max(0, m.over); screen.css = m.iw; screen.scaled = +k.toFixed(3); return; } }
+}
 function check(tag, name, ok, detail) { rows.push({ tag, name, ok: !!ok, detail: detail == null ? '' : String(detail) }); if (!ok) { fails.push(`${tag} · ${name}${detail == null ? '' : ' · ' + detail}`); console.log(`  FAIL ${tag} · ${name} ${detail == null ? '' : '· ' + detail}`); } }
 
 async function open(ctx, base, url, tag, withClock) {
   const page = await ctx.newPage(), st = { errors: [], calls: 0 };
-  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) st.errors.push(m.text().slice(0, 200)); });
+  /* "Button failed to load, iconName = …AdwaitaLayoutTraits" is the Windows test build of WebKit failing to draw its own built-in audio-player icons.
+     Safari on an iPhone draws Apple's player and never logs it, so it is not counted as a page error. It is counted and reported apart. */
+  page.on('console', m => { if (m.type() !== 'error' || /Failed to load resource/.test(m.text())) return; if (/Button failed to load, iconName = .*AdwaitaLayoutTraits/.test(m.text())) { portNoise++; return; } st.errors.push(m.text().slice(0, 200)); });
   page.on('pageerror', e => st.errors.push('pageerror: ' + String(e.message).slice(0, 200)));
   page.on('request', r => { if (/\/api\/create-web-call/.test(r.url())) st.calls++; });
   page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400 && !/\/api\//.test(r.url())) st.errors.push(r.status() + ' ' + r.url().slice(base.length)); });
   await page.route(u => !String(u).startsWith(base), r => { const t = r.request().resourceType(); r.fulfill({ status: 200, contentType: t === 'script' ? 'text/javascript' : t === 'stylesheet' ? 'text/css' : t === 'font' ? 'font/woff2' : 'text/plain', body: '' }); });
   await page.addInitScript(INIT);
   if (withClock) await page.clock.install();
-  await page.goto(base + url, { waitUntil: 'load' });
+  for (let n = 0; ; n++) { try { await page.goto(base + url, { waitUntil: 'load' }); break; } catch (e) { if (n >= 2 || !/Could not connect|ECONNREFUSED|ECONNRESET/i.test(String(e.message))) throw e; await new Promise(r => setTimeout(r, 800)); } }   // WebKit on Windows now and then drops the first connect to the local server
   await page.waitForTimeout(withClock ? 0 : 700);
   return { page, st };
 }
@@ -86,7 +101,7 @@ async function basics(page, st, tag, screen) {
   const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, video: document.querySelectorAll('video').length, gum: window.__gum,
     playing: [...document.querySelectorAll('audio')].filter(a => !a.paused).length + window.__media.filter(a => !a.paused).length, cards: document.querySelectorAll('[data-ava-price-card="1"]').length }));
   check(tag, 'no console errors', st.errors.length === 0, st.errors.slice(0, 3).join(' | '));
-  check(tag, 'no sideways scroll', m.sw <= m.iw, `${m.sw} wide on a ${m.iw} screen`);
+  check(tag, 'no sideways scroll', m.sw <= m.iw + slack, `${m.sw} wide on a ${m.iw} screen`);
   check(tag, 'no video tag', m.video === 0, m.video);
   check(tag, 'cold page is silent', m.playing === 0, m.playing + ' sound(s) playing');
   check(tag, 'cold page asks for no microphone', m.gum === 0, m.gum);
@@ -161,7 +176,7 @@ async function widgetPage(ctx, base, url, site, screen, label) {
   check(tag, 'dock: thinking steps pill shows a real step', /Listening|Checking your hours & rules|Mapping your call flow|Updating that branch|Ready for your review/.test(d1.think), d1.think);
   check(tag, 'dock: one plan card with three rows', d1.cards === 1 && d1.rows === 3, `${d1.cards} card(s), ${d1.rows} row(s)`);
   check(tag, 'dock: Edit, Undo, Download Plan, Keep Your Phone Plan and Book are there', ['Edit', 'Undo', 'Download Plan', 'Keep Your Phone Plan'].every(t => d1.btns.includes(t)) && d1.btns.some(t => /Book Your Discovery Call/.test(t)), d1.btns.join(' | '));
-  check(tag, 'dock: no sideways scroll and thumb-size buttons', d1.sw <= d1.iw && d1.small === 0, `${d1.sw}/${d1.iw}, ${d1.small} small`);
+  check(tag, 'dock: no sideways scroll and thumb-size buttons', d1.sw <= d1.iw + slack && d1.small === 0, `${d1.sw}/${d1.iw}, ${d1.small} small`);
   if (!d1.cards) { await page.close(); return; }
   await page.locator('.lw-plan').scrollIntoViewIfNeeded(); await page.waitForTimeout(250); await shot(page, `${site.brand}-${label}-5-plan-card`, screen);
 
@@ -217,7 +232,7 @@ function sheetChecks(tag, s, site) {
   check(tag, 'consent: Download Plan needs no sign-up', s.btns.includes('Download Plan'));
   check(tag, 'consent: Save Contact is there', s.btns.some(t => /^Save .+ Contact$/.test(t)) && /\.vcf$/.test(s.vcf), s.vcf);
   check(tag, 'consent: the sheet is the dark one', /rgb\(9, 10, 13\)/.test(s.bg), s.bg);
-  check(tag, 'consent: no sideways scroll', s.sw <= s.iw, `${s.sw}/${s.iw}`);
+  check(tag, 'consent: no sideways scroll', s.sw <= s.iw + slack, `${s.sw}/${s.iw}`);
   check(tag, 'consent: never says delivered or sent before a real receipt', !/\bdelivered\b|\bsent\b/i.test(s.text));
 }
 function vcfChecks(tag, vcf, site) {
@@ -248,12 +263,14 @@ for (const s of SCREENS) {
   s.real = !!engines[s.engine]; s.label = s.real ? s.engine : 'chromium-emulated';
   if (!s.real) { if (engines.chromium === undefined) engines.chromium = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); }
 }
-console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}`).join(' · '));
+for (const s of SCREENS) { if (s.real) await calibrate(engines[s.engine], s); else { s.vw = s.w; s.vh = s.h; s.slack = 0; s.css = s.w; } }
+console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}` + (s.scaled ? ` (display scale ${s.scaled}: window ${s.vw}x${s.vh}, CSS width ${s.css}, empty-page overhang ${s.slack}px allowed)` : s.css !== s.w ? ` (CSS width ${s.css}, NOT the asked width)` : '')).join(' · '));
 for (const site of SITES) {
   const { srv, base } = await serve(site.dir);
   for (const screen of SCREENS) {
     const br = screen.real ? engines[screen.engine] : engines.chromium;
-    const ctx = await br.newContext(Object.assign({ viewport: { width: screen.w, height: screen.h }, deviceScaleFactor: SHOTS && screen.id !== 'wk360' ? 2 : 1 },
+    slack = screen.slack || 0;
+    const ctx = await br.newContext(Object.assign({ viewport: { width: screen.vw || screen.w, height: screen.vh || screen.h }, deviceScaleFactor: SHOTS && screen.id !== 'wk360' ? 2 : 1 },
       screen.phone ? Object.assign({ hasTouch: true, userAgent: IPHONE }, screen.real && screen.engine === 'webkit' ? {} : { isMobile: true }) : {}));
     const t0 = Date.now();
     await widgetPage(ctx, base, '/preview-living-widget/', site, screen, 'preview');
@@ -267,8 +284,9 @@ for (const site of SITES) {
   srv.close();
 }
 for (const b of Object.values(engines)) if (b) await b.close();
-const report = { ran: new Date().toISOString(), where: process.env.COMPUTERNAME ? 'windows ' + process.env.COMPUTERNAME : process.platform, screens: SCREENS.map(s => ({ id: s.id, engine: s.label, width: s.w, height: s.h })),
-  checks: rows.length, passed: rows.filter(r => r.ok).length, failed: fails.length, fails, rows };
+const report = { ran: new Date().toISOString(), where: process.env.COMPUTERNAME ? 'windows ' + process.env.COMPUTERNAME : process.platform, screens: SCREENS.map(s => ({ id: s.id, engine: s.label, width: s.w, height: s.h, css_width: s.css, window: [s.vw, s.vh], display_scale: s.scaled || 1, empty_page_overhang_px: s.slack || 0 })),
+  checks: rows.length, passed: rows.filter(r => r.ok).length, failed: fails.length, windows_webkit_player_icon_lines_ignored: portNoise, fails, rows };
 fs.writeFileSync(path.join(OUT, 'living-widget-sweep.json'), JSON.stringify(report, null, 2));
+if (portNoise) console.log(`note: ${portNoise} "Button failed to load … AdwaitaLayoutTraits" console lines from the Windows WebKit build's own audio player were not counted (iPhone Safari does not log them)`);
 console.log(`\nLIVING WIDGET SWEEP: ${report.checks} checks · ${report.passed} passed · ${report.failed} failed · ${SCREENS.map(s => s.id + '=' + s.label).join(' ')}`);
 process.exit(fails.length ? 1 : 0);
