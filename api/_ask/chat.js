@@ -78,6 +78,15 @@ function verify(token, brand, nowMs) {
   return chatId;
 }
 
+// A reply this server wrote is handed to the page with its own proof (brand, question and answer, signed). When the page sends the
+// earlier turn back, only an answer that still carries its proof counts as something we said. No secret: no proof, nothing is trusted.
+const turnText = s => String(s || '').replace(/\s+/g, ' ').trim();
+const proofOf = (q, a, brand) => cidSecret() ? crypto.createHmac('sha256', signKey()).update(['ask-turn-v1', brand, turnText(q).slice(0, 300), turnText(a).slice(0, 600)].join('\n')).digest('base64url').slice(0, 43) : '';
+function proven(t, brand) {
+  const want = proofOf(t && t.q, t && t.a, brand), got = String((t && t.p) || '');
+  return want !== '' && got.length === want.length && crypto.timingSafeEqual(Buffer.from(want), Buffer.from(got));
+}
+
 // The chat agent names itself on AI Chauffeur. That site prints one name only, and the "am I talking to a person?" answer
 // must never be dropped by the word filter, so the name leaves and the sentence stays: "I'm AI Chauffeur's assistant."
 const oneName = (text, brand) => brand === 'aic' ? String(text || '').replace(/\b(I['\u2019]m|I am|this is) AVA,? (?=(?:an?|the|your|AI Chauffeur)\b)/gi, '$1 ') : text;
@@ -115,23 +124,26 @@ async function post(path, body, f, deadline) {
 
 // One turn. token is the signed session token from an earlier turn of the same visitor, or ''. req is the request, so the
 // brand can be checked against the site the question really came from. Returns { reply, cid } or null.
-async function ask(question, brand, token, req, ctx) {
+async function ask(question, brand, token, req, ctx, before) {
   try {
     if (!available(brand)) return null;
     if (req && !sandboxed(req) && hostBrand(req) !== brand) return null;   // never across brands
     const q = String(question || '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
     if (!q) return null;
+    // An answer the visitor read on the page itself is news to the chat. It rides along as a note, from our own stored words only.
+    const note = (Array.isArray(before) ? before : []).filter(t => t && t.card && t.a).slice(-1).map(t => '(On this page I just asked "' + t.q.slice(0, 200) + '" and read this answer: "' + t.a.slice(0, 500) + '")\n').join('');
+    const said = note + q;
     const f = module.exports._fetch || fetch;
     const deadline = Date.now() + TURN_MS;                         // one budget for the whole turn
     let id = verify(token, brand);
     let j = null;
-    if (id) j = await post('/create-chat-completion', { chat_id: id, content: q }, f, deadline);
+    if (id) j = await post('/create-chat-completion', { chat_id: id, content: said }, f, deadline);
     if (!j) {
       const c = await post('/create-chat', { agent_id: agent(brand), agent_version: version(brand), metadata: { src: 'ask-band', brand },
         retell_llm_dynamic_variables: variables(brand, ctx) }, f, deadline);
       if (!c || !/^[A-Za-z0-9_-]{8,80}$/.test(String(c.chat_id || ''))) return null;
       id = String(c.chat_id);
-      j = await post('/create-chat-completion', { chat_id: id, content: q }, f, deadline);
+      j = await post('/create-chat-completion', { chat_id: id, content: said }, f, deadline);
     }
     const msgs = (j && Array.isArray(j.messages) ? j.messages : []).filter(m => m && m.role === 'agent' && typeof m.content === 'string' && m.content.trim());
     if (!msgs.length) return null;
@@ -140,5 +152,5 @@ async function ask(question, brand, token, req, ctx) {
   } catch (e) { return null; }
 }
 
-module.exports = { ask, available, variables, verify, sign, hostBrand, wordFilter, version, TURN_MS, MAX_CHARS };
+module.exports = { ask, available, variables, verify, sign, proofOf, proven, hostBrand, wordFilter, version, TURN_MS, MAX_CHARS };
 module.exports._fetch = null; // tests swap in a mock; never a real chat in a test

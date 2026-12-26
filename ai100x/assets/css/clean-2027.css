@@ -399,3 +399,8 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 /* Call list: air above the first player on a phone, and above the badge line. */
 .split .side .ai-made{margin-top:12px}
 @media (max-width:979px){.split .side .calls{margin-top:18px}}
+/* Dec 25 2026 · a recording that did not start: "Try Play again" and "Read transcript", right under its player */
+.cl .cp-fail{margin:8px 0 0;padding:0;max-width:none;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.9375rem;line-height:1.35}
+.cl .cp-fail:empty{display:none}
+.cl .cp-fail button{min-height:48px;margin:0;padding:8px 18px;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.cl .cp-fail .cp-retry{background:var(--ink);color:var(--bg);border-color:var(--ink)}

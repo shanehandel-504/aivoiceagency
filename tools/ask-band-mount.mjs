@@ -122,7 +122,10 @@ if (has('--words')) {
   console.log(`${n} button word(s) ${WRITE ? 'swapped' : 'found (dry run, nothing written)'}`);
 } else if (val('--file')) {
   const p = path.resolve(val('--file')), brand = val('--brand') || brandOf(path.relative(ROOT, p));
-  const r = mountOne(fs.readFileSync(p, 'utf8'), brand, has('--local'), true);
+  // a private page stays private: by its path, or because the box already on it says so
+  const html = fs.readFileSync(p, 'utf8'), rel = path.relative(ROOT, p).split(path.sep).join('/');
+  const priv = PRIVATE.has(rel) || /<section[^>]*\bdata-future-band\b[^>]*\bdata-private\b/.test(html);
+  const r = mountOne(html, brand, has('--local'), true, priv);
   if (WRITE) fs.writeFileSync(p, r.html);
   console.log(`${path.relative(ROOT, p)}: ${r.did}${WRITE ? '' : ' (dry run)'}`);
 } else {

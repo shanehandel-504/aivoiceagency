@@ -31,6 +31,17 @@
   var TOOLQ = /tool|calculat|checker|guide|free|jobber|servicetitan|housecall|speed to lead|mileage|service area/i;
   var POOLS = { aic: ['aic'], ava: ['ava', 'ai100x'], ai100x: ['ai100x', 'ava'] };
 
+  /* The price rule (Dec 24 2026, one price card per website). Our number is read out only when the visitor asked for it, and only in
+     its one approved form. Any other sentence that carries it is dropped, whoever wrote it: a stored answer, the live agent or a search.
+     The client-only add-on price is never read out here. The server uses this same file, so the page and /api/ask cannot disagree. */
+  var OURS = /\$\s?\d*497|\b497\b|\bfour[- ](hundred[- ](and[- ])?)?ninety[- ]seven\b|\$\s?250\b|\b250[- ](dollars?|bucks?|consult\w*|add-?on)\b|\btwo[- ](hundred[- ](and[- ])?)?fifty[- ](dollars?|bucks?)\b/i;
+  var FORM = /\$497\/month \+ talk time(?![^.!?]*\b(flat|unlimited|all[- ]in|everything|free|includ\w*|guarante\w*|website box|chat ?box)\b)/, SPOIL = /\$\s?250\b|\b(unlimited|free|guarante\w*)\b|\$\s?(?!497\/month)\d/i;
+  var MONEYQ = /\b(costs?|price[sd]?|pricing|pay|paid|payments?|charges?|fees?|rates?|afford|budget|bill|invoice|expensive|cheap|how much|what do i owe|damage|run me|set me back|subscription|per month|monthly)\b|\$/i;
+  function parts(t) { return String(t || '').replace(/([.!?]["\u201D\u2019')\]]?)\s+/g, '$1\u0001').split('\u0001').filter(Boolean); }
+  function priceGuard(text, asked) {
+    return parts(text).filter(function (s) { return !OURS.test(s) || (asked && FORM.test(s) && !SPOIL.test(s)); }).join(' ').trim();
+  }
+
   function build(DATA) {
     var pairs = DATA.pairs || [], byId = {};
     pairs.forEach(function (p) { if (p.id) byId[p.id] = p; });
@@ -87,13 +98,13 @@
       var m = it ? null : score(q, brand);
       var p = it ? it.pair : (m.pair && m.score >= GOOD && m.cover >= COVER && (m.hits >= 2 || m.cover === 1) ? m.pair : null);
       if (!p) return { kind: 'fallback', a: fallback(brand) };
-      var a = own(p.a, brand);
+      var a = priceGuard(own(p.a, brand), !!p.price) || fallback(brand);
       if (named(a)) return { kind: 'card', a: CARD };
-      return { kind: it ? 'intent' : 'brain', cat: it ? it.cat : '', id: p.id || '', q: own(p.q, brand), a: a };
+      return { price: !!p.price, kind: it ? 'intent' : 'brain', cat: it ? it.cat : '', id: p.id || '', q: own(p.q, brand), a: a };
     }
-    function byIdAnswer(id, brand) { var p = byId[id]; return p ? { kind: 'brain', id: id, q: own(p.q, brand), a: own(p.a, brand) } : null; }
+    function byIdAnswer(id, brand) { var p = byId[id]; return p ? { kind: 'brain', price: !!p.price, id: id, q: own(p.q, brand), a: priceGuard(own(p.a, brand), !!p.price) || fallback(brand) } : null; }
     return { answer: answer, byId: byIdAnswer, pairs: pairs, fallback: fallback };
   }
-  var api = { build: build, CARD: CARD, MAX: MAX };
+  var api = { build: build, CARD: CARD, MAX: MAX, priceGuard: priceGuard, moneyQ: function (t) { return MONEYQ.test(t); }, hasPrice: function (t) { return OURS.test(t); } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.futureMatch = api;
 })(typeof window !== 'undefined' ? window : this);

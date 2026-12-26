@@ -1,6 +1,6 @@
 {
  "v": "2026-12-23-future",
- "n": 289,
+ "n": 320,
  "note": "Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.",
  "fallback": {
   "ava": "Our team can walk through how that works for your exact business on a 20-Minute Discovery Call — or tap one of the questions below to explore phones, website chat, texts, emails, and social replies.",
@@ -58,6 +58,339 @@
    "not": [
     "\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"
    ]
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "which-price-ava",
+    "ai100x": "which-price-ai100x",
+    "aic": "which-price-aic"
+   },
+   "rx": [
+    "^\\W*(so |ok(ay)? |and |but |hey |hi )*(how much|what)('?s| is| does| do| for| would)? (this|this thing|that|both|all of (it|this)|everything|the whole thing)( all)?( cost| run( me)?| price)?\\W*$",
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w).{0,40}\\b(phone|agent)\\b.{0,24}\\b(and|plus)\\b.{0,24}\\b(box|chat|website)\\b",
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w).{0,40}\\b(box|chat|website)\\b.{0,24}\\b(and|plus)\\b.{0,24}\\b(phone|agent)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "box-price-ava",
+    "ai100x": "box-price-ai100x",
+    "aic": "box-price-aic"
+   },
+   "rx": [
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w).{0,60}\\b((chat|ask|action|ai|web(site)?) ?box|(this|the|a|your) (little |white |website |web |chat |ask |action )*(box|chat|chatbot|widget)|web(site)? ?chat|chat ?bot|chat widget|box (on|for) (my|our|the) (web)?site)\\b",
+    "\\b((chat|ask|action|ai|web(site)?) ?box|(this|the|a|your) (little |white |website |web |chat |ask |action )*(box|chat|chatbot|widget)|web(site)? ?chat|chat ?bot|chat widget|box (on|for) (my|our|the) (web)?site)\\b.{0,60}(\\b|(?=\\$))(how much|costs?|price[sd]?|pricing|charges?|fees?|extra|includ(e|es|ed|ing)|part of|come with|comes with|free|\\$ ?\\d+|497)(?!\\w)"
+   ],
+   "not": [
+    "\\bfeel free\\b",
+    "\\b(both|and|plus)\\b.{0,24}\\b(phone|agent)\\b",
+    "\\b(phone|agent)\\b.{0,24}\\b(and|plus)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "addon-price-ava",
+    "ai100x": "addon-price-ai100x",
+    "aic": "addon-price-aic"
+   },
+   "rx": [
+    "\\b(how much|costs?|price[sd]?|pricing|charges?|fees?)\\b.{0,60}\\b(dashboards?|avatars?|dms?|social|instagram|facebook|messenger|emails?|tap[- ]to[- ]talk|talk button|add-?ons?)\\b",
+    "\\b(dashboards?|avatars?|dms?|dm replies|email draft\\w*|tap[- ]to[- ]talk|add-?ons?)\\b.{0,30}\\b(costs?|prices?|pricing|fees?)\\b"
+   ],
+   "not": [
+    "\\b(email|message|dm) me\\b",
+    "\\bfacebook (ads?|leads?)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "terms",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "terms-ava",
+    "ai100x": "terms-ai100x",
+    "aic": "terms-aic"
+   },
+   "rx": [
+    "\\b(is there|do i|do we|do you|have to|need to|sign|long[- ]term|any|a)\\b.{0,24}\\bcontracts?\\b",
+    "\\bmonth[- ]to[- ]month\\b",
+    "\\bcancel\\b.{0,20}\\b(any ?time|service|my plan|subscription)\\b"
+   ],
+   "not": [
+    "\\b(corporate|service|maintenance|affiliate) contracts?\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "qa-002",
+    "ai100x": "qa-002",
+    "aic": "talk"
+   },
+   "rx": [
+    "\\b(per|a|each|by the) minutes?\\b",
+    "\\bminutes?\\b.{0,20}\\b(rate|price|cost|charge)s?\\b",
+    "\\b(how|what)\\b.{0,20}\\btalk time\\b"
+   ],
+   "not": [
+    "\\b(wait|give|take|have|got|in|last|every|calls?) (a|per) minute\\b",
+    "\\bcalls? (per|a) minute\\b",
+    "\\$ ?497"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "call-now-ava",
+    "ai100x": "call-now-ai100x",
+    "aic": "call-now-aic"
+   },
+   "rx": [
+    "^\\W*((hi|hey|hello|ok(ay)?|yes|please|can|could|will|would|you|u|just|someone|somebody|anyone|your team|have|get) ){0,6}(please )?(call|ring|phone) (me|us)\\b",
+    "\\b(want|need|like|get|request|schedule)\\b.{0,14}\\b(a |the )?(call ?back|return call|phone call from you)\\b",
+    "\\bcall me (back|now|right now|asap|today|tomorrow|please)\\b"
+   ],
+   "not": [
+    "\\b(customers?|callers?|leads?|people|they|clients?|riders?|patients?|homeowners?|someone|somebody|when .{0,20} calls?)\\b",
+    "\\bcall (me|us) back (leads?|customers?)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "getting_started",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "hear-it-ava",
+    "ai100x": "hear-it-ai100x",
+    "aic": "hear-it-aic"
+   },
+   "rx": [
+    "\\b(send|show|give|see|get|have|try|hear|watch|play)\\b.{0,16}\\b(a |the |your |it )?(live )?demo\\b",
+    "\\b(can|could) (i|we) (hear|try|test) (it|ava|one)\\b"
+   ],
+   "not": [
+    "\\bdemo (account|company|dashboard)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "calendar_booking",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "calendar-full-ava",
+    "ai100x": "calendar-full-ai100x",
+    "aic": "calendar-full-aic"
+   },
+   "rx": [
+    "\\b(calendars?|schedules?|days?|slots?|appointments?|we|i)\\b.{0,20}\\b(is|are|get|gets|all|completely|totally|'?re|'?m) (all )?(full|booked (up|solid)|filled up|packed)\\b",
+    "\\bno (more )?(openings?|open (times?|slots?)|times? (left|open)|slots?|availability)\\b",
+    "\\b(double|over)[- ]?book"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "team",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "beside-team-ava",
+    "ai100x": "beside-team-ai100x",
+    "aic": "beside-team-aic"
+   },
+   "rx": [
+    "\\b(replace|get rid of|instead of|take over (for|from)|let go|lay off|fire)\\b.{0,24}\\b(teams?|staff|people|employees?|workers?|csrs?|receptionists?|dispatchers?|office (girl|lady|manager|person)|front desk|phone room|setters?)\\b",
+    "\\b(take|taking|steal|cost)\\b.{0,14}\\b(jobs?|work) (from|away)\\b"
+   ],
+   "not": [
+    "\\bpress 1\\b",
+    "\\bphone (menu|tree)\\b",
+    "\\b(how much|cost of|salary|wages?|pay)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "solar",
+   "b": [
+    "ava",
+    "ai100x"
+   ],
+   "to": {
+    "ava": "solar-battery-ava",
+    "ai100x": "solar-battery-ai100x"
+   },
+   "rx": [
+    "\\b(batter(y|ies)|storage|power ?wall)\\b.{0,30}\\b(leads?|callers?|calls?|inquir\\w+|homeowners?|requests?)\\b",
+    "\\b(leads?|callers?|calls?|homeowners?)\\b.{0,30}\\b(batter(y|ies)|storage|power ?wall)\\b"
+   ],
+   "not": [
+    "\\b(car|phone|golf|truck) batter"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "solar",
+   "b": [
+    "ava",
+    "ai100x"
+   ],
+   "to": {
+    "ava": "solar-panels-ava",
+    "ai100x": "solar-panels-ai100x"
+   },
+   "rx": [
+    "\\b(sell|buy|install|quote|order|get|offer|provide|need|want|carry|price)\\b.{0,24}\\b(solar (panels?|system|batter(y|ies)|power|roof)|panels?|power ?wall|solar)\\b"
+   ],
+   "not": [
+    "\\b(leads?|callers?|calls?|customers?|homeowners?|phones?|agent|company|companies|team|appointments?|setters?|work with|business)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "hours_overflow",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-hours",
+    "ai100x": "fut-x-hours",
+    "aic": "fut-c-hours"
+   },
+   "rx": [
+    "\\bwhat happens\\b.{0,50}\\b(after[- ]hours|at night|when (you|we|i)('?re| are|'?m| am) closed|on (the )?weekends?)\\b",
+    "\\b(call|calls|calling) (you |in )?(after[- ]hours|at night|on (the )?weekends?)\\b"
+   ],
+   "not": [
+    "\\b(law|legal|attorney|matter|clinic|patients?|vet|dental|triage|servicetitan|emergency)\\b",
+    "\\b(quote|limo fleet|existing clients)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "flight",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "book-flight-aic"
+   },
+   "rx": [
+    "\\b(book|buy|get|reserve|find|need)\\b.{0,14}\\b(flights?|airfare|plane tickets?|airline tickets?|a plane)\\b"
+   ],
+   "not": [
+    "\\b(ride|car|pick ?up|transfer|limo|numbers?|track\\w*|late|delay\\w*|status|info\\w*|details?)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "dispatch",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "do-dispatch-aic"
+   },
+   "rx": [
+    "\\b(do|does|can|will) (you|it|ai chauffeur)\\b.{0,14}\\bdispatch(ing)?\\b(?! (software|system|team|sheet))"
+   ],
+   "not": [
+    "\\b(connect|work|integrate|call|reach|transfer|pick up|answer|automate|part)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "change_trip",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "change-trip-aic"
+   },
+   "rx": [
+    "\\b(change|cancel|move|update|reschedule|modify|edit)\\b.{0,16}\\b(my |a |an |the |our )?(reservations?|bookings?|trips?|rides?|pick ?ups?( time)?)\\b"
+   ],
+   "not": [
+    "\\b(customers?|riders?|callers?|passengers?|clients?|van|coach|sprinter|suv|sedan|vehicle|bus|limo|car)\\b"
+   ],
+   "t": "living-2026-12-24"
+  },
+  {
+   "cat": "pricing",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-offer",
+    "ai100x": "fut-x-offer",
+    "aic": "aic-offer"
+   },
+   "rx": [
+    "^\\W*(so |ok(ay)? |and |but |hey |hi )*(what'?s|what is|what are|whats|what does|what do|what would|how much|how pricey|how expensive|tell me|give me|is it|is this|are you)\\b.{0,40}\\b(cost|costs|price|prices|pricing|charge|charges|fee|fees|rate|rates|expensive|cheap|pricey|run me|set me back)\\b(?!.{0,30}\\b(missed|voicemail|csr|receptionist|hire|hiring|staff|no-?shows?)\\b)",
+    "^\\W*(price|pricing|cost|costs|how much|the price|your price|rates)\\W*$",
+    "\\bhow much\\b.{0,20}\\b(is it|is this|are you|do you|does it|does this|for (it|this|ava|ai100x|you)|a month|per month|monthly)\\b",
+    "\\b(monthly|setup) (fee|cost|price)\\b",
+    "\\$ ?497\\b",
+    "\\bwhat do i pay\\b",
+    "\\bcan i afford\\b"
+   ],
+   "not": [
+    "\\b(quote|quotes|quoted|tell|give) (my|our|the|a) (customers?|callers?|riders?|passengers?|clients?)\\b",
+    "\\b(roof|water heater|trip|ride|airport|job|repair)s?\\b.{0,20}\\b(cost|price)\\b",
+    "\\bdashboards?\\b",
+    "\\b(missed calls?|voice ?mail|csr|receptionists?|hire|hiring|staff|no-?shows?|phone person)\\b",
+    "\\b((chat|ask) ?box|this box|(a|the|this) box|web ?chat|chat widget|on my (web)?site|avatars?|emails?|consultation)\\b"
+   ],
+   "t": "living-2026-12-24"
   },
   {
    "cat": "end_game",
@@ -147,7 +480,8 @@
     "\\b(how much|cost|price|fee|charge|pay)\\b.{0,20}\\bper (booked )?(appointment|job|booking|reservation)\\b"
    ],
    "not": [
-    "\\b(dashboards?|cockpit|chat ?box|website chat|web ?chat|emails?|social|dms?|avatars?|call ?backs?)\\b"
+    "\\b(dashboards?|cockpit|chat ?box|website chat|web ?chat|emails?|social|dms?|avatars?|call ?backs?)\\b",
+    "\\b(missed calls?|voice ?mail|csr|receptionists?|hire|hiring|phone person|front desk person)\\b"
    ]
   },
   {
@@ -374,6 +708,9 @@
    "rx": [
     "\\b(5|five)[- ]second\\b",
     "\\bcall ?backs?\\b.{0,30}\\b(work|happen|fast|quick)"
+   ],
+   "not": [
+    "\\b(missed calls?|voice ?mail|csr|receptionists?|hire|hiring|phone person|front desk person)\\b"
    ]
   },
   {
@@ -515,7 +852,8 @@
     "\\bcancel\\b.{0,20}\\b(any ?time|service|my plan|subscription)\\b"
    ],
    "not": [
-    "\\b(corporate|service|maintenance|affiliate) contracts?\\b"
+    "\\b(corporate|service|maintenance|affiliate) contracts?\\b",
+    "\\b(missed calls?|voice ?mail|csr|receptionists?|hire|hiring|phone person|front desk person)\\b"
    ]
   },
   {
@@ -585,6 +923,9 @@
    "rx": [
     "\\$ ?497\\b.{0,40}\\b(work|works|mean|means|include|includes|cover|covers)\\b",
     "^(how much\\b|what does (it|this|that) cost|what is the price|what.?s the price|what (is|are) (your|the) pric)"
+   ],
+   "not": [
+    "\\b(missed calls?|voice ?mail|csr|receptionists?|hire|hiring|phone person|front desk person)\\b"
    ]
   }
  ],
@@ -660,7 +1001,7 @@
   {
    "b": "ava",
    "q": "Does it work with my software?",
-   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your free Basic Dashboard.",
+   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your Basic Dashboard.",
    "src": "https://aivoiceagency.ai/",
    "k": "software work with my calendar trade system program app integrate integration",
    "id": "ava-software"
@@ -694,7 +1035,7 @@
   {
    "b": "aic",
    "q": "What is the Active Voice Client Add-On consultation?",
-   "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
+   "a": "That add-on is for our active voice clients. It plans full-office AI or a custom dashboard on top of the phone agent they already run. Our team sets it up with them.",
    "src": "https://aichauffeur.ai/pricing/",
    "k": "250 consultation consult pro office ai add-on addon",
    "id": "aic-consult-book"
@@ -702,7 +1043,7 @@
   {
    "b": "ava",
    "q": "What is the Active Voice Client Add-On consultation?",
-   "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
+   "a": "That add-on is for our active voice clients. It plans full-office AI or a custom dashboard on top of the phone agent they already run. Our team sets it up with them.",
    "src": "https://aivoiceagency.ai/pricing",
    "k": "250 consultation consult pro office ai add-on addon",
    "id": "ava-consult-book"
@@ -745,8 +1086,8 @@
   },
   {
    "b": "ava",
-   "q": "Can it check a caller's roof for solar or roofing leads?",
-   "a": "Yes. For solar and roofing companies it can look up the caller's roof on Google Maps from the address, so your team gets the roof details with the lead before the first callback. Try a roof check on the solar page at ai100x.ai/for/solar-phone-rooms/.",
+   "q": "How does it help solar and roofing companies?",
+   "a": "It answers calls for solar and roofing companies. It asks for the address and the roof age. It asks about the power bill too. Your team gets a clear note before the first callback. See the solar page at ai100x.ai/for/solar-phone-rooms/.",
    "src": "https://aivoiceagency.ai/",
    "k": "solar roof roof check sunroof panels roof size roofing",
    "id": "maps-solar",
@@ -764,20 +1105,22 @@
   {
    "b": "ava",
    "q": "How much does an AI phone agent cost each month?",
-   "a": "Service is $497/month + talk time on a clean month-to-month plan where you keep your existing phone number. Your $497 monthly base runs your shared company brain, includes your Basic Dashboard free, and can power up to 10 specialist AI phone agents. One-time setup is scoped clearly on your 20-minute Discovery Call.",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "https://aivoiceagency.ai/",
    "k": "price cost pricing monthly 497 how much plan rates",
    "id": "qa-001",
-   "core": true
+   "core": true,
+   "price": true
   },
   {
    "b": "ava",
    "q": "How does talk time work across multiple AI phone agents?",
-   "a": "Talk time works just like the electric meter at your building or a shared cell phone bill. One $497/month company brain powers up to 10 specialist AI phone agents pulling from one shared usage meter, and pausing any seasonal agent drops its usage to $0 immediately. Quiet months stay low, and busier months reflect more minutes on the phone, with a clean per-agent report every month.",
+   "a": "Talk time works like your electric meter. You pay for the minutes your agents are on the phone. All your agents share one meter. A paused agent uses nothing, and quiet months stay small.",
    "src": "https://aivoiceagency.ai/",
    "k": "talk time minutes meter usage electric bill 10 agents pause",
    "id": "qa-002",
-   "core": true
+   "core": true,
+   "price": true
   },
   {
    "b": "ava",
@@ -818,7 +1161,7 @@
   {
    "b": "ava",
    "q": "What dashboards come with our AI phone agent?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time and shows every call, audio recording, transcript, booked job, and usage total in your company name and colors. For teams wanting multi-department views, live ask-boxes, or owner command screens, our Office & Department Dashboards and Pro Executive Command Dashboard are available as a Custom build · scoped on your call.",
+   "a": "Your Basic Dashboard shows every call, recording, transcript, booked job and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.",
    "src": "https://aivoiceagency.ai/",
    "k": "dashboard basic dashboard office dashboard executive dashboard reporting recordings",
    "id": "qa-009",
@@ -827,7 +1170,7 @@
   {
    "b": "ava",
    "q": "What is the Active Voice Client Add-On consultation?",
-   "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
+   "a": "That add-on is for our active voice clients. It plans full-office AI or a custom dashboard on top of the phone agent they already run. Our team sets it up with them.",
    "src": "https://aivoiceagency.ai/pricing",
    "k": "250 consultation consult pro office ai add-on addon",
    "id": "qa-010"
@@ -853,11 +1196,12 @@
   {
    "b": "aic",
    "q": "How much does AI Chauffeur cost for a limo or black car fleet?",
-   "a": "AI Chauffeur is $497/month + talk time, month to month, keeping your existing reservation phone number with your Basic Dashboard included free. Built by a 14-year 25-car limousine fleet operator, it captures every trip detail, quotes your approved rate sheet, and sends the trip sheet to your team while the caller is still on the phone.",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "https://aichauffeur.ai/",
    "k": "limo chauffeur black car fleet cost 497 sedan suv sprinter",
    "id": "qa-013",
-   "core": true
+   "core": true,
+   "price": true
   },
   {
    "b": "aic",
@@ -934,7 +1278,7 @@
   {
    "b": "ai100x",
    "q": "How does AI100X run one central AI phone room across 3 to 15+ locations?",
-   "a": "AI100X connects all of your branches onto one shared company brain on $497/month + talk time while each store keeps its local phone number. Callers get answered on the first ring, matched to the nearest branch hours and inventory, and routed to the right local team via Live Transfer, with unified executive reporting scoped on your call.",
+   "a": "AI100X connects all of your branches onto one shared company brain while each store keeps its local phone number. Callers get answered on the first ring, matched to the nearest branch hours and inventory, and routed to the right local team via Live Transfer, with one report for the owner.",
    "src": "https://ai100x.ai/",
    "k": "multi-location franchise branches locations central phone room ai100x hubs",
    "id": "qa-025",
@@ -988,7 +1332,7 @@
   {
    "b": "ai100x",
    "q": "Can private-equity home-services groups keep each local brand name on one brain?",
-   "a": "Yes — each acquired local shop keeps its trusted hometown phone number and brand greeting while running on one unified AI100X architecture. Leadership gets standardized intake quality, consistent Level 1–3 Live Transfers, and a Pro Executive Command Dashboard scoped on your Discovery Call.",
+   "a": "Yes — each acquired local shop keeps its trusted hometown phone number and brand greeting while running on one unified AI100X architecture. Leadership gets standardized intake quality, consistent Level 1–3 Live Transfers, and one owner view of every location.",
    "src": "https://ai100x.ai/",
    "k": "private equity roll-up hvac group plumbing group multi-brand acquisition",
    "id": "qa-031",
@@ -1033,7 +1377,7 @@
   {
    "b": "ai100x",
    "q": "What is the Passcode Owner Command Dashboard?",
-   "a": "Built for busy multi-location owners as a Custom build · scoped on your call, our Pro Executive Command Dashboard gives you a passcode-protected screen and daily morning rollup showing call volume, booked appointments, branch transfer speed, and ad-lead callback wins across your entire company.",
+   "a": "Built for busy multi-location owners, our Pro Executive Command Dashboard gives you a passcode-protected screen and daily morning rollup showing call volume, booked appointments, branch transfer speed, and ad-lead callback wins across your entire company.",
    "src": "https://ai100x.ai/",
    "k": "owner mode passcode morning brief executive kpi command",
    "id": "qa-036",
@@ -1062,7 +1406,7 @@
   {
    "b": "ava",
    "q": "What is the real monthly cost of hiring a full-time phone CSR?",
-   "a": "A single full-time phone rep at $18 to $24/hour runs $3,120 to $4,160/month in base wages, plus roughly 20% to 30% in payroll taxes, workers' comp, benefits, and training—covering only 40 of the 168 hours in a week. Pairing your daytime staff with $497/month + talk time 24/7 AI phone backup covers the remaining 128 nights-and-weekends hours plus lunchtime rush overflow.",
+   "a": "A single full-time phone rep at $18 to $24/hour runs $3,120 to $4,160/month in base wages, plus roughly 20% to 30% in payroll taxes, workers' comp, benefits, and training—covering only 40 of the 168 hours in a week. Pairing your daytime staff with 24/7 AI phone backup covers the remaining 128 nights-and-weekends hours plus lunchtime rush overflow.",
    "src": "https://aivoiceagency.ai/tools/",
    "k": "csr cost full time staff payroll hiring front desk answering service cost",
    "id": "qa-039",
@@ -1182,7 +1526,7 @@
   {
    "b": "ava",
    "q": "How do solar and roofing companies pre-qualify expensive paid ad leads in 5 seconds?",
-   "a": "When a homeowner submits a consented quote form, your system can check their street address against Google Maps and Solar building data for roof size and sunshine hours while calling them back in 5 seconds. Confirming homeowner status, roof age or electric bill range, and booking the inspection live protects every high-CPC ad dollar.",
+   "a": "When a homeowner asks for a call on your form, AVA calls them back in seconds. It asks if they own the home, how old the roof is and about how much the power bill is. Then your team gets a clear note, and your closer can take the call by Live Transfer.",
    "src": "https://aivoiceagency.ai/tools/",
    "k": "solar roofing google solar api roof square footage sunshine high cpc",
    "id": "qa-051",
@@ -1283,11 +1627,12 @@
   {
    "b": "ava",
    "q": "What does it cost?",
-   "a": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call and put in writing before you start.",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "https://aivoiceagency.ai/",
    "k": "cost price pricing much fee monthly 497 pay charge",
    "id": "cost",
-   "core": true
+   "core": true,
+   "price": true
   },
   {
    "b": "ava",
@@ -1300,7 +1645,7 @@
   {
    "b": "ava",
    "q": "What dashboards do I get?",
-   "a": "Every call, quote, and transfer lands on one live screen. Basic Dashboard: Included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.",
+   "a": "Your Basic Dashboard shows every call, recording, transcript, booked job and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.",
    "src": "https://aivoiceagency.ai/",
    "k": "dashboard screen executive command office department basic",
    "id": "office",
@@ -1309,11 +1654,12 @@
   {
    "b": "aic",
    "q": "What does it cost?",
-   "a": "$497/month + talk time. Month to month. Keep your existing phone number. One-time setup is scoped on your call and put in writing before you start.",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "https://aichauffeur.ai/",
    "k": "cost price pricing much fee monthly 497 pay charge",
    "id": "price",
-   "core": true
+   "core": true,
+   "price": true
   },
   {
    "b": "aic",
@@ -1326,7 +1672,7 @@
   {
    "b": "aic",
    "q": "What is the Active Voice Client Add-On consultation?",
-   "a": "Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.",
+   "a": "That add-on is for our active voice clients. It plans full-office AI or a custom dashboard on top of the phone agent they already run. Our team sets it up with them.",
    "src": "https://aichauffeur.ai/pricing/",
    "k": "250 consultation consult pro office ai add-on addon",
    "id": "consult"
@@ -1334,7 +1680,7 @@
   {
    "b": "aic",
    "q": "What dashboards do I get?",
-   "a": "Every call, quote, and transfer lands on one live screen. Basic Dashboard: Included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.",
+   "a": "Your Basic Dashboard shows every call, recording, transcript, booked reservation and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.",
    "src": "https://aichauffeur.ai/",
    "k": "dashboard screen executive command office department basic",
    "id": "dash",
@@ -1383,15 +1729,16 @@
   {
    "b": "ava",
    "q": "How does talk time work?",
-   "a": "Talk time works like the electric meter at your building — you only pay for active call minutes, on one shared meter across up to 10 AI phone agents. A paused agent uses nothing.",
+   "a": "Talk time works like your electric meter. You pay for the minutes your agents are on the phone. All your agents share one meter. A paused agent uses nothing, and quiet months stay small.",
    "src": "https://aivoiceagency.ai/",
    "k": "talk time minute meter usage flat",
-   "id": "talk"
+   "id": "talk",
+   "price": true
   },
   {
    "b": "ava",
-   "q": "What does the one-time setup cover?",
-   "a": "We build AVA around your business: your name, your prices, your hours, your calendar and your software. We run practice calls and fix what fails before a customer calls. The setup price is scoped on your call and put in writing before you start.",
+   "q": "What does the setup cover?",
+   "a": "We build AVA around your business: your name, your prices, your hours, your calendar and your software. We run practice calls and fix what fails before a customer calls. You see the setup price in writing before you start.",
    "src": "https://aivoiceagency.ai/",
    "k": "setup build start launch how long",
    "id": "setup"
@@ -1399,7 +1746,7 @@
   {
    "b": "ava",
    "q": "What do I see after every call?",
-   "a": "Every call lands on your Basic Dashboard: a live list of your calls, a recording of each call, a transcript, the appointments AVA set and a talk-time meter. It is included free with $497/month + talk time.",
+   "a": "Every call lands on your Basic Dashboard: a live list of your calls, a recording of each call, a transcript, the appointments AVA set and a talk-time meter.",
    "src": "https://aivoiceagency.ai/",
    "k": "see dashboard screen recording transcript after every call text me",
    "id": "after"
@@ -1407,7 +1754,7 @@
   {
    "b": "ava",
    "q": "How do more agents or locations work?",
-   "a": "One $497 a month service fee runs your shared company brain and can power up to 10 specialist agents. Each agent you add has a one-time setup fee, scoped on a call. All your agents share one usage meter.",
+   "a": "Yes. One shared brain can run up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. They all share one meter. Teach it once, and every agent knows it. We plan which one to start with on your Discovery Call.",
    "src": "https://aivoiceagency.ai/",
    "k": "agents locations location multiple stores multi specialist",
    "id": "agents"
@@ -1455,23 +1802,24 @@
   {
    "b": "aic",
    "q": "How does talk time work?",
-   "a": "Talk time works like your electric or water meter. You pay for the minutes your agents are on the phone. Slow months stay small.",
+   "a": "Talk time works like your electric meter. You pay for the minutes your agents are on the phone. All your agents share one meter. A paused agent uses nothing, and quiet months stay small.",
    "src": "https://aichauffeur.ai/",
    "k": "talk time minutes usage meter flat bill per minute how billed billing",
-   "id": "talk"
+   "id": "talk",
+   "price": true
   },
   {
    "b": "aic",
-   "q": "What does the one-time setup cover?",
-   "a": "We build AI Chauffeur around your company: your name, your prices, your hours, your calendar and your software. We run practice calls and fix what fails before a customer calls. The setup price is scoped on your call and put in writing before you start.",
+   "q": "What does the setup cover?",
+   "a": "We build AI Chauffeur around your company: your name, your prices, your hours, your calendar and your software. We run practice calls and fix what fails before a customer calls. You see the setup price in writing before you start.",
    "src": "https://aichauffeur.ai/",
    "k": "setup set up one-time onboarding build start how long install launch",
    "id": "setup"
   },
   {
    "b": "aic",
-   "q": "How many AI phone agents can I run on one $497 fee?",
-   "a": "Up to 10. One $497 a month service fee runs your shared company brain. That brain can power up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. Each agent you add has a one-time setup fee, scoped on a call. All of them share one usage meter.",
+   "q": "How many AI phone agents can I run on one brain?",
+   "a": "Yes. One shared brain can run up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. They all share one meter. Teach it once, and every agent knows it. We plan which one to start with on your Discovery Call.",
    "src": "https://aichauffeur.ai/",
    "k": "how many agents multiple agents locations specialist brain ten 10 more than one",
    "id": "agents"
@@ -1543,7 +1891,7 @@
   {
    "b": "aic",
    "q": "Call back new web leads fast",
-   "a": "Options priced on a quote include booking by text, booking on your website, lead follow-up and call campaigns. We scope it on your Discovery Call.",
+   "a": "We can also set up booking by text, booking on your website, and lead follow-up for people who asked for a call. We plan it on your Discovery Call.",
    "src": "https://aichauffeur.ai/",
    "k": "lead leads form web website callback call back follow up follow-up campaign text booking",
    "id": "leads"
@@ -1896,7 +2244,7 @@
   {
    "b": "ava",
    "q": "Does AVA work with ServiceTitan?",
-   "a": "AVA books straight onto your connected Google Calendar and sends structured job tickets (custom software connections scoped on your Discovery Call).",
+   "a": "AVA books straight onto your connected Google Calendar and sends structured job tickets.",
    "src": "https://aivoiceagency.ai/tools/servicetitan-after-hours-calls/"
   },
   {
@@ -2010,7 +2358,7 @@
   {
    "b": "aic",
    "q": "Does it speak other languages?",
-   "a": "Yes, as an add-on. More than 50 languages, priced on a quote.",
+   "a": "Yes. It can speak more than 50 languages. Tell us which ones your riders use.",
    "src": "https://aichauffeur.ai/what-it-can-do/",
    "id": "aic-languages"
   },
@@ -2161,7 +2509,7 @@
   {
    "b": "ava",
    "q": "Does AVA work with ServiceTitan, Jobber, Housecall Pro, or FieldEdge?",
-   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your free Basic Dashboard.",
+   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your Basic Dashboard.",
    "src": "https://aivoiceagency.ai/home-services"
   },
   {
@@ -2215,7 +2563,7 @@
   {
    "b": "ava",
    "q": "How do I get this chat box and tap-to-talk on my website?",
-   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add this Website Chat Box and Browser Tap-to-Talk as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
+   "a": "We start with an AI phone agent on your existing number. Then we add the chat box to your website, trained on the same facts. Visitors get the same answers your callers get. Book your Discovery Call, and we map it for your site.",
    "src": "future-2026-12-22",
    "k": "web channels",
    "id": "fut-webchat",
@@ -2229,7 +2577,7 @@
   {
    "b": "ava",
    "q": "Can one AVA brain answer my phones, emails, and social DMs?",
-   "a": "Yes. Your Day-1 Core is a custom-built AI phone agent on your existing number for $497/month + talk time. The same trained brain can then expand to your website chat box, Facebook and Instagram messages, and trained email drafts. Each added channel is a Custom build · scoped on your call. Every channel uses your approved facts, hours and prices.",
+   "a": "Yes. We start with an AI phone agent on your existing number. The same trained brain can then answer your website chat box and your Facebook and Instagram messages, and write email drafts. Every channel uses your approved facts, hours and prices. We map which one to add first on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "channels social email",
    "id": "fut-one-brain",
@@ -2243,8 +2591,8 @@
   },
   {
    "b": "ava",
-   "q": "How does $497/month + talk time work?",
-   "a": "$497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup is scoped on your Discovery Call, and talk time is simply the minutes your agent spends on calls. Your Basic Dashboard is included free. Talk time works like an electric meter. Quiet months stay small.",
+   "q": "What does it cost?",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "future-2026-12-22",
    "k": "price",
    "id": "fut-offer",
@@ -2252,7 +2600,8 @@
    "set": 0,
    "tags": [
     "price"
-   ]
+   ],
+   "price": true
   },
   {
    "b": "ava",
@@ -2299,7 +2648,7 @@
   {
    "b": "ava",
    "q": "Does it connect with software like Jobber or ServiceTitan?",
-   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your free Basic Dashboard.",
+   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "software",
    "id": "fut-software",
@@ -2312,7 +2661,7 @@
   {
    "b": "ava",
    "q": "What is the end game once my company brain is trained?",
-   "a": "Once one AVA brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a Custom build · scoped on your call. Day one stays your AI phone agent for $497/month + talk time, month to month.",
+   "a": "Once one AVA brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-endgame",
@@ -2340,7 +2689,7 @@
   {
    "b": "ava",
    "q": "What do I receive after every call or website chat?",
-   "a": "After every phone call, AVA texts you the key points, so you know who called and what they need. Every call, recording, transcript and booked appointment shows in your free Basic Dashboard. Website chat is a Connected Front-Office Add-On. It answers from the same company brain, so your team and your customers always get the same facts.",
+   "a": "After every phone call, AVA texts you the key points, so you know who called and what they need. Every call, recording, transcript and booked appointment shows in your Basic Dashboard. Website chat is a Connected Front-Office Add-On. It answers from the same company brain, so your team and your customers always get the same facts.",
    "src": "future-2026-12-22",
    "k": "calls web team",
    "id": "fut-after",
@@ -2354,8 +2703,8 @@
   },
   {
    "b": "ava",
-   "q": "Can one $497/month brain run multiple locations?",
-   "a": "Yes. One $497 a month service fee runs your shared company brain. That brain can power up to 10 specialist AI phone agents, like after-hours answering, daytime overflow booking and quote follow-up. All agents share one talk-time meter. Each added agent has a one-time setup scoped on your call. We map your locations on your Discovery Call.",
+   "q": "Can one brain run multiple locations?",
+   "a": "Yes. One shared brain can run up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. They all share one meter. Teach it once, and every agent knows it. Tell us your locations on your Discovery Call, and we map them.",
    "src": "future-2026-12-22",
    "k": "price locations",
    "id": "fut-multi",
@@ -2368,8 +2717,8 @@
   },
   {
    "b": "ava",
-   "q": "What is in the free Basic Dashboard vs. custom dashboards?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked job and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
+   "q": "What does each dashboard show?",
+   "a": "Your Basic Dashboard shows every call, recording, transcript, booked job and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "team price",
    "id": "fut-dash",
@@ -2397,7 +2746,7 @@
   {
    "b": "ava",
    "q": "How do social media and email replies follow my rules?",
-   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. AVA answers Facebook and Instagram messages. On email, it writes trained drafts. Custom or high-ticket requests go to your team. Each is a Custom build · scoped on your call. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
+   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. AVA answers Facebook and Instagram messages. On email, it writes trained drafts. Custom or high-ticket requests go to your team. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "social email channels",
    "id": "fut-social-email",
@@ -2412,7 +2761,7 @@
   {
    "b": "ava",
    "q": "Can AVA reply to my Facebook and Instagram messages?",
-   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. AVA replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
+   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. AVA replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "social channels",
    "id": "fut-social",
@@ -2426,7 +2775,7 @@
   {
    "b": "ava",
    "q": "Can AVA answer my customer emails?",
-   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. The shared AVA brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
+   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. The shared AVA brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "email channels",
    "id": "fut-email",
@@ -2534,8 +2883,8 @@
   },
   {
    "b": "aic",
-   "q": "How does $497/month + talk time work?",
-   "a": "$497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup is scoped on your Discovery Call, and talk time is simply the minutes your agent spends on calls. Your Basic Dashboard is included free.",
+   "q": "What does it cost?",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "future-2026-12-22",
    "k": "price",
    "id": "aic-offer",
@@ -2543,7 +2892,8 @@
    "set": 0,
    "tags": [
     "price"
-   ]
+   ],
+   "price": true
   },
   {
    "b": "aic",
@@ -2576,7 +2926,7 @@
   {
    "b": "aic",
    "q": "Can one AI Chauffeur brain answer my phones, website chat, and messages?",
-   "a": "Yes. Your Day-1 Core is a custom-built AI phone agent on your existing number for $497/month + talk time. The same trained brain can then expand to your website chat box, Facebook and Instagram messages, and trained email drafts. Each added channel is a Custom build · scoped on your call. Every channel uses your approved rates, vehicles and policies.",
+   "a": "Yes. We start with an AI phone agent on your existing number. The same trained brain can then answer your website chat box and your Facebook and Instagram messages, and write email drafts. Every channel uses your approved rates, vehicles and policies. We map which one to add first on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-c-one-brain",
@@ -2617,7 +2967,7 @@
   {
    "b": "aic",
    "q": "What does my team receive after every call?",
-   "a": "Right after the call, your team gets a text with the trip sheet: pickup, drop-off, time, passengers, bags and the quoted price. Every trip is formatted for your reservation and dispatch software. Each call, recording and transcript shows in your free Basic Dashboard.",
+   "a": "Right after the call, your team gets a text with the trip sheet: pickup, drop-off, time, passengers, bags and the quoted price. Every trip is formatted for your reservation and dispatch software. Each call, recording and transcript shows in your Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "calls team",
    "id": "fut-c-after",
@@ -2631,7 +2981,7 @@
   {
    "b": "aic",
    "q": "What is the end game once my company brain is trained?",
-   "a": "Once one AI Chauffeur brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a Custom build · scoped on your call. Day one stays your AI phone agent for $497/month + talk time, month to month.",
+   "a": "Once one AI Chauffeur brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-c-endgame",
@@ -2659,7 +3009,7 @@
   {
    "b": "aic",
    "q": "How do I get this chat box on my website?",
-   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add a Website Chat Box as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
+   "a": "We start with an AI phone agent on your existing number. Then we add the chat box to your website, trained on the same facts. Visitors get the same answers your callers get. Book your Discovery Call, and we map it for your site.",
    "src": "future-2026-12-22",
    "k": "web channels",
    "id": "fut-c-webchat",
@@ -2672,8 +3022,8 @@
   },
   {
    "b": "aic",
-   "q": "Can one $497/month brain run more than one AI phone agent?",
-   "a": "Yes. One $497 a month service fee runs your shared company brain. That brain can power up to 10 specialist AI phone agents, like after-hours answering, daytime overflow booking and quote follow-up. All agents share one talk-time meter. Each added agent has a one-time setup scoped on your call.",
+   "q": "Can one brain run more than one AI phone agent?",
+   "a": "Yes. One shared brain can run up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. They all share one meter. Teach it once, and every agent knows it. We plan which one to start with on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "price",
    "id": "fut-c-multi",
@@ -2685,8 +3035,8 @@
   },
   {
    "b": "aic",
-   "q": "What is in the free Basic Dashboard vs. custom dashboards?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked reservation and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
+   "q": "What does each dashboard show?",
+   "a": "Your Basic Dashboard shows every call, recording, transcript, booked reservation and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "team price",
    "id": "fut-c-dash",
@@ -2731,7 +3081,7 @@
   },
   {
    "b": "aic",
-   "q": "Can you change a mini coach to a 12-passenger van?",
+   "q": "What if a rider wants a different vehicle?",
    "a": "AI Chauffeur records the vehicle-change request and checks your approved vehicle capacity and rate rules. Anything outside your preset rules goes straight to your dispatch team for review.",
    "src": "future-2026-12-22",
    "k": "",
@@ -2750,7 +3100,7 @@
   {
    "b": "ai100x",
    "q": "How do I get this chat box and tap-to-talk on my website?",
-   "a": "Start with your Day-1 Core: an AI phone agent on your existing number for $497/month + talk time, 100% Done-For-You, month to month. Then add this Website Chat Box and Browser Tap-to-Talk as a Connected Front-Office Add-On. It is a Custom build · scoped on your call. Website visitors get answers from the same trained brain that answers your phones. Book your Discovery Call and we map it for your site.",
+   "a": "We start with an AI phone agent on your existing number. Then we add the chat box to your website, trained on the same facts. Visitors get the same answers your callers get. Book your Discovery Call, and we map it for your site.",
    "src": "future-2026-12-22",
    "k": "web channels",
    "id": "fut-x-webchat",
@@ -2764,7 +3114,7 @@
   {
    "b": "ai100x",
    "q": "Can one AI100X brain answer my phones, emails, and social DMs?",
-   "a": "Yes. Your Day-1 Core is a custom-built AI phone agent on your existing number for $497/month + talk time. The same trained brain can then expand to your website chat box, Facebook and Instagram messages, and trained email drafts. Each added channel is a Custom build · scoped on your call. Every channel uses your approved facts, hours and prices.",
+   "a": "Yes. We start with an AI phone agent on your existing number. The same trained brain can then answer your website chat box and your Facebook and Instagram messages, and write email drafts. Every channel uses your approved facts, hours and prices. We map which one to add first on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "channels social email",
    "id": "fut-x-one-brain",
@@ -2778,8 +3128,8 @@
   },
   {
    "b": "ai100x",
-   "q": "How does $497/month + talk time work?",
-   "a": "$497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup is scoped on your Discovery Call, and talk time is simply the minutes your agent spends on calls. Your Basic Dashboard is included free. Talk time works like an electric meter. Quiet months stay small.",
+   "q": "What does it cost?",
+   "a": "$497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · One-time setup scoped on your call.",
    "src": "future-2026-12-22",
    "k": "price",
    "id": "fut-x-offer",
@@ -2787,7 +3137,8 @@
    "set": 0,
    "tags": [
     "price"
-   ]
+   ],
+   "price": true
   },
   {
    "b": "ai100x",
@@ -2834,7 +3185,7 @@
   {
    "b": "ai100x",
    "q": "Does it connect with software like Jobber or ServiceTitan?",
-   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AI100X captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your free Basic Dashboard.",
+   "a": "We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AI100X captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your Basic Dashboard.",
    "src": "future-2026-12-22",
    "k": "software",
    "id": "fut-x-software",
@@ -2847,7 +3198,7 @@
   {
    "b": "ai100x",
    "q": "What is the end game once my company brain is trained?",
-   "a": "Once one AI100X brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a Custom build · scoped on your call. Day one stays your AI phone agent for $497/month + talk time, month to month.",
+   "a": "Once one AI100X brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "channels web",
    "id": "fut-x-endgame",
@@ -2875,7 +3226,7 @@
   {
    "b": "ai100x",
    "q": "What do I receive after every call or website chat?",
-   "a": "After every phone call, AI100X texts you the key points, so you know who called and what they need. Every call, recording, transcript and booked appointment shows in your free Basic Dashboard. Website chat is a Connected Front-Office Add-On. It answers from the same company brain, so your team and your customers always get the same facts.",
+   "a": "After every phone call, AI100X texts you the key points, so you know who called and what they need. Every call, recording, transcript and booked appointment shows in your Basic Dashboard. Website chat is a Connected Front-Office Add-On. It answers from the same company brain, so your team and your customers always get the same facts.",
    "src": "future-2026-12-22",
    "k": "calls web team",
    "id": "fut-x-after",
@@ -2889,8 +3240,8 @@
   },
   {
    "b": "ai100x",
-   "q": "Can one $497/month brain run multiple locations?",
-   "a": "Yes. One $497 a month service fee runs your shared company brain. That brain can power up to 10 specialist AI phone agents, like after-hours answering, daytime overflow booking and quote follow-up. All agents share one talk-time meter. Each added agent has a one-time setup scoped on your call. We map your locations on your Discovery Call.",
+   "q": "Can one brain run multiple locations?",
+   "a": "Yes. One shared brain can run up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. They all share one meter. Teach it once, and every agent knows it. Tell us your locations on your Discovery Call, and we map them.",
    "src": "future-2026-12-22",
    "k": "price locations",
    "id": "fut-x-multi",
@@ -2903,8 +3254,8 @@
   },
   {
    "b": "ai100x",
-   "q": "What is in the free Basic Dashboard vs. custom dashboards?",
-   "a": "Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked job and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a Custom build · scoped on your call.",
+   "q": "What does each dashboard show?",
+   "a": "Your Basic Dashboard shows every call, recording, transcript, booked job and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.",
    "src": "future-2026-12-22",
    "k": "team price",
    "id": "fut-x-dash",
@@ -2932,7 +3283,7 @@
   {
    "b": "ai100x",
    "q": "How do social media and email replies follow my rules?",
-   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. AI100X answers Facebook and Instagram messages. On email, it writes trained drafts. Custom or high-ticket requests go to your team. Each is a Custom build · scoped on your call. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
+   "a": "Every reply comes from the facts you approve: your hours, prices, policies and booking links. AI100X answers Facebook and Instagram messages. On email, it writes trained drafts. Custom or high-ticket requests go to your team. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "social email channels",
    "id": "fut-x-social-email",
@@ -2947,7 +3298,7 @@
   {
    "b": "ai100x",
    "q": "Can AI100X reply to my Facebook and Instagram messages?",
-   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. AI100X replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
+   "a": "Yes. Facebook and Instagram DM Replies are a Connected Front-Office Add-On. AI100X replies to customer messages with your approved facts, hours and booking links. Anything outside your approved facts goes to your team. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "social channels",
    "id": "fut-x-social",
@@ -2961,7 +3312,7 @@
   {
    "b": "ai100x",
    "q": "Can AI100X answer my customer emails?",
-   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. It is a Custom build · scoped on your call. The shared AI100X brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.",
+   "a": "Yes. Trained Email Drafts are a Connected Front-Office Add-On. The shared AI100X brain drafts replies to routine customer emails around your approved policies. You review each draft before it goes out. Day one starts with your phones.",
    "src": "future-2026-12-22",
    "k": "email channels",
    "id": "fut-x-email",
@@ -3166,7 +3517,233 @@
     "calls",
     "team"
    ]
+  },
+  {
+   "b": "ava",
+   "id": "terms-ava",
+   "q": "Is there a contract?",
+   "a": "It is month to month. To stop, give 30 days’ written notice. We settle the final talk time and send you a full export of your calls, leads and recordings. Your phone number always stays yours.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "terms-ai100x",
+   "q": "Is there a contract?",
+   "a": "It is month to month. To stop, give 30 days’ written notice. We settle the final talk time and send you a full export of your calls, leads and recordings. Your phone number always stays yours.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "terms-aic",
+   "q": "Is there a contract?",
+   "a": "It is month to month. To stop, give 30 days’ written notice. We settle the final talk time and send you a full export of your trips, leads and recordings. Your phone number always stays yours.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "addon-price-ava",
+   "q": "What do the add-ons cost?",
+   "a": "That part is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ai100x",
+   "id": "addon-price-ai100x",
+   "q": "What do the add-ons cost?",
+   "a": "That part is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "aic",
+   "id": "addon-price-aic",
+   "q": "What do the add-ons cost?",
+   "a": "That part is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ava",
+   "id": "box-price-ava",
+   "q": "What does this website box cost?",
+   "a": "The website box is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ai100x",
+   "id": "box-price-ai100x",
+   "q": "What does this website box cost?",
+   "a": "The website box is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "aic",
+   "id": "box-price-aic",
+   "q": "What does this website box cost?",
+   "a": "The website box is priced separately on your Discovery Call. $497/month + talk time covers your AI phone agent.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ava",
+   "id": "which-price-ava",
+   "q": "What does this cost?",
+   "a": "Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ai100x",
+   "id": "which-price-ai100x",
+   "q": "What does this cost?",
+   "a": "Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "aic",
+   "id": "which-price-aic",
+   "q": "What does this cost?",
+   "a": "Do you mean the AI phone agent or this website box? The phone agent price is on the price card. The website box is priced separately on your Discovery Call. Tell me which one you want.",
+   "src": "living-2026-12-24",
+   "price": true
+  },
+  {
+   "b": "ava",
+   "id": "call-now-ava",
+   "q": "Can you call me right now?",
+   "a": "You can talk to AVA right now at 414-240-8930. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "call-now-ai100x",
+   "q": "Can you call me right now?",
+   "a": "You can talk to AI100X right now at 414-240-8930. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "call-now-aic",
+   "q": "Can you call me right now?",
+   "a": "You can talk to AI Chauffeur right now at (414) 775-0019. It answers day and night. Want our team instead? Book your Discovery Call and pick a time that works for you.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "hear-it-ava",
+   "q": "Can I hear it first?",
+   "a": "Yes. Call 414-240-8930 and talk to AVA yourself. Ask it what your customers ask you. It is live day and night.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "hear-it-ai100x",
+   "q": "Can I hear it first?",
+   "a": "Yes. Call 414-240-8930 and talk to AI100X yourself. Ask it what your customers ask you. It is live day and night.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "hear-it-aic",
+   "q": "Can I hear it first?",
+   "a": "Yes. Call (414) 775-0019 and talk to AI Chauffeur yourself. Ask it what your riders ask you. It is live day and night.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "calendar-full-ava",
+   "q": "What if the calendar is full?",
+   "a": "AVA offers the next open times on your connected calendar. If none of them work, it takes the details and what days are best. Your team gets the note and follows up. A job is booked only after the caller picks an open time.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "calendar-full-ai100x",
+   "q": "What if the calendar is full?",
+   "a": "AI100X offers the next open times on your connected calendar. If none of them work, it takes the details and what days are best. Your team gets the note and follows up. A job is booked only after the caller picks an open time.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "calendar-full-aic",
+   "q": "What if the calendar is full?",
+   "a": "AI Chauffeur takes the trip details and the times that work for the rider. Your team gets the trip sheet and picks the car. A trip is set only after your team or your connected calendar has room.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "beside-team-ava",
+   "q": "Does it replace my phone team?",
+   "a": "AVA works beside your team. It takes the calls your people are too busy to get, plus nights and weekends if you want. Your team keeps the calls that need a person. You choose which calls it answers.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "beside-team-ai100x",
+   "q": "Does it replace my phone team?",
+   "a": "AI100X works beside your team. It takes the calls your people are too busy to get, plus nights and weekends if you want. Your team keeps the calls that need a person. You choose which calls it answers.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "beside-team-aic",
+   "q": "Does it replace my phone team?",
+   "a": "AI Chauffeur works beside your team. It takes the calls your office is too busy to get, plus nights and weekends if you want. Your dispatchers keep the cars, the drivers and the calls that need a person.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "solar-panels-ava",
+   "q": "Do you sell solar panels?",
+   "a": "We build AI phone agents for solar companies. Your own crew quotes, sells and installs the panels. AVA answers the call, asks about the home and the power bill, and sets the visit with your team. Do you run a solar company?",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "solar-panels-ai100x",
+   "q": "Do you sell solar panels?",
+   "a": "We build AI phone agents for solar companies. Your own crew quotes, sells and installs the panels. AI100X answers the call, asks about the home and the power bill, and sets the visit with your team. Do you run a solar company?",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "id": "solar-battery-ava",
+   "q": "How do you handle a solar battery lead?",
+   "a": "AVA asks if the home has solar now, what they want the battery for, the ZIP code and the best day. Then it sets the visit with the person on your team who does storage, or makes a Live Transfer. You choose the questions.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "ai100x",
+   "id": "solar-battery-ai100x",
+   "q": "How do you handle a solar battery lead?",
+   "a": "AI100X asks if the home has solar now, what they want the battery for, the ZIP code and the best day. Then it sets the visit with the person on your team who does storage, or makes a Live Transfer. You choose the questions.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "book-flight-aic",
+   "q": "Can I book a flight?",
+   "a": "The airline books the flight. AI Chauffeur takes the ride to or from the airport for your limo company. It asks for the flight number, pickup time, riders and bags, then writes up the trip sheet.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "do-dispatch-aic",
+   "q": "Do you do dispatch?",
+   "a": "AI Chauffeur takes the reservation and hands your team a full trip sheet. Your dispatchers pick the car and the driver. A caller who needs dispatch gets a Live Transfer to your team.",
+   "src": "living-2026-12-24"
+  },
+  {
+   "b": "aic",
+   "id": "change-trip-aic",
+   "q": "I need to change a reservation",
+   "a": "Is it your own ride? Call the limo company you booked with, and its team makes the change. Do you run the limo company? AI Chauffeur writes down the change and gives it to your team, or makes a Live Transfer.",
+   "src": "living-2026-12-24"
   }
  ],
- "hash": "09c76a4b978e"
+ "hash": "b07aabd2b5af"
 }

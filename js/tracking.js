@@ -375,7 +375,7 @@
     bookingFiredThisPage = true;
     fb('Schedule');
     ga('booking_complete', { booking_method: method }); // GA4 key event; Ads run via the GA4 import (acct 916-658-0915)
-    ga('booking_confirmed', { booking_method: method }); // legacy alias (kept for existing GA4 config)
+    // One booking, one event. The old second name, booking_confirmed, stopped Dec 24 2026: it made one booking look like two.
   }
 
   if (PATH === '/booked') {

@@ -24,7 +24,7 @@ function store(o = {}) {   // the private store: a write that carries an old ver
   return S;
 }
 function copy(S) {   // one copy of the server with a memory of its own
-  for (const k of Object.keys(require.cache)) if (/\/api\/_hq\//.test(k)) delete require.cache[k];
+  for (const k of Object.keys(require.cache)) if (/[\\/]api[\\/]_hq[\\/]/.test(k)) delete require.cache[k];
   const x = require(IDX);
   const go = async (op, o = {}) => { const set = {}; let out; const res = { statusCode: 0, setHeader(k, v) { set[k.toLowerCase()] = v; }, end(s) { out = JSON.parse(s); } };
     await x.handler({ method: o.method || 'POST', url: '/api/hq?op=' + op, headers: Object.assign({ 'x-forwarded-for': o.ip || '203.0.113.9' }, o.cookie ? { cookie: o.cookie } : {}, o.token ? { authorization: 'Bearer ' + o.token } : {}), body: o.body }, res, S.f);

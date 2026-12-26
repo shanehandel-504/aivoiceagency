@@ -9,7 +9,11 @@
 //   node tools/shane-overrides-guard.mjs --write-known   save today's findings as the known list (owner's say only)
 //
 // It fails on: (a) a link that sends a visitor to the outside booking widget, (b) the "in 5 seconds" callback words on a homepage,
-// (c) the callback form on a homepage, (d) "meet with the founder", (e) a visible "Made with AI" label.
+// (c) the callback form on a homepage, (d) "meet with the founder", (e) a visible "Made with AI" label,
+// (f) ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1): a page that shows $497 carries exactly one element marked
+//     data-ava-price-card="1", and every visible "$497", "Custom build" and "scoped on your call" sits inside it. /book, /future-of-ai/ and
+//     /voice-live/ carry no card and no $497. A 497.00 USD Offer in the page's search data needs the one card; the three zero pages carry none.
+//     /pricing, cost answers, legal pages, after-call pages, deal rooms and noindex pages keep their own words (at most one card).
 //
 // THE ONE SWITCH: tools/shane-overrides-known.json holds what was already live when the guard arrived. Those lines are reported and
 // do not fail a run. Set "hardFail" to true in that file and every finding fails, known or not.
@@ -26,6 +30,11 @@ export const RULES = {
   'callback-form': 'The callback form is on a homepage.',
   'founder': 'Say "meet with our team".',
   'made-with-ai': 'A written "Made with AI" label is visible.',
+  'price-card-count': 'A page that shows $497 carries exactly one price card: one element marked data-ava-price-card="1".',
+  'price-card-words': 'The one price card must show "$497/month + talk time".',
+  'price-outside-card': '"$497", "Custom build" or "scoped on your call" is visible outside the one price card. Move it into the card or take it out.',
+  'price-zero-page': '/book, /future-of-ai/ and /voice-live/ show no price card and no $497, and carry no 497.00 Offer in their search data.',
+  'price-offer-data': 'The search data has a 497.00 USD Offer, so the page needs exactly one price card.',
 };
 
 const ENT = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
@@ -60,6 +69,68 @@ export function outsideBookingLinks(html) {
 }
 
 const COUNT = (s, rx) => [...s.matchAll(rx)].map((m) => m[0]);
+
+// ---- ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1) ----
+export const PRICE_WORDS = /\$\s?497|custom\s+build|scoped\s+on\s+your\s+call/gi;
+const site = (page) => page.replace(/^ai100x\//, '');
+export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html']);   // noindex copies of a homepage, held to the homepage rule
+export const priceZero = (page) => /^(?:book|future-of-ai|voice-live)(?:\/|\.html$)/.test(site(page));
+export function priceExempt(page, html) {
+  const p = site(page);
+  if (PRICE_MIRRORS.has(p)) return false;
+  if (/^(?:pricing|proposal|legacy|your-call|your-plan|trip|booked)(?:\/|\.html$)/.test(p) || /^(?:terms|privacy|sms-policy)(?:\/|\.html$)/.test(p)) return true;
+  if (/^answers\/[^/]*(?:cost|how-much|worth-it)[^/]*(?:\/|\.html$)/.test(p)) return true;   // answers whose topic is what it costs
+  return /<meta\b[^>]*\bname\s*=\s*["']?(?:robots|googlebot)\b[^>]*\bnoindex/i.test(html);
+}
+// where each card starts and ends: the tag that carries the mark, through its own closing tag
+export function priceCards(html) {
+  const dead = [...html.matchAll(/<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi)].map((m) => [m.index, m.index + m[0].length]);
+  const live = (i) => !dead.some(([a, b]) => i >= a && i < b), cards = [];
+  for (const m of html.matchAll(/<([a-z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-ava-price-card\s*=\s*(?:"1"|'1'|1(?=[\s>\/]))(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+    if (!live(m.index)) continue;
+    const rx = new RegExp('<(/?)' + m[1] + '\\b(?:"[^"]*"|\'[^\']*\'|[^\'">])*>', 'gi'); rx.lastIndex = m.index + m[0].length;
+    let depth = 1, end = html.length;
+    for (let t; (t = rx.exec(html));) { if (!live(t.index)) continue; depth += t[1] ? -1 : (/\/>$/.test(t[0]) ? 0 : 1); if (!depth) { end = t.index + t[0].length; break; } }
+    cards.push([m.index, end]);
+  }
+  return cards;
+}
+// what a visitor reads in the body: text, plus the labels a browser shows or speaks (data-h is the phone table label, data-q a preset question)
+export function shownWords(html) {
+  const at = html.search(/<body\b/i); let h = (at < 0 ? html : html.slice(at)).replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+  const out = [];
+  for (const t of h.match(TAG) || []) for (const a of t.matchAll(/\s(alt|title|aria-label|placeholder|value|data-[\w-]+)\s*=\s*("[^"]*"|'[^']*')/gi)) if (!/^data-(?:event|ava-price-card)$/i.test(a[1])) out.push(a[2].slice(1, -1));
+  out.push(h.replace(TAG, (t) => (/^<\/?(?:a|abbr|b|bdi|em|i|mark|small|span|strong|sup|sub|u|wbr|br)\b/i.test(t) ? ' ' : ' \u0001 ')));
+  return out.map(flat).join(' \u0001 ');
+}
+export function offer497(html) {
+  let n = 0;
+  const walk = (o) => {
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (!o || typeof o !== 'object') return;
+    if ([].concat(o['@type'] || []).includes('Offer') && parseFloat(o.price) === 497 && String(o.priceCurrency || 'USD').toUpperCase() === 'USD') n++;
+    Object.values(o).forEach(walk);
+  };
+  for (const m of html.replace(/<!--[\s\S]*?-->/g, ' ').matchAll(/<script\b[^>]*ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)) { try { walk(JSON.parse(m[1])); } catch { /* the search audit reports a block that does not parse */ } }
+  return n;
+}
+export function priceFindings(page, html) {
+  const cards = priceCards(html), n = cards.length, out = [], add = (rule, count, first) => out.push({ rule, page, count, first: String(first).slice(0, 80) });
+  if (priceZero(page)) {
+    const hits = COUNT(shownWords(html), /\$\s?497/g), offers = offer497(html);
+    if (n || hits.length || offers) add('price-zero-page', n + hits.length + offers, n ? 'a price card' : hits[0] || 'a 497.00 Offer in the search data');
+    return out;
+  }
+  if (priceExempt(page, html)) { if (n > 1) add('price-card-count', n, n + ' price cards'); return out; }
+  let rest = html; for (const [a, b] of [...cards].reverse()) rest = rest.slice(0, a) + ' ' + rest.slice(b);
+  const all = shownWords(html), outside = [...shownWords(rest).matchAll(new RegExp('.{0,30}(?:' + PRICE_WORDS.source + ').{0,30}', 'gi'))].map((m) => m[0].replace(/\u0001/g, '|').trim());
+  const shows = /\$\s?497/.test(all), offers = offer497(html);
+  if (n > 1 || (shows && n !== 1)) add('price-card-count', Math.max(n, 1), n + ' price cards on a page that shows $497');
+  if (n === 1 && !/\$497\s?\/\s?month \+ talk time/.test(shownWords(html.slice(cards[0][0], cards[0][1])))) add('price-card-words', 1, 'the card does not show $497/month + talk time');
+  if (outside.length) add('price-outside-card', outside.length, outside[0]);
+  if (offers && n !== 1) add('price-offer-data', 1, n + ' price cards beside a 497.00 Offer');
+  return out;
+}
 export function check(page, html) {
   const found = [], words = wordsOf(html), add = (rule, hits) => { if (hits.length) found.push({ rule, page, count: hits.length, first: hits[0].slice(0, 80) }); };
   add('booking-link', outsideBookingLinks(html));
@@ -74,6 +145,7 @@ export function check(page, html) {
   }
   add('founder', COUNT(words, /\bmeet(?:ing|s)?\s+(?:up\s+)?(?:with\s+)?(?:the|our)\s+founder\b/gi));
   add('made-with-ai', COUNT(words, /\bmade\s+with\s+ai\b/gi));
+  found.push(...priceFindings(page, html));
   return found;
 }
 

@@ -16,11 +16,11 @@
   var FALL = 'Our team can map that with you. Book your Discovery Call and we will walk through it.';
   var CFG = {
     ava: { tel: 'tel:+14142408930', num: '414-240-8930', book: '/book', talk: true,
-      chips: ['How does $497/month + talk time work?', 'Can I keep my phone number?', 'How does Live Transfer work?'] },
+      chips: ['How do you stop missed calls?', 'Can I keep my phone number?', 'How does Live Transfer work?'] },
     ai100x: { tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/', talk: true,
-      chips: ['How does $497/month + talk time work?', 'How does the 5-second callback work?', 'How do multi-location phone rooms work?'] },
+      chips: ['How fast can you be on my phones?', 'How does the 5-second callback work?', 'How do multi-location phone rooms work?'] },
     aic: { tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/', talk: false,
-      chips: ['How does $497/month + talk time work?', 'Can I keep my phone number?', 'Does it work with my reservation and dispatch software?'] }
+      chips: ['How do you quote from my rate sheet?', 'Can I keep my phone number?', 'Does it work with my reservation and dispatch software?'] }
   }[brand];
   var MAX_ASKS = 12, MAX_CHARS = 1200, CALLS_PER_HOUR = 2, CALL_MS = 180000;
   var cid = '', busy = false;
