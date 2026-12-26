@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="ava">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat Button and Character Picker · Preview</title>
+<meta name="theme-color" content="#0A0A0F">
+<meta name="format-detection" content="telephone=no, address=no">
+<link rel="icon" href="/favicon.ico?v=20261215b" sizes="any">
+<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/chat-character-2027.css?v=cc1">
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/geist-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* one skin per brand, never mixed: paper and vermilion, obsidian and forged gold, cool ice and cobalt */
+html[data-brand=ava]{--bg:#F7F8FA;--ink:#14161C;--quiet:#4A5262;--edge:#0A0A0F;--card:#FFFFFF;--tuck:#EEF1F6;--brand:#E63926;--mark:#B42318;--btn:#0A0A0F;--btn-ink:#FFFFFF;--btn-quiet:#C9CED8;--focus:#1D4ED8}
+html[data-brand=aic]{--bg:#0A0D12;--ink:#F2EEE6;--quiet:#A8AFBD;--edge:#C58B2B;--card:#11151E;--tuck:#161B26;--brand:#C58B2B;--mark:#E8C27A;--btn:#161B26;--btn-ink:#F2EEE6;--btn-quiet:#B4BAC6;--focus:#E8C27A}
+html[data-brand=ai100x]{--bg:#F4F7FC;--ink:#0B1020;--quiet:#46506A;--edge:#081226;--card:#FFFFFF;--tuck:#E9EFF9;--brand:#0052FF;--mark:#0043D1;--btn:#081226;--btn-ink:#FFFFFF;--btn-quiet:#C3D0EC;--focus:#0043D1}
+body{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;padding:0;margin:-1px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* ---------- the control bar: one thumb, always on top ---------- */
+.bar{position:sticky;top:0;z-index:30;background:#0A0A0F;color:#FFFFFF;border-bottom:2px solid var(--brand);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.bar :focus-visible{outline-color:#FFFFFF}
+.bar-in{display:grid;gap:6px;max-width:1160px;margin:0 auto}
+.seg{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:1fr}
+.seg button,.chips button{min-height:48px;margin:0;padding:4px 6px;border:2px solid #474E5C;border-radius:14px;background:transparent;color:#E8ECF2;font-size:15px;font-weight:700;line-height:1.15;text-align:center}
+.seg button[aria-checked=true]{background:#FFFFFF;border-color:#FFFFFF;color:#0A0A0F}
+.row2{display:grid;grid-template-columns:3fr 4fr;gap:10px}
+.now{font-size:13px;line-height:1.3;color:#C9CED8;text-align:center;font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chips button{font-size:13px;border-color:var(--brand);border-radius:999px}
+.chips button:active,.seg button:active{transform:translateY(1px)}
+.chips button[aria-pressed=true]{background:var(--brand);color:#FFFFFF}
+html[data-brand=aic] .chips button[aria-pressed=true]{color:#0A0D12}
+
+/* ---------- the stage: the top of the homepage in the skin you picked ---------- */
+main{display:block}
+.band{border-top:2px solid var(--edge);padding:28px 16px 32px}
+.band.first{border-top:0;padding-top:18px}
+.wrap{max-width:1160px;margin:0 auto}
+.kick{font-size:13px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--quiet)}
+.stage h2{margin:8px 0 46px;font-size:clamp(30px,8.6vw,54px);line-height:1.04;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.stage h2 span{display:block}
+.cols{display:grid;gap:18px}
+.cols>*,.barwrap>*{min-width:0}
+.cap{position:relative;display:grid;gap:10px;padding:14px;border:2px solid var(--edge);border-radius:20px;background:var(--card)}
+.chat-b,.call-b{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0;border-radius:999px;border:2px solid var(--edge);text-decoration:none;text-align:left;line-height:1.15}
+.chat-b{min-height:68px;padding:8px 22px 8px 12px;background:var(--btn);color:var(--btn-ink);border-color:var(--brand)}
+.call-b{min-height:56px;padding:8px 20px;background:transparent;color:var(--ink)}
+.chat-b:active,.call-b:active,.tour:active,.pill:active{transform:translateY(1px)}
+.w{display:grid;gap:2px;min-width:0}
+.w b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.w small{font-size:13.5px;font-weight:500;color:var(--btn-quiet)}
+.call-b .w small{color:var(--quiet)}
+.call-b svg{flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.say{min-height:21px;font-size:14px;line-height:1.45;font-weight:600;color:var(--ink);text-align:center;text-wrap:balance}
+.say:empty{min-height:0}
+.tour{position:relative;overflow:hidden;justify-self:center;min-height:48px;padding:6px 18px;border:2px solid var(--edge);border-radius:999px;background:var(--tuck);color:var(--ink);font-size:15px;font-weight:700}
+.tour i{position:absolute;inset:0;background:var(--brand);opacity:.22;transform:scaleX(0);transform-origin:0 50%}
+.tour.is-on i{transition:transform 12s linear;transform:scaleX(1)}
+.tour span{position:relative}
+.tour.is-done{background:var(--btn);color:var(--btn-ink);border-color:var(--brand)}
+
+/* the note that pops out of the character after 45 quiet seconds */
+.bub{position:absolute;left:12px;bottom:calc(100% - 10px);z-index:5;display:flex;align-items:center;gap:4px;max-width:calc(100% - 24px);padding:4px 4px 4px 16px;border:2px solid var(--edge);border-radius:18px 18px 18px 6px;background:var(--card);color:var(--ink);transform-origin:10% 100%;animation:bub-in .38s cubic-bezier(.34,1.56,.64,1) both}
+.bub .bub-go{min-height:48px;padding:0;border:0;background:none;font-size:16px;font-weight:700;text-align:left}
+.bub .bub-x{flex:0 0 auto;width:48px;height:48px;padding:0;border:0;border-radius:999px;background:none;font-size:22px;line-height:1;color:var(--quiet)}
+.barwrap .bub{left:auto;right:56px;bottom:calc(100% - 6px);border-radius:18px 18px 6px 18px;transform-origin:90% 100%}
+@keyframes bub-in{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+
+/* the ask box */
+.ask{display:grid;gap:10px;padding:16px 14px;border:2px solid var(--edge);border-radius:20px;background:var(--card)}
+.badge{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink)}
+.badge::before{content:"";flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--mark)}
+.ask h3{font-size:24px;line-height:1.15;letter-spacing:-.015em;font-weight:800}
+.comp{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 4px 4px 16px;border:2px solid var(--edge);border-radius:999px;background:var(--bg)}
+.comp:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.comp input{flex:1 1 0;width:0;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:17px}
+.comp input::placeholder{color:var(--quiet);opacity:1}
+.send{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:999px;background:var(--ink);color:var(--bg)}
+.send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* pack C: one big bar, with the chat pill inside it */
+.comp.xl{min-height:68px;padding-left:18px;background:var(--card)}
+.pill{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:52px;margin:0;padding:4px 16px 4px 8px;border:2px solid var(--brand);border-radius:999px;background:var(--btn);color:var(--btn-ink);font-size:16px;font-weight:800;white-space:nowrap}
+.pill .cc{width:34px;height:34px}
+.line{font-size:15px;font-weight:600;color:var(--quiet);text-align:center}
+.barwrap{position:relative;display:grid;gap:10px}
+
+/* ---------- all four, side by side ---------- */
+.four h2,.pick h2{font-size:24px;line-height:1.15;letter-spacing:-.015em;font-weight:800;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g{display:grid;gap:8px;align-content:start;padding:12px;border:2px solid var(--edge);border-radius:20px;background:var(--card)}
+.g[aria-current=true]{border-color:var(--brand);outline:2px solid var(--brand);outline-offset:-5px}
+.g .chat-b{min-height:60px;padding:6px 14px 6px 8px;gap:8px}
+.g .cc{width:38px;height:38px}
+.g .w b{font-size:16px}
+.g h3{font-size:16px;line-height:1.2;font-weight:800}
+.g p{font-size:14.5px;line-height:1.4;color:var(--quiet)}
+.g .choose{min-height:48px;padding:4px 10px;border:2px solid var(--edge);border-radius:999px;background:transparent;color:var(--ink);font-size:15px;font-weight:700}
+.g[aria-current=true] .choose{background:var(--ink);color:var(--bg)}
+
+/* ---------- your pick ---------- */
+.pick .box{display:grid;gap:12px;padding:16px 14px;border:2px solid var(--edge);border-radius:20px;background:var(--card)}
+.pick .big{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.pick .copy{justify-self:start;min-height:48px;padding:6px 20px;border:2px solid var(--edge);border-radius:999px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:700}
+.pick p{color:var(--quiet);font-size:15.5px}
+details.words{border:2px solid var(--edge);border-radius:16px;background:var(--tuck)}
+details.words summary{min-height:48px;padding:12px 16px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+details.words summary::-webkit-details-marker{display:none}
+details.words summary::before{content:"+ "}
+details.words[open] summary::before{content:"\2212 "}
+details.words dl{margin:0;padding:0 16px 14px;display:grid;gap:8px}
+details.words dt{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--quiet)}
+details.words dd{margin:0;font-size:16px;font-weight:600}
+
+@media (min-width:900px){
+  .bar-in{grid-template-columns:1.25fr 1.9fr 1.7fr;align-items:center;gap:12px}
+  .now{grid-column:1 / -1;order:5}
+  .band{padding:44px 32px 48px}
+  .band.first{padding-top:36px}
+  .cols{grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .cols.one{grid-template-columns:minmax(0,760px)}
+  .grid{grid-template-columns:repeat(4,1fr);gap:16px}
+  .pick .box{max-width:760px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bub{animation:none}
+  .tour.is-on i{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="bar" aria-label="Preview controls">
+<div class="bar-in">
+<div class="seg" role="radiogroup" aria-label="Brand skin" data-pick="b">
+<button type="button" role="radio" data-v="ava" aria-label="AI Voice Agency skin">Voice Agency</button>
+<button type="button" role="radio" data-v="aic" aria-label="AI Chauffeur skin">Chauffeur</button>
+<button type="button" role="radio" data-v="ai100x" aria-label="AI100X skin">100X</button>
+</div>
+<div class="row2">
+<div class="seg" role="radiogroup" aria-label="Button words" data-pick="p">
+<button type="button" role="radio" data-v="A" aria-label="Pack A, Let's Chat">A</button>
+<button type="button" role="radio" data-v="B" aria-label="Pack B, Push to Chat">B</button>
+<button type="button" role="radio" data-v="C" aria-label="Pack C, Ask Anything">C</button>
+</div>
+<div class="seg" role="radiogroup" aria-label="Character" data-pick="c">
+<button type="button" role="radio" data-v="1" aria-label="Character 1, AVA Spark-Drop">1</button>
+<button type="button" role="radio" data-v="2" aria-label="Character 2, AVA Pulse-Pebble">2</button>
+<button type="button" role="radio" data-v="3" aria-label="Character 3, AVA Magnetic Orbit">3</button>
+<button type="button" role="radio" data-v="4" aria-label="Character 4, AVA Sound-Sprite">4</button>
+</div>
+</div>
+<div class="chips" role="group" aria-label="Test the moves">
+<button type="button" data-test="bounce">Trigger Bounce Now</button>
+<button type="button" data-test="bubble">Preview 45s Bubble</button>
+<button type="button" data-test="speak" aria-pressed="false">Preview Speaking State</button>
+</div>
+<p class="now" id="now" aria-live="polite"></p>
+</div>
+</header>
+
+<main id="main">
+<h1 class="sr">Chat button and character picker</h1>
+<section class="band first stage" aria-label="The top of the homepage in this skin"><div class="wrap">
+<p class="kick" id="kick"></p>
+<h2 id="head"></h2>
+<div class="cols" id="stage"></div>
+</div></section>
+
+<section class="band four" aria-labelledby="four-h"><div class="wrap">
+<p class="kick">Side by side</p>
+<h2 id="four-h">All four characters</h2>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band pick" aria-labelledby="pick-h"><div class="wrap">
+<p class="kick">Your pick</p>
+<h2 id="pick-h">Tell us which one</h2>
+<div class="box">
+<p>Reply with this line:</p>
+<p class="big" id="reply"></p>
+<button type="button" class="copy" id="copy">Copy My Pick</button>
+<p id="copied" role="status"></p>
+<details class="words"><summary>See every word in this pack</summary><dl id="words"></dl></details>
+<p>This page is a hidden preview. No call starts here, and the homepages have not changed.</p>
+</div>
+</div></section>
+</main>
+
+<script src="/assets/js/chat-character-2027.js?v=cc1"></script>
+<script>
+(function (w, d) {
+  'use strict';
+  var CC = w.ChatCharacter; if (!CC) return;
+  var KIND = { 1: 'spark', 2: 'pebble', 3: 'orbit', 4: 'sprite' };
+  var MOVES = {
+    1: 'A glossy drop with one glowing eye. It hops, tilts and winks. It turns into sound bars when it talks.',
+    2: 'A smooth dark gem with two light dots. It hops up on the rim and looks at the box. It glows when it talks.',
+    3: 'Two metal curves circle a warm light. They lean toward your finger. They close in to listen and open to answer.',
+    4: 'Three bouncy sound bars. They hop every seven seconds. They move with real sound.'
+  };
+  var BRAND = {
+    ava: { name: 'AI Voice Agency', head: ['Answers Every Call.', 'Books the Job.'] },
+    aic: { name: 'AI Chauffeur', head: ['Quotes Your Rates.', 'Books Reservations.'] },
+    ai100x: { name: 'AI100X', head: ['Answers Every Location.', 'Calls Leads Back.'] }
+  };
+  var A = {
+    name: "Let's Chat", chat: "Let's Chat", chatSub: 'Talk right here. No phone call.', call: 'Call Us', callSub: 'Answers on the first ring.',
+    badge: 'HERE 24/7 \u00b7 CHAT OR TYPE', tour: 'Hear how it works (12s)', tourDone: "Ready? Let's Chat",
+    bubble: "Got a question? Let's chat.", micOff: 'Mic is off \u2014 type right below, or call us anytime.', hint: 'Type a question'
+  };
+  var PACK = {
+    A: A,
+    B: { name: 'Push to Chat', chat: 'Push to Chat', chatSub: 'Just talk out loud \u2014 or type below.', call: 'Give Us a Call', callSub: A.callSub,
+      badge: 'ASK OR CHAT ANYTIME', tour: 'Hear how setup works', tourDone: 'Push to Chat',
+      bubble: 'Got a question? Push to chat.', micOff: A.micOff, hint: A.hint, carried: ['callSub', 'micOff'] },
+    C: { name: 'Ask Anything', bar: true, chat: "Let's Chat", line: 'Talk or type \u2014 zero pressure.', call: A.call, callSub: A.callSub,
+      tour: A.tour, tourDone: A.tourDone, bubble: A.bubble, micOff: A.micOff, hint: 'Ask anything', carried: ['call', 'callSub', 'tour', 'tourDone', 'bubble', 'micOff'] }
+  };
+  var PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.4v2.8a2 2 0 0 1-2.2 2 18 18 0 0 1-7.8-2.8 17.6 17.6 0 0 1-5.4-5.4A18 18 0 0 1 2.8 5.2 2 2 0 0 1 4.8 3h2.8a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.4 2.1L8.6 10.500a14.4 14.4 0 0 0 5.4 5.400l1.2-1.200a2 2 0 0 1 2.1-.400c.800.3 1.6.500 2.5.600a2 2 0 0 1 1.2 1.500z"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>';
+
+  var st = { b: 'ava', p: 'A', c: '1' }, hero = null, minis = [], mic = null, read = null, bub = null, tourT = 0, speakT = 0, quiet = 0, nudged = false, say, box, chat, tour;
+  function $(s, r) { return (r || d).querySelector(s); }
+  function all(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function fromHash() {
+    (w.location.hash || '').replace(/^#/, '').split('&').forEach(function (kv) {
+      var p = kv.split('='), k = p[0], v = p[1];
+      if (k === 'b' && BRAND[v]) st.b = v; if (k === 'p' && PACK[v]) st.p = v; if (k === 'c' && KIND[v]) st.c = v;
+    });
+  }
+  function toHash() { try { w.history.replaceState(null, '', '#b=' + st.b + '&p=' + st.p + '&c=' + st.c); } catch (e) {} }
+  function tell(t) { if (say) say.textContent = t || ''; }
+
+  function stopMic() {
+    if (read && read.stop) read.stop(); read = null;
+    if (mic) { mic.getTracks().forEach(function (t) { t.stop(); }); mic = null; }
+    if (chat) chat.setAttribute('aria-pressed', 'false');
+  }
+  function shutBubble() { if (bub) { bub.remove(); bub = null; } }
+  function showBubble() {
+    shutBubble(); nudged = true;
+    var P = PACK[st.p], host = chat.closest('.cap,.barwrap');
+    bub = d.createElement('div'); bub.className = 'bub'; bub.setAttribute('role', 'group'); bub.setAttribute('aria-label', 'A note from the chat button');
+    bub.innerHTML = '<button type="button" class="bub-go">' + esc(P.bubble) + '</button><button type="button" class="bub-x" aria-label="Close this note">\u00d7</button>';
+    host.appendChild(bub);
+    $('.bub-go', bub).addEventListener('click', function () { shutBubble(); chat.focus({ preventScroll: true }); chat.click(); });
+    $('.bub-x', bub).addEventListener('click', function () { shutBubble(); });
+    hero.bounce();
+    if (st.c === '2') setTimeout(function () { hero.glance(box); }, 1750);
+  }
+  function micOff() { stopMic(); hero.state('idle'); tell(PACK[st.p].micOff); try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); } }
+  function onChat() {
+    quiet = Date.now(); shutBubble(); CC.tick(); hero.bounce();
+    if (mic) { stopMic(); hero.state('idle'); tell(''); return; }
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { micOff(); return; }
+    chat.setAttribute('aria-busy', 'true');
+    md.getUserMedia({ audio: true }).then(function (s) {
+      chat.removeAttribute('aria-busy'); mic = s; read = CC.fromStream(s); chat.setAttribute('aria-pressed', 'true');
+      hero.state('listening', read || undefined);
+      tell('Preview only. No call starts. Say something and watch it move. Tap again to stop.');
+    }, function () { chat.removeAttribute('aria-busy'); micOff(); });
+  }
+  function onTour() {
+    var P = PACK[st.p], lab = $('span', tour);
+    quiet = Date.now();
+    if (tour.classList.contains('is-done')) { chat.focus({ preventScroll: true }); chat.click(); return; }
+    function done() { clearTimeout(tourT); tourT = 0; tour.classList.remove('is-on'); tour.classList.add('is-done'); lab.textContent = P.tourDone; if (!mic) hero.state('idle'); tell(''); }
+    if (tourT) { done(); return; }
+    tour.classList.add('is-on'); if (!mic) hero.state('speaking');
+    tell('Preview only. The sound is added when you pick. Tap again to skip.');
+    tourT = setTimeout(done, 12000);
+  }
+
+  function chatButton(label, sub) {
+    return '<button type="button" class="chat-b" data-chat aria-pressed="false"><span data-hero></span><span class="w"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+  }
+  function callButton(P) { return '<button type="button" class="call-b" data-call>' + PHONE + '<span class="w"><b>' + esc(P.call) + '</b><small>' + esc(P.callSub) + '</small></span></button>'; }
+  function tourPill(P) { return '<button type="button" class="tour" data-tour><i></i><span>' + esc(P.tour) + '</span></button>'; }
+  function composer(P, xl) {
+    return '<form class="comp' + (xl ? ' xl' : '') + '" data-ask novalidate><label class="sr" for="q">' + esc(P.hint) + '</label><input id="q" type="text" inputmode="text" autocomplete="off" enterkeyhint="send" placeholder="' + esc(P.hint) + '">' +
+      (xl ? '<button type="button" class="pill" data-chat aria-pressed="false"><span data-hero></span>' + esc(P.chat) + '</button>' : '') +
+      '<button type="submit" class="send" aria-label="Send">' + ARROW + '</button></form>';
+  }
+  function render() {
+    var P = PACK[st.p], B = BRAND[st.b], stage = $('#stage'), i;
+    stopMic(); shutBubble(); clearTimeout(tourT); tourT = 0; clearTimeout(speakT);
+    if (hero) hero.destroy(); minis.forEach(function (m) { m.destroy(); }); minis = [];
+    d.documentElement.setAttribute('data-brand', st.b);
+    $('#kick').textContent = B.name + ' \u00b7 top of the homepage';
+    $('#head').innerHTML = '<span>' + esc(B.head[0]) + '</span> <span>' + esc(B.head[1]) + '</span>';
+    stage.className = 'cols' + (P.bar ? ' one' : '');
+    stage.innerHTML = P.bar
+      ? '<div class="barwrap">' + composer(P, true) + '<p class="line">' + esc(P.line) + '</p><p class="say" role="status"></p>' + callButton(P) + tourPill(P) + '</div>'
+      : '<div class="cap">' + chatButton(P.chat, P.chatSub) + callButton(P) + '<p class="say" role="status"></p>' + tourPill(P) + '</div>' +
+        '<div class="ask"><p class="badge">' + esc(P.badge) + '</p><h3>Ask Us Anything.</h3>' + composer(P, false) + '</div>';
+    say = $('.say', stage); box = $('#q', stage); chat = $('[data-chat]', stage); tour = $('[data-tour]', stage);
+    hero = CC.mount($('[data-hero]', stage), { kind: KIND[st.c] });
+    chat.addEventListener('click', onChat);
+    tour.addEventListener('click', onTour);
+    $('[data-call]', stage).addEventListener('click', function () { quiet = Date.now(); tell('Preview only. On the site this button dials our phone line.'); });
+    $('[data-ask]', stage).addEventListener('submit', function (e) { e.preventDefault(); quiet = Date.now(); tell(box.value.trim() ? 'Preview only. On the site your answer shows right here.' : 'Type a question first.'); });
+
+    var grid = $('#grid'), html = '';
+    for (i = 1; i <= 4; i++) {
+      html += '<article class="g" data-g="' + i + '"' + (String(i) === st.c ? ' aria-current="true"' : '') + '><button type="button" class="chat-b" data-mini="' + i + '" aria-label="Make ' + esc(CC.names[KIND[i]]) + ' hop"><span data-m></span><span class="w"><b>' + esc(P.chat) + '</b></span></button>' +
+        '<h3>' + i + ' \u00b7 ' + esc(CC.names[KIND[i]]) + '</h3><p>' + esc(MOVES[i]) + '</p><button type="button" class="choose" data-choose="' + i + '">' + (String(i) === st.c ? 'Picked' : 'Pick This One') + '</button></article>';
+    }
+    grid.innerHTML = html;
+    all('[data-m]', grid).forEach(function (el, k) { minis.push(CC.mount(el, { kind: KIND[k + 1] })); });
+
+    all('.seg', d).forEach(function (g) { var k = g.getAttribute('data-pick'); all('button', g).forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === st[k])); }); });
+    $('[data-test=speak]').setAttribute('aria-pressed', 'false');
+    $('#now').textContent = 'Pack ' + st.p + ', ' + P.name + ' \u00b7 Character ' + st.c + ', ' + CC.names[KIND[st.c]].replace('AVA ', '');
+    $('#reply').textContent = 'Pack ' + st.p + ' + Character ' + st.c;
+    $('#copied').textContent = '';
+    var rows = [['Main button', P.chat], ['Line under it', P.chatSub || P.line], ['Phone button', P.call], ['Line under it', P.callSub], ['Ask box label', P.badge], ['Tour button', P.tour], ['Tour button, after', P.tourDone], ['Note after 45 seconds', P.bubble], ['When the mic is off', P.micOff]];
+    var keys = ['chat', 'chatSub', 'call', 'callSub', 'badge', 'tour', 'tourDone', 'bubble', 'micOff'];
+    $('#words').innerHTML = rows.map(function (r, k) { return r[1] ? '<div><dt>' + esc(r[0]) + ((P.carried || []).indexOf(keys[k]) > -1 ? ' (carried from Pack A)' : '') + '</dt><dd>' + esc(r[1]) + '</dd></div>' : ''; }).join('');
+    toHash(); quiet = Date.now();
+  }
+
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    var g = t.parentNode && t.parentNode.getAttribute ? t.parentNode.getAttribute('data-pick') : '', test = t.getAttribute('data-test'), i;
+    if (g) { st[g] = t.getAttribute('data-v'); CC.tick(); render(); return; }
+    if (t.hasAttribute('data-choose')) { st.c = t.getAttribute('data-choose'); CC.tick(); render(); return; }
+    if (t.hasAttribute('data-mini')) { CC.tick(); i = +t.getAttribute('data-mini') - 1; minis[i].bounce(); if (i === 1) setTimeout(function () { minis[1].glance(t.parentNode.querySelector('.choose')); }, 1750); return; }
+    if (test === 'bounce') { hero.bounce(); minis.forEach(function (m) { m.bounce(); }); if (st.c === '2') setTimeout(function () { hero.glance(box); }, 1750); }
+    if (test === 'bubble') { showBubble(); if (chat.scrollIntoView) chat.scrollIntoView({ block: 'center', behavior: 'auto' }); }
+    if (test === 'speak') {
+      var on = t.getAttribute('aria-pressed') !== 'true';
+      clearTimeout(speakT); t.setAttribute('aria-pressed', String(on));
+      function set(s) { if (!mic) hero.state(s); minis.forEach(function (m) { m.state(s); }); }
+      set(on ? 'speaking' : 'idle');
+      if (on) speakT = setTimeout(function () { t.setAttribute('aria-pressed', 'false'); set('idle'); }, 8000);
+    }
+    if (t.id === 'copy') {
+      var line = $('#reply').textContent, ok = function () { $('#copied').textContent = 'Copied. Paste it in your reply.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(ok, function () { $('#copied').textContent = 'Type it in your reply: ' + line; });
+      else $('#copied').textContent = 'Type it in your reply: ' + line;
+    }
+  });
+  ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) { w.addEventListener(ev, function () { quiet = Date.now(); }, { passive: true }); });
+  setInterval(function () { if (d.hidden) { quiet = Date.now(); return; } if (!nudged && !mic && Date.now() - quiet >= 45000) showBubble(); }, 1000);
+  w.addEventListener('hashchange', function () { var was = st.b + st.p + st.c; fromHash(); if (was !== st.b + st.p + st.c) render(); });
+  w.addEventListener('pagehide', stopMic);
+  fromHash(); render();
+})(window, document);
+</script>
+</body>
+</html>
