@@ -169,12 +169,14 @@
   }
   /* What goes back with the next question: the visitor's own words, plus the id of a stored answer or the server's own signed
      answer. The page never sends an answer the server cannot check. */
-  function close(t, q, a, id, j) {
+  /* ok says the answer was checked: a reply the server sent, or a stored answer that matched. The fallback line and a failed
+     request are never ok, so nothing on the page cheers for them. This page has no plan to check, so hasVerifiedPlan is false. */
+  function close(t, q, a, id, j, ok, failed) {
     var p = t.lastChild; p.classList.remove('is-wait'); p.textContent = a;
     var s = sources(j); if (s) t.appendChild(s);
     past.push(j && j.p ? { q: q.slice(0, 300), a: j.reply.slice(0, 600), p: j.p } : { q: q.slice(0, 300), id: id || '' }); if (past.length > 2) past.shift();
     busy = false; sync(); settle(t);
-    try { d.dispatchEvent(new CustomEvent('askband:answered', { detail: { n: turns.length, stored: !(j && j.reply) } })); } catch (e) {}
+    try { d.dispatchEvent(new CustomEvent('askband:answered', { detail: { n: turns.length, stored: !(j && j.reply), hasVerifiedAnswer: ok === true, hasVerifiedPlan: false, error: failed === true } })); } catch (e) {}
   }
   function ask(text, id) {
     var q = String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAXQ);
@@ -189,12 +191,12 @@
         if (mine !== turn) return;
         var reply = j ? j.reply : '';
         if (!reply && r.id) { asked[r.id] = 1; last = r.id; }
-        close(t, q, reply || r.a || m.fallback(brand), reply ? '' : r.id, j);
+        close(t, q, reply || r.a || m.fallback(brand), reply ? '' : r.id, j, !!reply || (!!r.a && r.kind !== 'fallback'));
         var card = !reply && r.price && d.querySelector('[data-price-card],#start-price,#price,#pricing');   /* point at the one price card, only on a page that has it */
         if (card && card.id) t.appendChild(el('a', 'fc-price', 'See the price card', { href: '#' + card.id, 'data-event': 'price_card_link' }));
         paint(deal());
       });
-    }).catch(function () { if (mine === turn) close(t, q, 'Our team can walk through how that works for your exact business on a 20-Minute Discovery Call.'); });
+    }).catch(function () { if (mine === turn) close(t, q, 'Our team can walk through how that works for your exact business on a 20-Minute Discovery Call.', '', null, false, true); });
   }
   btns.forEach(function (b) { b.addEventListener('click', function () { if (busy) return; var id = b.getAttribute('data-id'); asked[id] = 1; ask(b.firstChild.textContent, id); }); });
   function sync() { go.setAttribute('aria-disabled', busy ? 'true' : 'false'); }

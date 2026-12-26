@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/* ava-home-sweep.mjs · real-browser proof for the STAGED five-spot Living AVA homepages (Dec 26 2026, v11.2).
+   Serves the three homepages from this checkout (and the aichauffeur checkout) and drives each one on three screens:
+     wk360  WebKit 360x800 · wk390  WebKit 390x844 · ch1440  Chromium 1440x900
+   It checks what the owner's overrides ask of a homepage with AVA on it: the Call, Talk Live and Book buttons are still there,
+   one price card and no price inside an AVA spot, no form in the hero, no <video>, five spots with one AVA between them, a tap
+   opens the chat with no microphone and no call request, a cheer only for a checked answer, the bars still work with no script,
+   reduced motion is still, text contrast is 7:1 or better, and there are 0 console errors and 0 sideways scroll.
+   Where WebKit is not installed (a cloud runner) the phone screens run in Chromium with phone emulation and every line says
+   "chromium-emulated", so nobody reads it as WebKit proof. Run it on the Left PC for the true WebKit pass.
+   It never taps Talk Live or Talk instead, so no call is placed. Every request to another host is answered here, empty.
+
+   node tools/ava-home-sweep.mjs [--aic ../aichauffeur] [--only wk390,ch1440] [--sites ava,ai100x,aic] [--out dir] [--sheets] */
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
+import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const pw = createRequire(import.meta.url)('playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
+const AIC = path.resolve(arg('--aic', path.join(ROOT, '../aichauffeur'))), OUT = path.resolve(arg('--out', path.join(ROOT, 'out/ava-home')));
+const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets');
+const SITES_ALL = [{ id: 'ava', name: 'Voice Agency', base: ROOT, back: '', host: 'https://aivoiceagency.ai' }, { id: 'ai100x', name: '100X', base: path.join(ROOT, 'ai100x'), back: ROOT, host: 'https://ai100x.ai' }, { id: 'aic', name: 'Chauffeur', base: AIC, back: '', host: 'https://aichauffeur.ai' }];
+const SITES = SITES_ALL.filter(s => (!PICK.length || PICK.includes(s.id)) && fs.existsSync(path.join(s.base, 'index.html')));
+const SCREENS = [{ id: 'wk360', engine: 'webkit', w: 360, h: 800, phone: true }, { id: 'wk390', engine: 'webkit', w: 390, h: 844, phone: true }, { id: 'ch1440', engine: 'chromium', w: 1440, h: 900, phone: false }]
+  .filter(s => !ONLY.length || ONLY.includes(s.id));
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ico': 'image/x-icon', '.vcf': 'text/vcard' };
+const hits = { call: 0 };
+const OURS = /^https:\/\/(www\.)?(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)(?=\/|$)/;
+let LOCAL = '';
+function serve(site) {
+  return new Promise(done => {
+    const srv = http.createServer((q, s) => {
+      const u = decodeURIComponent(q.url.split('?')[0]);
+      if (u.startsWith('/_vercel/')) { s.setHeader('Content-Type', 'text/javascript'); return s.end(''); }
+      if (u.startsWith('/api/create-web-call')) { hits.call++; s.statusCode = 503; return s.end('{}'); }
+      if (u.startsWith('/api/')) { s.setHeader('Content-Type', 'application/json'); return s.end('{"ok":true,"live":false}'); }
+      const tries = r => [u, u + '.html', path.join(u, 'index.html')].map(x => path.join(r, x)).find(f => fs.existsSync(f) && fs.statSync(f).isFile());
+      const at = SITES_ALL.find(x => x.host === 'https://' + q.headers['x-site']) || site;   /* a file one site loads from another comes from that site's folder */
+      const f = tries(at.base) || (at.back && tries(at.back)); if (!f) { if (process.env.AA_404) console.log('  404 ' + q.headers['x-site'] + u); s.statusCode = 404; return s.end(); }
+      s.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); s.end(fs.readFileSync(f));
+    }); srv.listen(0, '127.0.0.1', () => done(srv));
+  });
+}
+const rows = [];
+function check(tag, name, ok, got) { rows.push({ tag, name, ok: !!ok, got: got === undefined ? '' : got }); if (!ok) console.log(`  FAIL ${tag} · ${name} · ${typeof got === 'string' ? got : JSON.stringify(got)}`); }
+const INIT = () => {
+  window.__gum = 0;
+  try { const md = navigator.mediaDevices; if (md && md.getUserMedia) { const g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { window.__gum++; return g(c); }; } } catch (e) {}
+  window.__ans = []; document.addEventListener('askband:answered', e => window.__ans.push(e.detail || {}));
+};
+async function open(screen, origin, more) {
+  const br = screen.real ? screen.br : screen.chromium;
+  const ctx = await br.newContext(Object.assign({ viewport: { width: screen.w, height: screen.h }, deviceScaleFactor: 1 },
+    screen.phone ? Object.assign({ hasTouch: true, userAgent: IPHONE }, screen.real && screen.engine === 'webkit' ? {} : { isMobile: true }) : {}, more || {}));
+  const page = await ctx.newPage(), errs = [];
+  page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); }); page.on('pageerror', e => errs.push('page error: ' + String(e).slice(0, 200)));
+  /* Each page runs under its own real address, because the pages and the call service go by the site they are on.
+     Every request to one of our three sites is answered from this script's local server. Nothing leaves this machine. */
+  await page.route('**/*', async r => {
+    const u = r.request().url(), m = u.match(OURS);
+    if (!m) return r.fulfill({ status: 200, contentType: 'text/plain', body: '' });
+    try {
+      const res = await r.fetch({ url: LOCAL + (u.slice(m[0].length) || '/'), headers: Object.assign({}, r.request().headers(), { 'x-site': m[2] }) });
+      await r.fulfill({ response: res, headers: Object.assign({}, res.headers(), { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }) });
+    } catch (e) { try { await r.abort(); } catch (x) {} }
+  });
+  await page.addInitScript(INIT);
+  await page.goto(origin + '/', { waitUntil: 'load' }); await page.waitForTimeout(900);
+  return { ctx, page, errs };
+}
+const goTo = (page, id, ms) => page.evaluate(i => { const e = document.getElementById(i); if (e) e.scrollIntoView({ block: 'center' }); }, id).then(() => page.waitForTimeout(ms));
+async function run(site, screen, origin) {
+  const tag = `${site.id} ${screen.id}`, shots = [];
+  const { ctx, page, errs } = await open(screen, origin);
+  const a = await page.evaluate(() => {
+    const k = window.__aaHome, q = s => document.querySelector(s), tx = e => (e && e.textContent || '').replace(/\s+/g, ' ').trim();
+    const money = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (/\$\s?497/.test(n.nodeValue) && n.parentElement && !n.parentElement.closest('script,style,noscript')) money.push(!!n.parentElement.closest('[data-ava-price-card="1"]') + '|' + !!n.parentElement.closest('.aa-dock,.aa-chat,#ask-band'));
+    const lum = c => { const m = c.match(/[\d.]+/g).map(Number), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+    const bg = e => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
+    const ratio = e => { if (!e) return 0; const A = lum(getComputedStyle(e).color), B = lum(bg(e)); return +((Math.max(A, B) + .05) / (Math.min(A, B) + .05)).toFixed(2); };
+    return { k: !!k, spots: k ? k.spots.map(s => s.kind).sort().join(',') : '', sw: document.documentElement.scrollWidth, iw: innerWidth,
+      call: !!q('#top a[data-tt-call][href^="tel:"]'), talk: tx(q('#top [data-tt-talk] b')), book: tx(q('#top .tt-book')), heroForms: document.querySelectorAll('#top form').length,
+      cards: document.querySelectorAll('[data-ava-price-card="1"]').length, money, video: document.querySelectorAll('video').length,
+      icon: q('.lw-me .lw-icon') ? getComputedStyle(q('.lw-me .lw-icon')).display : 'none', menu: !!q('.lw-me'),
+      line: ratio(q('#aa-hero .aa-line')), pills: [].map.call(document.querySelectorAll('.aa-dock .aa-pill-a'), ratio),
+      taps: [].map.call(document.querySelectorAll('[data-aa-go], #aa-hero .aa-go'), e => Math.round(e.getBoundingClientRect().height)) };
+  });
+  check(tag, 'the page has the living AVA with five spots: hero, Ask box, mid page, price card, footer', a.k && a.spots === 'ask,footer,hero,price,reveal', a.spots);
+  check(tag, 'no sideways scroll at the top', a.sw <= a.iw, [a.sw, a.iw]);
+  check(tag, 'the hero still has the one-tap Call link', a.call);
+  check(tag, 'the hero still has the Talk Live button, words unchanged', a.talk === 'Talk Live', a.talk);
+  check(tag, 'the hero still has Book Your Discovery Call', a.book === 'Book Your Discovery Call', a.book);
+  check(tag, 'no form in the hero (no callback box)', a.heroForms === 0, a.heroForms);
+  check(tag, 'one price card on the page', a.cards === 1, a.cards);
+  check(tag, 'the price shows only inside the price card, never in an AVA spot or the Ask box', a.money.length > 0 && a.money.every(m => m === 'true|false'), a.money);
+  check(tag, 'no video on the page', a.video === 0, a.video);
+  check(tag, 'one living character: the small face on Talk Live is a plain pause chip that keeps its menu', a.icon === 'none' && a.menu, a.icon);
+  check(tag, 'the hero line reads at 7:1 or better', a.line >= 7, a.line);
+  check(tag, 'every "Let\'s Chat" pill reads at 7:1 or better', a.pills.length >= 4 && a.pills.every(r => r >= 7), a.pills);
+  check(tag, 'every AVA button is at least 48px tall', a.taps.length >= 5 && a.taps.every(h => h >= 48), a.taps);
+  if (SHEETS && screen.id !== 'wk360') shots.push({ t: `${site.name} · hero`, b: await page.screenshot() });
+  /* the trip: only the spot on screen holds AVA */
+  for (const [id, kind, ms] of [['aa-reveal', 'reveal', 3400], ['aa-price', 'price', 2600], ['aa-ask', 'ask', 6200], ['aa-footer', 'footer', 2600]]) {
+    await goTo(page, id, ms);
+    const v = await page.evaluate(() => ({ at: window.__aaHome.at() && window.__aaHome.at().kind, n: [].filter.call(document.querySelectorAll('.aa-dock .aa'), e => e.getBoundingClientRect().width > 0).length, sw: document.documentElement.scrollWidth, iw: innerWidth }));
+    check(tag, `scrolling to the ${kind} spot brings the one AVA there`, v.at === kind && v.n === 1, v);
+    check(tag, `no sideways scroll at the ${kind} spot`, v.sw <= v.iw, [v.sw, v.iw]);
+    if (SHEETS && screen.id !== 'wk360' && kind !== 'reveal') shots.push({ t: `${site.name} · ${kind} spot`, b: await page.screenshot() });
+  }
+  /* the Ask box: a cheer only for a checked answer */
+  await goTo(page, 'aa-ask', 5800);
+  const cheer = async ok => { await page.evaluate(o => { document.dispatchEvent(new CustomEvent('askband:sent', { detail: { n: 1 } })); document.dispatchEvent(new CustomEvent('askband:answered', { detail: { n: 1, hasVerifiedAnswer: o, hasVerifiedPlan: false, error: !o } })); }, ok); await page.waitForTimeout(260);
+    return page.evaluate(() => ({ toss: document.querySelectorAll('.aa-dock [data-toss]').length, core: (document.querySelector('.aa-dock .aa') || document.body).getAttribute('data-core') })); };
+  const bad = await cheer(false); check(tag, 'a fallback or failed answer gets no cheer and AVA steps back', bad.toss === 0 && bad.core === 'concern', bad);
+  await page.waitForTimeout(3000);
+  const good = await cheer(true); check(tag, 'a checked answer gets one cheer', good.toss === 1, good);
+  const real = await page.evaluate(async () => { const f = document.querySelector('#ask-band form'), i = f && f.querySelector('textarea,input[type=text]'); if (!i) return null; window.__ans.length = 0; i.value = 'What do you do?'; i.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await new Promise(r => setTimeout(r, 4500)); return window.__ans[0] || null; });
+  check(tag, 'the Ask box says with each answer whether it was checked', !!real && typeof real.hasVerifiedAnswer === 'boolean' && real.hasVerifiedPlan === false && typeof real.error === 'boolean', real);
+  /* a tap opens the chat: no microphone, no call request */
+  await goTo(page, 'aa-hero', 1400);
+  await page.locator('#aa-hero .aa-go').click(); await page.waitForTimeout(900);
+  const c = await page.evaluate(() => { const ch = document.querySelector('.aa-chat'), v = ch && ch.querySelector('[data-tt-talk]'); const lum = x => { const m = x.match(/[\d.]+/g).map(Number), f = y => { y /= 255; return y <= .03928 ? y / 12.92 : Math.pow((y + .055) / 1.055, 2.4); }; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+    const bg = e => { for (; e; e = e.parentElement) { const x = getComputedStyle(e).backgroundColor; if (x && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(x)) return x; } return 'rgb(255,255,255)'; };
+    const ratio = e => { const A = lum(getComputedStyle(e).color), B = lum(bg(e)); return +((Math.max(A, B) + .05) / (Math.min(A, B) + .05)).toFixed(2); };
+    return { open: window.__aaHome.isOpen(), talk: v ? v.textContent.replace(/\s+/g, ' ').trim() : '', field: !!(ch && ch.querySelector('input,textarea')), gum: window.__gum, read: v ? [].map.call(v.querySelectorAll('b,small'), ratio) : [] }; });
+  check(tag, 'a tap on AVA opens the chat with a box to type in', c.open && c.field, c);
+  check(tag, 'Talk instead is there with its AI and recording line', /Talk instead/.test(c.talk) && /AI phone agent\. May be recorded\./.test(c.talk), c.talk);
+  check(tag, 'the Talk instead words read at 7:1 or better inside the chat', c.read.length === 2 && c.read.every(r => r >= 7), c.read);
+  check(tag, 'no microphone was asked for and no call was requested', c.gum === 0 && hits.call === 0, [c.gum, hits.call]);
+  if (SHEETS && screen.id !== 'wk360') shots.push({ t: `${site.name} · chat open`, b: await page.screenshot() });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check(tag, '0 console errors on the whole trip', errs.length === 0, errs.slice(0, 3));
+  await ctx.close();
+  /* no script: the bars still go somewhere */
+  const n = await open(screen, origin, { javaScriptEnabled: false });
+  const ns = await n.page.evaluate(() => ({ bars: [].map.call(document.querySelectorAll('#aa-hero a[href], a[data-aa-go][href]'), e => (e.getAttribute('href').indexOf('/book') === 0) && e.getBoundingClientRect().height >= 48), call: !!document.querySelector('#top a[data-tt-call][href^="tel:"]'), sw: document.documentElement.scrollWidth, iw: innerWidth })).catch(() => null);
+  check(tag, 'with no script, all four AVA bars are real links to the booking page', !!ns && ns.bars.length === 4 && ns.bars.every(Boolean) && ns.call, ns);
+  await n.ctx.close();
+  /* reduced motion: AVA is there and still */
+  const r = await open(screen, origin, { reducedMotion: 'reduce' });
+  const rs = await r.page.evaluate(() => ({ k: !!window.__aaHome, run: document.getAnimations().filter(x => x.playState === 'running' && x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.aa-dock,.aa-chat')).length }));
+  check(tag, 'with reduced motion on, AVA is there and nothing on it moves', rs.k && rs.run === 0 && r.errs.length === 0, [rs, r.errs.slice(0, 2)]);
+  await r.ctx.close();
+  return shots;
+}
+async function sheet(screen, tiles, name) {
+  const cols = 4, tw = screen.phone ? 300 : 460, th = Math.round(tw * screen.h / screen.w);
+  const html = `<body style="margin:0;background:#0A0A0F;font:600 15px system-ui;color:#fff;padding:14px"><h1 style="font-size:22px;margin:0 0 4px">AVA homepage stage · five spots · ${screen.w}x${screen.h}</h1><p style="margin:0 0 12px;color:#B4BAC6">${screen.label} · staged branches, not live</p><div style="display:grid;grid-template-columns:repeat(${cols},${tw}px);gap:12px">${tiles.map(t => `<figure style="margin:0"><figcaption style="background:#000;padding:8px 10px">${t.t}</figcaption><img src="data:image/png;base64,${t.b.toString('base64')}" style="display:block;width:${tw}px;height:${th}px;object-fit:cover;object-position:top"></figure>`).join('')}</div></body>`;
+  const ctx = await screen.chromium.newContext({ viewport: { width: cols * (tw + 12) + 16, height: 800 }, deviceScaleFactor: 1 }), p = await ctx.newPage();
+  await p.setContent(html); await p.screenshot({ path: path.join(OUT, name), fullPage: true }); await ctx.close(); console.log('contact sheet: ' + path.join(OUT, name) + ' (' + screen.label + ')');
+}
+fs.mkdirSync(OUT, { recursive: true });
+const engines = {}, t0 = Date.now();
+for (const s of SCREENS) {
+  for (const e of [s.engine, 'chromium']) if (engines[e] === undefined) { try { engines[e] = await pw[e].launch(); } catch (x) { engines[e] = null; } }
+  s.real = !!engines[s.engine]; s.label = s.real ? s.engine : 'chromium-emulated'; s.br = engines[s.engine]; s.chromium = engines.chromium;
+}
+for (const screen of SCREENS) {
+  const tiles = [];
+  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); srv.close(); }
+  const mine = rows.filter(r => r.tag.endsWith(' ' + screen.id)); console.log(`${screen.id} (${screen.label}): ${mine.length} checks, ${mine.filter(r => !r.ok).length} failed`);
+  if (SHEETS && tiles.length) await sheet(screen, tiles, `AVA-HOME-STAGE-CONTACT-SHEET-${screen.phone ? '390-MOBILE' : '1440-DESKTOP'}.png`);
+}
+for (const k in engines) if (engines[k]) await engines[k].close();
+const failed = rows.filter(r => !r.ok);
+fs.writeFileSync(path.join(OUT, 'ava-home-sweep.json'), JSON.stringify({ when: new Date().toISOString(), sites: SITES.map(s => s.id), screens: SCREENS.map(s => ({ id: s.id, engine: s.label, w: s.w, h: s.h })), checks: rows.length, failed: failed.length, calls_placed: 0, rows }, null, 1));
+console.log(`AVA home sweep: ${rows.length} checks, ${failed.length} failed, ${Math.round((Date.now() - t0) / 1000)}s · report ${path.join(OUT, 'ava-home-sweep.json')}`);
+console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}`).join(' · '));
+process.exit(failed.length ? 1 : 0);

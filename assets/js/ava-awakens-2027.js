@@ -626,7 +626,9 @@
       (o.zone || node).appendChild(sp.bub);
       sp.target = o.target ? d.querySelector(o.target) : (node.getAttribute('data-aa-target') ? d.querySelector(node.getAttribute('data-aa-target')) : null);
       sp.btn.setAttribute('aria-haspopup', 'dialog'); sp.btn.setAttribute('aria-expanded', 'false');
-      sp.btn.addEventListener('click', function () { tapped(sp); });
+      if (sp.btn.tagName === 'A') sp.btn.setAttribute('role', 'button');   /* a link with no script, a chat button with it */
+      sp.btn.addEventListener('click', function (e) { if (sp.btn.tagName === 'A') e.preventDefault(); tapped(sp); });
+      if (sp.btn.tagName === 'A') sp.btn.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); tapped(sp); } });
       sp.bubGo.addEventListener('click', function () { tapped(sp); });
       sp.bubX.addEventListener('click', function () { hideSay(sp); if (here === sp) small.blink(); });
       ['pointerdown', 'touchstart'].forEach(function (ev) { sp.btn.addEventListener(ev, function () { held = Date.now() + 6000; }, { passive: true }); });
@@ -886,12 +888,14 @@
     /* ================= the seven moves ================= */
     function view(node) { try { var r = rect(node); if (r.top < 150 || r.bottom > w.innerHeight - 10) node.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); } catch (e) {} }
     /* 4 · the box run: shrink, scurry along the top rail, dip the head in, grow at the corner, hop to the seat */
+    function railOf(k) { var r = opt[k]; return typeof r === 'function' ? r() : (r && r.nodeType === 1 ? r : null); }
     function parkour() {
-      if (!barHost || open) return false;
+      var R = railOf('rail'), RI = railOf('railInput') || R;
+      if ((!barHost && !R) || open) return false;
       unseat(true); small.cancel(); hideSay();
       var line = cue(LINE.parkour);
       if (still()) { speak(line); return true; }
-      var h = rect(small.el), b = rect(bar), i = rect(barIn), s = seatAt(), cx = h.left + h.width / 2;
+      var h = rect(small.el), b = rect(R || bar), i = rect(R ? RI : barIn), s = R ? { x: 0, y: 0, k: 1 } : seatAt(), cx = h.left + h.width / 2;
       function P(X, k, r, lift) { return T3(X - cx, b.top - h.bottom + h.height * k * .1 - (lift || 0), k, r); }
       var x0 = b.left + 34, x1 = i.left + i.width * .5, x2 = clamp(b.right - 34, h.width * .95 + 6, w.innerWidth - h.width * .95 - 6), q = (x1 - x0) / 3;
       small.begin(5000); small.core('curious', 5000);
@@ -908,8 +912,10 @@
       small.later(function () { small.look(.3, 1); }, 1500);
       small.later(function () { small.look(.9, .1); }, 2600);
       small.later(function () { small.once('p-perk', 1100); small.once('is-happy', 700); small.look(0, 0); speak(line); }, 3300);
+      if (!R) {
       small.later(function () { parked = true; seat.classList.add('is-taken'); small.hold(T3(s.x, s.y, s.k, 0)); bar.classList.add('is-hot'); }, 4780);
       small.later(function () { bar.classList.remove('is-hot'); }, 5900);
+      }
       /* the owner's test tap never opens the keyboard. AVA waits in the seat, then goes home if nobody types. */
       setTimeout(function () { if (parked && here === hero && !barIn.value && d.activeElement !== barIn && !small.busy()) unseat(); }, 9500);
       return true;
@@ -953,7 +959,7 @@
         setTimeout(function () { small.el.classList.remove('is-full'); if (open) return; hideSay(); small.kaboom({ roll: roll, quiet: true }); setTimeout(function () { show(false, true); }, still() ? 0 : 420); }, still() ? 600 : 1500);
         return true;
       },
-      parkour: function () { put(hero.el === barHost || !barHost ? hero : (spots.filter(function (s) { return s.kind === 'ask'; })[0] || hero)); view(bar); return parkour(); },
+      parkour: function () { put(hero.el === barHost ? hero : (spots.filter(function (s) { return s.kind === 'ask'; })[0] || hero)); view(railOf('rail') || bar); return parkour(); },
       somersault: function () { var sp = spots.filter(function (s) { return s.kind === 'reveal'; })[0]; if (!sp) return false; view(sp.el); return somersault(sp); },
       /* 6 · one emoji and the real steps: a practice question through the practice service */
       steps: function () { return send(T.practiceQ, false, practice); },

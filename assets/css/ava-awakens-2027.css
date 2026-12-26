@@ -392,3 +392,32 @@
 .aa-paused .aa,.aa-paused .aa *,.aa-paused .aa-bub,.aa-paused .aa-chat,.aa-paused .aa-m,.aa-paused .aa-plan,.aa-paused .aa-step,.aa-paused .aa-step i,.aa-paused .aa-pill,.aa-paused .aa-pill *,.aa-paused .aa-pill::after{animation:none!important;transition:none!important}
 .aa-paused .aa-toss,.aa-paused .aa-puff,.aa-paused .aa-boom{display:none}
 .aa-paused .aa-toss.is-badge{display:block;left:88%;top:6%}
+
+/* ---------- on a homepage (ava-home-2027.js): one AVA, five spots. Each spot takes the colors of the band it sits in ---------- */
+.cb .aa-dock,.aa-band .aa-dock{--aa-bg:var(--bg);--aa-card:var(--card);--aa-tuck:var(--tuck);--aa-ink:var(--ink);--aa-quiet:var(--quiet)}
+.t-obsidian .aa-dock,.t-navy .aa-dock,.t-noir .aa-dock,.t-espresso .aa-dock,.t-gunmetal .aa-dock,.aa-band .aa-dock{--aa-line:#2A3140;--aa-edge:var(--aa-c);--aa-btn:var(--tuck);--aa-btn-ink:var(--ink);--aa-focus:#FFFFFF}
+.t-champagne .aa-dock{--aa-line:#CFC5B0;--aa-edge:#0A0D12;--aa-btn:#0A0D12;--aa-btn-ink:#F2EEE6;--aa-focus:#0A0D12}
+a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.aa-home{justify-self:center;min-height:252px;align-content:end}
+.aa-nojs{display:inline-grid;place-items:center;min-height:52px;padding:0 28px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);font-size:19px;font-weight:800;text-decoration:none}
+.cb .aa-spot{margin-top:18px}
+.aa-home-ask{margin:0 auto 6px}
+.aa-band{--bg:#0A0D12;--card:#12161F;--tuck:#171C27;--ink:#EDEFF3;--quiet:#B8C0CE;background:var(--ft,#0A0D12);padding:20px 0 22px}
+.aa-strip{background:#0A0D12;padding:4px 0 26px}
+.cb.aa-cont{border-top:0;padding:0 0 32px;margin-top:-22px}
+[data-brand=ai100x] .aa-strip{--bg:#060B16;--card:#0B1428;--tuck:#10224A;--ink:#EAF0FF;--quiet:#A9B7D9;background:#060B16}
+@media (min-width:760px){
+  .aa-home{min-height:288px}
+  .hero .aa-home{grid-column:1;grid-row:2;justify-self:start}
+  .hero .aa-home~.cap,.hero .aa-home~.deck{grid-row:1 / span 3}
+  .hero .aa-home~.offer{grid-row:3}
+  .hero .sub~.aa-home{grid-row:3}
+  .hero .sub~.aa-home~.cap,.hero .sub~.aa-home~.deck{grid-row:1 / span 4}
+  .hero .sub~.aa-home~.offer{grid-row:4}
+}
+@media (min-width:980px){.hero .wrap:has(>.sub):has(>.aa-home){grid-template-rows:auto auto auto auto;align-content:center}}
+/* one living character a page: the small companion on the Talk Live button keeps its motion and sound menu, drawn as a plain pause chip */
+html[data-aa-live] .lw-me .lw-icon{display:none}
+html[data-aa-live] .lw-me{display:grid;place-items:center;min-width:48px;min-height:48px;color:var(--ink,#14161C)}
+html[data-aa-live] .lw-me::before{content:"";width:30px;height:30px;border:2px solid currentColor;border-radius:50%;
+  background:linear-gradient(currentColor,currentColor) 8px 50% / 3px 10px no-repeat,linear-gradient(currentColor,currentColor) 15px 50% / 3px 10px no-repeat}
