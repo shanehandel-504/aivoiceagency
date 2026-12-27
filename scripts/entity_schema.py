@@ -230,6 +230,7 @@ GRAPH = [
         "@id": X_ID,
         "name": "AI100X",
         "url": "https://ai100x.ai",
+        "logo": "https://ai100x.ai/icon-512.png",
         "description": (
             "AI answers your phones and calls your new leads. We build it for your business. "
             "It books times on your calendar and passes ready callers to your team."
@@ -250,6 +251,7 @@ GRAPH = [
         "url": "https://aivoiceagency.ai/",
         "telephone": "+1-414-240-8930",
         "image": "https://aivoiceagency.ai/og-image.png",
+        "logo": "https://aivoiceagency.ai/og-image.png",
         "description": (
             "AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your "
             "team on missed calls, overflow, nights and weekends."
