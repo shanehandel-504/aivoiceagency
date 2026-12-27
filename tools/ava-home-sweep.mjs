@@ -18,7 +18,7 @@ const pw = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const AIC = path.resolve(arg('--aic', path.join(ROOT, '../aichauffeur'))), OUT = path.resolve(arg('--out', path.join(ROOT, 'out/ava-home')));
-const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets'), NOVOICE = process.argv.includes('--no-voice');
+const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets'), NOSTREAMS = process.argv.includes('--no-streams'), NOVOICE = process.argv.includes('--no-voice');
 const SITES_ALL = [{ id: 'ava', name: 'Voice Agency', base: ROOT, back: '', host: 'https://aivoiceagency.ai' }, { id: 'ai100x', name: '100X', base: path.join(ROOT, 'ai100x'), back: ROOT, host: 'https://ai100x.ai' }, { id: 'aic', name: 'Chauffeur', base: AIC, back: '', host: 'https://aichauffeur.ai' }];
 const SITES = SITES_ALL.filter(s => (!PICK.length || PICK.includes(s.id)) && fs.existsSync(path.join(s.base, 'index.html')));
 const SCREENS = [{ id: 'wk360', engine: 'webkit', w: 360, h: 800, phone: true }, { id: 'wk390', engine: 'webkit', w: 390, h: 844, phone: true }, { id: 'wk430', engine: 'webkit', w: 430, h: 932, phone: true }, { id: 'ch1440', engine: 'chromium', w: 1440, h: 900, phone: false }]
@@ -62,6 +62,41 @@ const MIC = () => {
     } catch (e) { return Promise.reject(e); }
   };
 };
+/* --no-streams: make this engine look like a build with no media streams, to prove the fallback job where every engine has them */
+const KILL = () => {
+  try { Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }); } catch (e) {}
+  try { window.MediaStream = undefined; window.RTCPeerConnection = undefined; window.webkitRTCPeerConnection = undefined; } catch (e) {}
+  const AC0 = window.AudioContext || window.webkitAudioContext; if (AC0) { AC0.prototype.createMediaStreamDestination = undefined; AC0.prototype.createMediaStreamSource = undefined; }
+};
+/* an engine with no media streams: count the asks, and if it does offer a microphone call, answer it the way a blocked mic does */
+const NOMIC = () => {
+  window.__gum = 0; window.__mes = 0;
+  const AC0 = window.AudioContext || window.webkitAudioContext;
+  if (AC0 && AC0.prototype.createMediaElementSource) { const o = AC0.prototype.createMediaElementSource; AC0.prototype.createMediaElementSource = function () { window.__mes++; return o.apply(this, arguments); }; }
+  try { const md = navigator.mediaDevices; if (md && md.getUserMedia) md.getUserMedia = function () { window.__gum++; const e = new Error('Permission denied'); e.name = 'NotAllowedError'; return Promise.reject(e); }; } catch (e) {}
+};
+/* A scaled Windows display (the Left PC runs at about 120%) makes real WebKit lay a "360" window out about 300 CSS pixels wide and
+   report a one pixel overhang on an empty page. calibrate() finds the window size that gives the true CSS width and measures that
+   empty-page overhang, so the sideways-scroll checks judge our page and not the display setting. On a 100% display it changes nothing. */
+async function calibrate(br, screen) {
+  const BLANK = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div style="height:10px"></div>';
+  const probe = async (w, h) => { const c = await br.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); await p.setContent(BLANK);
+    const m = await p.evaluate(() => ({ iw: innerWidth, over: document.documentElement.scrollWidth - innerWidth })); await c.close(); return m; };
+  let m = await probe(screen.w, screen.h); screen.vw = screen.w; screen.vh = screen.h; screen.slack = Math.max(0, m.over); screen.css = m.iw;
+  if (m.iw === screen.w) return;
+  const k = screen.w / m.iw, vh = Math.round(screen.h * k);
+  for (let w = Math.floor(screen.w * k) - 2; w <= Math.ceil(screen.w * k) + 3; w++) { m = await probe(w, vh); if (m.iw === screen.w) { screen.vw = w; screen.vh = vh; screen.slack = Math.max(0, m.over); screen.css = m.iw; screen.scaled = +k.toFixed(3); return; } }
+}
+/* Does this engine build carry media streams at all (a microphone track, a copy of it, a level reader on it)? iPhone Safari does.
+   The Windows WebKit build that Playwright ships does not, so no talk can start there and the voice stage job cannot run. */
+async function probeStreams(br) {
+  const c = await br.newContext(), p = await c.newPage(); await p.setContent('<!doctype html><p>probe</p>'); if (NOSTREAMS) await p.evaluate(KILL);
+  const r = await p.evaluate(() => { const o = { mic: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), rtc: typeof window.RTCPeerConnection === 'function' };
+    try { const AC0 = window.AudioContext || window.webkitAudioContext, a = new AC0(), out = a.createMediaStreamDestination(), t = out.stream.getTracks()[0], k = t.clone();
+      a.createMediaStreamSource(new MediaStream([k])); k.stop(); try { a.close(); } catch (e) {} o.ok = true; } catch (e) { o.ok = false; o.why = String(e).slice(0, 120); } return o; });
+  await c.close(); return r;
+}
+let portNoise = 0;
 const OURS = /^https:\/\/(www\.)?(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)(?=\/|$)/;
 let LOCAL = '';
 function serve(site) {
@@ -90,10 +125,11 @@ const INIT = () => {
 };
 async function open(screen, origin, more, voice) {
   const br = screen.real ? screen.br : screen.chromium;
-  const ctx = await br.newContext(Object.assign({ viewport: { width: screen.w, height: screen.h }, deviceScaleFactor: 1 },
+  const ctx = await br.newContext(Object.assign({ viewport: { width: screen.vw || screen.w, height: screen.vh || screen.h }, deviceScaleFactor: 1 },
     screen.phone ? Object.assign({ hasTouch: true, userAgent: IPHONE }, screen.real && screen.engine === 'webkit' ? {} : { isMobile: true }) : {}, more || {}));
   const page = await ctx.newPage(), errs = [];
-  page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); }); page.on('pageerror', e => errs.push('page error: ' + String(e).slice(0, 200)));
+  /* the Windows WebKit build logs a line for each icon of its own audio player; iPhone Safari does not. Counted, not failed. */
+  page.on('console', m => { if (m.type() !== 'error') return; if (/Button failed to load, iconName = .*AdwaitaLayoutTraits/.test(m.text())) { portNoise++; return; } errs.push(m.text().slice(0, 200)); }); page.on('pageerror', e => errs.push('page error: ' + String(e).slice(0, 200)));
   /* Each page runs under its own real address, because the pages and the call service go by the site they are on.
      Every request to one of our three sites is answered from this script's local server. Nothing leaves this machine. */
   await page.route('**/*', async r => {
@@ -105,7 +141,8 @@ async function open(screen, origin, more, voice) {
     } catch (e) { try { await r.abort(); } catch (x) {} }
   });
   if (voice) await page.route('**/assets/js/vendor/voice-web-*.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: SDK_STUB }));
-  await page.addInitScript(voice ? MIC : INIT);
+  if (NOSTREAMS) await page.addInitScript(KILL);
+  await page.addInitScript(voice === 'none' ? NOMIC : voice ? MIC : INIT);
   await page.goto(origin + '/', { waitUntil: 'load' }); await page.waitForTimeout(900);
   return { ctx, page, errs };
 }
@@ -128,7 +165,7 @@ async function run(site, screen, origin) {
       taps: [].map.call(document.querySelectorAll('[data-aa-go], #aa-hero .aa-go'), e => Math.round(e.getBoundingClientRect().height)) };
   });
   check(tag, 'the page has the living AVA with five spots: hero, Ask box, mid page, price card, footer', a.k && a.spots === 'ask,footer,hero,price,reveal', a.spots);
-  check(tag, 'no sideways scroll at the top', a.sw <= a.iw, [a.sw, a.iw]);
+  check(tag, 'no sideways scroll at the top', a.sw - (screen.slack || 0) <= a.iw, [a.sw, a.iw]);
   check(tag, 'the hero still has the one-tap Call link', a.call);
   check(tag, 'the hero still has the Talk Live button, words unchanged', a.talk === 'Talk Live', a.talk);
   check(tag, 'the hero still has Book Your Discovery Call', a.book === 'Book Your Discovery Call', a.book);
@@ -146,7 +183,7 @@ async function run(site, screen, origin) {
     await goTo(page, id, ms);
     const v = await page.evaluate(() => ({ at: window.__aaHome.at() && window.__aaHome.at().kind, n: [].filter.call(document.querySelectorAll('.aa-dock .aa'), e => e.getBoundingClientRect().width > 0).length, sw: document.documentElement.scrollWidth, iw: innerWidth }));
     check(tag, `scrolling to the ${kind} spot brings the one AVA there`, v.at === kind && v.n === 1, v);
-    check(tag, `no sideways scroll at the ${kind} spot`, v.sw <= v.iw, [v.sw, v.iw]);
+    check(tag, `no sideways scroll at the ${kind} spot`, v.sw - (screen.slack || 0) <= v.iw, [v.sw, v.iw]);
     if (SHEETS && screen.id !== 'wk360' && kind !== 'reveal') shots.push({ t: `${site.name} · ${kind} spot`, b: await page.screenshot() });
   }
   /* the Ask box: a cheer only for a checked answer */
@@ -184,6 +221,34 @@ async function run(site, screen, origin) {
   check(tag, 'with reduced motion on, AVA is there and nothing on it moves', rs.k && rs.run === 0 && r.errs.length === 0, [rs, r.errs.slice(0, 2)]);
   await r.ctx.close();
   return shots;
+}
+/* ---- an engine with no media streams: the honest path. The talk button says the mic is off here and shows the phone line, the chat
+   stays a typing chat, no call is asked for and nothing errors. This is what a visitor on such a browser gets. ---- */
+async function voiceFallback(site, screen, origin) {
+  const tag = `${site.id} ${screen.id}`, sleep = ms => new Promise(r => setTimeout(r, ms));
+  hits.pass = true; const tok0 = hits.token;
+  const { ctx, page, errs } = await open(screen, origin, null, 'none');
+  const snap = () => page.evaluate(() => { const P = window.__pwc, k = window.__aaHome, ch = document.querySelector('.aa-chat'), hero = document.querySelector('[data-event=talk_live_hero]'), box = hero.closest('[data-tt]'),
+    vis = e => !!e && !e.hidden && e.getBoundingClientRect().height > 0, st = ch && ch.querySelector('.aa-stage'), inp = ch && ch.querySelector('.aa-ask input');
+    return { pwc: P ? P.state : 'none', posts: P ? P.posts || 0 : 0, gum: window.__gum, mes: window.__mes, clients: window.__sdkNew || 0, ban: box.classList.contains('has-ban'), words: box.textContent.replace(/\s+/g, ' ').trim().slice(0, 200),
+      line: !!box.querySelector('a[href^="tel:"], b'), talkBtn: vis(hero), call: !!document.querySelector('#top a[data-tt-call][href^="tel:"]'), open: k.isOpen(), stage: vis(st), chip: k.chip()[1], note: ch ? (ch.querySelector('.aa-note') || {}).textContent || '' : '',
+      field: vis(inp), focus: document.activeElement === inp, said: ch ? [].map.call(ch.querySelectorAll('.aa-b, .aa-msg'), e => e.textContent).join(' | ').slice(-200) : '' }; });
+  await goTo(page, 'aa-hero', 900);
+  let v = await snap();
+  check(tag, 'no media streams · before any tap: 0 microphone asks, 0 call requests, no call library', v.gum === 0 && hits.token === tok0 && v.clients === 0 && v.pwc === 'idle', v);
+  await page.evaluate(() => document.querySelector('[data-event=talk_live_hero]').click()); await sleep(2200); v = await snap();
+  check(tag, 'no media streams · the hero talk button says the mic is off in this browser and shows the phone line', v.ban && /mic is off/i.test(v.words) && v.line && v.pwc === 'idle', v);
+  check(tag, 'no media streams · no call is asked for and no call library starts', hits.token === tok0 && v.posts === 0 && v.clients === 0, [hits.token - tok0, v.posts, v.clients]);
+  check(tag, 'no media streams · the 1-tap Call link and the talk button are still there', v.call && v.talkBtn, [v.call, v.talkBtn]);
+  check(tag, 'no media streams · no voice stage opens for a talk that never started', !v.stage, [v.open, v.stage, v.chip]);
+  /* the chat: it opens and types; its Talk instead tap ends the same way */
+  await page.evaluate(() => window.__aaHome.at() && document.querySelector('[data-aa-go] .aa-pill').click()); await sleep(1200);
+  await page.evaluate(() => { const b = document.querySelector('.aa-chat .aa-voice'); if (b) b.click(); }); await sleep(3600); v = await snap();
+  check(tag, 'no media streams · the chat opens and its typing box is there to use', v.open && v.field, [v.open, v.field]);
+  check(tag, 'no media streams · Talk instead in the chat: still no call request, no stage left on, the page says what to do', hits.token === tok0 && v.posts === 0 && v.pwc === 'idle' && !v.stage && (v.note || v.said).length > 0, [hits.token - tok0, v.posts, v.pwc, v.stage, v.chip, v.note, v.said]);
+  check(tag, 'no media streams · no sound-graph node is ever attached to a recording', v.mes === 0, v.mes);
+  check(tag, 'no media streams · 0 console errors and 0 page errors', errs.length === 0, errs.slice(0, 3));
+  hits.pass = false; await ctx.close();
 }
 /* ---- the voice stage: one call a page, and Chirp's chat is its stage whoever started it. No call is placed: the mic is a test tone,
    the call service is this script and the call library is a stand-in. ---- */
@@ -265,9 +330,18 @@ for (const s of SCREENS) {
   for (const e of [s.engine, 'chromium']) if (engines[e] === undefined) { try { engines[e] = await pw[e].launch(e === 'chromium' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {}); } catch (x) { engines[e] = null; } }
   s.real = !!engines[s.engine]; s.label = s.real ? s.engine : 'chromium-emulated'; s.br = engines[s.engine]; s.chromium = engines.chromium;
 }
+const streams = {};
+for (const s of SCREENS) {
+  const br = s.real ? s.br : s.chromium, key = s.real ? s.engine : 'chromium';
+  if (s.real) await calibrate(br, s);
+  if (!streams[key]) streams[key] = await probeStreams(br);
+  s.streams = streams[key].ok;
+}
+for (const k in streams) console.log(`engine ${k}: media streams ${streams[k].ok ? 'yes' : 'NO (' + (streams[k].why || '') + ')'} · microphone call ${streams[k].mic ? 'yes' : 'no'} · call audio ${streams[k].rtc ? 'yes' : 'no'}`);
+for (const s of SCREENS) if (s.scaled) console.log(`${s.id}: display scale ${s.scaled}, window ${s.vw}x${s.vh} gives ${s.css} CSS px, empty-page overhang ${s.slack}px`);
 for (const screen of SCREENS) {
   const tiles = [];
-  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); if (!NOVOICE) await voiceStage(site, screen, site.host); srv.close(); }
+  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); if (!NOVOICE) await (screen.streams ? voiceStage : voiceFallback)(site, screen, site.host); srv.close(); }
   const mine = rows.filter(r => r.tag.endsWith(' ' + screen.id)); console.log(`${screen.id} (${screen.label}): ${mine.length} checks, ${mine.filter(r => !r.ok).length} failed`);
   if (SHEETS && tiles.length) await sheet(screen, tiles, `AVA-HOME-STAGE-CONTACT-SHEET-${screen.phone ? (screen.w === 390 ? '390' : screen.w) + '-MOBILE' : '1440-DESKTOP'}.png`);
 }
@@ -276,5 +350,6 @@ for (const k in engines) if (engines[k]) await engines[k].close();
 const failed = rows.filter(r => !r.ok);
 fs.writeFileSync(path.join(OUT, 'ava-home-sweep.json'), JSON.stringify({ when: new Date().toISOString(), sites: SITES.map(s => s.id), screens: SCREENS.map(s => ({ id: s.id, engine: s.label, w: s.w, h: s.h })), checks: rows.length, failed: failed.length, calls_placed: 0, rows }, null, 1));
 console.log(`AVA home sweep: ${rows.length} checks, ${failed.length} failed, ${Math.round((Date.now() - t0) / 1000)}s · report ${path.join(OUT, 'ava-home-sweep.json')}`);
-console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}`).join(' · '));
+console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}${s.streams ? '' : ' (no media streams: voice stage not run, fallback checked)'}`).join(' · '));
+if (portNoise) console.log(`note: ${portNoise} "Button failed to load … AdwaitaLayoutTraits" console lines from the Windows WebKit build's own audio player were not counted (iPhone Safari does not log them)`);
 process.exit(failed.length ? 1 : 0);

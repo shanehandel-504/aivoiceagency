@@ -498,6 +498,9 @@ async function voice(screen, base) {
   await page.locator('.aa-chat .aa-ask input').fill('How do you answer after hours?'); await page.keyboard.press('Enter'); await sleep(1700);
   v = await snap();
   check(tag, 'typing still works after a refused microphone', v.msgs.some(m => /day and night/.test(m)) && st.calls === 0, v.msgs.slice(-1)[0]);
+  /* An engine build with no media streams (the Windows WebKit build Playwright ships) has no microphone track to open, so no talk can
+     start there. The refused-microphone path above is what such a browser shows. The live talk checks below need a build that has them. */
+  if (!screen.streams) { check(tag, '0 console errors', !st.errors.length, st.errors.join(' | ')); await ctx.close(); return; }
   /* a walkthrough clip is playing, then the visitor taps Talk instead and allows the mic */
   await page.evaluate(() => { window.__mic = 'allow'; document.querySelector('#tour .aa-tour').click(); }); await sleep(1500);
   const clip = (await snap()).tour;
@@ -695,6 +698,16 @@ for (const s of SCREENS) {
   s.fallback = engines.chromium; s.chromium = engines.chromium;
 }
 for (const s of SCREENS) { if (s.real) await calibrate(s.br, s); else { s.vw = s.w; s.vh = s.h; s.slack = 0; s.css = s.w; } }
+/* Does this engine build carry media streams at all (a microphone track and a level reader on it)? iPhone Safari does. */
+const streams = {};
+for (const s of SCREENS) {
+  const br = s.real ? s.br : s.fallback, key = s.real ? s.engine : 'chromium';
+  if (!streams[key]) { const c = await br.newContext(), p = await c.newPage(); await p.setContent('<!doctype html><p>probe</p>');
+    streams[key] = process.argv.includes('--no-streams') ? { ok: false, why: 'switched off by --no-streams' } : await p.evaluate(() => { try { const AC0 = window.AudioContext || window.webkitAudioContext, a = new AC0(), out = a.createMediaStreamDestination(), t = out.stream.getTracks()[0];
+      a.createMediaStreamSource(new MediaStream([t])); try { a.close(); } catch (e) {} return { ok: true }; } catch (e) { return { ok: false, why: String(e).slice(0, 120) }; } }); await c.close(); }
+  s.streams = streams[key].ok;
+}
+for (const k in streams) console.log(`engine ${k}: media streams ${streams[k].ok ? 'yes' : 'NO (' + streams[k].why + '): the live talk checks do not run on it, the refused-microphone path does'}`);
 console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}` + (s.scaled ? ` (display scale ${s.scaled}: window ${s.vw}x${s.vh}, CSS width ${s.css}, empty-page overhang ${s.slack}px allowed)` : s.css !== s.w ? ` (CSS width ${s.css}, NOT the asked width)` : '')).join(' · '));
 const { srv, base } = await serve(ROOT), t0 = Date.now(), jobs = [];
 for (const screen of ONLYSHEETS ? [] : SCREENS) {
