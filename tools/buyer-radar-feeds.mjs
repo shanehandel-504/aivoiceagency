@@ -23,7 +23,15 @@ const BOARDS = [
   { kind: 'greenhouse', slug: 'mandm', name: 'M and M', trade: 'HVAC, plumbing, electrical' },
   { kind: 'greenhouse', slug: 'asi', name: 'ASI Hastings', trade: 'HVAC, plumbing' },
   { kind: 'greenhouse', slug: 'agero', name: 'Agero', trade: 'Roadside and towing' },
-  // iCIMS did not answer from the Dell on Dec 23 2026. Kept in: a source that does not answer is named in the report, never guessed at.
+  // Limousine and solar sources, added Dec 27 2026. Each answered from the cloud that day.
+  { kind: 'greenhouse', slug: 'blacklane', name: 'Blacklane', trade: 'Limousine and chauffeured cars' },
+  { kind: 'greenhouse', slug: 'wheely', name: 'Wheely', trade: 'Limousine and chauffeured cars' },
+  { kind: 'greenhouse', slug: 'palmetto', name: 'Palmetto', trade: 'Solar' },
+  { kind: 'greenhouse', slug: 'sunnova', name: 'Sunnova', trade: 'Solar' },
+  { kind: 'greenhouse', slug: 'nexamp', name: 'Nexamp', trade: 'Solar' },
+  { kind: 'lever', slug: 'goodleap', name: 'GoodLeap', trade: 'Solar and home upgrades' },
+  // The three iCIMS addresses are right (checked Dec 27 2026: each company's own careers page links to its board). The board host is
+  // outside the cloud network, so a cloud run names them as not read. They read from a home network. Never guessed at, never counted as zero.
   { kind: 'icims', slug: 'careers-ars', name: 'ARS / Rescue Rooter', trade: 'HVAC, plumbing' },
   { kind: 'icims', slug: 'careers-morrisjenkins', name: 'Morris-Jenkins', trade: 'HVAC, plumbing' },
   { kind: 'icims', slug: 'careers-allproplumbers', name: 'All Pro Plumbing, Heating & Air', trade: 'HVAC, plumbing' }
@@ -35,8 +43,9 @@ const HIRING = /\b(hiring|looking for|need(ed)?|seeking|wanted|help wanted|budge
 // Only someone offering their own work is a seller. "I am a business owner" and "send your portfolio" are buyers (Dec 24 2026).
 const TRADE = "(?:ai |voice |automation |n8n |make |retell |vapi |senior |certified |freelance |full[- ]?stack |software |web |no[- ]?code )*(?:developer|dev|engineer|freelancer|consultant|builder|specialist|expert|architect|programmer|integrator|automator|agency)";
 const SELLING = new RegExp("(?<!looking )\\bfor hire\\b|\\b(?:i(?:['\u2019]m| am)|we(?:['\u2019]re| are))(?: \\w+)? (?:available|open) (?:for|to)\\b|\\bavailable for (?:hire|work|projects?|freelance|new)\\b|\\b(?:i(?:['\u2019]m| am)|we(?:['\u2019]re| are)) (?:an? )?" + TRADE + "\\b(?! owner)|\\b(?:i|we) (?:can |will |also |mostly )?(?:build|offer|provide|specialize in|deliver)(?: \\w+){0,3} (?:ai|agents?|bots?|voice|automations?|workflows?|n8n|make|integrations?|chatbots?)\\b|\\b(?:my|our) (?:portfolio|services|rates?|past work)\\b|\\bhire (?:me|us)\\b|\\bopen to work\\b|\\b(?:my )?application for\\b|\\b(?:apply|applying) for (?:this|the|your) (?:job|role|position|post)\\b", "i");
-const DESK = /\b(dispatch(er|ing)?|csr|customer (service|care|experience)|call (center|taker)|contact center|appointment sett(er|ing)|booking (agent|specialist)|phone (agent|sales))\b/i;
-const NOT_DESK = /\b(talent community|technician|manager of|director|vice president|intern)\b/i;
+const DESK = /\b(dispatch(er|ing)?|csr|customer (service|care|experience)|call (cent(er|re)|taker)|contact cent(er|re)|appointment sett(er|ing)|booking (agent|specialist)|phone (agent|sales)|reservations? (sales )?(agent|specialist|coordinator|representative)|reservationist|receptionist|front desk)\b/i;
+// A title with one of these words is not a phone seat, whatever else it says (Dec 27 2026: designer and manager titles were passing).
+const NOT_DESK = /\b(talent community|technician|manager|director|vice president|intern|designer|engineer|analyst|architect|researcher)\b/i;
 const HELD = /\b(car|auto|automobile|truck|motorcycle|powersports?|harley)[\s-]*(dealer(ship)?s?|sales)\b/i;
 
 const un = s => String(s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
@@ -108,7 +117,8 @@ export function text(r) {
   const L = r.leads.map((x, i) => `${i + 1}. ${x.who} · ${x.kind} · ${x.where} · ${x.what}${x.more ? ` (and ${x.more} more like it)` : ''} · ${x.url} · posted ${day(x.at)} CT · ${x.open}`);
   const bad = r.report.filter(s => !s.ok);
   return [`FEEDS · ${r.leads.length} fresh and open in the last ${r.hours} hours`, ...(L.length ? L : ['No new buyer in the feeds this time.']), `Left out: ${r.dup} repeats, ${r.held} held lines of business.`,
-    `Read: ${r.report.filter(s => s.ok).map(s => s.source + ' ' + s.seen).join(' · ')}.`, bad.length ? `Did not answer: ${bad.map(s => s.source + ' (' + s.why + ')').join(' · ')}.` : 'Every source answered.', 'Sends: 0 · Posts: 0 · Spend: $0'].join('\n');
+    `Read: ${r.report.filter(s => s.ok).map(s => s.source + ' ' + s.seen).join(' · ')}.`, bad.length ? `Did not answer: ${bad.map(s => s.source + ' (' + s.why + ')').join(' · ')}.` : 'Every source answered.',
+    `Sources: ${r.report.length - bad.length} of ${r.report.length} read${bad.length ? `, ${bad.length} NOT READ (a source that was not read is unknown, never zero)` : ''}.`, 'Sends: 0 · Posts: 0 · Spend: $0'].join('\n');
 }
 
 async function selfTest() {
@@ -130,7 +140,13 @@ async function selfTest() {
   const s = r.leads.filter(x => x.who === 'Sila Services'); ok('one line a company with a count', s.length === 1 && s[0].more === 1, s); ok('a link already in the log is a repeat', !urls.some(u => /happyhiller/.test(u)));
   const t = text(r); ok('no email or phone in the text', !/me@x|555-0100/.test(t) && !/@/.test(t)); ok('a source that does not answer is named', /Did not answer: .*ENOTFOUND/.test(t)); ok('every lead has a link and a date', r.leads.every(x => /^https:/.test(x.url) && x.at > 0 && x.open));
   const h = await run({ now, read, hold: ['Sila Services'] }); ok('private hold names are out', !h.leads.some(x => /Sila/.test(x.who)) && h.held >= 1);
-  console.log(bad ? bad + ' failed' : 'SELF-TEST PASS · 15 of 15'); process.exitCode = bad ? 1 : 0;
+  // Dec 27 2026: phone-seat titles that were being missed, and two that were wrongly passing.
+  const yes = ['Reservation Agent', 'Reservations Agent', 'Reservation Sales Agent', 'Front Desk Receptionist', 'After-Hours Receptionist', 'Call Centre Representative', 'Dispatcher', 'CSR II', 'Appointment Setter'];
+  const no = ['Customer Experience Designer', 'Customer Service Manager', 'HVAC Technician', 'Director of Customer Care', 'Solar Design Engineer', 'Reservations Systems Analyst'];
+  ok('phone-seat titles pass', yes.every(deskJob), yes.filter(t => !deskJob(t))); ok('designer, manager and engineer titles do not pass', !no.some(deskJob), no.filter(deskJob));
+  ok('limousine and solar sources are read', ['Blacklane', 'Wheely', 'Palmetto', 'Sunnova', 'Nexamp', 'GoodLeap'].every(n => r.report.some(s => s.source === n && s.ok)), r.report.filter(s => !s.ok).map(s => s.source));
+  ok('a source that was not read is counted as not read', /Sources: \d+ of \d+ read, 3 NOT READ/.test(t), t.split('\n').slice(-2));
+  console.log(bad ? bad + ' failed' : 'SELF-TEST PASS · 19 of 19'); process.exitCode = bad ? 1 : 0;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), all = k => a.flatMap((x, i) => (x === k ? [a[i + 1]] : [])), one = k => all(k)[0];

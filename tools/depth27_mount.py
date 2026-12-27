@@ -28,6 +28,7 @@ Q0, Q1 = '<!-- DEPTH27:Q:START -->', '<!-- DEPTH27:Q:END -->'
 REVIEWED = '2026-12-22'
 WAYS = [('100% Done-For-You Stress-Tested Operator Build', '$497/month + talk time'), ('Human Message-Only Answering Pools', ''),
         ('DIY Self-Serve Voice Bot Builders', ''), ('Quote-Gated Enterprise Vendors', '')]
+MONTHLY = {'@type': 'UnitPriceSpecification', 'price': '497.00', 'priceCurrency': 'USD', 'unitCode': 'MON', 'unitText': 'MONTH'}
 OFFER_WORDS = ('$497/month + talk time · 100% Done-For-You · Month to month · '
                'Keep your existing phone number · One-time setup scoped on your call')
 SITES = {
@@ -285,8 +286,11 @@ def data(s, p, site, rel):
         for o in (n.get('offers') if isinstance(n.get('offers'), list) else [n.get('offers')]):
             if isinstance(o, dict) and str(o.get('price')) == '497':
                 o['price'] = '497.00'
+            if isinstance(o, dict) and str(o.get('price')) == '497.00' and 'priceSpecification' not in o:
+                o['priceSpecification'] = dict(MONTHLY)      # the price is a monthly fee: say so in the schema (Dec 27 2026)
     if not any(n.get('@type') == 'Service' and 'offers' in n for n in every):
-        offer = {'@type': 'Offer', 'price': '497.00', 'priceCurrency': 'USD', 'description': OFFER_WORDS, 'url': site['price']}
+        offer = {'@type': 'Offer', 'price': '497.00', 'priceCurrency': 'USD', 'description': OFFER_WORDS, 'url': site['price'],
+                 'priceSpecification': dict(MONTHLY)}
         if 'Service' in kinds:
             kinds['Service']['offers'] = offer
         else:

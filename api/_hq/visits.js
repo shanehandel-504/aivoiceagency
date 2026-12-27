@@ -18,6 +18,13 @@
 // is the 'tel' beat it always was). These are kept as plain day totals per site, with the AI-search share split out:
 //   cta: { '<site>': { call: [seen, taps, seenFromAI, tapsFromAI], talk: [...], chat: [...], book: [...] } }
 // No row is made for them and nothing about the visitor is kept.
+//
+// Dec 27 2026: two servers writing the day file at the same moment. Each used to read the file, add its own counts and write it
+// back, so the later write wiped the earlier one's counts. Now a write names the copy it was made from (the file's version mark),
+// the store refuses it if another server saved in between, and the loser reads again and writes once more. Button counts go up
+// in numbered batches, one number line per server, kept in the file under `seq`: a batch that landed while its answer was lost on
+// the way back is seen as landed on the next read and is not added a second time. api/_hq/inbox.js and api/_maps/counter.js use
+// the same version-mark write.
 'use strict';
 
 const API = 'https://vercel.com/api/blob/';
@@ -30,6 +37,10 @@ const MAX_PER_DAY = 3000;          // visits kept per day file
 
 const days = new Map();            // day -> { loaded, items: Map(id -> rec), dirty, lastPut, firstDirty, urgent }
 let puts = { day: '', n: 0 };
+let INST = '', batchN = 0;         // this server's name in the day file's `seq` line, and the number of its last batch of button counts
+function newInst() { INST = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); batchN = 0; }
+newInst();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const hits = new Map();            // ip -> [t] (rate limit only, never stored)
 const CTA = ['call', 'talk', 'chat', 'book'];
 function ctaAdd(into, from) {
@@ -48,26 +59,32 @@ function ctaBump(x, site, kind, col, ai) {
 function token() { const t = String(process.env.BLOB_READ_WRITE_TOKEN || '').trim(); return /^vercel_blob_rw_[A-Za-z0-9]+_/.test(t) ? t : ''; }
 function storeId(t) { return t.split('_')[3] || ''; }
 function ctl(ms) { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return { signal: c.signal, done: () => clearTimeout(t) }; }
-async function blobGet(f, path) {
+// -> { doc, etag } · null when there is no file yet · undefined when the store did not give a usable answer
+async function blobRead(f, path) {
   const t = token(); if (!t) return undefined;
   const c = ctl(4000);
   try {
     const r = await f('https://' + storeId(t) + '.private.blob.vercel-storage.com/' + path + '?cache=0', { headers: { authorization: 'Bearer ' + t }, signal: c.signal });
     if (r.status === 404) return null;
     if (!r.ok) return undefined;
-    return await r.json();
+    // A read hands the version mark back in its weak form (W/"…"); a write is checked against the strong one, so the W/ comes off.
+    const etag = String((r.headers && typeof r.headers.get === 'function' && r.headers.get('etag')) || '').trim().replace(/^W\//i, '');
+    return { doc: await r.json(), etag };
   } catch (e) { return undefined; } finally { c.done(); }
 }
-async function blobPut(f, path, obj) {
+async function blobGet(f, path) { const r = await blobRead(f, path); return r ? r.doc : r; }
+// cond.etag = write only if the file still carries this mark · cond.create = write only if there is no file yet
+// -> true · 'conflict' when the store refused the condition (another server wrote first) · false on anything else
+async function blobPut(f, path, obj, cond) {
   const t = token(); if (!t) return false;
   const c = ctl(6000);
   try {
-    const r = await f(API + '?' + new URLSearchParams({ pathname: path }).toString(), {
-      method: 'PUT', body: JSON.stringify(obj), signal: c.signal,
-      headers: { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': storeId(t), 'x-vercel-blob-access': 'private',
-        'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '60' }
-    });
-    return r.ok;
+    const headers = { authorization: 'Bearer ' + t, 'x-api-version': '13', 'x-vercel-blob-store-id': storeId(t), 'x-vercel-blob-access': 'private',
+      'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': cond && cond.create ? '0' : '1', 'x-cache-control-max-age': '60' };
+    if (cond && cond.etag) headers['x-if-match'] = cond.etag;
+    const r = await f(API + '?' + new URLSearchParams({ pathname: path }).toString(), { method: 'PUT', body: JSON.stringify(obj), signal: c.signal, headers });
+    if (r.ok) return true;
+    return r.status === 412 || r.status === 409 ? 'conflict' : false;
   } catch (e) { return false; } finally { c.done(); }
 }
 
@@ -126,7 +143,7 @@ function deURI(s) { try { return decodeURIComponent(s); } catch (e) { return s; 
 // ---- day files -------------------------------------------------------------------------------------------
 async function dayOf(f, d, fresh) {
   let x = days.get(d);
-  if (!x) { x = { loaded: false, items: new Map(), dirty: false, lastPut: 0, firstDirty: 0, urgent: false, cta: {}, ctaNew: {} }; days.set(d, x); }
+  if (!x) { x = { loaded: false, items: new Map(), dirty: false, lastPut: 0, firstDirty: 0, urgent: false, cta: {}, ctaNew: {}, batches: [] }; days.set(d, x); }
   const stale = d === ctDay(Date.now()) ? 60000 : 600000;
   if (!x.loaded || (fresh && Date.now() - (x.readAt || 0) > stale)) {
     x.readAt = Date.now();
@@ -135,6 +152,7 @@ async function dayOf(f, d, fresh) {
       x.loaded = true;
       ((got && got.items) || []).forEach(r => { const mine = x.items.get(r.id); x.items.set(r.id, mine ? merge(r, mine) : r); });
       x.cta = ctaAdd({}, got && got.cta);          // the stored totals; this instance's own unsaved counts stay in ctaNew
+      x.batches = unlanded(got, x.batches);        // a batch the file already shows was saved after all; only the answer went missing
     }
   }
   // Keep only the days the feed shows.
@@ -161,22 +179,37 @@ async function flush(f, d, force) {
   x.writing = true;
   try { return await write(f, d, x, now); } finally { x.writing = false; }
 }
+// This server's batches of button counts that the file does not show yet. They always land oldest first, so one number says it all.
+function unlanded(doc, batches) { const at = Number(doc && doc.seq && doc.seq[INST]) || 0; return (batches || []).filter(b => b.n > at); }
 async function write(f, d, x, now) {
-  // Read, merge, write: another instance may have written since this one loaded the day.
-  const fresh = await blobGet(f, 'pulse/visits/' + d + '.json');
-  if (fresh === undefined) return false;
-  ((fresh && fresh.items) || []).forEach(r => { const mine = x.items.get(r.id); x.items.set(r.id, mine ? merge(r, mine) : r); });
-  x.loaded = true;
-  const items = Array.from(x.items.values()).sort((a, b) => b.at - a.at).slice(0, MAX_PER_DAY);
-  // Button counts: the stored totals plus what this instance counted since its last write. Counts that arrive while the
-  // write is on its way stay in ctaNew for the next one.
-  const sent = x.ctaNew; x.ctaNew = {};
-  const cta = ctaAdd(ctaAdd({}, fresh && fresh.cta), sent);
-  puts.n++;
-  const ok = await blobPut(f, 'pulse/visits/' + d + '.json', { day: d, updated: new Date(now).toISOString(), items, cta });
-  if (ok) { x.cta = cta; x.dirty = false; x.urgent = false; x.lastPut = now; if (Object.keys(x.ctaNew).length) { x.dirty = true; x.firstDirty = now; } }
-  else { x.cta = ctaAdd({}, fresh && fresh.cta); x.ctaNew = ctaAdd(sent, x.ctaNew); }
-  return ok;
+  const path = 'pulse/visits/' + d + '.json';
+  // Read, merge, write, and let the store refuse the write if another server saved in between. Then read again and go once more.
+  for (let n = 0; n < 5; n++) {
+    const cur = await blobRead(f, path);
+    if (cur === undefined) return false;
+    const fresh = cur && cur.doc;
+    ((fresh && fresh.items) || []).forEach(r => { const mine = x.items.get(r.id); x.items.set(r.id, mine ? merge(r, mine) : r); });
+    x.loaded = true;
+    const items = Array.from(x.items.values()).sort((a, b) => b.at - a.at).slice(0, MAX_PER_DAY);
+    // Button counts: the stored totals plus this server's waiting batches. A batch keeps its number until the file shows it, so a
+    // write that landed without an answer is not added again. What was counted since the last try becomes the next batch.
+    x.batches = unlanded(fresh, x.batches);
+    if (Object.keys(x.ctaNew).length) { x.batches.push({ n: ++batchN, add: x.ctaNew }); x.ctaNew = {}; }
+    const stored = ctaAdd({}, fresh && fresh.cta), seq = Object.assign({}, fresh && fresh.seq);
+    const cta = x.batches.reduce((t, b) => ctaAdd(t, b.add), ctaAdd({}, stored));
+    if (x.batches.length) seq[INST] = x.batches[x.batches.length - 1].n;
+    puts.n++;
+    const w = await blobPut(f, path, { day: d, updated: new Date(now).toISOString(), items, cta, seq }, cur ? { etag: cur.etag } : { create: true });
+    if (w === true) {
+      x.cta = cta; x.batches = []; x.dirty = false; x.urgent = false; x.lastPut = now;
+      if (Object.keys(x.ctaNew).length) { x.dirty = true; x.firstDirty = now; }
+      return true;
+    }
+    x.cta = stored;
+    if (w !== 'conflict' || puts.n >= MAX_PUTS) return false;
+    await wait(20 + Math.floor(Math.random() * 60 * (n + 1)));   // a burst of writers spreads out, so every one lands
+  }
+  return false;
 }
 
 // ---- public: POST /api/hq?op=visit (text/plain JSON from navigator.sendBeacon or fetch keepalive) ----------
@@ -252,7 +285,7 @@ async function feed(f) {
   const items = list.slice(0, 200).map(r => Object.assign({}, r, { live: !r.left && now - r.last < 45000 }));
   const today = ctDay(now);
   const t = list.filter(r => ctDay(r.at) === today);
-  const tx = days.get(today), cta = tx ? ctaAdd(ctaAdd({}, tx.cta), tx.ctaNew) : {};
+  const tx = days.get(today), cta = tx ? ctaAdd((tx.batches || []).reduce((t, b) => ctaAdd(t, b.add), ctaAdd({}, tx.cta)), tx.ctaNew) : {};
   return {
     ok: true, at: new Date(now).toISOString(), stored: !!token(), clarity: !!clarityId(), items,
     today: { visits: t.length, rooms: t.filter(r => r.hot === 'room').length, live: items.filter(r => r.live).length,
@@ -265,4 +298,4 @@ async function feed(f) {
   };
 }
 
-module.exports = { record, feed, pathInfo, litePath, device, isBot, aiOf, _days: days, _reset: () => { days.clear(); hits.clear(); puts = { day: '', n: 0 }; } };
+module.exports = { record, feed, pathInfo, litePath, device, isBot, aiOf, _days: days, _reset: () => { days.clear(); hits.clear(); puts = { day: '', n: 0 }; newInst(); } };
