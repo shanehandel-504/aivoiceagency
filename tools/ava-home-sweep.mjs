@@ -153,7 +153,7 @@ async function sheet(screen, tiles, name) {
 fs.mkdirSync(OUT, { recursive: true });
 const engines = {}, t0 = Date.now();
 for (const s of SCREENS) {
-  for (const e of [s.engine, 'chromium']) if (engines[e] === undefined) { try { engines[e] = await pw[e].launch(); } catch (x) { engines[e] = null; } }
+  for (const e of [s.engine, 'chromium']) if (engines[e] === undefined) { try { engines[e] = await pw[e].launch(e === 'chromium' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {}); } catch (x) { engines[e] = null; } }
   s.real = !!engines[s.engine]; s.label = s.real ? s.engine : 'chromium-emulated'; s.br = engines[s.engine]; s.chromium = engines.chromium;
 }
 for (const screen of SCREENS) {

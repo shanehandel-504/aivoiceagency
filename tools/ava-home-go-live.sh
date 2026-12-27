@@ -17,7 +17,8 @@ set -euo pipefail
 OWNER=shanehandel-504; AVA_BRANCH=claude/ava-awakens-v3-homepage-stage; AIC_BRANCH=claude/project-thread-wndqbd
 SHAPE=""; MODE=""; GO=0; AIC="../aichauffeur"
 while [ $# -gt 0 ]; do case "$1" in --shape) SHAPE="$2"; shift 2;; --mode) MODE="$2"; shift 2;; --aic) AIC="$2"; shift 2;; --go) GO=1; shift;; *) echo "unknown argument: $1" >&2; exit 2;; esac; done
-case "$SHAPE" in fox|flick|comet|wink) ;; *) echo "say the pick: --shape fox|flick|comet|wink" >&2; exit 2;; esac
+# Dec 26 2026 (Wave 1): one character now, Chirp. --shape is accepted and ignored, so an older command still runs.
+SHAPE="chirp"
 case "$MODE" in A|B) ;; *) echo "say the mode: --mode A|B" >&2; exit 2;; esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; AIC="$(cd "$ROOT" && cd "$AIC" && pwd)"; TODAY="$(TZ=America/Chicago date +%F)"
 pr() { gh api "repos/$OWNER/$1/pulls?state=open&head=$OWNER:$2&per_page=5" --jq '.[0] | "\(.number) \(.head.sha) \(.base.sha)"'; }
@@ -43,7 +44,7 @@ p, shape, mode = sys.argv[1:4]
 s = io.open(p, encoding='utf-8').read()
 m = re.search(r'<html lang="en" data-brand="(ava|aic|ai100x)"(?: data-aa-shape="[a-z]+" data-aa-mode="[AB]")?>', s)
 if not m: sys.exit('no <html> tag to mark in ' + p)
-s = s.replace(m.group(0), '<html lang="en" data-brand="%s" data-aa-shape="%s" data-aa-mode="%s">' % (m.group(1), shape, mode), 1)
+s = s.replace(m.group(0), '<html lang="en" data-brand="%s" data-aa-mode="%s">' % (m.group(1), mode), 1)
 io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
 PY
 }

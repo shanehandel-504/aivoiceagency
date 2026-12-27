@@ -1,4 +1,4 @@
-/* ava-home-2027.js · Dec 26 2026 · STAGED for the three homepages. Not live until the owner picks a shape and types GO.
+/* ava-home-2027.js · Dec 26 2026 · Chirp on the three homepages (Wave 1, Dec 26 2026).
    Three identical copies: assets/js/, ai100x/assets/js/ and the aichauffeur repo assets/js/. Change all three together.
    Load order: audio-session-2027.js, tap-talk-2027.js, clean-2027.js, the Ask box files, living-widget-2027.js,
    ava-awakens-2027.js, then this file.
@@ -10,7 +10,7 @@
    5. Above the footer: the goodbye wave.
    Only the spot on screen holds AVA. The spot bars are real links, so they still go to the booking page with no script.
    A cold page is silent: no microphone and no call until a visitor taps "Talk instead" inside the open chat.
-   The pick: <html data-aa-shape="fox|flick|comet|wink" data-aa-mode="A|B">. With no pick it is Sonic-Fox and Mode A. */
+   The copy mode: <html data-aa-mode="A|B">. With none it is Mode A. */
 (function (w, d) {
   'use strict';
   var A = w.AvaAwakens, root = d.documentElement, heroEl = d.getElementById('aa-hero');
@@ -23,7 +23,7 @@
 
   /* the hero: the plain link gives way to the living button */
   var plain = heroEl.querySelector('[data-aa-nojs]'); if (plain) plain.parentNode.removeChild(plain);
-  var k = A.dock(heroEl, { brand: brand, shape: root.getAttribute('data-aa-shape') || 'fox', mode: root.getAttribute('data-aa-mode') === 'B' ? 'B' : 'A',
+  var k = A.dock(heroEl, { brand: brand, mode: root.getAttribute('data-aa-mode') === 'B' ? 'B' : 'A',
     bar: false, rail: form, railInput: field, api: HOME + '/api/ask' });
   w.__aaHome = k; root.setAttribute('data-aa-live', 'true');
 
