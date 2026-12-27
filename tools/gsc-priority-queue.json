@@ -12,6 +12,7 @@
     "Search Console work runs only between 8:45 and 10:30 AM CT, in one dedicated Chrome window on the Left PC, signed in as the owner of each property. Never in a tab Shane has open.",
     "Before each request, the address must answer 200 on a plain GET and must not carry noindex. A slot that fails is skipped and named in the card. It is not replaced by a guess.",
     "Ask for the address exactly as written here. Slashes matter.",
+    "A slot with check_first is asked only when that check passes on the live page that morning. If it does not pass, skip it, name it in the card and carry it over. An ask freed by a skipped slot goes to the first owner_extra address not asked with success in the last 7 days, in order.",
     "Ten Request Indexing asks a morning for the whole account. Stop at the first Quota Exceeded box and name the rest as carry_over in the card.",
     "An address asked with success in the last 7 days is not asked again unless it sits in owner_slots and has not yet been asked once since Dec 26 2026.",
     "IndexNow is change-only: send only addresses whose page changed on main since the last send. Nothing changed means nothing sent."
@@ -34,14 +35,15 @@
     { "slot": 3, "property": "sc-domain:aivoiceagency.ai", "resolve": "servicetitan", "fallback": "https://aivoiceagency.ai/tools/servicetitan-after-hours-calls/" },
     { "slot": 4, "property": "sc-domain:aivoiceagency.ai", "resolve": "jobber", "fallback": "https://aivoiceagency.ai/tools/jobber-missed-calls/" },
     { "slot": 5, "property": "sc-domain:aivoiceagency.ai", "resolve": "housecall", "fallback": "https://aivoiceagency.ai/tools/housecall-pro-phone-answering/" },
-    { "slot": 6, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/" },
-    { "slot": 7, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/" },
-    { "slot": 8, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/" },
-    { "slot": 9, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/" },
-    { "slot": 10, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/livery-coach/" }
+    { "slot": 6, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/overview", "added": "Shane, Dec 26 2026, 7:55 PM CT finisher order, item 1: add /overview into the revolving top ten. No trailing slash: the canonical and the sitemap both say /overview.", "check_first": "Ask only when the live page shows EXAM BOOKED \u00b7 TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over." },
+    { "slot": 7, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/" },
+    { "slot": 8, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/" },
+    { "slot": 9, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/" },
+    { "slot": 10, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/" }
   ],
   "owner_extra": [
-    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "note": "The order names three addresses for slots 9 and 10. This one goes eleventh if the quota allows, otherwise first in the next morning's carry_over." }
+    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/livery-coach/", "note": "Was slot 10 until the aivoiceagency.ai /overview slot was added. First in line for any ask a skipped slot frees up, so it is still asked on a morning when the /overview check does not pass." },
+    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "note": "The Wave 4B order names three addresses for its last two slots. This one follows the address above if the quota allows, otherwise it is first in the next morning's carry_over." }
   ],
   "resolve_rule": "For a slot with resolve: read https://aivoiceagency.ai/sitemap.xml that morning and take the guide address whose path holds that word and sits under /integrations/ or /guides/ if one exists and answers 200; otherwise use fallback. One address per software, never two.",
   "top10": [],
