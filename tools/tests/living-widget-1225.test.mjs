@@ -70,17 +70,26 @@ test('only our three sites may call it from a browser', async () => {
 });
 
 test('the widget files: three copies each, the same bytes', () => {
-  for (const f of ['assets/js/audio-session-2027.js', 'assets/js/living-widget-2027.js', 'assets/css/living-widget-2027.css', 'assets/audio/audio-widget-manifest.json', 'assets/js/tap-talk-2027.js'])
+  for (const f of ['assets/js/audio-session-2027.js', 'assets/js/living-widget-2027.js', 'assets/css/living-widget-2027.css', 'assets/js/tap-talk-2027.js'])
     assert.equal(read(f), read('ai100x/' + f), f);
 });
-test('the sound list: every brand has a tour, a flagship and a nudge, all from our own recordings, masters empty until they arrive', () => {
-  const m = JSON.parse(read('assets/audio/audio-widget-manifest.json'));
-  for (const b of ['ava', 'aic', 'ai100x']) for (const k of ['tour', 'flagship', 'nudge']) {
-    const s = m.brands[b][k]; assert.ok(s, b + ' ' + k);
-    assert.match(String(s.interim && s.interim.src || s.src || ''), /^\/audio\/calls\/[a-z0-9-]+$/, b + ' ' + k);
-    assert.equal(s.master, null);
+/* Dec 26 2026 (Wave 1, Pack A): each site's sound list now names the studio masters of its own brand, kept in that site's own masters folder.
+   The other brands on that list keep an empty master and play their recorded-call stand-in. So the list is one per site, not one shared copy. */
+test('the sound list: every brand has a tour, a flagship and a nudge from our own recordings, and a site carries the masters of its own brand only', () => {
+  for (const [dir, own] of [['', 'ava'], ['ai100x/', 'ai100x']]) {
+    const m = JSON.parse(read(dir + 'assets/audio/audio-widget-manifest.json'));
+    for (const b of ['ava', 'aic', 'ai100x']) for (const k of ['tour', 'flagship', 'nudge']) {
+      const s = m.brands[b][k], at = dir + ' ' + b + ' ' + k; assert.ok(s, at);
+      assert.match(String(s.interim && s.interim.src || s.src || ''), /^\/audio\/calls\/[a-z0-9-]+$/, at);
+      if (b !== own) { assert.equal(s.master, null, at); continue; }
+      assert.match(String(s.master && s.master.src), /^\/assets\/audio\/masters\/[a-z0-9-]+$/, at);
+      assert.ok(s.master.len > 0 && s.master.words, at + ' has a true length and its words');
+      for (const ext of ['.m4a', '.mp3']) assert.ok(fs.existsSync(path.join(ROOT, dir + s.master.src.slice(1) + ext)), at + ' ' + ext + ' is in this site');
+      const lv = m.levels[s.master.src.split('/').pop()];
+      assert.ok(lv && Array.isArray(lv.e) && lv.e.length >= Math.floor(s.master.len * 20) - 2 && lv.e.every((n) => Number.isInteger(n) && n >= 0 && n <= 100), at + ' has a 20 a second level track');
+    }
+    assert.ok(!/shane|claude|tools\//i.test(JSON.stringify(m)), 'a public file carries no inside notes');
   }
-  assert.ok(!/shane|claude|tools\//i.test(JSON.stringify(m)), 'a public file carries no inside notes');
 });
 test('the contact cards: the brand, its own public line and its site, and no person', () => {
   for (const [f, who, host] of [['assets/vcf/ai-voice-agency.vcf', 'AI Voice Agency', 'aivoiceagency.ai'], ['ai100x/assets/vcf/ai100x.vcf', 'AI100X', 'ai100x.ai']]) {
