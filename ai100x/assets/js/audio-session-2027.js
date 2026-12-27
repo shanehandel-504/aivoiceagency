@@ -19,7 +19,7 @@
   'use strict';
   if (window.avaSession) return;
   var d = document, mode = 'idle', owner = null, man = null;
-  var MAN = '/assets/audio/audio-widget-manifest.json?v=lw2';
+  var MAN = '/assets/audio/audio-widget-manifest.json?v=lw3';
   var BUSY_LINE = 'Finish talking to play this recording';
 
   function count(n) {
@@ -100,7 +100,7 @@
 
     /* ---------- the sound list ---------- */
     manifest: function () {
-      if (!man) man = fetch(MAN, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (!man) man = fetch(MAN, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
       return man;
     },
     /* One slot, ready to play: the studio master when the list names one, the recording we already have until then.
