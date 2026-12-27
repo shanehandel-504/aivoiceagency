@@ -121,6 +121,7 @@ for (const site of SITES) {
   const page = await ctx.newPage(), errs = [];
   page.on('console', m => { if (m.type() !== 'error') return; if (/Button failed to load, iconName = .*AdwaitaLayoutTraits/.test(m.text())) { noise++; return; } errs.push(m.text().slice(0, 200)); });
   page.on('pageerror', e => errs.push('page error: ' + String(e).slice(0, 200)));
+  page.on('response', r => { if (r.status() >= 400) errs.push('missing ' + r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 160)); });
   await page.route('**/*', async r => {
     const u = r.request().url(), m = u.match(OURS);
     if (!m) return r.fulfill({ status: 200, contentType: 'text/plain', body: '' });
