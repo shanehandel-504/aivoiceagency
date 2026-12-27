@@ -89,7 +89,9 @@ function _store(file, max) {
       if (r.status === 404) return { list: (last || []).slice(), stored: true, state: 'absent', etag: '' };
       if (!r.ok) return { list: (last || []).slice(), stored: false, state: 'failed', etag: '' };
       const j = await r.json(); if (!j || !Array.isArray(j.items)) return { list: (last || []).slice(), stored: false, state: 'failed', etag: '' };
-      last = j.items.filter((x) => x != null); return { list: last.slice(), stored: true, state: 'ok', etag: String((r.headers && r.headers.get && r.headers.get('etag')) || '') };
+      // A read hands the version mark back in its weak form (W/"…"); a write is checked against the strong one, so the W/ comes off here.
+      // Left on, every save after the first is refused (412) until the tries run out. api/_maps/counter.js does the same.
+      last = j.items.filter((x) => x != null); return { list: last.slice(), stored: true, state: 'ok', etag: String((r.headers && r.headers.get && r.headers.get('etag')) || '').trim().replace(/^W\//i, '') };
     } catch (e) { return { list: (last || []).slice(), stored: false, state: 'failed', etag: '' }; } finally { c.done(); }
   }
   async function put(f, list, etag, create) {   // true | false | 'conflict'. create: the file was absent, so this write may only make it, never replace it

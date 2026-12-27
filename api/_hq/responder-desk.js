@@ -227,7 +227,9 @@ async function final(b, C, deps) {
   const note = [stopNote || str(plan.note, 4000), lost ? 'The /hq/ card was not saved. Please read this note instead.' : '', gaps.length ? 'Not checked (the read failed): ' + gaps.join(', ') + '.' : '', kept && kept.pushed ? 'The /hq/ Inbox is full, so an older open card was pushed out. Please mark finished cards reviewed.' : ''];
   const until = ms(plan.pause_until);
   return { ok: true, route: str(plan.route, 40), needs_shane: plan.needs_shane === true || !!(feed && feed.needs_shane === true) || lost || missed, hot: plan.hot === true, dnd, stop_row: dnd ? stopRow(obj(plan.stopRow || plan.stop_row), msg, now) : null,
-    pause_until: until > now && until > ms(x.pausedUntil) ? until : null, note: note[0] || lost || (kept && kept.pushed) ? note.filter(Boolean).join('\n') : null, tags: tags.slice(0, 8), saved, card_id: (kept && str(kept.id, 40)) || null };
+    pause_until: until > now && until > ms(x.pausedUntil) ? until : null, note: note[0] || lost || (kept && kept.pushed) ? note.filter(Boolean).join('\n') : null, tags: tags.slice(0, 8), saved, card_id: (kept && str(kept.id, 40)) || null,
+    // Why a card was not saved, in the store's own word (store-busy, store-unwritable, store-unreadable, dropped, not-stored), so a run shows it without a guess.
+    save_reason: !lost ? null : !kept ? 'card-error' : str(kept.reason, 40) || (kept.dropped ? 'dropped' : kept.stored === false ? 'not-stored' : 'unknown') };
 }
 
 // ---- 5 · presend (the sender's last look) -------------------------------------------------------------------

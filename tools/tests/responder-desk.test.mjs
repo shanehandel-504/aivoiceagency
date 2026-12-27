@@ -131,8 +131,11 @@ test('final · the card is saved once with the thread link, and the answer says 
   const b3 = fakeInbox(); await ok('final', { msg: msgOf(), ctx: JSON.stringify(ctx) }, { inbox: b3 }); assert.equal(b3.cards[0].source, 'rule');
 });
 test('final · a card that could not be saved is never silent', async () => {
-  const { ctx } = await brief0(); for (const add of [async () => ({ ok: false, reason: 'store-busy' }), async () => { throw new Error('x'); }, async () => ({ ok: true, id: 'a', stored: false }), async () => ({ ok: true, id: 'a', stored: true, dropped: true })]) {
-    const r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: add }) }); assert.equal(r.saved, false); assert.equal(r.needs_shane, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /card was not saved/); }
+  const { ctx } = await brief0(), why = ['store-busy', 'card-error', 'not-stored', 'dropped']; let n = 0;
+  for (const add of [async () => ({ ok: false, reason: 'store-busy' }), async () => { throw new Error('x'); }, async () => ({ ok: true, id: 'a', stored: false }), async () => ({ ok: true, id: 'a', stored: true, dropped: true })]) {
+    const r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: add }) }); assert.equal(r.saved, false); assert.equal(r.needs_shane, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /card was not saved/);
+    assert.equal(r.save_reason, why[n++]); }   // the run says why, in the store's own word
+  const fine = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox() }); assert.deepEqual([fine.saved, fine.save_reason], [true, null]);
 });
 test('final · a full board that pushed an open card out says so and tags the contact', async () => {
   const { ctx } = await brief0(), r = await ok('final', { msg: msgOf(), ctx }, { inbox: fakeInbox({ addCard: async () => ({ ok: true, id: 'a', stored: true, pushed: 1 }) }) }); assert.equal(r.saved, true); assert.ok(r.tags.includes('needs-shane-now')); assert.match(r.note, /Inbox is full/);
