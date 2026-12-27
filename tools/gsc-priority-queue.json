@@ -43,7 +43,8 @@
   ],
   "owner_extra": [
     { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/livery-coach/", "note": "Was slot 10 until the aivoiceagency.ai /overview slot was added. First in line for any ask a skipped slot frees up, so it is still asked on a morning when the /overview check does not pass." },
-    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "note": "The Wave 4B order names three addresses for its last two slots. This one follows the address above if the quota allows, otherwise it is first in the next morning's carry_over." }
+    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "note": "The Wave 4B order names three addresses for its last two slots. This one follows the address above if the quota allows, otherwise it is first in the next morning's carry_over." },
+    { "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/voice-lab/", "note": "Changed on main in the Dec 26 2026 homepage merge (about 9:59 PM CT), with the three homepages that already hold slots 7 to 9. The ten slots were full, so it waits here behind the two addresses Shane named: it takes a freed ask if one is left, otherwise it goes to the next morning's carry_over." }
   ],
   "resolve_rule": "For a slot with resolve: read https://aivoiceagency.ai/sitemap.xml that morning and take the guide address whose path holds that word and sits under /integrations/ or /guides/ if one exists and answers 200; otherwise use fallback. One address per software, never two.",
   "top10": [],
