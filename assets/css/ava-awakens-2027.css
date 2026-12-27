@@ -36,6 +36,14 @@
 .aa-fly{position:relative;display:block;width:100%;height:100%;transform-origin:50% 100%}
 .aa-rig{display:block;width:100%;height:100%;transform-origin:50% 86%;transition:transform .4s cubic-bezier(.3,1.35,.5,1)}
 .aa svg{display:block;width:100%;height:100%;overflow:visible}
+/* Chirp, the pearl-white chat bubble. One moving Chirp per page (a single drawing surface that travels to the star);
+   every other place holds the still drawing, and so does a phone with motion turned down or no 3D drawing. */
+.chirp{position:relative;display:inline-block;width:var(--chirp-size,72px);height:var(--chirp-size,72px);line-height:0}
+.aa-chirp.chirp{display:block;width:100%;height:100%}
+.chirp-still,.chirp-live{position:absolute;inset:0}
+.chirp-still svg{display:block;width:100%;height:100%;overflow:visible}
+.chirp.is-live .chirp-still{visibility:hidden}
+.chirp-cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;max-width:none}
 .aa-tilt{transform-origin:60px 98px;transform:rotate(calc(var(--fx)*4deg));transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
 .aa-face{transform:translate(calc(var(--fx)*11px),calc(var(--fy)*7px));transition:transform .34s cubic-bezier(.3,1.35,.5,1)}
 .aa-spec{transform:translate(calc(var(--fx)*-3px),calc(var(--fy)*-2px));transition:transform .42s ease}
@@ -377,6 +385,9 @@
 .aa-foot .tt-eq i:nth-child(2){transform:scaleY(calc(.35 + var(--lv,.2)*.65))}
 .aa-foot .tt-eq i:nth-child(3){transform:scaleY(calc(.2 + var(--lv,.2)*.6))}
 .aa-foot .tt-end{flex:0 0 auto;min-height:48px;margin:0;padding:4px 18px;border:2px solid var(--aa-edge);border-radius:999px;background:var(--aa-ink);color:var(--aa-card);font-size:15px;font-weight:800}
+.aa-foot .tt-live{flex-wrap:wrap}
+.aa-foot .tt-mute{flex:1 1 100%;display:flex;align-items:center;gap:10px;min-height:48px;margin:0;font-size:16px;font-weight:600;line-height:1.3;color:var(--aa-ink);cursor:pointer}
+.aa-foot .tt-mute input{flex:0 0 auto;width:28px;height:28px;margin:0}
 .aa-foot .tt-live[hidden],.aa-voice[hidden]{display:none}
 /* the talk button's own notes: its "No sound? Tap here" button shows; its call-us line is said in our own note under it */
 .aa-foot .tt-ban{flex:1 1 100%;margin:0}

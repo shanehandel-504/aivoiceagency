@@ -27,7 +27,7 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/')(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const PAGE = '/preview-ava-awakens/', HOME = PAGE + '?view=homepage-5spots';
-const SKINS = ['ava', 'aic', 'ai100x'], SHAPES = ['fox', 'flick', 'comet', 'wink'];
+const SKINS = ['ava', 'aic', 'ai100x'], SHAPES = ['chirp'];
 const LINES = { peek: "I'm not just here to look cute.", hop: 'I can do more than bounce.', kaboom: 'Go ahead. Push my buttons.', parkour: 'Your toughest phone question. Go.',
   somersault: 'You found me. Now what?', tap: "Ha. Knew you would. What's your toughest phone question?", price: "I'm good on the phone. Put me to work.", footer: "Psst. I'm more than a button." };
 const BANK = ['Go ahead. Push my buttons.', 'I can do more than bounce.', "I'm not just here to look cute.", 'Small button. Big ideas.', "I'm good on the phone. Put me to work.", "Psst. I'm more than a button.", 'You found me. Now what?', "I've got ideas for your phones.",
@@ -38,7 +38,14 @@ const SDK_STUB = `export class LocalTestWebClient {
   on(n, f) { (this.h[n] = this.h[n] || []).push(f); }
   emit(n, a) { (this.h[n] || []).slice().forEach(function (f) { f(a); }); }
   removeAllListeners() { this.h = {}; }
-  async startCall() { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); this.emit('call_started'); }
+  async startCall() {
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); this.connected = true;
+    this.transport = { room: { on() {}, remoteParticipants: new Map(), localParticipant: { audioTrackPublications: new Map([['mic', { track: { mediaStreamTrack: this.stream.getAudioTracks()[0] } }]]) } } };
+    this.emit('call_started');
+  }
+  mute() { window.__sdkMute = (window.__sdkMute || 0) + 1; }
+  unmute() { window.__sdkUnmute = (window.__sdkUnmute || 0) + 1; }
+  startAudioPlayback() { return Promise.resolve(); }
   stopCall() { window.__sdkStop = (window.__sdkStop || 0) + 1; if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); }
 }`;
 const STEPS = ['Reading your question', 'Checking your business rules', 'Building your phone plan'];
@@ -89,6 +96,8 @@ const SCREENS = [
 /* runs in the page before any of its scripts: counts microphone asks (and refuses them), every sound that was started, every audio engine
    that was built, every buzz, and keeps a frame-by-frame watch on what AVA does during a move. */
 const INIT = `(() => {
+  /* the move checks time every frame, so they run on the still Chirp. The Chirp job adds gl=1 to its link and draws for real. */
+  if (!/[#&]gl=1/.test(location.hash)) { const g0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g0.apply(this, arguments); }; }
   window.__gum = 0; window.__media = []; window.__ac = 0; window.__buzz = 0; window.__cls = 0; window.__clsBy = [];
   const md = navigator.mediaDevices || (Object.defineProperty(navigator, 'mediaDevices', { value: {}, configurable: true }), navigator.mediaDevices);
   /* the microphone: refused unless a check sets __mic to 'allow', and then it is a quiet test tone made here, never a real mic */
@@ -317,14 +326,14 @@ async function deep(screen, base) {
   const cold = await page.evaluate(() => ({ gum: window.__gum, media: window.__media.length, ac: window.__ac, buzz: window.__buzz, audio: document.querySelectorAll('audio').length, state: window.__aa.state(), open: window.__aa.isOpen(),
     robots: (document.querySelector('meta[name=robots]') || {}).content || '', tel: document.querySelectorAll('a[href^="tel:"]').length, video: document.querySelectorAll('video').length, cards: document.querySelectorAll('[data-ava-price-card]:not([hidden])').length }));
   check(tag, 'cold load: 0 sound, 0 microphone asks, 0 questions sent, 0 call tokens', cold.gum === 0 && cold.media === 0 && cold.ac === 0 && cold.buzz === 0 && cold.audio === 0 && st.api === 0 && st.calls === 0 && st.audio === 0, JSON.stringify(cold) + ` api ${st.api} calls ${st.calls} audio ${st.audio}`);
-  const rest = await page.evaluate(() => { const k = window.__aa, h = k.small.el, m = h.querySelector('.aa-mist'), cs = getComputedStyle(m), a = m.getAnimations ? m.getAnimations() : [];
-    return { core: h.getAttribute('data-core'), at: k.el.getAttribute('data-core'), name: cs.animationName, dur: cs.animationDuration, op: +cs.opacity, run: a.length ? a[0].playState : cs.animationPlayState, loops: document.getAnimations().filter(x => x.playState === 'running' && x.effect && x.effect.getTiming().iterations === Infinity).length,
+  const rest = await page.evaluate(() => { const k = window.__aa, h = k.small.el, p = k.small.puff();
+    return { core: h.getAttribute('data-core'), at: k.el.getAttribute('data-core'), mood: p.now(), lv: p.level(), loops: document.getAnimations().filter(x => x.playState === 'running' && x.effect && x.effect.getTiming().iterations === Infinity).length,
       bank: window.AvaAwakens.cues.join('|'), cat: /curiosity|killed the cat|cat got/i.test(window.AvaAwakens.cues.join(' ') + JSON.stringify(window.AvaAwakens.words)) }; });
-  check(tag, 'at rest: the calm color, one slow 8 second mist at about 8 percent, and nothing else loops', rest.core === 'calm' && rest.at === 'calm' && rest.name === 'aa-mist' && rest.dur === '8s' && rest.op >= .04 && rest.op <= .12 && rest.loops === 1, JSON.stringify(rest).slice(0, 220));
+  check(tag, 'at rest: the calm color, Chirp rests as a plain bubble with no voice, and no style loop runs', rest.core === 'calm' && rest.at === 'calm' && rest.mood === 'idle' && rest.lv === 0 && rest.loops === 0, JSON.stringify(rest).slice(0, 220));
   check(tag, 'the fifteen lines are the brief\'s fifteen, in order, with no cat line', rest.bank === BANK.join('|') && !rest.cat, rest.bank.slice(0, 120));
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await sleep(500);
-  const away = await page.evaluate(() => { const h = window.__aa.small.el, m = h.querySelector('.aa-mist'); return { asleep: h.classList.contains('is-asleep'), play: getComputedStyle(m).animationPlayState }; });
-  check(tag, 'scrolled away: AVA rests and its mist stops', away.asleep && away.play === 'paused', JSON.stringify(away));
+  const away = await page.evaluate(() => { const h = window.__aa.small.el; return { asleep: h.classList.contains('is-asleep'), live: window.__aa.small.puff().live() }; });
+  check(tag, 'scrolled away: AVA rests and Chirp stops drawing', away.asleep && !away.live, JSON.stringify(away));
   await page.evaluate(() => window.scrollTo(0, 0)); await sleep(500);
   check(tag, 'cold load: AVA is idle and the chat is shut', cold.state === 'idle' && !cold.open);
   check(tag, 'the page is hidden from search', /noindex/.test(cold.robots) && /nofollow/.test(cold.robots) && /noarchive/.test(cold.robots), cold.robots);
@@ -425,18 +434,21 @@ async function deep(screen, base) {
   await page.locator('#tour .aa-tour').click(); await sleep(300);
   const off = await page.evaluate(() => ({ p: window.__aa.tours[0].playing, s: window.__aa.state() }));
   check(tag, 'the tour stops on a second tap', !off.p && off.s === 'idle', JSON.stringify(off));
-  /* shape and skin switches from the top bar, the tiny strip, and the link that reopens the same picks */
-  await page.evaluate(() => { document.querySelector('#skins [data-v="aic"]').click(); document.querySelector('#shapes [data-v="comet"]').click(); document.querySelector('#opts [data-o="roll"]').click(); }); await sleep(700);
-  const pick = await page.evaluate(() => ({ hash: location.hash, b: window.__aa.brand(), s: window.__aa.shape(), trios: document.querySelectorAll('#trios .trio').length, looks: document.querySelectorAll('#trios .aa').length, lookW: Array.from(document.querySelectorAll('#trios .trio')).map(r => getComputedStyle(r).getPropertyValue('--aa-c').trim().toUpperCase()).join(), minis: document.querySelectorAll('#minis .mini').length, g24: Array.from(document.querySelectorAll('#minis .g24 svg')).map(e => Math.round(e.getBoundingClientRect().width)).join(),
-    g64: Array.from(document.querySelectorAll('#minis .g64 svg')).map(e => Math.round(e.getBoundingClientRect().width)).join(), home: document.getElementById('tab-home').getAttribute('href') }));
-  check(tag, 'the top bar switches skin and shape and writes the link', pick.b === 'aic' && pick.s === 'comet' && /b=aic&s=comet/.test(pick.hash) && /r=0/.test(pick.hash) && pick.home.includes('view=homepage-5spots#b=aic&s=comet'), JSON.stringify(pick));
-  check(tag, 'side by side: four live shapes on each of the three skins, each in its own brand color', pick.trios === 3 && pick.looks === 12 && pick.lookW === '#E63926,#F5A623,#0052FF', `${pick.trios} ${pick.looks} ${pick.lookW}`);
-  check(tag, 'the tiny strip shows all four shapes at 64 and 24 pixels', pick.minis === 4 && pick.g24 === '24,24,24,24' && pick.g64 === '64,64,64,64', `${pick.g64} / ${pick.g24}`);
+  /* skin switch and Chirp moves from the top bar, the tiny strip, and the link that reopens the same picks */
+  await page.evaluate(() => { document.querySelector('#skins [data-v="aic"]').click(); document.querySelector('#opts [data-o="roll"]').click(); }); await sleep(700);
+  const pick = await page.evaluate(() => ({ hash: location.hash, b: window.__aa.brand(), s: window.__aa.shape(), trios: document.querySelectorAll('#trios .trio').length, looks: document.querySelectorAll('#trios .aa').length, lookC: Array.from(document.querySelectorAll('#trios .chirp')).map(r => r.getAttribute('data-chirp')).join(), minis: document.querySelectorAll('#minis .mini').length, g24: Array.from(document.querySelectorAll('#minis .g24 svg')).map(e => Math.round(e.getBoundingClientRect().width)).join(),
+    g64: Array.from(document.querySelectorAll('#minis .g64 svg')).map(e => Math.round(e.getBoundingClientRect().width)).join(), home: document.getElementById('tab-home').getAttribute('href'), puffs: document.querySelectorAll('#puffs button').length, old: document.querySelectorAll('#shapes').length }));
+  check(tag, 'the top bar switches skin and writes the link', pick.b === 'aic' && pick.s === 'chirp' && /b=aic&m=/.test(pick.hash) && /r=0/.test(pick.hash) && pick.home.includes('view=homepage-5spots#b=aic'), JSON.stringify(pick));
+  check(tag, 'side by side: Chirp on each of the three skins, each in its own brand color', pick.trios === 3 && pick.looks === 3 && pick.lookC === 'red,gold,blue', `${pick.trios} ${pick.looks} ${pick.lookC}`);
+  check(tag, 'the tiny strip shows the still Chirp at 64 and 24 pixels in three brand colors', pick.minis === 3 && pick.g24 === '24,24,24' && pick.g64 === '64,64,64', `${pick.g64} / ${pick.g24}`);
+  check(tag, 'twelve Chirp move buttons, and the old four-shape switcher is gone', pick.puffs === 12 && pick.old === 0, `${pick.puffs} ${pick.old}`);
+  const moved = await page.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('#puffs button')) { b.click(); await new Promise(r => setTimeout(r, 60)); const p = window.__aa.small.puff(); out.push(p.now()); } return out.join(); });
+  check(tag, 'each Chirp move button sets its move', moved === 'idle,perk,peek,hi,run,flip,ear,think,talk,big,yay,sad', moved);
   const link = pick.hash; await page.goto(base + PAGE + link); await page.reload(); await page.waitForFunction(() => !!window.__aa); await sleep(400);
-  const back = await page.evaluate(() => ({ b: window.__aa.brand(), s: window.__aa.shape(), sk: document.querySelector('#skins [aria-checked=true]').getAttribute('data-v'), sh: document.querySelector('#shapes [aria-checked=true]').getAttribute('data-v') }));
-  check(tag, 'the link reopens the same picks', back.b === 'aic' && back.s === 'comet' && back.sk === 'aic' && back.sh === 'comet', JSON.stringify(back));
-  await page.goto(base + PAGE + '#b=ava&s=chirp'); await page.reload(); await page.waitForFunction(() => !!window.__aa); await sleep(300);
-  check(tag, 'an old link with the first version\'s shape name opens Sonic-Fox', await page.evaluate(() => window.__aa.shape() === 'fox' && document.querySelector('#shapes [aria-checked=true]').getAttribute('data-v') === 'fox'));
+  const back = await page.evaluate(() => ({ b: window.__aa.brand(), sk: document.querySelector('#skins [aria-checked=true]').getAttribute('data-v') }));
+  check(tag, 'the link reopens the same picks', back.b === 'aic' && back.sk === 'aic', JSON.stringify(back));
+  await page.goto(base + PAGE + '#b=ava&s=fox'); await page.reload(); await page.waitForFunction(() => !!window.__aa); await sleep(300);
+  check(tag, 'an old link with a retired shape name opens Chirp', await page.evaluate(() => window.__aa.shape() === 'chirp' && !!window.__aa.small.puff()));
   /* the six color states, one tap each from the top bar */
   const coreTap = async (c, ms) => { await page.evaluate(() => window.__watch.start()); await page.evaluate(v => document.querySelector(`#cores [data-c="${v}"]`).click(), c); await sleep(ms);
     const s = await page.evaluate(() => window.__watch.stop()); const r = await page.evaluate(() => { const k = window.__aa; return { open: k.isOpen(), state: k.state(), chip: k.chip().join(':'), note: (k.chat.querySelector('.aa-note') || {}).textContent, cheers: k.cheers.slice(-1)[0], gum: window.__gum, calls: (window.__pwc || {}).posts, tip: document.getElementById('tip').textContent }; }); return { s, r }; };
@@ -501,8 +513,15 @@ async function voice(screen, base) {
   else rows.push({ tag, name: 'note: this engine gives no level for the test tone, so the listening glow holds steady', ok: true, detail: String(v.lv) });
   const during = await page.evaluate(() => { document.querySelector('#tour .aa-tour').click(); return { on: document.querySelector('#tour .aa-tour').classList.contains('is-on'), lab: document.querySelector('#tour .aa-tour').innerText }; });
   check(tag, 'no recording starts over a live talk', !during.on && /Finish talking/.test(during.lab), JSON.stringify(during));
-  /* the voice starts and stops; the level on the talk button is the real voice level */
-  await page.evaluate(() => { window.__sdk.emit('agent_start_talking'); window.__aa.talk().foot.querySelector('.tt-pill').style.setProperty('--lv', '0.80'); }); await sleep(600);
+  /* Mute: a real switch in the live row. Muted, the call is told and the mic level reads zero. */
+  const mu = await page.evaluate(async () => { const f = window.__aa.talk().foot, i = f.querySelector('.tt-live .tt-mute input'), P = window.__pwc, big = window.__aa.big.puff(); if (!i) return null;
+    const out = { sw: i.getAttribute('switch') !== null && i.type === 'checkbox', h: Math.round(i.closest('label').getBoundingClientRect().height) };
+    i.click(); await new Promise(r => setTimeout(r, 500)); out.on = { muted: !!P.muted, calls: window.__sdkMute || 0, mic: P.lv.mic, words: f.querySelector('.tt-pill').textContent, puff: big.level() };
+    i.click(); await new Promise(r => setTimeout(r, 500)); out.off = { muted: !!P.muted, calls: window.__sdkUnmute || 0 }; return out; });
+  check(tag, 'Mute is a real switch, 48px tall or more', !!mu && mu.sw && mu.h >= 48, JSON.stringify(mu));
+  check(tag, 'muted: the call is told, the mic level reads zero and Chirp goes quiet; unmuted, it listens again', !!mu && mu.on.muted && mu.on.calls === 1 && mu.on.mic === 0 && mu.on.puff === 0 && /Mic muted/.test(mu.on.words) && !mu.off.muted && mu.off.calls === 1, JSON.stringify(mu));
+  /* the voice starts and stops; the level comes from a copy of the agent's voice track */
+  await page.evaluate(() => { window.__sdk.emit('agent_start_talking'); window.__pwc.lv.out = .8; }); await sleep(600);
   v = await snap();
   check(tag, 'speaking: said in words, the brand wave color, and AVA moves with the voice level', v.state === 'speaking' && v.chip === 'talk:Talking' && v.core === 'speak' && v.lv > .3, JSON.stringify({ state: v.state, chip: v.chip, core: v.core, lv: v.lv }));
   await page.evaluate(() => { window.__sdk.emit('agent_stop_talking'); }); await sleep(500);
@@ -593,7 +612,47 @@ async function plain(screen, base) {
   await ctx.close();
 }
 
-/* ---- contact sheets: four shapes side by side, three skins and five moments ---- */
+/* ---- Chirp: one moving drawing per page, a still drawing everywhere else, quiet until real sound ---- */
+async function chirp(screen, base) {
+  const tag = `${screen.id} chirp`;
+  let ctx = await context(screen), o = await open(ctx, base, PAGE + '#b=ava&gl=1'), page = o.page; await sleep(900);
+  const a = await page.evaluate(() => { const i = window.AVAPuff.info(), k = window.__aa; return { slots: i.slots, cv: document.querySelectorAll('canvas').length, pcv: document.querySelectorAll('canvas.chirp-cv').length, webgl: i.webgl, run: i.running, voice: i.voice, live: document.querySelectorAll('.chirp.is-live').length,
+    stills: document.querySelectorAll('.chirp .chirp-still svg').length, star: k.small.puff().live(), txt: /3D|WebGL|sketch needs/i.test(document.body.innerText), visor: document.querySelectorAll('[class*=visor]').length, real: /Ask Real/i.test(document.body.innerText) }; });
+  check(tag, 'at most one drawing surface on the page, and it belongs to Chirp', a.cv <= 1 && a.pcv === a.cv, JSON.stringify(a));
+  check(tag, 'every Chirp place holds its still drawing in the page', a.stills === a.slots && a.slots >= 2, `${a.stills}/${a.slots}`);
+  check(tag, 'with 3D drawing on, the Chirp on the pill is the one moving star', !a.webgl || (a.live === 1 && a.star && a.run), JSON.stringify(a));
+  check(tag, 'Chirp is quiet at rest: the voice level is zero with no real sound', a.voice === 0, a.voice);
+  check(tag, 'no 3D error line, no robot visor and no "Ask Real?" button', !a.txt && !a.visor && !a.real, JSON.stringify(a));
+  const fit = await page.evaluate(() => { const k = window.__aa, c = k.small.el.getBoundingClientRect(), t = k.el.querySelector('.aa-pill-a').getBoundingClientRect(); return { c: Math.round(c.width), over: !(c.bottom <= t.top + 1 || c.top >= t.bottom || c.right <= t.left || c.left >= t.right), gap: Math.round(t.top - c.bottom) }; });
+  check(tag, 'Chirp stands above the words "Let\'s Chat" and never on top of them', !fit.over, JSON.stringify(fit));
+  if (a.webgl) {
+    await page.evaluate(() => window.__aa.open()); await sleep(900);
+    const b = await page.evaluate(() => { const k = window.__aa; return { cv: document.querySelectorAll('canvas').length, big: k.big.puff().live(), small: k.small.puff().live(), w: Math.round(k.big.el.getBoundingClientRect().width) }; });
+    check(tag, 'with the chat open the one moving Chirp is the big one in the chat', b.cv === 1 && b.big && !b.small, JSON.stringify(b));
+    await page.evaluate(() => window.__aa.close()); await sleep(700);
+    await page.evaluate(() => { document.getElementById('bar').style.display = 'none'; window.scrollTo(0, document.documentElement.scrollHeight); }); await sleep(900);
+    const c = await page.evaluate(() => { const i = window.AVAPuff.info(), r = window.__aa.small.el.getBoundingClientRect(); return { on: r.bottom > -40 && r.top < innerHeight + 40, run: i.running, live: window.__aa.small.puff().live() }; });
+    check(tag, 'off screen, Chirp stops drawing', c.on || !c.live, JSON.stringify(c));
+  }
+  await ctx.close();
+  /* the iPhone rule: no page <audio> element is ever wired into an audio graph */
+  const wired = ['assets/js/ava-awakens-2027.js', 'assets/js/chirp-2027.js', 'assets/js/tap-talk-2027.js', 'assets/js/prospect-webcall.js', 'assets/ask-band/future-console.js'].filter(f => /createMediaElementSource/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  if (screen === SCREENS[0]) check('files', 'no createMediaElementSource in the character, talk or Ask box files', wired.length === 0, wired.join());
+  /* motion turned down: the still drawing only, no drawing surface at all */
+  ctx = await context(screen, { reducedMotion: 'reduce' }); o = await open(ctx, base, PAGE + '#b=aic&gl=1'); page = o.page; await sleep(700);
+  const r = await page.evaluate(() => { const i = window.AVAPuff.info(), s = document.querySelector('#dock .chirp .chirp-still'); return { cv: document.querySelectorAll('canvas').length, run: i.running, still: i.still, shown: !!s && getComputedStyle(s).visibility !== 'hidden' && s.getBoundingClientRect().width > 20, brand: document.querySelector('#dock .chirp').getAttribute('data-chirp') }; });
+  check(tag, 'motion turned down: a still pearl-white Chirp in the brand color, no drawing surface', r.cv === 0 && !r.run && r.still && r.shown && r.brand === 'gold', JSON.stringify(r));
+  await ctx.close();
+  /* a browser that cannot draw 3D: the same still drawing, and no error words */
+  ctx = await context(screen); await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); }; });
+  o = await open(ctx, base, PAGE + '#b=ai100x'); page = o.page; await sleep(700);
+  const n = await page.evaluate(() => { const s = document.querySelector('#dock .chirp .chirp-still'); return { live: document.querySelectorAll('.chirp.is-live').length, shown: !!s && getComputedStyle(s).visibility !== 'hidden' && s.getBoundingClientRect().width > 20, txt: /3D|WebGL|sketch needs/i.test(document.body.innerText), brand: document.querySelector('#dock .chirp').getAttribute('data-chirp') }; });
+  check(tag, 'no 3D drawing: the still Chirp shows and no error line is printed', n.live === 0 && n.shown && !n.txt && n.brand === 'blue', JSON.stringify(n));
+  check(tag, 'no console errors without 3D drawing', o.st.errors.length === 0, o.st.errors.join(' | ').slice(0, 300));
+  await ctx.close();
+}
+
+/* ---- contact sheets: Chirp on three skins and the moments ---- */
 async function sheet(screen, base) {
   const ctx = await (screen.real ? screen.br : screen.fallback).newContext(Object.assign({ viewport: { width: screen.vw || screen.w, height: screen.vh || screen.h }, deviceScaleFactor: screen.phone ? 2 : 1 },
     screen.phone ? Object.assign({ hasTouch: true, userAgent: IPHONE }, screen.real && screen.engine === 'webkit' ? {} : { isMobile: true }) : {}));
@@ -618,10 +677,10 @@ async function sheet(screen, base) {
   await p.setViewportSize({ width: 4 * tw + 5 * 16, height: 900 });
   await p.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#0A0B0F;font:600 15px/1.2 system-ui,Segoe UI,Arial,sans-serif;color:#fff}h1{margin:0;padding:18px 16px 4px;font-size:22px}p{margin:0;padding:0 16px 12px;color:#C9CED8;font-weight:500}
     .g{display:grid;grid-template-columns:repeat(4,${tw}px);gap:16px;padding:0 16px 16px}figure{margin:0;background:#15171D;border:1px solid #2B2F3A}figcaption{padding:9px 12px;background:#000;border-bottom:1px solid #2B2F3A}img{display:block;width:${tw}px;height:auto}</style>
-    <h1>AVA Awakens v3 · four shapes, six color states · ${screen.w}x${screen.h} ${screen.phone ? 'phone' : 'desktop'}</h1><p>${screen.label} · hidden preview /preview-ava-awakens/ · each row: Sonic-Fox, Flick, Comet, Wink</p>
+    <h1>AVA Awakens v4 · Chirp, six color states · ${screen.w}x${screen.h} ${screen.phone ? 'phone' : 'desktop'}</h1><p>${screen.label} · hidden preview /preview-ava-awakens/ · Chirp on three skins, still drawing (the move checks run without 3D drawing)</p>
     <div class="g">${tiles.map(t => `<figure><figcaption>${t.label.replace(/&/g, '&amp;')}</figcaption><img src="${t.src}"></figure>`).join('')}</div>`);
   await p.waitForFunction(() => Array.from(document.images).every(i => i.complete && i.naturalWidth));
-  const name = screen.phone ? 'AVA-AWAKENS-V3-COLOR-CORE-CONTACT-SHEET-390-MOBILE.png' : 'AVA-AWAKENS-V3-COLOR-CORE-CONTACT-SHEET-1440-DESKTOP.png';
+  const name = screen.phone ? 'AVA-AWAKENS-V4-CHIRP-CONTACT-SHEET-390-MOBILE.png' : 'AVA-AWAKENS-V4-CHIRP-CONTACT-SHEET-1440-DESKTOP.png';
   await p.screenshot({ path: path.join(OUT, name), fullPage: true }); await c2.close();
   console.log(`contact sheet: ${path.join(OUT, name)} (${screen.label})`);
 }
@@ -630,21 +689,21 @@ async function sheet(screen, base) {
 fs.mkdirSync(OUT, { recursive: true });
 const engines = {};
 for (const s of SCREENS) {
-  if (engines[s.engine] === undefined) { try { engines[s.engine] = await pw[s.engine].launch(s.engine === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}); } catch (e) { engines[s.engine] = null; } }
+  if (engines[s.engine] === undefined) { try { engines[s.engine] = await pw[s.engine].launch(s.engine === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {}); } catch (e) { engines[s.engine] = null; } }
   s.real = !!engines[s.engine]; s.label = s.real ? s.engine : 'chromium-emulated'; s.br = engines[s.engine];
-  if (engines.chromium === undefined) { try { engines.chromium = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); } catch (e) { engines.chromium = null; } }
+  if (engines.chromium === undefined) { try { engines.chromium = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); } catch (e) { engines.chromium = null; } }
   s.fallback = engines.chromium; s.chromium = engines.chromium;
 }
 for (const s of SCREENS) { if (s.real) await calibrate(s.br, s); else { s.vw = s.w; s.vh = s.h; s.slack = 0; s.css = s.w; } }
 console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}` + (s.scaled ? ` (display scale ${s.scaled}: window ${s.vw}x${s.vh}, CSS width ${s.css}, empty-page overhang ${s.slack}px allowed)` : s.css !== s.w ? ` (CSS width ${s.css}, NOT the asked width)` : '')).join(' · '));
 const { srv, base } = await serve(ROOT), t0 = Date.now(), jobs = [];
 for (const screen of ONLYSHEETS ? [] : SCREENS) {
-  jobs.push(['deep', () => deep(screen, base)], ['talk', () => voice(screen, base)], ['plain', () => plain(screen, base)]);
+  jobs.push(['deep', () => deep(screen, base)], ['talk', () => voice(screen, base)], ['plain', () => plain(screen, base)], ['chirp', () => chirp(screen, base)]);
   SKINS.forEach((skin, i) => {
-    (QUICK ? [SHAPES[i]] : SHAPES).forEach(shape => jobs.push([`${skin} ${shape}`, () => sevenMoves(screen, base, skin, shape)]));
-    jobs.push([`${skin} trip`, () => trip(screen, base, skin, SHAPES[(i + SCREENS.indexOf(screen)) % 4])]);
+    SHAPES.forEach(shape => jobs.push([`${skin} ${shape}`, () => sevenMoves(screen, base, skin, shape)]));
+    jobs.push([`${skin} trip`, () => trip(screen, base, skin, SHAPES[0])]);
   });
-  jobs.push(['reduced moves', () => sevenMoves(screen, base, 'ava', 'wink', 'reduced')], ['paused moves', () => sevenMoves(screen, base, 'aic', 'flick', 'paused')], ['reduced trip', () => trip(screen, base, 'ai100x', 'comet', 'reduced')]);
+  jobs.push(['reduced moves', () => sevenMoves(screen, base, 'ava', 'chirp', 'reduced')], ['paused moves', () => sevenMoves(screen, base, 'aic', 'chirp', 'paused')], ['reduced trip', () => trip(screen, base, 'ai100x', 'chirp', 'reduced')]);
   jobs.forEach(j => { if (!j[2]) j[2] = screen; });
 }
 let next = 0;
@@ -663,6 +722,6 @@ const report = { ran: new Date().toISOString(), where: process.env.COMPUTERNAME 
   matrix: { skins: SKINS, shapes: QUICK ? 'one per skin (--quick)' : SHAPES, moves: 8, color_states: 6, talk: 'local stand-ins only: test-tone mic, local call service, stand-in call library. No call placed.' }, checks: rows.length, passed: rows.filter(r => r.ok).length, failed: fails.length, windows_webkit_player_icon_lines_ignored: portNoise, fails, rows };
 fs.writeFileSync(path.join(OUT, 'ava-awakens-sweep.json'), JSON.stringify(report, null, 2));
 if (portNoise) console.log(`note: ${portNoise} "Button failed to load … AdwaitaLayoutTraits" console lines from the Windows WebKit build's own audio player were not counted (iPhone Safari does not log them)`);
-console.log(`\nAVA Awakens v3 sweep: ${rows.length} checks, ${fails.length} failed, ${Math.round((Date.now() - t0) / 1000)}s · report ${path.join(OUT, 'ava-awakens-sweep.json')}`);
+console.log(`\nAVA Awakens v4 sweep: ${rows.length} checks, ${fails.length} failed, ${Math.round((Date.now() - t0) / 1000)}s · report ${path.join(OUT, 'ava-awakens-sweep.json')}`);
 if (fails.length) { console.log('\nFAILED:'); for (const f of fails) console.log('  ' + f); }
 process.exit(fails.length ? 1 : 0);
