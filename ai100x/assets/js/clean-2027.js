@@ -218,7 +218,13 @@
   var tapPill = null;   // scroll only after a real tap, never when the browser opens a drawer itself (find in page, a #link)
   d.addEventListener('click', function (e) { var s = e.target && e.target.closest ? e.target.closest('.tm-pills>details>summary') : null; if (s) tapPill = s.parentNode; }, true);
   d.addEventListener('toggle', function (e) {
-    var x = e.target; if (!x || !x.matches || !x.matches('.tm-pills>details')) return;
+    var x = e.target; if (!x || !x.matches) return;
+    if (x.matches('.cf-envs>details')) {   // the location envelopes: one open at a time, also where a browser does not know the name attribute
+      if (x.open) { each(x.parentNode.children, function (o) { if (o !== x && o.open) o.open = false; }); track('env_open_' + (x.getAttribute('data-env') || '')); }
+      else each(x.querySelectorAll('audio'), function (a) { try { a.pause(); } catch (err) {} });
+      return;
+    }
+    if (!x.matches('.tm-pills>details')) return;
     if (!x.open) { each(x.querySelectorAll('audio'), function (a) { try { a.pause(); } catch (err) {} }); return; }
     var band = x.closest('.cb') || d, dr = x.querySelector('.tm-drawer');
     each(band.querySelectorAll('.tm-pills>details[open]'), function (o) { if (o !== x) o.open = false; });

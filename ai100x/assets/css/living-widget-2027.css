@@ -206,3 +206,22 @@
   .tt .tt-b.lw-cap.is-burst,.tt .tt-b.lw-cap.is-burst .lw-burst,.tt .tt-b.lw-cap.is-ready,.lw-nudge,.lw-vap i,.lw-ts.is-ready,.lw-hi-once{animation:none!important}
 }
 .lw-still .lw-icon *,.lw-still .lw-icon{animation:none!important;transition:none!important}
+/* ===== Dec 26 2026 · the hero row: one slim play pill and a closed Read the words toggle. The hook keeps its room. ===== */
+.lw-tourhook{min-height:48px;margin:0}
+.lw-tour.is-hero{flex-wrap:wrap;gap:6px 8px;margin:0}
+.lw-tour.is-hero .lw-tb{min-height:48px;margin-top:0;padding:4px 14px 4px 12px;font-size:15px;white-space:nowrap}
+.lw-tour.is-hero .lw-tb.lw-tr{margin-left:auto;padding:4px 2px;border-color:transparent;border-radius:8px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lw-tour.is-hero .lw-tr::after{content:"";width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.lw-tour.is-hero .lw-tr[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.lw-tour.is-hero .lw-tl{font-size:13px}
+@media (max-width:1099.98px){.lw-tour.is-hero .lw-tl{display:none}}
+@media (max-width:520px),(min-width:760px) and (max-width:979.98px){.lw-tour.is-hero .lw-tb{gap:6px;padding:4px 10px;font-size:14px}.lw-tour.is-hero .lw-tb svg{width:16px;height:16px}.lw-tour.is-hero .lw-tb.lw-tr{max-width:5.9em;padding:4px 2px;font-size:13px;line-height:1.15;text-align:right;white-space:normal}}
+@media (max-width:374.98px){.lw-tour.is-hero .lw-tb:not(.lw-tr){white-space:normal;text-align:left}.lw-tour.is-hero .lw-tb:not(.lw-tr) span{max-width:8em;text-wrap:balance}}
+/* Pause motion, at the end of the footer, on pages with no Talk Live button in the hero */
+.lw-fp{margin:14px 0 0;padding:0}
+.lw-sw.lw-fsw{display:inline-flex;padding:6px 0;font-size:14px;font-weight:600}
+.lw-sw.lw-fsw i{border-color:currentColor;background:transparent}
+.lw-sw.lw-fsw i::after{background:currentColor}
+.lw-sw.lw-fsw[aria-checked=true] i{background:currentColor}
+.lw-sw.lw-fsw[aria-checked=true] i::after{background:#0A0D12}
+.lw-sw.lw-fsw:focus-visible{outline-color:currentColor}
