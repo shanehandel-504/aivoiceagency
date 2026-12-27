@@ -257,8 +257,10 @@ CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 
 # Demo pill (RUN 3) config: trade preselected in the homepage theater + the sample-call
 # result line + the anchor key (per-template insertion point, see PILL_ANCHORS).
-def P(trade, result, when, anchor):
-    return dict(trade=trade, result=result, when=when, anchor=anchor)
+# href (Dec 26 2026): where the pill goes. Default is the homepage recorded-call capsule.
+# /overview/ points at its own recorded call so the result line and the call always match.
+def P(trade, result, when, anchor, href='/#hear'):
+    return dict(trade=trade, result=result, when=when, anchor=anchor, href=href)
 
 
 # (label, href-or-None). Last item is the current page, rendered unlinked — unless it
@@ -295,7 +297,7 @@ PAGES = [
     # page the compact Backstage 2.0 component links to; it owns the canonical
     # agent roster and keeps its RUN 3.5 GLOSS treatment.
     dict(f='backstage/index.html',                         kind='circulant', trail=[('Backstage', None)], jsonld=True),
-    dict(f='overview.html',                                kind='insert',    trail=[('Overview', None)], jsonld=True, pill=P('plumbing', 'JOB BOOKED', 'TMRW 7:00 AM', 'ovw')),
+    dict(f='overview.html',                                kind='insert',    trail=[('Overview', None)], jsonld=True, pill=P('vet-clinic', 'EXAM BOOKED', 'TMRW 8:30 AM', 'ovw', href='#quick-answer')),   # Dec 26 2026: matches the Vet Clinic call on the page (spoken time: eight-thirty tomorrow morning)
     dict(f='roi/index.html',                               kind='insert',    trail=[('ROI Calculator', None)], jsonld=True, pill=P('plumbing', 'JOB BOOKED', 'TMRW 7:00 AM', 'roi')),
     dict(f='methodology.html',                             kind='legal',     trail=[('Methodology', None)], jsonld=True),
     # RUN 9.5: the privacy policy MOVED privacy.html -> /privacy/ (SMS/TCR rebuild).
@@ -514,7 +516,7 @@ def pill_html(pill):
     result_class = ' dp-result--booked' if is_booked else ''
     return ('<!-- BRIDGE:PILL -->\n'
             '<div class="dp-wrap">\n'
-            '  <a class="dp-pill ava-pulse%s" href="/#hear" data-event="demo_pill_tap" '
+            '  <a class="dp-pill ava-pulse%s" href="%s" data-event="demo_pill_tap" '
             'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute call">\n'
             '    <span class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>\n'
             '    <span class="dp-copy">\n'
@@ -524,7 +526,7 @@ def pill_html(pill):
             '    <span class="dp-go">HEAR THE FULL CALL <span aria-hidden="true">&rarr;</span></span>\n'
             '  </a>\n'
             '</div>\n'
-            '<!-- /BRIDGE:PILL -->') % (pill_class, pill['trade'], result_class, pill['result'], pill['when'])
+            '<!-- /BRIDGE:PILL -->') % (pill_class, pill.get('href', '/#hear'), pill['trade'], result_class, pill['result'], pill['when'])
 
 
 def inject_pill(c, page):
