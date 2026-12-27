@@ -156,8 +156,8 @@
   function solar(box) {
     var api = box.getAttribute('data-api') || DEF_API;
     box.classList.add('tw');
-    box.appendChild(el('p', 'tw-h', 'The roof card your callback starts with'));
-    box.appendChild(el('p', null, 'Pick a home. You see roof size, pitch, sunshine and panel fit, ready before the homeowner picks up.'));
+    box.appendChild(el('p', 'tw-h', 'A roof card for one home'));
+    box.appendChild(el('p', null, 'Pick a home. You see roof size, pitch, sunshine and panel fit on this page.'));
     var chips = el('div', 'tw-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Pick a home');
     HOMES.forEach(function (h) {
       var b = el('button', 'tw-chip', h[1]); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
@@ -179,8 +179,9 @@
         ul.appendChild(pill('Sunshine', j.sunshineHours.toLocaleString('en-US') + ' hrs/yr', ''));
         ul.appendChild(pill('Panel fit', 'Up to ' + j.maxPanels + ' panels', ''));
         outEl.appendChild(ul);
-        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example home (' + j.label + '). Live roof data answers for the real address once the map service is switched on.' : 'Live roof data' + (j.label ? ' for ' + j.label : '') + '.'));
-        outEl.appendChild(el('p', 'tw-close', 'When a homeowner sends your ad form, your AI phone agent calls back in about 5 seconds with this roof card ready, then books the inspection or makes a Level 2 Live Transfer With a 10-Second Heads-Up.'));
+        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example home (' + j.label + ').' : 'Live roof data' + (j.label ? ' for ' + j.label : '') + '.'));
+        var src = el('p', 'tw-note', 'Source: Includes solar data from Google. Map data: '); var gm = el('span', null, 'Google Maps'); gm.setAttribute('translate', 'no'); src.appendChild(gm); src.appendChild(document.createTextNode('.')); outEl.appendChild(src);
+        outEl.appendChild(el('p', 'tw-close', 'When a homeowner sends your ad form and asks for a call, your AI phone agent calls back in about 5 seconds, asks your questions, then books the inspection or makes a Level 2 Live Transfer With a 10-Second Heads-Up.'));
       });
     }
   }

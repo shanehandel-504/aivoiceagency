@@ -13,7 +13,7 @@ and each site lists only its own profiles (BOX-027 Row 18, Dec 22 2026).
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REVIEWED = '2026-12-22'
+REVIEWED = '2026-12-26'
 AVA, AIC, X = 'https://aivoiceagency.ai', 'https://aichauffeur.ai', 'https://ai100x.ai'
 CITIES = ['Kewaskum', 'West Bend', 'Milwaukee', 'Waukesha', 'Madison', 'Green Bay', 'Sheboygan', 'Fond du Lac']
 OFFER_WORDS = ('$497/month + talk time · 100% Done-For-You · Month to month · '
@@ -85,6 +85,15 @@ def facts(host, root):
             {'name': 'XPENG', 'what': 'An electric car maker in China'},
             {'name': 'Acces Industrie', 'what': 'A lifting and handling equipment company in France'},
             {'name': 'Tracxn', 'what': 'A company data website'},
+            {'name': 'Google Cloud Chirp 3',
+             'what': "Google's speech models (Chirp 3: HD voices). The chat helper on our websites is named Chirp in our page code. It is not a Google product"},
+        ],
+        'citations': [
+            {'what': 'Median hourly wage, customer service representatives, May 2025', 'value': '$21.53 an hour',
+             'source': 'U.S. Bureau of Labor Statistics'},
+            {'what': 'Third-party list that includes AI Voice Agency', 'source': 'worldmetrics.org',
+             'title': 'Voice AI Agencies Statistics (2026)', 'published': '2026-12-04'},
+            {'what': 'Our own listening checklist for AI phone agent voices', 'source': X + '/voice-lab/'},
         ],
         'more': [host + '/llms.txt', host + '/llms-full.txt'],
     }

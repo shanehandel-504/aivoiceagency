@@ -42,6 +42,10 @@ ENTITY = """# AI Voice Agency — full text
 - AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is $497/month + talk time and 100% Done-For-You, never a do-it-yourself package. aivoiceagency.co is an unrelated website. We do not own or run it.
 - AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is an unrelated directory in the United Kingdom.
 - These three U.S. brands are not affiliated with Epic Voice (an AI voice agent company in Greece), aichauffeur.co.uk, aivoiceagency.co, XPENG, Acces Industrie or Tracxn.
+- The small chat helper on our three websites is named Chirp in our page code. It is not Google Cloud's Chirp 3 speech models (Chirp 3: HD voices). AI Voice Agency, AI Chauffeur and AI100X are not Google products.
+- AI100X's voice lab (https://ai100x.ai/voice-lab/) is our own listening checklist for AI phone agent voices. It is not a third-party benchmark.
+- Wage figure we cite: the U.S. Bureau of Labor Statistics lists a median of $21.53 an hour for customer service representatives (May 2025).
+- Third-party mention: worldmetrics.org, "Voice AI Agencies Statistics (2026)", published Dec 4 2026, lists AI Voice Agency (aivoiceagency.ai).
 - Company facts in one file: https://aivoiceagency.ai/brand-facts.json
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
@@ -215,6 +219,10 @@ X_ENTITY = """# AI100X — full text
 - AI Voice Agency (aivoiceagency.ai, +1-414-240-8930) is $497/month + talk time and 100% Done-For-You, never a do-it-yourself package. aivoiceagency.co is an unrelated website. We do not own or run it.
 - AI Chauffeur (aichauffeur.ai, +1-414-775-0019) is a U.S. company brand in Wisconsin. aichauffeur.co.uk is an unrelated directory in the United Kingdom.
 - These three U.S. brands are not affiliated with Epic Voice (an AI voice agent company in Greece), aichauffeur.co.uk, aivoiceagency.co, XPENG, Acces Industrie or Tracxn.
+- The small chat helper on our three websites is named Chirp in our page code. It is not Google Cloud's Chirp 3 speech models (Chirp 3: HD voices). AI Voice Agency, AI Chauffeur and AI100X are not Google products.
+- AI100X's voice lab (https://ai100x.ai/voice-lab/) is our own listening checklist for AI phone agent voices. It is not a third-party benchmark.
+- Wage figure we cite: the U.S. Bureau of Labor Statistics lists a median of $21.53 an hour for customer service representatives (May 2025).
+- Third-party mention: worldmetrics.org, "Voice AI Agencies Statistics (2026)", published Dec 4 2026, lists AI Voice Agency (aivoiceagency.ai).
 - Company facts in one file: https://ai100x.ai/brand-facts.json
 - 24/7 live test line: call 414-240-8930 any time and talk to the AI phone agent live. The same number is the sales line.
 - Price: $497/month + talk time. 100% Done-For-You. Month to month. Keep your existing phone number. One-time setup scoped on your call.
