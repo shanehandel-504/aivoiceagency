@@ -1,5 +1,8 @@
 # AVA 2 Left-PC overnight schedules (staged Dec 25 2026, v11.2)
 
+**SWITCHED OFF Dec 26 2026 (Shane's Wave 4B order).** All five tasks below were turned off in the Left PC desktop app, 0 deleted.
+They are replaced by the schedules in `../overnight-wave4b/`. The text below is history.
+
 Five scheduled tasks for the Left PC Claude desktop app (Account #2). They are STAGED here as prompt files. Nothing is installed yet:
 this thread ran in the cloud and the Left PC was not connected. To install one, open the Claude desktop app on the Left PC, Scheduled
 tasks, New task, pick the folder `C:\AI-HQ\left-runner\`, turn the worktree option on, set the time below (Central Time) and paste the

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "file": "tools/page-gap-spec.json",
+  "created": "2026-12-26",
+  "owner_order": "Shane, Dec 26 2026, Wave 4B: the 1:37 AM CT cloud schedule seo-01-overnight-branch-and-pr-factory upgrades the next batch from this file and opens one green-gated draft pull request a night. It never merges.",
+  "state_branch": "claude/overnight-seo-state",
+  "how_it_works": [
+    "This file is the queue the night run reads. It lives on the state branch named above in shanehandel-504/aivoiceagency. Read it from that branch first; if the branch is gone, read it from main.",
+    "Take the first batch whose status is next. If every page in it is held (see rule 3), set it to held with the reason and take the one after it.",
+    "One batch a night, one repo a night, one draft pull request a night on claude/overnight-seo-YYYYMMDD cut from that repo's origin/main.",
+    "After the pull request is open, write status, done_on, pr and one line in log back to this file on the state branch (a commit on the state branch only, never on main)."
+  ],
+  "limits": {
+    "merges_to_main": 0,
+    "branches": "claude/* only",
+    "pull_requests_per_night": 1,
+    "draft_only": true,
+    "api_js_files_max": 12,
+    "video_tags": 0,
+    "paid_spend_usd": 0,
+    "sends_posts_calls": 0,
+    "file_deletes": 0,
+    "url_changes": 0,
+    "title_changes": "only when the batch says so"
+  },
+  "rules_per_page": [
+    "1. Keep the address, the title and the H1 unless the batch says otherwise. Add depth, do not rewrite what ranks.",
+    "2. Every fact added is checked on a public source that night and the source is listed in the pull request text. No made-up numbers, reviews, client counts or results.",
+    "3. Hold a page when an open pull request from another branch touches its file, when the claim board shows an active claim on it, or when the live address does not answer 200.",
+    "4. Words: grade 5 to 7, short sentences, the house word list in CLAUDE.md section 2 and 3 of the repo being changed. One price card per priced page at most, counted by the overrides guard.",
+    "5. An answer-first capsule is 45 to 55 words, names the brand of that site, and stands on its own with no loose pronouns.",
+    "6. A change to a page that an llms file quotes also updates that llms line, word for word.",
+    "7. Gates before the push, each run by name: node tools/shane-overrides-guard.mjs, python3 tools/blackbox_guard.py, python3 scripts/seo_full_audit.py --gate, node scripts/llms-verify.mjs --local, plus python3 tools/words-guard.py in the aichauffeur repo. Any red gate: no push, write why in the drop."
+  ],
+  "batches": [
+    {
+      "id": "b01",
+      "status": "next",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/madison-limo-answering-service/"],
+      "job": "Dane County and MSN enrichment. Add what a Madison fleet owner asks about: Dane County Regional Airport (MSN) pickups and late flights, the towns the page should name inside Dane County, campus and Capitol event nights, and how a reservation is taken and passed to the office. Add or tighten the 45 to 55 word answer-first capsule and keep the one price card. Link to and from /milwaukee-limo-answering-service/ and the Wisconsin answer page where it fits.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b02",
+      "status": "queued",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/madison-hvac", "/madison-plumbing", "/madison-electrical", "/madison-roofing", "/madison-dental"],
+      "job": "Inner city and trade capsules, Madison set. Each page gets one 45 to 55 word answer-first capsule that names the city, the trade and AI Voice Agency, plus two or three true local lines (county, nearby towns, the kind of call that trade gets there). Link each page to its city hub and its trade hub.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b03",
+      "status": "queued",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/milwaukee-hvac", "/milwaukee-plumbing", "/milwaukee-electrical", "/milwaukee-roofing", "/milwaukee-dental"],
+      "job": "Inner city and trade capsules, Milwaukee set. Same job as b02.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b04",
+      "status": "queued",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/waukesha-hvac", "/waukesha-plumbing", "/waukesha-electrical", "/waukesha-roofing", "/waukesha-dental"],
+      "job": "Inner city and trade capsules, Waukesha set. Same job as b02.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b05",
+      "status": "queued",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/green-bay-hvac", "/green-bay-plumbing", "/green-bay-electrical", "/green-bay-roofing", "/green-bay-dental"],
+      "job": "Inner city and trade capsules, Green Bay set. Same job as b02.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b06",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/milwaukee-limo-answering-service/"],
+      "job": "Milwaukee County and MKE enrichment, to the same depth the Madison page reaches after b01. Same rules as b01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b07",
+      "status": "queued",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/madison", "/milwaukee", "/waukesha", "/green-bay"],
+      "job": "City hub capsules. One 45 to 55 word answer-first capsule per hub and a short linked list of that city's trade pages. Skip a hub that tonight's seo-02 queue shows already on page one.",
+      "done_on": null,
+      "pr": null
+    }
+  ],
+  "when_the_list_is_empty": "Take the top gap from the newest seo-02 drop in Drive 00-AI-DROPS (the page with the most impressions and the weakest position that no open pull request touches), add it here as the next batch, and do that one.",
+  "log": []
+}
