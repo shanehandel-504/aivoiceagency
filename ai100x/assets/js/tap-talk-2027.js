@@ -31,7 +31,7 @@
   };
   var T = window.__pwc = { state: 'idle', events: [], errors: [], posts: 0, last: null, out: { routed: false, peak: 0, playing: false } };
   var sdk = null, client = null, act = null, run = 0, cut = 0, hearT = 0, routeT = 0, pressAt = 0, endAt = 0;
-  var probe = null, net = null, AC = null, OUT = null, AN = null, anSrc = null, anStream = null, peakT = 0;
+  var probe = null, net = null, AC = null, OUT = null, peakT = 0;
   var S = window.avaSession || null, ME = { who: 'tap-talk' };   /* the page's one sound and microphone owner, when it is loaded */
   function floor(m) { if (S) S.set(ME, m); }
 
@@ -74,6 +74,15 @@
     try { Array.prototype.forEach.call(d.querySelectorAll('audio,video'), function (m) { if (m !== OUT && !m.paused) m.pause(); }); } catch (e) {}
     try { var o = outEl(); o.muted = false; o.srcObject = null; o.src = SILENT; quiet(o.play()); } catch (e) { err(e); }
   }
+  /* a soft phone half-ring, made here in the tap: two tones for four tenths of a second, about -16 LUFS. No file, no call. */
+  function halfRing() {
+    try {
+      if (!AC) return;
+      var now = AC.currentTime + 0.01, g = AC.createGain();
+      g.connect(AC.destination); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.158, now + 0.03); g.gain.setValueAtTime(0.158, now + 0.34); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+      [440, 480].forEach(function (f) { var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(now); o.stop(now + 0.42); });
+    } catch (e) { err(e); }
+  }
   function chime() {
     try {
       if (!AC) return;
@@ -113,27 +122,59 @@
     T.out.routed = true; watchLevel(ms);
     return true;
   }
-  /* the three bars follow the real sound of the call */
-  function watchLevel(ms) {
-    if (!AC || (anStream && ids(anStream) === ids(ms))) return;
+  /* Live levels, for the three bars and for the character beside the chat. They are read from copies of the two call
+     tracks (the agent's voice and the visitor's mic), each through its own small analyser, so the call's own tracks and
+     the page's <audio> element are never wired into anything. Only during a live call. Muted means the mic level is zero. */
+  var LV = T.lv = { out: 0, mic: 0, now: 0 }, taps = { out: null, mic: null }, failed = { out: new Set(), mic: new Set() };   /* failed: every track whose reader failed in this call, per kind */
+  function tap(kind, track) {
+    var t = taps[kind]; if (t && t.id === track.id) return;
+    untap(kind);   /* the track changed: the old reader and its copied track go first, also when the new track is skipped below */
+    if (failed[kind].has(track.id)) return;   /* this track's reader failed once in this call: one try per track, never one per tick */
+    var c = null, src = null, an = null;
     try {
-      if (anSrc) { try { anSrc.disconnect(); } catch (e) {} }
-      anStream = ms; anSrc = AC.createMediaStreamSource(ms); AN = AC.createAnalyser(); AN.fftSize = 512; anSrc.connect(AN);
-      var buf = new Uint8Array(AN.fftSize);
-      clearInterval(peakT);
-      peakT = setInterval(function () {
-        if (!AN) return;
-        AN.getByteTimeDomainData(buf);
-        var m = 0; for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > m) m = v; }
+      c = track.clone(); src = AC.createMediaStreamSource(new MediaStream([c])); an = AC.createAnalyser();
+      an.fftSize = 256; an.smoothingTimeConstant = .6; src.connect(an);
+      taps[kind] = { id: track.id, c: c, src: src, an: an, f: new Uint8Array(an.frequencyBinCount), w: new Uint8Array(an.fftSize) };
+    } catch (e) {
+      /* anything above can throw before the tap is stored: undo the half-made tap now, so no copied mic or voice track is ever left running */
+      taps[kind] = null; LV[kind] = 0;
+      if (failed[kind].size >= 32) failed[kind].delete(failed[kind].values().next().value);   /* bounded: the oldest id leaves first */
+      failed[kind].add(track.id);
+      if (src) { try { src.disconnect(); } catch (x) {} }
+      if (an) { try { an.disconnect(); } catch (x) {} }
+      if (c) { try { c.stop(); } catch (x) {} }
+      err(e);
+    }
+  }
+  function untap(kind) { var t = taps[kind]; LV[kind] = 0; if (kind === 'mic') LV.now = 0; if (!t) return; taps[kind] = null; try { t.src.disconnect(); } catch (e) {} try { t.c.stop(); } catch (e) {} }
+  /* how far the mic wave swings right now (0..1): quick to fall when the visitor stops, so "Thinking" can be told from "Listening" */
+  function swing(t) { var m = 0, i, v; t.an.getByteTimeDomainData(t.w); for (i = 0; i < t.w.length; i++) { v = Math.abs(t.w[i] - 128); if (v > m) m = v; } return Math.min(1, m / 96); }
+  function loud(t) { var s = 0, i; t.an.getByteFrequencyData(t.f); for (i = 2; i < 40; i++) s += t.f[i]; return Math.min(1, s / 38 / 140); }
+  function micTrack() {
+    var out = null;
+    try { var lp = client.transport.room.localParticipant, pubs = lp.audioTrackPublications || lp.audioTracks; pubs.forEach(function (p) { if (!out && p && p.track && p.track.mediaStreamTrack) out = p.track.mediaStreamTrack; }); } catch (e) {}
+    return out;
+  }
+  function watchLevel(ms) {
+    if (!AC) return;
+    var tr = ms && ms.getAudioTracks()[0]; if (tr) tap('out', tr);
+    if (peakT) return;
+    peakT = setInterval(function () {
+      var o = taps.out, m = 0, i, v, mt;
+      if (o) {
+        o.an.getByteTimeDomainData(o.w);
+        for (i = 0; i < o.w.length; i++) { v = Math.abs(o.w[i] - 128); if (v > m) m = v; }
         if (m > T.out.peak) T.out.peak = m;
+        LV.out = loud(o);
         if (act) act.pill.style.setProperty('--lv', Math.min(1, m / 48).toFixed(2));
-      }, 90);
-    } catch (e) { err(e); }
+      }
+      if (T.state === 'live' && !T.muted && (mt = micTrack()) && mt.readyState === 'live') { tap('mic', mt); if (taps.mic) { LV.mic = loud(taps.mic); LV.now = swing(taps.mic); } }
+      else if (taps.mic) untap('mic');
+    }, 50);
   }
   function stopAudio() {
     clearInterval(peakT); clearTimeout(hearT); clearInterval(routeT); peakT = hearT = routeT = 0;
-    try { if (anSrc) anSrc.disconnect(); } catch (e) {}
-    anSrc = AN = anStream = null;
+    untap('out'); untap('mic'); failed.out.clear(); failed.mic.clear();
     if (OUT) { try { OUT.pause(); OUT.srcObject = null; OUT.removeAttribute('src'); } catch (e) {} }
     T.out.routed = T.out.playing = false;
   }
@@ -146,14 +187,20 @@
     if (net) { try { net.abort(); } catch (e) {} net = null; }
     var c = client; client = null;
     if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
-    stopAudio(); act = null; T.state = 'idle'; endAt = Date.now(); floor('idle');
+    stopAudio(); act = null; T.state = 'idle'; T.muted = false; T.talking = false; endAt = Date.now(); floor('idle');
     if (k) { k.idle(); k.say(msg || ''); }
   }
+  /* One call a page, whoever started it. A second surface (the chat stage) can show it and end or mute it through these three,
+     so it never needs a call of its own. They act only on the call that is on right now. */
+  T.talking = false;
+  T.owner = function () { return act ? act.box : null; };
+  T.end = function (msg) { if (act) { reset(act, msg || 'Call ended. Tap to talk again.'); log('end:stage'); return true; } return false; };
+  T.mute = function (on) { if (!act || !act.sw || T.state !== 'live') return false; act.sw.checked = !!on; act.sw.dispatchEvent(new Event('change')); return !!T.muted === !!on; };
   function live(k) {
     if (T.state === 'live') return;
     T.state = 'live'; log('live'); k.live(); track('talk_live_connected'); floor('live');
     try { window.dispatchEvent(new CustomEvent('talk-live:connected')); } catch (e) {}   /* aichauffeur.ai counts it as its one call tap a page */
-    chime(); route();
+    chime(); route(); watchLevel(null);
     var n = 0; clearInterval(routeT);
     routeT = setInterval(function () { route(); if (++n >= 16) { clearInterval(routeT); routeT = 0; } }, 400);
     clearTimeout(hearT); hearT = setTimeout(function () { check(k); }, HEAR_MS);
@@ -195,11 +242,12 @@
       c.on('call_started', function () { if (mine === run) live(k); });
       c.on('call_ready', function () { if (mine === run) route(); });
       c.on('call_ended', function () { if (mine === run) reset(k, 'Call ended. Tap to talk again.'); });
-      c.on('agent_start_talking', function () { if (mine === run) { route(); k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
-      c.on('agent_stop_talking', function () { k.pill.classList.remove('is-talk'); if (mine === run && S) S.voice(ME, false); });
+      c.on('agent_start_talking', function () { if (mine === run) { route(); T.talking = true; k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
+      c.on('agent_stop_talking', function () { if (mine !== run) return; T.talking = false; k.pill.classList.remove('is-talk'); if (S) S.voice(ME, false); });
       c.on('error', function (e) { err(e); if (mine === run) { reset(k); k.banner(NO_LINE); } });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
-      if (mine !== run) { try { c.stopCall(); } catch (e) {} return; }
+      if (mine !== run) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} return; }
+      try { if (c.startAudioPlayback) quiet(c.startAudioPlayback()); } catch (e) {}
       try { var room = c.transport && c.transport.room; if (room && room.on) room.on('trackSubscribed', function () { if (mine === run) route(); }); } catch (e) {}
       live(k);
     } catch (e) {
@@ -251,7 +299,15 @@
     var row = el('div', 'tt-live', null, { hidden: '' }), pill = el('p', 'tt-pill', null, { role: 'status' });
     pill.appendChild(bars()); pill.appendChild(el('span', '', 'Live \u00b7 Listening'));
     var end = el('button', 'tt-b tt-end', 'End Call', { type: 'button', 'data-event': 'talk_live_end' });
-    row.appendChild(pill); row.appendChild(end);
+    /* Mute: a real switch input, so an iPhone gives its own small tap you can feel */
+    var mute = el('label', 'tt-mute'), sw = el('input', '', null, { type: 'checkbox', 'switch': '', 'data-event': 'talk_live_mute' });
+    mute.appendChild(sw); mute.appendChild(el('span', '', 'Mute my mic'));
+    sw.addEventListener('change', function () {
+      if (T.state !== 'live' || act !== k || !client) { sw.checked = false; return; }
+      try { if (sw.checked) client.mute(); else client.unmute(); } catch (e) { err(e); }
+      T.muted = sw.checked; log(sw.checked ? 'mute' : 'unmute'); pill.lastChild.textContent = sw.checked ? 'Live \u00b7 Mic muted' : 'Live \u00b7 Listening';
+    });
+    row.appendChild(pill); row.appendChild(end); row.appendChild(mute);
     talk.parentNode.insertBefore(row, talk.nextSibling);
     var ban = null;
     function clearBan() { box.classList.remove('has-ban'); if (ban) { ban.remove(); ban = null; } }
@@ -261,9 +317,9 @@
     }
     function words(a, b) { T1.textContent = a; if (T2) T2.textContent = b; }
     var k = {
-      slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill,
+      slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill, box: box, sw: sw,
       say: function (m) { if (sayAt) sayAt.textContent = m; },
-      idle: function () { var had = row.contains(d.activeElement); words(W1, W2); talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = false; row.hidden = true; pill.classList.remove('is-talk'); pill.style.removeProperty('--lv'); clearBan(); if (had) talk.focus({ preventScroll: true }); },
+      idle: function () { var had = row.contains(d.activeElement); sw.checked = false; pill.lastChild.textContent = 'Live \u00b7 Listening'; words(W1, W2); talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = false; row.hidden = true; pill.classList.remove('is-talk'); pill.style.removeProperty('--lv'); clearBan(); if (had) talk.focus({ preventScroll: true }); },
       connecting: function (m) { clearBan(); k.say(''); talk.classList.add('is-wait'); talk.setAttribute('aria-busy', 'true'); words('Tap to cancel', m); },
       live: function () { var had = d.activeElement === talk; talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = true; row.hidden = false; if (had) end.focus({ preventScroll: true }); },
       banner: function (m) {
@@ -282,7 +338,7 @@
         if (now - endAt < REST_MS) return;                 /* the second half of a double tap on End Call or cancel */
         if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { k.banner(MIC_OFF); return; }
         if (S && !S.claim(ME)) { k.say('You are already on a call on this page.'); return; }   /* the Ask box mic holds the floor */
-        unlock(); start(k); return;
+        unlock(); halfRing(); start(k); return;
       }
       if (act !== k) { k.say('You are already on a call on this page.'); return; }
       if (now - pressAt < DOUBLE_MS) return;               /* a double tap */

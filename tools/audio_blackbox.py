@@ -23,7 +23,7 @@ TOKENS = ['eleven', '11labs', 'xi-api', 'retell', 'cartesia', 'openai', 'anthrop
           'gohighlevel', 'highlevel', 'sample', 'lakeview']
 AUDIO_EXT = ('.mp3', '.wav', '.ogg', '.m4a', '.webm')
 # Folders that must stay 0/0. Older folders (audio/samples, audio/v2 ...) are reported with --all.
-GATED = ['audio/calls', 'ai100x/audio/calls', 'preview-audio-theme', 'preview-ava-awakens/audio']
+GATED = ['audio/calls', 'ai100x/audio/calls', 'preview-audio-theme', 'preview-ava-awakens/audio', 'assets/audio/masters', 'ai100x/assets/audio/masters', 'ai100x/audio/voice-lab']
 ALL = ['audio', 'assets/audio', 'public/audio', 'ai100x/audio', 'preview-audio-theme']
 
 def files(dirs):

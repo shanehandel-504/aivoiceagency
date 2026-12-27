@@ -10,8 +10,13 @@
  *      The microphone comes first. Only after Allow does the page ask for a call (Dec 23 2026).
  *   3. The agent's audio is routed into the page-owned element. A short chime plays when the line is live.
  *      If no voice is heard 5 seconds after connect, a rescue bar shows: Tap Here to Unmute, or call live.
+ * Dec 26 2026 (clean starts and stops):
+ *   4. One press is one try. A cancel during the mic prompt, during the call request or on a double tap leaves no open
+ *      mic and no call: the mic check is let go, the request is called off, and a late answer from an old try is dropped.
+ *   5. The button says up front that it is an AI phone agent on a line that may be recorded. A soft half-ring plays in
+ *      the tap while the line connects. A Mute switch shows while the call is live.
  * Events: the button fires a bubbling 'pwc' CustomEvent, detail.type = connecting | live | talk | quiet | update | ended |
- *         micoff | fail | noaudio | unmuted.
+ *         micoff | fail | noaudio | unmuted | mute.
  * No names, numbers or keys live in this file or come back from the server.
  */
 (function () {
@@ -26,6 +31,7 @@
   var T = window.__pwc = { state: 'idle', events: [], errors: [], last: null, mic: null, out: { routed: false, peak: 0, playing: false, ctx: '' } };
   var sdk = null, client = null, act = null, run = 0, tick = 0, cut = 0, t0 = 0, hearT = 0, routeT = 0;
   var AC = null, OUT = null, AN = null, anSrc = null, anStream = null, peakT = 0;
+  var probe = null, net = null, pressAt = 0, TAP_MS = 600, TOLD = 'AI phone agent. May be recorded.';
 
   function log(e) { T.events.push({ e: e, t: Date.now() }); if (T.events.length > 80) T.events.shift(); }
   function emit(b, type, data) { try { b.dispatchEvent(new CustomEvent('pwc', { bubbles: true, detail: { type: type, data: data || null } })); } catch (e) {} }
@@ -61,6 +67,21 @@
     try { var o = outEl(); o.muted = false; o.srcObject = null; o.src = SILENT; quiet(o.play()); } catch (e) { err(e); }
     T.out.ctx = AC ? AC.state : 'none';
   }
+  /* a soft phone half-ring, made here in the tap: two tones for four tenths of a second, about -16 LUFS. No file, no call. */
+  function halfRing() {
+    try {
+      if (!AC) return;
+      var now = AC.currentTime + 0.01, g = AC.createGain();
+      g.connect(AC.destination);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.158, now + 0.03);
+      g.gain.setValueAtTime(0.158, now + 0.34);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+      [440, 480].forEach(function (f) { var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(now); o.stop(now + 0.42); });
+    } catch (e) { err(e); }
+  }
+  /* the mic check from the Allow prompt is let go the moment it is not needed */
+  function letGo() { if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} probe = null; } }
   function chime() {
     try {
       if (!AC) return;
@@ -148,7 +169,8 @@
     s.textContent = '.pwc-rescue{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0;padding:12px;background:#090A0D;border:1px solid #3A3F4B;color:#FFFFFF}' +
       '.pwc-rescue[hidden]{display:none}.pwc-rescue button,.pwc-rescue a{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;border-radius:0}' +
       '.pwc-rescue button{background:#FFFFFF;color:#0A0A0F;border:2px solid #FFFFFF}.pwc-rescue a{background:transparent;color:#FFFFFF;border:2px solid #FFFFFF}' +
-      '.pwc-rescue button:focus-visible,.pwc-rescue a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}';
+      '.pwc-rescue button:focus-visible,.pwc-rescue a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}' +
+      '.pwc-mute{display:flex;align-items:center;gap:10px;min-height:48px;margin:8px 0 0;font:600 16px/1.3 inherit;cursor:pointer}.pwc-mute[hidden]{display:none}.pwc-mute input{width:28px;height:28px;margin:0;flex:0 0 auto}';
     document.head.appendChild(s);
   }
   function rescueOf(b, make) {
@@ -208,11 +230,14 @@
   function reset(b, msg) {
     run++;
     clearInterval(tick); clearTimeout(cut); tick = cut = 0;
+    letGo();
+    if (net) { try { net.abort(); } catch (e) {} net = null; }
     var c = client; client = null;
     if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
     stopAudio();
     if (b) {
       var r = rescueOf(b, false); if (r) r.hidden = true;
+      var m = muteOf(b, false); if (m) { m.hidden = true; m.querySelector('input').checked = false; }
       b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-live'); label(b, idleLabel(b)); if (msg != null) say(b, msg);
     }
     act = null; T.state = 'idle';
@@ -225,6 +250,7 @@
     t0 = Date.now();
     label(b, 'End Call · 0:00');
     say(b, 'You are live. Talk like you would on the phone.');
+    muteOf(b, true).hidden = false;
     chime();
     route();
     var n = 0; clearInterval(routeT);
@@ -234,55 +260,75 @@
     cut = setTimeout(function () { reset(b, 'Call ended at the 5-minute mark. Tap to talk again.'); }, CAP_MS);
   }
 
+  /* the Mute switch: a real switch input, so an iPhone gives its own small tap you can feel */
+  function muteOf(b, make) {
+    var w = b.closest('[data-pwc-wrap]') || b.parentNode, m = w.querySelector('.pwc-mute');
+    if (m || !make) return m;
+    css();
+    m = document.createElement('label'); m.className = 'pwc-mute'; m.hidden = true;
+    var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.setAttribute('data-event', 'webcall_mute');
+    var t = document.createElement('span'); t.textContent = 'Mute my mic';
+    m.appendChild(i); m.appendChild(t);
+    var anchor = statusOf(b) || b; anchor.parentNode.insertBefore(m, anchor.nextSibling);
+    i.addEventListener('change', function () {
+      if (T.state !== 'live' || !client) { i.checked = false; return; }
+      try { if (i.checked) client.mute(); else client.unmute(); } catch (e) { err(e); }
+      T.muted = i.checked; log(i.checked ? 'mute' : 'unmute'); emit(b, 'mute', { on: i.checked });
+      say(b, i.checked ? 'Your mic is muted.' : 'You are live. Talk like you would on the phone.');
+    });
+    return m;
+  }
+
   async function start(b) {
-    var mine = ++run;
-    act = b; T.state = 'connecting'; log('press');
-    T.out.peak = 0;
+    var mine = ++run, c = null;
+    act = b; T.state = 'connecting'; log('press'); pressAt = Date.now();
+    T.out.peak = 0; T.muted = false;
     b.setAttribute('aria-busy', 'true');
     label(b, 'Connecting…');
     say(b, 'Allow your microphone when your browser asks.');
     emit(b, 'connecting');
     var lib = loadSdk(); quiet(lib);
-    var micP = navigator.mediaDevices.getUserMedia(MIC);
-    quiet(micP);
-    var probe = null;
+    var got = null;
+    /* 1. the microphone, and nothing else, until the visitor taps Allow */
     try {
-      probe = await micP;
-      if (mine !== run) { probe.getTracks().forEach(function (t) { t.stop(); }); probe = null; return; }
+      got = await navigator.mediaDevices.getUserMedia(MIC);
+      if (mine !== run) { got.getTracks().forEach(function (t) { t.stop(); }); return; }   /* a late Allow after a cancel: nothing stays open */
+      probe = got;
       var tr = probe.getAudioTracks()[0];
       T.mic = tr && tr.getSettings ? (function (s) { return { echoCancellation: s.echoCancellation, noiseSuppression: s.noiseSuppression, autoGainControl: s.autoGainControl }; })(tr.getSettings()) : null;
     } catch (e) { err(e); if (mine === run) { reset(b, 'Your microphone is off for this site. Turn it on, or tap the phone number to call instead.'); emit(b, 'micoff'); } return; }
     try {
-      if (mine !== run) return;
       say(b, 'Connecting you now…');
-      // Dec 23 2026: the call is asked for only now, after the visitor allows the mic. A mic that is off spends nothing.
+      // 2. Dec 23 2026: the call is asked for only now, after the visitor allows the mic. A mic that is off spends nothing.
+      //    Dec 26 2026: a cancel calls the request off.
+      var ctl = net = typeof AbortController === 'function' ? new AbortController() : null;
       var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: slugOf(b), brand: brandOf(b) }) }), 15000);
+        body: JSON.stringify({ slug: slugOf(b), brand: brandOf(b) }), signal: ctl ? ctl.signal : undefined }), 15000);
       var j = await r.json().catch(function () { return {}; });
-      T.last = { status: r.status, ok: !!j.ok, call_id: j.call_id || '', vars_check: j.vars_check || null, transport: j.transport || 'livekit' };
       if (mine !== run) return;
+      net = null;
+      T.last = { status: r.status, ok: !!j.ok, call_id: j.call_id || '', vars_check: j.vars_check || null, transport: j.transport || 'livekit' };
       if (!r.ok || !j.access_token) throw new Error(r.status === 429 ? 'limit' : 'start ' + r.status);
       var mod = await within(lib, 15000);
       if (mine !== run) return;
-      probe.getTracks().forEach(function (t) { t.stop(); }); probe = null;
-      client = new mod.RetellWebClient();
-      client.on('call_started', function () { log('call_started'); if (mine === run) live(b); });
-      client.on('call_ready', function () { log('call_ready'); if (mine === run) route(); });
-      client.on('call_ended', function () { log('call_ended'); if (mine === run) reset(b, 'Call ended. Tap to talk again.'); });
-      client.on('agent_start_talking', function () { log('agent_talking'); if (mine === run) route(); emit(b, 'talk'); });
-      client.on('agent_stop_talking', function () { emit(b, 'quiet'); });
-      client.on('update', function (u) { var t = u && u.transcript; if (t && t.length) { var x = t[t.length - 1]; emit(b, 'update', { role: x.role, content: String(x.content || '').slice(-400) }); } });
-      client.on('error', function (e) { err(e); if (mine !== run) return; reset(b, 'The line dropped. Tap to try again, or tap the phone number.'); });
-      await client.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
-      if (mine !== run) return;
-      try { var room = client.transport && client.transport.room; if (room && room.on) room.on('trackSubscribed', function () { if (mine === run) route(); }); } catch (e) {}
+      letGo();                                                      /* the call opens the mic itself */
+      c = client = new mod.RetellWebClient();
+      c.on('call_started', function () { if (mine !== run) return; log('call_started'); live(b); });
+      c.on('call_ready', function () { if (mine !== run) return; log('call_ready'); route(); });
+      c.on('call_ended', function () { if (mine !== run) return; log('call_ended'); reset(b, 'Call ended. Tap to talk again.'); });
+      c.on('agent_start_talking', function () { if (mine !== run) return; log('agent_talking'); route(); emit(b, 'talk'); });
+      c.on('agent_stop_talking', function () { if (mine === run) emit(b, 'quiet'); });
+      c.on('update', function (u) { if (mine !== run) return; var t = u && u.transcript; if (t && t.length) { var x = t[t.length - 1]; emit(b, 'update', { role: x.role, content: String(x.content || '').slice(-400) }); } });
+      c.on('error', function (e) { err(e); if (mine !== run) return; reset(b, 'The line dropped. Tap to try again, or tap the phone number.'); });
+      await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
+      if (mine !== run) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} return; }   /* an old try that connected late is hung up */
+      try { if (c.startAudioPlayback) quiet(c.startAudioPlayback()); } catch (e) {}
+      try { var room = c.transport && c.transport.room; if (room && room.on) room.on('trackSubscribed', function () { if (mine === run) route(); }); } catch (e) {}
       live(b);
     } catch (e) {
+      if (mine !== run) return;                                     /* a cancel: reset already cleaned up */
       err(e);
-      if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} }
-      if (mine === run) { reset(b, String(e && e.message) === 'limit' ? 'Lots of calls right now. Tap the phone number to talk.' : 'Could not connect. Tap to try again, or tap the phone number.'); emit(b, 'fail'); }
-    } finally {
-      if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} probe = null; }
+      reset(b, String(e && e.message) === 'limit' ? 'Lots of calls right now. Tap the phone number to talk.' : 'Could not connect. Tap to try again, or tap the phone number.'); emit(b, 'fail');
     }
   }
 
@@ -291,9 +337,12 @@
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { b.hidden = true; return; }
     label(b, idleLabel(b));
     b.setAttribute('aria-pressed', 'false');
+    if (!((statusOf(b) || {}).textContent || '').trim()) say(b, TOLD);   /* said up front, before any tap */
     b.addEventListener('click', function () {
-      if (T.state === 'idle') { unlock(); start(b); return; }
-      if (act === b) reset(b, 'Call ended. Tap to talk again.');
+      if (T.state === 'idle') { unlock(); halfRing(); start(b); return; }
+      if (act !== b) return;
+      if (T.state === 'connecting' && Date.now() - pressAt < TAP_MS) return;   /* a double tap is one press, not a cancel */
+      reset(b, T.state === 'live' ? 'Call ended. Tap to talk again.' : TOLD);
     });
   }
   function boot() {
