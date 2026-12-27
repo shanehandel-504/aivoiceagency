@@ -8,7 +8,8 @@
    reduced motion is still, text contrast is 7:1 or better, and there are 0 console errors and 0 sideways scroll.
    Where WebKit is not installed (a cloud runner) the phone screens run in Chromium with phone emulation and every line says
    "chromium-emulated", so nobody reads it as WebKit proof. Run it on the Left PC for the true WebKit pass.
-   It never taps Talk Live or Talk instead, so no call is placed. Every request to another host is answered here, empty.
+   The voice stage job taps Talk Live and Talk instead against local stand-ins only (a test-tone mic, a made-up pass from this script
+   and a stand-in call library), so no call is placed and no real microphone is opened. Every request to another host is answered here, empty.
 
    node tools/ava-home-sweep.mjs [--aic ../aichauffeur] [--only wk390,ch1440] [--sites ava,ai100x,aic] [--out dir] [--sheets] */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
@@ -17,14 +18,50 @@ const pw = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const AIC = path.resolve(arg('--aic', path.join(ROOT, '../aichauffeur'))), OUT = path.resolve(arg('--out', path.join(ROOT, 'out/ava-home')));
-const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets');
+const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets'), NOVOICE = process.argv.includes('--no-voice');
 const SITES_ALL = [{ id: 'ava', name: 'Voice Agency', base: ROOT, back: '', host: 'https://aivoiceagency.ai' }, { id: 'ai100x', name: '100X', base: path.join(ROOT, 'ai100x'), back: ROOT, host: 'https://ai100x.ai' }, { id: 'aic', name: 'Chauffeur', base: AIC, back: '', host: 'https://aichauffeur.ai' }];
 const SITES = SITES_ALL.filter(s => (!PICK.length || PICK.includes(s.id)) && fs.existsSync(path.join(s.base, 'index.html')));
-const SCREENS = [{ id: 'wk360', engine: 'webkit', w: 360, h: 800, phone: true }, { id: 'wk390', engine: 'webkit', w: 390, h: 844, phone: true }, { id: 'ch1440', engine: 'chromium', w: 1440, h: 900, phone: false }]
+const SCREENS = [{ id: 'wk360', engine: 'webkit', w: 360, h: 800, phone: true }, { id: 'wk390', engine: 'webkit', w: 390, h: 844, phone: true }, { id: 'wk430', engine: 'webkit', w: 430, h: 932, phone: true }, { id: 'ch1440', engine: 'chromium', w: 1440, h: 900, phone: false }]
   .filter(s => !ONLY.length || ONLY.includes(s.id));
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ico': 'image/x-icon', '.vcf': 'text/vcard' };
-const hits = { call: 0 };
+const hits = { call: 0, pass: false, token: 0 };
+/* the stand-in for the call library, used only by the voice stage job: it opens the (test tone) mic the way the real one does and
+   says the call started. No network, no call. */
+const SDK_STUB = `export class LocalTestWebClient {
+  constructor() { this.h = {}; this.stream = null; window.__sdk = this; window.__sdkNew = (window.__sdkNew || 0) + 1; }
+  on(n, f) { (this.h[n] = this.h[n] || []).push(f); }
+  emit(n, a) { (this.h[n] || []).slice().forEach(function (f) { f(a); }); }
+  removeAllListeners() { this.h = {}; }
+  async startCall() {
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    this.transport = { room: { on() {}, remoteParticipants: new Map(), localParticipant: { audioTrackPublications: new Map([['mic', { track: { mediaStreamTrack: this.stream.getAudioTracks()[0] } }]]) } } };
+    this.emit('call_started');
+  }
+  mute() { window.__sdkMute = (window.__sdkMute || 0) + 1; }
+  unmute() { window.__sdkUnmute = (window.__sdkUnmute || 0) + 1; }
+  startAudioPlayback() { return Promise.resolve(); }
+  stopCall() { window.__sdkStop = (window.__sdkStop || 0) + 1; if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); }
+}`;
+/* the voice stage job's microphone: a quiet test tone made in the page, never a real mic. It also counts any recording wired into the sound engine. */
+const MIC = () => {
+  window.__gum = 0; window.__micOpen = 0; window.__micStop = 0; window.__mes = 0; window.__clones = [];
+  const AC0 = window.AudioContext || window.webkitAudioContext;
+  if (AC0 && AC0.prototype.createMediaElementSource) { const o = AC0.prototype.createMediaElementSource; AC0.prototype.createMediaElementSource = function () { window.__mes++; return o.apply(this, arguments); }; }
+  const md = navigator.mediaDevices || (Object.defineProperty(navigator, 'mediaDevices', { value: {}, configurable: true }), navigator.mediaDevices);
+  md.getUserMedia = function () {
+    window.__gum++;
+    try {
+      const c = window.__micCtx || (window.__micCtx = new AC0()), o = c.createOscillator(), g = c.createGain(), out = c.createMediaStreamDestination();
+      g.gain.value = .6; o.connect(g); g.connect(out); o.start(); window.__micGain = g;
+      out.stream.getTracks().forEach(function (t) {
+        const stop = t.stop.bind(t), clone = t.clone.bind(t); t.stop = function () { window.__micStop++; try { o.stop(); } catch (e) {} stop(); };
+        t.clone = function () { const k = clone(); window.__clones.push(k); return k; };
+      });
+      window.__micOpen++; return Promise.resolve(out.stream);
+    } catch (e) { return Promise.reject(e); }
+  };
+};
 const OURS = /^https:\/\/(www\.)?(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)(?=\/|$)/;
 let LOCAL = '';
 function serve(site) {
@@ -32,6 +69,9 @@ function serve(site) {
     const srv = http.createServer((q, s) => {
       const u = decodeURIComponent(q.url.split('?')[0]);
       if (u.startsWith('/_vercel/')) { s.setHeader('Content-Type', 'text/javascript'); return s.end(''); }
+      if (u.startsWith('/api/create-web-call') && hits.pass) {   /* voice stage job only: a made-up pass after a short wait, so Connecting can be seen. No call exists. */
+        hits.token++; q.resume(); s.setHeader('Content-Type', 'application/json'); return setTimeout(() => s.end('{"ok":true,"access_token":"local-test-pass","call_id":"local-test-call"}'), 700);
+      }
       if (u.startsWith('/api/create-web-call')) { hits.call++; s.statusCode = 503; return s.end('{}'); }
       if (u.startsWith('/api/')) { s.setHeader('Content-Type', 'application/json'); return s.end('{"ok":true,"live":false}'); }
       const tries = r => [u, u + '.html', path.join(u, 'index.html')].map(x => path.join(r, x)).find(f => fs.existsSync(f) && fs.statSync(f).isFile());
@@ -48,7 +88,7 @@ const INIT = () => {
   try { const md = navigator.mediaDevices; if (md && md.getUserMedia) { const g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { window.__gum++; return g(c); }; } } catch (e) {}
   window.__ans = []; document.addEventListener('askband:answered', e => window.__ans.push(e.detail || {}));
 };
-async function open(screen, origin, more) {
+async function open(screen, origin, more, voice) {
   const br = screen.real ? screen.br : screen.chromium;
   const ctx = await br.newContext(Object.assign({ viewport: { width: screen.w, height: screen.h }, deviceScaleFactor: 1 },
     screen.phone ? Object.assign({ hasTouch: true, userAgent: IPHONE }, screen.real && screen.engine === 'webkit' ? {} : { isMobile: true }) : {}, more || {}));
@@ -64,7 +104,8 @@ async function open(screen, origin, more) {
       await r.fulfill({ response: res, headers: Object.assign({}, res.headers(), { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }) });
     } catch (e) { try { await r.abort(); } catch (x) {} }
   });
-  await page.addInitScript(INIT);
+  if (voice) await page.route('**/assets/js/vendor/voice-web-*.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: SDK_STUB }));
+  await page.addInitScript(voice ? MIC : INIT);
   await page.goto(origin + '/', { waitUntil: 'load' }); await page.waitForTimeout(900);
   return { ctx, page, errs };
 }
@@ -144,6 +185,74 @@ async function run(site, screen, origin) {
   await r.ctx.close();
   return shots;
 }
+/* ---- the voice stage: one call a page, and Chirp's chat is its stage whoever started it. No call is placed: the mic is a test tone,
+   the call service is this script and the call library is a stand-in. ---- */
+async function voiceStage(site, screen, origin) {
+  const tag = `${site.id} ${screen.id}`, sleep = ms => new Promise(r => setTimeout(r, ms));
+  hits.pass = true; const tok0 = hits.token;
+  const { ctx, page, errs } = await open(screen, origin, null, true);
+  const snap = () => page.evaluate(() => { const P = window.__pwc, k = window.__aaHome, ch = document.querySelector('.aa-chat'), st = ch.querySelector('.aa-stage'), vis = e => !!e && !e.hidden && e.getBoundingClientRect().height > 0;
+    const hero = document.querySelector('[data-event=talk_live_hero]'), hrow = hero.closest('[data-tt]').querySelector('.tt-live'), big = ch.querySelector('.aa-head').firstElementChild.getBoundingClientRect();
+    return { pwc: P.state, open: k.isOpen(), state: k.state(), chip: k.chip()[1], stage: vis(st), end: vis(st.querySelector('.is-end')), mute: vis(st.querySelector('.aa-st-m')), type: vis(st.querySelector('.aa-st-b:not(.is-end)')),
+      h: [].map.call(st.querySelectorAll('.aa-st-b,.aa-st-m'), e => Math.round(e.getBoundingClientRect().height)).filter(Boolean), clients: window.__sdkNew || 0, stops: window.__sdkStop || 0, gum: window.__gum, micOpen: window.__micOpen, micStop: window.__micStop,
+      clones: window.__clones.length, clonesLive: window.__clones.filter(c => c.readyState === 'live').length, muted: !!P.muted, sdkMute: window.__sdkMute || 0, sdkUnmute: window.__sdkUnmute || 0, mes: window.__mes, heroRow: vis(hrow), mine: P.owner() === ch.querySelector('.aa-foot'),
+      big: Math.round(big.width), lv: P.lv ? [+P.lv.mic.toFixed(2), +P.lv.out.toFixed(2)] : [], note: (ch.querySelector('.aa-note') || {}).textContent || '', heroSay: (hero.closest('[data-tt]').querySelector('[data-pwc-status]') || {}).textContent || '', focus: document.activeElement === ch.querySelector('.aa-ask input') }; });
+  const chips = async ms => { const seen = new Set(); for (let t = 0; t < ms; t += 70) { seen.add(await page.evaluate(() => window.__aaHome.chip()[1])); await sleep(70); } return [...seen]; };
+  await goTo(page, 'aa-hero', 900);
+  let v = await snap();
+  check(tag, 'voice stage · before any tap: 0 microphone asks, 0 call requests, no call library loaded', v.gum === 0 && hits.token === tok0 && v.clients === 0 && v.pwc === 'idle' && !v.stage, v);
+  /* 1 · the hero's own Talk button starts the talk: Chirp grows into the chat and shows it */
+  await page.evaluate(() => document.querySelector('[data-event=talk_live_hero]').click());
+  const seen = await chips(2400); v = await snap();
+  check(tag, 'voice stage · a talk started by the hero button opens the chat with the big Chirp as its stage', v.open && v.pwc === 'live' && v.stage && !v.mine && v.big >= 88, v);
+  check(tag, 'voice stage · Connecting is said in words, then Listening', seen.some(x => /^Connecting/.test(x)) && seen.includes('Listening'), seen);
+  check(tag, 'voice stage · End, Mute and Type instead are on the stage, each a 48px target', v.end && v.mute && v.type && v.h.length === 3 && v.h.every(x => x >= 48), v.h);
+  check(tag, 'voice stage · one call: one call library client and one pass asked for', v.clients === 1 && hits.token === tok0 + 1, [v.clients, hits.token - tok0]);
+  /* 2 · a second talk button is tapped while that talk is on: nothing new starts */
+  const g0 = v.gum; await page.evaluate(() => document.querySelector('.aa-chat .aa-voice').click()); await sleep(900); v = await snap();
+  check(tag, 'voice stage · Talk instead tapped while the hero talk is on: 0 new microphone asks, 0 new call requests, 0 new clients', v.gum === g0 && v.clients === 1 && hits.token === tok0 + 1 && v.pwc === 'live', [v.gum - g0, v.clients, hits.token - tok0, v.note]);
+  /* 3 · the states follow what is real */
+  await page.evaluate(() => { window.__sdk.emit('agent_start_talking'); }); await sleep(500); v = await snap();
+  check(tag, 'voice stage · Speaking while the agent talks', v.state === 'speaking' && v.chip === 'Speaking', [v.state, v.chip]);
+  await page.evaluate(() => { window.__sdk.emit('agent_stop_talking'); }); await sleep(500); v = await snap();
+  check(tag, 'voice stage · Listening while the visitor talks, read from the copied mic track', v.state === 'listening' && v.chip === 'Listening' && v.lv[0] > .08, [v.state, v.chip, v.lv]);
+  await page.evaluate(() => { window.__micGain.gain.value = 0; }); await sleep(1500); v = await snap();
+  check(tag, 'voice stage · Thinking once the visitor has stopped and the answer has not started', v.chip === 'Thinking', [v.chip, v.lv]);
+  await page.evaluate(() => { window.__micGain.gain.value = .6; }); await sleep(500);
+  /* 4 · Mute on the stage is the real mute of that one call */
+  await page.evaluate(() => document.querySelector('.aa-stage .aa-st-m input').click()); await sleep(450); v = await snap();
+  const m1 = v; await page.evaluate(() => document.querySelector('.aa-stage .aa-st-m input').click()); await sleep(450); v = await snap();
+  check(tag, 'voice stage · Mute on the stage mutes the call and says so, and unmutes again', m1.muted && m1.sdkMute === 1 && m1.chip === 'Mic muted' && !v.muted && v.sdkUnmute === 1, [m1.muted, m1.sdkMute, m1.chip, v.muted, v.sdkUnmute]);
+  /* 5 · closing the chat does not hang up another button's talk: that button keeps its End and Mute */
+  await page.keyboard.press('Escape'); await sleep(500); v = await snap();
+  check(tag, 'voice stage · closing the chat leaves the hero talk on, with its own End Call row', !v.open && v.pwc === 'live' && v.heroRow, v);
+  const over = await page.evaluate(() => { const hit = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    return [].map.call(document.querySelectorAll('[data-aa-go]'), g => { const w = g.querySelector('.aa-pill-a'), p = g.closest('.aa-dock,.aa-spot') || g.parentNode; if (!w || !w.getBoundingClientRect().width) return 0;
+      const r = document.createRange(); r.selectNodeContents(w); const t = r.getBoundingClientRect(); let worst = 0;
+      p.querySelectorAll('canvas.chirp-cv, .chirp-svg, [data-aa-perch] > *').forEach(c => { const b = c.getBoundingClientRect(); if (b.width) worst = Math.max(worst, Math.round(hit(t, b))); }); return worst; }); });
+  check(tag, "voice stage · Chirp covers 0 px of the words Let's Chat", over.length > 0 && over.every(x => x === 0), over);
+  await page.evaluate(() => document.querySelector('#aa-hero .aa-go').click()); await sleep(900); v = await snap();
+  check(tag, 'voice stage · opening the chat again shows the same talk, with no new call', v.open && v.stage && v.end && v.clients === 1 && hits.token === tok0 + 1, v);
+  /* 6 · Type instead ends the talk, lets every mic track go and lands in the typing box */
+  await page.evaluate(() => document.querySelector('.aa-stage .aa-st-b:not(.is-end)').click()); await sleep(700); v = await snap();
+  check(tag, 'voice stage · Type instead ends the talk: the call stand-in stopped, every mic track and every copy stopped', v.pwc === 'idle' && v.stops === 1 && v.micOpen >= 1 && v.micStop === v.micOpen && v.clones >= 1 && v.clonesLive === 0 && !v.stage, v);
+  check(tag, 'voice stage · Type instead lands in the typing box with the chat still open', v.open && v.focus, [v.open, v.focus]);
+  /* 7 · the other way round: the chat starts the talk, then the hero button is tapped */
+  await sleep(700); await page.evaluate(() => document.querySelector('.aa-chat .aa-voice').click()); await chips(2400); v = await snap();
+  check(tag, 'voice stage · a talk started in the chat: its own End Call and Mute row, plus Type instead on the stage', v.pwc === 'live' && v.mine && v.stage && v.type && !v.end && !v.mute && v.clients === 2 && hits.token === tok0 + 2, v);
+  const g1 = v.gum; await page.evaluate(() => document.querySelector('[data-event=talk_live_hero]').click()); await sleep(900); v = await snap();
+  check(tag, 'voice stage · the hero button tapped while the chat talk is on: 0 new microphone asks, 0 new call requests, and it says a call is on', v.gum === g1 && v.clients === 2 && hits.token === tok0 + 2 && v.pwc === 'live' && /already on a call/.test(v.heroSay), [v.gum - g1, v.clients, hits.token - tok0, v.heroSay]);
+  await page.evaluate(() => document.querySelector('.aa-stage .aa-st-b:not(.is-end)').click()); await sleep(700); v = await snap();
+  check(tag, 'voice stage · at the end: no call, every mic track and every copy stopped, 0 recordings wired into the sound engine', v.pwc === 'idle' && v.stops === 2 && v.micStop === v.micOpen && v.clonesLive === 0 && v.mes === 0, v);
+  check(tag, 'voice stage · 0 console errors', errs.length === 0, errs.slice(0, 3));
+  hits.pass = false; await ctx.close();
+}
+/* every footer link is in the first HTML, also the ones inside a closed drawer: read from the file, with no browser and no script */
+function footerLinks(site) {
+  const h = fs.readFileSync(path.join(site.base, 'index.html'), 'utf8'), a = h.indexOf('<footer'), b = h.indexOf('</footer>'), foot = a > -1 && b > a ? h.slice(a, b) : '';
+  const all = (foot.match(/<a\s[^>]*href="[^"#][^"]*"/g) || []).length, drawers = foot.match(/<details[\s\S]*?<\/details>/g) || [], inside = drawers.reduce((n, x) => n + (x.match(/<a\s[^>]*href="[^"#][^"]*"/g) || []).length, 0);
+  check(`${site.id} html`, 'footer · every link is a real <a href> in the first HTML, also inside the closed drawers', all > 0 && drawers.every(x => !/<details[^>]*\sopen/.test(x) && /<summary/.test(x)), { links: all, drawers: drawers.length, links_in_closed_drawers: inside });
+}
 async function sheet(screen, tiles, name) {
   const cols = 4, tw = screen.phone ? 300 : 460, th = Math.round(tw * screen.h / screen.w);
   const html = `<body style="margin:0;background:#0A0A0F;font:600 15px system-ui;color:#fff;padding:14px"><h1 style="font-size:22px;margin:0 0 4px">AVA homepage stage · five spots · ${screen.w}x${screen.h}</h1><p style="margin:0 0 12px;color:#B4BAC6">${screen.label} · staged branches, not live</p><div style="display:grid;grid-template-columns:repeat(${cols},${tw}px);gap:12px">${tiles.map(t => `<figure style="margin:0"><figcaption style="background:#000;padding:8px 10px">${t.t}</figcaption><img src="data:image/png;base64,${t.b.toString('base64')}" style="display:block;width:${tw}px;height:${th}px;object-fit:cover;object-position:top"></figure>`).join('')}</div></body>`;
@@ -158,10 +267,11 @@ for (const s of SCREENS) {
 }
 for (const screen of SCREENS) {
   const tiles = [];
-  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); srv.close(); }
+  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); if (!NOVOICE) await voiceStage(site, screen, site.host); srv.close(); }
   const mine = rows.filter(r => r.tag.endsWith(' ' + screen.id)); console.log(`${screen.id} (${screen.label}): ${mine.length} checks, ${mine.filter(r => !r.ok).length} failed`);
-  if (SHEETS && tiles.length) await sheet(screen, tiles, `AVA-HOME-STAGE-CONTACT-SHEET-${screen.phone ? '390-MOBILE' : '1440-DESKTOP'}.png`);
+  if (SHEETS && tiles.length) await sheet(screen, tiles, `AVA-HOME-STAGE-CONTACT-SHEET-${screen.phone ? (screen.w === 390 ? '390' : screen.w) + '-MOBILE' : '1440-DESKTOP'}.png`);
 }
+SITES.forEach(footerLinks);
 for (const k in engines) if (engines[k]) await engines[k].close();
 const failed = rows.filter(r => !r.ok);
 fs.writeFileSync(path.join(OUT, 'ava-home-sweep.json'), JSON.stringify({ when: new Date().toISOString(), sites: SITES.map(s => s.id), screens: SCREENS.map(s => ({ id: s.id, engine: s.label, w: s.w, h: s.h })), checks: rows.length, failed: failed.length, calls_placed: 0, rows }, null, 1));

@@ -10,12 +10,16 @@
       a recording does not start: the player shows "Finish talking to play this recording".
    4. The sound list: assets/audio/audio-widget-manifest.json. A slot plays its studio master when the list names one, and a
       recording we already have until then. tel: links never come through here: a phone call is not a browser talk.
+   5. Studio masters move Chirp without Web Audio. The sound list holds a level track for each master (one number every 50 ms,
+      measured from the studio file). While a master plays, that track drives AVAPuff.voice(). When the clip says "Let's Chat",
+      Chirp points once and the button gets one ring. Pause, seek, end or error set the level back to 0. No recording is ever
+      wired into an AudioContext here: that froze iPhone Safari before.
    No keys, no numbers and no call requests live in this file. */
 (function () {
   'use strict';
   if (window.avaSession) return;
   var d = document, mode = 'idle', owner = null, man = null;
-  var MAN = '/assets/audio/audio-widget-manifest.json?v=lw1';
+  var MAN = '/assets/audio/audio-widget-manifest.json?v=lw2';
   var BUSY_LINE = 'Finish talking to play this recording';
 
   function count(n) {
@@ -107,8 +111,9 @@
         var ms = s.master && OWN.test(String(s.master.src || '')) && Number(s.master.len) > 0 ? s.master : null, x = ms || s.interim;
         if (!x || !OWN.test(String(x.src || ''))) return null;
         var start = ms ? 0 : Math.max(0, Number(x.start) || 0), end = ms ? 0 : Math.max(0, Number(x.end) || 0);
-        return { key: key, title: String((ms ? '' : x.title) || s.title || ''), tag: ms ? '' : String(x.tag || ''), src: String(x.src), len: ms ? Number(ms.len) : (end ? end - start : Number(x.len) || 0),
-          start: start, end: end, cues: Array.isArray(s.cues) ? s.cues : [], practice: null, words: String((ms ? ms.words : x.words) || s.words || ''), master: !!ms };
+        return { key: key, title: String((ms ? ms.title : x.title) || s.title || ''), tag: String((ms ? ms.tag : x.tag) || ''), src: String(x.src), len: ms ? Number(ms.len) : (end ? end - start : Number(x.len) || 0),
+          start: start, end: end, cues: Array.isArray(s.cues) ? s.cues : [], practice: null, words: String((ms ? ms.words : x.words) || s.words || ''), master: !!ms,
+          caps: ms && Array.isArray(ms.caps) ? ms.caps : [] };
       });
     },
     /* the page's recorded call players a studio master can replace, and this brand's public text line (null until Shane names one) */
@@ -134,4 +139,54 @@
   /* only our own recordings: /audio/calls/<name> or /assets/audio/masters/<name>, no dots, no other site */
   var OWN = /^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9][a-z0-9-]{1,80}$/;
   S.OWN = OWN;
+
+  /* ---------- 5. the level bridge: a playing studio master moves Chirp ---------- */
+  var MASTER = /\/assets\/audio\/masters\/([a-z0-9][a-z0-9-]{1,80})\.(m4a|mp3)(?:\?|$)/, live = null, tick = 0;
+  var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 50); }, caf = window.cancelAnimationFrame || clearTimeout;
+  function level(v) {
+    S.level = window.__avaClipLv = v;
+    try { if (window.AVAPuff && window.AVAPuff.voice) window.AVAPuff.voice(v); } catch (e) {}
+  }
+  function hush(a) {
+    if (a && (!live || live.a !== a)) return;
+    caf(tick); tick = 0; live = null; level(0);
+  }
+  function step() {
+    tick = 0; if (!live) return;
+    var a = live.a; if (a.paused || a.ended || a.seeking) { hush(); return; }
+    var ms = a.currentTime * 1000 - live.off, i = Math.floor(ms / 50), e = live.e, k;
+    level(i >= 0 && i < e.length ? e[i] / 100 : 0);
+    for (k = 0; k < live.c.length; k++) {
+      if (ms < live.c[k]) live.hit[k] = 0;                                   /* played again from before the cue */
+      else if (!live.hit[k] && ms < live.c[k] + 900) {
+        live.hit[k] = 1; count('lets_chat_cue');
+        try { if (window.AVAPuff && window.AVAPuff.mood) window.AVAPuff.mood('big', 900); } catch (x) {}   /* Chirp points at the button, once */
+        tell('cue', { name: live.name, at: live.c[k] });
+      }
+    }
+    tick = raf(step);
+  }
+  function wake(a) {
+    var m = MASTER.exec(String(a.currentSrc || '')); if (!m) return;
+    pauseClips(a);                                                           /* one player at a time, whoever started it */
+    S.manifest().then(function (list) {
+      var t = list && list.levels && list.levels[m[1]];
+      if (!t || !Array.isArray(t.e) || a.paused || a.ended) return;
+      caf(tick); live = { a: a, name: m[1], e: t.e, c: Array.isArray(t.c) ? t.c : [], hit: [], off: m[2] === 'mp3' ? 23 : 0 };
+      (live.c || []).forEach(function (c, k) { live.hit[k] = a.currentTime * 1000 - live.off > c + 900 ? 1 : 0; });
+      tick = raf(step);
+    });
+  }
+  function isClip(n) { return n && n.tagName === 'AUDIO' && !n.srcObject && !n.hasAttribute('data-pwc-out'); }
+  /* a plain player on the page (the words block has some) keeps the same two rules: never over a live talk, one at a time */
+  d.addEventListener('play', function (e) {
+    var a = e.target; if (!isClip(a)) return;
+    if (mode !== 'idle') { try { a.pause(); } catch (x) {} return; }
+    pauseClips(a);
+  }, true);
+  d.addEventListener('playing', function (e) { if (isClip(e.target)) wake(e.target); }, true);
+  d.addEventListener('seeked', function (e) { if (isClip(e.target) && !e.target.paused && (!live || live.a !== e.target)) wake(e.target); }, true);
+  ['pause', 'seeking', 'ended', 'error', 'emptied', 'abort'].forEach(function (n) { d.addEventListener(n, function (e) { if (isClip(e.target)) hush(e.target); }, true); });
+  d.addEventListener('visibilitychange', function () { if (live && !d.hidden && !tick) tick = raf(step); });
+  S.level = 0;
 })();

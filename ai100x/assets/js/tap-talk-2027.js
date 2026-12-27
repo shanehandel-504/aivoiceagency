@@ -125,17 +125,27 @@
   /* Live levels, for the three bars and for the character beside the chat. They are read from copies of the two call
      tracks (the agent's voice and the visitor's mic), each through its own small analyser, so the call's own tracks and
      the page's <audio> element are never wired into anything. Only during a live call. Muted means the mic level is zero. */
-  var LV = T.lv = { out: 0, mic: 0 }, taps = { out: null, mic: null };
+  var LV = T.lv = { out: 0, mic: 0, now: 0 }, taps = { out: null, mic: null };
   function tap(kind, track) {
     var t = taps[kind]; if (t && t.id === track.id) return;
     untap(kind);
+    var c = null, src = null, an = null;
     try {
-      var c = track.clone(), src = AC.createMediaStreamSource(new MediaStream([c])), an = AC.createAnalyser();
+      c = track.clone(); src = AC.createMediaStreamSource(new MediaStream([c])); an = AC.createAnalyser();
       an.fftSize = 256; an.smoothingTimeConstant = .6; src.connect(an);
       taps[kind] = { id: track.id, c: c, src: src, an: an, f: new Uint8Array(an.frequencyBinCount), w: new Uint8Array(an.fftSize) };
-    } catch (e) { err(e); }
+    } catch (e) {
+      /* anything above can throw before the tap is stored: undo the half-made tap now, so no copied mic or voice track is ever left running */
+      taps[kind] = null; LV[kind] = 0;
+      if (src) { try { src.disconnect(); } catch (x) {} }
+      if (an) { try { an.disconnect(); } catch (x) {} }
+      if (c) { try { c.stop(); } catch (x) {} }
+      err(e);
+    }
   }
-  function untap(kind) { var t = taps[kind]; LV[kind] = 0; if (!t) return; taps[kind] = null; try { t.src.disconnect(); } catch (e) {} try { t.c.stop(); } catch (e) {} }
+  function untap(kind) { var t = taps[kind]; LV[kind] = 0; if (kind === 'mic') LV.now = 0; if (!t) return; taps[kind] = null; try { t.src.disconnect(); } catch (e) {} try { t.c.stop(); } catch (e) {} }
+  /* how far the mic wave swings right now (0..1): quick to fall when the visitor stops, so "Thinking" can be told from "Listening" */
+  function swing(t) { var m = 0, i, v; t.an.getByteTimeDomainData(t.w); for (i = 0; i < t.w.length; i++) { v = Math.abs(t.w[i] - 128); if (v > m) m = v; } return Math.min(1, m / 96); }
   function loud(t) { var s = 0, i; t.an.getByteFrequencyData(t.f); for (i = 2; i < 40; i++) s += t.f[i]; return Math.min(1, s / 38 / 140); }
   function micTrack() {
     var out = null;
@@ -155,7 +165,7 @@
         LV.out = loud(o);
         if (act) act.pill.style.setProperty('--lv', Math.min(1, m / 48).toFixed(2));
       }
-      if (T.state === 'live' && !T.muted && (mt = micTrack()) && mt.readyState === 'live') { tap('mic', mt); if (taps.mic) LV.mic = loud(taps.mic); }
+      if (T.state === 'live' && !T.muted && (mt = micTrack()) && mt.readyState === 'live') { tap('mic', mt); if (taps.mic) { LV.mic = loud(taps.mic); LV.now = swing(taps.mic); } }
       else if (taps.mic) untap('mic');
     }, 50);
   }
@@ -174,9 +184,15 @@
     if (net) { try { net.abort(); } catch (e) {} net = null; }
     var c = client; client = null;
     if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
-    stopAudio(); act = null; T.state = 'idle'; T.muted = false; endAt = Date.now(); floor('idle');
+    stopAudio(); act = null; T.state = 'idle'; T.muted = false; T.talking = false; endAt = Date.now(); floor('idle');
     if (k) { k.idle(); k.say(msg || ''); }
   }
+  /* One call a page, whoever started it. A second surface (the chat stage) can show it and end or mute it through these three,
+     so it never needs a call of its own. They act only on the call that is on right now. */
+  T.talking = false;
+  T.owner = function () { return act ? act.box : null; };
+  T.end = function (msg) { if (act) { reset(act, msg || 'Call ended. Tap to talk again.'); log('end:stage'); return true; } return false; };
+  T.mute = function (on) { if (!act || !act.sw || T.state !== 'live') return false; act.sw.checked = !!on; act.sw.dispatchEvent(new Event('change')); return !!T.muted === !!on; };
   function live(k) {
     if (T.state === 'live') return;
     T.state = 'live'; log('live'); k.live(); track('talk_live_connected'); floor('live');
@@ -223,8 +239,8 @@
       c.on('call_started', function () { if (mine === run) live(k); });
       c.on('call_ready', function () { if (mine === run) route(); });
       c.on('call_ended', function () { if (mine === run) reset(k, 'Call ended. Tap to talk again.'); });
-      c.on('agent_start_talking', function () { if (mine === run) { route(); k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
-      c.on('agent_stop_talking', function () { if (mine !== run) return; k.pill.classList.remove('is-talk'); if (S) S.voice(ME, false); });
+      c.on('agent_start_talking', function () { if (mine === run) { route(); T.talking = true; k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
+      c.on('agent_stop_talking', function () { if (mine !== run) return; T.talking = false; k.pill.classList.remove('is-talk'); if (S) S.voice(ME, false); });
       c.on('error', function (e) { err(e); if (mine === run) { reset(k); k.banner(NO_LINE); } });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine !== run) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} return; }
@@ -298,7 +314,7 @@
     }
     function words(a, b) { T1.textContent = a; if (T2) T2.textContent = b; }
     var k = {
-      slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill,
+      slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill, box: box, sw: sw,
       say: function (m) { if (sayAt) sayAt.textContent = m; },
       idle: function () { var had = row.contains(d.activeElement); sw.checked = false; pill.lastChild.textContent = 'Live \u00b7 Listening'; words(W1, W2); talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = false; row.hidden = true; pill.classList.remove('is-talk'); pill.style.removeProperty('--lv'); clearBan(); if (had) talk.focus({ preventScroll: true }); },
       connecting: function (m) { clearBan(); k.say(''); talk.classList.add('is-wait'); talk.setAttribute('aria-busy', 'true'); words('Tap to cancel', m); },

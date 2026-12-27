@@ -459,7 +459,7 @@ async function deep(screen, base) {
   await quiet(page, 3000); c6 = await coreTap('typing', 5200);
   check(tag, 'color 3 · Typing, then Working: the lean, then three real steps in the working color, then a checked plan', c6.s.cores.includes('draft') && c6.s.cores.includes('think') && c6.s.rise >= .99 && c6.s.steps.join('|') === STEPS.join('|') && c6.r.cheers === 'plan' && c6.s.chips.includes('type:You are typing') && c6.s.chips.includes('ok:Plan ready'), `${c6.s.cores} ${c6.s.rise} ${c6.s.chips.join(' | ')}`);
   await quiet(page, 3000); c6 = await coreTap('voice', 6800);
-  check(tag, 'color 4 · Listen + Speak: a labeled practice rhythm, both colors and both labels, with no mic and no call', c6.s.cores.includes('listen') && c6.s.cores.includes('speak') && c6.s.chips.includes('mic:Listening') && c6.s.chips.includes('talk:Talking') && c6.r.gum === 0 && !c6.r.calls && st.calls === 0, `${c6.s.cores} ${c6.s.chips.join(' | ')} gum ${c6.r.gum}`);
+  check(tag, 'color 4 · Listen + Speak: a labeled practice rhythm, both colors and both labels, with no mic and no call', c6.s.cores.includes('listen') && c6.s.cores.includes('speak') && c6.s.chips.includes('mic:Listening') && c6.s.chips.includes('talk:Speaking') && c6.r.gum === 0 && !c6.r.calls && st.calls === 0, `${c6.s.cores} ${c6.s.chips.join(' | ')} gum ${c6.r.gum}`);
   c6 = await coreTap('fail', 1600);
   check(tag, 'color 6 · Failed Request: cool slate, a step back and the calm next step', c6.s.cores.includes('concern') && c6.r.state === 'error' && c6.r.chip === 'warn:Did not go through', `${c6.s.cores} ${c6.r.chip}`);
   await shut(page); await sleep(400); c6 = await coreTap('concern', 1200);
@@ -523,7 +523,7 @@ async function voice(screen, base) {
   /* the voice starts and stops; the level comes from a copy of the agent's voice track */
   await page.evaluate(() => { window.__sdk.emit('agent_start_talking'); window.__pwc.lv.out = .8; }); await sleep(600);
   v = await snap();
-  check(tag, 'speaking: said in words, the brand wave color, and AVA moves with the voice level', v.state === 'speaking' && v.chip === 'talk:Talking' && v.core === 'speak' && v.lv > .3, JSON.stringify({ state: v.state, chip: v.chip, core: v.core, lv: v.lv }));
+  check(tag, 'speaking: said in words, the brand wave color, and AVA moves with the voice level', v.state === 'speaking' && v.chip === 'talk:Speaking' && v.core === 'speak' && v.lv > .3, JSON.stringify({ state: v.state, chip: v.chip, core: v.core, lv: v.lv }));
   await page.evaluate(() => { window.__sdk.emit('agent_stop_talking'); }); await sleep(500);
   v = await snap();
   check(tag, 'the voice stops: back to listening', v.state === 'listening' && v.core === 'listen', `${v.state} ${v.core}`);
