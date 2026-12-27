@@ -10,6 +10,8 @@
 //
 // It fails on: (a) a link that sends a visitor to the outside booking widget, (b) the "in 5 seconds" callback words on a homepage,
 // (c) the callback form on a homepage, (d) "meet with the founder", (e) a visible "Made with AI" label,
+// (g) HOMEPAGE DOORS (Shane, Dec 26 2026, Wave 1): each homepage carries a 1-tap Call link, a link to our own /book page and one
+//     1-tap browser talk door. The door is the "Let's Chat" button ("Talk or type. Your choice.") or the Talk Live button. Either passes.
 // (f) ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1): a page that shows $497 carries exactly one element marked
 //     data-ava-price-card="1", and every visible "$497", "Custom build" and "scoped on your call" sits inside it. /book, /future-of-ai/ and
 //     /voice-live/ carry no card and no $497. A 497.00 USD Offer in the page's search data needs the one card; the three zero pages carry none.
@@ -30,6 +32,7 @@ export const RULES = {
   'callback-form': 'The callback form is on a homepage.',
   'founder': 'Say "meet with our team".',
   'made-with-ai': 'A written "Made with AI" label is visible.',
+  'home-doors': 'A homepage must carry a 1-tap Call link, a link to our own /book page and one browser talk door ("Let\'s Chat" or Talk Live).',
   'price-card-count': 'A page that shows $497 carries exactly one price card: one element marked data-ava-price-card="1".',
   'price-card-words': 'The one price card must show "$497/month + talk time".',
   'price-outside-card': '"$497", "Custom build" or "scoped on your call" is visible outside the one price card. Move it into the card or take it out.',
@@ -69,6 +72,18 @@ export function outsideBookingLinks(html) {
 }
 
 const COUNT = (s, rx) => [...s.matchAll(rx)].map((m) => m[0]);
+
+// ---- HOMEPAGE DOORS (Shane, Dec 26 2026): 1-tap Call + our own /book + one browser talk door ("Let's Chat" or Talk Live) ----
+export function missingDoors(html) {
+  const h = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, ' '), out = [];
+  const hrefs = [...h.matchAll(/<a\b(?:"[^"]*"|'[^']*'|[^'">])*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)].map((m) => decode(m[1] ?? m[2] ?? m[3] ?? '').trim());
+  if (!hrefs.some((u) => /^tel:\+?\d/i.test(u))) out.push('no 1-tap Call link');
+  if (!hrefs.some((u) => /^(?:https:\/\/(?:www\.)?(?:aivoiceagency|aichauffeur|ai100x)\.ai)?\/book(?:[\/?#]|$)/i.test(u))) out.push('no link to our own /book page');
+  const chat = /<(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-aa-go(?=[\s=>\/])/i.test(h) && /\blet['\u2019]s chat\b/i.test(shownWords(html) + ' ' + wordsOf(html));
+  const talk = /<(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-tt-talk(?=[\s=>\/])/i.test(h);
+  if (!chat && !talk) out.push('no browser talk door ("Let\'s Chat" or Talk Live)');
+  return out;
+}
 
 // ---- ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1) ----
 export const PRICE_WORDS = /\$\s?497|custom\s+build|scoped\s+on\s+your\s+call/gi;
@@ -142,6 +157,7 @@ export function check(page, html) {
       if (/type\s*=\s*["']?tel\b/i.test(f) && (f.match(/type\s*=\s*["']?checkbox\b/gi) || []).length >= 2) marks.push('phone form with two boxes');
     }
     add('callback-form', marks);
+    add('home-doors', missingDoors(html));
   }
   add('founder', COUNT(words, /\bmeet(?:ing|s)?\s+(?:up\s+)?(?:with\s+)?(?:the|our)\s+founder\b/gi));
   add('made-with-ai', COUNT(words, /\bmade\s+with\s+ai\b/gi));
