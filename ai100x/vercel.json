@@ -13,9 +13,6 @@
   "redirects": [
     { "source": "/answers", "destination": "https://ai100x.ai/", "permanent": true },
     { "source": "/answers/", "destination": "https://ai100x.ai/", "permanent": true },
-    { "source": "/research/2027-5-second-ad-lead-callback-bdc-benchmark", "destination": "https://ai100x.ai/research/2027-5-second-ad-lead-callback-benchmark/", "permanent": true },
-    { "source": "/research/2027-5-second-ad-lead-callback-benchmark/2027-5-second-ad-lead-callback-bdc-benchmark.csv", "destination": "https://ai100x.ai/research/2027-5-second-ad-lead-callback-benchmark/2027-5-second-ad-lead-callback-benchmark.csv", "permanent": true },
-    { "source": "/research/2027-5-second-ad-lead-callback-bdc-benchmark/", "destination": "https://ai100x.ai/research/2027-5-second-ad-lead-callback-benchmark/", "permanent": true },
     { "source": "/site/solar-demo", "destination": "https://aivoiceagency.ai/site/solar-demo/", "permanent": true },
     { "source": "/site/solar-demo/", "destination": "https://aivoiceagency.ai/site/solar-demo/", "permanent": true },
     { "source": "/sms-policy.html", "destination": "https://ai100x.ai/sms-policy", "permanent": true },
@@ -23,7 +20,10 @@
     { "source": "/privacy.html", "destination": "https://ai100x.ai/privacy", "permanent": true }
   ],
   "headers": [
+    { "source": "/site", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/site/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/for", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/for/:rest((?!solar-phone-rooms(?:/|$)).*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/preview-words", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/preview-words/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
     { "source": "/preview-living-box", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },

@@ -2,8 +2,8 @@
 // aivoiceagency/ai100x/middleware.js and aichauffeur/middleware.js.
 //
 // Human pages never run this: the matcher holds only the four files AI search and assistant crawlers fetch
-// (robots.txt, sitemap.xml, llms.txt, llms-full.txt), so every page a person opens is served straight from the
-// CDN with no extra step. On those four files a known AI crawler user agent is logged (one JSON line in the
+// (robots.txt, sitemap.xml, llms.txt, llms-full.txt) plus the retired addresses below, so every page a person
+// opens is served straight from the CDN with no extra step. On those four files a known AI crawler user agent is logged (one JSON line in the
 // project's runtime logs, prefix [ai-bot]) and, when GA4_API_SECRET is set, sent as one ai_bot_crawl event in
 // the background (context.waitUntil), so the response is never held. The response itself is never changed.
 const BOTS = [
@@ -14,9 +14,20 @@ const BOTS = [
   ['Amzn-SearchBot', /Amzn-SearchBot/i]
 ];
 
-export const config = { matcher: ['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt'] };
+// Retired addresses (Shane, Dec 26 2026): 410 Gone plus a noindex header, with and without the slash, page and data file.
+const GONE = /^\/research\/2027-5-second-ad-lead-callback-bdc-benchmark(?:\.csv|\/.*)?$|^\/research\/2027-5-second-ad-lead-callback-benchmark\/2027-5-second-ad-lead-callback-bdc-benchmark\.csv$/;
+
+export const config = { matcher: ['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt',
+  '/research/2027-5-second-ad-lead-callback-bdc-benchmark', '/research/2027-5-second-ad-lead-callback-bdc-benchmark.csv',
+  '/research/2027-5-second-ad-lead-callback-bdc-benchmark/:path*',
+  '/research/2027-5-second-ad-lead-callback-benchmark/2027-5-second-ad-lead-callback-bdc-benchmark.csv'] };
 
 export default function middleware(request, context) {
+  try {
+    if (GONE.test(new URL(request.url).pathname)) {
+      return new Response('410 Gone', { status: 410, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'public, max-age=3600' } });
+    }
+  } catch (e) { /* fall through to the file */ }
   try {
     const ua = request.headers.get('user-agent') || '';
     let bot = '';
