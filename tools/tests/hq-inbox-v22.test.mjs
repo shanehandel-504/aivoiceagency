@@ -10,15 +10,15 @@ const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Every file in the private store, with ETags, plus the sender's web address. hook: what the sender answers (a function may claim the card).
 function net(o = {}) {
-  const S = { files: {}, tags: {}, puts: 0, gets: 0, failGets: 0, pings: [], other: [], delay: o.delay || 0, hook: o.hook || (() => ({ ok: true, status: 200 })) };
+  const S = { files: {}, tags: {}, puts: 0, gets: 0, failGets: 0, pings: [], other: [], delay: o.delay || 0, weak: !!o.weak, hook: o.hook || (() => ({ ok: true, status: 200 })) };
   S.f = async (url, q = {}) => {
     const u = new URL(url); if (S.delay) await tick(Math.random() * S.delay);
     if (u.hostname === 'vercel.com') { const p = u.searchParams.get('pathname'); S.puts++; const m = q.headers['x-if-match'];
-      if (S.failPuts) return { ok: false, status: 500 }; if (m && m !== String(S.tags[p])) return { ok: false, status: 412 };
+      if (S.failPuts) return { ok: false, status: 500 }; if (m && m !== (S.weak ? '"' + S.tags[p] + '"' : String(S.tags[p]))) return { ok: false, status: 412 };
       if (q.headers['x-allow-overwrite'] === '0' && S.files[p]) return { ok: false, status: 409 };
       S.files[p] = JSON.parse(q.body).items; S.tags[p] = (S.tags[p] || 0) + 1; return { ok: true, status: 200 }; }
     if (/blob\.vercel-storage\.com$/.test(u.hostname)) { const p = u.pathname.slice(1); S.gets++; if (S.failGets > 0) { S.failGets--; return { ok: false, status: 503 }; } if (!S.files[p]) return { ok: false, status: 404 };
-      const items = JSON.parse(JSON.stringify(S.files[p])), tag = S.noTag ? '' : String(S.tags[p]); return { ok: true, status: 200, headers: { get: () => tag }, json: async () => ({ items }) }; }
+      const items = JSON.parse(JSON.stringify(S.files[p])), tag = S.noTag ? '' : S.weak ? 'W/"' + S.tags[p] + '"' : String(S.tags[p]); return { ok: true, status: 200, headers: { get: () => tag }, json: async () => ({ items }) }; }
     if (/hq-approve-send-v1$/.test(u.pathname)) { const b = JSON.parse(q.body); S.pings.push(Object.assign({ url: String(url), method: q.method }, b)); return S.hook(b, S); }
     S.other.push(String(url)); throw new Error('no outside calls in this test');
   };
@@ -98,6 +98,15 @@ test('store · a cold instance that cannot read never wipes the cards or the met
   assert.equal(S.puts, puts); assert.equal(JSON.stringify(S.files), before); S.failGets = 0; const g = await C.feed(S.f); assert.equal(g.items.length, 1); assert.equal(g.meter.sms.n, 1);
   const f0 = S.f, D = instance(), noMeter = async (u, q) => (/meter/.test(u) ? { ok: false, status: 503 } : f0(u, q)); const h = await D.feed(noMeter); assert.equal(h.ok, true); assert.equal(h.items.length, 1); assert.equal(h.meter, null);   // not 0/10: nobody knows
 });
+// The real store hands the version mark back in its weak form (W/"…") on a read and checks the strong form on a write. Seen live on
+// Dec 26 2026: every save after the first was refused (HTTP 412) until the seven seconds ran out, so no card reached the /hq/ Inbox.
+test('store · a weak version mark on the read still saves: the second card, a review and the meter all land', async () => {
+  const S = net({ weak: true });
+  const a = await put(S, { contactId: 'contactWeak01' }), b = await put(S, { contactId: 'contactWeak02', inbound: 'Second one' });
+  assert.notEqual(a, b); assert.deepEqual(S.cards().map((x) => x.id).sort(), [a, b].sort());
+  const r = await I.addCard(S.f, hq({ contactId: 'contactWeak03', inbound: 'Third one' })); assert.deepEqual([r.ok, r.stored], [true, true]); assert.equal(S.cards().length, 3);
+});
+
 test('store · over 50, reviewed cards go first, then old cards that need nothing. An open hot card stays', async () => {
   const S = net(), t = Date.now(); const hot = await put(S, { hot: true, inbound: 'ready to pay', at: t - 9 * H }), needs = await put(S, { needs_shane: true, inbound: 'needs you', at: t - 8 * H }), rev = await put(S, { inbound: 'done', at: t - 1000 }), oldest = await put(S, { inbound: 'plain old', at: t - 7 * H });
   await I.review(S.f, { id: rev }); for (let i = 0; i < 46; i++) await put(S, { inbound: 'filler ' + i, at: t - 1000 * (500 - i) }); assert.equal(S.cards().length, 50);
