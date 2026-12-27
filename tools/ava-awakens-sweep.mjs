@@ -447,7 +447,7 @@ async function deep(screen, base) {
   check(tag, 'side by side: Chirp on each of the three skins, each in its own brand color', pick.trios === 3 && pick.looks === 3 && pick.lookC === 'red,gold,blue', `${pick.trios} ${pick.looks} ${pick.lookC}`);
   check(tag, 'the tiny strip shows the still Chirp at 64 and 24 pixels in three brand colors', pick.minis === 3 && pick.g24 === '24,24,24' && pick.g64 === '64,64,64', `${pick.g64} / ${pick.g24}`);
   check(tag, 'twelve Chirp move buttons, and the old four-shape switcher is gone', pick.puffs === 12 && pick.old === 0, `${pick.puffs} ${pick.old}`);
-  const moved = await page.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('#puffs button')) { b.click(); await new Promise(r => setTimeout(r, 60)); const p = window.__aa.small.puff(); out.push(p.now()); } return out.join(); });
+  const moved = await page.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('#puffs button')) { b.click(); out.push(window.__aa.small.puff().now()); await new Promise(r => setTimeout(r, 60)); }   /* read in the same tick as the tap: the end of an older one-shot move may clear a timed move a moment later on a slow PC */ return out.join(); });
   check(tag, 'each Chirp move button sets its move', moved === 'idle,perk,peek,hi,run,flip,ear,think,talk,big,yay,sad', moved);
   const link = pick.hash; await page.goto(base + PAGE + link); await page.reload(); await page.waitForFunction(() => !!window.__aa); await sleep(400);
   const back = await page.evaluate(() => ({ b: window.__aa.brand(), sk: document.querySelector('#skins [aria-checked=true]').getAttribute('data-v') }));

@@ -262,6 +262,14 @@
         [["AI referrals", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Phone taps", t.tel || 0, "tap-to-call today, all pages"], ["Phone taps from AI", t.aiTel || 0, "taps by AI-search visitors"], ["Ask box", t.ask || 0, "questions and mic taps today"]].forEach(function (r) {
           ar.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
         }); }
+      // Dec 26 2026 (Wave 1): each button's taps next to how many page views had it on screen, all 3 sites, today.
+      var cr = $("pz-vcta"); if (cr) { cr.textContent = "";
+        [["call", "Call button"], ["talk", "Talk Live button"], ["chat", "Let's Chat button"], ["book", "Book button"]].forEach(function (k) {
+          var n = [0, 0, 0, 0]; Object.keys(t.cta || {}).forEach(function (site) { var v = (t.cta[site] || {})[k[0]]; if (v) for (var i = 0; i < 4; i++) n[i] += v[i] || 0; });
+          var rate = n[0] ? Math.round(1000 * n[1] / n[0]) / 10 + "% tapped" : "not seen yet today";
+          cr.appendChild(h("div", { class: "card" }, [h("h3", { text: k[1] }), h("div", { class: "num", text: nfmt(n[1]) }), h("p", { class: "sub", text: "taps · seen on " + nfmt(n[0]) + " page views · " + rate }),
+            h("p", { class: "sub", text: "From AI search: seen " + nfmt(n[2]) + " · tapped " + nfmt(n[3]) })]));
+        }); }
       // A new deal-room open since the last read gets a toast (not on the first read).
       var rooms = items.filter(function (r) { return r.hot === "room"; }).map(function (r) { return r.id; });
       if (seenRooms) { var fresh = items.filter(function (r) { return r.hot === "room" && seenRooms.indexOf(r.id) < 0; })[0]; if (fresh) toast("Room open: " + whoOf(fresh)); }
@@ -346,6 +354,8 @@
         h("div", { class: "stats", id: "pz-vstats" }),
         h("h3", { class: "subhead", text: "AI Referrals & Phone Taps" }),
         h("div", { class: "stats", id: "pz-vai" }),
+        h("h3", { class: "subhead", text: "Buttons Seen & Tapped" }),
+        h("div", { class: "stats", id: "pz-vcta" }),
         h("div", { class: "vlist", id: "pz-visits" }, [h("p", { class: "skel", text: "Reading who is on your pages…" })]),
         h("p", { class: "note", id: "pz-vnote", text: "" })
       ]),

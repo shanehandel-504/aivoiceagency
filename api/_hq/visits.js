@@ -12,11 +12,18 @@
 //   - a deal-room open or exit (/for/<slug>) is written within ~10 s, everything else in batches every ~2 minutes,
 //   - and each instance writes at most MAX_PUTS times a day. Anything not yet written still shows in the owner feed from memory.
 // Without the token it runs in memory only (the feed then shows what this instance has seen).
+//
+// Dec 26 2026 (Wave 1): button counts, so a tap count has something to stand against. A page says once per page view
+// that a Call, Talk, Chat or Book button came on screen ('seen'), and once per tap on a Talk, Chat or Book button ('tap'; a Call tap
+// is the 'tel' beat it always was). These are kept as plain day totals per site, with the AI-search share split out:
+//   cta: { '<site>': { call: [seen, taps, seenFromAI, tapsFromAI], talk: [...], chat: [...], book: [...] } }
+// No row is made for them and nothing about the visitor is kept.
 'use strict';
 
 const API = 'https://vercel.com/api/blob/';
 const HOT = ['for', 'your-call', 'trip', 'your-plan', 'pricing', 'book'];
 const SITES = { 'aivoiceagency.ai': 'AVA', 'ai100x.ai': 'AI100X', 'aichauffeur.ai': 'AI Chauffeur' };
+const SITE_KEYS = { 'AVA': 1, 'AI100X': 1, 'AI Chauffeur': 1 };
 const MAX_PUTS = 40;               // per instance per day (keeps the store inside its free monthly writes)
 const KEEP_DAYS = 2;               // the owner feed shows today and yesterday
 const MAX_PER_DAY = 3000;          // visits kept per day file
@@ -24,6 +31,19 @@ const MAX_PER_DAY = 3000;          // visits kept per day file
 const days = new Map();            // day -> { loaded, items: Map(id -> rec), dirty, lastPut, firstDirty, urgent }
 let puts = { day: '', n: 0 };
 const hits = new Map();            // ip -> [t] (rate limit only, never stored)
+const CTA = ['call', 'talk', 'chat', 'book'];
+function ctaAdd(into, from) {
+  Object.keys(from || {}).forEach(site => {
+    if (!Object.prototype.hasOwnProperty.call(SITE_KEYS, site)) return;
+    const a = into[site] || (into[site] = {});
+    CTA.forEach(k => { const v = from[site] && from[site][k]; if (!Array.isArray(v)) return; const t = a[k] || (a[k] = [0, 0, 0, 0]); for (let i = 0; i < 4; i++) t[i] += Math.max(0, Math.round(Number(v[i]) || 0)); });
+  });
+  return into;
+}
+function ctaBump(x, site, kind, col, ai) {
+  const a = x.ctaNew[site] || (x.ctaNew[site] = {}), t = a[kind] || (a[kind] = [0, 0, 0, 0]);
+  t[col]++; if (ai) t[col + 2]++;
+}
 
 function token() { const t = String(process.env.BLOB_READ_WRITE_TOKEN || '').trim(); return /^vercel_blob_rw_[A-Za-z0-9]+_/.test(t) ? t : ''; }
 function storeId(t) { return t.split('_')[3] || ''; }
@@ -106,7 +126,7 @@ function deURI(s) { try { return decodeURIComponent(s); } catch (e) { return s; 
 // ---- day files -------------------------------------------------------------------------------------------
 async function dayOf(f, d, fresh) {
   let x = days.get(d);
-  if (!x) { x = { loaded: false, items: new Map(), dirty: false, lastPut: 0, firstDirty: 0, urgent: false }; days.set(d, x); }
+  if (!x) { x = { loaded: false, items: new Map(), dirty: false, lastPut: 0, firstDirty: 0, urgent: false, cta: {}, ctaNew: {} }; days.set(d, x); }
   const stale = d === ctDay(Date.now()) ? 60000 : 600000;
   if (!x.loaded || (fresh && Date.now() - (x.readAt || 0) > stale)) {
     x.readAt = Date.now();
@@ -114,6 +134,7 @@ async function dayOf(f, d, fresh) {
     if (got !== undefined) {
       x.loaded = true;
       ((got && got.items) || []).forEach(r => { const mine = x.items.get(r.id); x.items.set(r.id, mine ? merge(r, mine) : r); });
+      x.cta = ctaAdd({}, got && got.cta);          // the stored totals; this instance's own unsaved counts stay in ctaNew
     }
   }
   // Keep only the days the feed shows.
@@ -136,21 +157,30 @@ async function flush(f, d, force) {
   if (!due) return false;
   const today = ctDay(now);
   if (puts.day !== today) puts = { day: today, n: 0 };
-  if (puts.n >= MAX_PUTS) return false;
+  if (puts.n >= MAX_PUTS || x.writing) return false;   // one write at a time per day: two at once could drop each other's button counts
+  x.writing = true;
+  try { return await write(f, d, x, now); } finally { x.writing = false; }
+}
+async function write(f, d, x, now) {
   // Read, merge, write: another instance may have written since this one loaded the day.
   const fresh = await blobGet(f, 'pulse/visits/' + d + '.json');
   if (fresh === undefined) return false;
   ((fresh && fresh.items) || []).forEach(r => { const mine = x.items.get(r.id); x.items.set(r.id, mine ? merge(r, mine) : r); });
   x.loaded = true;
   const items = Array.from(x.items.values()).sort((a, b) => b.at - a.at).slice(0, MAX_PER_DAY);
+  // Button counts: the stored totals plus what this instance counted since its last write. Counts that arrive while the
+  // write is on its way stay in ctaNew for the next one.
+  const sent = x.ctaNew; x.ctaNew = {};
+  const cta = ctaAdd(ctaAdd({}, fresh && fresh.cta), sent);
   puts.n++;
-  const ok = await blobPut(f, 'pulse/visits/' + d + '.json', { day: d, updated: new Date(now).toISOString(), items });
-  if (ok) { x.dirty = false; x.urgent = false; x.lastPut = now; }
+  const ok = await blobPut(f, 'pulse/visits/' + d + '.json', { day: d, updated: new Date(now).toISOString(), items, cta });
+  if (ok) { x.cta = cta; x.dirty = false; x.urgent = false; x.lastPut = now; if (Object.keys(x.ctaNew).length) { x.dirty = true; x.firstDirty = now; } }
+  else { x.cta = ctaAdd({}, fresh && fresh.cta); x.ctaNew = ctaAdd(sent, x.ctaNew); }
   return ok;
 }
 
 // ---- public: POST /api/hq?op=visit (text/plain JSON from navigator.sendBeacon or fetch keepalive) ----------
-// body: { e: 'enter'|'beat'|'exit', id, p: path, r: referrer, u: { s, m, c }, s: seconds, h: host }
+// body: { e: 'enter'|'beat'|'exit'|'tel'|'ask'|'seen'|'tap', id, p: path, r: referrer, u: { s, m, c }, s: seconds, h: host, c: 'call'|'talk'|'chat'|'book' }
 async function record(f, req, body, ip) {
   const ua = header(req, 'user-agent');
   if (isBot(ua)) return { ok: true, skip: 'bot' };
@@ -162,8 +192,19 @@ async function record(f, req, body, ip) {
   const b = body || {};
   const id = String(b.id || '');
   if (!/^[a-z0-9]{8,32}$/i.test(id)) return { ok: false, skip: 'id' };
-  const e = b.e === 'beat' || b.e === 'exit' || b.e === 'tel' || b.e === 'ask' ? b.e : 'enter';
   const u0 = b.u || {};
+  if (b.e === 'seen' || b.e === 'tap') {
+    // A button came on screen, or a Talk or Book button was tapped: a day total only, no row.
+    const kind = String(b.c || '');
+    if (CTA.indexOf(kind) < 0 || (b.e === 'tap' && kind === 'call') || !litePath(b.p)) return { ok: false, skip: 'cta' };
+    const st = SITES[hostOf('https://' + String(b.h || '').toLowerCase())] || SITES[hostOf(header(req, 'origin'))] || 'AVA';
+    const day = ctDay(now), y = await dayOf(f, day);
+    ctaBump(y, st, kind, b.e === 'tap' ? 1 : 0, !!aiOf(hostOf(b.r), u0.s));
+    if (!y.dirty) { y.dirty = true; y.firstDirty = now; }
+    await flush(f, day, false);
+    return { ok: true };
+  }
+  const e = b.e === 'beat' || b.e === 'exit' || b.e === 'tel' || b.e === 'ask' ? b.e : 'enter';
   const info = pathInfo(b.p) || (e === 'tel' || e === 'ask' || aiOf(hostOf(b.r), u0.s) ? litePath(b.p) : null);
   if (!info) return { ok: false, skip: 'path' };
   const site = SITES[hostOf('https://' + String(b.h || '').toLowerCase())] || SITES[hostOf(header(req, 'origin'))] || 'AVA';
@@ -188,7 +229,7 @@ async function record(f, req, body, ip) {
     if (info.hot === 'room') x.urgent = true;
   }
   r.last = now; r.s = Math.max(r.s || 0, secs);
-  if (e === 'tel') { r.tel = Math.min(50, (r.tel || 0) + 1); x.urgent = true; }
+  if (e === 'tel') { r.tel = Math.min(50, (r.tel || 0) + 1); x.urgent = true; ctaBump(x, site, 'call', 1, !!aiOf(hostOf(b.r), u0.s) || !!r.ai); }
   else if (e === 'ask') r.ask = Math.min(50, (r.ask || 0) + 1);   // Ask box use: a count only, never the question
   else if (e === 'exit') { r.left = true; if (info.hot === 'room') x.urgent = true; } else if (e === 'beat') r.left = false;
   if (!x.dirty) { x.dirty = true; x.firstDirty = now; }
@@ -211,6 +252,7 @@ async function feed(f) {
   const items = list.slice(0, 200).map(r => Object.assign({}, r, { live: !r.left && now - r.last < 45000 }));
   const today = ctDay(now);
   const t = list.filter(r => ctDay(r.at) === today);
+  const tx = days.get(today), cta = tx ? ctaAdd(ctaAdd({}, tx.cta), tx.ctaNew) : {};
   return {
     ok: true, at: new Date(now).toISOString(), stored: !!token(), clarity: !!clarityId(), items,
     today: { visits: t.length, rooms: t.filter(r => r.hot === 'room').length, live: items.filter(r => r.live).length,
@@ -218,7 +260,8 @@ async function feed(f) {
       tel: t.reduce((n, r) => n + (r.tel || 0), 0),
       ask: t.reduce((n, r) => n + (r.ask || 0), 0),
       aiTel: t.reduce((n, r) => n + (r.ai ? (r.tel || 0) : 0), 0),
-      ai: t.reduce((o, r) => { if (r.ai) o[r.ai] = (o[r.ai] || 0) + 1; return o; }, {}) }
+      ai: t.reduce((o, r) => { if (r.ai) o[r.ai] = (o[r.ai] || 0) + 1; return o; }, {}),
+      cta }
   };
 }
 
