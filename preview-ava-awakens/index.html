@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AVA Awakens v3 · Four Shapes · Six Color States · Hidden Preview</title>
+<title>AVA Awakens v4 · Chirp · Six Color States · Hidden Preview</title>
 <meta name="theme-color" content="#0A0A0F">
 <meta name="format-detection" content="telephone=no, address=no">
 <link rel="icon" href="/favicon.ico?v=20261215b" sizes="any">
@@ -17,7 +17,7 @@
   if (m) r.setAttribute('data-brand', m[1]);
 })(document.documentElement, location);
 </script>
-<link rel="stylesheet" href="/assets/css/ava-awakens-2027.css?v=aa3b">
+<link rel="stylesheet" href="/assets/css/ava-awakens-2027.css?v=aa4a">
 <script src="/assets/js/audio-session-2027.js?v=lw-ed31291cca" defer></script>
 <script src="/assets/js/tap-talk-2027.js?v=tt4" defer></script>
 <style>
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 a{color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 
-/* ---------- the owner bar: one thumb picks a skin, a shape, a copy mode and a move ---------- */
+/* ---------- the owner bar: one thumb picks a skin, a Chirp move, a copy mode and a move ---------- */
 .bar{position:sticky;top:calc(-56px - env(safe-area-inset-top));z-index:30;background:#0A0A0F;color:#FFFFFF;border-bottom:2px solid var(--brand);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
 .bar.is-shut{top:0}
 .bar :focus-visible{outline-color:#FFFFFF}
@@ -97,9 +97,9 @@ html[data-brand=ava] [data-b]:not([data-b=ava]),html[data-brand=aic] [data-b]:no
 .mini .g24{width:24px;height:24px}
 .mini small{display:block;font-size:13px;font-weight:600;color:var(--quiet)}
 .mini>span:last-child{grid-column:1 / -1}
-/* every shape on every skin, alive, each on its own brand surface */
+/* Chirp on every skin, each on its own brand surface */
 .trios{display:grid;gap:10px;margin-top:14px}
-.trio{--aa-size:72px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 8px 8px;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-bg)}
+.trio{--aa-size:72px;display:grid;grid-template-columns:minmax(0,220px);gap:6px;padding:10px 8px 8px;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-bg)}
 /* each row keeps its own skin, whichever skin the page is in */
 .aa-dock.trio[data-brand=ava]{--aa-c:#E63926;--aa-hi:#FFC2B0;--aa-eye:#FFF3EC;--aa-bg:#F7F8FA;--aa-card:#FFFFFF;--aa-ink:#14161C;--aa-quiet:#434A59;--aa-line:#D5DBE5;--aa-edge:#0A0A0F;--aa-focus:#1D4ED8}
 .aa-dock.trio[data-brand=aic]{--aa-c:#F5A623;--aa-hi:#FFE3A8;--aa-eye:#FFF4D8;--aa-bg:#0A0D12;--aa-card:#11141C;--aa-ink:#F2EEE6;--aa-quiet:#B4BAC6;--aa-line:#262B38;--aa-edge:#C9933B;--aa-focus:#E8C27A}
@@ -160,11 +160,19 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 <button type="button" role="radio" data-v="aic" aria-checked="false" aria-label="AI Chauffeur skin">Chauffeur</button>
 <button type="button" role="radio" data-v="ai100x" aria-checked="false" aria-label="AI100X skin">100X</button>
 </div>
-<div class="seg" role="radiogroup" aria-label="Character shape" id="shapes">
-<button type="button" role="radio" data-v="fox" aria-checked="true">1 · Sonic-Fox<small>(Wave-Ears)</small></button>
-<button type="button" role="radio" data-v="flick" aria-checked="false">2 · Flick<small>(Crest)</small></button>
-<button type="button" role="radio" data-v="comet" aria-checked="false">3 · Comet<small>(Tail)</small></button>
-<button type="button" role="radio" data-v="wink" aria-checked="false">4 · Wink<small>(Fins)</small></button>
+<div class="strip" role="group" aria-label="Chirp moves" id="puffs">
+<button type="button" data-v="idleBubble">Rest</button>
+<button type="button" data-v="earPeek">Ear peek</button>
+<button type="button" data-v="barPeek">Bar peek</button>
+<button type="button" data-v="sayHi">Say hi</button>
+<button type="button" data-v="fullRun">Run</button>
+<button type="button" data-v="flip">Flip</button>
+<button type="button" data-v="listen">Listen</button>
+<button type="button" data-v="think">Think</button>
+<button type="button" data-v="talk">Talk</button>
+<button type="button" data-v="handPoint">Point</button>
+<button type="button" data-v="cheer">Cheer</button>
+<button type="button" data-v="calmStepBack">Step back</button>
 </div>
 <div class="strip" role="group" aria-label="Copy mode and options" id="opts">
 <button type="button" data-o="mA" aria-pressed="true" aria-label="Mode A. Fixed Let's Chat pill and a rotating bubble.">Mode A</button>
@@ -270,10 +278,10 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 <section class="band" data-only="play" aria-labelledby="mini-h">
 <div class="wrap">
 <p class="kick">Side by side</p>
-<h2 id="mini-h">All four, on all three skins</h2>
-<p class="sub">Twelve live looks. Tap one to try it up top.</p>
+<h2 id="mini-h">Chirp, on all three skins</h2>
+<p class="sub">Three skins. Tap one to try it up top.</p>
 <div class="trios" id="trios"></div>
-<p class="sub" style="margin-top:18px">One flat color at 64 and 24 pixels.</p>
+<p class="sub" style="margin-top:18px">The still drawing at 64 and 24 pixels.</p>
 <div class="minis" id="minis"></div>
 </div>
 </section>
@@ -323,7 +331,8 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 </main>
 <footer class="foot" data-only="home" hidden><p>Serving All 50 U.S. States · Hidden preview. Not a public page.</p></footer>
 
-<script src="/assets/js/ava-awakens-2027.js?v=aa3b"></script>
+<script src="/assets/js/chirp-2027.js?v=aa4a"></script>
+<script src="/assets/js/ava-awakens-2027.js?v=aa4a"></script>
 <script>
 (function (w, d) {
   'use strict';
@@ -331,7 +340,7 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
   function $(id) { return d.getElementById(id); }
   function all(sel, fn) { Array.prototype.forEach.call(d.querySelectorAll(sel), fn); }
   var HEAD = { ava: 1, aic: 1, ai100x: 1 };
-  var NAMES = { fox: ['Sonic-Fox', 'Acoustic wave-ears'], flick: ['Flick', 'Swept sound crest'], comet: ['Comet', 'Curled kinetic tail'], wink: ['Wink', 'Dual side-fins'] };
+  var NAMES = { chirp: ['Chirp', 'Pearl-white chat bubble'] };
   var SKINS = [['ava', 'Voice Agency'], ['aic', 'Chauffeur'], ['ai100x', '100X']], L = A.lines;
   /* the short tour: Pack A masters from the audio room, word for word, with the sound level of each 50 ms slice */
   var TOURS = {"ava": {"src": "/preview-ava-awakens/audio/tour-ava-general-lets-chat-12s", "text": "Hi, I'm AVA. This box explains how our trained front-desk coverage answers your phones. Type a question, or tap Let's Chat to map your business.", "len": 10.03, "env": "169976541111157766895675421000000002796211877335421177768435888835468888311686417751123752577443775237448316996553111111110000277576357521366795213884249951211886221143986410125798642584773255311111000", "type": 6320, "chat": 7740, "end": 8520}, "aic": {"src": "/preview-ava-awakens/audio/tour-aic-fleet-lets-chat-12s", "text": "Welcome to AI Chauffeur. This box shows how our trained reservations coverage backs up your reservation and dispatch lines. Type a question, or tap Let's Chat to map your business.", "len": 11.97, "env": "589934889426993488768876437831187543210000000189821178834243885258888535388886187286687436523475167633122986325921797872765764457846994931176222665333311111100112486282476433477882111099622798211059851213479852211027998722773862255311111000", "type": 8040, "chat": 9640, "end": 10400}, "ai100x": {"src": "/preview-ava-awakens/audio/tour-ai100x-locations-lets-chat-12s", "text": "Hi, I'm AVA. This box maps one trained customer service phone room across all your locations. Type a question, or tap Let's Chat to map your business.", "len": 10.75, "env": "169966431111677648872654310000000068921178774214987221568989944588896237413698414775721158999667655446862220787877878723653344433111111111112772854773224878951106872278832105886211338975221012898652285583275421111000", "type": 7040, "chat": 8480, "end": 9240}};
@@ -350,10 +359,9 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
     concern: ['6 · Concerned', 'No jokes. Cool slate blue. Ears down. One step back.', 'upset'],
     fail: ['6 · Failed Request', 'The request fails on purpose. AVA cools, steps back and shows the calm next step.', 'fail']
   };
-  var S = { b: 'ava', s: 'fox', m: 'A', r: '1', p: '0' }, q = {}, lineAt = 0, tourT = 0;
+  var S = { b: 'ava', m: 'A', r: '1', p: '0' }, q = {}, lineAt = 0, tourT = 0;
   (w.location.hash || '').replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = p[1] || ''; });
   if (HEAD[q.b]) S.b = q.b;
-  if (q.s && A.shapes[A.norm(q.s)]) S.s = A.norm(q.s);
   if (q.m === 'B') S.m = 'B';
   if (q.r === '0') S.r = '0';
   if (q.p === '1') S.p = '1';
@@ -366,31 +374,31 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
 
   /* #n=8 shortens the 45 second wait, for a look on the phone */
   var wait = /^\d{1,3}$/.test(q.n || '') ? Math.max(3, +q.n) * 1000 : 45000;
-  var k = A.dock($('dock'), { brand: S.b, shape: S.s, mode: S.m, roll: S.r !== '0', bar: home ? $('ask-bar') : undefined, nudgeAfter: wait, nudgeAgain: !!q.n });
+  var k = A.dock($('dock'), { brand: S.b, mode: S.m, roll: S.r !== '0', bar: home ? $('ask-bar') : undefined, nudgeAfter: wait, nudgeAgain: !!q.n });
   w.__aa = k;
   k.spot($('spot-reveal'));
   if (home) { k.spot($('spot-ask')); k.spot($('spot-price')); k.spot($('spot-footer')); k.auto = true; }
   k.tour($('tour'), TOURS);
 
-  /* side by side: every shape on every skin, alive. A tap picks that skin and that shape. */
+  /* side by side: Chirp on every skin. A tap picks that skin. */
   var trios = $('trios'), looks = [];
   if (!home) SKINS.forEach(function (sk) {
     var row = d.createElement('div'), h = d.createElement('p'); row.className = 'aa-dock trio'; row.setAttribute('data-brand', sk[0]); h.textContent = sk[1]; row.appendChild(h);
     A.order.forEach(function (key, i) {
       var b = d.createElement('button'), c = d.createElement('span'), t = d.createElement('span');
-      b.type = 'button'; b.setAttribute('data-k', sk[0]); b.setAttribute('data-v', key); b.setAttribute('aria-label', sk[1] + ' skin, ' + NAMES[key][0]);
-      t.textContent = (i + 1) + ' · ' + NAMES[key][0]; b.appendChild(c); b.appendChild(t); row.appendChild(b);
-      looks.push(A.character(c, { shape: key }));
+      b.type = 'button'; b.setAttribute('data-k', sk[0]); b.setAttribute('aria-label', sk[1] + ' skin, ' + NAMES[key][0]);
+      t.textContent = NAMES[key][0]; b.appendChild(c); b.appendChild(t); row.appendChild(b);
+      looks.push(A.character(c, { brand: sk[0] }));
     });
     trios.appendChild(row);
   });
 
-  /* the tiny check: every shape in one flat color at 64 and 24 pixels */
+  /* the tiny check: the still Chirp in each brand color at 64 and 24 pixels */
   var minis = $('minis');
-  A.order.forEach(function (key, i) {
-    var b = d.createElement('button'); b.type = 'button'; b.className = 'mini'; b.setAttribute('data-v', key);
-    b.innerHTML = '<span class="g64">' + A.glyph(key) + '</span><span class="g24">' + A.glyph(key) + '</span><span></span>';
-    b.lastChild.textContent = (i + 1) + ' · ' + NAMES[key][0]; var s = d.createElement('small'); s.textContent = NAMES[key][1]; b.lastChild.appendChild(s);
+  SKINS.forEach(function (sk) {
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'mini'; b.setAttribute('data-k', sk[0]);
+    b.innerHTML = '<span class="g64">' + A.glyph(sk[0]) + '</span><span class="g24">' + A.glyph(sk[0]) + '</span><span></span>';
+    b.lastChild.textContent = sk[1]; var s = d.createElement('small'); s.textContent = 'Still drawing'; b.lastChild.appendChild(s);
     minis.appendChild(b);
   });
   var words = $('words'), T = A.words;
@@ -400,14 +408,13 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
     .concat(A.cues.map(function (t, i) { return ['Line ' + (i + 1), t]; }))
     .forEach(function (row) { var li = d.createElement('li'), b = d.createElement('b'); b.textContent = row[0]; li.appendChild(b); li.appendChild(d.createTextNode(row[1])); words.appendChild(li); });
 
-  function hash() { return 'b=' + S.b + '&s=' + S.s + '&m=' + S.m + '&r=' + S.r + '&p=' + S.p + (q.n ? '&n=' + q.n : ''); }
+  function hash() { return 'b=' + S.b + '&m=' + S.m + '&r=' + S.r + '&p=' + S.p + (q.n ? '&n=' + q.n : ''); }
   function tip(head, line) { var t = $('tip'); t.textContent = ''; if (head) { var b = d.createElement('b'); b.textContent = head; t.appendChild(b); t.appendChild(d.createTextNode(' · ')); } t.appendChild(d.createTextNode(line)); }
   function paint() {
     root.setAttribute('data-brand', S.b); k.setBrand(S.b);
     all('#skins button', function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === S.b)); });
-    all('#shapes button', function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === S.s)); });
-    all('#minis button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === S.s)); });
-    all('#trios button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === S.s && b.getAttribute('data-k') === S.b)); });
+    all('#minis button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === S.b)); });
+    all('#trios button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === S.b)); });
     all('#opts button', function (b) {
       var o = b.getAttribute('data-o');
       if (o === 'mA') b.setAttribute('aria-pressed', String(S.m === 'A'));
@@ -419,14 +426,15 @@ html[data-view=home] .band{padding-top:44px;padding-bottom:56px}
     $('tab-play').setAttribute('href', '/preview-ava-awakens/' + hs); $('tab-home').setAttribute('href', '/preview-ava-awakens/?view=homepage-5spots' + hs);
     try { w.history.replaceState(null, '', w.location.pathname + w.location.search + hs); } catch (e) {}
   }
-  function pickShape(v) { v = A.norm(v); S.s = v; k.setShape(v); paint(); if (!k.isOpen()) k.small.pop(); tip(NAMES[v][0], NAMES[v][1] + '.'); }
+  /* a Chirp move on the one that is on screen: the big one in the open chat, the small one on the pill */
+  function puffMove(v, name) { var c = k.isOpen() ? k.big : k.small, p = c.puff && c.puff(); if (p) { p.star(); p.mood(v, 2800); } tip('Chirp', name + '.'); }
   function hit(e, attr) { var b = e.target.closest ? e.target.closest('button[' + attr + ']') : null; return b ? b.getAttribute(attr) : null; }
   $('skins').addEventListener('click', function (e) { var v = hit(e, 'data-v'); if (!v) return; S.b = v; paint(); });
-  $('shapes').addEventListener('click', function (e) { var v = hit(e, 'data-v'); if (v) pickShape(v); });
-  minis.addEventListener('click', function (e) { var v = hit(e, 'data-v'); if (v) pickShape(v); });
+  $('puffs').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button[data-v]') : null; if (b) puffMove(b.getAttribute('data-v'), b.textContent); });
+  minis.addEventListener('click', function (e) { var v = hit(e, 'data-k'); if (v) { S.b = v; paint(); } });
   trios.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button[data-v]') : null; if (!b) return;
-    S.b = b.getAttribute('data-k'); pickShape(b.getAttribute('data-v'));
+    var b = e.target.closest ? e.target.closest('button[data-k]') : null; if (!b) return;
+    S.b = b.getAttribute('data-k'); paint();
     looks.forEach(function (c) { if (b.contains(c.el)) c.pop(); });
     try { $('dock').scrollIntoView({ block: 'center', behavior: A.paused() ? 'auto' : 'smooth' }); } catch (x) {}
   });

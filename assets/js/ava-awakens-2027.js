@@ -1,12 +1,12 @@
-/* ava-awakens-2027.js · Dec 26 2026 · AVA Awakens v3: four character shapes, six color states, real talk, one traveling AVA.
+/* ava-awakens-2027.js · Dec 26 2026 · AVA Awakens v4: Chirp the pearl-white chat bubble, six color states, real talk, one traveling AVA.
    Staged for the hidden /preview-ava-awakens/ page only. No live page loads this file until Shane types GO.
    Pairs with assets/css/ava-awakens-2027.css.
 
-   var k = AvaAwakens.dock(el, { brand: 'ava', shape: 'fox', mode: 'A' });     AVA on top of the Let's Chat pill, the typing bar and the chat
+   var k = AvaAwakens.dock(el, { brand: 'ava', mode: 'A' });     AVA on top of the Let's Chat pill, the typing bar and the chat
    k.open()  k.close()  k.send('a question')  k.move('peek' | 'hop' | 'kaboom' | 'parkour' | 'somersault' | 'steps' | 'upset' | 'nudge' | 'typing' | 'voice' | 'fail')
    k.setBrand('aic')  k.setShape('flick')  k.setMode('B')  k.setRoll(false)  k.spot(el)  k.travel()  k.tour(el, data)
 
-   var c = AvaAwakens.character(span, { shape: 'comet' });      the character alone
+   var c = AvaAwakens.character(span, { brand: 'aic' });      the character alone
    c.look(x, y)  c.lookAt(el)  c.blink()  c.wink()              eyes: x and y run from -1 to 1
    c.kaboom()  c.hop()  c.peek()  c.toss('thumb')  c.stepBack()  c.recover()  c.state('speaking', read)  c.core('curious', 3000)
 
@@ -34,84 +34,17 @@
   var CORE = { idle: 'calm', draft: 'draft', working: 'think', listening: 'listen', speaking: 'speak' };
   var GAZE = { working: [-.5, -.85], listening: [0, .1], speaking: [0, 0], idle: [0, 0], draft: [0, 0] };
 
-  /* ================= the four shapes (each one is our own drawing) ================= */
-  var SHAPES = {
-    fox: { name: 'Sonic-Fox', tag: 'Acoustic Wave-Ears', spec: 17,
-      body: 'M58 27c5-2 9-1 13 2 17 12 34 27 34 47 0 19-20 32-45 32S15 95 15 76c0-20 18-36 34-45 3-2 6-3 9-4z',
-      eyes: [44, 71, 7, 10, 76, 71, 7, 10], mouth: [60, 91],
-      parts: [
-        { c: 'aa-ear aa-ear-l', o: [38, 46], ink: ['M26 54c-7-10-10-22-9-32l14 0c6 4 13 10 18 16z'], lit: ['M27 42c-3-5-4-10-4-15l7 0c4 3 8 6 11 10z'], eq: [[17.6, 15, 3.6, 7], [22.2, 10, 3.6, 12], [26.8, 15, 3.6, 7]] },
-        { c: 'aa-ear aa-ear-r', o: [82, 46], ink: ['M94 54c7-10 10-22 9-32l-14 0c-6 4-13 10-18 16z'], lit: ['M93 42c3-5 4-10 4-15l-7 0c-4 3-8 6-11 10z'], eq: [[98.8, 15, 3.6, 7], [94.2, 10, 3.6, 12], [89.6, 15, 3.6, 7]] }
-      ] },
-    flick: { name: 'AVA Flick', tag: 'Sound-Crest', spec: 10,
-      body: 'M50 27C75 20 104 38 106 66c2 24-18 42-47 42C31 108 13 92 14 68 15 50 28 33 50 27z',
-      eyes: [44, 67, 8, 11, 76, 59, 6, 8.5], mouth: [61, 86],
-      parts: [
-        { c: 'aa-crest', o: [54, 31], ink: ['M66 30C56 17 40 9 18 10c9 6 14 13 16 24 8-4 20-6 32-4z'], lit: ['M56 26c-8-7-17-11-27-12 6 5 9 10 11 16 5-2 10-3 16-4z'], wave: ['M12 20c-3 5-4 10-3 16', 'M5 17c-4 7-5 14-4 22'] }
-      ] },
-    comet: { name: 'AVA Comet', tag: 'Kinetic Tail', spec: 21,
-      body: 'M60 40c27-2 47 10 48 31s-19 36-48 36S13 91 12 71c-1-20 21-29 48-31z',
-      eyes: [44, 70, 7, 9.5, 76, 69, 7, 9.5], mouth: [60, 88],
-      parts: [
-        { c: 'aa-tail', o: [21, 85], ink: ['M22 76C9 77 0 86 3 97c3 10 15 12 21 4-6 2-11-2-10-8 1-5 5-8 10-9z'] }
-      ] },
-    wink: { name: 'AVA Wink', tag: 'Dual Side-Fins', spec: 13,
-      body: 'M54 30c9-1 17 0 24 3l6 6 6-3c11 8 17 19 16 32-1 24-19 40-47 40C31 108 13 92 13 68 13 46 31 32 54 30z',
-      eyes: [45, 66, 7, 10, 75, 64, 7, 10], mouth: [60, 87],
-      parts: [
-        { c: 'aa-fin aa-fin-l', o: [19, 65], ink: ['M20 60C9 55 1 60 0 69c6 5 14 4 21-3z'], wave: ['M14 62c-5-1-8 1-10 5'] },
-        { c: 'aa-fin aa-fin-r', o: [101, 65], ink: ['M100 60c11-5 19 0 20 9-6 5-14 4-21-3z'], wave: ['M106 62c5-1 8 1 10 5'] }
-      ] }
-  };
-  var ORDER = ['fox', 'flick', 'comet', 'wink'], ALIAS = { chirp: 'fox' };
-  function norm(k) { k = ALIAS[k] || k; return SHAPES[k] ? k : 'fox'; }
+  /* ================= one character: Chirp, the pearl-white chat bubble (drawn by chirp-2027.js, window.AVAPuff) ================= */
+  var SHAPES = { chirp: { name: 'Chirp' } }, ORDER = ['chirp'];
+  function norm() { return 'chirp'; }
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function stop(at, v, more) { return '<stop offset="' + at + '" style="stop-color:var(' + v + ')' + (more || '') + '"/>'; }
-  function paths(list, cls) { return (list || []).map(function (p, i) { return '<path class="' + cls + (i ? ' aa-w2' : '') + '" d="' + p + '"/>'; }).join(''); }
-  function bars(list) { return (list || []).map(function (b) { return '<rect class="aa-eq" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="1.8"/>'; }).join(''); }
-  function rad(id, a, b) { return '<radialGradient id="' + id + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="' + a + '"/><stop offset=".42" stop-color="' + b + '"/><stop offset="1" stop-color="' + b + '" stop-opacity="0"/></radialGradient>'; }
-  function art(id, key) {
-    var S = SHAPES[key], e = S.eyes, m = S.mouth;
-    function eye(side, x, y, rx, ry) {
-      return '<g class="aa-eye ' + side + '"><ellipse class="aa-open" cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"/>' +
-        '<path class="aa-arc" d="M' + (x - rx - .5) + ' ' + (y + 4) + 'Q' + x + ' ' + (y - 8) + ' ' + (x + rx + .5) + ' ' + (y + 4) + '"/></g>';
-    }
-    return '<defs><radialGradient id="' + id + 'a" cx=".34" cy=".24" r=".92"><stop offset="0" stop-color="#5E677C"/><stop offset=".5" stop-color="#222632"/><stop offset="1" stop-color="#07080B"/></radialGradient>' +
-      '<radialGradient id="' + id + 'b" cx=".5" cy=".5" r=".5">' + stop(0, '--aa-hi') + stop(.42, '--aa-c') + stop(1, '--aa-c', ';stop-opacity:0') + '</radialGradient>' +
-      /* the state colors: silver-cyan mist, crisp cyan, indigo to violet, aqua teal, cool slate. The brand color is the ember. */
-      rad(id + 'm', '#E3F6FA', '#9FD8E6') + rad(id + 'y', '#E0FBFF', '#22D3EE') + rad(id + 'l', '#CCFBF1', '#2DD4BF') + rad(id + 's', '#C5CEDA', '#6F86A8') +
-      '<linearGradient id="' + id + 't" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4F46E5"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset=".86" stop-color="#C084FC" stop-opacity=".7"/><stop offset="1" stop-color="#C084FC" stop-opacity="0"/></linearGradient>' +
-      '<clipPath id="' + id + 'c"><path d="' + S.body + '"/></clipPath></defs>' +
-      '<g class="aa-tilt">' +
-      '<path class="aa-out" d="' + S.body + '" fill="none" stroke-width="3" stroke-linejoin="round"/>' +
-      S.parts.map(function (p) { return '<g class="aa-p ' + p.c + '" style="transform-origin:' + p.o[0] + 'px ' + p.o[1] + 'px">' + paths(p.ink, 'aa-ink') + paths(p.lit, 'aa-lit') + bars(p.eq) + paths(p.wave, 'aa-wave') + '</g>'; }).join('') +
-      '<path d="' + S.body + '" fill="url(#' + id + 'a)"/>' +
-      '<g clip-path="url(#' + id + 'c)"><g class="aa-core">' +
-      '<ellipse class="aa-mist" cx="60" cy="78" rx="52" ry="42" fill="url(#' + id + 'm)"/>' +
-      '<ellipse class="aa-ember" cx="61" cy="120" rx="54" ry="40" fill="url(#' + id + 'b)"/>' +
-      '<ellipse class="aa-k aa-k-cy" cx="61" cy="114" rx="52" ry="46" fill="url(#' + id + 'y)"/>' +
-      '<g class="aa-k aa-k-th"><rect class="aa-th" x="4" y="18" width="112" height="104" fill="url(#' + id + 't)"/></g>' +
-      '<ellipse class="aa-k aa-k-te" cx="61" cy="104" rx="54" ry="52" fill="url(#' + id + 'l)"/>' +
-      '<ellipse class="aa-k aa-k-sl" cx="61" cy="118" rx="54" ry="42" fill="url(#' + id + 's)"/></g>' +
-      '<ellipse cx="36" cy="' + (38 + S.spec) + '" rx="27" ry="17" transform="rotate(-32 36 ' + (38 + S.spec) + ')" fill="#fff" fill-opacity=".07"/></g>' +
-      '<path class="aa-rim" d="' + S.body + '" fill="none" stroke-width="3" stroke-linejoin="round"/>' +
-      '<g class="aa-spec"><g transform="translate(0 ' + S.spec + ')"><path d="M26 44c5-12 14-19 27-21" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><circle cx="23.5" cy="54" r="2.3" fill="#fff" fill-opacity=".45"/></g></g>' +
-      '<g class="aa-face">' + eye('aa-l', e[0], e[1], e[2], e[3]) + eye('aa-r', e[4], e[5], e[6], e[7]) +
-      '<ellipse class="aa-mouth" cx="' + m[0] + '" cy="' + m[1] + '" rx="5.2" ry="3.4"/>' +
-      '<path class="aa-smile" d="M' + (m[0] - 8) + ' ' + (m[1] - 3) + 'Q' + m[0] + ' ' + (m[1] + 5.5) + ' ' + (m[0] + 8) + ' ' + (m[1] - 3) + '"/>' +
-      '<path class="aa-frown" d="M' + (m[0] - 7) + ' ' + (m[1] + 2.5) + 'Q' + m[0] + ' ' + (m[1] - 4.5) + ' ' + (m[0] + 7) + ' ' + (m[1] + 2.5) + '"/>' +
-      '</g></g>';
-  }
-  /* the same shape in one flat color, for tiny sizes: the box seat, the 64px and 24px checks */
-  function glyph(key) {
-    var S = SHAPES[norm(key)], e = S.eyes, out = '<svg class="aa-glyph" viewBox="0 0 120 120" focusable="false" aria-hidden="true">';
-    S.parts.forEach(function (p) {
-      out += (p.ink || []).map(function (q) { return '<path d="' + q + '" fill="currentColor"/>'; }).join('') + (p.wave || []).map(function (q) { return '<path d="' + q + '" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'; }).join('') +
-        (p.eq || []).map(function (b) { return '<rect x="' + (b[0] - .6) + '" y="' + b[1] + '" width="' + (b[2] + 1.2) + '" height="' + (b[3] + 2) + '" rx="2" fill="currentColor"/>'; }).join('');
-    });
-    return out + '<path d="' + S.body + '" fill="currentColor"/><ellipse class="aa-glyph-eye" cx="' + e[0] + '" cy="' + e[1] + '" rx="' + (e[2] + 1) + '" ry="' + (e[3] + 1) + '"/><ellipse class="aa-glyph-eye" cx="' + e[4] + '" cy="' + e[5] + '" rx="' + (e[6] + 1) + '" ry="' + (e[7] + 1) + '"/></svg>';
-  }
+  /* the still Chirp in the brand color: the seat in the typing box and every small check */
+  function glyph(brand) { return w.AVAPuff ? w.AVAPuff.svg(brand || 'ava') : ''; }
+  /* what Chirp does for each color state and each short move */
+  var MOOD = { calm: 'idle', curious: 'perk', draft: 'perk', think: 'think', listen: 'ear', speak: 'talk', burst: 'yay', concern: 'sad' };
+  var MOVE = { 'is-wink': 'happy', 'is-happy': 'happy', 'is-smile': 'happy', 'is-worry': 'sad', 'is-bright': 'yay', 'is-boom': 'yay', 'is-bounce': 'hop', 'is-nod': 'hop',
+    'p-perk': 'perk', 'p-wag': 'hi', 'p-wave': 'hi', 'p-trail': 'hi', 'p-point': 'big', 'p-shrug': 'peek', 'p-tuck': 'peek' };
 
   /* a practice rhythm for the owner's test buttons only. A real talk never uses it: with no real sound the level stays at zero. */
   function sim(t) { var s = t / 1000; return clamp((.34 + .66 * clamp(Math.sin(s * 5.1) * .6 + Math.sin(s * 1.7 + 1) * .5 + .45, 0, 1)) * (.45 + .55 * Math.abs(Math.sin(s * 7.3))), 0, 1); }
@@ -153,13 +86,16 @@
   /* ================= the character ================= */
   function character(host, opt) {
     opt = opt || {};
-    var id = 'aa' + (++n) + '-', timers = [], anims = [], poseT = 0, loop = 0, read = null, lv = 0, half = false, busy = false, queued = null, state = 'idle', trackT = 0, shape = norm(opt.shape), base = 'calm', coreT = 0, me;
+    var id = 'aa' + (++n) + '-', timers = [], anims = [], poseT = 0, loop = 0, read = null, lv = 0, half = false, busy = false, queued = null, state = 'idle', trackT = 0, shape = 'chirp', base = 'calm', coreT = 0, me, puff = null, gone = false;
     host.classList.add('aa'); host.setAttribute('aria-hidden', 'true'); host.setAttribute('data-state', 'idle'); host.setAttribute('data-shape', shape); host.setAttribute('data-core', 'calm');
-    host.innerHTML = '<span class="aa-fly"><span class="aa-rig"><svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">' + art(id, shape) + '</svg></span><span class="aa-fx"></span></span>';
+    host.innerHTML = '<span class="aa-fly"><span class="aa-rig"><span class="aa-chirp"></span></span><span class="aa-fx"></span></span>';
     var fly = host.firstChild, rig = fly.firstChild, fx = fly.lastChild;
+    /* Chirp fills the body. One Chirp per page is drawn live (the star); the others hold the still drawing. */
+    if (w.AVAPuff) puff = w.AVAPuff.slot(rig.firstChild, { brand: opt.brand || 'ava', rank: opt.rank || 1, fit: true });
+    function pose() { if (puff) puff.mood(host.classList.contains('is-back') ? 'sad' : MOOD[host.getAttribute('data-core')] || 'idle'); }
     if (eyeIO) eyeIO.observe(host);
     /* the color state. With a time it is a visit: the color goes back to where the state left it. */
-    function paint(c) { if (host.getAttribute('data-core') !== c) { host.setAttribute('data-core', c); if (opt.onCore) opt.onCore(c); } }
+    function paint(c) { if (host.getAttribute('data-core') !== c) { host.setAttribute('data-core', c); if (opt.onCore) opt.onCore(c); } pose(); }
     function core(c, ms) {
       clearTimeout(coreT); coreT = 0;
       if (host.classList.contains('is-back')) { paint('concern'); if (!ms) base = c || 'calm'; return; }
@@ -167,7 +103,11 @@
       else { base = c || 'calm'; paint(base); }
     }
     function later(f, ms) { var t = setTimeout(function () { var i = timers.indexOf(t); if (i > -1) timers.splice(i, 1); f(); }, ms); timers.push(t); return t; }
-    function once(cls, ms) { host.classList.remove(cls); void host.offsetWidth; host.classList.add(cls); later(function () { host.classList.remove(cls); }, ms); }
+    function once(cls, ms) {
+      host.classList.remove(cls); void host.offsetWidth; host.classList.add(cls); later(function () { host.classList.remove(cls); }, ms);
+      var m = MOVE[cls]; if (!puff || !m) { if (puff && cls === 'is-blink') puff.blink(); return; }
+      if (m === 'happy') puff.happy(ms); else if (m === 'hop') { puff.hop(); if (cls === 'is-bounce') puff.happy(ms); } else puff.mood(m, ms);
+    }
     function spawn(html, ms) { var s = d.createElement('span'); s.innerHTML = html; var k = s.firstChild; fx.appendChild(k); later(function () { if (k.parentNode) k.parentNode.removeChild(k); }, ms); return k; }
     /* a move on the body: only transform, run by the browser's own animation clock */
     function A(el, frames, ms, o) {
@@ -180,6 +120,7 @@
     }
     function look(x, y) {
       x = clamp(x || 0, -1, 1); y = clamp(y || 0, -1, 1);
+      if (puff) puff.look(x, -y);
       host.style.setProperty('--fx', x.toFixed(3)); host.style.setProperty('--fy', y.toFixed(3));
       host.style.setProperty('--sl', (1 - Math.max(0, -x) * .24).toFixed(3)); host.style.setProperty('--sr', (1 - Math.max(0, x) * .24).toFixed(3));
     }
@@ -187,7 +128,7 @@
     function cancel() {
       timers.forEach(clearTimeout); timers = []; queued = null; busy = false;
       anims.slice().forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
-      ONCE.forEach(function (c) { host.classList.remove(c); }); fx.innerHTML = '';
+      ONCE.forEach(function (c) { host.classList.remove(c); }); fx.innerHTML = ''; if (puff) puff.mood(puff.base());
       if (me && me.onCancel) { var undo = me.onCancel; me.onCancel = null; undo(); }
     }
     /* one reaction at a time: a new one ends the one before it */
@@ -200,7 +141,7 @@
       else if (r < .66) { look((Math.random() < .5 ? -1 : 1) * (.45 + Math.random() * .5), (Math.random() - .5) * .9); later(function () { if (!busy && !trackT) rest(); }, 900 + Math.random() * 900); }
       else if (r < .76) { look(.05, .95); later(function () { if (!busy && !trackT) { rest(); blink(); } }, 1000); }
       else if (r < .84) once('is-breath', 2600);
-      else if (r < .92) once(shape === 'wink' ? 'is-wink' : 'p-perk', shape === 'wink' ? 420 : 700);
+      else if (r < .92) once('p-perk', 700);
       else once('is-rock', 1000);
     }
     function wait() {
@@ -215,19 +156,23 @@
     }
     function frame(t) {
       loop = raf(frame);
-      if (still()) { if (lv !== .5) { lv = .5; host.style.setProperty('--lv', '.5'); } return; }   /* Pause Motion mid-tour: hold the still level */
+      if (still()) { if (lv !== .5) { lv = .5; host.style.setProperty('--lv', '.5'); } if (puff) puff.voice(0); return; }   /* Pause Motion mid-tour: hold the still level */
       half = !half; if (half) return;
       var v = read ? read(t) : 0; if (v && v.length) v = (v[0] + v[1] + v[2] + v[3] + v[4]) / 5;
       lv += (clamp(v || 0, 0, 1) - lv) * .5; host.style.setProperty('--lv', lv.toFixed(3));
+      if (puff) puff.voice(read && lv > .02 ? lv : 0);   /* the belly light and the mouth move only with real sound */
     }
     me = {
-      el: host, fly: fly, off: false,
+      el: host, fly: fly,
+      /* off: this body is put away (the small one while the chat is open, the big one while it is closed) */
+      get off() { return gone; }, set off(v) { gone = !!v; if (puff) puff.off(gone); },
       busy: function () { return busy; },
       shape: function (s) {
         if (s === undefined) return shape;
-        s = norm(s); if (s === shape) return me;
-        shape = s; host.setAttribute('data-shape', s); rig.firstChild.innerHTML = art(id, s); return me;
+        return me;   /* one character now: Chirp */
       },
+      brand: function (b) { if (puff) puff.brand(b); return me; },
+      puff: function () { return puff; },
       look: function (x, y) { look(x, y); return me; },
       lookAt: function (target) {
         if (!target || !target.getBoundingClientRect) return me;
@@ -334,12 +279,12 @@
       pop: function () { if (still()) return me; begin(520); A(fly, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6, easing: SPRING }, { transform: 'scale(1)', opacity: 1 }], 480); return me; },
       /* an upset or urgent visitor: every joke stops, the ears or crest or fins droop, the glow goes to calm slate, AVA steps back */
       stepBack: function () {
-        cancel(); host.setAttribute('data-mood', 'calm'); POSE.forEach(function (c) { host.classList.add(c); }); clearTimeout(coreT); coreT = 0; paint('concern'); look(0, .35);
+        cancel(); host.setAttribute('data-mood', 'calm'); POSE.forEach(function (c) { host.classList.add(c); }); clearTimeout(coreT); coreT = 0; paint('concern'); pose(); look(0, .35);
         return me;
       },
       recover: function () {
         var was = host.classList.contains('is-back');
-        POSE.forEach(function (c) { host.classList.remove(c); }); host.removeAttribute('data-mood'); paint(base); rest();
+        POSE.forEach(function (c) { host.classList.remove(c); }); host.removeAttribute('data-mood'); paint(base); pose(); rest();
         if (was && !still()) { begin(600); once('is-nod', 560); }
         return me;
       },
@@ -382,7 +327,7 @@
         look(dx / 240, dy / 200); clearTimeout(trackT);
         trackT = setTimeout(function () { trackT = 0; if (!busy) rest(); }, 1500);
       },
-      destroy: function () { cancel(); clearTimeout(poseT); clearTimeout(trackT); clearTimeout(coreT); caf(loop); if (eyeIO) eyeIO.unobserve(host); var i = all.indexOf(me); if (i > -1) all.splice(i, 1); host.innerHTML = ''; }
+      destroy: function () { cancel(); clearTimeout(poseT); clearTimeout(trackT); clearTimeout(coreT); caf(loop); if (eyeIO) eyeIO.unobserve(host); var i = all.indexOf(me); if (i > -1) all.splice(i, 1); if (puff) puff.destroy(); host.innerHTML = ''; }
     };
     all.push(me); wait();
     return me;
@@ -477,12 +422,12 @@
     if (el.__aa) return el.__aa;
     var host = el.closest ? el.closest('[data-brand]') : null;
     var brand = opt.brand || el.getAttribute('data-brand') || (host && host.getAttribute('data-brand')) || 'ava'; if (!WHO[brand]) brand = 'ava';
-    var shape = norm(opt.shape), mode = opt.mode === 'B' ? 'B' : 'A', roll = opt.roll !== false;
+    var shape = 'chirp', mode = opt.mode === 'B' ? 'B' : 'A', roll = opt.roll !== false;
     var API = opt.api || '/api/ask', uid = 'aaq' + (++n);
     var state = 'idle', open = false, mood = '', asks = 0, typedAt = 0, pending = null, talked = false, turns = 0, concerned = false, parked = false;
     var nudgeMs = opt.nudgeAfter == null ? 45000 : opt.nudgeAfter, quiet = 0, nudged = !opt.nudgeAgain && tab('aa-nudged') === '1', clock = 0, cueAt = 0, me;
     var log = [], cheers = [], spots = [], here = null, hero = null, io = null, pickT = 0, cycleT = 0, cycles = 0, held = 0, stepAt = '', lastRes = '', chipHold = 0;
-    var talkT = 0, talkSeen = false, talkIdle = 0, talkSaid = false, gum = null, micRead = null, micCtx = null, demoT = 0;
+    var talkT = 0, talkSeen = false, talkIdle = 0, talkSaid = false, demoT = 0;
 
     function net(q, ctx) {
       return w.fetch(API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, signal: ctx.signal,
@@ -498,10 +443,10 @@
     el.classList.add('aa-dock'); el.setAttribute('data-brand', brand); el.setAttribute('data-state', 'idle'); el.setAttribute('data-mode', mode);
     el.appendChild(make('div', 'aa-stage', null, null, zone, go)); el.appendChild(make('p', 'aa-line', T.line));
     /* the color state shows on the pill AVA is standing at, too */
-    var small = character(smallEl, { shape: shape, onCore: function (c) { var sp = here || hero; if (sp) sp.el.setAttribute('data-core', c); } });
+    var small = character(smallEl, { brand: brand, rank: 1, onCore: function (c) { var sp = here || hero; if (sp) sp.el.setAttribute('data-core', c); } });
 
     /* ---- the typing box, with a seat on its left for AVA ---- */
-    var seat = make('span', 'aa-seat', null, { 'aria-hidden': 'true' }); seat.innerHTML = glyph(shape);
+    var seat = make('span', 'aa-seat', null, { 'aria-hidden': 'true' }); seat.innerHTML = glyph(brand);
     var barIn = make('input', null, null, { id: uid, type: 'text', inputmode: 'text', autocomplete: 'off', enterkeyhint: 'send', maxlength: '280', placeholder: T.hint });
     var barSend = make('button', 'aa-send', null, { type: 'submit', 'aria-label': T.send, 'data-event': 'chat_send_bar' }); barSend.innerHTML = ARROW;
     var bar = make('form', 'aa-bar', null, { novalidate: '' }, seat, make('label', 'aa-sr', T.hint, { 'for': uid }), barIn, barSend);
@@ -539,7 +484,7 @@
       make('header', 'aa-head', null, null, bigEl, who, chip, x), list, steps, ask, foot, sr);
     var veil = make('div', 'aa-veil', null, { hidden: '', 'data-brand': brand });
     d.body.appendChild(veil); d.body.appendChild(chat);
-    var big = character(bigEl, { shape: shape, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
+    var big = character(bigEl, { brand: brand, rank: 2, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
     function paintChip(kind, text) { chip.setAttribute('data-k', kind); chipI.innerHTML = CHIP[kind] || CHIP.ready; chipT.textContent = text; }
 
     function words() {
@@ -805,30 +750,10 @@
     /* ---- Talk instead: the page's own talk button does the work. This part only watches it and moves AVA with what is real. ---- */
     function mountTalk() { if (opt.voice !== false && foot.hasAttribute('data-tt') && w.callKit && w.callKit.mount && !foot.__ck) { try { w.callKit.mount(foot); } catch (e) {} } }
     function kit() { return foot.__ck && w.__pwc ? w.__pwc : null; }
-    /* the listening glow reads the same mic stream the talk opens. Nothing is captured twice and nothing is kept. */
-    function hookMic() {
-      var md = navigator.mediaDevices, AC = w.AudioContext || w.webkitAudioContext;
-      if (gum || !md || !md.getUserMedia) return;
-      try { micCtx = AC ? new AC() : null; } catch (e) { micCtx = null; }
-      var real = md.getUserMedia;
-      gum = function (c) {
-        return real.call(md, c).then(function (stream) {
-          try { if (talkT && micCtx && stream && stream.getAudioTracks().length) { if (micRead && micRead.stop) micRead.stop(); micRead = fromStream(stream, micCtx); } } catch (e) {}
-          return stream;
-        });
-      };
-      gum.real = real;
-      try { md.getUserMedia = gum; } catch (e) { gum = null; }
-    }
-    function unhookMic() {
-      var md = navigator.mediaDevices;
-      if (gum && md && md.getUserMedia === gum) { try { delete md.getUserMedia; } catch (e) {} if (md.getUserMedia !== gum.real) { try { md.getUserMedia = gum.real; } catch (e) {} } }
-      gum = null;
-      if (micRead && micRead.stop) micRead.stop(); micRead = null;
-      if (micCtx) { try { micCtx.close(); } catch (e) {} micCtx = null; }
-    }
-    function micLevel() { return micRead ? micRead() : 0; }
-    function outLevel() { var p = foot.querySelector('.tt-pill'); return p ? parseFloat(p.style.getPropertyValue('--lv')) || 0 : 0; }
+    /* the live levels come from the talk button: copies of the agent's voice track and the visitor's mic track, read only
+       while the call is connected (and, for the mic, not muted). Nothing here opens a mic or touches an <audio> element. */
+    function micLevel() { var P = kit(); return P && P.lv && P.state === 'live' && !P.muted ? P.lv.mic : 0; }
+    function outLevel() { var P = kit(); return P && P.lv && P.state === 'live' ? P.lv.out : 0; }
     function talkTap() {
       var P = kit();
       if (opt.onVoice) opt.onVoice(me);
@@ -836,11 +761,16 @@
       if (P.state !== 'idle' || talkT) return;               /* a tap while it connects is the cancel: the talk button owns it */
       clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });   /* a playing walkthrough clip stops first */
       if (!talkSaid) { talkSaid = true; msg(T.talkOn, false, true); }
-      hookMic(); talkSeen = false; talkIdle = 0;
+      talkSeen = false; talkIdle = 0; pickup();
       talkT = setInterval(talkTick, 120);
     }
+    /* the pickup: while the line connects Chirp peeks its ears, flips and says hi */
+    function pickup() {
+      var p = big.puff && big.puff(); if (!p || still()) return;
+      p.star(); p.mood('perk', 420); big.later(function () { if (talkT) p.mood('flip', 700); }, 430); big.later(function () { if (talkT) p.mood('hi', 900); }, 1140);
+    }
     function talkDone() {
-      clearInterval(talkT); talkT = 0; unhookMic();
+      clearInterval(talkT); talkT = 0;
       if (state === 'listening' || state === 'speaking') { big.state('idle'); set('idle'); } else if (state === 'idle' || state === 'draft') set(state);
       if (foot.classList.contains('has-ban')) note.textContent = T.voiceOff;
     }
@@ -1105,16 +1035,17 @@
         if (b !== was) { var old = foot; foot = buildFoot(); chat.replaceChild(foot, old); if (open) mountTalk(); }
         [el, chat, veil, barHost].concat(spots.map(function (sp) { return sp.el; })).forEach(function (k) { if (k) k.setAttribute('data-brand', b); });
         d.querySelectorAll('.aa-tourbox').forEach(function (k) { k.setAttribute('data-brand', b); });
+        small.brand(b); big.brand(b); seat.innerHTML = glyph(b);
         me.tours.forEach(function (t) { t.paint(); }); words(); return me;
       },
-      setShape: function (s) { shape = norm(s); small.shape(shape); big.shape(shape); seat.innerHTML = glyph(shape); return me; },
+      setShape: function () { return me; },   /* kept for older pages: there is one character now */
       setMode: function (m) {
         mode = m === 'B' ? 'B' : 'A'; hideSay(); cycles = 0;
         spots.forEach(function (sp) { sp.el.setAttribute('data-mode', mode); }); reseat(); cycle(mode !== 'B'); return me;
       },
       setRoll: function (v) { roll = !!v; return me; },
       cue: cue, brand: function () { return brand; }, shape: function () { return shape; }, mode: function () { return mode; },
-      talk: function () { return { on: !!talkT, mounted: !!foot.__ck, hooked: !!gum, button: voice, foot: foot }; }, chip: function () { return [chip.getAttribute('data-k'), chipT.textContent]; }
+      talk: function () { return { on: !!talkT, mounted: !!foot.__ck, hooked: false, button: voice, foot: foot }; }, chip: function () { return [chip.getAttribute('data-k'), chipT.textContent]; }
     };
     travel(); cycle();
     return me;
