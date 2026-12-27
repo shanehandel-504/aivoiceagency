@@ -193,10 +193,14 @@
       var play = btn('lw-tb', 'tour_play'); play.innerHTML = PLAY + '<span></span>'; play.lastChild.textContent = LBL;
       var st = el('span', 'lw-ts', '', { role: 'status' }), rp = btn('lw-tb', 'tour_replay', 'Replay'), again = btn('lw-tb is-fill', 'audio_play_retry', 'Try Play again'), read = btn('lw-tb' + (hook ? ' lw-tr' : ''), 'audio_read_transcript', hook ? 'Read the words' : 'Read transcript', hook ? { 'aria-expanded': 'false' } : null);
       var tag = el('p', 'lw-tg', ''), tx = el('p', 'lw-tx', ''), lit = null, on = false;
+      /* Dec 27 2026: the guide may carry one silent "Example" note and one question (the sound list: note, ask). The question
+         shows when the guide has played to its end. A tap hands it to the Let's Chat box as words the visitor can change. */
+      var askB = btn('lw-tb lw-ask', 'ask_suggest'); askB.hidden = true;
+      askB.addEventListener('click', function () { S.ask(slot.ask, slot.key); });
       rp.hidden = again.hidden = tx.hidden = true; read.hidden = !hook;
       var len = el('span', 'lw-tl', slot.len ? mmss(slot.len) : '', { 'aria-hidden': 'true' });
       a.addEventListener('loadedmetadata', function () { if (slot.master && isFinite(a.duration) && a.duration > 0) len.textContent = mmss(a.duration); });
-      row.appendChild(play); row.appendChild(len); if (hook) row.appendChild(read); row.appendChild(st); row.appendChild(rp); row.appendChild(again); if (!hook) row.appendChild(read); row.appendChild(tag); row.appendChild(tx); row.appendChild(a);
+      row.appendChild(play); row.appendChild(len); if (hook) row.appendChild(read); row.appendChild(st); row.appendChild(rp); row.appendChild(again); if (!hook) row.appendChild(read); row.appendChild(tag); row.appendChild(askB); row.appendChild(tx); row.appendChild(a);
       if (hook) hook.appendChild(row); else ta.parentNode.insertBefore(row, ta);
       function said() { return slot.words || slot.cues.map(function (c) { return c.say; }).join(' '); }
       function unlit() { if (lit) { lit.classList.remove('lw-hi'); lit = null; } }
@@ -206,7 +210,7 @@
         again.hidden = true; if (!hook) read.hidden = tx.hidden = true; st.classList.remove('is-ready');
         if (fromStart) { try { a.currentTime = slot.start || 0; } catch (e) {} }
         S.play(a, { name: 'tour_playing',
-          onPlaying: function () { on = true; play.hidden = false; rp.hidden = true; play.lastChild.textContent = 'Pause'; tag.textContent = slot.tag; },
+          onPlaying: function () { on = true; play.hidden = false; rp.hidden = true; play.lastChild.textContent = 'Pause'; tag.textContent = slot.note || slot.tag; },
           onFailed: fail, onBusy: function (line) { word(line + '.'); } });
       }
       play.addEventListener('click', function () { if (on && !a.paused) { a.pause(); return; } go(a.ended); });
@@ -225,7 +229,8 @@
       a.addEventListener('pause', function () { if (!on || a.ended) return; unlit(); play.lastChild.textContent = LBL; word(''); if (S.busy()) word(S.BUSY_LINE + '.'); });
       /* the clip is over: the pill itself turns into the next step. It lights the button once. It never opens the mic. */
       a.addEventListener('ended', function () {
-        on = false; unlit(); play.hidden = true; rp.hidden = false; tag.textContent = '';
+        on = false; unlit(); play.hidden = true; rp.hidden = false; tag.textContent = slot.note || '';
+        if (slot.ask && askB.hidden) { askB.textContent = 'You could ask \u00b7 ' + slot.ask; askB.hidden = false; }
         word(slot.master ? "Ready? Tap Let's Chat" : 'Ready? Tap Talk Live'); if (!mq.matches) { st.classList.remove('is-ready'); void st.offsetWidth; st.classList.add('is-ready'); }
         flash(target(slot.master ? 'chat' : 'talk')); note('tour:ready'); S.count('tour_ready');
       });
@@ -282,7 +287,7 @@
     var f = d.activeElement;
     if (S.busy() || S.playing()) return false;
     if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return false;
-    if (d.querySelector('dialog[open],main details[open],.lv-gift:not([hidden]),.lw-menu,.lw-dock')) return false;
+    if (d.querySelector('dialog[open],main details[open],.lv-gift:not([hidden]),.lw-menu,.lw-dock,.xq-a:not([hidden]),.lw-ask:not([hidden]),.aa-chat:not([hidden])')) return false;   /* a question or the chat is up: no nudge */
     return seen;
   }
   function showNudge() {

@@ -14,6 +14,12 @@
       measured from the studio file). While a master plays, that track drives AVAPuff.voice(). When the clip says "Let's Chat",
       Chirp points once and the button gets one ring. Pause, seek, end or error set the level back to 0. No recording is ever
       wired into an AudioContext here: that froze iPhone Safari before.
+   6. One owner for the whole page and for every tab of the same site (Dec 27 2026). Every recording that starts pauses the one
+      before it, whoever made the player: a player in the page, or one a script made with new Audio() and never put in the page.
+      A tab that starts a recording tells the site's other open tabs, and they pause theirs. A tab that holds a live talk answers
+      "talk", so no other tab plays over it. Nothing here reaches another site.
+   7. One question after a clip. A clip may carry a silent "Example" note and one question. ask() stops every recording and hands
+      the question to the page's chat box as words the visitor can change. It sends nothing and asks for no microphone.
    No keys, no numbers and no call requests live in this file. */
 (function () {
   'use strict';
@@ -28,7 +34,25 @@
   }
   function tell(type, detail) { try { window.dispatchEvent(new CustomEvent('ava-session:' + type, { detail: detail || {} })); } catch (e) {} }
   /* recordings only: a live talk plays a stream, and its own hidden player is marked data-pwc-out */
-  function clips() { return Array.prototype.filter.call(d.querySelectorAll('audio,video'), function (m) { return !m.srcObject && !m.hasAttribute('data-pwc-out'); }); }
+  var loose = [];                                             /* players a script made and never put in the page */
+  function clips() {
+    var all = Array.prototype.slice.call(d.querySelectorAll('audio,video')).concat(loose.filter(function (m) { return !m.isConnected; }));
+    return all.filter(function (m) { return !m.srcObject && !m.hasAttribute('data-pwc-out'); });
+  }
+  /* the other open tabs of this same site: one short word each way, never a recording, a name or a number */
+  var bc = null, TAB = Math.random().toString(36).slice(2);
+  function say(t) { if (bc) { try { bc.postMessage({ t: t, id: TAB }); } catch (e) {} } }
+  function tune() {
+    if (bc || typeof BroadcastChannel !== 'function') return;
+    try {
+      bc = new BroadcastChannel('ava-audio-owner');
+      bc.onmessage = function (e) {
+        var m = e.data || {}; if (!m.t || m.id === TAB) return;
+        if (m.t === 'play') { if (mode !== 'idle') say('talk'); else pauseClips(); }   /* a talk here keeps the floor: the other tab pauses again */
+        else if (m.t === 'talk') pauseClips();
+      };
+    } catch (e) { bc = null; }
+  }
   function pauseClips(but) { clips().forEach(function (m) { if (m !== but && !m.paused) { try { m.pause(); } catch (e) {} } }); }
 
   var S = window.avaSession = {
@@ -37,11 +61,22 @@
     busy: function () { return mode !== 'idle'; },
     playing: function () { return clips().some(function (m) { return !m.paused && !m.ended; }); },
     pauseClips: pauseClips, count: count,
+    /* every recording on the page stops where it is. Nothing is rewound and nothing starts. */
+    stopAll: function () { pauseClips(); },
+    /* A finished clip can offer one question. The tap stops every recording and hands the words to the page's chat box as a
+       suggestion the visitor can change. Nothing is sent and no microphone is asked for. true: a chat box took it. */
+    ask: function (q, from) {
+      q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 160); if (!q) return false;
+      pauseClips();
+      var det = { q: q, from: String(from || '').slice(0, 60), taken: false };
+      count('ask_suggested'); tell('ask', det);
+      return det.taken;
+    },
 
     /* A Talk Live button calls this inside the tap. false: a talk is already on its way, so the tap starts nothing new. */
     claim: function (who) {
       if (mode !== 'idle') return false;
-      owner = who; pauseClips(); mode = 'mic'; tell('mode', { mode: mode, who: who && who.who });
+      owner = who; pauseClips(); say('talk'); mode = 'mic'; tell('mode', { mode: mode, who: who && who.who });
       return true;
     },
     /* only the button that holds the floor can move it: mic · connecting · live · idle */
@@ -113,7 +148,7 @@
         var start = ms ? 0 : Math.max(0, Number(x.start) || 0), end = ms ? 0 : Math.max(0, Number(x.end) || 0);
         return { key: key, title: String((ms ? ms.title : x.title) || s.title || ''), tag: String((ms ? ms.tag : x.tag) || ''), src: String(x.src), len: ms ? Number(ms.len) : (end ? end - start : Number(x.len) || 0),
           start: start, end: end, cues: Array.isArray(s.cues) ? s.cues : [], practice: null, words: String((ms ? ms.words : x.words) || s.words || ''), master: !!ms,
-          caps: ms && Array.isArray(ms.caps) ? ms.caps : [] };
+          caps: ms && Array.isArray(ms.caps) ? ms.caps : [], note: line((ms && ms.note) || s.note), ask: line((ms && ms.ask) || s.ask) };
       });
     },
     /* the page's recorded call players a studio master can replace, and this brand's public text line (null until Shane names one) */
@@ -139,6 +174,7 @@
   /* only our own recordings: /audio/calls/<name> or /assets/audio/masters/<name>, no dots, no other site */
   var OWN = /^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9][a-z0-9-]{1,80}$/;
   S.OWN = OWN;
+  function line(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 160); }
 
   /* ---------- 5. the level bridge: a playing studio master moves Chirp ---------- */
   var MASTER = /\/assets\/audio\/masters\/([a-z0-9][a-z0-9-]{1,80})\.(m4a|mp3)(?:\?|$)/, live = null, tick = 0;
@@ -179,11 +215,26 @@
   }
   function isClip(n) { return n && n.tagName === 'AUDIO' && !n.srcObject && !n.hasAttribute('data-pwc-out'); }
   /* a plain player on the page (the words block has some) keeps the same two rules: never over a live talk, one at a time */
-  d.addEventListener('play', function (e) {
-    var a = e.target; if (!isClip(a)) return;
+  function started(a) {
     if (mode !== 'idle') { try { a.pause(); } catch (x) {} return; }
-    pauseClips(a);
-  }, true);
+    pauseClips(a); say('play');
+  }
+  d.addEventListener('play', function (e) { if (isClip(e.target)) started(e.target); }, true);
+  /* a player a script made with new Audio() is not in the page, so the listener above never hears it. It is taken in at its
+     first play and then keeps the same two rules. The browser's own play() runs exactly as before. */
+  function adopt(a) {
+    if (!a || a.__avaOwn || a.isConnected || a.tagName !== 'AUDIO') return;
+    a.__avaOwn = 1; if (loose.length >= 24) loose.shift(); loose.push(a);
+    a.addEventListener('play', function () { if (!a.isConnected && isClip(a)) started(a); });
+  }
+  try {
+    var MP = window.HTMLMediaElement && window.HTMLMediaElement.prototype, play0 = MP && MP.play;
+    if (play0 && !MP.__avaWrap) { MP.__avaWrap = 1; MP.play = function () { try { adopt(this); } catch (e) {} return play0.apply(this, arguments); }; }
+  } catch (e) {}
+  /* the line to the other tabs is closed when the page is put away, so the browser can keep the page for the Back button */
+  tune();
+  window.addEventListener('pagehide', function () { if (bc) { try { bc.close(); } catch (e) {} bc = null; } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) tune(); });
   d.addEventListener('playing', function (e) { if (isClip(e.target)) wake(e.target); }, true);
   d.addEventListener('seeked', function (e) { if (isClip(e.target) && !e.target.paused && (!live || live.a !== e.target)) wake(e.target); }, true);
   ['pause', 'seeking', 'ended', 'error', 'emptied', 'abort'].forEach(function (n) { d.addEventListener(n, function (e) { if (isClip(e.target)) hush(e.target); }, true); });

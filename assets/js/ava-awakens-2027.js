@@ -759,6 +759,8 @@
       chat.classList.remove('is-in'); void chat.offsetWidth; chat.classList.add('is-in');
       small.el.classList.add('is-away'); small.off = true; small.cancel(); big.off = false; big.state('idle');
       if (byTap && !talked) { talked = true; msg(T.tap, false, true); }
+      /* a tap on Let's Chat stops any recording that is playing on the page (Dec 27 2026). Each one keeps its place. */
+      if (byTap && w.avaSession && w.avaSession.stopAll) w.avaSession.stopAll();
       mountTalk();
       if (!talkT) { var P0 = kit(); if (P0 && P0.state !== 'idle' && !mine()) follow(); }   /* a talk is already on from another button: show it here */
       /* Dec 27 2026, the calm page: the chat slides open and Chirp stays at rest. No burst, no bounce, no rings.
@@ -1031,6 +1033,24 @@
     w.addEventListener('ava-session:cue', function () {
       var sp = here || hero; if (!sp || !sp.btn) return;
       sp.btn.classList.add('is-cue'); setTimeout(function () { sp.btn.classList.remove('is-cue'); }, 900);
+    });
+
+    /* a finished clip offered one question (audio-session-2027.js, ask): the chat opens the calm way, with no burst, and the
+       question goes into the box as words the visitor can change. Words already in a box stay as they are. Nothing is sent and
+       no microphone is asked for: the visitor presses Send, or taps the talk button. */
+    w.addEventListener('ava-session:ask', function (e) {
+      var det = e.detail || {}, q = String(det.q || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (!q || det.taken || state === 'submitted' || state === 'working') return;
+      clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });
+      if (!open) show(true);
+      if (!open) return;
+      det.taken = true;
+      if (!askIn.value.trim() && !barIn.value.trim()) { askIn.value = q; typing(askIn, big); }
+    });
+    /* that clip played to its end: one soft ear perk, once. None with motion paused, and none while the chat is open. */
+    w.addEventListener('ava-session:glance', function () {
+      if (open || still() || d.documentElement.classList.contains('lw-still')) return;
+      try { if (w.AVAPuff && w.AVAPuff.mood) w.AVAPuff.mood('earPeek', 700); } catch (x) {}
     });
 
     /* ================= the short tour: real sound, only after a tap ================= */

@@ -324,18 +324,56 @@
         onFailed: function () { state(false); tell('That did not play.', true); },
         onBusy: function (line) { tell(line + '.', false); } });
     }
+    // ---- the silent note and the one question (Dec 27 2026, Round 2 combined build) ----
+    // A clip may carry one short "Example" note and one question (tools/v4-audio-slots.json: note, ask). A clip with neither shows
+    // nothing here. The note shows once the sound is really playing, and stays. When the clip plays to its end, "You could ask"
+    // shows under it. A tap stops every recording and puts the question in the Let's Chat box as words the visitor can change.
+    // Nothing is sent and no microphone is asked for. The room for both lines is kept, so nothing moves when they show.
+    var xq = null, xn = null, xa = null, note = '', ask = '', skipEnd = false;
+    function tidy(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 160); }
+    function xset(n, q) {
+      note = tidy(n); ask = tidy(q);
+      if (!note && !ask) { if (xq) xq.hidden = true; return; }
+      if (!xq) {
+        xq = el('div', 'xq'); xq.setAttribute('data-nosnippet', ''); xn = el('p', 'xq-n'); xn.setAttribute('role', 'status');
+        xa = el('button', 'xq-a'); xa.type = 'button'; xa.setAttribute('data-event', 'ask_suggest');
+        xa.addEventListener('click', function () {
+          var took = S && S.ask ? S.ask(ask, box.getAttribute('data-rw') || '') : false;
+          if (!took) { var open = d.querySelector('[data-aa-go]'); if (open) { try { open.focus(); } catch (e) {} } }
+        });
+        xq.appendChild(xn); xq.appendChild(xa); box.parentNode.insertBefore(xq, box.nextSibling);
+      }
+      xq.hidden = false; xn.hidden = true; xa.hidden = true; xn.textContent = ''; xa.textContent = '';
+    }
+    function xshow(atEnd) {
+      if (!xq || xq.hidden) return;
+      if (note && xn.hidden) { xn.textContent = note; xn.hidden = false; }
+      if (atEnd && ask && xa.hidden) {
+        xa.appendChild(el('span', 'xq-l', 'You could ask \u00b7 ')); xa.appendChild(d.createTextNode(ask)); xa.hidden = false;
+        // one small look from Chirp, once for each topic in a visit. The chat script holds it back when motion is paused.
+        var id = box.getAttribute('data-rw') || name, seen = '';
+        try { seen = sessionStorage.getItem('xq-seen') || ''; } catch (e) {}
+        if ((',' + seen + ',').indexOf(',' + id + ',') < 0) {
+          try { sessionStorage.setItem('xq-seen', seen ? seen + ',' + id : id); } catch (e) {}
+          try { window.dispatchEvent(new CustomEvent('ava-session:glance', { detail: { from: id } })); } catch (e) {}
+        }
+      }
+    }
+    xset(box.getAttribute('data-note'), box.getAttribute('data-ask'));
+    a.addEventListener('playing', function () { xshow(false); });
     btn.addEventListener('click', function () { if (a.paused) go(); else a.pause(); });
     window.addEventListener('ava-session:mode', function (e) { if (e.detail && e.detail.mode === 'idle' && row && !row.querySelector('button')) clearRow(); });
     a.addEventListener('play', function () { state(true); });
     a.addEventListener('pause', function () { state(false); });
-    a.addEventListener('ended', function () { state(false); try { a.currentTime = 0; } catch (e) {} paint(); });
+    // a clip that played to its end shows its question. One that was dragged to the end does not.
+    a.addEventListener('ended', function () { state(false); if (!skipEnd) xshow(true); skipEnd = false; try { a.currentTime = 0; } catch (e) {} paint(); });
     ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach(function (ev) { a.addEventListener(ev, paint); });
-    function seek(x) { var L = len(), r = bar.getBoundingClientRect(); if (!L || !r.width) return; try { a.currentTime = Math.max(0, Math.min(L - 0.2, (x - r.left) / r.width * L)); } catch (e) {} paint(); }
+    function seek(x) { var L = len(), r = bar.getBoundingClientRect(); if (!L || !r.width) return; var to = Math.max(0, Math.min(L - 0.2, (x - r.left) / r.width * L)); skipEnd = to >= L - 1.5; try { a.currentTime = to; } catch (e) {} paint(); }
     if (bar) {
       bar.addEventListener('pointerdown', function (e) { seek(e.clientX); });
       bar.addEventListener('keydown', function (e) {
         var step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0; if (!step) return;
-        e.preventDefault(); try { a.currentTime = Math.max(0, Math.min(len() - 0.2, (a.currentTime || 0) + step)); } catch (x) {} paint();
+        e.preventDefault(); var to = Math.max(0, Math.min(len() - 0.2, (a.currentTime || 0) + step)); skipEnd = to >= len() - 1.5; try { a.currentTime = to; } catch (x) {} paint();
       });
     }
     // Swap in another of our own recordings: sound, length, title and labels move together, so the words and the call always match.
@@ -347,7 +385,7 @@
       // The card keeps its words. tools/v4_audio_mount.py fills the slot when the sound lands.
       if (slot && !src) {
         try { a.pause(); a.currentTime = 0; } catch (e) {}
-        box.hidden = true; box.setAttribute('data-rw', slot); clearRow(); state(false); if (fill) fill.style.width = '0%'; rw('');
+        box.hidden = true; box.setAttribute('data-rw', slot); clearRow(); state(false); if (fill) fill.style.width = '0%'; rw(''); xset('', '');
         return;
       }
       if (!/^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9-]+$/.test(src) || !L || !t) return;
@@ -356,7 +394,7 @@
       each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=' + tok); });
       if (slot) { box.setAttribute('data-rw', slot); box.hidden = false; rw(slot); }
       box.setAttribute('data-len', String(L)); if (/^[a-z0-9_]{1,40}$/.test(ev)) box.setAttribute('data-event', ev);
-      known = L; swap = true; a.__counted = 0; a.__try = null; clearRow();
+      known = L; swap = true; a.__counted = 0; a.__try = null; clearRow(); skipEnd = false; xset(rec.n, rec.q);
       var h = box.querySelector('[data-call-t]'); if (h) h.textContent = t;
       var kind = slot ? ' clip' : ' call';
       t = t.replace(/ call$/i, ''); name = 'Play the ' + t + kind; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + kind);

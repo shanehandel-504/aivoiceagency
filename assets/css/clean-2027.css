@@ -122,6 +122,15 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .rw-i h3{font-size:15px;line-height:1.3;margin:0}
 .rw-i p{margin:6px 0 0;font-size:15px;line-height:1.5}
 .rw.has-on .rw-i:not(.is-on){display:none}
+.rw-i .rw-n{font-weight:700}
+/* the silent note and the one question under a clip (Dec 27 2026): the room is kept, so nothing moves when they show */
+.xq{min-height:48px;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.9375rem;line-height:1.4}
+.xq[hidden],.xq [hidden]{display:none}
+.xq-n{margin:0;padding:0;max-width:none}
+.xq-a{min-height:48px;margin:0;padding:8px 18px;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xq-a .xq-l{font-weight:400}
+.xq-a:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.calls>.xq{grid-column:1/-1}
 .calls{display:grid;gap:12px}
 
 /* ---------- chips ---------- */

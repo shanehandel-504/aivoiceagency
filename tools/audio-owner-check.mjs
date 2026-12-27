@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// tools/audio-owner-check.mjs · Round 2 combined build (Dec 27 2026)
+// Proves the one sound owner (assets/js/audio-session-2027.js) and the silent note plus question slot on a homepage.
+// Local files only: no call, no microphone, no network, $0. The question slot is tried with a stand-in topic that is loaded
+// into the hero player by the test and is never written into a page.
+//   1. a cold page plays nothing
+//   2. a second player pauses the first
+//   3. a player a script made with new Audio() joins the same rule, both ways
+//   4. a talk on this page pauses the recording and no recording starts over it
+//   5. a recording that starts in a second tab pauses the first tab
+//   6. a talk in a second tab keeps the floor: the first tab cannot play over it
+//   7. a tap on Let's Chat pauses the recording, and asks for no microphone
+//   8. the note shows only once the sound is playing, and the question only when the clip has played to its end
+//   9. Chirp looks once for a topic in a visit, and not at all with less motion
+//  10. a tap on the question opens the chat with the question as words to change: nothing sent, no microphone
+//  11. words the visitor already typed are kept
+//  12. a clip dragged to its end shows no question
+// Run: node tools/audio-owner-check.mjs [--browser chromium|webkit] [--root <site folder>] [--path /]   (exit 1 on any miss)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : d; };
+const ROOT = path.resolve(arg('--root', HERE)), PAGE = arg('--path', '/'), ENGINE = arg('--browser', 'chromium');
+const require = createRequire(import.meta.url);
+let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/')('playwright'); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', ico: 'image/x-icon', woff2: 'font/woff2', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
+let apiHits = 0;
+const srv = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.startsWith('/api/')) { apiHits++; req.resume(); res.statusCode = 503; return res.end('{}'); }
+  if (p.includes('..')) { res.statusCode = 400; return res.end(); }
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  fs.stat(f, (e, st) => {
+    if (e || !st.isFile()) { res.statusCode = 404; return res.end(); }
+    const type = TYPES[path.extname(f).slice(1)] || 'application/octet-stream', range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    res.setHeader('content-type', type); res.setHeader('accept-ranges', 'bytes');
+    if (range) {   // a sound player asks for a piece of the file when it seeks
+      const from = Number(range[1]), to = range[2] ? Math.min(Number(range[2]), st.size - 1) : st.size - 1;
+      res.statusCode = 206; res.setHeader('content-range', `bytes ${from}-${to}/${st.size}`); res.setHeader('content-length', String(to - from + 1));
+      return fs.createReadStream(f, { start: from, end: to }).pipe(res);
+    }
+    res.setHeader('content-length', String(st.size)); fs.createReadStream(f).pipe(res);
+  });
+});
+/* every microphone ask is counted and never answered: this check must never need one */
+const INIT = () => {
+  window.__gum = 0; window.__glance = 0; window.__perk = 0;
+  const md = navigator.mediaDevices || {};
+  md.getUserMedia = () => { window.__gum++; return new Promise(() => {}); };
+  if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: md });
+  window.addEventListener('ava-session:glance', () => { window.__glance++; });
+  const t = setInterval(() => {
+    if (!window.AVAPuff || !window.AVAPuff.mood || window.AVAPuff.__spy) return;
+    const m = window.AVAPuff.mood; window.AVAPuff.__spy = 1;
+    window.AVAPuff.mood = function (x, ms) { if (x === 'earPeek') window.__perk++; return m.apply(this, arguments); };
+    clearInterval(t);
+  }, 30);
+};
+
+const rows = [];
+function check(name, ok, detail) { rows.push({ name, ok: !!ok }); console.log((ok ? '  ok   ' : '  FAIL ') + name + (ok ? '' : ' · ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)))); }
+
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const base = 'http://127.0.0.1:' + srv.address().port;
+const br = await pw[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
+const errors = [];
+async function open(ctx) {
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(String(e.message).slice(0, 160)));
+  await page.route(u => !String(u).startsWith(base), r => r.fulfill({ status: 200, contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/plain', body: '' }));
+  await page.addInitScript(INIT);
+  await page.goto(base + PAGE, { waitUntil: 'load' });
+  await page.waitForFunction(() => !!window.avaSession && document.querySelectorAll('.cp.card audio').length >= 2 && !!document.querySelector('#aa-hero [data-aa-go]') && !!document.querySelector('.cp[data-slot]') && !!document.querySelector('.cp[data-slot]')._load);
+  return page;
+}
+const newCtx = (o) => br.newContext(Object.assign({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: ENGINE !== 'firefox' }, o || {}));
+/* which players are moving right now: cards by number, the hero player, and the script-made one */
+const snap = page => page.evaluate(() => {
+  const on = a => !!a && !a.paused && !a.ended;
+  return { cards: Array.from(document.querySelectorAll('.cp.card audio')).map(on), hero: on(document.querySelector('.cp[data-slot] audio')), loose: on(window.__loose),
+    said: window.avaSession.playing(), mode: window.avaSession.mode(), gum: window.__gum, open: !!document.querySelector('.aa-chat') && !document.querySelector('.aa-chat').hidden };
+});
+const tapCard = (page, i) => page.evaluate(n => document.querySelectorAll('.cp.card .cp-b')[n].click(), i);
+const moving = (page, i) => page.waitForFunction(n => { const a = document.querySelectorAll('.cp.card audio')[n]; return !a.paused && a.currentTime > 0.05; }, i, { timeout: 8000 }).then(() => true, () => false);
+const stopAll = page => page.evaluate(() => { window.avaSession.stopAll(); if (window.__loose) window.__loose.pause(); });
+const closeChat = page => page.evaluate(() => { const k = document.querySelector('#aa-hero').__aa || (document.querySelector('[data-aa]') || {}).__aa; if (k && k.isOpen()) k.close(); });
+const dock = () => { const all = document.querySelectorAll('*'); for (const n of all) if (n.__aa && n.__aa.isOpen) return n.__aa; return null; };
+
+try {
+  const ctx = await newCtx(); const page = await open(ctx); await sleep(600);
+  let v = await snap(page);
+  check('a cold page plays nothing and asks for no microphone', !v.said && !v.cards.some(Boolean) && !v.hero && v.gum === 0 && v.mode === 'idle', v);
+
+  await tapCard(page, 0); const a0 = await moving(page, 0); await tapCard(page, 1); const a1 = await moving(page, 1); v = await snap(page);
+  check('a second player pauses the first', a0 && a1 && v.cards[0] === false && v.cards[1] === true, { a0, a1, v });
+
+  const looseOn = await page.evaluate(async () => {
+    const src = document.querySelectorAll('.cp.card audio source')[1].getAttribute('src').replace(/\.m4a/, '.mp3');
+    window.__loose = new Audio(src); try { await window.__loose.play(); } catch (e) { return String(e); }
+    await new Promise(r => setTimeout(r, 500)); return !window.__loose.paused && !window.__loose.isConnected;
+  });
+  v = await snap(page);
+  check('a player a script made with new Audio() pauses the page player', looseOn === true && v.cards[1] === false && v.loose === true, { looseOn, v });
+  await tapCard(page, 0); await moving(page, 0); await sleep(200); v = await snap(page);
+  check('a page player pauses the script-made player', v.cards[0] === true && v.loose === false, v);
+
+  const held = await page.evaluate(async () => {
+    window.__who = { who: 'check' }; const got = window.avaSession.claim(window.__who);
+    await new Promise(r => setTimeout(r, 200));
+    const afterClaim = !document.querySelectorAll('.cp.card audio')[0].paused;
+    try { await window.__loose.play(); } catch (e) {}
+    await new Promise(r => setTimeout(r, 400));
+    return { got, afterClaim, looseOn: !window.__loose.paused };
+  });
+  await tapCard(page, 1); await sleep(700); v = await snap(page);
+  const busyLine = await page.evaluate(() => { const r = document.querySelector('.cp-fail'); return r ? r.textContent : ''; });
+  check('a talk on this page pauses the recording, and no recording starts over it', held.got === true && held.afterClaim === false && held.looseOn === false && !v.cards.some(Boolean) && /Finish talking/.test(busyLine), { held, v, busyLine });
+  await page.evaluate(() => window.avaSession.set(window.__who, 'idle')); await sleep(150);
+
+  /* two tabs of the same site */
+  const tab2 = await open(ctx); await sleep(400);
+  await tapCard(page, 0); const t1 = await moving(page, 0);
+  await tapCard(tab2, 0); const t2 = await moving(tab2, 0); await sleep(500);
+  v = await snap(page); let v2 = await snap(tab2);
+  check('a recording that starts in a second tab pauses the first tab', t1 && t2 && v.cards[0] === false && v2.cards[0] === true, { t1, t2, v, v2 });
+  await tab2.evaluate(() => { window.__who = { who: 'check' }; window.avaSession.claim(window.__who); }); await sleep(300);
+  await tapCard(page, 1); await sleep(900); v = await snap(page); v2 = await snap(tab2);
+  check('a talk in a second tab keeps the floor: the first tab cannot play over it', v2.mode === 'mic' && !v2.cards.some(Boolean) && !v.cards.some(Boolean), { v, v2 });
+  await tab2.evaluate(() => window.avaSession.set(window.__who, 'idle')); await tab2.close(); await sleep(200);
+
+  /* a tap on Let's Chat */
+  await tapCard(page, 0); await moving(page, 0);
+  await page.evaluate(() => document.querySelector('#aa-hero [data-aa-go]').click()); await sleep(700); v = await snap(page);
+  check("a tap on Let's Chat pauses the recording, opens the chat and asks for no microphone", v.open === true && !v.cards.some(Boolean) && v.gum === 0, v);
+  await page.evaluate(dockClose => { const all = document.querySelectorAll('*'); for (const n of all) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } }); await sleep(400);
+
+  /* the note and the question, with a stand-in topic in the hero player */
+  const NOTE = 'Example visit note \u00b7 Morning visit asked for \u00b7 Office to review', ASK = 'Who checks the visit time?';
+  const load = (slot, i) => page.evaluate(([slot, n, q, i]) => {
+    const card = document.querySelectorAll('.cp.card')[i || 0], src = card.querySelector('source').getAttribute('src').replace(/\.(m4a|mp3).*$/, '');
+    const box = document.querySelector('.cp[data-slot]'); box._load({ slot, src, len: Number(card.getAttribute('data-len')), t: 'Stand-in topic', e: 'play_slot_check', v: 'm1', n, q });
+    const x = box.nextElementSibling; return { shown: !box.hidden, strip: !!x && x.classList.contains('xq') && !x.hidden, note: !!x && !x.querySelector('.xq-n').hidden, ask: !!x && !x.querySelector('.xq-a').hidden, room: x ? Math.round(x.getBoundingClientRect().height) : 0 };
+  }, [slot, NOTE, ASK, i || 0]);
+  const strip = () => page.evaluate(() => { const x = document.querySelector('.cp[data-slot]').nextElementSibling; return { note: x.querySelector('.xq-n').hidden ? '' : x.querySelector('.xq-n').textContent, ask: x.querySelector('.xq-a').hidden ? '' : x.querySelector('.xq-a').textContent, glance: window.__glance, perk: window.__perk }; });
+  const heroPlay = () => page.evaluate(() => document.querySelector('.cp[data-slot] .cp-b').click());
+  const heroMoving = () => page.waitForFunction(() => { const a = document.querySelector('.cp[data-slot] audio'); return !a.paused && a.currentTime > 0.05; }, null, { timeout: 8000 }).then(() => true, () => false);
+  const toEnd = () => page.evaluate(() => new Promise(r => { const a = document.querySelector('.cp[data-slot] audio'); a.addEventListener('ended', () => setTimeout(r, 150), { once: true }); a.currentTime = Math.max(0, a.duration - 0.6); setTimeout(r, 6000); }));
+  const before = await load('check-topic-one');
+  check('a topic with a note and a question keeps room for them, and shows neither before a play', before.shown && before.strip && !before.note && !before.ask && before.room >= 48, before);
+  await heroPlay(); const hm = await heroMoving(); await sleep(200); let s = await strip();
+  check('the note shows once the sound is really playing, and the question does not', hm && s.note === NOTE && s.ask === '', { hm, s });
+  await toEnd(); s = await strip();
+  check('the question shows when the clip has played to its end, and the note stays', s.note === NOTE && s.ask === 'You could ask \u00b7 ' + ASK, s);
+  check('Chirp looks once', s.glance === 1 && s.perk === 1, s);
+  await heroPlay(); await heroMoving(); await toEnd(); s = await strip();
+  check('a second play of the same topic brings no second look, and the question stays', s.glance === 1 && s.perk === 1 && s.ask === 'You could ask \u00b7 ' + ASK, s);
+
+  apiHits = 0;
+  await page.evaluate(() => document.querySelector('.cp[data-slot]').nextElementSibling.querySelector('.xq-a').click()); await sleep(900);
+  const chat = () => page.evaluate(() => { let k = null; for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { k = n.__aa; break; } const inp = document.querySelector('.aa-chat .aa-ask input'); return { open: k.isOpen(), state: k.state(), value: inp.value, said: document.querySelectorAll('.aa-chat .aa-msg.is-me, .aa-chat [data-me]').length, gum: window.__gum, playing: window.avaSession.playing() }; });
+  let c = await chat();
+  check('a tap on the question opens the chat with the question in the box: nothing sent, no microphone', c.open && c.value === ASK && c.state === 'draft' && apiHits === 0 && c.gum === 0 && !c.playing, { c, apiHits });
+  await sleep(2500); c = await chat();
+  check('the question is still only a draft a few seconds later', c.value === ASK && c.state === 'draft' && apiHits === 0 && c.gum === 0, { c, apiHits });
+  await page.evaluate(() => { const inp = document.querySelector('.aa-chat .aa-ask input'); inp.value = 'my own words'; inp.dispatchEvent(new Event('input', { bubbles: true })); for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } });
+  await sleep(400);
+  await page.evaluate(() => document.querySelector('.cp[data-slot]').nextElementSibling.querySelector('.xq-a').click()); await sleep(700); c = await chat();
+  check('words the visitor already typed are kept', c.open && c.value === 'my own words' && apiHits === 0 && c.gum === 0, { c, apiHits });
+  await page.evaluate(() => { const inp = document.querySelector('.aa-chat .aa-ask input'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } });
+  await sleep(400);
+
+  /* a clip dragged to its end */
+  const two = await load('check-topic-two', 1); await heroPlay(); await heroMoving();
+  check('a new topic in the player starts with its note and question put away', two.strip && !two.note && !two.ask, two);
+  await page.evaluate(() => new Promise(r => {
+    const box = document.querySelector('.cp[data-slot]'), a = box.querySelector('audio'), bar = box.querySelector('.cp-bar');
+    a.addEventListener('ended', () => setTimeout(r, 150), { once: true }); setTimeout(r, 6000);
+    for (let i = 0; i < 6; i++) bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  }));
+  s = await strip();
+  check('a clip dragged to its end shows no question and brings no look', s.ask === '' && s.glance === 1, s);
+  const noSlot = await page.evaluate(() => { const box = document.querySelector('.cp[data-slot]'); box._load({ slot: 'check-topic-three', src: '', len: 0, t: 'Waiting', e: 'play_slot_check', v: 'm1' }); const x = box.nextElementSibling; return { boxHidden: box.hidden, stripHidden: !x || !x.classList.contains('xq') || x.hidden }; });
+  check('a topic with no sound puts the player and the note room away', noSlot.boxHidden && noSlot.stripHidden, noSlot);
+  await ctx.close();
+
+  /* less motion: the question still shows, Chirp does not move */
+  const calm = await newCtx({ reducedMotion: 'reduce' }); const cp = await open(calm); await sleep(400);
+  const r = await cp.evaluate(([n, q]) => new Promise(done => {
+    const card = document.querySelectorAll('.cp.card')[0], src = card.querySelector('source').getAttribute('src').replace(/\.(m4a|mp3).*$/, '');
+    const box = document.querySelector('.cp[data-slot]'); box._load({ slot: 'check-topic-calm', src, len: Number(card.getAttribute('data-len')), t: 'Stand-in topic', e: 'play_slot_check', v: 'm1', n, q });
+    const a = box.querySelector('audio'), fin = () => setTimeout(() => { const x = box.nextElementSibling; done({ ask: x.querySelector('.xq-a').hidden ? '' : x.querySelector('.xq-a').textContent, perk: window.__perk, glance: window.__glance }); }, 200);
+    a.addEventListener('ended', fin, { once: true }); setTimeout(fin, 9000);
+    a.addEventListener('playing', () => { a.currentTime = Math.max(0, a.duration - 0.6); }, { once: true });
+    box.querySelector('.cp-b').click();
+  }), [NOTE, ASK]);
+  check('with less motion the question still shows and Chirp does not move', r.ask === 'You could ask \u00b7 ' + ASK && r.perk === 0, r);
+  await calm.close();
+  check('0 page errors in all runs', errors.length === 0, errors.join(' | '));
+} finally { await br.close(); srv.close(); }
+const bad = rows.filter(r => !r.ok).length;
+console.log(`\naudio owner check (${ENGINE}, ${path.relative(HERE, ROOT) || '.'}${PAGE}): ${rows.length} checks, ${bad} failed`);
+process.exit(bad ? 1 : 0);
