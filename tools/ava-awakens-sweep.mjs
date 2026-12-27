@@ -63,7 +63,9 @@ function serve(dir) {
         if (/FAILTEST/.test(q)) { res.statusCode = 500; return res.end('{"ok":false}'); }
         if (/FALLBACKTEST/.test(q)) return res.end(JSON.stringify({ ok: true, mode: 'fallback', reply: 'Here is the short version while the full answer loads.' }));
         const say = () => res.end(JSON.stringify({ ok: true, mode: 'brain', reply: 'We answer every call for you, day and night. Tell me how your phones run today.' }));
-        if (/SLOWTEST/.test(q)) setTimeout(say, 1600); else say();
+        /* The real service never answers in zero time. An instant practice answer could start and end inside one frame on a busy PC, and the
+           state watcher would never see the working color. 150 ms is still well under the 350 ms "still working" step. */
+        if (/SLOWTEST/.test(q)) setTimeout(say, 1600); else setTimeout(say, 150);
       });
       return;
     }
@@ -123,7 +125,9 @@ const INIT = `(() => {
     start() {
       const s = this.seen = { cls: {}, moods: {}, cores: {}, spot: {}, chips: {}, rise: 0, steps: {}, fx: 0, emoji: '', over: 0, big: 0, small: 9, sizes: {}, curtain: false, bub: {} };
       this.on = true; const self = this;
-      (function tick() {
+      /* sampled on every frame and on a 30 ms timer: a busy PC can go without a frame for a while */
+      clearInterval(self.iv); self.iv = setInterval(function () { tick(true); }, 30);
+      function tick(timer) {
         if (!self.on) return;
         const k = window.__aa, de = document.documentElement;
         s.over = Math.max(s.over, de.scrollWidth - window.innerWidth);
@@ -139,10 +143,11 @@ const INIT = `(() => {
           if (document.querySelector('.aa-curtain')) s.curtain = true;
           document.querySelectorAll('.aa-bub:not([hidden]) .aa-bub-go').forEach(function (e) { s.bub[e.textContent] = 1; });
         }
-        requestAnimationFrame(tick);
-      })();
+        if (timer !== true) requestAnimationFrame(function () { tick(); });
+      }
+      tick();
     },
-    stop() { this.on = false; const s = this.seen; return { cls: Object.keys(s.cls), moods: Object.keys(s.moods), cores: Object.keys(s.cores), spot: Object.keys(s.spot), chips: Object.keys(s.chips), rise: s.rise, steps: Object.keys(s.steps), fx: s.fx, emoji: s.emoji, over: s.over, big: +s.big.toFixed(2), small: +s.small.toFixed(2), sizes: Object.keys(s.sizes), curtain: s.curtain, bub: Object.keys(s.bub) }; }
+    stop() { this.on = false; clearInterval(this.iv); const s = this.seen; return { cls: Object.keys(s.cls), moods: Object.keys(s.moods), cores: Object.keys(s.cores), spot: Object.keys(s.spot), chips: Object.keys(s.chips), rise: s.rise, steps: Object.keys(s.steps), fx: s.fx, emoji: s.emoji, over: s.over, big: +s.big.toFixed(2), small: +s.small.toFixed(2), sizes: Object.keys(s.sizes), curtain: s.curtain, bub: Object.keys(s.bub) }; }
   };
   /* where the fixed parts of the page sit, so a move can be shown to have pushed nothing */
   window.__anchors = function () {
@@ -459,7 +464,7 @@ async function deep(screen, base) {
   await quiet(page, 3000); c6 = await coreTap('typing', 5200);
   check(tag, 'color 3 · Typing, then Working: the lean, then three real steps in the working color, then a checked plan', c6.s.cores.includes('draft') && c6.s.cores.includes('think') && c6.s.rise >= .99 && c6.s.steps.join('|') === STEPS.join('|') && c6.r.cheers === 'plan' && c6.s.chips.includes('type:You are typing') && c6.s.chips.includes('ok:Plan ready'), `${c6.s.cores} ${c6.s.rise} ${c6.s.chips.join(' | ')}`);
   await quiet(page, 3000); c6 = await coreTap('voice', 6800);
-  check(tag, 'color 4 · Listen + Speak: a labeled practice rhythm, both colors and both labels, with no mic and no call', c6.s.cores.includes('listen') && c6.s.cores.includes('speak') && c6.s.chips.includes('mic:Listening') && c6.s.chips.includes('talk:Talking') && c6.r.gum === 0 && !c6.r.calls && st.calls === 0, `${c6.s.cores} ${c6.s.chips.join(' | ')} gum ${c6.r.gum}`);
+  check(tag, 'color 4 · Listen + Speak: a labeled practice rhythm, both colors and both labels, with no mic and no call', c6.s.cores.includes('listen') && c6.s.cores.includes('speak') && c6.s.chips.includes('mic:Listening') && c6.s.chips.includes('talk:Speaking') && c6.r.gum === 0 && !c6.r.calls && st.calls === 0, `${c6.s.cores} ${c6.s.chips.join(' | ')} gum ${c6.r.gum}`);
   c6 = await coreTap('fail', 1600);
   check(tag, 'color 6 · Failed Request: cool slate, a step back and the calm next step', c6.s.cores.includes('concern') && c6.r.state === 'error' && c6.r.chip === 'warn:Did not go through', `${c6.s.cores} ${c6.r.chip}`);
   await shut(page); await sleep(400); c6 = await coreTap('concern', 1200);
@@ -498,6 +503,9 @@ async function voice(screen, base) {
   await page.locator('.aa-chat .aa-ask input').fill('How do you answer after hours?'); await page.keyboard.press('Enter'); await sleep(1700);
   v = await snap();
   check(tag, 'typing still works after a refused microphone', v.msgs.some(m => /day and night/.test(m)) && st.calls === 0, v.msgs.slice(-1)[0]);
+  /* An engine build with no media streams (the Windows WebKit build Playwright ships) has no microphone track to open, so no talk can
+     start there. The refused-microphone path above is what such a browser shows. The live talk checks below need a build that has them. */
+  if (!screen.streams) { check(tag, '0 console errors', !st.errors.length, st.errors.join(' | ')); await ctx.close(); return; }
   /* a walkthrough clip is playing, then the visitor taps Talk instead and allows the mic */
   await page.evaluate(() => { window.__mic = 'allow'; document.querySelector('#tour .aa-tour').click(); }); await sleep(1500);
   const clip = (await snap()).tour;
@@ -523,7 +531,7 @@ async function voice(screen, base) {
   /* the voice starts and stops; the level comes from a copy of the agent's voice track */
   await page.evaluate(() => { window.__sdk.emit('agent_start_talking'); window.__pwc.lv.out = .8; }); await sleep(600);
   v = await snap();
-  check(tag, 'speaking: said in words, the brand wave color, and AVA moves with the voice level', v.state === 'speaking' && v.chip === 'talk:Talking' && v.core === 'speak' && v.lv > .3, JSON.stringify({ state: v.state, chip: v.chip, core: v.core, lv: v.lv }));
+  check(tag, 'speaking: said in words, the brand wave color, and AVA moves with the voice level', v.state === 'speaking' && v.chip === 'talk:Speaking' && v.core === 'speak' && v.lv > .3, JSON.stringify({ state: v.state, chip: v.chip, core: v.core, lv: v.lv }));
   await page.evaluate(() => { window.__sdk.emit('agent_stop_talking'); }); await sleep(500);
   v = await snap();
   check(tag, 'the voice stops: back to listening', v.state === 'listening' && v.core === 'listen', `${v.state} ${v.core}`);
@@ -695,6 +703,16 @@ for (const s of SCREENS) {
   s.fallback = engines.chromium; s.chromium = engines.chromium;
 }
 for (const s of SCREENS) { if (s.real) await calibrate(s.br, s); else { s.vw = s.w; s.vh = s.h; s.slack = 0; s.css = s.w; } }
+/* Does this engine build carry media streams at all (a microphone track and a level reader on it)? iPhone Safari does. */
+const streams = {};
+for (const s of SCREENS) {
+  const br = s.real ? s.br : s.fallback, key = s.real ? s.engine : 'chromium';
+  if (!streams[key]) { const c = await br.newContext(), p = await c.newPage(); await p.setContent('<!doctype html><p>probe</p>');
+    streams[key] = process.argv.includes('--no-streams') ? { ok: false, why: 'switched off by --no-streams' } : await p.evaluate(() => { try { const AC0 = window.AudioContext || window.webkitAudioContext, a = new AC0(), out = a.createMediaStreamDestination(), t = out.stream.getTracks()[0];
+      a.createMediaStreamSource(new MediaStream([t])); try { a.close(); } catch (e) {} return { ok: true }; } catch (e) { return { ok: false, why: String(e).slice(0, 120) }; } }); await c.close(); }
+  s.streams = streams[key].ok;
+}
+for (const k in streams) console.log(`engine ${k}: media streams ${streams[k].ok ? 'yes' : 'NO (' + streams[k].why + '): the live talk checks do not run on it, the refused-microphone path does'}`);
 console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}` + (s.scaled ? ` (display scale ${s.scaled}: window ${s.vw}x${s.vh}, CSS width ${s.css}, empty-page overhang ${s.slack}px allowed)` : s.css !== s.w ? ` (CSS width ${s.css}, NOT the asked width)` : '')).join(' · '));
 const { srv, base } = await serve(ROOT), t0 = Date.now(), jobs = [];
 for (const screen of ONLYSHEETS ? [] : SCREENS) {

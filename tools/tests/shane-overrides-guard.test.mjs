@@ -1,9 +1,24 @@
 // node --test tools/tests/shane-overrides-guard.test.mjs · Dec 23 2026 · no browser, no network.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { check, judge, servedFilter, outsideBookingLinks } from '../shane-overrides-guard.mjs';
+import { check, judge, servedFilter, outsideBookingLinks, missingDoors } from '../shane-overrides-guard.mjs';
 const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const rules = (page, html) => check(page, html).map((f) => f.rule).join(',');
+// every homepage fixture carries the three doors, so each test below reads one rule at a time
+const DOORS = '<a href="tel:+1">Call</a><a href="/book">Book</a><button data-tt-talk>Talk Live</button>';
+const rules = (page, html) => check(page, html + DOORS).map((f) => f.rule).join(',');
+
+test('a homepage needs a 1-tap Call, our own /book and one browser talk door', () => {
+  const call = '<a href="tel:+1">Call</a>', book = '<a href="/book/">Book Your Discovery Call</a>', talk = '<button data-tt-talk>Talk Live</button>';
+  const chat = '<div data-aa-go><button class="aa-pill">Let&#39;s Chat</button><p>Talk or type. Your choice.</p></div>';
+  const only = (page, html) => check(page, html).filter((f) => f.rule === 'home-doors').map((f) => f.count).join(',');
+  assert.equal(only('index.html', call + book + talk), ''); assert.equal(only('index.html', call + book + chat), '', 'the chat door passes on its own');
+  assert.equal(only('ai100x/index.html', call + '<a href="https://ai100x.ai/book">Book</a>' + chat + talk), '');
+  assert.deepEqual(missingDoors(book + chat), ['no 1-tap Call link']); assert.deepEqual(missingDoors(call + chat), ['no link to our own /book page']);
+  assert.equal(missingDoors(call + book).length, 1); assert.equal(missingDoors(call + book + '<div data-aa-go><button>Ask</button></div>').length, 1, 'the chat door needs its words');
+  assert.equal(missingDoors('<!-- ' + call + book + talk + ' --><script>var a = \'' + call + '\'</script>').length, 3, 'a comment or a script is not a door');
+  assert.equal(missingDoors(call + '<a href="https://example.com/book">Book</a>' + talk).length, 1, 'a calendar on another site is not our /book');
+  assert.equal(only('about/index.html', '<p>no doors here</p>'), '', 'homepages only');
+});
 
 test('a link out to the booking widget is caught, however it is written', () => {
   for (const h of ['<a class="x" href="https://api.leadconnectorhq.com/widget/booking/abc?x=1&amp;y=2">Open</a>', "<a href='//link.msgsndr.com/a'>x</a>", '<a data-n="a>b"\n href=https://msgsndr.com>x</a>',
@@ -73,6 +88,6 @@ test('the command itself: passes with known lines, fails on a new one, and the o
     assert.equal(run('--write-known').status, 0); assert.equal(run().status, 0, run().stdout); assert.equal(run('--strict').status, 1);
     put('a/index.html', '<p>Made with AI</p>'); assert.equal(run().status, 1, 'a new page breaks a rule'); put('a/index.html', '<p>fine</p>'); assert.equal(run().status, 0);
     const k = JSON.parse(fs.readFileSync(path.join(dir, K), 'utf8')); assert.equal(k.hardFail, false); put(K, JSON.stringify({ ...k, hardFail: true })); assert.equal(run().status, 1);
-    put('index.html', '<p>Talk Live in Browser</p>'); assert.equal(run().status, 0, 'clean pages pass with the switch on'); assert.equal(run('--strct').status, 2);
+    put('index.html', '<p>Talk Live in Browser</p>' + DOORS); assert.equal(run().status, 0, 'clean pages pass with the switch on'); assert.equal(run('--strct').status, 2);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

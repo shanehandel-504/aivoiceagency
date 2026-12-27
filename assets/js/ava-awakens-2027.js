@@ -160,7 +160,7 @@
       half = !half; if (half) return;
       var v = read ? read(t) : 0; if (v && v.length) v = (v[0] + v[1] + v[2] + v[3] + v[4]) / 5;
       lv += (clamp(v || 0, 0, 1) - lv) * .5; host.style.setProperty('--lv', lv.toFixed(3));
-      if (puff) puff.voice(read && lv > .02 ? lv : 0);   /* the belly light and the mouth move only with real sound */
+      if (puff) puff.voice(Math.max(read && lv > .02 ? lv : 0, w.__avaClipLv || 0));   /* the belly light and the mouth move only with real sound: a live talk, or a studio clip's measured level */
     }
     me = {
       el: host, fly: fly,
@@ -348,9 +348,9 @@
     voiceSub: 'AI phone agent. May be recorded.', talkOn: 'You are talking with an AI phone agent. This talk may be recorded. You can type anytime.',
     voiceOff: 'Voice did not start. Type here, or call us anytime.', tourBusy: 'Finish talking to play this recording', voiceNone: 'Voice is not on this page. Type here.',
     voiceDemo: 'Practice rhythm. No mic. No call.', failQ: 'Show me a failed request.',
-    cReady: 'Ready', cType: 'You are typing', cListen: 'Listening', cTalk: 'Talking', cPlan: 'Plan ready', cAnswer: 'Answered', cCare: 'Here to help', cFail: 'Did not go through', cConn: 'Connecting',
+    cReady: 'Ready', cType: 'You are typing', cListen: 'Listening', cTalk: 'Speaking', cThink: 'Thinking', cMuted: 'Mic muted', stEnd: 'End', stMute: 'Mute my mic', stType: 'Type instead', stHere: 'Your talk is on. I am right here.', cPlan: 'Plan ready', cAnswer: 'Answered', cCare: 'Here to help', cFail: 'Did not go through', cConn: 'Connecting',
     practiceQ: 'How would you answer my phones?', practice: 'Here is a practice plan. It shows how a checked plan lands.', planNote: 'Practice example only.',
-    tour: 'Hear how it works (12s)', tourStop: 'Stop', tourRead: 'Read the words', tourFail: 'Sound did not start. Here are the words.'
+    tour: 'Hear how it works', tourStop: 'Stop', tourRead: 'Read the words', tourFail: 'Sound did not start. Here are the words.'
   };
   /* the fifteen lines, in the order of the Dec 25 brief. AVA says these and nothing else of its own. */
   var CUES = ['Go ahead. Push my buttons.', 'I can do more than bounce.', "I'm not just here to look cute.", 'Small button. Big ideas.', "I'm good on the phone. Put me to work.",
@@ -480,8 +480,14 @@
       return make('div', 'aa-foot', null, fa, voice, note);
     }
     foot = buildFoot();
+    /* the voice stage: while any talk on this page is on, the chat is its stage. End and Mute act on that one call
+       (they show here only when another button started it: the chat's own talk row already has both). Type instead ends it. */
+    var stEnd = make('button', 'aa-st-b is-end', T.stEnd, { type: 'button', 'data-event': 'chat_voice_end' });
+    var stSw = make('input', null, null, { type: 'checkbox', 'switch': '', 'data-event': 'chat_voice_mute' }), stMute = make('label', 'aa-st-m', null, null, stSw, make('span', null, T.stMute));
+    var stType = make('button', 'aa-st-b', T.stType, { type: 'button', 'data-event': 'chat_type_instead' });
+    var stage = make('div', 'aa-stage', null, { hidden: '', role: 'group', 'aria-label': 'Talk controls' }, stEnd, stMute, stType);
     var chat = make('section', 'aa-chat', null, { role: 'dialog', 'aria-modal': 'false', tabindex: '-1', hidden: '', 'data-brand': brand },
-      make('header', 'aa-head', null, null, bigEl, who, chip, x), list, steps, ask, foot, sr);
+      make('header', 'aa-head', null, null, bigEl, who, chip, x), list, steps, ask, stage, foot, sr);
     var veil = make('div', 'aa-veil', null, { hidden: '', 'data-brand': brand });
     d.body.appendChild(veil); d.body.appendChild(chat);
     var big = character(bigEl, { brand: brand, rank: 2, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
@@ -571,7 +577,9 @@
       (o.zone || node).appendChild(sp.bub);
       sp.target = o.target ? d.querySelector(o.target) : (node.getAttribute('data-aa-target') ? d.querySelector(node.getAttribute('data-aa-target')) : null);
       sp.btn.setAttribute('aria-haspopup', 'dialog'); sp.btn.setAttribute('aria-expanded', 'false');
-      sp.btn.addEventListener('click', function () { tapped(sp); });
+      if (sp.btn.tagName === 'A') sp.btn.setAttribute('role', 'button');   /* a link with no script, a chat button with it */
+      sp.btn.addEventListener('click', function (e) { if (sp.btn.tagName === 'A') e.preventDefault(); tapped(sp); });
+      if (sp.btn.tagName === 'A') sp.btn.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); tapped(sp); } });
       sp.bubGo.addEventListener('click', function () { tapped(sp); });
       sp.bubX.addEventListener('click', function () { hideSay(sp); if (here === sp) small.blink(); });
       ['pointerdown', 'touchstart'].forEach(function (ev) { sp.btn.addEventListener(ev, function () { held = Date.now() + 6000; }, { passive: true }); });
@@ -727,6 +735,7 @@
       small.el.classList.add('is-away'); small.off = true; small.cancel(); big.off = false; big.state('idle');
       if (byTap && !talked) { talked = true; msg(T.tap, false, true); }
       mountTalk();
+      if (!talkT) { var P0 = kit(); if (P0 && P0.state !== 'idle' && !mine()) follow(); }   /* a talk is already on from another button: show it here */
       if (!still() && !typed) { if (byTap) big.kaboom({ roll: roll, quiet: true }); else big.bounce(); }
       fit(); list.scrollTop = list.scrollHeight;
       /* a mouse or keyboard visitor lands in the box. A phone keeps its keyboard down until the visitor taps the box. */
@@ -761,16 +770,39 @@
       if (P.state !== 'idle' || talkT) return;               /* a tap while it connects is the cancel: the talk button owns it */
       clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });   /* a playing walkthrough clip stops first */
       if (!talkSaid) { talkSaid = true; msg(T.talkOn, false, true); }
-      talkSeen = false; talkIdle = 0; pickup();
-      talkT = setInterval(talkTick, 120);
+      talkSeen = false; talkIdle = 0; guest = false; heard = 0; pickup();
+      talkT = setInterval(talkTick, 120); stageOn();
     }
+    /* ---- the voice stage ---- */
+    var guest = false, heard = 0, quietAt = 0;
+    function mine() { var P = kit(); return !!(P && P.owner && P.owner() === foot); }
+    function stageOn() { var g = guest; stage.hidden = false; stEnd.hidden = stMute.hidden = !g; stSw.checked = false; chat.classList.add('is-stage'); fit(); }
+    function stageOff() { stage.hidden = true; chat.classList.remove('is-stage'); fit(); }
+    /* a talk started by another button on the page (the hero's Talk button, the Ask box): Chirp grows into the chat and shows it.
+       The chat places no call of its own here: one call a page. */
+    function follow() {
+      if (talkT || opt.voice === false) return;
+      mountTalk(); var P = kit(); if (!P || P.state === 'idle' || mine()) return;
+      if (!open) { show(false, false); if (talkT) return; }   /* opening the chat already picked the talk up */
+      clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });
+      guest = true; heard = 0; talkSeen = false; talkIdle = 0; pickup();
+      if (!talkSaid) { talkSaid = true; msg(T.stHere, false, true); }
+      talkT = setInterval(talkTick, 120); stageOn();
+    }
+    w.addEventListener('ava-session:mode', function (e) { var m = e.detail && e.detail.mode; if (m === 'connecting' || m === 'live') follow(); });
+    stEnd.addEventListener('click', function () { var P = kit(); if (P && P.end) P.end(); });
+    stSw.addEventListener('change', function () { var P = kit(); if (!P || !P.mute || !P.mute(stSw.checked)) stSw.checked = !!(P && P.muted); });
+    stType.addEventListener('click', function () {
+      var P = kit(); if (P && P.end && P.state !== 'idle') P.end('Call ended. Your mic is off.');
+      talkDone(); try { askIn.focus({ preventScroll: true }); } catch (e) {}
+    });
     /* the pickup: while the line connects Chirp peeks its ears, flips and says hi */
     function pickup() {
       var p = big.puff && big.puff(); if (!p || still()) return;
       p.star(); p.mood('perk', 420); big.later(function () { if (talkT) p.mood('flip', 700); }, 430); big.later(function () { if (talkT) p.mood('hi', 900); }, 1140);
     }
     function talkDone() {
-      clearInterval(talkT); talkT = 0;
+      clearInterval(talkT); talkT = 0; guest = false; stageOff();
       if (state === 'listening' || state === 'speaking') { big.state('idle'); set('idle'); } else if (state === 'idle' || state === 'draft') set(state);
       if (foot.classList.contains('has-ban')) note.textContent = T.voiceOff;
     }
@@ -779,15 +811,22 @@
       if (st === 'idle') { if (talkSeen || foot.classList.contains('has-ban') || ++talkIdle > 12) talkDone(); return; }
       talkSeen = true;
       if (state === 'draft' || state === 'submitted' || state === 'working' || state === 'result') return;   /* typing keeps the stage until its answer has shown */
-      if (st === 'connecting') { if (state !== 'listening' && state !== 'speaking') paintChip('mic', voice.querySelector('small').textContent || T.cConn); return; }
+      if (st === 'connecting') { if (state !== 'listening' && state !== 'speaking') paintChip('mic', guest ? T.cConn : (voice.querySelector('small').textContent || T.cConn)); return; }
       p = foot.querySelector('.tt-pill');
-      if (p && p.classList.contains('is-talk')) { if (state !== 'speaking') { set('speaking'); big.state('speaking', outLevel); } }
-      else if (state !== 'listening') { set('listening'); big.state('listening', micLevel); }
+      if (P.talking || (p && p.classList.contains('is-talk'))) { heard = 0; if (state !== 'speaking') { set('speaking'); big.state('speaking', outLevel); } return; }
+      if (state !== 'listening') { set('listening'); big.state('listening', micLevel); }
+      /* Thinking: the visitor spoke, has been quiet for a moment, and the answer has not started. Read from the real mic level. */
+      if (P.muted) { heard = 0; paintChip('mic', T.cMuted); }
+      else if ((P.lv && P.lv.now != null ? P.lv.now : micLevel()) > .06) { heard = 1; quietAt = Date.now(); paintChip('mic', T.cListen); }
+      else if (heard && Date.now() - quietAt > 650) { paintChip('think', T.cThink); p = big.puff && big.puff(); if (p && !still()) p.mood('think', 300); }
+      else paintChip('mic', T.cListen);
+      if (guest && stSw.checked !== !!P.muted) stSw.checked = !!P.muted;
     }
     /* the chat closes or the brand changes: the talk ends, the mic is let go */
     function endTalk() {
       var P = kit(), v = voice, f = foot;
       if (!talkT || !P) return;
+      if (guest) { talkDone(); return; }   /* another button's talk: closing the chat only stops showing it. That button keeps its own End and Mute. */
       /* each press goes to this chat's own talk button, so it can only end the talk this chat started */
       function stop() { var e; if (P.state === 'live') { e = f.querySelector('.tt-end'); if (e) e.click(); } else if (P.state === 'connecting') v.click(); }
       stop(); talkDone();
@@ -816,12 +855,14 @@
     /* ================= the seven moves ================= */
     function view(node) { try { var r = rect(node); if (r.top < 150 || r.bottom > w.innerHeight - 10) node.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); } catch (e) {} }
     /* 4 · the box run: shrink, scurry along the top rail, dip the head in, grow at the corner, hop to the seat */
+    function railOf(k) { var r = opt[k]; return typeof r === 'function' ? r() : (r && r.nodeType === 1 ? r : null); }
     function parkour() {
-      if (!barHost || open) return false;
+      var R = railOf('rail'), RI = railOf('railInput') || R;
+      if ((!barHost && !R) || open) return false;
       unseat(true); small.cancel(); hideSay();
       var line = cue(LINE.parkour);
       if (still()) { speak(line); return true; }
-      var h = rect(small.el), b = rect(bar), i = rect(barIn), s = seatAt(), cx = h.left + h.width / 2;
+      var h = rect(small.el), b = rect(R || bar), i = rect(R ? RI : barIn), s = R ? { x: 0, y: 0, k: 1 } : seatAt(), cx = h.left + h.width / 2;
       function P(X, k, r, lift) { return T3(X - cx, b.top - h.bottom + h.height * k * .1 - (lift || 0), k, r); }
       var x0 = b.left + 34, x1 = i.left + i.width * .5, x2 = clamp(b.right - 34, h.width * .95 + 6, w.innerWidth - h.width * .95 - 6), q = (x1 - x0) / 3;
       small.begin(5000); small.core('curious', 5000);
@@ -838,8 +879,10 @@
       small.later(function () { small.look(.3, 1); }, 1500);
       small.later(function () { small.look(.9, .1); }, 2600);
       small.later(function () { small.once('p-perk', 1100); small.once('is-happy', 700); small.look(0, 0); speak(line); }, 3300);
+      if (!R) {
       small.later(function () { parked = true; seat.classList.add('is-taken'); small.hold(T3(s.x, s.y, s.k, 0)); bar.classList.add('is-hot'); }, 4780);
       small.later(function () { bar.classList.remove('is-hot'); }, 5900);
+      }
       /* the owner's test tap never opens the keyboard. AVA waits in the seat, then goes home if nobody types. */
       setTimeout(function () { if (parked && here === hero && !barIn.value && d.activeElement !== barIn && !small.busy()) unseat(); }, 9500);
       return true;
@@ -883,7 +926,7 @@
         setTimeout(function () { small.el.classList.remove('is-full'); if (open) return; hideSay(); small.kaboom({ roll: roll, quiet: true }); setTimeout(function () { show(false, true); }, still() ? 0 : 420); }, still() ? 600 : 1500);
         return true;
       },
-      parkour: function () { put(hero.el === barHost || !barHost ? hero : (spots.filter(function (s) { return s.kind === 'ask'; })[0] || hero)); view(bar); return parkour(); },
+      parkour: function () { put(hero.el === barHost ? hero : (spots.filter(function (s) { return s.kind === 'ask'; })[0] || hero)); view(railOf('rail') || bar); return parkour(); },
       somersault: function () { var sp = spots.filter(function (s) { return s.kind === 'reveal'; })[0]; if (!sp) return false; view(sp.el); return somersault(sp); },
       /* 6 · one emoji and the real steps: a practice question through the practice service */
       steps: function () { return send(T.practiceQ, false, practice); },
@@ -956,6 +999,12 @@
       spots.forEach(function (sp) { io.observe(sp.el); });
       return me;
     }
+
+    /* a studio clip on the page just said "Let's Chat": one ring on the pill AVA sits on (the sound session sends this) */
+    w.addEventListener('ava-session:cue', function () {
+      var sp = here || hero; if (!sp || !sp.btn) return;
+      sp.btn.classList.add('is-cue'); setTimeout(function () { sp.btn.classList.remove('is-cue'); }, 900);
+    });
 
     /* ================= the short tour: real sound, only after a tap ================= */
     function tour(box, data) {

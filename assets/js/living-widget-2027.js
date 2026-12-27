@@ -28,6 +28,7 @@
   var HOME = /(^|\.)aichauffeur\.ai$/.test(location.hostname) ? 'https://aivoiceagency.ai' : '';   /* the one plan endpoint lives on the parent site */
   var mq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
   var L = w.__lw = { log: [] };
+  var AA = !!d.getElementById('aa-hero');   /* the big AVA character is staged on this page (ava-home-2027.js) */
   function note(n) { L.log.push(n); if (L.log.length > 120) L.log.shift(); }
   function keep(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function tab(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
@@ -88,7 +89,7 @@
   var clocks = [], turnB = 0, turnC = 0;
   function rest() { clocks.forEach(clearInterval); clocks = []; }
   function wake() {
-    rest(); if (!main || still()) return;
+    rest(); if (!main || still() || AA) return;   /* one living character a page: where the big AVA is staged, this icon stays still */
     clocks.push(setInterval(function () { pose('blink', 340); }, 5300));
     clocks.push(setInterval(function () { if (turnB++ % 2) pose('breath', 1520); else pose('bounce', 640); }, 7900));
     clocks.push(setInterval(function () { if (turnC++ % 2) glance(); else pose('tilt', 1120); }, 11700));
@@ -168,6 +169,7 @@
   }
   function target(k) {
     if (k === 'type') return d.querySelector('.future-band .fc-ta');
+    if (k === 'chat') return d.querySelector('.future-band [data-aa-go] .aa-pill') || d.querySelector('[data-aa-go] .aa-pill') || target('talk');
     if (k === 'talk') return d.querySelector('.future-band .lv-act[data-event=talk_live_future_btn]:not([hidden])') || d.querySelector('.future-band .fc-mic:not([hidden])') || talk;
     return null;
   }
@@ -181,7 +183,9 @@
       var st = el('span', 'lw-ts', '', { role: 'status' }), rp = btn('lw-tb', 'tour_replay', 'Replay'), again = btn('lw-tb is-fill', 'audio_play_retry', 'Try Play again'), read = btn('lw-tb', 'audio_read_transcript', 'Read transcript');
       var tag = el('p', 'lw-tg', ''), tx = el('p', 'lw-tx', ''), lit = null, on = false;
       rp.hidden = again.hidden = read.hidden = tx.hidden = true;
-      row.appendChild(play); row.appendChild(st); row.appendChild(rp); row.appendChild(again); row.appendChild(read); row.appendChild(tag); row.appendChild(tx); row.appendChild(a);
+      var len = el('span', 'lw-tl', slot.len ? mmss(slot.len) : '', { 'aria-hidden': 'true' });
+      a.addEventListener('loadedmetadata', function () { if (slot.master && isFinite(a.duration) && a.duration > 0) len.textContent = mmss(a.duration); });
+      row.appendChild(play); row.appendChild(len); row.appendChild(st); row.appendChild(rp); row.appendChild(again); row.appendChild(read); row.appendChild(tag); row.appendChild(tx); row.appendChild(a);
       ta.parentNode.insertBefore(row, ta);
       function unlit() { if (lit) { lit.classList.remove('lw-hi'); lit = null; } }
       function word(t) { if (st.textContent !== t) st.textContent = t; }
@@ -207,8 +211,8 @@
       /* the clip is over: the pill itself turns into the next step. It lights the button once. It never opens the mic. */
       a.addEventListener('ended', function () {
         on = false; unlit(); play.hidden = true; rp.hidden = false; tag.textContent = '';
-        word('Ready? Tap Talk Live'); if (!mq.matches) { st.classList.remove('is-ready'); void st.offsetWidth; st.classList.add('is-ready'); }
-        flash(target('talk')); note('tour:ready'); S.count('tour_ready');
+        word(slot.master ? "Ready? Tap Let's Chat" : 'Ready? Tap Talk Live'); if (!mq.matches) { st.classList.remove('is-ready'); void st.offsetWidth; st.classList.add('is-ready'); }
+        flash(target(slot.master ? 'chat' : 'talk')); note('tour:ready'); S.count('tour_ready');
       });
       w.addEventListener('ava-session:mode', function (e) { if (e.detail && e.detail.mode === 'idle' && st.textContent === S.BUSY_LINE + '.') word(''); });
     });
@@ -233,8 +237,15 @@
       b.addEventListener('click', function () { if (!a.paused) { a.pause(); return; } go(); });
       again.addEventListener('click', go);
       read.addEventListener('click', function () { if (slot.words) { line.textContent = slot.words; read.hidden = true; } else if (!readCall(slot.title)) { line.textContent = 'The words are in the recorded calls on this page.'; read.hidden = true; } });
-      a.addEventListener('pause', function () { b.setAttribute('aria-pressed', 'false'); });
-      a.addEventListener('ended', function () { b.setAttribute('aria-pressed', 'false'); });
+      /* moving captions: one sentence at a time, big enough to read at a glance */
+      a.addEventListener('timeupdate', function () {
+        if (a.paused || !slot.caps.length) return; var t = a.currentTime, c = null;
+        slot.caps.forEach(function (x) { if (t >= x.at && t < x.to) c = x; });
+        if (c && line.textContent !== c.say) { line.textContent = c.say; line.classList.add('lw-fc'); }
+      });
+      function rest() { b.setAttribute('aria-pressed', 'false'); if (line.classList.contains('lw-fc')) { line.classList.remove('lw-fc'); line.textContent = base; } }
+      a.addEventListener('pause', rest);
+      a.addEventListener('ended', rest);
       w.addEventListener('ava-session:mode', function (e) { if (e.detail && e.detail.mode === 'idle') line.textContent = base; });
     });
   })();
@@ -285,7 +296,7 @@
     setTimeout(function () { vap.classList.add('is-on'); }, 90);                                   /* 90 to 200ms: three dots rise */
     setTimeout(function () { main.removeAttribute('data-pose'); showNudge(); }, 200);              /* 200 to 380ms: the bubble */
   }
-  if (talk && perch && !nudged) {
+  if (talk && perch && !nudged && !AA) {   /* the big AVA brings the one 45-second note on its own */
     ['scroll', 'keydown', 'pointerdown', 'input', 'touchstart', 'wheel'].forEach(function (n) { w.addEventListener(n, function () { last = Date.now(); }, { passive: true, capture: true }); });
     d.addEventListener('visibilitychange', function () { last = Date.now(); });
     if ('IntersectionObserver' in w) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }, { threshold: 0.6 }).observe(talk); else seen = true;
