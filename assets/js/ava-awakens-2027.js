@@ -24,6 +24,8 @@
   var mq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var paused = false;
   function still() { return mq.matches || paused; }
+  /* a plain count of what Chirp did, for the page checks: moves started, notes shown, hellos said */
+  var STAT = w.__aaStat = w.__aaStat || { moves: 0, bubbles: 0, greets: 0 };
   var raf = w.requestAnimationFrame ? w.requestAnimationFrame.bind(w) : function (f) { return setTimeout(function () { f(Date.now()); }, 33); };
   var caf = w.cancelAnimationFrame ? w.cancelAnimationFrame.bind(w) : clearTimeout;
   var n = 0, all = [];
@@ -86,12 +88,12 @@
   /* ================= the character ================= */
   function character(host, opt) {
     opt = opt || {};
-    var id = 'aa' + (++n) + '-', timers = [], anims = [], poseT = 0, loop = 0, read = null, lv = 0, half = false, busy = false, queued = null, state = 'idle', trackT = 0, shape = 'chirp', base = 'calm', coreT = 0, me, puff = null, gone = false;
+    var id = 'aa' + (++n) + '-', timers = [], anims = [], poseT = 0, loop = 0, frozen = false, read = null, lv = 0, half = false, busy = false, queued = null, state = 'idle', trackT = 0, shape = 'chirp', base = 'calm', coreT = 0, me, puff = null, gone = false;
     host.classList.add('aa'); host.setAttribute('aria-hidden', 'true'); host.setAttribute('data-state', 'idle'); host.setAttribute('data-shape', shape); host.setAttribute('data-core', 'calm');
     host.innerHTML = '<span class="aa-fly"><span class="aa-rig"><span class="aa-chirp"></span></span><span class="aa-fx"></span></span>';
     var fly = host.firstChild, rig = fly.firstChild, fx = fly.lastChild;
     /* Chirp fills the body. One Chirp per page is drawn live (the star); the others hold the still drawing. */
-    if (w.AVAPuff) puff = w.AVAPuff.slot(rig.firstChild, { brand: opt.brand || 'ava', rank: opt.rank || 1, fit: true });
+    if (w.AVAPuff) puff = w.AVAPuff.slot(rig.firstChild, { brand: opt.brand || 'ava', rank: opt.rank || 1, fit: true, calm: !!opt.calm });
     function pose() { if (puff) puff.mood(host.classList.contains('is-back') ? 'sad' : MOOD[host.getAttribute('data-core')] || 'idle'); }
     if (eyeIO) eyeIO.observe(host);
     /* the color state. With a time it is a visit: the color goes back to where the state left it. */
@@ -104,6 +106,8 @@
     }
     function later(f, ms) { var t = setTimeout(function () { var i = timers.indexOf(t); if (i > -1) timers.splice(i, 1); f(); }, ms); timers.push(t); return t; }
     function once(cls, ms) {
+      if (frozen) return;   /* the page is scrolling: no move starts */
+      if (cls !== 'is-blink') STAT.moves++;
       host.classList.remove(cls); void host.offsetWidth; host.classList.add(cls); later(function () { host.classList.remove(cls); }, ms);
       var m = MOVE[cls]; if (!puff || !m) { if (puff && cls === 'is-blink') puff.blink(); return; }
       if (m === 'happy') puff.happy(ms); else if (m === 'hop') { puff.hop(); if (cls === 'is-bounce') puff.happy(ms); } else puff.mood(m, ms);
@@ -111,7 +115,8 @@
     function spawn(html, ms) { var s = d.createElement('span'); s.innerHTML = html; var k = s.firstChild; fx.appendChild(k); later(function () { if (k.parentNode) k.parentNode.removeChild(k); }, ms); return k; }
     /* a move on the body: only transform, run by the browser's own animation clock */
     function A(el, frames, ms, o) {
-      if (!el.animate) return null;
+      if (!el.animate || frozen) return null;
+      STAT.moves++;
       var a, k, cfg = { duration: ms, easing: 'linear', fill: 'none' };
       if (o) for (k in o) cfg[k] = o[k];
       try { a = el.animate(frames, cfg); } catch (e) { return null; }
@@ -136,6 +141,7 @@
     function blink() { if (!still()) once('is-blink', 150); }
     function idlePose() {
       var r = Math.random();
+      if (opt.calm) { if (r < .6) blink(); return; }   /* calm: the slow breath and the one ear perk are drawn by Chirp itself */
       if (r < .34) blink();
       else if (r < .42) { blink(); later(blink, 310); }
       else if (r < .66) { look((Math.random() < .5 ? -1 : 1) * (.45 + Math.random() * .5), (Math.random() - .5) * .9); later(function () { if (!busy && !trackT) rest(); }, 900 + Math.random() * 900); }
@@ -148,7 +154,7 @@
       clearTimeout(poseT);
       poseT = setTimeout(function () {
         if (host.isConnected === false) { wait(); return; }
-        if (!still() && !d.hidden && !busy && !trackT && !me.off && !host.classList.contains('is-back') && !host.classList.contains('is-asleep') && host.offsetParent !== null) {
+        if (!still() && !frozen && !d.hidden && !busy && !trackT && !me.off && !host.classList.contains('is-back') && !host.classList.contains('is-asleep') && host.offsetParent !== null) {
           if (state === 'idle') idlePose(); else if (state === 'working' || state === 'listening' || state === 'draft') blink();
         }
         wait();
@@ -180,6 +186,9 @@
         look(x / m, y / m); return me;
       },
       blink: function () { blink(); return me; },
+      /* held still while the page scrolls: the move in flight ends, and none starts until it is let go */
+      freeze: function (v) { v = !!v; if (v === frozen) return me; if (v) { cancel(); rest(); } frozen = v; if (puff && puff.freeze) puff.freeze(v); host.classList.toggle('is-frozen', v); return me; },
+      frozen: function () { return frozen; },
       wink: function () { if (!still()) once('is-wink', 420); return me; },
       rest: function () { rest(); return me; },
       cancel: function () { cancel(); rest(); return me; },
@@ -340,7 +349,7 @@
   /* ================= the words ================= */
   var WHO = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var T = {
-    chat: "Let's Chat", line: 'Talk or type. Your choice.', hint: 'Type a question', send: 'Send your question', close: 'Close chat', voice: 'Talk instead',
+    chat: "Let's Chat", line: 'Talk or type. Your choice.', greet: 'Hi. Ask me anything.', tuck: ['Ask me anything', 'Talk or type'], hint: 'Type a question', send: 'Send your question', close: 'Close chat', voice: 'Talk instead',
     noteX: 'Close this note', retry: 'Try again',
     s1: 'Reading your question', s2: 'Checking your business rules', s3: 'Building your phone plan', work: 'Working on it',
     tap: "Ha. Knew you would. What's your toughest phone question?",
@@ -428,6 +437,10 @@
     var nudgeMs = opt.nudgeAfter == null ? 45000 : opt.nudgeAfter, quiet = 0, nudged = !opt.nudgeAgain && tab('aa-nudged') === '1', clock = 0, cueAt = 0, me;
     var log = [], cheers = [], spots = [], here = null, hero = null, io = null, pickT = 0, cycleT = 0, cycles = 0, held = 0, stepAt = '', lastRes = '', chipHold = 0;
     var talkT = 0, talkSeen = false, talkIdle = 0, talkSaid = false, demoT = 0;
+    /* Dec 26 2026, the calm homepage: rim = Chirp sits on the right rim of the hero pill (no room kept above it);
+       calm = two places only (the hero pill, then one small pill at the bottom right), slow motion, still while the page scrolls. */
+    var rim = !!opt.rim, calm = !!opt.calm, frozenU = 0, scrollT = 0, scrolling = false, greetT = 0, greetIdle = 0, greeted = tab('aa-greeted') === '1';
+    var tuck = null, tuckSp = null, tuckT = 0, tuckAt = 0, heroOn = true, blocked = 0, covered = false, coverT = 0, dot = false, pillW = 0;
 
     function net(q, ctx) {
       return w.fetch(API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, signal: ctx.signal,
@@ -437,13 +450,22 @@
 
     /* ---- the hero: AVA on top of the pill, one button ---- */
     var smallEl = make('span'), pillA = make('span', 'aa-pill-a', T.chat), pillB = make('span', 'aa-pill-b', '', { 'aria-hidden': 'true' });
-    var pill = make('span', 'aa-pill', null, null, pillA, pillB);
-    var go = make('button', 'aa-go', null, { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'chat_open_dock' }, smallEl, pill);
-    var zone = make('div', 'aa-zone');
+    var pill = make('span', 'aa-pill', null, null, pillA, pillB), go, zone, rimG = null;
+    var goA = { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'chat_open_dock' };
     el.classList.add('aa-dock'); el.setAttribute('data-brand', brand); el.setAttribute('data-state', 'idle'); el.setAttribute('data-mode', mode);
-    el.appendChild(make('div', 'aa-stage', null, null, zone, go)); el.appendChild(make('p', 'aa-line', T.line));
+    if (rim) {
+      /* one pill: the words on the left, Chirp on the right rim. The greeting fades in over the small line, so nothing moves. */
+      rimG = make('small', 'aa-rim-g', '', { 'aria-hidden': 'true', 'data-nosnippet': '' });
+      goA['data-aa-go'] = '';
+      pill.appendChild(make('small', 'aa-rim-s', T.line)); pill.appendChild(rimG);
+      go = make('button', 'aa-go aa-rbar aa-rimbar', null, goA, pill, make('span', 'aa-perch', null, { 'data-aa-perch': '' }, smallEl));
+      zone = el; el.classList.add('aa-rim'); el.appendChild(go);
+    } else {
+      go = make('button', 'aa-go', null, goA, smallEl, pill); zone = make('div', 'aa-zone');
+      el.appendChild(make('div', 'aa-stage', null, null, zone, go)); el.appendChild(make('p', 'aa-line', T.line));
+    }
     /* the color state shows on the pill AVA is standing at, too */
-    var small = character(smallEl, { brand: brand, rank: 1, onCore: function (c) { var sp = here || hero; if (sp) sp.el.setAttribute('data-core', c); } });
+    var small = character(smallEl, { brand: brand, rank: 1, calm: calm, onCore: function (c) { var sp = here || hero; if (sp) sp.el.setAttribute('data-core', c); } });
 
     /* ---- the typing box, with a seat on its left for AVA ---- */
     var seat = make('span', 'aa-seat', null, { 'aria-hidden': 'true' }); seat.innerHTML = glyph(brand);
@@ -545,6 +567,8 @@
     }
     function speak(line, sp, ms) {
       sp = sp || here || spots[0]; if (!sp || open) return;
+      if (calm && (scrolling || Date.now() < frozenU)) return;   /* nothing pops up while the page scrolls */
+      STAT.bubbles++;
       hideSay(); ms = ms || 4200;
       if (mode === 'B') { sp.pillB.textContent = line; sp.pill.classList.add('is-b'); sp.sayT = setTimeout(function hold() { if (resting(sp)) sp.sayT = setTimeout(hold, 1500); else sp.pill.classList.remove('is-b'); }, ms); }
       else {
@@ -558,7 +582,7 @@
     function resting(sp) { return Date.now() < held || sp.btn.matches(':hover') || sp.btn.contains(d.activeElement) || sp.bub.matches(':hover') || sp.bub.contains(d.activeElement); }
     /* Mode B at rest: the pill fades gently between Let's Chat and one line, one pass through the lines, then it rests */
     function cycle(stop) {
-      clearTimeout(cycleT); if (stop || mode !== 'B' || still()) return;
+      clearTimeout(cycleT); if (stop || calm || mode !== 'B' || still()) return;
       cycleT = setTimeout(function () {
         var sp = here || spots[0];
         if (!open && !d.hidden && state === 'idle' && !concerned && !small.busy() && sp && !resting(sp) && cycles < CUES.length) { cycles++; speak(cue(cueAt++), sp, 3600); }
@@ -583,11 +607,11 @@
       sp.bubGo.addEventListener('click', function () { tapped(sp); });
       sp.bubX.addEventListener('click', function () { hideSay(sp); if (here === sp) small.blink(); });
       ['pointerdown', 'touchstart'].forEach(function (ev) { sp.btn.addEventListener(ev, function () { held = Date.now() + 6000; }, { passive: true }); });
-      if (node !== el) { node.classList.add('aa-dock', 'aa-spot'); node.setAttribute('data-brand', brand); node.setAttribute('data-mode', mode); }
-      spots.push(sp); if (io) io.observe(node); words();
+      if (node !== el) { node.classList.add('aa-dock'); if (!o.bare) node.classList.add('aa-spot'); node.setAttribute('data-brand', brand); node.setAttribute('data-mode', mode); }
+      spots.push(sp); if (io && !o.bare) io.observe(node); words();
       return sp;
     }
-    hero = spot(el, { kind: 'hero', btn: go, perch: go, pill: pill, zone: zone });
+    hero = spot(el, { kind: 'hero', btn: go, perch: rim ? go.lastChild : go, pill: pill, zone: zone });
     here = hero; el.setAttribute('data-core', 'calm');
     /* the tap on AVA or its pill: the click you can feel, and the chat opens at once. The burst plays on AVA inside the chat. */
     function tapped(sp) {
@@ -599,7 +623,7 @@
       if (here === sp) return;
       unseat(true); small.cancel(); small.recover(); hideSay();
       if (here) here.el.removeAttribute('data-core');
-      if (sp === hero) go.insertBefore(small.el, pill); else sp.perch.appendChild(small.el);
+      if (sp === hero && !rim) go.insertBefore(small.el, pill); else sp.perch.appendChild(small.el);
       here = sp; sp.el.setAttribute('data-core', small.el.getAttribute('data-core') || 'calm'); cycles = Math.min(cycles, CUES.length - 3);
     }
 
@@ -729,7 +753,7 @@
       list.scrollTop = list.scrollHeight;
     }
     function show(typed, byTap) {
-      if (open) return; open = true; hideSay(); cycle(true); nudged = true; unseat(true);
+      if (open) return; open = true; hideSay(); cycle(true); nudged = true; unseat(true); ungreet(); place();
       chat.hidden = false; veil.hidden = false; spots.forEach(function (sp) { sp.btn.setAttribute('aria-expanded', 'true'); });
       chat.classList.remove('is-in'); void chat.offsetWidth; chat.classList.add('is-in');
       small.el.classList.add('is-away'); small.off = true; small.cancel(); big.off = false; big.state('idle');
@@ -750,8 +774,8 @@
       big.cancel(); big.recover(); big.rise(0); big.state('idle'); big.off = true; small.el.classList.remove('is-away'); small.off = false; small.state('idle'); concerned = false; small.recover();
       set('closed'); set('idle');
       try { (here || hero).btn.focus({ preventScroll: true }); } catch (e) {}
-      if (!still()) small.nod();
-      cycle();
+      if (!still() && !calm) small.nod();
+      cycle(); place();
     }
     x.addEventListener('click', hide); veil.addEventListener('click', hide);
     chat.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); hide(); } });
@@ -845,7 +869,7 @@
       var line = i == null ? cue(cueAt++) : cue(i), sp = here || hero;
       small.nudge({ bubble: function () { speak(line, sp, opt.noteFor || 20000); } });
     }
-    if (!nudged && nudgeMs > 0) clock = setInterval(function () {
+    if (!nudged && nudgeMs > 0 && !calm) clock = setInterval(function () {
       if (nudged) { clearInterval(clock); return; }
       var r = rect((here || hero).el), seen = r.bottom > 0 && r.top < w.innerHeight;
       if (d.hidden || !seen || open || state !== 'idle' || barIn.value || d.activeElement === barIn || small.busy()) { if (state !== 'idle' || barIn.value) quiet = 0; return; }
@@ -1061,6 +1085,92 @@
       return t;
     }
 
+    /* ================= the calm page: two places, slow motion, still while the page scrolls (Dec 26 2026) ================= */
+    function ungreet() { clearTimeout(greetT); greetT = 0; if (rimG) go.classList.remove('is-greet'); }
+    /* one short hello a tab, after 3.5 still seconds. It fades in over the small line of the pill, so the page does not move.
+       It goes after 4 seconds, or at the first scroll or tap. */
+    function greet(force) {
+      if (!rimG || open || here !== hero || !heroOn || scrolling) return false;
+      if (!force && (greeted || still() || d.hidden)) return false;
+      greeted = true; tab('aa-greeted', '1'); STAT.greets++;
+      rimG.textContent = T.greet; go.classList.add('is-greet'); me.said.push(T.greet);
+      clearTimeout(greetT); greetT = setTimeout(ungreet, 4000);
+      return true;
+    }
+    function greetArm() { clearTimeout(greetIdle); if (!greeted && rimG) greetIdle = setTimeout(greet, 3500); }
+    /* where Chirp is: on the hero pill while that pill is on screen, else on the one small pill at the bottom right.
+       The small pill hides while the chat is open, near the Ask box and the footer, and whenever it would sit on a link, a button or a box. */
+    function place() {
+      if (!tuck) return;
+      var to = heroOn ? hero : tuckSp, on = !heroOn && !open && !blocked && !covered;
+      if (here !== to) put(to);
+      if (on !== tuck.classList.contains('is-in')) { tuck.classList.toggle('is-in', on); if (!on) tuckSp.pill.classList.remove('is-b'); }
+      /* nothing is drawn for a Chirp nobody can see: the chat is open, or the small pill is tucked away */
+      var rest = open || (!heroOn && !on); if (small.off !== rest) small.off = rest;
+    }
+    /* is a link, a button or a box under this patch of the screen? With soft, a wide button may show a corner (under a fifth of it,
+       never its middle); a box to type in or a link may not show at all. */
+    function under(L, T, W, H, soft) {
+      var seen = [], i, j, k, at, n, c, r, ox, oy, cx, cy;
+      for (i = 0; i <= 8; i++) for (j = 0; j <= 4; j++) {   /* nine points across on five lines, edge to edge */
+        at = d.elementsFromPoint(L + .5 + (W - 1) * i / 8, T + .5 + (H - 1) * j / 4);
+        for (k = 0; k < at.length; k++) {
+          n = at[k]; if (tuck.contains(n) || !n.closest) continue;
+          c = n.closest('a[href],button,input,textarea,select,summary,label,audio,[role=button],[role=slider]');
+          if (!c || seen.indexOf(c) > -1) continue; seen.push(c);
+          if (!soft || /^(A|INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) return true;
+          r = rect(c); ox = Math.max(0, Math.min(r.right, L + W) - Math.max(r.left, L)); oy = Math.max(0, Math.min(r.bottom, T + H) - Math.max(r.top, T));
+          cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+          if (ox * oy > .2 * r.width * r.height || (cx >= L && cx <= L + W && cy >= T && cy <= T + H)) return true;
+        }
+      }
+      return false;
+    }
+    /* the small pill at a stop: the full pill where nothing is under it; else just Chirp in a 48px circle; else gone */
+    function cover() {
+      if (!tuck || !d.elementsFromPoint) return;
+      var r = rect(tuck.firstChild); if (!r.width) return;
+      if (!dot) pillW = r.width;
+      var full = under(r.right - pillW, r.top, pillW, r.height, false), small2 = full && under(r.right - r.height, r.top, r.height, r.height, true);
+      var nd = full && !small2;
+      if (nd !== dot || small2 !== covered) { dot = nd; covered = small2; tuck.classList.toggle('is-dot', dot); if (dot) tuckSp.pill.classList.remove('is-b'); place(); }
+    }
+    function coverSoon() { clearTimeout(coverT); coverT = setTimeout(cover, 140); }
+    /* the page is moving: Chirp holds its resting pose, and for 900ms after the last move. No hop, no flip, no note. */
+    function onScroll() {
+      if (!scrolling) { scrolling = true; ungreet(); clearTimeout(greetIdle); hideSay(); small.freeze(true); }
+      frozenU = Date.now() + 900;
+      clearTimeout(scrollT); scrollT = setTimeout(function () { scrolling = false; small.freeze(false); cover(); greetArm(); }, 900);
+      coverSoon();
+    }
+    /* the small pill at rest: every 9 seconds its words fade between Let's Chat and one quiet line */
+    function tuckTick() {
+      if (!tuck || !tuck.classList.contains('is-in')) return;
+      var p = tuckSp.pill;
+      if (p.classList.contains('is-b')) { p.classList.remove('is-b'); return; }
+      if (dot || still() || d.hidden || open || scrolling || Date.now() < frozenU || resting(tuckSp)) return;
+      tuckSp.pillB.textContent = T.tuck[tuckAt++ % T.tuck.length]; p.classList.add('is-b');
+    }
+    function calmStart() {
+      var tp = make('span', 'aa-pill', null, null, make('span', 'aa-pill-a', T.chat));
+      var tb = make('button', 'aa-go aa-tuck', null, { type: 'button', 'data-aa-go': '', 'data-event': 'chat_open_tuck', 'aria-label': T.chat }, tp, make('span', 'aa-perch', null, { 'data-aa-perch': '' }));
+      tuck = make('div', 'aa-tuckbox', null, { 'data-nosnippet': '' }, tb); d.body.appendChild(tuck);
+      tuckSp = spot(tuck, { kind: 'tuck', bare: true });
+      if (w.IntersectionObserver) {
+        new IntersectionObserver(function (es) { heroOn = es[es.length - 1].isIntersecting; if (!heroOn) ungreet(); place(); }, { threshold: 0 }).observe(go);
+        var seenA = [], ioA = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { var i = seenA.indexOf(e.target); if (e.isIntersecting && i < 0) seenA.push(e.target); if (!e.isIntersecting && i > -1) seenA.splice(i, 1); });
+          blocked = seenA.length; place();
+        }, { threshold: 0 });
+        Array.prototype.forEach.call(d.querySelectorAll(opt.away || '#ask-band,footer'), function (x) { ioA.observe(x); });
+      }
+      w.addEventListener('scroll', onScroll, { passive: true });
+      w.addEventListener('resize', coverSoon);
+      ['pointerdown', 'keydown'].forEach(function (ev) { d.addEventListener(ev, function () { ungreet(); greetArm(); }, { passive: true, capture: true }); });
+      tuckT = setInterval(tuckTick, 9000);
+      greetArm();
+    }
+
     words();
     me = el.__aa = {
       el: el, chat: chat, bar: bar, input: barIn, seat: seat, log: log, cheers: cheers, said: [], tours: [], spots: spots, auto: false,
@@ -1094,9 +1204,10 @@
       },
       setRoll: function (v) { roll = !!v; return me; },
       cue: cue, brand: function () { return brand; }, shape: function () { return shape; }, mode: function () { return mode; },
+      tuck: function () { return tuck; }, calm: function () { return calm; }, greet: greet, place: place, stat: STAT,
       talk: function () { return { on: !!talkT, mounted: !!foot.__ck, hooked: false, button: voice, foot: foot }; }, chip: function () { return [chip.getAttribute('data-k'), chipT.textContent]; }
     };
-    travel(); cycle();
+    if (calm) calmStart(); else { travel(); cycle(); }
     return me;
   }
 

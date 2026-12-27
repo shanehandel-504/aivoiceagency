@@ -404,3 +404,23 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .cl .cp-fail:empty{display:none}
 .cl .cp-fail button{min-height:48px;margin:0;padding:8px 18px;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .cl .cp-fail .cp-retry{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Dec 26 2026: the location envelopes (ai100x.ai). Three pills in one row, closed at the start; a tap unfolds one, full width, under the row.
+   Native details, so every word is in the page from the first byte and it opens with no script. Only opacity and transform move. */
+.cf-env-q{margin-top:18px}
+.cf-envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;margin-top:10px}
+.cf-envs>details{min-width:0}
+.cf-envs>details>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;padding:6px 4px;border:2px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;line-height:1.15;text-align:center;-webkit-tap-highlight-color:transparent}
+.cf-envs>details>summary::-webkit-details-marker{display:none}
+.cf-envs>details>summary b{font-size:22px;line-height:1.1}
+.cf-envs>details>summary:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.cf-envs>details[open]>summary{background:var(--ink);color:var(--card)}
+.cf-envs>details>.cf-env-in{box-sizing:border-box;width:calc(300% + 16px);margin-top:14px}
+.cf-envs>details:nth-child(2)>.cf-env-in{margin-left:calc(-100% - 8px)}
+.cf-envs>details:nth-child(3)>.cf-env-in{margin-left:calc(-200% - 16px)}
+.cf-env-in>:first-child{margin-top:0}
+.cf-env-in .calls{grid-template-columns:minmax(0,1fr);max-width:620px}
+.cf-env-in .tm-pills{margin-top:12px}
+@media (min-width:760px){.cf-envs>details>summary{flex-direction:row;gap:8px;font-size:17px}}
+@media (prefers-reduced-motion:no-preference){.cf-envs>details[open]>.cf-env-in{animation:cf-unfold .3s ease both}}
+@keyframes cf-unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}

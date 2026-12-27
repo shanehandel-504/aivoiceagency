@@ -109,7 +109,7 @@
   }
 
   /* ---- where each part of Chirp wants to be, for one place at one moment ---- */
-  function em(s) { return s.over && T < s.overU ? s.over : s.m; }
+  function em(s) { return !s.frz && s.over && T < s.overU ? s.over : s.m; }
   function base(s, m) {
     var u = TUCK.test(m);
     return { D: [1.02, 1, 1, 1], V: [0, 0, 1], P: [0, 0, 0], Q: [0, 0, 0], S: [1, 1], L: [.45, .45, 0, 0], F: u ? [-.16, -.24, .16, -.24] : [-.22, -.7, .22, -.7],
@@ -117,12 +117,18 @@
   }
   function goal(s, t) {
     var m = em(s), z = base(s, m), e = t - s.t0, sn = Math.sin, b = s.vl, en = 0, ft = TUCK.test(m) ? .58 : .82, c, f = 0, fs;
-    s.rot = 0; z.S[1] *= 1 + .015 * sn(t * 2.4); z.S[0] *= 1 - .01 * sn(t * 2.4);
-    z.H[1] += .03 * sn(t * 2.1); z.H[3] += .03 * sn(t * 2.1 + 1);
+    /* calm: one slow breath every 4.6 seconds (Dec 26 2026) */
+    var bw = s.calm ? 1.3659 : 2.4, hw = s.calm ? 1.3659 : 2.1;
+    s.rot = 0; z.S[1] *= 1 + .015 * sn(t * bw); z.S[0] *= 1 - .01 * sn(t * bw);
+    z.H[1] += .03 * sn(t * hw); z.H[3] += .03 * sn(t * hw + 1);
     if (t > s.next) { s.act = Math.floor(Math.random() * 4); s.next = t + 1.6 + Math.random() * 1.4; }
     if (s.act === 1 && !/idle|sad|perk|peek|flip/.test(m)) { z.Y[0] = .8; z.Q[0] = -.3; z.Q[2] = -.05; }
     if (s.act === 2 && !/idle|sad|perk|peek|flip/.test(m)) { z.Y[0] = -.8; z.Y[1] = .3; z.Q[0] = .3; z.Q[2] = .06; }
-    if (m === 'idle') {
+    if (m === 'idle' && s.calm) {
+      /* calm: no wave, no glance away, no hop. One soft ear perk in each 14 seconds, and none while the page scrolls. */
+      z.L = [0, 0, 0, 1]; c = e % 14;
+      if (!s.frz && c > 6 && c < 7.6) { en = .5; z.L[1] = .6; z.O[2] = .55; }
+    } else if (m === 'idle') {
       z.L = [0, 0, 0, 1]; c = e % 13;
       if (c > 2 && c < 4.2) { en = .8; z.L[1] = .8 + .1 * sn(t * 9); z.Y[0] = .8; z.Y[1] = .4; z.Q[0] = -.22; z.Q[2] = -.08; z.O[2] = .6; }
       if (c > 5.4 && c < 8) { en = 1; z.H[2] = .78; z.H[3] = .2 + .09 * sn(t * 10); z.Y[0] = .5; z.O[0] = .2; z.O[2] = .65; }
@@ -162,7 +168,8 @@
     if (s.lk && m !== 'peek') { z.Y[0] = s.lk[0]; z.Y[1] = s.lk[1]; if (m !== 'run') z.Q[0] = -s.lk[0] * .35; }
     if (t < s.happyU && m !== 'sad') { z.Y[3] = 1; z.O[0] = Math.max(z.O[0], .3); }
     var fl = FLOOR + ft * z.S[1], j = t - s.hop; z.P[1] = fl;
-    if (j >= 0 && j < .75 && m !== 'sad') { if (j < .17) { z.S[0] *= 1.13; z.S[1] *= .76; z.P[1] = FLOOR + ft * z.S[1]; z.Y[2] = .15; } else { var h = (j - .17) / .58; z.P[1] = fl + 1.1 * h * (1 - h); z.S[0] *= .95; z.S[1] *= 1.07; } }
+    if (s.calm && m === 'idle' && !s.frz) z.P[1] = fl + .04 + .04 * sn(t * 1.3659);   /* about one pixel of float, never more than 2.5 */
+    if (j >= 0 && j < .75 && m !== 'sad' && !s.frz) { if (j < .17) { z.S[0] *= 1.13; z.S[1] *= .76; z.P[1] = FLOOR + ft * z.S[1]; z.Y[2] = .15; } else { var h = (j - .17) / .58; z.P[1] = fl + 1.1 * h * (1 - h); z.S[0] *= .95; z.S[1] *= 1.07; } }
     if (m === 'flip' && s.rot) z.P[1] += 1.2 * f * (1 - f);
     if (t > s.blink && m !== 'peek') { z.Y[2] = .05; if (t > s.blink + .11) s.blink = t + 1.4 + Math.random() * 2.6; }
     return z;
@@ -262,7 +269,7 @@
 
   function slot(el, opt) {
     opt = opt || {};
-    var s = { el: el, fit: !!opt.fit, size: opt.size || 72, rank: opt.rank || 1, touch: 0, vis: !io, off: false, m: 'idle', over: null, overU: 0, t0: T, c: BR[opt.brand] || 'red', vl: 0, lk: null, pt: null, dir: 1,
+    var s = { el: el, fit: !!opt.fit, size: opt.size || 72, rank: opt.rank || 1, touch: 0, vis: !io, off: false, calm: !!opt.calm, frz: false, m: 'idle', over: null, overU: 0, t0: T, c: BR[opt.brand] || 'red', vl: 0, lk: null, pt: null, dir: 1,
       hop: -9, blink: T + 1.5, next: T + 2, act: 0, rot: 0, happyU: 0, rim: 0, st: null, v: {} }, me;
     el.classList.add('chirp'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-chirp', s.c); if (!s.fit) el.style.setProperty('--chirp-size', s.size + 'px');
     el.innerHTML = '<span class="chirp-still">' + svg(s.c) + '</span><span class="chirp-live"></span>';
@@ -280,7 +287,10 @@
       voice: function (v) { s.vl = v == null || !(v > 0) ? 0 : clamp(+v, 0, 1); return me; },
       level: function () { return s.vl; },
       blink: function () { s.blink = T; return me; },
-      hop: function () { s.hop = T; return me; },
+      hop: function () { if (!s.frz) s.hop = T; return me; },
+      calm: function (v) { s.calm = !!v; return me; },
+      /* held still: the page is scrolling. No hop and no timed move until it is let go. */
+      freeze: function (v) { s.frz = !!v; if (s.frz) { s.hop = -9; s.over = null; } el.setAttribute('data-mood', em(s)); return me; },
       happy: function (ms) { s.happyU = T + (ms || 600) / 1000; return me; },
       brand: function (x) { if (BR[x]) { s.c = BR[x]; el.setAttribute('data-chirp', s.c); el.firstChild.innerHTML = svg(s.c); } return me; },
       size: function (px) { if (px && px !== s.size) { s.size = px; el.style.setProperty('--chirp-size', px + 'px'); if (star === s) { size(); draw(); } } return me; },
