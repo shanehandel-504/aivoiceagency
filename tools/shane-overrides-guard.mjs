@@ -88,7 +88,7 @@ export function missingDoors(html) {
 // ---- ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1) ----
 export const PRICE_WORDS = /\$\s?497|custom\s+build|scoped\s+on\s+your\s+call/gi;
 const site = (page) => page.replace(/^ai100x\//, '');
-export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html']);   // noindex copies of a homepage, held to the homepage rule
+export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html', 'preview-round2/index.html']);   // noindex copies of a homepage, held to the homepage rule
 export const priceZero = (page) => /^(?:book|future-of-ai|voice-live)(?:\/|\.html$)/.test(site(page));
 export function priceExempt(page, html) {
   const p = site(page);

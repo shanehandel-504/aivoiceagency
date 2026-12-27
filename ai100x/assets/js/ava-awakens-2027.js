@@ -512,7 +512,7 @@
       make('header', 'aa-head', null, null, bigEl, who, chip, x), list, steps, ask, stage, foot, sr);
     var veil = make('div', 'aa-veil', null, { hidden: '', 'data-brand': brand });
     d.body.appendChild(veil); d.body.appendChild(chat);
-    var big = character(bigEl, { brand: brand, rank: 2, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
+    var big = character(bigEl, { brand: brand, rank: 2, calm: calm, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
     function paintChip(kind, text) { chip.setAttribute('data-k', kind); chipI.innerHTML = CHIP[kind] || CHIP.ready; chipT.textContent = text; }
 
     function words() {
@@ -707,7 +707,7 @@
       if (!t || !t.then) { fail(); return true; }
       /* the question is on its way: one small sign that AVA took it */
       next(T.s1); asks++;
-      if (mood === 'calm') big.look(0, .35); else if (tone === 'warm') big.love(); else big.toss(asks % 2 ? 'thumb' : 'spark');
+      if (mood === 'calm' || calm) big.look(0, .35); else if (tone === 'warm') big.love(); else big.toss(asks % 2 ? 'thumb' : 'spark');   /* calm page: no toss on a plain send */
       if (!run.staged) slow = setTimeout(function () { if (turn.live && shown === 1) next(T.work); }, 350);
       out = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } fail(); }, opt.timeout || 9000);
       t.then(null, function () { return null; }).then(function (j) {
@@ -746,10 +746,11 @@
     /* ---- open and close: AVA, any pill or the typing box opens the one chat ---- */
     function fit() {
       var vv = w.visualViewport;
-      if (!open || !vv || w.innerWidth >= 768) { chat.style.height = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', open && w.innerHeight < 540); return; }
+      var hk = calm ? 'maxHeight' : 'height';   /* the calm chat is only as tall as its words, up to the room above the keyboard */
+      if (!open || !vv || w.innerWidth >= 768) { chat.style[hk] = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', open && w.innerHeight < 540); return; }
       var under = Math.max(0, w.innerHeight - vv.height - vv.offsetTop);
-      if (under > 120) { chat.style.height = Math.round(vv.height) + 'px'; chat.style.bottom = Math.round(under) + 'px'; chat.classList.add('is-tight'); }
-      else { chat.style.height = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', w.innerHeight < 540); }
+      if (under > 120) { chat.style[hk] = Math.round(vv.height) + 'px'; chat.style.bottom = Math.round(under) + 'px'; chat.classList.add('is-tight'); }
+      else { chat.style[hk] = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', w.innerHeight < 540); }
       list.scrollTop = list.scrollHeight;
     }
     function show(typed, byTap) {
@@ -760,7 +761,9 @@
       if (byTap && !talked) { talked = true; msg(T.tap, false, true); }
       mountTalk();
       if (!talkT) { var P0 = kit(); if (P0 && P0.state !== 'idle' && !mine()) follow(); }   /* a talk is already on from another button: show it here */
-      if (!still() && !typed) { if (byTap) big.kaboom({ roll: roll, quiet: true }); else big.bounce(); }
+      /* Dec 27 2026, the calm page: the chat slides open and Chirp stays at rest. No burst, no bounce, no rings.
+         The one cheer is kept for a finished plan (see the answer code above). */
+      if (!still() && !typed && !calm) { if (byTap) big.kaboom({ roll: roll, quiet: true }); else big.bounce(); }
       fit(); list.scrollTop = list.scrollHeight;
       /* a mouse or keyboard visitor lands in the box. A phone keeps its keyboard down until the visitor taps the box. */
       var fine = w.matchMedia && w.matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -1110,14 +1113,20 @@
     }
     /* is a link, a button or a box under this patch of the screen? With soft, a wide button may show a corner (under a fifth of it,
        never its middle); a box to type in or a link may not show at all. */
+    function inked(n, L, T, W, H) {
+      var rg = d.createRange(), rs, i; rg.selectNodeContents(n); rs = rg.getClientRects();
+      for (i = 0; i < rs.length; i++) if (rs[i].right > L && rs[i].left < L + W && rs[i].bottom > T && rs[i].top < T + H) return true;
+      return false;
+    }
     function under(L, T, W, H, soft) {
       var seen = [], i, j, k, at, n, c, r, ox, oy, cx, cy;
       for (i = 0; i <= 8; i++) for (j = 0; j <= 4; j++) {   /* nine points across on five lines, edge to edge */
         at = d.elementsFromPoint(L + .5 + (W - 1) * i / 8, T + .5 + (H - 1) * j / 4);
         for (k = 0; k < at.length; k++) {
           n = at[k]; if (tuck.contains(n) || !n.closest) continue;
-          c = n.closest('a[href],button,input,textarea,select,summary,label,audio,[role=button],[role=slider]');
+          c = n.closest('a[href],button,input,textarea,select,summary,label,audio,h1,h2,h3,h4,[role=button],[role=slider]');
           if (!c || seen.indexOf(c) > -1) continue; seen.push(c);
+          if (/^H[1-4]$/.test(c.tagName)) { if (inked(c, L, T, W, H)) return true; continue; }   /* a heading counts where its words are, not its whole row */
           if (!soft || /^(A|INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) return true;
           r = rect(c); ox = Math.max(0, Math.min(r.right, L + W) - Math.max(r.left, L)); oy = Math.max(0, Math.min(r.bottom, T + H) - Math.max(r.top, T));
           cx = r.left + r.width / 2; cy = r.top + r.height / 2;
@@ -1131,7 +1140,12 @@
       if (!tuck || !d.elementsFromPoint) return;
       var r = rect(tuck.firstChild); if (!r.width) return;
       if (!dot) pillW = r.width;
-      var full = under(r.right - pillW, r.top, pillW, r.height, false), small2 = full && under(r.right - r.height, r.top, r.height, r.height, true);
+      /* Dec 27 2026: on a phone the small pill keeps to a 56px gutter at the right edge, as Chirp alone in a 48px circle. It steps
+         away when a button, a link, a box, a pill or a heading reaches into that gutter, and while the keyboard is up. */
+      var vv = w.visualViewport, ae = d.activeElement, narrow = w.innerWidth < 760;
+      var kb = (!!vv && w.innerHeight - vv.height - vv.offsetTop > 120) || (narrow && !!ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName));
+      var full = narrow || under(r.right - pillW, r.top, pillW, r.height, false);
+      var small2 = kb || (full && (narrow ? under(w.innerWidth - 56, r.top - 4, 56, r.height + 8, false) : under(r.right - r.height, r.top, r.height, r.height, true)));
       var nd = full && !small2;
       if (nd !== dot || small2 !== covered) { dot = nd; covered = small2; tuck.classList.toggle('is-dot', dot); if (dot) tuckSp.pill.classList.remove('is-b'); place(); }
     }
@@ -1166,6 +1180,9 @@
       }
       w.addEventListener('scroll', onScroll, { passive: true });
       w.addEventListener('resize', coverSoon);
+      if (w.visualViewport) w.visualViewport.addEventListener('resize', coverSoon);
+      ['toggle', 'focusin', 'focusout'].forEach(function (ev) { d.addEventListener(ev, coverSoon, true); });   /* a drawer opened, or the keyboard came or went */
+      coverSoon();
       ['pointerdown', 'keydown'].forEach(function (ev) { d.addEventListener(ev, function () { ungreet(); greetArm(); }, { passive: true, capture: true }); });
       tuckT = setInterval(tuckTick, 9000);
       greetArm();

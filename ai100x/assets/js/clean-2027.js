@@ -259,6 +259,16 @@
   });
   each(d.querySelectorAll('[data-chips] .chip[aria-pressed="true"]'), function (c) { var id = String(c.getAttribute('data-chip') || '').toLowerCase(); if (CHIP.test(id)) tapped = id; });
 
+  // ---------- 2b. Read the words: one drawer for the page, showing the words of the sound that is on (Dec 27 2026) ----------
+  // Every sound's words sit in the drawer from the first byte. While one sound is on, the drawer shows that one alone.
+  var RW = d.querySelector('[data-rw-box]');
+  function rw(id) {
+    if (!RW) return; var hit = false;
+    each(RW.querySelectorAll('[data-rw-for]'), function (x) { var on = !!id && x.getAttribute('data-rw-for') === id; x.classList.toggle('is-on', on); if (on) hit = true; });
+    RW.classList.toggle('has-on', hit);
+  }
+  d.addEventListener('play', function (e) { var cp = e.target && e.target.closest ? e.target.closest('[data-rw]') : null; if (cp) rw(cp.getAttribute('data-rw')); }, true);
+
   // ---------- 3. recorded call players ----------
   // One sound at a time: any recording or film that starts pauses the rest. A live browser call plays a stream, so it is never touched.
   d.addEventListener('play', function (e) { var me = e.target; if (me && me.srcObject) return; each(d.querySelectorAll('audio,video'), function (o) { if (o !== me && !o.srcObject && !o.paused) { try { o.pause(); } catch (x) {} } }); }, true);
@@ -331,15 +341,26 @@
     // Swap in another of our own recordings: sound, length, title and labels move together, so the words and the call always match.
     box._load = function (rec) {
       var src = String(rec && rec.src || ''), L = Number(rec && rec.len) || 0, t = String(rec && rec.t || '').slice(0, 60), ev = String(rec && rec.e || '');
-      var list = a.querySelectorAll('source'); if (!list.length || !/^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9-]+$/.test(src) || !L || !t) return;
-      if (String(list[0].getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === src) return;   // already in the player: a second tap never restarts it
-      try { a.pause(); } catch (e) {}
-      each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=v5'); });
+      var slot = /^[a-z0-9-]{1,60}$/.test(String(rec && rec.slot || '')) ? String(rec.slot) : '', tok = /^[a-z0-9]{1,8}$/.test(String(rec && rec.v || '')) ? String(rec.v) : 'v5';
+      var list = a.querySelectorAll('source'); if (!list.length) return;
+      // Dec 27 2026 (Round 2): a slot that waits for its studio sound. Stop what is playing, rewind, and put the player away.
+      // The card keeps its words. tools/v4_audio_mount.py fills the slot when the sound lands.
+      if (slot && !src) {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        box.hidden = true; box.setAttribute('data-rw', slot); clearRow(); state(false); if (fill) fill.style.width = '0%'; rw('');
+        return;
+      }
+      if (!/^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9-]+$/.test(src) || !L || !t) return;
+      if (String(list[0].getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === src) { box.hidden = false; return; }   // already in the player: a second tap never restarts it
+      try { a.pause(); a.currentTime = 0; } catch (e) {}   // the sound before stops, and the bar starts from zero
+      each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=' + tok); });
+      if (slot) { box.setAttribute('data-rw', slot); box.hidden = false; rw(slot); }
       box.setAttribute('data-len', String(L)); if (/^[a-z0-9_]{1,40}$/.test(ev)) box.setAttribute('data-event', ev);
       known = L; swap = true; a.__counted = 0; a.__try = null; clearRow();
       var h = box.querySelector('[data-call-t]'); if (h) h.textContent = t;
-      t = t.replace(/ call$/i, ''); name = 'Play the ' + t + ' call'; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + ' call');
-      a.load(); state(false); paint();
+      var kind = slot ? ' clip' : ' call';
+      t = t.replace(/ call$/i, ''); name = 'Play the ' + t + kind; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + kind);
+      a.load(); state(false); if (fill) fill.style.width = '0%'; paint();
     };
     a.addEventListener('loadedmetadata', function () { swap = false; paint(); });
     // The closer page asks for the recording's length up front so "0:00 / 4:24" shows before the first tap.

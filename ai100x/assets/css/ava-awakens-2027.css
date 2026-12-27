@@ -336,6 +336,15 @@
 .aa-who{margin:0;font-size:14px;line-height:1.35;color:var(--aa-quiet);font-weight:600;text-align:center}
 .aa-who b{color:var(--aa-ink);font-weight:800}
 .aa-x{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:none;font-size:24px;line-height:1;color:var(--aa-ink)}
+/* Dec 27 2026, the calm page: the chat slides up at rest, as one compact rounded box to type or talk in. It is only as tall as
+   its words. Nothing scales and nothing bursts on the way in. */
+html.aa-calm .aa-chat{--aa-size:56px;height:auto;max-height:min(88dvh,680px)}
+@supports not (height:1dvh){html.aa-calm .aa-chat{max-height:min(88vh,680px)}}
+html.aa-calm .aa-chat .aa-head{padding:24px 16px 6px}
+html.aa-calm .aa-chat.is-in{animation:aa-calm-in .28s ease-out both}
+@keyframes aa-calm-in{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+@media (min-width:768px){html.aa-calm .aa-chat{--aa-size:64px;height:auto;max-height:min(680px,calc(100vh - 48px))}}
+@media (max-width:759px){html.aa-calm .aa-dock.aa-tuckbox{right:max(4px,env(safe-area-inset-right))}}
 .aa-chat.is-tight{--aa-size:56px}
 .aa-chat.is-tight .aa-head{padding:24px 16px 6px}
 .aa-chat.is-tight .aa-who{display:none}

@@ -132,8 +132,11 @@
   }
   /* a page with no Talk Live button in its hero keeps Pause motion as one quiet switch at the end of the footer (Dec 26 2026) */
   if (!talk) {
-    var fw = d.querySelector('footer .wrap') || d.querySelector('footer');
-    if (fw) { var pm = sw('Pause motion', paused, 'lw_pause_motion', setStill); pm.classList.add('lw-fsw'); fw.appendChild(el('p', 'lw-fp lw-x', null, { 'data-nosnippet': '' }, pm)); }
+    var spot = d.querySelector('footer [data-lw-pause]');   /* the four-row footer names its own spot, beside the policy links */
+    var fw = spot || d.querySelector('footer .wrap') || d.querySelector('footer');
+    if (fw) { var pm = sw('Pause motion', paused, 'lw_pause_motion', setStill); pm.classList.add('lw-fsw');
+      if (spot) { pm.classList.add('lw-x'); pm.setAttribute('data-nosnippet', ''); spot.appendChild(pm); }
+      else fw.appendChild(el('p', 'lw-fp lw-x', null, { 'data-nosnippet': '' }, pm)); }
   }
   if (talk) {
     var seat = el('div', 'lw-seat lw-x', null, { 'data-nosnippet': '' }); talk.parentNode.insertBefore(seat, talk); seat.appendChild(talk);
@@ -289,6 +292,7 @@
     bubble.appendChild(el('p', '', 'Psst\u2026 want to map your phones? I can talk live right now.', { role: 'status' }));
     bubble.appendChild(el('div', 'lw-nr', null, {}, go, hm)); bubble.appendChild(tip); bubble.appendChild(x);
     perch.appendChild(bubble); note('nudge:shown'); S.count('nudge_shown');
+    S.slot(brand, 'nudge').then(function (slot) { if (!slot) { hm.hidden = true; hm.style.display = 'none'; } });   /* no sound in the list: no Hear me button (Dec 27 2026) */
     x.addEventListener('click', function () { shutNudge(true); });
     go.addEventListener('click', function () { shutNudge(false); talk.focus({ preventScroll: true }); talk.click(); });   /* the same deliberate tap as the capsule itself */
     function say(auto) {

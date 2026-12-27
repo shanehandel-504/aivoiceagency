@@ -25,8 +25,8 @@ const B = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 // The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), with his Dec 25 2026 Override 8 lines for the sub line and the talk line:
 // the box speaks as our company to a business owner. The same on all three brands. No price and no shop roleplay in any of them.
 const WORDS = { h: 'Ask Us Anything.', sub: 'This box answers questions about our company.',
-  steps: ['Type your question in the box.', 'Push Ask.', 'Read your answer live.'], mic: 'Push Talk Live to brainstorm how our shared AI brain stops missed calls and helps your business capture more work.',
-  hint: 'Type any question about our company here...', offer: 'Want this box on your website? We build it, teach it your company, and it answers your customers.',
+  steps: ['Type your question in the box.', 'Push Ask.', 'Read your answer live.'], mic: 'Tap Let\'s Chat to brainstorm how our shared AI brain stops missed calls and helps your business capture more work.',
+  hint: 'Type any question about our company here...', offer: 'Want this box on your website? We build it and teach it your company. Then it answers your customers.',   // Dec 27 2026: on a phone the comma after "it" read as a period
   btn: 'Book Your Discovery Call' };
 const SITE = {
   ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },

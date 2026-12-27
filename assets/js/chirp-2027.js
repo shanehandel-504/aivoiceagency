@@ -207,13 +207,27 @@
     cv.style.width = cv.style.height = px + 'px'; cv.width = cv.height = Math.round(px * dp); cssW = px; edge();
   }
   /* the drawing surface is wider than Chirp so the ears and hands have room. Near the right side of the page it slides back
-     inside the page, and Chirp is drawn that much to the right, so the page never grows sideways. */
+     inside the page, and Chirp is drawn that much to the right, so the page never grows sideways.
+     Dec 27 2026: the page is measured only when something moved (a new size, a turn of the phone, the keyboard, the end of a
+     scroll, a slide of the pill), never on every frame. The answer is kept until the next such move. */
+  var edgeDirty = true, edgeT = 0, moving = 0, moveT = 0, ro = null, roEl = null;
+  function touch() { edgeDirty = true; }
+  function settle() { w.clearTimeout(edgeT); edgeT = w.setTimeout(touch, 140); }
+  function moved(e) { return !!(star && e && e.target && e.target.nodeType === 1 && e.target.contains(star.el)); }
+  function moveOn(e) { if (!moved(e)) return; moving++; edgeDirty = true; w.clearTimeout(moveT); moveT = w.setTimeout(function () { moving = 0; edgeDirty = true; }, 700); }
+  function moveOff(e) { if (!moved(e)) return; moving = Math.max(0, moving - 1); edgeDirty = true; }
+  function watch() {
+    if (!w.ResizeObserver) return;
+    if (!ro) { ro = new ResizeObserver(function (list) { edgeDirty = true; for (var i = 0; i < list.length; i++) if (star && list[i].target === star.el && star.fit) fitDirty = true; }); ro.observe(d.documentElement); }
+    if (roEl !== (star && star.el)) { if (roEl) ro.unobserve(roEl); roEl = star ? star.el : null; if (roEl) ro.observe(roEl); }
+  }
+  var fitDirty = false;
   function edge() {
     if (!cv || !cssW) return;
     var r = cv.getBoundingClientRect(), vw = d.documentElement.clientWidth, k = r.width / cssW || 1, over = r.right - vw, next = shift;
     if (over > 0) next = shift - over / k - 1; else if (shift < 0) next = Math.min(0, shift - over / k - 1);
     next = Math.max(-cssW, Math.min(0, next));
-    if (Math.abs(next - shift) > .5) { shift = next; cv.style.transform = 'translate(calc(-50% + ' + shift.toFixed(1) + 'px),-50%)'; }
+    if (Math.abs(next - shift) > .5) { shift = next; cv.style.transform = 'translate3d(calc(-50% + ' + shift.toFixed(1) + 'px),-50%,0)'; }
   }
   function draw() {
     if (!g || !star) return; var s = star;
@@ -233,8 +247,10 @@
     var dt = Math.min(.05, (now - last) / 1000 || .016); last = now; slow = slow * .96 + dt * .04;
     if (slow > .04 && ql > .5) { ql *= .75; slow = .02; size(); }
     for (var i = 0, m = Math.ceil(dt / .008); i < m; i++) { T += dt / m; step(star, T, dt / m); }
-    edge(); draw();
-    if (++tickN % 40 === 0) { pick(); if (star && star.fit && star.el.offsetWidth && star.el.offsetWidth !== star.size) size(); }
+    if (fitDirty) { fitDirty = false; if (star && star.fit) { var fw = star.el.offsetWidth; if (fw && fw !== star.size) size(); } }
+    if (edgeDirty || moving) { edgeDirty = false; edge(); }
+    draw();
+    if (++tickN % 40 === 0) { pick(); if (!ro && star && star.fit && star.el.offsetWidth && star.el.offsetWidth !== star.size) size(); }
     if (star) raf = w.requestAnimationFrame(loop);
   }
   function halt() { if (raf) { w.cancelAnimationFrame(raf); raf = 0; } }
@@ -256,7 +272,7 @@
     star = best;
     if (!star) { halt(); if (cv && cv.parentNode) cv.parentNode.removeChild(cv); return; }
     if (!gl()) { star = null; return; }
-    star.rim = lum(star.el) > .6 ? 1 : 0; shift = 0; cv.style.transform = ''; star.live.appendChild(cv); size(); draw(); wake();
+    star.rim = lum(star.el) > .6 ? 1 : 0; shift = 0; cv.style.transform = ''; star.live.appendChild(cv); watch(); size(); draw(); wake();
   }
   var io = w.IntersectionObserver ? new IntersectionObserver(function (list) {
     list.forEach(function (en) { for (var i = 0; i < slots.length; i++) if (slots[i].el === en.target) slots[i].vis = en.isIntersecting; });
@@ -266,6 +282,11 @@
   function motion() { if (still()) { halt(); slots.forEach(function (s) { s.el.classList.remove('is-live'); }); star = null; if (cv && cv.parentNode) cv.parentNode.removeChild(cv); } else pick(); }
   if (mq.addEventListener) mq.addEventListener('change', motion); else if (mq.addListener) mq.addListener(motion);
   w.addEventListener('resize', function () { if (star) { size(); draw(); } });
+  w.addEventListener('scroll', settle, { passive: true });
+  w.addEventListener('orientationchange', settle);
+  if (w.visualViewport) { w.visualViewport.addEventListener('resize', settle); w.visualViewport.addEventListener('scroll', settle); }
+  ['transitionrun', 'animationstart'].forEach(function (ev) { d.addEventListener(ev, moveOn, true); });
+  ['transitionend', 'transitioncancel', 'animationend', 'animationcancel'].forEach(function (ev) { d.addEventListener(ev, moveOff, true); });
 
   function slot(el, opt) {
     opt = opt || {};
@@ -306,7 +327,7 @@
   }
   function each(f) { slots.forEach(function (s) { f(s.me); }); }
   w.AVAPuff = {
-    slot: slot, svg: function (b) { return svg(BR[b] || 'red'); }, pick: pick,
+    slot: slot, svg: function (b) { return svg(BR[b] || 'red'); }, pick: pick, touch: touch,
     mood: function (x, ms) { if (star) star.me.mood(x, ms); else if (slots[0]) slots[0].me.mood(x, ms); },
     brand: function (x) { each(function (m) { m.brand(x); }); },
     voice: function (v) { each(function (m) { m.voice(v); }); },

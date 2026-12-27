@@ -182,9 +182,12 @@ for (const site of SITES) {
   check(tag, 'at rest: no small pill near the Ask box or the footer', rest.every(x => !(x.tuck && x.near)), rest.filter(x => x.tuck && x.near).map(x => x.y));
   const shown = rest.filter(x => x.tuck);
   check(tag, 'the small pill shows at some depths', shown.length >= 1, shown.length + ' of ' + rest.length);
-  check(tag, 'the small pill is 48px tall, 14px from the right and the bottom; the round one is 48px wide', shown.every(x => x.box.h === 48 && Math.abs(x.box.r - 14) <= 1 && x.box.b >= 13 && x.box.b <= 15 && (x.dot ? x.box.w === 48 : x.box.w >= 120)), shown.map(x => x.box).slice(0, 3));
+  /* Dec 27 2026 (Round 2): on a phone the small pill is Chirp alone in a 48px circle inside a 56px gutter at the right edge
+     (4px from the edge). On a wide screen it stays 14px from the right and may show its words. */
+  const phone = screen.w < 760, edgeR = phone ? 4 : 14;
+  check(tag, 'the small pill is 48px tall, ' + edgeR + 'px from the right and 14px from the bottom; the round one is 48px wide' + (phone ? ', and a phone shows only the round one' : ''), shown.every(x => x.box.h === 48 && Math.abs(x.box.r - edgeR) <= 1 && x.box.b >= 13 && x.box.b <= 15 && (x.dot ? x.box.w === 48 : x.box.w >= 120) && (!phone || x.dot)), shown.map(x => x.box).slice(0, 3));
   const free = rest.filter(x => !x.hero && !x.near);
-  check(tag, 'Chirp is at the bottom right at most stops between the hero and the Ask box', shown.length * 2 > free.length, shown.length + ' of ' + free.length);
+  check(tag, phone ? 'Chirp shows at the bottom right at one stop or more between the hero and the Ask box (it steps away from buttons, pills and headings)' : 'Chirp is at the bottom right at most stops between the hero and the Ask box', phone ? shown.length >= 1 : shown.length * 2 > free.length, shown.length + ' of ' + free.length);
   check(tag, 'at rest: 0 sideways scroll', rest.every(x => x.over <= screen.slack), rest.filter(x => x.over > screen.slack).map(x => x.y + ':' + x.over).slice(0, 4));
   lap('resting pass');
   /* the small pill opens the one chat: no microphone and no call */
@@ -205,21 +208,34 @@ for (const site of SITES) {
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(1300);
   const home = await page.evaluate(LOOK), h2 = await page.evaluate(HERO);
   check(tag, 'back at the top: Chirp is on the hero pill and the small pill is gone', home.chirps === 1 && !home.tuck && h2.chirp && h2.chirp.inside, { chirps: home.chirps, tuck: home.tuck, chirp: h2.chirp });
-  await page.locator('#aa-hero .aa-rimbar').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500);
-  const c2 = await page.evaluate(() => { const ch = document.querySelector('.aa-chat'); return { open: !!ch && !ch.hidden, gum: window.__gum }; });
+  /* Dec 27 2026 (Round 2): watch every frame of the open. No burst, no rings, no press, no scale change on the chat or on Chirp. */
+  await page.evaluate(() => {
+    const o = window.__openWatch = { frames: 0, boom: 0, ring: 0, cls: 0, scale: 0, until: performance.now() + 1500 };
+    const tick = () => {
+      o.frames++; o.boom += document.querySelectorAll('.aa-boom').length; o.ring += document.querySelectorAll('.aa-ring,.aa-gyro').length;
+      o.cls += document.querySelectorAll('.aa.is-boom,.aa.is-press,.aa.is-throw').length;
+      const ch = document.querySelector('.aa-chat'); if (ch && !ch.hidden) { const m = new DOMMatrixReadOnly(getComputedStyle(ch).transform); if (Math.abs(m.a - 1) > .001 || Math.abs(m.d - 1) > .001) o.scale++; }
+      if (performance.now() < o.until) requestAnimationFrame(tick);
+    }; requestAnimationFrame(tick);
+  });
+  await page.locator('#aa-hero .aa-rimbar').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(1600);
+  const c2 = await page.evaluate(() => { const ch = document.querySelector('.aa-chat'), r = ch ? ch.getBoundingClientRect() : { height: 0 }; return { open: !!ch && !ch.hidden, gum: window.__gum, h: Math.round(r.height), vh: innerHeight, watch: window.__openWatch }; });
   check(tag, 'the hero pill opens the chat, no microphone ask', c2.open && c2.gum === 0 && hits.call === 0, c2);
+  check(tag, 'the chat opens at rest: 0 bursts, 0 rings, 0 press or throw moves and 0 scale changes over ' + (c2.watch ? c2.watch.frames : 0) + ' frames', !!c2.watch && c2.watch.frames > 20 && c2.watch.boom === 0 && c2.watch.ring === 0 && c2.watch.cls === 0 && c2.watch.scale === 0, c2.watch);
+  check(tag, 'the open chat is a compact box (no taller than 70% of the screen before any question)', c2.h > 0 && c2.h <= c2.vh * .7, { h: c2.h, vh: c2.vh });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   lap('hero pill tap');
   /* the page's own extras */
   const x = await page.evaluate(() => ({ spots: document.querySelectorAll('#aa-reveal, #aa-price, #aa-footer, #aa-ask, .aa-band').length, ask: !!document.getElementById('ask-band'),
-    gap: Array.from(document.querySelectorAll('section.pa-words details')).map(d => d.open), pause: !!document.querySelector('footer .lw-fsw'), env: document.querySelectorAll('.cf-env').length, envOpen: document.querySelectorAll('.cf-env[open]').length, H: document.documentElement.scrollHeight }));
+    gap: Array.from(document.querySelectorAll('details.rw[data-rw-box]')).map(d => d.open), old: document.querySelectorAll('section.pa-words, section.gap-audio, .dir-band').length, clips: document.querySelectorAll('.v4-calls .cp[data-call]').length, pause: !!document.querySelector('footer .lw-fsw'), env: document.querySelectorAll('.cf-env').length, envOpen: document.querySelectorAll('.cf-env[open]').length, H: document.documentElement.scrollHeight }));
   check(tag, 'the extra Let\'s Chat rows are gone and the Ask box stays', x.spots === 0 && x.ask, x);
-  check(tag, 'the word toggles near the footer start closed', x.gap.length >= 1 && x.gap.every(v => !v), x.gap);
+  check(tag, 'one "Read the words" drawer, closed at the start, and the two stacked word sections are gone', x.gap.length === 1 && !x.gap[0] && x.old === 0 && x.clips >= 3, { gap: x.gap, old: x.old, clips: x.clips });
   check(tag, 'Pause motion is in the footer', x.pause);
   if (site.id === 'ai100x') {
     check(tag, 'three location envelopes, all closed at the start', x.env === 3 && x.envOpen === 0, { env: x.env, open: x.envOpen });
     /* the two routing bands are one closed band now. The page height is printed; the Ask box, footer, price card and hero are not this gate's to shrink. */
-    const band = await page.evaluate(() => Math.round(document.getElementById('calls').getBoundingClientRect().height));
+    /* Dec 27 2026 (Round 2): the explainer clips sit under the envelopes in the same band, so the envelope part is measured: the band's top to the end of the pills. */
+    const band = await page.evaluate(() => Math.round(document.getElementById('places').getBoundingClientRect().bottom - document.getElementById('calls').getBoundingClientRect().top));
     if (screen.phone) check(tag, 'the closed envelope band is under two thirds of a screen', band < VH * 2 / 3, band + ' of ' + VH);
     console.log(`  ${tag}: page ${x.H}px with the envelopes closed = ${(x.H / VH).toFixed(1)} screens`);
     const e = await page.evaluate(async () => { const all = Array.from(document.querySelectorAll('.cf-env')), o = { labels: all.map(k => k.querySelector('summary').textContent.trim()), words: (document.getElementById('places').textContent.match(/\S+/g) || []).length, players: document.querySelectorAll('#places [data-call]').length, opened: [], wide: [], over: 0 };
@@ -229,7 +245,7 @@ for (const site of SITES) {
     check(tag, 'the three pills read 1 Location, 2–5 Locations, 6+ Locations', e.labels.join('|') === '1 Location|2–5 Locations|6+ Locations', e.labels);
     check(tag, 'an open envelope is as wide as the row and adds no sideways scroll', e.wide.every(v => /^-?[01]:-?[01]$/.test(v)) && e.over <= screen.slack, { wide: e.wide, over: e.over });
     check(tag, 'a tap opens one envelope at a time', e.opened.join(',') === '100,010,001', e.opened);
-    check(tag, 'the tucked cards and both recorded calls are in the page from the start', e.words >= 600 && e.players === 2, { words: e.words, players: e.players });
+    check(tag, 'the tucked cards are in the page from the start and hold no call player', e.words >= 600 && e.players === 0, { words: e.words, players: e.players });
   }
   check(tag, '0 console errors', errs.length === 0, errs.slice(0, 3));
   console.log(`  ${tag}: ${rows.filter(r => r.tag === tag && r.ok).length} of ${rows.filter(r => r.tag === tag).length} pass · ${Math.round((Date.now() - t0) / 1000)}s · page ${x.H}px · bottom-right Chirp at ${shown.length} of ${free.length} stops between the hero and the Ask box (${shown.filter(x => !x.dot).length} full pill, ${shown.filter(x => x.dot).length} round)`);

@@ -79,7 +79,7 @@ for (const [name, root, dir, brands] of sites) {
       assert.equal(qs.length, 12);
       for (const t of words.concat(qs)) { assert.doesNotMatch(t, PRICE, b + ' · ' + t); assert.doesNotMatch(t, ROLEPLAY, b + ' · ' + t); }
       assert.equal(c.sub, 'This box answers questions about our company.');
-      assert.match(c.mic, /^Push Talk Live to brainstorm how our shared AI brain stops missed calls and helps your business capture more work\.$/);
+      assert.match(c.mic, /^Tap Let's Chat to brainstorm how our shared AI brain stops missed calls and helps your business capture more work\.$/);
     }
     assert.equal(data.v, JSON.parse(read('assets/ask-band/brain.json')).hash, 'future-data.js names an older answer set: run tools/future-brain-build.mjs --data --write');
   });
