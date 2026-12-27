@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// tools/round2-film.mjs · Round 2 combined build (Dec 27 2026)
+// Two 20-second phone-size recordings of a homepage preview, with the numbers that go with them. Local files only, $0.
+//   rest   the page sits still for 20 seconds: how many times Chirp leaves its resting pose (the calm page allows 2)
+//   open   a tap opens Let's Chat, a few words are typed, the chat closes and the page scrolls: 0 burst or ring parts,
+//          and how many times the small bottom-right Chirp sat on a location pill, a link or a button
+// Each recording is a .webm in <out>/<name>/. The engine that recorded it is printed on every line and belongs in the
+// file name: a Chromium phone emulation is never Safari proof.
+// Run: node tools/round2-film.mjs [--browser webkit|chromium] [--root <site folder>] [--path /preview-round2/] [--out out/round2-film] [--tag ai100x]
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : d; };
+const ROOT = path.resolve(arg('--root', path.join(HERE, 'ai100x'))), PAGE = arg('--path', '/preview-round2/'), ENGINE = arg('--browser', 'webkit');
+const OUT = path.resolve(arg('--out', path.join(HERE, 'out', 'round2-film'))), TAG = arg('--tag', path.basename(ROOT));
+const require = createRequire(import.meta.url);
+let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/')('playwright'); }
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', ico: 'image/x-icon', woff2: 'font/woff2', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
+const srv = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.startsWith('/api/') || p.includes('..')) { res.statusCode = 503; return res.end('{}'); }
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  fs.readFile(f, (e, buf) => { if (e) { res.statusCode = 404; return res.end(); } res.setHeader('content-type', TYPES[path.extname(f).slice(1)] || 'application/octet-stream'); res.end(buf); });
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const base = 'http://127.0.0.1:' + srv.address().port;
+const br = await pw[ENGINE].launch();
+let bad = 0;
+async function take(name, fn) {
+  const dir = path.join(OUT, `${TAG}-${name}-${ENGINE}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: ENGINE !== 'firefox', hasTouch: true, deviceScaleFactor: 2, recordVideo: { dir, size: { width: 390, height: 844 } } });
+  const page = await ctx.newPage(); const errs = [];
+  page.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await page.route(u => !String(u).startsWith(base), r => r.fulfill({ status: 200, contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/plain', body: '' }));
+  await page.addInitScript(() => {
+    window.__gum = 0; const md = navigator.mediaDevices || {}; md.getUserMedia = () => { window.__gum++; return new Promise(() => {}); };
+    if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: md });
+  });
+  await page.goto(base + PAGE, { waitUntil: 'load' });
+  const robots = await page.evaluate(() => (document.querySelector('meta[name=robots]') || { content: '' }).content);
+  const out = await fn(page); out.robots = robots; out.pageErrors = errs.length; out.micAsks = await page.evaluate(() => window.__gum);
+  await ctx.close();
+  const f = fs.readdirSync(dir).find(x => x.endsWith('.webm'));
+  const ok = out.ok && errs.length === 0 && out.micAsks === 0 && !!f; if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} · recorded by ${ENGINE} at 390x844 · ${path.join(dir, f || '(no file)')} · ${JSON.stringify(out)}${errs.length ? ' · ' + errs.join(' | ') : ''}`);
+}
+/* Chirp's pose is written on its own element (data-mood). A pose other than idle that starts is one shift. */
+const WATCH = () => { window.__shifts = 0; window.__moods = []; const seen = new WeakMap(); setInterval(() => { document.querySelectorAll('[data-mood]').forEach(n => { if (!n.getClientRects().length) return; const m = n.getAttribute('data-mood'), was = seen.get(n); if (was !== undefined && m !== was && m !== 'idle') { window.__shifts++; window.__moods.push(m); } seen.set(n, m); }); }, 80); };
+try {
+  await take('rest', async page => {
+    await page.evaluate(WATCH); await page.waitForTimeout(20500);
+    const r = await page.evaluate(() => ({ shifts: window.__shifts, poses: window.__moods, sideways: document.documentElement.scrollWidth - innerWidth, bursts: document.querySelectorAll('.aa-ring,.aa-burst,.aa-kaboom').length }));
+    return { ...r, ok: r.shifts <= 2 && r.sideways <= 0 && r.bursts === 0 };
+  });
+  await take('open', async page => {
+    await page.waitForTimeout(1000);
+    await page.evaluate(WATCH);
+    await page.locator('#aa-hero [data-aa-go]').first().tap(); await page.waitForTimeout(1800);
+    const box = page.locator('.aa-chat .aa-ask input').first();
+    await box.pressSequentially('Six locations?', { delay: 90 }); await page.waitForTimeout(900);
+    const open = await page.evaluate(() => { const c = document.querySelector('.aa-chat'); return { chatOpen: !!c && !c.hidden, bursts: document.querySelectorAll('.aa-ring,.aa-burst,.aa-kaboom').length, typed: (document.querySelector('.aa-chat .aa-ask input') || {}).value || '', openShifts: (window.__moods || []).filter(m => /yay|big|run|flip|hi/.test(m)).length }; });
+    await page.evaluate(() => { for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } });
+    await page.waitForTimeout(600);
+    let over = 0, shown = 0;
+    const probe = () => page.evaluate(() => {
+      const t = document.querySelector('.aa-tuckbox'); if (!t || +getComputedStyle(t).opacity === 0 || !t.getClientRects().length) return null;
+      const a = t.getBoundingClientRect(); let hit = 0;
+      for (const e of document.querySelectorAll('#places summary, #places a, #places button, main a[href], main button, main h1, main h2')) {
+        if (t.contains(e)) continue; const q = e.getBoundingClientRect();
+        if (q.width && q.height && q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top) hit++;
+      }
+      return hit;
+    });
+    for (let leg = 0; leg < 3; leg++) {
+      for (let i = 0; i < 9; i++) { await page.evaluate(() => scrollBy({ top: 80, behavior: 'smooth' })); await page.waitForTimeout(170); const r = await probe(); if (r !== null) { shown++; over += r; } }
+      await page.waitForTimeout(1500); const r = await probe(); if (r !== null) { shown++; over += r; }
+    }
+    await page.waitForTimeout(4500);
+    return { ...open, chirpSeenAtStops: shown, overlaps: over, sideways: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), ok: open.chatOpen && open.bursts === 0 && open.openShifts === 0 && open.typed === 'Six locations?' && over === 0 };
+  });
+} finally { await br.close(); srv.close(); }
+console.log(`round 2 film (${ENGINE}, ${TAG}${PAGE}): 2 recordings, ${bad} failed`);
+process.exit(bad ? 1 : 0);
