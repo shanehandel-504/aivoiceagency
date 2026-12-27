@@ -1,7 +1,8 @@
 // /api/create-web-call · the "Talk Live in Browser" button on deal rooms and /demo pages.
 // Plain Node, no packages. Dec 14 2026.
 //
-// Takes { slug, brand } from the page. Nothing else from the browser is trusted or passed on.
+// Takes { slug, brand } from the page, plus two optional source words (engine, landing: Dec 26 2026) that are checked
+// against a strict pattern here. Nothing else from the browser is trusted or passed on.
 // Hands { slug, brand, vh } to the automation named by PROSPECT_WEBCALL_URL (Vercel env). The automation looks the
 // prospect up in its own private table, starts one browser call on the demo agent and returns a short-lived
 // access token. vh is a one-way hash of the visitor's IP, used only for the per-visitor limit.
@@ -34,6 +35,17 @@ async function readJson(req) {
   const chunks = []; let len = 0;
   for await (const c of req) { len += c.length; if (len > 2000) throw new Error('too big'); chunks.push(c); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
+// Where the visitor came from: an AI engine or Google, and the first page they opened. Two short words, pattern-checked,
+// so the automation can put them on the call record. Anything else is dropped.
+function source(body) {
+  const out = {};
+  const e = String((body && body.engine) || '').toLowerCase();
+  const l = String((body && body.landing) || '');
+  if (/^[a-z][a-z0-9_]{1,39}$/.test(e)) out.engine = e;
+  if (/^\/[A-Za-z0-9/_.-]{0,99}$/.test(l)) out.landing = l;
+  return out;
 }
 
 function send(res, code, obj) {
@@ -88,7 +100,7 @@ async function handler(req, res) {
   const t = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
   try {
     const f = module.exports._fetch || fetch;
-    const r = await f(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, brand, vh }), signal: ctl ? ctl.signal : undefined });
+    const r = await f(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ slug, brand, vh }, source(body))), signal: ctl ? ctl.signal : undefined });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j && j.access_token) {
       const c = j.vars_check || {};

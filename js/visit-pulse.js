@@ -11,6 +11,10 @@
  * no names, no form fields. A random id per page view ties the three together.
  * Our own devices and test robots are skipped (same off-switches as
  * /js/tracking.js: ?notrack=1, localStorage ava_internal, webdriver, non-prod).
+ * Button counts (Dec 26 2026): one 'seen' beacon per page view when a Call,
+ * Talk, Chat or Book button first comes on screen, and one 'tap' beacon per
+ * tap on a Talk, Chat or Book button. The server keeps day totals only, so
+ * a tap count has a "seen by" number to stand against on /hq/.
  * Optional session replay: when the hosting env has CLARITY_PROJECT_ID, the
  * server hands the id back on enter and this file loads that one tag. $0.
  * Any page on the 3 sites can carry it with one line:
@@ -39,16 +43,17 @@
   var id = (Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-z0-9]/g, '').slice(0, 24);
   var shown = document.visibilityState === 'hidden' ? 0 : Date.now(), total = 0, beats = 0, timer = 0, gone = false;
   function secs() { return Math.round((total + (shown ? Date.now() - shown : 0)) / 1000); }
-  function payload(e) {
+  function payload(e, c) {
     var b = { e: e, id: id, p: location.pathname, h: location.hostname, s: secs() };
-    if (e === 'enter' || e === 'tel' || e === 'ask') {
+    if (c) b.c = c;
+    if (e === 'enter' || e === 'tel' || e === 'ask' || e === 'seen' || e === 'tap') {
       b.r = document.referrer || '';
       b.u = { s: q.get('utm_source') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' };
     }
     return JSON.stringify(b);
   }
-  function beacon(e) {
-    var body = payload(e);
+  function beacon(e, c) {
+    var body = payload(e, c);
     try { if (navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain' }))) return; } catch (x) {}
     try { fetch(URL_, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(function () {}); } catch (x) {}
   }
@@ -91,6 +96,34 @@
   /* a typed question: the Ask box says so once, for Enter and for the button alike */
   document.addEventListener('askband:ask', function () {
     beacon('ask');
+  }, true);
+  /* Dec 26 2026: which buttons came on screen, and taps on the Talk, Chat and Book ones. One 'seen' per kind per page view. */
+  var KIND = [['call', 'a[href^="tel:"]'], ['talk', '[data-tt-talk],[data-pwc]'], ['chat', '[data-aa-go]'], ['book', 'a[href^="/book"],a[href*=".ai/book"]']];
+  var seen = {}, watched = [], io = null;
+  function kindOf(el) { for (var i = 0; i < KIND.length; i++) { if (el.matches && el.matches(KIND[i][1])) return KIND[i][0]; } return ''; }
+  function scan() {
+    if (!io) return;
+    KIND.forEach(function (k) {
+      if (seen[k[0]]) return;
+      Array.prototype.forEach.call(document.querySelectorAll(k[1]), function (el) { if (watched.indexOf(el) < 0) { watched.push(el); io.observe(el); } });
+    });
+  }
+  try {
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (list) {
+        list.forEach(function (en) {
+          if (!en.isIntersecting || en.intersectionRatio < 0.5) return;
+          var k = kindOf(en.target); io.unobserve(en.target);
+          if (k && !seen[k]) { seen[k] = 1; beacon('seen', k); }
+        });
+      }, { threshold: 0.5 });
+      var look = function () { scan(); setTimeout(scan, 2500); setTimeout(scan, 7000); };   /* the chat and talk buttons are added after the page loads */
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', look); else look();
+    }
+  } catch (x) { io = null; }
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest(KIND[1][1] + ',' + KIND[2][1] + ',' + KIND[3][1]) : null;
+    if (el) beacon('tap', kindOf(el));
   }, true);
   if (lite) {
     var refHost = ''; try { refHost = new URL(document.referrer).hostname; } catch (x) {}

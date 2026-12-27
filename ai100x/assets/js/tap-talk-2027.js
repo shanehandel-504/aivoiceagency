@@ -47,6 +47,16 @@
   function log(e) { T.events.push({ e: e, t: Date.now() }); if (T.events.length > 80) T.events.shift(); }
   function err(e) { T.errors.push(String(e && e.message || e)); if (T.errors.length > 20) T.errors.shift(); }
   function quiet(p) { try { if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  /* Dec 26 2026: the call request carries where the visitor came from (AI engine or Google, and the first page), read from
+     the site's own analytics file. Nothing personal: two short words the server checks again before it passes them on. */
+  function withSource(o) {
+    try {
+      var A = window.AVA_ANALYTICS, e = A && A.engine && A.engine(), l = A && A.landing && A.landing();
+      if (e) o.engine = String(e).slice(0, 40);
+      if (l) o.landing = String(l).slice(0, 100);
+    } catch (x) {}
+    return o;
+  }
   function within(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
   function loadSdk() { return sdk || (sdk = import(SDK).catch(function (e) { sdk = null; throw e; })); }
   function pretty(n) { var x = n.replace(/\D/g, '').slice(-10); return '(' + x.slice(0, 3) + ') ' + x.slice(3, 6) + '-' + x.slice(6); }
@@ -229,7 +239,7 @@
       net = typeof AbortController === 'function' ? new AbortController() : null;
       T.posts++; log('post');
       var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: k.slug, brand: k.brand }), signal: net ? net.signal : undefined }), 15000);
+        body: JSON.stringify(withSource({ slug: k.slug, brand: k.brand })), signal: net ? net.signal : undefined }), 15000);
       var j = await r.json().catch(function () { return {}; });
       if (mine !== run) return;
       net = null; T.last = { status: r.status, ok: !!j.ok };

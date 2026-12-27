@@ -114,9 +114,6 @@ body.ov{background:var(--e0);color:var(--ink);font-family:'Space Grotesk',system
 .bs-cta{border-radius:999px}
 .bs-hcta .bs-cta-cyan{background:#D92D20;border-color:#D92D20;color:#FFFFFF}
 .bs-hcta .bs-cta-cyan:hover{background:#B42318;border-color:#B42318;color:#FFFFFF}
-.bs-tiers{grid-template-columns:minmax(0,560px);margin:0}
-.bs-tiers::before{display:none}
-.bs-tier .bs-cta{border-radius:999px}
 .flow li{border-left-color:#D5DBE5}
 .flow li:last-child{border-left-color:transparent}
 .flow li::before{box-shadow:none}
@@ -162,11 +159,11 @@ body.ov{background:var(--e0);color:var(--ink);font-family:'Space Grotesk',system
 
 <!-- BRIDGE:PILL -->
 <div class="dp-wrap">
-  <a class="dp-pill ava-pulse dp-pill--booked" href="/#hear" data-event="demo_pill_tap" data-trade="plumbing" aria-label="Hear AVA book it &mdash; one-minute call">
+  <a class="dp-pill ava-pulse dp-pill--booked" href="#quick-answer" data-event="demo_pill_tap" data-trade="vet-clinic" aria-label="Hear AVA book it &mdash; one-minute call">
     <span class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span class="dp-copy">
       <span class="dp-kicker"><b>1-MIN</b> CALL</span>
-      <span class="dp-result dp-result--booked">CALL RESULT &rarr; <b>JOB BOOKED</b> &middot; TMRW 7:00 AM</span>
+      <span class="dp-result dp-result--booked">CALL RESULT &rarr; <b>EXAM BOOKED</b> &middot; TMRW 8:30 AM</span>
     </span>
     <span class="dp-go">HEAR THE FULL CALL <span aria-hidden="true">&rarr;</span></span>
   </a>
@@ -186,7 +183,7 @@ body.ov{background:var(--e0);color:var(--ink);font-family:'Space Grotesk',system
       </div>
       <div class="bs-ob">
         <h3>Books the job onto your calendar</h3>
-        <p>AVA offers real open slots, holds the appointment, writes the job into your CRM if you use one, and texts both sides a confirmation. No phone tag, no sticky notes.</p>
+        <p>AVA offers real open slots, holds the appointment, writes the job into the customer software you already use, and texts both sides a confirmation. No phone tag, no sticky notes.</p>
       </div>
       <div class="bs-ob">
         <h3>Recovers the calls you'd miss</h3>
@@ -207,7 +204,7 @@ body.ov{background:var(--e0);color:var(--ink);font-family:'Space Grotesk',system
     <h2 class="bs-h2">Done for you — you approve it before it goes live.</h2>
     <ul class="flow g-read" style="max-width:70ch">
       <li><b>1 · We map your calls.</b> We start with call mapping: your services, your service area, your booking rules, what counts as an emergency, and where each kind of call should go.</li>
-      <li><b>2 · We build AVA around them.</b> AVA answers from your playbook, not a generic script. We connect it to the calendar you already run your day from and any CRM you use.</li>
+      <li><b>2 · We build AVA around them.</b> AVA answers from your playbook, not a generic script. We connect it to the calendar you already run your day from and your customer software.</li>
       <li><b>3 · You test and approve.</b> You hear AVA on real test calls and sign off with your own ears. It never takes a live call until you say go.</li>
       <li><b>4 · We launch and keep tuning.</b> We launch AVA on your existing number, then keep running and tuning it after it's live. Your forwarding rules decide what it takes — every call, after-hours only, or just the overflow.</li>
     </ul>
@@ -226,34 +223,6 @@ body.ov{background:var(--e0);color:var(--ink);font-family:'Space Grotesk',system
       <a class="ov-vert" href="/hospitality"><b>Hospitality &amp; events</b><span>Reservations and inquiries answered in one ring.</span><em>See hospitality →</em></a>
       <a class="ov-vert" href="/ground-transportation"><b>Transportation</b><span>Limo, black car, NEMT and charter dispatch intake.</span><em>See transportation →</em></a>
     </div>
-  </div>
-</section>
-
-<!-- ===================== PRICING (imported verbatim from the homepage #pricing) ===================== -->
-<section class="bs-section" id="pricing">
-  <div class="g-wrap">
-    <p class="g-eyebrow">Pricing — scoped before you pay</p>
-    <h2 class="bs-h2">Put AVA on your line.</h2>
-    <div class="bs-ptabs" role="group" aria-label="What size is your operation?">
-      <button class="bs-ptab is-on" type="button" aria-pressed="true"  data-fit="starter"    data-event="fit_tap_pricing">Solo</button>
-      <button class="bs-ptab" type="button" aria-pressed="false" data-fit="operations" data-event="fit_tap_pricing">Multi-location</button>
-    </div>
-    <div class="bs-tiers">
-      <div class="bs-tier is-reco" data-tier="starter">
-        <p class="t-flag">START HERE</p>
-        
-        <p class="t-setup">+ talk time</p>
-        <ul>
-          <li>One line, answered 24/7 — nights, weekends, overflow</li>
-          <li>Callers qualified + jobs put on your calendar</li>
-          <li>Missed-call recovery + text-back in seconds</li>
-          <li>Calls summarized, recorded, transcribed</li>
-          <li>Owner alerted the moment it matters</li>
-        </ul>
-        <a class="bs-cta bs-cta-cyan ava-pulse" href="/book?brand=ava" data-event="book_click_pricing">Put AVA on my line</a>
-      </div>
-    </div>
-    <p style="font-family:var(--g-mono);font-size:12.5px;color:var(--ink-mute);margin-top:16px">Setup takes days on your existing line — final scope depends on call volume, transfer rules, and the systems AVA works alongside.</p>
   </div>
 </section>
 

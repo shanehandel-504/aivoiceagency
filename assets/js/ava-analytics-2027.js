@@ -34,6 +34,7 @@
       var h = v; try { if (/^[a-z]+:\/\//.test(v)) h = new URL(v).hostname; } catch (e) {}
       h = h.split(/[/?#:]/)[0];
       for (var i = 0; i < ENG.length; i++) if (v === ENG[i][0] || ENG[i][1].test(h)) return ENG[i][0];
+      if (v === 'google' || v === 'google_search_geo_page') return v;   /* a tagged link names plain Google (Dec 26 2026) */
       return '';
     }
     var KEY = 'ava_ai_ref', LKEY = 'ava_ai_ref_v2', TTL = 30 * 864e5, eng = '', land = '', tier = '', fresh = 0;
@@ -45,8 +46,9 @@
     } catch (e) {}
     var gref = /(^|\.)google\.[a-z.]+$/.test((function () { try { return new URL(d.referrer).hostname; } catch (e) { return ''; } })());
     var now = classify(q.get('ai_referral_engine')) || classify(q.get('utm_source')) || classify(d.referrer) ||
-      (gref && /^\/(research|tools)\//.test(path) ? 'google_search_geo_page' : '');
-    if (now && now !== eng) { eng = now; land = path; fresh = 1; }
+      (gref ? (/^\/(research|tools)\//.test(path) ? 'google_search_geo_page' : 'google') : '');
+    /* plain Google never replaces an AI engine that is already remembered for this visitor */
+    if (now && now !== eng && !(now === 'google' && eng)) { eng = now; land = path; fresh = 1; }
     if (/^(scale-1|whale-2-4|whale-5plus)$/.test(q.get('utm_term') || '')) tier = q.get('utm_term');
     function save() {
       try { sessionStorage.setItem(KEY, eng); } catch (e) {}
@@ -108,7 +110,7 @@
     function tag(a) {
       var u = eng && bookUrl(a); if (!u) return;
       var sp = u.searchParams, c = 0, own = sp.has('utm_source');
-      [['utm_source', eng], ['utm_medium', own ? '' : 'ai_referral'], ['ai_referral_engine', eng], ['ai_landing_path', land]].forEach(function (p) {
+      [['utm_source', eng], ['utm_medium', own ? '' : (eng === 'google' ? 'search' : 'ai_referral')], ['ai_referral_engine', eng], ['ai_landing_path', land]].forEach(function (p) {
         if (p[1] && !sp.has(p[0])) { sp.set(p[0], p[1]); c = 1; }
       });
       if (c) a.setAttribute('href', u.origin === L.origin && a.getAttribute('href').charAt(0) === '/' ? u.pathname + u.search + u.hash : u.href);

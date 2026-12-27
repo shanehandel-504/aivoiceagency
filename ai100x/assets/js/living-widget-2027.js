@@ -130,6 +130,11 @@
     menu.appendChild(sw('Sound cues on', sound, 'lw_sound_cues', function (v) { sound = v; keep('lw-sound', v ? '1' : '0'); if (v) cue(); }));
     perch.appendChild(menu); me.setAttribute('aria-expanded', 'true'); menu.firstChild.focus({ preventScroll: true });
   }
+  /* a page with no Talk Live button in its hero keeps Pause motion as one quiet switch at the end of the footer (Dec 26 2026) */
+  if (!talk) {
+    var fw = d.querySelector('footer .wrap') || d.querySelector('footer');
+    if (fw) { var pm = sw('Pause motion', paused, 'lw_pause_motion', setStill); pm.classList.add('lw-fsw'); fw.appendChild(el('p', 'lw-fp lw-x', null, { 'data-nosnippet': '' }, pm)); }
+  }
   if (talk) {
     var seat = el('div', 'lw-seat lw-x', null, { 'data-nosnippet': '' }); talk.parentNode.insertBefore(seat, talk); seat.appendChild(talk);
     main = icon(false);
@@ -169,29 +174,33 @@
   }
   function target(k) {
     if (k === 'type') return d.querySelector('.future-band .fc-ta');
-    if (k === 'chat') return d.querySelector('.future-band [data-aa-go] .aa-pill') || d.querySelector('[data-aa-go] .aa-pill') || target('talk');
+    if (k === 'chat') return d.querySelector('.aa-rimbar') || d.querySelector('.future-band [data-aa-go] .aa-pill') || d.querySelector('[data-aa-go] .aa-pill') || target('talk');
     if (k === 'talk') return d.querySelector('.future-band .lv-act[data-event=talk_live_future_btn]:not([hidden])') || d.querySelector('.future-band .fc-mic:not([hidden])') || talk;
     return null;
   }
   function flash(n) { if (!n || mq.matches) return; var c = n === talk ? 'is-ready' : 'lw-hi-once'; n.classList.remove(c); void n.offsetWidth; n.classList.add(c); setTimeout(function () { n.classList.remove(c); }, 420); }
   (function tour() {
-    var ta = d.querySelector('.future-band .fc-form .fc-ta'); if (!ta) return;
+    /* Dec 26 2026: a page with a hero hook gets one slim row there (the play pill and a closed Read the words toggle).
+       Its room is kept by the hook, so nothing moves when the row lands. A page with no hook keeps the pill in its Ask box. */
+    var hook = d.querySelector('[data-lw-tour]'), ta = d.querySelector('.future-band .fc-form .fc-ta'); if (!hook && !ta) return;
+    var LBL = hook ? 'Hear how this page works' : 'Play \u00b7 How this page works';
     S.slot(brand, 'tour').then(function (slot) {
       if (!slot) return;
-      var a = S.clip(slot), row = el('div', 'lw-tour lw-x', null, { 'data-nosnippet': '' });
-      var play = btn('lw-tb', 'tour_play'); play.innerHTML = PLAY + '<span>Play \u00b7 How this page works</span>';
-      var st = el('span', 'lw-ts', '', { role: 'status' }), rp = btn('lw-tb', 'tour_replay', 'Replay'), again = btn('lw-tb is-fill', 'audio_play_retry', 'Try Play again'), read = btn('lw-tb', 'audio_read_transcript', 'Read transcript');
+      var a = S.clip(slot), row = el('div', 'lw-tour lw-x' + (hook ? ' is-hero' : ''), null, { 'data-nosnippet': '' });
+      var play = btn('lw-tb', 'tour_play'); play.innerHTML = PLAY + '<span></span>'; play.lastChild.textContent = LBL;
+      var st = el('span', 'lw-ts', '', { role: 'status' }), rp = btn('lw-tb', 'tour_replay', 'Replay'), again = btn('lw-tb is-fill', 'audio_play_retry', 'Try Play again'), read = btn('lw-tb' + (hook ? ' lw-tr' : ''), 'audio_read_transcript', hook ? 'Read the words' : 'Read transcript', hook ? { 'aria-expanded': 'false' } : null);
       var tag = el('p', 'lw-tg', ''), tx = el('p', 'lw-tx', ''), lit = null, on = false;
-      rp.hidden = again.hidden = read.hidden = tx.hidden = true;
+      rp.hidden = again.hidden = tx.hidden = true; read.hidden = !hook;
       var len = el('span', 'lw-tl', slot.len ? mmss(slot.len) : '', { 'aria-hidden': 'true' });
       a.addEventListener('loadedmetadata', function () { if (slot.master && isFinite(a.duration) && a.duration > 0) len.textContent = mmss(a.duration); });
-      row.appendChild(play); row.appendChild(len); row.appendChild(st); row.appendChild(rp); row.appendChild(again); row.appendChild(read); row.appendChild(tag); row.appendChild(tx); row.appendChild(a);
-      ta.parentNode.insertBefore(row, ta);
+      row.appendChild(play); row.appendChild(len); if (hook) row.appendChild(read); row.appendChild(st); row.appendChild(rp); row.appendChild(again); if (!hook) row.appendChild(read); row.appendChild(tag); row.appendChild(tx); row.appendChild(a);
+      if (hook) hook.appendChild(row); else ta.parentNode.insertBefore(row, ta);
+      function said() { return slot.words || slot.cues.map(function (c) { return c.say; }).join(' '); }
       function unlit() { if (lit) { lit.classList.remove('lw-hi'); lit = null; } }
       function word(t) { if (st.textContent !== t) st.textContent = t; }
       function fail() { on = false; unlit(); word(''); st.classList.remove('is-ready'); play.hidden = true; rp.hidden = true; again.hidden = false; read.hidden = false; tag.textContent = 'The sound did not start.'; }
       function go(fromStart) {
-        again.hidden = read.hidden = tx.hidden = true; st.classList.remove('is-ready');
+        again.hidden = true; if (!hook) read.hidden = tx.hidden = true; st.classList.remove('is-ready');
         if (fromStart) { try { a.currentTime = slot.start || 0; } catch (e) {} }
         S.play(a, { name: 'tour_playing',
           onPlaying: function () { on = true; play.hidden = false; rp.hidden = true; play.lastChild.textContent = 'Pause'; tag.textContent = slot.tag; },
@@ -200,14 +209,17 @@
       play.addEventListener('click', function () { if (on && !a.paused) { a.pause(); return; } go(a.ended); });
       rp.addEventListener('click', function () { go(true); });
       again.addEventListener('click', function () { go(true); });
-      read.addEventListener('click', function () { tx.hidden = false; tx.textContent = slot.words || slot.cues.map(function (c) { return c.say; }).join(' '); read.hidden = true; });
+      read.addEventListener('click', function () {
+        if (hook) { var show = tx.hidden; tx.hidden = !show; if (show) tx.textContent = said(); read.setAttribute('aria-expanded', show ? 'true' : 'false'); return; }
+        tx.hidden = false; tx.textContent = said(); read.hidden = true;
+      });
       a.addEventListener('timeupdate', function () {
         if (!on || a.paused) return;
         var t = a.currentTime - (slot.start || 0), c = null; slot.cues.forEach(function (x) { if (t >= x.at && t < x.to) c = x; });
         if (!c) return; word(c.say);
         var n = target(c.target); if (n !== lit) { unlit(); if (n) { n.classList.add('lw-hi'); lit = n; } }
       });
-      a.addEventListener('pause', function () { if (!on || a.ended) return; unlit(); play.lastChild.textContent = 'Play \u00b7 How this page works'; word(''); if (S.busy()) word(S.BUSY_LINE + '.'); });
+      a.addEventListener('pause', function () { if (!on || a.ended) return; unlit(); play.lastChild.textContent = LBL; word(''); if (S.busy()) word(S.BUSY_LINE + '.'); });
       /* the clip is over: the pill itself turns into the next step. It lights the button once. It never opens the mic. */
       a.addEventListener('ended', function () {
         on = false; unlit(); play.hidden = true; rp.hidden = false; tag.textContent = '';
