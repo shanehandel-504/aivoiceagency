@@ -1,5 +1,5 @@
 @AGENTS.md
-**READ `00-SHANE-LOCKED-OVERRIDES.md` FIRST EVERY RUN.** (Drive `00-LIVE-BRAIN/`, copy in `PASTE\00-LIVE-BRAIN\`. Newest word wins; `tools/shane-overrides-guard.mjs` holds the pages to it.)
+**READ `00-SHANE-LOCKED-OVERRIDES.md` FIRST EVERY RUN.** (Cloud Drive `00-LIVE-BRAIN/`, read through the Drive connector, never a PC copy. Newest word wins; `tools/shane-overrides-guard.mjs` holds the pages to it.)
 # CLAUDE.md — HARD HOUSE RULES (aivoiceagency.ai + ai100x.ai)
 Auto-read at every Claude Code session. Do not delete. **Keep this file plus `AGENTS.md` under 150 lines.** Synced to **v11.1 (Dec 25 2026)**: Shane's newest word wins.
 Every hard house rule lives here, short. The long detail (design tokens, tables, API notes, dated rulings)
@@ -11,8 +11,9 @@ Where the two disagree, this file wins. Memory files are soft context. This file
 
 ## 0A · Rooms, Drive spine and memory (v11.1)
 - Rooms, computers, claim board and first-turn line: `AGENTS.md`. `AVA MAIN` = business HQ, sites, deal rooms, `/hq/`, automations and video scripts. `Claude Duet` = chief of staff, never edits code or agents.
-- Read next: `00-LIVE-BRAIN/00-START-HERE.md`, the overrides, `00-CLAIM-BOARD.md`, then the top of `00-SHARED-NOTES · MAIN + DUET · newest on top` (+ IN FLIGHT BOARD), `00-LIVE-BRAIN/01-CURRENT-STATE.md`, `00-SHANE-MASTER-BRAIN-BOOK.md`, `00-MASTER-INDEX.md`.
-- File only inside the numbered Drive spine `AI-VOICE-AGENCY-HQ/` (`00-LIVE-BRAIN` · `00-CHAT-VAULT` · `00-AI-DROPS` · `01-WEBSITES-SEO-AEO` · `02-VOICE-ENGINEERING` · `03-SALES-CONTRACTS-CONSULTING` · `04-PROFILES-AND-CITATIONS` · `05-VIDEO-AND-SOCIAL-LEFT-PC` · `06-CLIENTS` · `07-FUTURE-OF-AI` · `99-ARCHIVE-AND-FUTURE`), mirrored to `OneDrive\Desktop\PASTE\`. Zero loose Docs. Zero in-app PDFs for listen notes. Replaced brain docs are renamed `(old, replaced <date time>)`, never deleted.
+- Read next: `00-LIVE-BRAIN/00-RULES.md`, `01-TRUE-TODAY.md`, line 2 of `02-MEMO-LOG.md`, `00-START-HERE.md`, the overrides, `00-CLAIM-BOARD.md`, then the top of `00-SHARED-NOTES · MAIN + DUET · newest on top` (+ IN FLIGHT BOARD), `00-LIVE-BRAIN/01-CURRENT-STATE.md`, `00-SHANE-MASTER-BRAIN-BOOK.md`, `00-MASTER-INDEX.md`.
+- File only inside the numbered Drive spine `AI-VOICE-AGENCY-HQ/` (`00-LIVE-BRAIN` · `00-CHAT-VAULT` · `00-AI-DROPS` · `01-WEBSITES-SEO-AEO` · `02-VOICE-ENGINEERING` · `03-SALES-CONTRACTS-CONSULTING` · `04-PROFILES-AND-CITATIONS` · `05-VIDEO-AND-SOCIAL-LEFT-PC` · `06-CLIENTS` · `07-FUTURE-OF-AI` · `99-ARCHIVE-AND-FUTURE`). Zero loose Docs. Zero in-app PDFs for listen notes. Replaced brain docs are renamed `(old, replaced <date time>)`, never deleted.
+- **CLOUD-ONLY SAVE LAW (Shane, Dec 26 2026, v11.3):** read and write brain files and reports only straight to cloud Google Drive (`00-LIVE-BRAIN/`, `00-AI-DROPS/`) through the signed-in Drive connector. Never write to `G:\My Drive\` or `Desktop\PASTE\` and wait for desktop sync. After every cloud create or edit, reopen the file from cloud Drive in a separate read and check four things: the body is not empty, the folder is right, the byte count or hash matches, the END line is there. Only then say saved. The mobile brain is `00-RULES.md` (line 1 `RULES_DATE`), `01-TRUE-TODAY.md` (changes only when a real fact changes) and `02-MEMO-LOG.md` (line 2 `NEWEST_MEMO`), plus the untouched numbered memos in `00-AI-DROPS/`. Files for Shane's phone go in `00-CLOUD-PASTE/`.
 
 ## 1 · Every reply
 - First line: `SKILLS: [names loaded]` or `SKILLS: none — [why]`. The Stop hook `.claude/hooks/loadout-guard.py` blocks a reply without it.

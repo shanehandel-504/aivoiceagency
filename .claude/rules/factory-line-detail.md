@@ -20,6 +20,8 @@ Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sa
 
 **v11.1 SYNC (Dec 25 2026).** Shane un-froze every page. Read § POLISH FREEZE, § HOMEPAGE FREEZE LAW and every other page-freeze line below as history, not law. The live rule is `AGENTS.md` section 3: stage it, show Shane, merge on his typed `GO`, then re-index.
 
+**v11.3 SYNC (Dec 26 2026).** Shane's cloud-only order. Read every line below that has a brain file or report mirrored to `PASTE` or saved through a `G:` drive folder as history, not law. The live rule is the Cloud-Only Save Law in the short `CLAUDE.md`, section 0A: save straight to cloud Drive through the connector, reopen it from the cloud, then say saved.
+
 ---
 
 ## § SKILL ROUTER (ratified 2026-08-06, RUN S1)
