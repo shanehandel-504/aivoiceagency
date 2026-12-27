@@ -72,7 +72,9 @@ globalThis.fetch = async (url, init = {}) => {
     return J({ id: 'ChIJexample', formattedAddress: '2100 N Example Ave, Milwaukee, WI 53202, USA', location: { latitude: 43.05, longitude: -87.9 } });
   }
   if (url.includes('/geocode/json')) { calls.geocode++; if (opt.google === 'down') return DOWN; return J({ results: [{ geometry: { location: { lat: 43.04, lng: -87.91 } }, formatted_address: 'Geocoded Address, WI, USA' }] }); }
-  if (url.includes('solar.googleapis.com')) { calls.solar++; if (opt.google === 'down') return DOWN; return J({ solarPotential: { wholeRoofStats: { areaMeters2: 250 }, roofSegmentStats: [{ pitchDegrees: 26.5, stats: { areaMeters2: 120 } }], maxSunshineHoursPerYear: 1500, maxArrayPanelsCount: 30 } }); }
+  if (url.includes('solar.googleapis.com')) { calls.solar++; if (opt.google === 'down') return DOWN; return J({ name: 'buildings/ChIJexample_building', center: { latitude: 43.05, longitude: -87.9 },   // the building's outline box holds the picked point (43.05, -87.9)
+    boundingBox: { sw: { latitude: 43.0499, longitude: -87.9001 }, ne: { latitude: 43.0501, longitude: -87.8999 } }, imageryDate: { year: 2024, month: 6, day: 1 },
+    solarPotential: { wholeRoofStats: { areaMeters2: 250 }, roofSegmentStats: [{ pitchDegrees: 26.5, stats: { areaMeters2: 120 } }], maxSunshineHoursPerYear: 1500, maxArrayPanelsCount: 30, solarPanelConfigs: [{ panelsCount: 30 }] } }); }
   if (url.includes('computeRouteMatrix')) {
     calls.matrix++; if (opt.google === 'down') return DOWN;
     return J(JSON.parse(body).destinations.map((d, i) => ({ originIndex: 0, destinationIndex: i, condition: 'ROUTE_EXISTS', distanceMeters: 8000 * (i + 1), duration: 600 * (i + 1) + 's' })));

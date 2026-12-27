@@ -88,7 +88,7 @@ const ROUTE_PRESETS = {
 };
 // Box #2 pill names -> the four canonical actions.
 const ALIASES = { aerial_drone_view: 'aerial', tolls_and_deadhead: 'routes', weather_surge: 'weather', shop_speed_leak: 'speed' };
-const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the real place once the map service is switched on.';
+const EXAMPLE_NOTE = 'Example only · No live lookup';
 
 // ---- small helpers
 const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined); // a typed name only ever finds our own rows
@@ -232,10 +232,12 @@ function routeShape(legs, extra) {
     deadheadMiles: deadhead, deadheadHeavy: deadhead > loaded.miles * 1.15
   }, extra);
 }
-function presetRoutes(key) {
+// fallback = a typed route (or website, below) was asked for and could not be looked up. The calculators show
+// "We couldn't check that" for it and put an example on screen only after a tap.
+function presetRoutes(key, fallback) {
   const p = own(ROUTE_PRESETS, key) || ROUTE_PRESETS.phoenix;
   return routeShape(p.legs, Object.assign({ ok: true, action: 'routes', mode: 'preset', live: false, example: true, note: EXAMPLE_NOTE, attribution: 'Google Maps',
-    garage: p.garage, pickup: p.pickup, drop: p.drop, rushBufferMinutes: p.rushMinutes, tollsUsd: p.tollsUsd, tollsKnown: true }, TOLL_FACTS));
+    garage: p.garage, pickup: p.pickup, drop: p.drop, rushBufferMinutes: p.rushMinutes, tollsUsd: p.tollsUsd, tollsKnown: true }, TOLL_FACTS, fallback ? { fallback: true } : null));
 }
 async function liveRoutes(garage, pickup, drop, key) {
   const r = await getJson('https://routes.googleapis.com/directions/v2:computeRoutes', {
@@ -248,12 +250,14 @@ async function liveRoutes(garage, pickup, drop, key) {
   }, 6000);
   const route = r.json && r.json.routes && r.json.routes[0];
   if (!route || !route.legs || route.legs.length !== 3) return null;
+  // TRAFFIC_AWARE_OPTIMAL: each leg's duration is already timed in traffic. rushBufferMinutes below is how much of the
+  // whole run is delay (duration minus staticDuration). It is a fact to show, already inside the legs: never add it again.
   const legs = route.legs.map(l => ({ miles: miles(l.distanceMeters), minutes: mins(l.duration) }));
   const toll = route.travelAdvisory && route.travelAdvisory.tollInfo;
   const price = toll && toll.estimatedPrice && toll.estimatedPrice[0];
   const tollsUsd = price ? Math.round((Number(price.units || 0) + Number(price.nanos || 0) / 1e9) * 100) / 100 : 0;
   return routeShape(legs, Object.assign({ ok: true, action: 'routes', mode: 'live', live: true, example: false, attribution: 'Google Maps', garage, pickup, drop,
-    rushBufferMinutes: Math.max(0, mins(route.duration) - mins(route.staticDuration || route.duration)), tollsUsd, tollsKnown: !!price }, TOLL_FACTS));
+    rushBufferMinutes: Math.max(0, mins(route.duration) - mins(route.staticDuration || route.duration)), trafficIncluded: true, tollsUsd, tollsKnown: !!price }, TOLL_FACTS));
 }
 
 // ---- aerial (lookupVideo only)
@@ -281,9 +285,11 @@ function siteOrigin(v) {
   return u.protocol + '//' + h;
 }
 function speedVerdict(lcpMs) { return lcpMs <= 2500 ? 'fast' : lcpMs <= 4000 ? 'needs work' : 'slow'; }
-function presetSpeed(site) {
+// An example never carries the website the visitor typed: made-up numbers must not sit beside a real name.
+function presetSpeed(fallback) {
   const r = { ok: true, action: 'speed', mode: 'preset', live: false, example: true, note: EXAMPLE_NOTE, attribution: 'Google PageSpeed Insights',
-    site: site || 'https://example-shop.com', performanceScore: 54, seoScore: 83, labLcpMs: 5200, fieldLcpMs: 3900, fieldInpMs: 240, fieldCls: 0.08 };
+    site: 'https://example-shop.com', performanceScore: 54, seoScore: 83, labLcpMs: 5200, fieldLcpMs: 3900, fieldInpMs: 240, fieldCls: 0.08 };
+  if (fallback) r.fallback = true;
   r.verdict = speedVerdict(r.fieldLcpMs); return r;
 }
 async function liveSpeed(site, key) {
@@ -299,7 +305,8 @@ async function liveSpeed(site, key) {
   const score = k => (lh && lh.categories && lh.categories[k] && lh.categories[k].score != null ? Math.round(lh.categories[k].score * 100) : null);
   const labLcp = lh && lh.audits && lh.audits['largest-contentful-paint'] ? Math.round(num(lh.audits['largest-contentful-paint'].numericValue)) : null;
   const r = { ok: true, action: 'speed', mode: 'live', live: true, example: false, attribution: lh && m ? 'Google PageSpeed Insights and Chrome UX Report' : (lh ? 'Google PageSpeed Insights' : 'Chrome UX Report'),
-    site, performanceScore: score('performance'), seoScore: score('seo'), labLcpMs: labLcp,
+    site, checkedAt: new Date().toISOString(),   // kept with a saved answer, so the page can say when the check ran
+    performanceScore: score('performance'), seoScore: score('seo'), labLcpMs: labLcp,
     fieldLcpMs: Number.isFinite(p75('largest_contentful_paint')) ? p75('largest_contentful_paint') : null,
     fieldInpMs: Number.isFinite(p75('interaction_to_next_paint')) ? p75('interaction_to_next_paint') : null,
     fieldCls: Number.isFinite(p75('cumulative_layout_shift')) ? p75('cumulative_layout_shift') : null };
@@ -348,7 +355,7 @@ async function run(body, ctx) {
     const preset = clean(body.preset, 20).toLowerCase();
     const garage = clean(body.garage, 140), pickup = clean(body.pickup, 140), drop = clean(body.drop || body.dropoff, 140);
     if (!preset && garage && pickup && drop && await live('routes')) { const r = await liveRoutes(garage, pickup, drop, key); if (r) return r; }
-    return presetRoutes(preset);
+    return presetRoutes(preset, !preset && !!(garage && pickup && drop));
   }
   if (action === 'aerial') {
     const place = clean(body.address || body.place, 140);
@@ -360,11 +367,11 @@ async function run(body, ctx) {
   }
   if (action === 'speed') {
     const site = siteOrigin(clean(body.url || body.site, 200));
-    if (!site) return presetSpeed('');
+    if (!site) return presetSpeed(false);
     const ck = 's:' + site; const hit = cacheGet(ck);
     if (hit) return Object.assign({}, hit.v, { cached: true });
     if (await live('speed')) { const r = await liveSpeed(site, key); if (r) { cachePut(ck, r, TTL.speed); return r; } }
-    return presetSpeed(site);
+    return presetSpeed(true);
   }
   return null;
 }
