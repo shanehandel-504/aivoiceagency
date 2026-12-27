@@ -14,7 +14,7 @@
     "Before each request, the address must answer 200 on a plain GET and must not carry noindex. A slot that fails is skipped and named in the card. It is not replaced by a guess.",
     "Ask for the address exactly as written here. Slashes matter.",
     "A slot with check_first is asked only when that check passes on the live page that morning. If it does not pass, skip it, name it in the card and carry it over. An ask freed by a skipped slot goes to the first owner_extra address not asked with success in the last 7 days, in order.",
-    "The same holds when top10 is used: an entry whose check does not pass is skipped, and the freed ask goes to the next address, owner_slots first and then owner_extra in order, that is not already in top10, passes its own check and was not asked with success in the last 7 days.",
+    "The same holds when top10 is used: an entry whose check does not pass is skipped, and the freed ask goes to the next address, next_up first, then owner_slots and then owner_extra in order, that is not already in top10, passes its own check and was not asked with success in the last 7 days.",
     "On a morning when owner slots were already asked with success in the last 7 days, the asks they leave go down owner_extra in order, a few each morning, until every address there has been asked once.",
     "Ten Request Indexing asks a morning for the whole account. Stop at the first Quota Exceeded box and name the rest as carry_over in the card.",
     "An address asked with success in the last 7 days is not asked again unless it sits in owner_slots and has not yet been asked once since Dec 26 2026.",
@@ -57,24 +57,52 @@
   ],
   "resolve_rule": "No slot uses resolve since Dec 26 2026, 11 PM CT (slots 3 to 5 now name their address). Kept for a later slot. For a slot with resolve: read https://aivoiceagency.ai/sitemap.xml that morning and take the guide address whose path holds that word and sits under /integrations/ or /guides/ if one exists and answers 200; otherwise use fallback. One address per software, never two.",
   "top10": [
-    {"rank": 1, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/electrician-answering-service", "from": "owner_slots slot 1", "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 2, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/home-services", "from": "owner_slots slot 2", "check_first": "Ask only when the live page title starts with: AI Phone Answering for Home Services: Stop Missing Job Calls. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 3, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/", "from": "owner_slots slot 3", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a night call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 4, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/", "from": "owner_slots slot 4", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a missed call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 5, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/", "from": "owner_slots slot 5", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a phone call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 6, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/overview", "from": "owner_slots slot 6", "check_first": "Ask only when the live page shows EXAM BOOKED \u00b7 TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 7, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/", "from": "owner_slots slot 7"},
-    {"rank": 8, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/", "from": "owner_slots slot 8"},
-    {"rank": 9, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/", "from": "owner_slots slot 9"},
-    {"rank": 10, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/", "from": "owner_slots slot 10"}
+    {"rank": 1, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/electrician-answering-service", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-02", "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 2, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-24"},
+    {"rank": 3, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-24"},
+    {"rank": 4, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/pricing/", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-24"},
+    {"rank": 5, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/limo-anywhere/", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-17"},
+    {"rank": 6, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a night call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 7, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a missed call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 8, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a phone call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 9, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/solar", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only after aivoiceagency pull request 356 is live: the same morning that slot 1 passes its check. Otherwise skip it and carry it over."},
+    {"rank": 10, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only if the ai100x.ai property opens in Search Console that morning. If it does not, skip it, name it in the card as NOT READ, and give the ask to the first next_up address."}
+  ],
+  "next_up": [
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-hvac", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-23", "check_first": "Ask only when the live page title starts with: Milwaukee HVAC Answering Service: No-Heat Calls Booked 24/7. Otherwise skip it, name it in the card, and carry it over."},
+    {"property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-21"},
+    {"property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/limo-answering-service/", "changed_on": "2026-12-27", "last_crawl_seen": "2026-12-10"},
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/hvac-answering-service", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: HVAC Answering Service: No-Heat Calls Booked Day and Night. Otherwise skip it, name it in the card, and carry it over."},
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/overview", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page shows EXAM BOOKED · TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over."},
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-plumbing", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: Milwaukee Plumbing Answering Service: Burst Pipes at 1 AM. Otherwise skip it, name it in the card, and carry it over."},
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-electrical", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: Milwaukee Electrician Answering Service for Calls on the Job. Otherwise skip it, name it in the card, and carry it over."},
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-roofing", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: Milwaukee Roofing Answering Service for Storm and Leak Calls. Otherwise skip it, name it in the card, and carry it over."},
+    {"property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/livery-coach/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ"},
+    {"property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ"},
+    {"property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/", "changed_on": "2026-12-27", "last_crawl_seen": "NOT READ"},
+    {"property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/voice-lab/", "changed_on": "2026-12-26", "last_crawl_seen": "NOT READ"}
+  ],
+  "next_up_note": "Added Dec 27 2026. The addresses that take a freed ask, in order, and that seo-02 promotes into top10 as the ones above are asked. Same rules: 200, no noindex, its own check, never the same address twice in 7 days.",
+  "not_needed": [
+    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/home-services", "why": "Google read it on Dec 27 2026 at 7:55 AM CT, after the Dec 27 change went live (Search Console date in MEMO INDI 52). No ask until it changes again."}
   ],
   "top10_ranked_on": "2026-12-27",
+  "top10_ranked_note": "Re-ranked Dec 27 2026, about 2:50 PM CT, on Shane's Round 2 order: only addresses that changed on live main and that Google has not read since the change. changed_on is the day the page last changed on main. last_crawl_seen is the last Google read date seen in Search Console (from MEMO INDI 52, read Dec 27); NOT READ means nobody has read that date yet, never that it is zero. The Dec 27 morning run asked nothing, so no address is inside its 7 days. seo-02 keeps both fields on every entry when it re-ranks.",
   "top10_note": "Empty means use owner_slots in order. seo-02 fills this each night: owner slots not yet asked come first in their own order, then owner_extra addresses not yet asked in their own order, then the pages with the most impressions and a position from 8 to 30 that changed on main or show a stale cached copy. Copy an entry's check_first text into its top10 entry word for word, and keep the entry even when its check does not pass at night: the morning run does the check.",
   "carry_over": [],
   "asked_log": [],
   "indexnow": {
     "tool": "node scripts/indexnow-ping.mjs (aivoiceagency repo) and the same script in the aichauffeur repo",
-    "last_main_sha_sent": { "aivoiceagency": null, "aichauffeur": null }
+    "last_main_sha_sent": { "aivoiceagency": "90c630d5", "aichauffeur": "3082371d" },
+    "last_sent_on": "2026-12-27",
+    "ledger": "tools/indexnow-ledger.json in each repo (held in aivoiceagency PR 358 and aichauffeur PR 180 until they merge). It holds each address with its sitemap date and content hash as last sent. node tools/indexnow-ledger.mjs --diff lists what a change-only send would carry. A blank or missing ledger means send nothing and say so.",
+    "note": "Filled Dec 27 2026. Before that it was blank although the Dec 27 merges were sent (12, 1 and 31 addresses), so a change-only send had no baseline."
+  },
+  "video_sitemap": {
+    "finding": "Checked Dec 27 2026. aivoiceagency.ai/video-sitemap.xml is an empty list on purpose (0 public videos). robots.txt does not point to it (the line is commented out) and no page or sitemap links to it. Search Console still holds an old submission of it, with 1 error.",
+    "answer": "Yes, the Search Console submission can be retired cleanly: Sitemaps, open video-sitemap.xml, Remove sitemap. That removes only the submission. The file stays on the site and stays empty, and public videos stay at 0.",
+    "status": "NOT DONE. It is a removal inside Search Console, so it waits for Shane's typed yes. Then the 8:45 AM run does it once and writes the date here.",
+    "done_on": null
   },
   "authority_draft": {
     "note": "seo-02 writes one ready-to-paste Google Business Profile or LinkedIn draft each night into its Drive drop. It is never posted by a schedule.",
