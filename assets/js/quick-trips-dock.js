@@ -246,7 +246,10 @@
     roof.firstChild.addEventListener('click', function () {
       var o = roof.lastChild, a = cur && cur.addr; if (!a) return; o.textContent = 'Checking the roof…';
       post({ action: 'solar', address: a }).then(function (j) {
-        if (j && j.live) o.textContent = Number(j.roofSqFt).toLocaleString('en-US') + ' sq ft of roof · about ' + Number(j.sunshineHours).toLocaleString('en-US') + ' hours of sun a year · room for ' + j.maxPanels + ' panels.';
+        /* roof states (Dec 27 2026): numbers only for a matched building; a neighbor's roof prints no numbers */
+        if (j && j.live && j.state === 'matched') o.textContent = Number(j.roofSqFt).toLocaleString('en-US') + ' sq ft of roof · about ' + Number(j.sunshineHours).toLocaleString('en-US') + ' hours of sun a year · room for ' + j.maxPanels + ' panels.';
+        else if (j && j.live && j.state === 'matched_no_panels' && Number(j.roofSqFt) > 0) o.textContent = Number(j.roofSqFt).toLocaleString('en-US') + ' sq ft of roof · No panel layout available.';
+        else if (j && j.live && j.state === 'check_building') o.textContent = 'Check the building. The closest roof on file may be next door. Try the full street address.';
         else o.textContent = 'No roof view for that spot yet. Try a full street address.';
       }).catch(function () { o.textContent = 'The roof check did not load. Try again.'; });
     });
