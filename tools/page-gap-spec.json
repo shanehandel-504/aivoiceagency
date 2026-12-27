@@ -6,7 +6,7 @@
   "state_branch": "claude/overnight-seo-state",
   "how_it_works": [
     "This file is the queue the night run reads. It lives on the state branch named above in shanehandel-504/aivoiceagency. Read it from that branch first; if the branch is gone, read it from main.",
-    "Take the first batch whose status is next. If every page in it is held (see rule 3), set it to held with the reason and take the one after it.",
+    "Take the first batch whose status is next. If a page in it is blocked tonight (see rule 3), leave its status alone, write one log line and try the following queued batch. The status held is set by Shane only and a night run never takes or changes a held batch.",
     "Order since Dec 27 2026 (Shane, Round 2): aichauffeur.ai first. The page-one click batch (c), then the duplicate pair batches (d), then b06. When a batch is done, the first queued batch after it in this list becomes next. A batch whose status is held is never taken, and a night run never changes held to anything else. The pair /answers/does-it-work-with-limo-anywhere/ and /integrations/limo-anywhere/ is not in this list: it waits on Shane.",
     "One batch a night, one repo a night, one draft pull request a night on claude/overnight-seo-YYYYMMDD cut from that repo's origin/main.",
     "After the pull request is open, write status, done_on, pr and one line in log back to this file on the state branch (a commit on the state branch only, never on main)."
@@ -27,7 +27,7 @@
   "rules_per_page": [
     "1. Keep the address, the title and the H1 unless the batch says otherwise. Add depth, do not rewrite what ranks.",
     "2. Every fact added is checked on a public source that night and the source is listed in the pull request text. No made-up numbers, reviews, client counts or results.",
-    "3. Hold a page when an open pull request from another branch touches its file, when the claim board shows an active claim on it, or when the live address does not answer 200.",
+    "3. A page is blocked for the night when an open pull request from another branch touches its file, when the claim board shows an active claim on it, or when the live address does not answer 200. Blocked is for that night only and is never written as a status.",
     "4. Words: grade 5 to 7, short sentences, the house word list in CLAUDE.md section 2 and 3 of the repo being changed. One price card per priced page at most, counted by the overrides guard.",
     "5. An answer-first capsule is 45 to 55 words, names the brand of that site, and stands on its own with no loose pronouns.",
     "6. A change to a page that an llms file quotes also updates that llms line, word for word.",
