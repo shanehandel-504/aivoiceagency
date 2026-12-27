@@ -274,7 +274,8 @@ async function voiceStage(site, screen, origin) {
       h: [].map.call(st.querySelectorAll('.aa-st-b,.aa-st-m'), e => Math.round(e.getBoundingClientRect().height)).filter(Boolean), clients: window.__sdkNew || 0, stops: window.__sdkStop || 0, gum: window.__gum, micOpen: window.__micOpen, micStop: window.__micStop,
       clones: window.__clones.length, clonesLive: window.__clones.filter(c => c.readyState === 'live').length, muted: !!P.muted, sdkMute: window.__sdkMute || 0, sdkUnmute: window.__sdkUnmute || 0, mes: window.__mes, heroRow: vis(hrow), mine: P.owner() === ch.querySelector('.aa-foot'),
       big: Math.round(big.width), lv: P.lv ? [+P.lv.mic.toFixed(2), +P.lv.out.toFixed(2)] : [], note: (ch.querySelector('.aa-note') || {}).textContent || '', heroSay: (hero.closest('[data-tt]').querySelector('[data-pwc-status]') || {}).textContent || '', focus: document.activeElement === ch.querySelector('.aa-ask input') }; });
-  const chips = async ms => { const seen = new Set(); for (let t = 0; t < ms; t += 70) { seen.add(await page.evaluate(() => window.__aaHome.chip()[1])); await sleep(70); } return [...seen]; };
+  /* the labels seen while a talk starts: at least ms, and up to 12 more seconds on a PC where the start takes longer, until the talk is on and says Listening */
+  const chips = async ms => { const seen = new Set(); let on = false; for (let t = 0; t < ms || (t < ms + 12000 && !on); t += 70) { const c = await page.evaluate(() => [window.__aaHome.chip()[1], window.__pwc.state]); seen.add(c[0]); on = c[1] === 'live' && seen.has('Listening'); await sleep(70); } return [...seen]; };
   await goTo(page, 'aa-hero', 900);
   let v = await snap();
   check(tag, 'voice stage · before any tap: 0 microphone asks, 0 call requests, no call library loaded', v.gum === 0 && hits.token === tok0 && v.clients === 0 && v.pwc === 'idle' && !v.stage, v);
@@ -343,6 +344,9 @@ async function tapFail(site, screen, origin) {
     lv: P.lv ? [P.lv.mic, P.lv.out] : [], micOpen: window.__micOpen, micStop: window.__micStop, stops: window.__sdkStop || 0, errors: (P.errors || []).length }; });
   await goTo(page, 'aa-hero', 900);
   await page.evaluate(() => document.querySelector('[data-event=talk_live_hero]').click()); await sleep(2600);
+  /* the start (microphone check, then the call) can take longer than the first wait: the checks begin once the talk is on and the reader was tried */
+  for (let w = 0; w < 15000 && !(await page.evaluate(() => window.__pwc.state === 'live' && window.__broke >= 1)); w += 250) await sleep(250);
+  await sleep(400);
   let v = await snap();
   check(tag, 'failed level reader · the talk is still on, and every track copy made for the reader is already stopped', v.pwc === 'live' && v.broke >= 1 && v.clones >= 1 && v.live === 0, v);
   check(tag, 'failed level reader · the levels read zero, and the microphone itself is still the one open track', v.lv.length === 2 && v.lv[0] === 0 && v.lv[1] === 0 && v.micOpen - v.micStop === 1, v);
