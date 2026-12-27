@@ -3,7 +3,10 @@
 // Two 20-second phone-size recordings of a homepage preview, with the numbers that go with them. Local files only, $0.
 //   rest   the page sits still for 20 seconds: how many times Chirp leaves its resting pose (the calm page allows 2)
 //   open   a tap opens Let's Chat, a few words are typed, the chat closes and the page scrolls: 0 burst or ring parts,
-//          and how many times the small bottom-right Chirp sat on a location pill, a link or a button
+//          and how many times the small bottom-right Chirp sat on a location pill, a link, a button or the words of a heading
+//          (a heading counts where its words are, the same rule the page uses, not its whole row)
+// A scaled Windows display makes real WebKit lay a "390" window out narrower: the tool finds the window that gives a true
+// 390 wide page first, and prints the scale it found.
 // Each recording is a .webm in <out>/<name>/. The engine that recorded it is printed on every line and belongs in the
 // file name: a Chromium phone emulation is never Safari proof.
 // Run: node tools/round2-film.mjs [--browser webkit|chromium] [--root <site folder>] [--path /preview-round2/] [--out out/round2-film] [--tag ai100x]
@@ -31,9 +34,21 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const base = 'http://127.0.0.1:' + srv.address().port;
 const br = await pw[ENGINE].launch();
 let bad = 0;
+const VIEW = { w: 390, h: 844, slack: 0, scaled: 0 };
+{
+  const BLANK = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div style="height:10px"></div>';
+  const probe = async (w, h) => { const c = await br.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); await p.setContent(BLANK);
+    const m = await p.evaluate(() => ({ iw: innerWidth, over: document.documentElement.scrollWidth - innerWidth })); await c.close(); return m; };
+  let m = await probe(390, 844); VIEW.slack = Math.max(0, m.over);
+  if (m.iw !== 390) {
+    const k = 390 / m.iw, vh = Math.round(844 * k);
+    for (let w = Math.floor(390 * k) - 2; w <= Math.ceil(390 * k) + 3; w++) { m = await probe(w, vh); if (m.iw === 390) { VIEW.w = w; VIEW.h = vh; VIEW.slack = Math.max(0, m.over); VIEW.scaled = +k.toFixed(3); break; } }
+  }
+}
+const SIZE = '390x844' + (VIEW.scaled ? ` (display scale ${VIEW.scaled}, window ${VIEW.w}x${VIEW.h})` : '');
 async function take(name, fn) {
   const dir = path.join(OUT, `${TAG}-${name}-${ENGINE}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: ENGINE !== 'firefox', hasTouch: true, deviceScaleFactor: 2, recordVideo: { dir, size: { width: 390, height: 844 } } });
+  const ctx = await br.newContext({ viewport: { width: VIEW.w, height: VIEW.h }, isMobile: ENGINE !== 'firefox', hasTouch: true, deviceScaleFactor: 2, recordVideo: { dir, size: { width: 390, height: 844 } } });
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
   await page.route(u => !String(u).startsWith(base), r => r.fulfill({ status: 200, contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/plain', body: '' }));
@@ -47,7 +62,7 @@ async function take(name, fn) {
   await ctx.close();
   const f = fs.readdirSync(dir).find(x => x.endsWith('.webm'));
   const ok = out.ok && errs.length === 0 && out.micAsks === 0 && !!f; if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} · recorded by ${ENGINE} at 390x844 · ${path.join(dir, f || '(no file)')} · ${JSON.stringify(out)}${errs.length ? ' · ' + errs.join(' | ') : ''}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} · recorded by ${ENGINE} at ${SIZE} · ${path.join(dir, f || '(no file)')} · ${JSON.stringify(out)}${errs.length ? ' · ' + errs.join(' | ') : ''}`);
 }
 /* Chirp's pose is written on its own element (data-mood). A pose other than idle that starts is one shift. */
 const WATCH = () => { window.__shifts = 0; window.__moods = []; const seen = new WeakMap(); setInterval(() => { document.querySelectorAll('[data-mood]').forEach(n => { if (!n.getClientRects().length) return; const m = n.getAttribute('data-mood'), was = seen.get(n); if (was !== undefined && m !== was && m !== 'idle') { window.__shifts++; window.__moods.push(m); } seen.set(n, m); }); }, 80); };
@@ -55,7 +70,7 @@ try {
   await take('rest', async page => {
     await page.evaluate(WATCH); await page.waitForTimeout(20500);
     const r = await page.evaluate(() => ({ shifts: window.__shifts, poses: window.__moods, sideways: document.documentElement.scrollWidth - innerWidth, bursts: document.querySelectorAll('.aa-ring,.aa-burst,.aa-kaboom').length }));
-    return { ...r, ok: r.shifts <= 2 && r.sideways <= 0 && r.bursts === 0 };
+    return { ...r, ok: r.shifts <= 2 && r.sideways <= VIEW.slack && r.bursts === 0 };
   });
   await take('open', async page => {
     await page.waitForTimeout(1000);
@@ -71,8 +86,10 @@ try {
       const t = document.querySelector('.aa-tuckbox'); if (!t || +getComputedStyle(t).opacity === 0 || !t.getClientRects().length) return null;
       const a = t.getBoundingClientRect(); let hit = 0;
       for (const e of document.querySelectorAll('#places summary, #places a, #places button, main a[href], main button, main h1, main h2')) {
-        if (t.contains(e)) continue; const q = e.getBoundingClientRect();
-        if (q.width && q.height && q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top) hit++;
+        if (t.contains(e)) continue;
+        const on = q => q.width && q.height && q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top;
+        if (/^H[12]$/.test(e.tagName)) { const g = document.createRange(); g.selectNodeContents(e); if (Array.from(g.getClientRects()).some(on)) hit++; continue; }
+        if (on(e.getBoundingClientRect())) hit++;
       }
       return hit;
     });

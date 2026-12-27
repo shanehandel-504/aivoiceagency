@@ -63,6 +63,9 @@ async function calibrate() {
   for (let w = Math.floor(screen.w * k) - 2; w <= Math.ceil(screen.w * k) + 3; w++) { m = await probe(w, vh); if (m.iw === screen.w) { screen.vw = w; screen.vh = vh; screen.slack = Math.max(0, m.over); screen.scaled = +k.toFixed(3); return; } }
 }
 await calibrate();
+/* a page hears its scroll once a frame. Wait for that frame (two of them, 400ms at most) before a look, so a slow machine is
+   not read as a late Chirp. The page still has to freeze Chirp and drop the hello on that scroll, or the check fails. */
+const SCROLL = ([v, to]) => new Promise(r => { if (to) scrollTo(0, v); else scrollBy(0, v); requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 400); });
 console.log(`chirp calm gate · ${LABEL} · ${screen.w}x${screen.h}${screen.scaled ? ' (display scale ' + screen.scaled + ')' : ''} · ${SITES.map(s => s.id).join(', ')}`);
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -158,7 +161,7 @@ for (const site of SITES) {
   await page.waitForTimeout(2100);
   const g = await page.evaluate(() => { const b = document.querySelector('.aa-rimbar'), t = b.querySelector('.aa-rim-g'); return { on: b.classList.contains('is-greet'), text: t.textContent, hear: Math.round(document.getElementById('hear').getBoundingClientRect().top + scrollY), pos: getComputedStyle(b.querySelector('.aa-pill')).display }; });
   check(tag, 'one hello of five words or fewer, moving nothing', g.on && g.text.trim().split(/\s+/).length <= 5 && g.hear === h.hearTop, g);
-  await page.evaluate(() => scrollBy(0, 60)); await page.waitForTimeout(120);
+  await page.evaluate(SCROLL, [60, false]); await page.waitForTimeout(120);
   check(tag, 'the hello goes at the first scroll', !(await page.evaluate(() => document.querySelector('.aa-rimbar').classList.contains('is-greet'))));
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(1100);
   lap('hero and hello');
@@ -166,7 +169,7 @@ for (const site of SITES) {
   const H = await page.evaluate(() => document.documentElement.scrollHeight), VH = await page.evaluate(() => innerHeight);
   const s0 = await page.evaluate(() => Object.assign({}, window.__aaStat || {}));
   const live = []; let moved = 0;
-  for (let y = 0; y < H - VH; y += 190) { await page.evaluate(v => scrollTo(0, v), y); await page.waitForTimeout(45); moved++; if (moved % 3 === 0) live.push(await page.evaluate(LOOK)); }
+  for (let y = 0; y < H - VH; y += 190) { await page.evaluate(SCROLL, [y, true]); await page.waitForTimeout(45); moved++; if (moved % 3 === 0) live.push(await page.evaluate(LOOK)); }
   const s1 = await page.evaluate(() => Object.assign({}, window.__aaStat || {}));
   check(tag, 'while scrolling: at most one Chirp on screen', live.every(x => x.chirps <= 1), live.filter(x => x.chirps > 1).map(x => x.y + ':' + x.chirps));
   check(tag, 'while scrolling: 0 moves and 0 notes start', s0.moves != null && s1.moves === s0.moves && s1.bubbles === s0.bubbles && s1.greets === s0.greets && live.every(x => x.notes === 0 && !x.greet), { before: s0, after: s1 });

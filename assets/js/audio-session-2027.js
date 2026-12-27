@@ -40,15 +40,18 @@
     return all.filter(function (m) { return !m.srcObject && !m.hasAttribute('data-pwc-out'); });
   }
   /* the other open tabs of this same site: one short word each way, never a recording, a name or a number */
-  var bc = null, TAB = Math.random().toString(36).slice(2);
-  function say(t) { if (bc) { try { bc.postMessage({ t: t, id: TAB }); } catch (e) {} } }
+  var bc = null, TAB = Math.random().toString(36).slice(2), mine = 0;   /* mine: when this tab last started a recording */
+  function say(t) { if (bc) { try { bc.postMessage({ t: t, id: TAB, at: mine }); } catch (e) {} } }
   function tune() {
     if (bc || typeof BroadcastChannel !== 'function') return;
     try {
       bc = new BroadcastChannel('ava-audio-owner');
       bc.onmessage = function (e) {
         var m = e.data || {}; if (!m.t || m.id === TAB) return;
-        if (m.t === 'play') { if (mode !== 'idle') say('talk'); else pauseClips(); }   /* a talk here keeps the floor: the other tab pauses again */
+        if (m.t === 'play') {
+          if (mode !== 'idle') say('talk');                                     /* a talk here keeps the floor: the other tab pauses again */
+          else if (!(m.at < mine || (m.at === mine && m.id < TAB))) pauseClips();   /* two tabs start in the same instant: the later one keeps playing, never neither */
+        }
         else if (m.t === 'talk') pauseClips();
       };
     } catch (e) { bc = null; }
@@ -217,7 +220,7 @@
   /* a plain player on the page (the words block has some) keeps the same two rules: never over a live talk, one at a time */
   function started(a) {
     if (mode !== 'idle') { try { a.pause(); } catch (x) {} return; }
-    pauseClips(a); say('play');
+    pauseClips(a); mine = Date.now(); say('play');
   }
   d.addEventListener('play', function (e) { if (isClip(e.target)) started(e.target); }, true);
   /* a player a script made with new Audio() is not in the page, so the listener above never hears it. It is taken in at its

@@ -8,6 +8,7 @@
 //   3. a player a script made with new Audio() joins the same rule, both ways
 //   4. a talk on this page pauses the recording and no recording starts over it
 //   5. a recording that starts in a second tab pauses the first tab
+//      and two tabs that start in the same instant leave exactly one playing (the later start), never neither
 //   6. a talk in a second tab keeps the floor: the first tab cannot play over it
 //   7. a tap on Let's Chat pauses the recording, and asks for no microphone
 //   8. the note shows only once the sound is playing, and the question only when the clip has played to its end
@@ -129,6 +130,21 @@ try {
   await tapCard(tab2, 0); const t2 = await moving(tab2, 0); await sleep(500);
   v = await snap(page); let v2 = await snap(tab2);
   check('a recording that starts in a second tab pauses the first tab', t1 && t2 && v.cards[0] === false && v2.cards[0] === true, { t1, t2, v, v2 });
+  /* two tabs that start in the same instant: each hears the other's start a moment late. The later start keeps playing. */
+  const late = await tab2.evaluate(async () => {
+    const a = document.querySelectorAll('.cp.card audio')[0], ch = new BroadcastChannel('ava-audio-owner');
+    ch.postMessage({ t: 'play', id: 'an-older-tab', at: Date.now() - 5000 }); await new Promise(r => setTimeout(r, 350));
+    const kept = !a.paused;
+    ch.postMessage({ t: 'play', id: 'a-newer-tab', at: Date.now() + 5 }); await new Promise(r => setTimeout(r, 350));
+    const gave = a.paused; ch.close(); return { kept, gave };
+  });
+  check('late news of an older start does not pause the newer recording, and a newer start still does', late.kept === true && late.gave === true, late);
+  const quiet = p => p.evaluate(() => document.querySelectorAll('.cp.card audio').forEach(a => a.pause()));
+  await quiet(page); await quiet(tab2); await sleep(250);
+  await Promise.all([tapCard(page, 0), tapCard(tab2, 0)]); await sleep(1200);
+  v = await snap(page); v2 = await snap(tab2);
+  check('two tabs that start in the same instant: one keeps playing, never neither and never both', (v.cards[0] ? 1 : 0) + (v2.cards[0] ? 1 : 0) === 1, { first: v.cards, second: v2.cards });
+  await quiet(page); await quiet(tab2); await sleep(250);
   await tab2.evaluate(() => { window.__who = { who: 'check' }; window.avaSession.claim(window.__who); }); await sleep(300);
   await tapCard(page, 1); await sleep(900); v = await snap(page); v2 = await snap(tab2);
   check('a talk in a second tab keeps the floor: the first tab cannot play over it', v2.mode === 'mic' && !v2.cards.some(Boolean) && !v.cards.some(Boolean), { v, v2 });
