@@ -10,11 +10,11 @@ const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Every file in the private store, with ETags, plus the sender's web address. hook: what the sender answers (a function may claim the card).
 function net(o = {}) {
-  const S = { files: {}, tags: {}, puts: 0, gets: 0, failGets: 0, pings: [], other: [], delay: o.delay || 0, weak: !!o.weak, hook: o.hook || (() => ({ ok: true, status: 200 })) };
+  const S = { files: {}, tags: {}, puts: 0, gets: 0, refused: 0, failGets: 0, pings: [], other: [], delay: o.delay || 0, weak: !!o.weak, hook: o.hook || (() => ({ ok: true, status: 200 })) };
   S.f = async (url, q = {}) => {
     const u = new URL(url); if (S.delay) await tick(Math.random() * S.delay);
     if (u.hostname === 'vercel.com') { const p = u.searchParams.get('pathname'); S.puts++; const m = q.headers['x-if-match'];
-      if (S.failPuts) return { ok: false, status: 500 }; if (m && m !== (S.weak ? '"' + S.tags[p] + '"' : String(S.tags[p]))) return { ok: false, status: 412 };
+      if (S.failPuts) return { ok: false, status: 500 }; if (m && m !== (S.weak ? '"' + S.tags[p] + '"' : String(S.tags[p]))) { S.refused++; return { ok: false, status: 412 }; }
       if (q.headers['x-allow-overwrite'] === '0' && S.files[p]) return { ok: false, status: 409 };
       S.files[p] = JSON.parse(q.body).items; S.tags[p] = (S.tags[p] || 0) + 1; return { ok: true, status: 200 }; }
     if (/blob\.vercel-storage\.com$/.test(u.hostname)) { const p = u.pathname.slice(1); S.gets++; if (S.failGets > 0) { S.failGets--; return { ok: false, status: 503 }; } if (!S.files[p]) return { ok: false, status: 404 };
@@ -105,6 +105,29 @@ test('store · a weak version mark on the read still saves: the second card, a r
   const a = await put(S, { contactId: 'contactWeak01' }), b = await put(S, { contactId: 'contactWeak02', inbound: 'Second one' });
   assert.notEqual(a, b); assert.deepEqual(S.cards().map((x) => x.id).sort(), [a, b].sort());
   const r = await I.addCard(S.f, hq({ contactId: 'contactWeak03', inbound: 'Third one' })); assert.deepEqual([r.ok, r.stored], [true, true]); assert.equal(S.cards().length, 3);
+});
+
+// The W/ comes off and nothing else changes: the store still compares the whole mark, so a save that started from an older list is
+// still refused, read again and redone on the newer list. No update is ever dropped, and a once-only step still happens once.
+test('store · weak marks, writers racing in 2 and in 21 instances: an old mark is still refused and no card is lost', async () => {
+  const S = net({ weak: true, delay: 8 }), A = instance(), B = instance(); await put(S, { inbound: 'first' }, A);
+  const [a, b] = await Promise.all([A.addCard(S.f, hq({ inbound: 'from A' })), B.addCard(S.f, hq({ inbound: 'from B' }))]);
+  assert.equal(a.ok && b.ok, true); assert.deepEqual(S.cards().map((x) => x.inbound).sort(), ['first', 'from A', 'from B']);
+  const T = net({ weak: true, delay: 6 }), many = await Promise.all(Array.from({ length: 21 }, (_, i) => instance().addCard(T.f, hq({ inbound: 'ZZ-TEST card ' + i, test: true }))));
+  assert.deepEqual(many.filter((x) => !x.ok), []); assert.equal(T.cards().length, 21); assert.equal(new Set(T.cards().map((x) => x.id)).size, 21);
+  assert.ok(T.refused > 0, 'the racing writers really did cross, and the store really did refuse the old marks');
+});
+test('store · weak marks: a change that lands between the read and the write is kept, never written over', async () => {
+  const S = net({ weak: true }); await put(S, { inbound: 'already here' }); const f0 = S.f; let slipped = false;
+  // Right after this instance reads the list, another server saves a card behind its back.
+  S.f = async (u, q = {}) => { const r = await f0(u, q); if (!slipped && q.method !== 'PUT' && /responder-feed/.test(u)) { slipped = true; S.files[FEED] = [Object.assign({}, S.cards()[0], { id: 'f'.repeat(18), inbound: 'slipped in' })].concat(S.cards()); S.tags[FEED]++; } return r; };
+  const r = await instance().addCard(S.f, hq({ inbound: 'mine' })); assert.equal(r.ok, true); assert.equal(S.refused, 1);   // the first try carried the old mark and was turned away
+  assert.deepEqual(S.cards().map((x) => x.inbound).sort(), ['already here', 'mine', 'slipped in']);
+});
+test('store · weak marks: one approved card is claimed once, even by two senders in two instances', async () => {
+  const S = net({ weak: true, delay: 5 }), { id, aid } = await approved(S), A = instance(), B = instance();
+  const codes = (await Promise.all([A.claim(S.f, REQ, { id, aid }), B.claim(S.f, REQ, { id, aid })])).map((x) => x.code).sort();
+  assert.deepEqual(codes, [200, 409]);
 });
 
 test('store · over 50, reviewed cards go first, then old cards that need nothing. An open hot card stays', async () => {
