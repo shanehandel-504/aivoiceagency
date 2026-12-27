@@ -56,8 +56,19 @@
     { "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/solar", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only after aivoiceagency pull request 356 is live: the same morning that slot 1 passes its check. Otherwise skip it and carry it over." }
   ],
   "resolve_rule": "No slot uses resolve since Dec 26 2026, 11 PM CT (slots 3 to 5 now name their address). Kept for a later slot. For a slot with resolve: read https://aivoiceagency.ai/sitemap.xml that morning and take the guide address whose path holds that word and sits under /integrations/ or /guides/ if one exists and answers 200; otherwise use fallback. One address per software, never two.",
-  "top10": [],
-  "top10_ranked_on": null,
+  "top10": [
+    {"rank": 1, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/electrician-answering-service", "from": "owner_slots slot 1", "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 2, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/home-services", "from": "owner_slots slot 2", "check_first": "Ask only when the live page title starts with: AI Phone Answering for Home Services: Stop Missing Job Calls. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 3, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/", "from": "owner_slots slot 3", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a night call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 4, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/", "from": "owner_slots slot 4", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a missed call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 5, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/", "from": "owner_slots slot 5", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a phone call to a job ticket. Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 6, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/overview", "from": "owner_slots slot 6", "check_first": "Ask only when the live page shows EXAM BOOKED \u00b7 TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over."},
+    {"rank": 7, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/", "from": "owner_slots slot 7"},
+    {"rank": 8, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/", "from": "owner_slots slot 8"},
+    {"rank": 9, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/", "from": "owner_slots slot 9"},
+    {"rank": 10, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/", "from": "owner_slots slot 10"}
+  ],
+  "top10_ranked_on": "2026-12-27",
   "top10_note": "Empty means use owner_slots in order. seo-02 fills this each night: owner slots not yet asked come first in their own order, then owner_extra addresses not yet asked in their own order, then the pages with the most impressions and a position from 8 to 30 that changed on main or show a stale cached copy. Copy an entry's check_first text into its top10 entry word for word, and keep the entry even when its check does not pass at night: the morning run does the check.",
   "carry_over": [],
   "asked_log": [],
@@ -67,6 +78,6 @@
   },
   "authority_draft": {
     "note": "seo-02 writes one ready-to-paste Google Business Profile or LinkedIn draft each night into its Drive drop. It is never posted by a schedule.",
-    "last_drop": null
+    "last_drop": "2026-12-27-AVA2-MAIN-SEO-02-SERP-AND-CITATION-DIFF.md"
   }
 }
