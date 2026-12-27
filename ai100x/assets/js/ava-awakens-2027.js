@@ -440,7 +440,7 @@
     /* Dec 26 2026, the calm homepage: rim = Chirp sits on the right rim of the hero pill (no room kept above it);
        calm = two places only (the hero pill, then one small pill at the bottom right), slow motion, still while the page scrolls. */
     var rim = !!opt.rim, calm = !!opt.calm, frozenU = 0, scrollT = 0, scrolling = false, greetT = 0, greetIdle = 0, greeted = tab('aa-greeted') === '1';
-    var tuck = null, tuckSp = null, tuckT = 0, tuckAt = 0, heroOn = true, blocked = 0, covered = false, coverT = 0, dot = false, pillW = 0;
+    var tuck = null, tuckSp = null, tuckT = 0, tuckAt = 0, heroOn = true, blocked = 0, covered = false, coverT = 0, dot = false, pillW = 0, away = false, awayT = 0;
 
     function net(q, ctx) {
       return w.fetch(API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, signal: ctx.signal,
@@ -1105,7 +1105,7 @@
        The small pill hides while the chat is open, near the Ask box and the footer, and whenever it would sit on a link, a button or a box. */
     function place() {
       if (!tuck) return;
-      var to = heroOn ? hero : tuckSp, on = !heroOn && !open && !blocked && !covered;
+      var to = heroOn ? hero : tuckSp, on = !heroOn && !open && !blocked && !covered && !away;
       if (here !== to) put(to);
       if (on !== tuck.classList.contains('is-in')) { tuck.classList.toggle('is-in', on); if (!on) tuckSp.pill.classList.remove('is-b'); }
       /* nothing is drawn for a Chirp nobody can see: the chat is open, or the small pill is tucked away */
@@ -1147,13 +1147,16 @@
       var full = narrow || under(r.right - pillW, r.top, pillW, r.height, false);
       var small2 = kb || (full && (narrow ? under(w.innerWidth - 56, r.top - 4, 56, r.height + 8, false) : under(r.right - r.height, r.top, r.height, r.height, true)));
       var nd = full && !small2;
-      if (nd !== dot || small2 !== covered) { dot = nd; covered = small2; tuck.classList.toggle('is-dot', dot); if (dot) tuckSp.pill.classList.remove('is-b'); place(); }
+      if (nd !== dot || small2 !== covered) { dot = nd; covered = small2; tuck.classList.toggle('is-dot', dot || narrow); if (dot) tuckSp.pill.classList.remove('is-b'); place(); }   /* on a phone it keeps the round form while it fades, so no wide pill flashes */
     }
     function coverSoon() { clearTimeout(coverT); coverT = setTimeout(cover, 140); }
     /* the page is moving: Chirp holds its resting pose, and for 900ms after the last move. No hop, no flip, no note. */
     function onScroll() {
       if (!scrolling) { scrolling = true; ungreet(); clearTimeout(greetIdle); hideSay(); small.freeze(true); }
       frozenU = Date.now() + 900;
+      /* Dec 27 2026: on a phone the small pill steps away while the page moves, so it never rides over a pill, a button or a heading
+         that scrolls past. It comes back a moment after the page stops, and only where the gutter is clear. */
+      if (w.innerWidth < 760) { if (!away) { away = true; place(); } clearTimeout(awayT); awayT = setTimeout(function () { away = false; cover(); place(); }, 260); }
       clearTimeout(scrollT); scrollT = setTimeout(function () { scrolling = false; small.freeze(false); cover(); greetArm(); }, 900);
       coverSoon();
     }
