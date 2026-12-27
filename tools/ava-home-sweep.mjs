@@ -18,7 +18,7 @@ const pw = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const AIC = path.resolve(arg('--aic', path.join(ROOT, '../aichauffeur'))), OUT = path.resolve(arg('--out', path.join(ROOT, 'out/ava-home')));
-const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets'), NOSTREAMS = process.argv.includes('--no-streams'), NOVOICE = process.argv.includes('--no-voice');
+const ONLY = arg('--only', '').split(',').filter(Boolean), PICK = arg('--sites', '').split(',').filter(Boolean), SHEETS = process.argv.includes('--sheets'), NOSTREAMS = process.argv.includes('--no-streams'), NOVOICE = process.argv.includes('--no-voice'), SOFT = process.argv.includes('--soft');
 const SITES_ALL = [{ id: 'ava', name: 'Voice Agency', base: ROOT, back: '', host: 'https://aivoiceagency.ai' }, { id: 'ai100x', name: '100X', base: path.join(ROOT, 'ai100x'), back: ROOT, host: 'https://ai100x.ai' }, { id: 'aic', name: 'Chauffeur', base: AIC, back: '', host: 'https://aichauffeur.ai' }];
 const SITES = SITES_ALL.filter(s => (!PICK.length || PICK.includes(s.id)) && fs.existsSync(path.join(s.base, 'index.html')));
 const SCREENS = [{ id: 'wk360', engine: 'webkit', w: 360, h: 800, phone: true }, { id: 'wk390', engine: 'webkit', w: 390, h: 844, phone: true }, { id: 'wk430', engine: 'webkit', w: 430, h: 932, phone: true }, { id: 'ch1440', engine: 'chromium', w: 1440, h: 900, phone: false }]
@@ -147,12 +147,12 @@ async function open(screen, origin, more, voice, extra) {
   await page.goto(origin + '/', { waitUntil: 'load' }); await page.waitForTimeout(900);
   return { ctx, page, errs };
 }
-/* A contact sheet picture is proof to look at, not a gate. On a PC that is short on memory a screen capture can time out: try three times,
-   then leave that tile blank, say so in a note and keep checking. */
-let shotMiss = 0;
+/* On a PC that is short on memory a screen capture can time out: try three times (20, 45 and 90 seconds), then leave that tile blank,
+   keep checking, and fail the "0 blank tiles" check for that screen. A blank tile is never a visual pass. */
+let shotMiss = 0; const slow = [];
 const BLANK = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 async function shot(page) {
-  for (let i = 0; i < 3; i++) { try { return await page.screenshot(i ? { timeout: 20000, animations: 'disabled', caret: 'hide' } : { timeout: 20000 }); } catch (e) { try { await page.waitForTimeout(800); } catch (x) {} } }
+  for (let i = 0; i < 3; i++) { try { return await page.screenshot(i ? { timeout: i * 45000, animations: 'disabled', caret: 'hide' } : { timeout: 20000 }); } catch (e) { try { await page.waitForTimeout(800); } catch (x) {} } }
   shotMiss++; return BLANK;
 }
 const goTo = (page, id, ms) => page.evaluate(i => { const e = document.getElementById(i); if (e) e.scrollIntoView({ block: 'center' }); }, id).then(() => page.waitForTimeout(ms));
@@ -190,6 +190,9 @@ async function run(site, screen, origin) {
   /* the trip: only the spot on screen holds AVA */
   for (const [id, kind, ms] of [['aa-reveal', 'reveal', 3400], ['aa-price', 'price', 2600], ['aa-ask', 'ask', 6200], ['aa-footer', 'footer', 2600]]) {
     await goTo(page, id, ms);
+    /* the move is driven by the page's own frames; a PC that draws slowly gets up to 20 more seconds, and the wait is kept in the row */
+    let late = 0; while (late < 20000 && !(await page.evaluate(k => { const a = window.__aaHome.at(); return !!a && a.kind === k; }, kind))) { await page.waitForTimeout(500); late += 500; }
+    if (late) { await page.waitForTimeout(1200); slow.push(`${tag} ${kind} +${late}ms`); }
     const v = await page.evaluate(() => ({ at: window.__aaHome.at() && window.__aaHome.at().kind, n: [].filter.call(document.querySelectorAll('.aa-dock .aa'), e => e.getBoundingClientRect().width > 0).length, sw: document.documentElement.scrollWidth, iw: innerWidth }));
     check(tag, `scrolling to the ${kind} spot brings the one AVA there`, v.at === kind && v.n === 1, v);
     check(tag, `no sideways scroll at the ${kind} spot`, v.sw - (screen.slack || 0) <= v.iw, [v.sw, v.iw]);
@@ -324,8 +327,13 @@ async function voiceStage(site, screen, origin) {
 /* The level reader fails to start (MEMO · INDI 7): the talk itself goes on, and no copy of a microphone or call track is left running.
    The test breaks the one step the reader needs after the track copy and its source already exist, which is the leak the cleanup closes. */
 const BREAK = () => {
-  const AC0 = window.AudioContext || window.webkitAudioContext; window.__broke = 0;
-  if (AC0) AC0.prototype.createAnalyser = function () { window.__broke++; throw new Error('test: the level reader was refused'); };
+  const AC0 = window.AudioContext || window.webkitAudioContext; window.__broke = 0; window.__breakOn = true;
+  if (!AC0) return;
+  const real = AC0.prototype.createAnalyser;
+  AC0.prototype.createAnalyser = function () { if (!window.__breakOn) return real.apply(this, arguments); window.__broke++; throw new Error('test: the level reader was refused'); };
+  /* a fresh live audio track whose copies are counted like the microphone's, and a way to hand it to the call as "the microphone track now" */
+  window.__mk = () => { const ac = new AC0(), t = ac.createMediaStreamDestination().stream.getAudioTracks()[0], c0 = t.clone.bind(t); t.clone = () => { const k = c0(); window.__clones.push(k); return k; }; return t; };
+  window.__mic = t => { const p = window.__sdk.transport.room.localParticipant.audioTrackPublications.get('mic').track; if (t) p.mediaStreamTrack = t; return p.mediaStreamTrack; };
 };
 async function tapFail(site, screen, origin) {
   const tag = `${site.id} ${screen.id}`, sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -340,6 +348,20 @@ async function tapFail(site, screen, origin) {
   check(tag, 'failed level reader · the levels read zero, and the microphone itself is still the one open track', v.lv.length === 2 && v.lv[0] === 0 && v.lv[1] === 0 && v.micOpen - v.micStop === 1, v);
   await sleep(1200); const again = await snap();
   check(tag, 'failed level reader · a second later: still 0 running copies, and the reader was tried once for that track, not on every tick', again.pwc === 'live' && again.live === 0 && again.clones === v.clones && again.broke === v.broke, again);
+  /* MEMO · INDI 22: the track under the reader changes during one call */
+  const swap = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), live = () => window.__clones.filter(c => c.readyState === 'live').length, n = () => window.__clones.length;
+    const M = window.__mic(), A = window.__mk(), B = window.__mk(), C = window.__mk(), D = window.__mk(), o = { c0: n(), b0: window.__broke };
+    window.__breakOn = true; window.__mic(A); await wait(320); o.afterA = { clones: n() - o.c0, live: live(), broke: window.__broke - o.b0 };
+    window.__breakOn = false; window.__mic(B); await wait(320); o.afterB = { clones: n() - o.c0, live: live(), broke: window.__broke - o.b0, level: typeof window.__pwc.lv.mic };
+    window.__mic(A); await wait(320); o.backToA = { clones: n() - o.c0, live: live(), broke: window.__broke - o.b0, lv: window.__pwc.lv.mic };
+    window.__breakOn = true; o.c1 = n(); o.b1 = window.__broke;
+    for (let i = 0; i < 10; i++) { window.__mic(i % 2 ? D : C); await wait(130); }
+    o.alt = { clones: n() - o.c1, live: live(), broke: window.__broke - o.b1 };
+    window.__mic(M); await wait(200); o.end = { live: live(), state: window.__pwc.state };
+    return o; });
+  check(tag, 'failed level reader · track A fails, B works, A comes back: B\'s reader and its copy are gone, A is not tried again', swap.afterA.clones === 1 && swap.afterA.live === 0 && swap.afterB.clones === 2 && swap.afterB.live === 1 && swap.backToA.clones === 2 && swap.backToA.live === 0 && swap.backToA.broke === 1 && swap.backToA.lv === 0, swap);
+  check(tag, 'failed level reader · two failing tracks taking turns ten times: each is tried once in the call, 0 copies left running, the talk goes on', swap.alt.clones === 2 && swap.alt.broke === 2 && swap.alt.live === 0 && swap.end.live === 0 && swap.end.state === 'live', swap);
   await page.evaluate(() => window.__pwc.end()); await sleep(900); v = await snap();
   check(tag, 'failed level reader · End stops the call and the microphone: 0 running copies, 0 console errors', v.pwc === 'idle' && v.stops === 1 && v.micStop === v.micOpen && v.live === 0 && !errs.length, [v, errs]);
   hits.pass = false; await ctx.close();
@@ -358,8 +380,20 @@ async function sheet(screen, tiles, name) {
 }
 fs.mkdirSync(OUT, { recursive: true });
 const engines = {}, t0 = Date.now();
+/* Chirp draws with WebGL. Software graphics (the only kind in the cloud) are slow on a PC that is short on memory, so on Windows the
+   PC's own graphics card is tried first and kept only when the page really gets a hardware WebGL renderer. --soft skips the try. */
+const SOFTGL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+async function glName(br) { const c = await br.newContext(), p = await c.newPage(); try { await p.setContent('<!doctype html><canvas></canvas>');
+  return await p.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl'); if (!g) return ''; const x = g.getExtension('WEBGL_debug_renderer_info'); return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); }); } finally { await c.close(); } }
+async function chromiumUp() {
+  if (process.platform === 'win32' && !SOFT) {
+    let br = null; try { br = await pw.chromium.launch({ args: ['--enable-gpu', '--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist'] }); const n = await glName(br);
+      if (n && !/swiftshader|llvmpipe|software|basic render/i.test(n)) { console.log('engine chromium graphics: ' + n); return br; } await br.close(); } catch (e) { if (br) { try { await br.close(); } catch (x) {} } }
+  }
+  const br = await pw.chromium.launch({ args: SOFTGL }); let n = ''; try { n = await glName(br); } catch (e) {} console.log('engine chromium graphics: ' + (n || 'no WebGL') + ' (software)'); return br;
+}
 for (const s of SCREENS) {
-  for (const e of [s.engine, 'chromium']) if (engines[e] === undefined) { try { engines[e] = await pw[e].launch(e === 'chromium' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {}); } catch (x) { engines[e] = null; } }
+  for (const e of [s.engine, 'chromium']) if (engines[e] === undefined) { try { engines[e] = e === 'chromium' ? await chromiumUp() : await pw[e].launch({}); } catch (x) { engines[e] = null; } }
   s.real = !!engines[s.engine]; s.label = s.real ? s.engine : 'chromium-emulated'; s.br = engines[s.engine]; s.chromium = engines.chromium;
 }
 const streams = {};
@@ -371,9 +405,13 @@ for (const s of SCREENS) {
 }
 for (const k in streams) console.log(`engine ${k}: media streams ${streams[k].ok ? 'yes' : 'NO (' + (streams[k].why || '') + ')'} · microphone call ${streams[k].mic ? 'yes' : 'no'} · call audio ${streams[k].rtc ? 'yes' : 'no'}`);
 for (const s of SCREENS) if (s.scaled) console.log(`${s.id}: display scale ${s.scaled}, window ${s.vw}x${s.vh} gives ${s.css} CSS px, empty-page overhang ${s.slack}px`);
+/* a pass that throws (a browser step that timed out) is one failed check with its reason, and the run goes on to the next pass */
+const safe = async (tag, what, fn) => { try { return await fn(); } catch (e) { check(tag, `${what}: the pass ran to its end`, false, String(e && e.message || e).split('\n').slice(0, 8).join(' | ')); return []; } };
 for (const screen of SCREENS) {
-  const tiles = [];
-  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); if (!NOVOICE) { await (screen.streams ? voiceStage : voiceFallback)(site, screen, site.host); if (screen.streams) await tapFail(site, screen, site.host); } srv.close(); }
+  const tiles = [], miss0 = shotMiss;
+  for (const site of SITES) { const srv = await serve(site), tag = `${site.id} ${screen.id}`; LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await safe(tag, 'page pass', () => run(site, screen, site.host)));
+    if (!NOVOICE) { await safe(tag, screen.streams ? 'voice stage' : 'no media streams', () => (screen.streams ? voiceStage : voiceFallback)(site, screen, site.host)); if (screen.streams) await safe(tag, 'failed level reader', () => tapFail(site, screen, site.host)); } srv.close(); }
+  if (SHEETS) check(`sheet ${screen.id}`, 'contact sheet: 0 blank tiles (every picture was taken)', shotMiss === miss0, shotMiss - miss0);
   const mine = rows.filter(r => r.tag.endsWith(' ' + screen.id)); console.log(`${screen.id} (${screen.label}): ${mine.length} checks, ${mine.filter(r => !r.ok).length} failed`);
   if (SHEETS && tiles.length) await sheet(screen, tiles, `AVA-HOME-STAGE-CONTACT-SHEET-${screen.phone ? (screen.w === 390 ? '390' : screen.w) + '-MOBILE' : '1440-DESKTOP'}.png`);
   /* an engine whose last screen is done is closed now: the PC that runs this can be short on memory */
@@ -385,6 +423,7 @@ const failed = rows.filter(r => !r.ok);
 fs.writeFileSync(path.join(OUT, 'ava-home-sweep.json'), JSON.stringify({ when: new Date().toISOString(), sites: SITES.map(s => s.id), screens: SCREENS.map(s => ({ id: s.id, engine: s.label, w: s.w, h: s.h })), checks: rows.length, failed: failed.length, calls_placed: 0, rows }, null, 1));
 console.log(`AVA home sweep: ${rows.length} checks, ${failed.length} failed, ${Math.round((Date.now() - t0) / 1000)}s · report ${path.join(OUT, 'ava-home-sweep.json')}`);
 console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}${s.streams ? '' : ' (no media streams: voice stage not run, fallback checked)'}`).join(' · '));
-if (shotMiss) console.log(`note: ${shotMiss} contact sheet picture(s) could not be taken (the screen capture timed out three times); those tiles are blank, every check still ran`);
+if (slow.length) console.log(`note: ${slow.length} spot move(s) arrived after the first wait on this PC: ${slow.join(' · ')}`);
+if (shotMiss) console.log(`note: ${shotMiss} contact sheet picture(s) could not be taken (the screen capture timed out three times); those tiles are blank and count as a failed check`);
 if (portNoise) console.log(`note: ${portNoise} "Button failed to load … AdwaitaLayoutTraits" console lines from the Windows WebKit build's own audio player were not counted (iPhone Safari does not log them)`);
 process.exit(failed.length ? 1 : 0);
