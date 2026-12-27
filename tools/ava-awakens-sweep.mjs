@@ -63,7 +63,9 @@ function serve(dir) {
         if (/FAILTEST/.test(q)) { res.statusCode = 500; return res.end('{"ok":false}'); }
         if (/FALLBACKTEST/.test(q)) return res.end(JSON.stringify({ ok: true, mode: 'fallback', reply: 'Here is the short version while the full answer loads.' }));
         const say = () => res.end(JSON.stringify({ ok: true, mode: 'brain', reply: 'We answer every call for you, day and night. Tell me how your phones run today.' }));
-        if (/SLOWTEST/.test(q)) setTimeout(say, 1600); else say();
+        /* The real service never answers in zero time. An instant practice answer could start and end inside one frame on a busy PC, and the
+           state watcher would never see the working color. 150 ms is still well under the 350 ms "still working" step. */
+        if (/SLOWTEST/.test(q)) setTimeout(say, 1600); else setTimeout(say, 150);
       });
       return;
     }
@@ -123,7 +125,9 @@ const INIT = `(() => {
     start() {
       const s = this.seen = { cls: {}, moods: {}, cores: {}, spot: {}, chips: {}, rise: 0, steps: {}, fx: 0, emoji: '', over: 0, big: 0, small: 9, sizes: {}, curtain: false, bub: {} };
       this.on = true; const self = this;
-      (function tick() {
+      /* sampled on every frame and on a 30 ms timer: a busy PC can go without a frame for a while */
+      clearInterval(self.iv); self.iv = setInterval(function () { tick(true); }, 30);
+      function tick(timer) {
         if (!self.on) return;
         const k = window.__aa, de = document.documentElement;
         s.over = Math.max(s.over, de.scrollWidth - window.innerWidth);
@@ -139,10 +143,11 @@ const INIT = `(() => {
           if (document.querySelector('.aa-curtain')) s.curtain = true;
           document.querySelectorAll('.aa-bub:not([hidden]) .aa-bub-go').forEach(function (e) { s.bub[e.textContent] = 1; });
         }
-        requestAnimationFrame(tick);
-      })();
+        if (timer !== true) requestAnimationFrame(function () { tick(); });
+      }
+      tick();
     },
-    stop() { this.on = false; const s = this.seen; return { cls: Object.keys(s.cls), moods: Object.keys(s.moods), cores: Object.keys(s.cores), spot: Object.keys(s.spot), chips: Object.keys(s.chips), rise: s.rise, steps: Object.keys(s.steps), fx: s.fx, emoji: s.emoji, over: s.over, big: +s.big.toFixed(2), small: +s.small.toFixed(2), sizes: Object.keys(s.sizes), curtain: s.curtain, bub: Object.keys(s.bub) }; }
+    stop() { this.on = false; clearInterval(this.iv); const s = this.seen; return { cls: Object.keys(s.cls), moods: Object.keys(s.moods), cores: Object.keys(s.cores), spot: Object.keys(s.spot), chips: Object.keys(s.chips), rise: s.rise, steps: Object.keys(s.steps), fx: s.fx, emoji: s.emoji, over: s.over, big: +s.big.toFixed(2), small: +s.small.toFixed(2), sizes: Object.keys(s.sizes), curtain: s.curtain, bub: Object.keys(s.bub) }; }
   };
   /* where the fixed parts of the page sit, so a move can be shown to have pushed nothing */
   window.__anchors = function () {

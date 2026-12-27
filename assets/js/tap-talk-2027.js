@@ -125,9 +125,10 @@
   /* Live levels, for the three bars and for the character beside the chat. They are read from copies of the two call
      tracks (the agent's voice and the visitor's mic), each through its own small analyser, so the call's own tracks and
      the page's <audio> element are never wired into anything. Only during a live call. Muted means the mic level is zero. */
-  var LV = T.lv = { out: 0, mic: 0, now: 0 }, taps = { out: null, mic: null };
+  var LV = T.lv = { out: 0, mic: 0, now: 0 }, taps = { out: null, mic: null }, bad = { out: '', mic: '' };
   function tap(kind, track) {
     var t = taps[kind]; if (t && t.id === track.id) return;
+    if (bad[kind] === track.id) return;   /* the reader for this track failed once already: one try per track, never one per tick */
     untap(kind);
     var c = null, src = null, an = null;
     try {
@@ -136,7 +137,7 @@
       taps[kind] = { id: track.id, c: c, src: src, an: an, f: new Uint8Array(an.frequencyBinCount), w: new Uint8Array(an.fftSize) };
     } catch (e) {
       /* anything above can throw before the tap is stored: undo the half-made tap now, so no copied mic or voice track is ever left running */
-      taps[kind] = null; LV[kind] = 0;
+      taps[kind] = null; LV[kind] = 0; bad[kind] = track.id;
       if (src) { try { src.disconnect(); } catch (x) {} }
       if (an) { try { an.disconnect(); } catch (x) {} }
       if (c) { try { c.stop(); } catch (x) {} }
@@ -171,7 +172,7 @@
   }
   function stopAudio() {
     clearInterval(peakT); clearTimeout(hearT); clearInterval(routeT); peakT = hearT = routeT = 0;
-    untap('out'); untap('mic');
+    untap('out'); untap('mic'); bad.out = bad.mic = '';
     if (OUT) { try { OUT.pause(); OUT.srcObject = null; OUT.removeAttribute('src'); } catch (e) {} }
     T.out.routed = T.out.playing = false;
   }

@@ -123,7 +123,7 @@ const INIT = () => {
   try { const md = navigator.mediaDevices; if (md && md.getUserMedia) { const g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { window.__gum++; return g(c); }; } } catch (e) {}
   window.__ans = []; document.addEventListener('askband:answered', e => window.__ans.push(e.detail || {}));
 };
-async function open(screen, origin, more, voice) {
+async function open(screen, origin, more, voice, extra) {
   const br = screen.real ? screen.br : screen.chromium;
   const ctx = await br.newContext(Object.assign({ viewport: { width: screen.vw || screen.w, height: screen.vh || screen.h }, deviceScaleFactor: 1 },
     screen.phone ? Object.assign({ hasTouch: true, userAgent: IPHONE }, screen.real && screen.engine === 'webkit' ? {} : { isMobile: true }) : {}, more || {}));
@@ -143,8 +143,17 @@ async function open(screen, origin, more, voice) {
   if (voice) await page.route('**/assets/js/vendor/voice-web-*.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: SDK_STUB }));
   if (NOSTREAMS) await page.addInitScript(KILL);
   await page.addInitScript(voice === 'none' ? NOMIC : voice ? MIC : INIT);
+  if (extra) await page.addInitScript(extra);
   await page.goto(origin + '/', { waitUntil: 'load' }); await page.waitForTimeout(900);
   return { ctx, page, errs };
+}
+/* A contact sheet picture is proof to look at, not a gate. On a PC that is short on memory a screen capture can time out: try three times,
+   then leave that tile blank, say so in a note and keep checking. */
+let shotMiss = 0;
+const BLANK = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+async function shot(page) {
+  for (let i = 0; i < 3; i++) { try { return await page.screenshot(i ? { timeout: 20000, animations: 'disabled', caret: 'hide' } : { timeout: 20000 }); } catch (e) { try { await page.waitForTimeout(800); } catch (x) {} } }
+  shotMiss++; return BLANK;
 }
 const goTo = (page, id, ms) => page.evaluate(i => { const e = document.getElementById(i); if (e) e.scrollIntoView({ block: 'center' }); }, id).then(() => page.waitForTimeout(ms));
 async function run(site, screen, origin) {
@@ -177,14 +186,14 @@ async function run(site, screen, origin) {
   check(tag, 'the hero line reads at 7:1 or better', a.line >= 7, a.line);
   check(tag, 'every "Let\'s Chat" pill reads at 7:1 or better', a.pills.length >= 4 && a.pills.every(r => r >= 7), a.pills);
   check(tag, 'every AVA button is at least 48px tall', a.taps.length >= 5 && a.taps.every(h => h >= 48), a.taps);
-  if (SHEETS && screen.id !== 'wk360') shots.push({ t: `${site.name} · hero`, b: await page.screenshot() });
+  if (SHEETS && screen.id !== 'wk360') shots.push({ t: `${site.name} · hero`, b: await shot(page) });
   /* the trip: only the spot on screen holds AVA */
   for (const [id, kind, ms] of [['aa-reveal', 'reveal', 3400], ['aa-price', 'price', 2600], ['aa-ask', 'ask', 6200], ['aa-footer', 'footer', 2600]]) {
     await goTo(page, id, ms);
     const v = await page.evaluate(() => ({ at: window.__aaHome.at() && window.__aaHome.at().kind, n: [].filter.call(document.querySelectorAll('.aa-dock .aa'), e => e.getBoundingClientRect().width > 0).length, sw: document.documentElement.scrollWidth, iw: innerWidth }));
     check(tag, `scrolling to the ${kind} spot brings the one AVA there`, v.at === kind && v.n === 1, v);
     check(tag, `no sideways scroll at the ${kind} spot`, v.sw - (screen.slack || 0) <= v.iw, [v.sw, v.iw]);
-    if (SHEETS && screen.id !== 'wk360' && kind !== 'reveal') shots.push({ t: `${site.name} · ${kind} spot`, b: await page.screenshot() });
+    if (SHEETS && screen.id !== 'wk360' && kind !== 'reveal') shots.push({ t: `${site.name} · ${kind} spot`, b: await shot(page) });
   }
   /* the Ask box: a cheer only for a checked answer */
   await goTo(page, 'aa-ask', 5800);
@@ -206,7 +215,7 @@ async function run(site, screen, origin) {
   check(tag, 'Talk instead is there with its AI and recording line', /Talk instead/.test(c.talk) && /AI phone agent\. May be recorded\./.test(c.talk), c.talk);
   check(tag, 'the Talk instead words read at 7:1 or better inside the chat', c.read.length === 2 && c.read.every(r => r >= 7), c.read);
   check(tag, 'no microphone was asked for and no call was requested', c.gum === 0 && hits.call === 0, [c.gum, hits.call]);
-  if (SHEETS && screen.id !== 'wk360') shots.push({ t: `${site.name} · chat open`, b: await page.screenshot() });
+  if (SHEETS && screen.id !== 'wk360') shots.push({ t: `${site.name} · chat open`, b: await shot(page) });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check(tag, '0 console errors on the whole trip', errs.length === 0, errs.slice(0, 3));
   await ctx.close();
@@ -312,6 +321,29 @@ async function voiceStage(site, screen, origin) {
   check(tag, 'voice stage · 0 console errors', errs.length === 0, errs.slice(0, 3));
   hits.pass = false; await ctx.close();
 }
+/* The level reader fails to start (MEMO · INDI 7): the talk itself goes on, and no copy of a microphone or call track is left running.
+   The test breaks the one step the reader needs after the track copy and its source already exist, which is the leak the cleanup closes. */
+const BREAK = () => {
+  const AC0 = window.AudioContext || window.webkitAudioContext; window.__broke = 0;
+  if (AC0) AC0.prototype.createAnalyser = function () { window.__broke++; throw new Error('test: the level reader was refused'); };
+};
+async function tapFail(site, screen, origin) {
+  const tag = `${site.id} ${screen.id}`, sleep = ms => new Promise(r => setTimeout(r, ms));
+  hits.pass = true;
+  const { ctx, page, errs } = await open(screen, origin, null, true, BREAK);
+  const snap = () => page.evaluate(() => { const P = window.__pwc; return { pwc: P.state, broke: window.__broke, clones: window.__clones.length, live: window.__clones.filter(c => c.readyState === 'live').length,
+    lv: P.lv ? [P.lv.mic, P.lv.out] : [], micOpen: window.__micOpen, micStop: window.__micStop, stops: window.__sdkStop || 0, errors: (P.errors || []).length }; });
+  await goTo(page, 'aa-hero', 900);
+  await page.evaluate(() => document.querySelector('[data-event=talk_live_hero]').click()); await sleep(2600);
+  let v = await snap();
+  check(tag, 'failed level reader · the talk is still on, and every track copy made for the reader is already stopped', v.pwc === 'live' && v.broke >= 1 && v.clones >= 1 && v.live === 0, v);
+  check(tag, 'failed level reader · the levels read zero, and the microphone itself is still the one open track', v.lv.length === 2 && v.lv[0] === 0 && v.lv[1] === 0 && v.micOpen - v.micStop === 1, v);
+  await sleep(1200); const again = await snap();
+  check(tag, 'failed level reader · a second later: still 0 running copies, and the reader was tried once for that track, not on every tick', again.pwc === 'live' && again.live === 0 && again.clones === v.clones && again.broke === v.broke, again);
+  await page.evaluate(() => window.__pwc.end()); await sleep(900); v = await snap();
+  check(tag, 'failed level reader · End stops the call and the microphone: 0 running copies, 0 console errors', v.pwc === 'idle' && v.stops === 1 && v.micStop === v.micOpen && v.live === 0 && !errs.length, [v, errs]);
+  hits.pass = false; await ctx.close();
+}
 /* every footer link is in the first HTML, also the ones inside a closed drawer: read from the file, with no browser and no script */
 function footerLinks(site) {
   const h = fs.readFileSync(path.join(site.base, 'index.html'), 'utf8'), a = h.indexOf('<footer'), b = h.indexOf('</footer>'), foot = a > -1 && b > a ? h.slice(a, b) : '';
@@ -341,9 +373,11 @@ for (const k in streams) console.log(`engine ${k}: media streams ${streams[k].ok
 for (const s of SCREENS) if (s.scaled) console.log(`${s.id}: display scale ${s.scaled}, window ${s.vw}x${s.vh} gives ${s.css} CSS px, empty-page overhang ${s.slack}px`);
 for (const screen of SCREENS) {
   const tiles = [];
-  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); if (!NOVOICE) await (screen.streams ? voiceStage : voiceFallback)(site, screen, site.host); srv.close(); }
+  for (const site of SITES) { const srv = await serve(site); LOCAL = 'http://127.0.0.1:' + srv.address().port; tiles.push(...await run(site, screen, site.host)); if (!NOVOICE) { await (screen.streams ? voiceStage : voiceFallback)(site, screen, site.host); if (screen.streams) await tapFail(site, screen, site.host); } srv.close(); }
   const mine = rows.filter(r => r.tag.endsWith(' ' + screen.id)); console.log(`${screen.id} (${screen.label}): ${mine.length} checks, ${mine.filter(r => !r.ok).length} failed`);
   if (SHEETS && tiles.length) await sheet(screen, tiles, `AVA-HOME-STAGE-CONTACT-SHEET-${screen.phone ? (screen.w === 390 ? '390' : screen.w) + '-MOBILE' : '1440-DESKTOP'}.png`);
+  /* an engine whose last screen is done is closed now: the PC that runs this can be short on memory */
+  if (screen.real && screen.engine !== 'chromium' && !SCREENS.slice(SCREENS.indexOf(screen) + 1).some(x => x.engine === screen.engine) && engines[screen.engine]) { await engines[screen.engine].close(); engines[screen.engine] = null; }
 }
 SITES.forEach(footerLinks);
 for (const k in engines) if (engines[k]) await engines[k].close();
@@ -351,5 +385,6 @@ const failed = rows.filter(r => !r.ok);
 fs.writeFileSync(path.join(OUT, 'ava-home-sweep.json'), JSON.stringify({ when: new Date().toISOString(), sites: SITES.map(s => s.id), screens: SCREENS.map(s => ({ id: s.id, engine: s.label, w: s.w, h: s.h })), checks: rows.length, failed: failed.length, calls_placed: 0, rows }, null, 1));
 console.log(`AVA home sweep: ${rows.length} checks, ${failed.length} failed, ${Math.round((Date.now() - t0) / 1000)}s · report ${path.join(OUT, 'ava-home-sweep.json')}`);
 console.log('screens: ' + SCREENS.map(s => `${s.id} = ${s.label} ${s.w}x${s.h}${s.streams ? '' : ' (no media streams: voice stage not run, fallback checked)'}`).join(' · '));
+if (shotMiss) console.log(`note: ${shotMiss} contact sheet picture(s) could not be taken (the screen capture timed out three times); those tiles are blank, every check still ran`);
 if (portNoise) console.log(`note: ${portNoise} "Button failed to load … AdwaitaLayoutTraits" console lines from the Windows WebKit build's own audio player were not counted (iPhone Safari does not log them)`);
 process.exit(failed.length ? 1 : 0);
