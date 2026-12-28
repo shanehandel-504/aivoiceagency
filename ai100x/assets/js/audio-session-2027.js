@@ -220,7 +220,10 @@
   /* a plain player on the page (the words block has some) keeps the same two rules: never over a live talk, one at a time */
   function started(a) {
     if (mode !== 'idle') { try { a.pause(); } catch (x) {} return; }
-    pauseClips(a); mine = Date.now(); say('play');
+    if (a.paused) return;                                                    /* paused again before its start was heard here: it is not a start, so nothing is told */
+    var t = a.__avaT || 0, now = Date.now(); a.__avaT = 0;
+    mine = now - t < 1500 ? t : now;                                         /* the start is the moment play() was asked, when a script asked */
+    pauseClips(a); say('play');
   }
   d.addEventListener('play', function (e) { if (isClip(e.target)) started(e.target); }, true);
   /* a player a script made with new Audio() is not in the page, so the listener above never hears it. It is taken in at its
@@ -232,7 +235,15 @@
   }
   try {
     var MP = window.HTMLMediaElement && window.HTMLMediaElement.prototype, play0 = MP && MP.play;
-    if (play0 && !MP.__avaWrap) { MP.__avaWrap = 1; MP.play = function () { try { adopt(this); } catch (e) {} return play0.apply(this, arguments); }; }
+    if (play0 && !MP.__avaWrap) {
+      MP.__avaWrap = 1;
+      MP.play = function () {
+        /* the start is stamped here, before the browser's own play event: late news of an older start in another tab then
+           cannot pause a recording that was just asked for */
+        try { adopt(this); if (this.paused && isClip(this) && mode === 'idle') { this.__avaT = Date.now(); mine = this.__avaT; } } catch (e) {}
+        return play0.apply(this, arguments);
+      };
+    }
   } catch (e) {}
   /* the line to the other tabs is closed when the page is put away, so the browser can keep the page for the Back button */
   tune();

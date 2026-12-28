@@ -8,7 +8,8 @@
 //   3. a player a script made with new Audio() joins the same rule, both ways
 //   4. a talk on this page pauses the recording and no recording starts over it
 //   5. a recording that starts in a second tab pauses the first tab
-//      and two tabs that start in the same instant leave exactly one playing (the later start), never neither
+//      and two tabs that start in the same instant leave exactly one playing, never neither. A start is stamped when play
+//      is asked, so late news of an older start cannot stop a recording between its tap and its play event
 //   6. a talk in a second tab keeps the floor: the first tab cannot play over it
 //   7. a tap on Let's Chat pauses the recording, and asks for no microphone
 //   8. the note shows only once the sound is playing, and the question only when the clip has played to its end
@@ -87,8 +88,14 @@ const snap = page => page.evaluate(() => {
   return { cards: Array.from(document.querySelectorAll('.cp.card audio')).map(on), hero: on(document.querySelector('.cp[data-slot] audio')), loose: on(window.__loose),
     said: window.avaSession.playing(), mode: window.avaSession.mode(), gum: window.__gum, open: !!document.querySelector('.aa-chat') && !document.querySelector('.aa-chat').hidden };
 });
-const tapCard = (page, i) => page.evaluate(n => document.querySelectorAll('.cp.card .cp-b')[n].click(), i);
-const moving = (page, i) => page.waitForFunction(n => { const a = document.querySelectorAll('.cp.card audio')[n]; return !a.paused && a.currentTime > 0.05; }, i, { timeout: 8000 }).then(() => true, () => false);
+const tapCard = (page, i) => page.evaluate(n => { window['__mv' + n] = null; document.querySelectorAll('.cp.card .cp-b')[n].click(); }, i);
+/* moving: the clip has really played on since this tap (0.12s of sound past the first look), also on a player that was used
+   before. A second tap that follows it is then a later start in plain terms, not a start a few thousandths of a second apart. */
+const moving = (page, i) => page.waitForFunction(n => {
+  const a = document.querySelectorAll('.cp.card audio')[n], k = '__mv' + n; if (a.paused) return false;
+  if (window[k] == null || a.currentTime < window[k]) window[k] = a.currentTime;
+  return a.currentTime > window[k] + 0.12;
+}, i, { timeout: 8000 }).then(() => true, () => false);
 const stopAll = page => page.evaluate(() => { window.avaSession.stopAll(); if (window.__loose) window.__loose.pause(); });
 const closeChat = page => page.evaluate(() => { const k = document.querySelector('#aa-hero').__aa || (document.querySelector('[data-aa]') || {}).__aa; if (k && k.isOpen()) k.close(); });
 const dock = () => { const all = document.querySelectorAll('*'); for (const n of all) if (n.__aa && n.__aa.isOpen) return n.__aa; return null; };
@@ -140,6 +147,15 @@ try {
   });
   check('late news of an older start does not pause the newer recording, and a newer start still does', late.kept === true && late.gave === true, late);
   const quiet = p => p.evaluate(() => document.querySelectorAll('.cp.card audio').forEach(a => a.pause()));
+  await quiet(page); await quiet(tab2); await sleep(250);
+  const gap = await tab2.evaluate(async () => {
+    const a = document.querySelectorAll('.cp.card audio')[0], ch = new BroadcastChannel('ava-audio-owner');
+    ch.postMessage({ t: 'play', id: 'an-older-tab', at: Date.now() - 20 });   /* already on its way when the tap lands */
+    document.querySelectorAll('.cp.card .cp-b')[0].click();
+    await new Promise(r => setTimeout(r, 500)); ch.close();
+    return { playing: !a.paused };
+  });
+  check('late news of an older start that lands between the tap and the play event does not stop the new recording', gap.playing === true, gap);
   await quiet(page); await quiet(tab2); await sleep(250);
   await Promise.all([tapCard(page, 0), tapCard(tab2, 0)]); await sleep(1200);
   v = await snap(page); v2 = await snap(tab2);

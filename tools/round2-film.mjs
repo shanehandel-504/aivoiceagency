@@ -45,10 +45,12 @@ const VIEW = { w: 390, h: 844, slack: 0, scaled: 0 };
     for (let w = Math.floor(390 * k) - 2; w <= Math.ceil(390 * k) + 3; w++) { m = await probe(w, vh); if (m.iw === 390) { VIEW.w = w; VIEW.h = vh; VIEW.slack = Math.max(0, m.over); VIEW.scaled = +k.toFixed(3); break; } }
   }
 }
-const SIZE = '390x844' + (VIEW.scaled ? ` (display scale ${VIEW.scaled}, window ${VIEW.w}x${VIEW.h})` : '');
+/* on a scaled display the phone switch is left off, as in the calm gate: with it on, real WebKit lays the page out as wide as
+   the asked window and the picture is cut off on the right */
+const SIZE = '390x844' + (VIEW.scaled ? ` (display scale ${VIEW.scaled}, window ${VIEW.w}x${VIEW.h}, phone switch off)` : '');
 async function take(name, fn) {
   const dir = path.join(OUT, `${TAG}-${name}-${ENGINE}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  const ctx = await br.newContext({ viewport: { width: VIEW.w, height: VIEW.h }, isMobile: ENGINE !== 'firefox', hasTouch: true, deviceScaleFactor: 2, recordVideo: { dir, size: { width: 390, height: 844 } } });
+  const ctx = await br.newContext({ viewport: { width: VIEW.w, height: VIEW.h }, isMobile: ENGINE !== 'firefox' && !VIEW.scaled, hasTouch: true, deviceScaleFactor: 2, recordVideo: { dir, size: { width: 390, height: 844 } } });
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
   await page.route(u => !String(u).startsWith(base), r => r.fulfill({ status: 200, contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/plain', body: '' }));

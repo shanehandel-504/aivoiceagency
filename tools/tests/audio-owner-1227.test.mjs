@@ -24,7 +24,13 @@ test('the shared sound and chat files are the same in every copy', () => {
 test('the sound owner covers script-made players and the other tabs, and never opens a microphone or sends anything', () => {
   const s = read('assets/js/audio-session-2027.js');
   assert.match(s, /new BroadcastChannel\('ava-audio-owner'\)/);
-  assert.match(s, /MP\.play = function \(\) \{ try \{ adopt\(this\); \} catch \(e\) \{\} return play0\.apply\(this, arguments\); \}/, "the browser's own play() must run as before");
+  const at = s.indexOf('MP.play = function () {'), wrap = s.slice(at, at + 700);
+  assert.ok(at > 0);
+  assert.match(wrap, /try \{ adopt\(this\); if \(this\.paused && isClip\(this\) && mode === 'idle'\) \{ this\.__avaT = Date\.now\(\); mine = this\.__avaT; \} \} catch \(e\) \{\}\s+return play0\.apply\(this, arguments\);/, "the browser's own play() must run as before, with the start stamped first");
+  assert.equal((wrap.slice(0, wrap.indexOf('return play0.apply')).match(/\.pause\(|pauseClips\(|say\(/g) || []).length, 0, 'the wrap pauses nothing and tells nothing: that stays with the play event');
+  const st = s.slice(s.indexOf('function started(a) {'), s.indexOf('function started(a) {') + 620);
+  assert.match(st, /if \(a\.paused\) return;/, 'a recording that is already paused again is not told to the other tabs');
+  assert.match(st, /mine = now - t < 1500 \? t : now;/, 'the start is the moment play was asked');
   assert.match(s, /stopAll: function \(\) \{ pauseClips\(\); \}/);
   assert.match(s, /owner = who; pauseClips\(\); say\('talk'\);/, 'a talk pauses this page and tells the other tabs');
   assert.doesNotMatch(s, /getUserMedia|XMLHttpRequest|sendBeacon/);
