@@ -16,10 +16,9 @@ const V = 'd' + crypto.createHash('sha256').update(FILES.map(f => fs.readFileSyn
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export function card(brand, tone) {
   const x = D.DAYS[brand], s = D.SHOP[brand], day = x.day, c = D.count(day, day.length), last = day.slice(-3).reverse();
-  const wrap = tone ? 'wrap ds-in' : 'ds-in';
   return `<!-- dash-2028:start · written by tools/dash_2028_mount.mjs -->
 <link rel="stylesheet" href="/assets/css/dash-2028.css?v=${V}">
-<section class="${tone ? 'band cb ' + tone + ' ' : ''}ds" id="dashboards" data-dash data-brand="${brand}" aria-labelledby="ds-h"${tone ? '' : ' style="scroll-margin-top:64px"'}><div class="${wrap}">
+<section class="band cb ${tone} ds" id="dashboards" data-dash data-brand="${brand}" aria-labelledby="ds-h"><div class="wrap ds-in">
 <div class="ds-card">
 <p class="ds-eye"><span>Example day ·</span> <span>Made-up calls and amounts</span></p>
 <h2 id="ds-h">${esc(x.title)}</h2>
@@ -36,10 +35,11 @@ ${last.map(e => `<button type="button" class="ds-ev" data-event="dash_event_ask"
 <details class="ds-dr"><summary data-event="dash_prices_open">Change my prices &amp; specials</summary>
 <div class="ds-b">
 <p class="ds-lab">Custom dashboard option · Example only</p>
+<div class="ds-xp" data-xp="M-S03" hidden></div>
 <div class="ds-set"><p class="ds-lab" id="ds-rate">${esc(s.rate)}</p><div class="ds-rate" role="group" aria-labelledby="ds-rate"><button type="button" data-ds-by="-1" aria-label="Lower the price">−</button><output data-ds="rate">$${s.usd}</output><button type="button" data-ds-by="1" aria-label="Raise the price">+</button></div></div>
 <button type="button" class="ds-off" data-ds-off aria-pressed="false">${esc(s.off)}<b>Off</b></button>
 <div class="ds-set"><p class="ds-lab" id="ds-open">${esc(s.open)}</p><div class="ds-seg" role="group" aria-labelledby="ds-open"><button type="button" data-ds-open="1" aria-pressed="true">Open spots</button><button type="button" data-ds-open="0" aria-pressed="false">Sold out</button></div></div>
-<div class="ds-hear"><h3>What callers hear right now</h3><p data-ds="says" aria-live="polite">“${esc(D.line(brand, { usd: s.usd, off: false, open: true }))}”</p></div>
+<div class="ds-hear"><h3>What callers would hear (example only)</h3><p data-ds="says" aria-live="polite">“${esc(D.line(brand, { usd: s.usd, off: false, open: true }))}”</p></div>
 <div class="ds-ask"><p>Want to update rates from your dashboard? Push to talk.</p><button type="button" class="ds-go" data-pt-go data-brand="${brand}" data-event="push_talk_dash_prices">Push to talk<span data-pt-chirp aria-hidden="true"></span></button></div>
 <button type="button" class="ds-reset" data-ds-reset data-event="dash_prices_reset">Reset</button>
 </div>
@@ -50,16 +50,19 @@ ${last.map(e => `<button type="button" class="ds-ev" data-event="dash_event_ask"
 <!-- dash-2028:end -->
 `;
 }
-const PAGES = [[ROOT, 'index.html', 'ava', 't-paper'], [ROOT, 'ai100x/index.html', 'ai100x', 't-pearl'], ...(AIC ? [[AIC, 'index.html', 'aic', 't-champagne'], [AIC, 'dashboard/index.html', 'aic', '']] : [])];
+const PAGES = [[ROOT, 'index.html', 'ava', 't-paper'], [ROOT, 'ai100x/index.html', 'ai100x', 't-pearl'], ...(AIC ? [[AIC, 'index.html', 'aic', 't-champagne'], [AIC, 'dashboard/index.html', 'aic', 't-champagne']] : [])];
 const BLOCK = /<!-- dash-2028:start[\s\S]*?<!-- dash-2028:end -->\n/;
 let stale = 0;
 for (const [root, file, brand, tone] of PAGES) {
-  const f = path.join(root, file), html = fs.readFileSync(f, 'utf8'), want = card(brand, tone); let out;
+  const f = path.join(root, file), html = fs.readFileSync(f, 'utf8'); let out;
+  /* a seat that already holds an approved recording keeps it: tools/v4_audio_mount.py fills the seats, this tool only places them */
+  const full = Object.fromEntries([...html.matchAll(/<div class="ds-xp" data-xp="([^"]+)"[^>]*>(?:(?!<div class="ds-xp").)*?<\/div><!-- \/xp -->/gs)].map(m => [m[1], m[0]]));
+  const want = card(brand, tone).replace(/<div class="ds-xp" data-xp="([^"]+)" hidden><\/div>/g, (m, id) => full[id] || m);
   if (BLOCK.test(html)) out = html.replace(BLOCK, () => want);
   else {
-    const mark = tone ? '</main>\n\n<!-- ask-band:here -->' : '\n <details class="mine" id="mine">';
+    const mark = file === 'dashboard/index.html' ? '\n<section class="band cb t-espresso" id="yours">' : '</main>\n\n<!-- ask-band:here -->';
     if (html.split(mark).length !== 2) throw new Error('no single place for the card in ' + f);
-    out = tone ? html.replace(mark, () => want + mark) : html.replace(mark, () => '\n' + want + mark);
+    out = html.replace(mark, () => want + mark);
   }
   const same = out === html; if (!same) { stale++; if (WRITE) fs.writeFileSync(f, out); }
   console.log((same ? 'same     ' : WRITE ? 'written  ' : 'stale    ') + path.relative(path.dirname(ROOT), f));

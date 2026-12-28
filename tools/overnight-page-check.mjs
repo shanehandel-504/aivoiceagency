@@ -31,7 +31,8 @@ const page = (host, p, r, o = {}) => {
     if (!/<link[^>]+rel="canonical"/i.test(h)) F(u, 'no canonical'); if (!/<h1\b/i.test(h)) F(u, 'no h1');
     const foot = (h.match(/<footer[\s\S]*<\/footer>/i) || [''])[0], ft = shown(foot); if (!foot) F(u, 'no footer'); else { if ((ft.match(/Platform family/gi) || []).length > 1) F(u, 'two family lines'); if (/I run/.test(ft)) F(u, 'I run row'); if (!/50 U\.S\. States/i.test(ft) && !o.book) N(u, 'footer has no 50 states line'); if (!/©\s*2026/.test(ft) && !o.book) N(u, 'footer has no copyright'); }
   }
-  const sister = Object.keys(SITES).filter((x) => x !== host), links = [...h.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"/gi)].map((m) => m[1]).filter((x) => sister.some((s) => new RegExp('^https?://(?:www\\.)?' + s.replace('.', '\\.')).test(x)) && !/\/(privacy|terms|sms-policy)/.test(x)); if (links.length && !board) (o.book || o.loose || /^\/(?:pricing\/?|book\/?.*)?$/.test(p) ? F : N)(u, 'link to a sister site: ' + links[0]);
+  /* the one family line at the bottom of the footer links the three sites (Shane, Dec 28 2026); any other link to a sister site still counts */
+  const sister = Object.keys(SITES).filter((x) => x !== host), links = [...h.replace(/<p class="fam">[\s\S]*?<\/p>/, '').matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"/gi)].map((m) => m[1]).filter((x) => sister.some((s) => new RegExp('^https?://(?:www\\.)?' + s.replace('.', '\\.')).test(x)) && !/\/(privacy|terms|sms-policy)/.test(x)); if (links.length && !board) (o.book || o.loose || /^\/(?:pricing\/?|book\/?.*)?$/.test(p) ? F : N)(u, 'link to a sister site: ' + links[0]);
   return { h, t, ld, ty, noindex };
 };
 const has = (u, r, re, w) => { if (r && !re.test(r.t)) F(u, 'missing ' + w); };

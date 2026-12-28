@@ -1,7 +1,7 @@
 // tools/tests/funnel-2028.test.mjs · Dec 28 2026 · the 2028 homepage upgrade: the moving dashboard card, the Ask Chirp box, the recording
 // slots, aivoiceagency.ai/solar and the hidden preview pages. No network, no browser, $0.   node --test tools/tests/funnel-2028.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
-import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), AIC = path.resolve(process.env.AIC || path.join(ROOT, '../aichauffeur')), HAS = fs.existsSync(path.join(AIC, 'assets/js/dash-2028.js'));
 const read = (f, r = ROOT) => fs.readFileSync(path.join(r, f), 'utf8').replace(/\r\n/g, '\n'), D = createRequire(import.meta.url)(path.join(ROOT, 'assets/js/dash-2028.js'));
 const HOMES = [['ava', ROOT, 'index.html'], ['ai100x', ROOT, 'ai100x/index.html'], ...(HAS ? [['aic', AIC, 'index.html']] : [])], CARDS = [...HOMES, ...(HAS ? [['aic', AIC, 'dashboard/index.html']] : [])];
@@ -15,12 +15,17 @@ test('dashboard · booked money goes up once a priced booking, and nothing else 
     assert.ok(x.day.some(e => e.k === 'message') && x.day.some(e => e.k === 'transfer') && x.day.some(e => e.k === 'asked')); assert.equal(new Set(x.day.map(e => e.id)).size, x.day.length);
   }
 });
+test('dashboard · a canceled booking takes its money back once, and a moved one changes no number', () => {
+  const day = [{ id: 'a', k: 'job', usd: 485, calls: 1 }, { id: 'b', k: 'job', usd: 210, calls: 1 }, { id: 'c', k: 'move', of: 'a', usd: 0, calls: 1 }, { id: 'd', k: 'cancel', of: 'b', usd: 0, calls: 1 }], n = i => D.count(day, i);
+  assert.deepEqual([1, 2, 3, 4].map(i => [n(i).money, n(i).booked]), [[485, 1], [695, 2], [695, 2], [485, 1]]);
+  const again = [...day, { ...day[3] }, { id: 'e', k: 'cancel', of: 'b', usd: 0 }, { id: 'f', k: 'cancel', of: 'zz', usd: 0 }]; assert.deepEqual([D.count(again, 7).money, D.count(again, 7).booked], [485, 1], 'the same cancel twice, or a cancel of nothing, takes nothing');
+});
 test('dashboard · the label, the words and no price of ours, on every page that carries it', () => {
   const T = { ava: 'While you were on the job', aic: 'While your wheels were turning', ai100x: 'While all your locations were busy' };
   for (const [brand, root, file] of CARDS) {
-    const c = card(read(file, root)), t = text(c); assert.match(t, /Example day · Made-up calls and amounts/); assert.ok(t.includes(T[brand]), file); assert.match(t, /Custom dashboard option · Example only/); assert.match(t, /What callers hear right now/);
+    const c = card(read(file, root)), t = text(c); assert.match(t, /Example day · Made-up calls and amounts/); assert.ok(t.includes(T[brand]), file); assert.match(t, /Custom dashboard option · Example only/); assert.match(t, /What callers would hear \(example only\)/); assert.doesNotMatch(t, /right now/);
     assert.match(t, /Your dashboard comes with your phone service — see your calls, play recordings, read what was said, and check talk time\./); assert.doesNotMatch(c, /\$\s?(?:497|250|200)\b|per minute|<video|<form/i); if (brand === 'aic') assert.doesNotMatch(t, /\bCRM\b|\bdesk\b/i);
-    assert.equal((c.match(/data-xp="M-S10" hidden/g) || []).length, 1); assert.equal(read(file, root).split('id="dashboards"').length, 2, file + ' has one dashboards place');
+    for (const id of ['M-S10', 'M-S03']) { const seat = c.match(new RegExp('data-xp="' + id + '"( hidden)?', 'g')) || []; assert.equal(seat.length, 1, file + ' ' + id); assert.doesNotMatch(seat[0], /hidden/, 'the approved recording is in its place'); } assert.equal(read(file, root).split('id="dashboards"').length, 2, file + ' has one dashboards place');
   }
 });
 test('dashboard · homepages: one price card, then the dashboard, then Ask Chirp', () => {
@@ -40,13 +45,22 @@ test('ask chirp · the headline on every page, five owner examples of four short
 });
 test('recording slots · one list, and a slot with no approved recording shows nothing', () => {
   const x = JSON.parse(read('tools/v4-audio-slots.json')).explainers.slots, on = {};
-  for (const [id, s] of Object.entries(x)) for (const [b, y] of Object.entries(s.brands)) if (y.src) { assert.ok(y.len > 0 && y.words, id); (on[id] = on[id] || {})[b] = { l: y.len, s: y.src, t: s.title }; }
+  for (const [id, s] of Object.entries(x)) for (const [b, y] of Object.entries(s.brands)) if (y.src) { assert.ok(y.len > 0 && y.words, id); (on[id] = on[id] || {})[b] = { l: y.len, s: y.src, t: s.title, ...(id === 'M-S04' ? { w: y.words } : {}) }; for (const x of ['.m4a', '.mp3']) assert.ok(fs.existsSync(path.join(b === 'aic' ? AIC : ROOT, b === 'ai100x' ? 'ai100x' : '', y.src + x)) || (b === 'aic' && !HAS), id + ' ' + b + x); }
   for (const [r, d] of [[ROOT, ''], [ROOT, 'ai100x/'], ...(HAS ? [[AIC, '']] : [])]) assert.deepEqual(JSON.parse(read(d + 'assets/js/push-talk-2027.js', r).match(/\/\*xp:start\*\/([\s\S]*?)\/\*xp:end\*\//)[1]), on);
-  for (const [, root, file] of HOMES) assert.equal((read(file, root).match(/data-xp="M-S02" hidden/g) || []).length, 1, file);
+  for (const [, root, file] of HOMES) { const h = read(file, root), seat = h.match(/data-xp="M-S02"( hidden)?/g) || []; assert.equal(seat.length, 1, file); assert.doesNotMatch(seat[0], /hidden/, file); assert.doesNotMatch(text(h), /Scripted call example|Let[’']s Chat/, file + ': the old players are put away'); }
 });
 test('solar · in the sitemap once, loads Push to talk, and both pages link to it', () => {
   assert.equal(read('sitemap.xml').split('<loc>https://aivoiceagency.ai/solar</loc>').length, 2); const h = read('solar/index.html'); assert.match(h, /<link rel="canonical" href="https:\/\/aivoiceagency\.ai\/solar">/); assert.match(h, /push-talk-2027\.js/); assert.match(h, /data-pt-go/); assert.doesNotMatch(h, /noindex/); assert.match(h, /data-xp="M-S07"/);
   for (const f of ['home-services/index.html', 'tools/solar-roofing-5-second-lead-callback/index.html']) assert.match(read(f), /href="\/solar"/, f); assert.match(read('tools/gate-pages.mjs'), /'\/solar\/index\.html'/);
+});
+test('footer · the same four rows on every page, every link in the first HTML, closed drawer, and one family line', () => {
+  const L = JSON.parse(read('tools/envelope-footer.json')), done = spawnSync('python3', [path.join(ROOT, 'tools/envelope_footer.py'), ...(HAS ? ['--aic', AIC] : [])], { encoding: 'utf8' }); if (HAS) assert.equal(done.status, 0, done.stdout + done.stderr);
+  for (const [, root, file] of [...CARDS, ['ava', ROOT, 'pricing/index.html'], ['ava', ROOT, 'solar/index.html'], ['ai100x', ROOT, 'ai100x/future-of-ai/index.html'], ...(HAS ? [['aic', AIC, 'pricing/index.html']] : [])]) {
+    const h = read(file, root), f = h.match(/<footer\b[\s\S]*?<\/footer>/g) || []; assert.equal(f.length, 1, file); const t = text(f[0]);
+    assert.equal(t.split('Explore All Pages +').length, 2, file); assert.doesNotMatch(f[0], /<details[^>]*\bopen\b/, file); assert.doesNotMatch(f[0].slice(0, f[0].indexOf('<details')), /<ul/, file + ': no open link block'); assert.match(t, /Pricing[\s\S]*Privacy[\s\S]*Terms[\s\S]*SMS Policy/, file); assert.match(f[0], /SMS Policy<\/a><span class="[ce]f-pm" data-lw-pause>/, file + ': the seat of the Pause motion switch'); assert.match(t, /Book Your Discovery Call/, file); assert.match(t, /are trademarks of|is a trademark of/, file);
+    assert.equal((f[0].match(/class="fam"/g) || []).length, 1, file); for (const s of ['aivoiceagency.ai', 'aichauffeur.ai', 'ai100x.ai']) assert.ok(t.includes(s), file + ' ' + s); assert.doesNotMatch(t, /5-Second Lead Callback|\$/i, file); assert.doesNotMatch(f[0], /<script/i, file); assert.ok((f[0].match(/<a\b/g) || []).length > 25, file);
+  }
+  assert.ok(Object.keys(L).length >= 3);
 });
 test('previews · /preview-master-2028/ is the homepage with a hidden head, out of every sitemap and llms file', () => {
   for (const [, root, file] of HOMES) { const dir = path.dirname(file), p = path.join(dir, 'preview-master-2028/index.html'), h = read(p, root); assert.match(h, /<meta name="robots" content="noindex, nofollow, noarchive">/); assert.doesNotMatch(h, /rel="canonical"|property="og:|tracking\.js/); assert.equal(h.slice(h.indexOf('<body')), read(file, root).slice(read(file, root).indexOf('<body')));

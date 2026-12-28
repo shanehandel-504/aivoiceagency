@@ -33,6 +33,8 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/')(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', ico: 'image/x-icon', woff2: 'font/woff2', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
 let apiHits = 0;
+/* the end of the <div> that starts at `at` */
+const closeOf = (s, at) => { const re = /<div\b|<\/div>/g; re.lastIndex = at; let n = 0, m; while ((m = re.exec(s))) { n += m[0] === '</div>' ? -1 : 1; if (!n) return re.lastIndex; } return -1; };
 const srv = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.startsWith('/api/')) { apiHits++; req.resume(); res.statusCode = 503; return res.end('{}'); }
@@ -41,6 +43,10 @@ const srv = http.createServer((req, res) => {
   const f = path.join(ROOT, p);
   fs.stat(f, (e, st) => {
     if (e || !st.isFile()) { res.statusCode = 404; return res.end(); }
+    /* a homepage carries one recorded clip since Dec 28 2026: the check puts a second card (the Meet Chirp file) on the test page only */
+    if (/\.html$/.test(f)) { const page = fs.readFileSync(f, 'utf8'), at = page.search(/<div class="cp card"/), end = at < 0 ? -1 : closeOf(page, at);
+      const two = at < 0 || (page.match(/class="cp card"/g) || []).length > 1 ? page : page.slice(0, end) + page.slice(at, end).replace(/masters\/[a-z0-9-]+\.(m4a|mp3)/g, 'masters/m-s02-meet-chirp.$1').replace(/data-len="[\d.]+"/, 'data-len="18"') + page.slice(end);
+      res.setHeader('content-type', TYPES.html); return res.end(two); }
     const type = TYPES[path.extname(f).slice(1)] || 'application/octet-stream', range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
     res.setHeader('content-type', type); res.setHeader('accept-ranges', 'bytes');
     if (range) {   // a sound player asks for a piece of the file when it seeks

@@ -159,7 +159,7 @@
        row at the bottom of every page, covering the links it sits on top of and
        putting a second CTA pair in the same viewport as the footer's green. */
     if ('IntersectionObserver' in window) {
-      var hot = [].slice.call(document.querySelectorAll('form, #contact, .shell, .phone-cta-module, .bfoot'));
+      var hot = [].slice.call(document.querySelectorAll('form, #contact, .shell, .phone-cta-module, .bfoot, .ef'));
       if (hot.length) {
         var vis = [];
         var io = new IntersectionObserver(function (entries) {
