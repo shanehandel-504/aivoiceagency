@@ -349,12 +349,12 @@
   /* ================= the words ================= */
   var WHO = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var T = {
-    chat: "Let's Chat", line: 'Talk or type. Your choice.', greet: 'Hi. Ask me anything.', tuck: ['Ask me anything', 'Talk or type'], hint: 'Type a question', send: 'Send your question', close: 'Close chat', voice: 'Talk instead',
+    chat: 'Push to talk', line: 'AI phone agent \u00b7 Calls are recorded', greet: 'Hi. Ask me anything.', tuck: ['Ask me anything', 'Push to talk'], hint: 'Type a question', send: 'Send your question', close: 'Close', voice: 'Talk instead',
     noteX: 'Close this note', retry: 'Try again',
     s1: 'Reading your question', s2: 'Checking your business rules', s3: 'Building your phone plan', work: 'Working on it',
     tap: "Ha. Knew you would. What's your toughest phone question?",
     fail: 'That did not go through. Tap Try again, or call us anytime.',
-    voiceSub: 'AI phone agent. May be recorded.', talkOn: 'You are talking with an AI phone agent. This talk may be recorded. You can type anytime.',
+    voiceSub: 'AI phone agent \u00b7 Calls are recorded', talkOn: 'You are talking with an AI phone agent. Calls are recorded. You can type anytime.',
     voiceOff: 'Voice did not start. Type here, or call us anytime.', tourBusy: 'Finish talking to play this recording', voiceNone: 'Voice is not on this page. Type here.',
     voiceDemo: 'Practice rhythm. No mic. No call.', failQ: 'Show me a failed request.',
     cReady: 'Ready', cType: 'You are typing', cListen: 'Listening', cTalk: 'Speaking', cThink: 'Thinking', cMuted: 'Mic muted', stEnd: 'End', stMute: 'Mute my mic', stType: 'Type instead', stHere: 'Your talk is on. I am right here.', cPlan: 'Plan ready', cAnswer: 'Answered', cCare: 'Here to help', cFail: 'Did not go through', cConn: 'Connecting',
@@ -451,7 +451,7 @@
     /* ---- the hero: AVA on top of the pill, one button ---- */
     var smallEl = make('span'), pillA = make('span', 'aa-pill-a', T.chat), pillB = make('span', 'aa-pill-b', '', { 'aria-hidden': 'true' });
     var pill = make('span', 'aa-pill', null, null, pillA, pillB), go, zone, rimG = null;
-    var goA = { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'chat_open_dock' };
+    var goA = { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'push_talk_hero' };
     el.classList.add('aa-dock'); el.setAttribute('data-brand', brand); el.setAttribute('data-state', 'idle'); el.setAttribute('data-mode', mode);
     if (rim) {
       /* one pill: the words on the left, Chirp on the right rim. The greeting fades in over the small line, so nothing moves. */
@@ -613,10 +613,13 @@
     }
     hero = spot(el, { kind: 'hero', btn: go, perch: rim ? go.lastChild : go, pill: pill, zone: zone });
     here = hero; el.setAttribute('data-core', 'calm');
-    /* the tap on AVA or its pill: the click you can feel, and the chat opens at once. The burst plays on AVA inside the chat. */
+    /* the tap on Chirp or its pill (Dec 27 2026): Push to talk. The voice sheet opens and the talk starts, mic first
+       (push-talk-2027.js). No box to type in: Ask AI is the one place to type. The old typed panel opens only where that
+       file did not load. */
     function tapped(sp) {
       if (open) return;
-      held = 0; hideSay(); unseat(true); tick();
+      held = 0; hideSay(); unseat(true); ungreet(); tick();
+      if (w.pushTalk && opt.voice !== false) { w.pushTalk.open({ from: sp && sp.btn ? sp.btn : go }); return; }
       show(false, true);
     }
     function put(sp) {
@@ -724,7 +727,8 @@
         big.then(function () {
           if (state !== 'result' && state !== 'idle' && state !== 'draft') return;
           if (mood === 'calm') { if (!still()) { big.begin(600); big.once('is-nod', 560); } }
-          else if (okP) { big.kaboom({ roll: roll }); big.later(function () { big.once('is-smile', 900); big.once('p-wag', 900); }, 420); }
+          else if (okP && !calm) { big.kaboom({ roll: roll }); big.later(function () { big.once('is-smile', 900); big.once('p-wag', 900); }, 420); }
+          else if (okP) big.once('is-smile', 900);   /* the calm page: a smile, no burst and no rings */
           else big.answer(!okA);
         });
         setTimeout(function () { if (state === 'result') set('idle'); }, 1000);
@@ -810,7 +814,7 @@
     /* a talk started by another button on the page (the hero's Talk button, the Ask box): Chirp grows into the chat and shows it.
        The chat places no call of its own here: one call a page. */
     function follow() {
-      if (talkT || opt.voice === false) return;
+      if (talkT || opt.voice === false || w.pushTalk) return;   /* the voice sheet shows a talk started anywhere on the page */
       mountTalk(); var P = kit(); if (!P || P.state === 'idle' || mine()) return;
       if (!open) { show(false, false); if (talkT) return; }   /* opening the chat already picked the talk up */
       clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });
@@ -1041,6 +1045,7 @@
     w.addEventListener('ava-session:ask', function (e) {
       var det = e.detail || {}, q = String(det.q || '').replace(/\s+/g, ' ').trim().slice(0, 160);
       if (!q || det.taken || state === 'submitted' || state === 'working') return;
+      if (w.pushTalk && d.querySelector('[data-future-band]')) return;   /* Dec 27 2026: the question goes to the Ask AI box, the one place to type */
       clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });
       if (!open) show(true);
       if (!open) return;
@@ -1065,9 +1070,9 @@
       function cur() { return data[brand] || data.ava; }
       function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
       function paint() {
-        var D = cur(), parts = D.text.split(/(Type a question|Let's Chat)/);
+        var D = cur(), parts = D.text.split(/(Type a question|Let's Chat|Push to talk)/);
         text.textContent = '';
-        parts.forEach(function (p) { if (!p) return; text.appendChild(p === 'Type a question' ? make('span', 'aa-cue-type', p) : p === "Let's Chat" ? make('span', 'aa-cue-chat', p) : d.createTextNode(p)); });
+        parts.forEach(function (p) { if (!p) return; text.appendChild(p === 'Type a question' ? make('span', 'aa-cue-type', p) : p === "Let's Chat" || p === 'Push to talk' ? make('span', 'aa-cue-chat', p) : d.createTextNode(p)); });
         time.textContent = '0:00 / ' + mmss(D.len);
       }
       function level() { var D = cur(); if (!au) return 0; return (D.env.charCodeAt(Math.min(D.env.length - 1, Math.floor(au.currentTime / .05))) - 48) / 9; }
@@ -1189,17 +1194,21 @@
       tuckSp.pillB.textContent = T.tuck[tuckAt++ % T.tuck.length]; p.classList.add('is-b');
     }
     function calmStart() {
-      var tp = make('span', 'aa-pill', null, null, make('span', 'aa-pill-a', T.chat));
-      var tb = make('button', 'aa-go aa-tuck', null, { type: 'button', 'data-aa-go': '', 'data-event': 'chat_open_tuck', 'aria-label': T.chat }, tp, make('span', 'aa-perch', null, { 'data-aa-perch': '' }));
-      tuck = make('div', 'aa-tuckbox', null, { 'data-nosnippet': '' }, tb); d.body.appendChild(tuck);
-      tuckSp = spot(tuck, { kind: 'tuck', bare: true });
+      /* Dec 27 2026: with tuck false the page's one small button at the bottom right belongs to push-talk-2027.js, the same
+         on every page. Chirp then lives on the hero pill only. */
+      if (opt.tuck !== false) {
+        var tp = make('span', 'aa-pill', null, null, make('span', 'aa-pill-a', T.chat));
+        var tb = make('button', 'aa-go aa-tuck', null, { type: 'button', 'data-aa-go': '', 'data-event': 'push_talk_tuck', 'aria-label': T.chat }, tp, make('span', 'aa-perch', null, { 'data-aa-perch': '' }));
+        tuck = make('div', 'aa-tuckbox', null, { 'data-nosnippet': '' }, tb); d.body.appendChild(tuck);
+        tuckSp = spot(tuck, { kind: 'tuck', bare: true });
+      }
       if (w.IntersectionObserver) {
         new IntersectionObserver(function (es) { heroOn = es[es.length - 1].isIntersecting; if (!heroOn) ungreet(); place(); }, { threshold: 0 }).observe(go);
-        var seenA = [], ioA = new IntersectionObserver(function (es) {
+        var seenA = [], ioA = !tuck ? null : new IntersectionObserver(function (es) {
           es.forEach(function (e) { var i = seenA.indexOf(e.target); if (e.isIntersecting && i < 0) seenA.push(e.target); if (!e.isIntersecting && i > -1) seenA.splice(i, 1); });
           blocked = seenA.length; place();
         }, { threshold: 0 });
-        Array.prototype.forEach.call(d.querySelectorAll(opt.away || '#ask-band,footer'), function (x) { ioA.observe(x); });
+        if (ioA) Array.prototype.forEach.call(d.querySelectorAll(opt.away || '#ask-band,footer'), function (x) { ioA.observe(x); });
       }
       w.addEventListener('scroll', onScroll, { passive: true });
       w.addEventListener('resize', coverSoon);
@@ -1207,7 +1216,7 @@
       ['toggle', 'focusin', 'focusout'].forEach(function (ev) { d.addEventListener(ev, coverSoon, true); });   /* a drawer opened, or the keyboard came or went */
       coverSoon();
       ['pointerdown', 'keydown'].forEach(function (ev) { d.addEventListener(ev, function () { ungreet(); greetArm(); }, { passive: true, capture: true }); });
-      tuckT = setInterval(tuckTick, 9000);
+      if (tuck) tuckT = setInterval(tuckTick, 9000);
       greetArm();
     }
 

@@ -84,7 +84,7 @@
   var mq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var slots = [], star = null, cv = null, g = null, U = {}, dead = false, lost = false, raf = 0, last = 0, T = 0, ql = 1, slow = 0, n = 0, tickN = 0, cssW = 0, shift = 0;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function still() { return mq.matches || d.documentElement.hasAttribute('data-reduce-motion'); }
+  function still() { var h = d.documentElement; return mq.matches || h.hasAttribute('data-reduce-motion') || h.classList.contains('lw-still'); }   /* lw-still: the page's Pause motion switch */
 
   /* the still picture: used with no 3D, with "reduce motion", and in every place that is not the star */
   function svg(c) {
@@ -281,6 +281,9 @@
   d.addEventListener('visibilitychange', function () { if (d.hidden) halt(); else pick(); });
   function motion() { if (still()) { halt(); slots.forEach(function (s) { s.el.classList.remove('is-live'); }); star = null; if (cv && cv.parentNode) cv.parentNode.removeChild(cv); } else pick(); }
   if (mq.addEventListener) mq.addEventListener('change', motion); else if (mq.addListener) mq.addListener(motion);
+  /* Pause motion was switched on or off: every Chirp goes to its still picture, or back */
+  var wasStill = still();
+  if (w.MutationObserver) new MutationObserver(function () { var now = still(); if (now !== wasStill) { wasStill = now; motion(); } }).observe(d.documentElement, { attributes: true, attributeFilter: ['class', 'data-reduce-motion'] });
   w.addEventListener('resize', function () { if (star) { size(); draw(); } });
   w.addEventListener('scroll', settle, { passive: true });
   w.addEventListener('orientationchange', settle);

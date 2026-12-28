@@ -10,6 +10,10 @@
 // the call id, the connection details the browser client needs and a small check of the call's setup ({ is_known_prospect, call_channel, var_count, empty_or_bad }).
 // Limits: 4 starts per IP per hour here, plus daily and per-visitor caps inside the automation.
 // The white Ask band (slug "ask-band", Dec 22 2026) gets its own tighter count: 2 starts per IP per hour.
+// Dec 27 2026 (Push to talk on every page): each request also carries channel "web_push_to_talk" (set here), entry_page
+// (the page the button was pushed on), sid (a per-tab token the page makes) and test_mode. test_mode is true for an
+// automated browser and for every call from a preview build, so a check never books, saves a lead or alerts the owner.
+// A preview build takes calls from its own address only, so a look at a held build can be heard before it is live.
 'use strict';
 
 const crypto = require('crypto');
@@ -48,6 +52,22 @@ function source(body) {
   return out;
 }
 
+// Push to talk fields. entry_page: the path the button sits on (from the page, else from the Referer). sid: 24 small letters or digits.
+function talkFields(body, req) {
+  const out = { channel: 'web_push_to_talk' };
+  let page = String((body && body.entry_page) || '');
+  if (!page) { try { page = new URL(String(req.headers.referer || '')).pathname; } catch (e) { page = ''; } }
+  if (/^\/[A-Za-z0-9/_.-]{0,99}$/.test(page)) out.entry_page = page;
+  const sid = String((body && body.sid) || '');
+  if (/^[a-z0-9]{24}$/.test(sid)) out.sid = sid;
+  return out;
+}
+// A preview build of this site: its own address is the only extra origin it answers, and every call from it is a test.
+function previewOrigin(origin) {
+  if (process.env.VERCEL_ENV !== 'preview' || !origin) return false;
+  return [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].some((h) => !!h && origin === 'https://' + h);
+}
+
 function send(res, code, obj) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json');
@@ -56,7 +76,8 @@ function send(res, code, obj) {
 
 async function handler(req, res) {
   const origin = req.headers.origin;
-  const okOrigin = origin && ORIGINS.includes(origin);
+  const preview = previewOrigin(origin);
+  const okOrigin = origin && (ORIGINS.includes(origin) || preview);
   if (okOrigin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
@@ -82,7 +103,10 @@ async function handler(req, res) {
   // from another site counts as AI Chauffeur too, so a forged cross-brand POST cannot step around the hold.
   const from = String(origin || '') + ' ' + String(req.headers.referer || '');
   const hostBrand = /\/\/(www\.)?aichauffeur\.ai(\/|\s|$)/.test(from) ? 'aic' : /\/\/(www\.)?ai100x\.ai(\/|\s|$)/.test(from) ? 'ai100x' : 'ava';
-  const brand = hostBrand === 'aic' || (body && body.brand === 'aic') ? 'aic' : hostBrand;
+  // On a preview build the address names no brand, so the page's own brand word is used. It is a test call either way.
+  const asked = body && /^(ava|aic|ai100x)$/.test(String(body.brand || '')) ? String(body.brand) : '';
+  const brand = preview && asked ? asked : hostBrand === 'aic' || asked === 'aic' ? 'aic' : hostBrand;
+  const test = preview || (body && body.test_mode === true);
 
   // AI Chauffeur walk-up calls. The homepage button ("guest") is live since Dec 23 2026 (Shane). AIC_WEBCALL_LIVE = "false"
   // turns it off again with no deploy of code, and turns off the Ask box microphone on that site with it (Shane, Dec 23 2026,
@@ -100,7 +124,7 @@ async function handler(req, res) {
   const t = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
   try {
     const f = module.exports._fetch || fetch;
-    const r = await f(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ slug, brand, vh }, source(body))), signal: ctl ? ctl.signal : undefined });
+    const r = await f(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ slug, brand, vh }, source(body), talkFields(body, req), test ? { test_mode: true } : {})), signal: ctl ? ctl.signal : undefined });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j && j.access_token) {
       const c = j.vars_check || {};
@@ -110,7 +134,12 @@ async function handler(req, res) {
         vars_check: { is_known_prospect: String(c.is_known_prospect || ''), call_channel: String(c.call_channel || ''),
           var_count: Number(c.var_count) || 0, empty_or_bad: Number(c.empty_or_bad) || 0 } });
     }
-    return send(res, r.status === 429 ? 429 : 502, { ok: false, error: r.status === 429 ? 'limit' : 'upstream' });
+    // The cap answer: one word for the page ("limit"), plus which cap it was when the automation says so.
+    if (r.status === 429) {
+      const why = /^(daily_cap|visitor_cap|token_burst)$/.test(String((j && j.reason) || '')) ? String(j.reason) : /^(daily_cap|hourly_cap)$/.test(String((j && j.error) || '')) ? String(j.error) : '';
+      return send(res, 429, why ? { ok: false, error: 'limit', reason: why } : { ok: false, error: 'limit' });
+    }
+    return send(res, 502, { ok: false, error: 'upstream' });
   } catch (e) {
     return send(res, 504, { ok: false, error: 'timeout' });
   } finally { if (t) clearTimeout(t); }

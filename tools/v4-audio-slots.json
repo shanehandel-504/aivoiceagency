@@ -1,216 +1,685 @@
 {
-  "about": "The one list of every sound on the three homepages. tools/v4_audio_mount.py stamps the pages from it. A hero slot with \"src\": null waits for its studio master: put the path (no extension), the true length in seconds and the exact spoken words here together, then run the tool with --write.",
-  "token": "v4a",
-  "brands": {
-    "ava": {
-      "host": "https://aivoiceagency.ai",
-      "pages": [
-        "index.html"
-      ],
-      "cards_label": "",
-      "guide": {
-        "slot": "ava-page-guide",
-        "title": "How this page works",
-        "src": "/assets/audio/masters/tour-ava-general-lets-chat-12s",
-        "len": 10.02,
-        "words": "Hi, I'm AVA. This box explains how our trained front-desk coverage answers your phones. Type a question, or tap Let's Chat to map your business.",
-        "event": "tour_playing"
-      },
-      "chips": [
-        {
-          "chip": "book",
-          "slot": "ava-book-a-visit",
-          "title": "Book a Visit",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_book"
-        },
-        {
-          "chip": "transfer",
-          "slot": "ava-live-transfer",
-          "title": "Live Transfer",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_transfer"
-        },
-        {
-          "chip": "message",
-          "slot": "ava-take-a-message",
-          "title": "Take a Message",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_message"
-        }
-      ],
-      "cards": [
-        {
-          "slot": "card-ava-never-miss-a-call-15s",
-          "title": "Never Miss a Call",
-          "src": "/assets/audio/masters/card-ava-never-miss-a-call-15s",
-          "len": 11.8,
-          "words": "When your team is on a job or another line, our trained front-desk coverage answers in your company's name, qualifies the caller, and captures the work. Tap Let's Chat to map your phones.",
-          "event": "play_clip"
-        },
-        {
-          "slot": "feature-setup-keep-your-number-15s",
-          "title": "Keep Your Number",
-          "src": "/assets/audio/masters/feature-setup-keep-your-number-15s",
-          "len": 14.115,
-          "words": "Keep your existing phone number. In twenty minutes, we map your calls. Then one setting from your phone company forwards your line to us. Your number stays on the whole time. Tap Let's Chat right below to map your setup.",
-          "event": "play_clip"
-        },
-        {
-          "slot": "feature-setup-live-transfer-levels-15s",
-          "title": "Three Transfer Levels",
-          "src": "/assets/audio/masters/feature-setup-live-transfer-levels-15s",
-          "len": 13.505,
-          "words": "Busy crew? Three transfer levels back them up. Level one connects instantly. Level two adds a ten-second heads-up. Level three briefs your team first. Tap Let's Chat right below to map your setup.",
-          "event": "play_clip"
-        }
-      ]
+ "about": "The one list of every recording on the public pages of the three sites. The key of a recording is its brand plus its slot (for example ava + ava-page-guide). tools/v4_audio_mount.py stamps the three homepages from it and checks every inner page against it. A homepage slot with \"src\": null waits for its studio master: put the path (no extension), the true length in seconds and the exact spoken words here together, then run the tool with --write. The same master may fill more than one slot.",
+ "token": "v4a",
+ "brands": {
+  "ava": {
+   "host": "https://aivoiceagency.ai",
+   "pages": [
+    "index.html"
+   ],
+   "cards_label": "",
+   "guide": {
+    "slot": "ava-page-guide",
+    "title": "How this page works",
+    "src": "/assets/audio/masters/tour-ava-general-lets-chat-12s",
+    "len": 10.02,
+    "words": "Hi, I'm AVA. This box explains how our trained front-desk coverage answers your phones. Type a question, or tap Let's Chat to map your business.",
+    "event": "tour_playing"
+   },
+   "chips": [
+    {
+     "chip": "book",
+     "slot": "ava-book-a-visit",
+     "title": "Book a Visit",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_book"
     },
-    "ai100x": {
-      "host": "https://ai100x.ai",
-      "pages": [
-        "index.html"
-      ],
-      "cards_label": "Hear how it works",
-      "guide": {
-        "slot": "ai100x-page-guide",
-        "title": "How this page works",
-        "src": "/assets/audio/masters/tour-ai100x-locations-lets-chat-12s",
-        "len": 10.745,
-        "words": "Hi, I'm AVA. This box maps one trained customer service phone room across all your locations. Type a question, or tap Let's Chat to map your business.",
-        "event": "tour_playing"
-      },
-      "chips": [
-        {
-          "chip": "clinic",
-          "slot": "ai100x-multiple-locations",
-          "title": "Multiple Locations",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_locations"
-        },
-        {
-          "chip": "ads",
-          "slot": "ai100x-opted-in-lead-follow-up",
-          "title": "Opted-In Lead Follow-Up",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_followup"
-        },
-        {
-          "chip": "home",
-          "slot": "ai100x-busy-days-overflow",
-          "title": "Busy Days & Overflow",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_overflow"
-        }
-      ],
-      "cards": [
-        {
-          "slot": "card-ai100x-multi-location-envelope-15s",
-          "title": "Every Location",
-          "src": "/assets/audio/masters/card-ai100x-multi-location-envelope-15s",
-          "len": 12.56,
-          "words": "Pick your location count to preview how one shared phone room answers each branch by name, follows local hours, and sends your managers a clean call summary. Tap Let's Chat to scope your branches.",
-          "event": "play_clip"
-        },
-        {
-          "slot": "feature-setup-keep-your-number-15s",
-          "title": "Keep Your Number",
-          "src": "/assets/audio/masters/feature-setup-keep-your-number-15s",
-          "len": 14.115,
-          "words": "Keep your existing phone number. In twenty minutes, we map your calls. Then one setting from your phone company forwards your line to us. Your number stays on the whole time. Tap Let's Chat right below to map your setup.",
-          "event": "play_clip"
-        },
-        {
-          "slot": "feature-setup-live-transfer-levels-15s",
-          "title": "Three Transfer Levels",
-          "src": "/assets/audio/masters/feature-setup-live-transfer-levels-15s",
-          "len": 13.505,
-          "words": "Busy crew? Three transfer levels back them up. Level one connects instantly. Level two adds a ten-second heads-up. Level three briefs your team first. Tap Let's Chat right below to map your setup.",
-          "event": "play_clip"
-        }
-      ]
+    {
+     "chip": "transfer",
+     "slot": "ava-live-transfer",
+     "title": "Live Transfer",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_transfer"
     },
-    "aic": {
-      "host": "https://aichauffeur.ai",
-      "pages": [
-        "index.html"
-      ],
-      "cards_label": "Hear how it works",
-      "guide": {
-        "slot": "aic-page-guide",
-        "title": "How this page works",
-        "src": "/assets/audio/masters/tour-aic-fleet-lets-chat-12s",
-        "len": 11.96,
-        "words": "Welcome to AI Chauffeur. This box shows how our trained reservations coverage backs up your reservation and dispatch lines. Type a question, or tap Let's Chat to map your business.",
-        "event": "tour_playing"
-      },
-      "chips": [
-        {
-          "chip": "sedan",
-          "slot": "aic-airport-rides",
-          "title": "Airport Rides",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_airport"
-        },
-        {
-          "chip": "sprinter",
-          "slot": "aic-group-charter-rides",
-          "title": "Group & Charter Rides",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_group"
-        },
-        {
-          "chip": "vip",
-          "slot": "aic-live-transfer",
-          "title": "Live Transfer",
-          "src": null,
-          "len": 0,
-          "words": "",
-          "event": "play_slot_transfer"
-        }
-      ],
-      "cards": [
-        {
-          "slot": "card-aic-rate-sheet-quoting-16s",
-          "title": "Rate-Sheet Quoting",
-          "src": "/assets/audio/masters/card-aic-rate-sheet-quoting-16s",
-          "len": 15.97,
-          "words": "AI Chauffeur gathers pickup, airport or FBO, passenger count, and luggage, then quotes approved routes and hourly minimums straight from your fleet's rate sheet, sending custom charters to your reservations team. Tap Let's Chat.",
-          "event": "play_clip"
-        },
-        {
-          "slot": "feature-setup-keep-your-number-15s",
-          "title": "Keep Your Number",
-          "src": "/assets/audio/masters/feature-setup-keep-your-number-15s",
-          "len": 14.115,
-          "words": "Keep your existing phone number. In twenty minutes, we map your calls. Then one setting from your phone company forwards your line to us. Your number stays on the whole time. Tap Let's Chat right below to map your setup.",
-          "event": "play_clip"
-        },
-        {
-          "slot": "feature-setup-live-transfer-levels-15s",
-          "title": "Three Transfer Levels",
-          "src": "/assets/audio/masters/feature-setup-live-transfer-levels-15s",
-          "len": 13.505,
-          "words": "Busy crew? Three transfer levels back them up. Level one connects instantly. Level two adds a ten-second heads-up. Level three briefs your team first. Tap Let's Chat right below to map your setup.",
-          "event": "play_clip"
-        }
-      ]
+    {
+     "chip": "message",
+     "slot": "ava-take-a-message",
+     "title": "Take a Message",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_message"
     }
+   ],
+   "cards": [
+    {
+     "slot": "card-ava-never-miss-a-call-15s",
+     "title": "Never Miss a Call",
+     "src": "/assets/audio/masters/card-ava-never-miss-a-call-15s",
+     "len": 11.8,
+     "words": "When your team is on a job or another line, our trained front-desk coverage answers in your company's name, qualifies the caller, and captures the work. Tap Let's Chat to map your phones.",
+     "event": "play_clip"
+    },
+    {
+     "slot": "feature-setup-keep-your-number-15s",
+     "title": "Keep Your Number",
+     "src": "/assets/audio/masters/feature-setup-keep-your-number-15s",
+     "len": 14.115,
+     "words": "Keep your existing phone number. In twenty minutes, we map your calls. Then one setting from your phone company forwards your line to us. Your number stays on the whole time. Tap Let's Chat right below to map your setup.",
+     "event": "play_clip"
+    },
+    {
+     "slot": "feature-setup-live-transfer-levels-15s",
+     "title": "Three Transfer Levels",
+     "src": "/assets/audio/masters/feature-setup-live-transfer-levels-15s",
+     "len": 13.505,
+     "words": "Busy crew? Three transfer levels back them up. Level one connects instantly. Level two adds a ten-second heads-up. Level three briefs your team first. Tap Let's Chat right below to map your setup.",
+     "event": "play_clip"
+    }
+   ],
+   "more": [
+    {
+     "slot": "call-plumbing-leak",
+     "title": "Plumbing Leak",
+     "src": "/audio/calls/ava-v5-01-plumbing-leak",
+     "len": 73.64,
+     "about": "Slow drip under the sink. Visit booked.",
+     "read": "/plumber-answering-service",
+     "event": "play_clip"
+    },
+    {
+     "slot": "call-storm-roofing-hvac",
+     "title": "Storm Roofing & HVAC",
+     "src": "/audio/calls/ava-v5-03-storm-roofing-hvac",
+     "len": 76.09,
+     "about": "Two visits booked on one call.",
+     "read": "/roofing-answering-service",
+     "event": "play_clip"
+    },
+    {
+     "slot": "call-urgent-live-transfer",
+     "title": "Urgent Live Transfer",
+     "src": "/audio/calls/ava-v5-04-urgent-live-transfer",
+     "len": 70.43,
+     "about": "Burst pipe. Plumber on the line.",
+     "read": "/24-hour-answering-service",
+     "event": "play_clip"
+    }
+   ],
+   "price": {
+    "slot": "ava-talk-time",
+    "title": "How Talk Time Works",
+    "src": null,
+    "len": 0,
+    "words": "",
+    "event": "play_slot_talk_time"
+   }
+  },
+  "ai100x": {
+   "host": "https://ai100x.ai",
+   "pages": [
+    "index.html"
+   ],
+   "cards_label": "Hear how it works",
+   "guide": {
+    "slot": "ai100x-page-guide",
+    "title": "How this page works",
+    "src": "/assets/audio/masters/tour-ai100x-locations-lets-chat-12s",
+    "len": 10.745,
+    "words": "Hi, I'm AVA. This box maps one trained customer service phone room across all your locations. Type a question, or tap Let's Chat to map your business.",
+    "event": "tour_playing"
+   },
+   "chips": [
+    {
+     "chip": "clinic",
+     "slot": "ai100x-multiple-locations",
+     "title": "Multiple Locations",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_locations"
+    },
+    {
+     "chip": "ads",
+     "slot": "ai100x-opted-in-lead-follow-up",
+     "title": "Opted-In Lead Follow-Up",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_followup"
+    },
+    {
+     "chip": "home",
+     "slot": "ai100x-busy-days-overflow",
+     "title": "Busy Days & Overflow",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_overflow"
+    }
+   ],
+   "cards": [
+    {
+     "slot": "card-ai100x-multi-location-envelope-15s",
+     "title": "Every Location",
+     "src": "/assets/audio/masters/card-ai100x-multi-location-envelope-15s",
+     "len": 12.56,
+     "words": "Pick your location count to preview how one shared phone room answers each branch by name, follows local hours, and sends your managers a clean call summary. Tap Let's Chat to scope your branches.",
+     "event": "play_clip"
+    },
+    {
+     "slot": "feature-setup-keep-your-number-15s",
+     "title": "Keep Your Number",
+     "src": "/assets/audio/masters/feature-setup-keep-your-number-15s",
+     "len": 14.115,
+     "words": "Keep your existing phone number. In twenty minutes, we map your calls. Then one setting from your phone company forwards your line to us. Your number stays on the whole time. Tap Let's Chat right below to map your setup.",
+     "event": "play_clip"
+    },
+    {
+     "slot": "feature-setup-live-transfer-levels-15s",
+     "title": "Three Transfer Levels",
+     "src": "/assets/audio/masters/feature-setup-live-transfer-levels-15s",
+     "len": 13.505,
+     "words": "Busy crew? Three transfer levels back them up. Level one connects instantly. Level two adds a ten-second heads-up. Level three briefs your team first. Tap Let's Chat right below to map your setup.",
+     "event": "play_clip"
+    }
+   ],
+   "more": [
+    {
+     "slot": "call-opted-in-lead-callback",
+     "title": "Opted-In Lead Callback",
+     "src": "/audio/calls/ai100x-v5-01-consented-ad-callback",
+     "len": 66.9,
+     "about": "A new lead asked for a call. Visit set.",
+     "read": "/5-second-lead-callback/",
+     "event": "play_clip"
+    },
+    {
+     "slot": "call-six-branches",
+     "title": "Six Branches, One Phone Room",
+     "src": "/audio/calls/ai100x-v5-02-six-branch-phone-room",
+     "len": 72.93,
+     "about": "The closest branch is full. The open crew gets the job.",
+     "read": "/google-lsa-missed-call-ranking-fix/",
+     "event": "play_clip"
+    }
+   ],
+   "price": {
+    "slot": "ai100x-talk-time",
+    "title": "How Talk Time Works",
+    "src": null,
+    "len": 0,
+    "words": "",
+    "event": "play_slot_talk_time"
+   }
+  },
+  "aic": {
+   "host": "https://aichauffeur.ai",
+   "pages": [
+    "index.html"
+   ],
+   "cards_label": "Hear how it works",
+   "guide": {
+    "slot": "aic-page-guide",
+    "title": "How this page works",
+    "src": "/assets/audio/masters/tour-aic-fleet-lets-chat-12s",
+    "len": 11.96,
+    "words": "Welcome to AI Chauffeur. This box shows how our trained reservations coverage backs up your reservation and dispatch lines. Type a question, or tap Let's Chat to map your business.",
+    "event": "tour_playing"
+   },
+   "chips": [
+    {
+     "chip": "sedan",
+     "slot": "aic-airport-rides",
+     "title": "Airport Rides",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_airport"
+    },
+    {
+     "chip": "sprinter",
+     "slot": "aic-group-charter-rides",
+     "title": "Group & Charter Rides",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_group"
+    },
+    {
+     "chip": "vip",
+     "slot": "aic-live-transfer",
+     "title": "Live Transfer",
+     "src": null,
+     "len": 0,
+     "words": "",
+     "event": "play_slot_transfer"
+    }
+   ],
+   "cards": [
+    {
+     "slot": "card-aic-rate-sheet-quoting-16s",
+     "title": "Rate-Sheet Quoting",
+     "src": "/assets/audio/masters/card-aic-rate-sheet-quoting-16s",
+     "len": 15.97,
+     "words": "AI Chauffeur gathers pickup, airport or FBO, passenger count, and luggage, then quotes approved routes and hourly minimums straight from your fleet's rate sheet, sending custom charters to your reservations team. Tap Let's Chat.",
+     "event": "play_clip"
+    },
+    {
+     "slot": "feature-setup-keep-your-number-15s",
+     "title": "Keep Your Number",
+     "src": "/assets/audio/masters/feature-setup-keep-your-number-15s",
+     "len": 14.115,
+     "words": "Keep your existing phone number. In twenty minutes, we map your calls. Then one setting from your phone company forwards your line to us. Your number stays on the whole time. Tap Let's Chat right below to map your setup.",
+     "event": "play_clip"
+    },
+    {
+     "slot": "feature-setup-live-transfer-levels-15s",
+     "title": "Three Transfer Levels",
+     "src": "/assets/audio/masters/feature-setup-live-transfer-levels-15s",
+     "len": 13.505,
+     "words": "Busy crew? Three transfer levels back them up. Level one connects instantly. Level two adds a ten-second heads-up. Level three briefs your team first. Tap Let's Chat right below to map your setup.",
+     "event": "play_clip"
+    }
+   ],
+   "more": [
+    {
+     "slot": "call-ohare-rate-sheet",
+     "title": "O'Hare, Off the Rate Sheet",
+     "src": "/audio/calls/aic-v5-01-ohare-rate-sheet-sedan-sprinter",
+     "len": 76.33,
+     "about": "O'Hare to downtown. Sedan booked.",
+     "read": "/limo-answering-service/",
+     "event": "play_clip"
+    },
+    {
+     "slot": "call-three-riders-then-nine",
+     "title": "Three Riders, Then Nine",
+     "src": "/audio/calls/aic-v5-02-three-to-nine-golf-bags-749",
+     "len": 74.76,
+     "about": "Three riders became nine. One Sprinter.",
+     "read": "/what-it-does/",
+     "event": "play_clip"
+    }
+   ],
+   "price": {
+    "slot": "aic-talk-time",
+    "title": "How Talk Time Works",
+    "src": null,
+    "len": 0,
+    "words": "",
+    "event": "play_slot_talk_time"
+   }
   }
+ },
+ "inner": {
+  "ava": {
+   "recordings": {
+    "call-urgent-live-transfer": {
+     "src": "/audio/calls/ava-v5-04-urgent-live-transfer",
+     "len": 70.43,
+     "title": "Urgent Live Transfer"
+    },
+    "call-plumbing-leak": {
+     "src": "/audio/calls/ava-v5-01-plumbing-leak",
+     "len": 73.64,
+     "title": "Plumbing Leak"
+    },
+    "call-storm-roofing-hvac": {
+     "src": "/audio/calls/ava-v5-03-storm-roofing-hvac",
+     "len": 76.09,
+     "title": "Storm Roofing & HVAC"
+    },
+    "example-heating-v3": {
+     "src": "/audio/samples/v3/heating",
+     "len": 69.33,
+     "title": "Heating"
+    },
+    "call-vet-front-desk": {
+     "src": "/audio/calls/ava-v5-02-vet-clinic-front-desk",
+     "len": 74.03,
+     "title": "Vet Clinic Front Desk"
+    },
+    "example-plumbing-v3": {
+     "src": "/audio/samples/v3/plumbing",
+     "len": 69.72,
+     "title": "Plumbing"
+    },
+    "example-plumbing-v4": {
+     "src": "/audio/samples/v4/plumbing",
+     "len": 66.56,
+     "title": "Plumbing"
+    },
+    "example-heating-v4": {
+     "src": "/audio/samples/v4/heating",
+     "len": 66.17,
+     "title": "Heating"
+    },
+    "example-limousine-v4": {
+     "src": "/audio/samples/v4/limousine",
+     "len": 63.32,
+     "title": "Limousine"
+    },
+    "example-dental-v4": {
+     "src": "/audio/samples/v4/dental",
+     "len": 65.88,
+     "title": "Dental"
+    },
+    "example-transfer-v4": {
+     "src": "/audio/samples/v4/transfer",
+     "len": 57.26,
+     "title": "Transfer"
+    },
+    "call-ohare-rate-sheet": {
+     "src": "/audio/calls/aic-v5-01-ohare-rate-sheet-sedan-sprinter",
+     "len": 76.33,
+     "title": "O'Hare, Off the Rate Sheet"
+    },
+    "call-three-riders-then-nine": {
+     "src": "/audio/calls/aic-v5-02-three-to-nine-golf-bags-749",
+     "len": 74.76,
+     "title": "Three Riders, Then Nine"
+    },
+    "call-opted-in-lead-callback": {
+     "src": "/audio/calls/ai100x-v5-01-consented-ad-callback",
+     "len": 66.9,
+     "title": "Opted-In Lead Callback"
+    },
+    "call-six-branches": {
+     "src": "/audio/calls/ai100x-v5-02-six-branch-phone-room",
+     "len": 72.93,
+     "title": "Six Branches, One Phone Room"
+    }
+   },
+   "placements": {
+    "24-hour-answering-service/index.html": [
+     "call-urgent-live-transfer"
+    ],
+    "answers/ai-phone-agent-vs-traditional-answering-service/index.html": [
+     "call-plumbing-leak"
+    ],
+    "answers/housecall-pro-ai-phone-agent/index.html": [
+     "call-plumbing-leak"
+    ],
+    "answers/jobber-missed-call-ai-phone-agent/index.html": [
+     "call-plumbing-leak"
+    ],
+    "answers/servicetitan-after-hours-ai-phone-agent/index.html": [
+     "call-storm-roofing-hvac"
+    ],
+    "electrician-answering-service/index.html": [
+     "call-urgent-live-transfer"
+    ],
+    "home-services/index.html": [
+     "call-storm-roofing-hvac"
+    ],
+    "hvac-answering-service/index.html": [
+     "example-heating-v3",
+     "call-storm-roofing-hvac"
+    ],
+    "live/index.html": [
+     "call-urgent-live-transfer"
+    ],
+    "overview.html": [
+     "call-vet-front-desk"
+    ],
+    "plumber-answering-service/index.html": [
+     "example-plumbing-v3",
+     "call-plumbing-leak"
+    ],
+    "roofing-answering-service/index.html": [
+     "call-storm-roofing-hvac"
+    ],
+    "tools/5-second-callback-calculator/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4"
+    ],
+    "tools/housecall-pro-phone-answering/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4"
+    ],
+    "tools/jobber-missed-calls/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4"
+    ],
+    "tools/missed-call-csr-calculator/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4",
+     "example-dental-v4",
+     "example-transfer-v4"
+    ],
+    "tools/replace-phone-tree-keep-number/index.html": [
+     "example-transfer-v4",
+     "example-plumbing-v4",
+     "example-heating-v4"
+    ],
+    "tools/service-area-checker/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4"
+    ],
+    "tools/servicetitan-after-hours-calls/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4"
+    ],
+    "tools/solar-roofing-5-second-lead-callback/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-limousine-v4"
+    ],
+    "tools/storm-weather-call-surge-readiness/index.html": [
+     "example-plumbing-v4",
+     "example-heating-v4",
+     "example-transfer-v4"
+    ],
+    "videos/index.html": [
+     "call-plumbing-leak",
+     "call-vet-front-desk",
+     "call-storm-roofing-hvac",
+     "call-urgent-live-transfer",
+     "call-ohare-rate-sheet",
+     "call-three-riders-then-nine",
+     "call-opted-in-lead-callback",
+     "call-six-branches"
+    ],
+    "watch/index.html": [
+     "call-plumbing-leak",
+     "call-storm-roofing-hvac",
+     "call-vet-front-desk",
+     "call-urgent-live-transfer",
+     "call-ohare-rate-sheet"
+    ],
+    "west-bend-roofing/index.html": [
+     "call-storm-roofing-hvac"
+    ]
+   }
+  },
+  "ai100x": {
+   "recordings": {
+    "call-opted-in-lead-callback": {
+     "src": "/audio/calls/ai100x-v5-01-consented-ad-callback",
+     "len": 66.9,
+     "title": "Opted-In Lead Callback"
+    },
+    "call-six-branches": {
+     "src": "/audio/calls/ai100x-v5-02-six-branch-phone-room",
+     "len": 72.93,
+     "title": "Six Branches, One Phone Room"
+    },
+    "voice-option-1": {
+     "src": "/audio/voice-lab/voice-option-1",
+     "len": 114.07,
+     "title": "Voice Option 1"
+    },
+    "voice-option-2": {
+     "src": "/audio/voice-lab/voice-option-2",
+     "len": 98.4,
+     "title": "Voice Option 2"
+    },
+    "voice-option-3": {
+     "src": "/audio/voice-lab/voice-option-3",
+     "len": 114.65,
+     "title": "Voice Option 3"
+    },
+    "voice-option-4": {
+     "src": "/audio/voice-lab/voice-option-4",
+     "len": 95.95,
+     "title": "Voice Option 4"
+    },
+    "voice-noise-check-option-3": {
+     "src": "/audio/voice-lab/noise-check-option-3",
+     "len": 103.94,
+     "title": "Voice Noise Check Option 3"
+    },
+    "voice-aic-charter-proof": {
+     "src": "/audio/voice-lab/aic-charter-proof",
+     "len": 162.55,
+     "title": "AI Chauffeur Charter Call"
+    }
+   },
+   "placements": {
+    "5-second-lead-callback/index.html": [
+     "call-opted-in-lead-callback"
+    ],
+    "answers/ai-phone-room-vs-in-house-appointment-setters/index.html": [
+     "call-opted-in-lead-callback"
+    ],
+    "answers/multi-location-ai-phone-room-cost-and-setup/index.html": [
+     "call-six-branches"
+    ],
+    "facebook-lead-ads-instant-callback/index.html": [
+     "call-opted-in-lead-callback"
+    ],
+    "for/solar-phone-rooms/index.html": [
+     "call-opted-in-lead-callback"
+    ],
+    "google-lsa-missed-call-ranking-fix/index.html": [
+     "call-six-branches"
+    ],
+    "tools/shop-speed-and-missed-call-leak-audit/index.html": [
+     "call-six-branches",
+     "call-opted-in-lead-callback"
+    ],
+    "voice-lab/elevenlabs-v4-expressive-business-voices/index.html": [
+     "call-six-branches"
+    ],
+    "voice-lab/grok-eve-sal-voice-benchmark/index.html": [
+     "call-opted-in-lead-callback"
+    ],
+    "voice-lab/index.html": [
+     "call-six-branches",
+     "voice-option-1",
+     "voice-option-2",
+     "voice-option-3",
+     "voice-option-4",
+     "voice-noise-check-option-3",
+     "voice-aic-charter-proof"
+    ]
+   }
+  },
+  "aic": {
+   "recordings": {
+    "call-ohare-rate-sheet": {
+     "src": "/audio/calls/aic-v5-01-ohare-rate-sheet-sedan-sprinter",
+     "len": 76.33,
+     "title": "O'Hare, Off the Rate Sheet"
+    },
+    "call-three-riders-then-nine": {
+     "src": "/audio/calls/aic-v5-02-three-to-nine-golf-bags-749",
+     "len": 74.76,
+     "title": "Three Riders, Then Nine"
+    },
+    "example-airport-v1": {
+     "src": "/audio/samples/v1/airport",
+     "len": 69.3,
+     "title": "Airport"
+    },
+    "example-corporate-v1": {
+     "src": "/audio/samples/v1/corporate",
+     "len": 62.69,
+     "title": "Corporate"
+    },
+    "example-wedding-v1": {
+     "src": "/audio/samples/v1/wedding",
+     "len": 74.95,
+     "title": "Wedding"
+    },
+    "example-driver-v1": {
+     "src": "/audio/samples/v1/driver",
+     "len": 58.07,
+     "title": "Driver"
+    },
+    "example-rebook-v1": {
+     "src": "/audio/samples/v1/rebook",
+     "len": 55.14,
+     "title": "Rebook"
+    },
+    "example-group-v1": {
+     "src": "/audio/samples/v1/group",
+     "len": 69.2,
+     "title": "Group"
+    },
+    "call-airport-sprinter-switch": {
+     "src": "/audio/calls/aic-v4-private-jet-live-transfer",
+     "len": 77.32,
+     "title": "Airport Sprinter Switch"
+    },
+    "call-freight-charter": {
+     "src": "/audio/calls/aic-freight-charter-fleet",
+     "len": 77.58,
+     "title": "Freight Call"
+    },
+    "example-airport-v2": {
+     "src": "/audio/samples/v2/airport",
+     "len": 66.14,
+     "title": "Airport"
+    },
+    "example-corporate-v2": {
+     "src": "/audio/samples/v2/corporate",
+     "len": 59.53,
+     "title": "Corporate"
+    },
+    "example-wedding-v2": {
+     "src": "/audio/samples/v2/wedding",
+     "len": 71.78,
+     "title": "Wedding"
+    }
+   },
+   "placements": {
+    "airport-transfer-booking/index.html": [
+     "call-ohare-rate-sheet"
+    ],
+    "answers/limo-answering-service-vs-ai-phone-agent/index.html": [
+     "call-three-riders-then-nine"
+    ],
+    "dashboard/index.html": [
+     "example-airport-v1",
+     "example-corporate-v1",
+     "example-wedding-v1",
+     "example-driver-v1",
+     "example-rebook-v1",
+     "example-group-v1"
+    ],
+    "for/charter-bus-and-shuttle-fleets/index.html": [
+     "call-airport-sprinter-switch"
+    ],
+    "for/trucking-and-freight-fleets/index.html": [
+     "call-freight-charter"
+    ],
+    "limo-answering-service/index.html": [
+     "call-ohare-rate-sheet"
+    ],
+    "limo-dispatch-automation/index.html": [
+     "call-three-riders-then-nine"
+    ],
+    "tools/limo-toll-and-deadhead-quote-calculator/index.html": [
+     "example-airport-v2",
+     "example-corporate-v2",
+     "example-wedding-v2"
+    ],
+    "what-it-does/index.html": [
+     "call-three-riders-then-nine"
+    ]
+   }
+  }
+ }
 }

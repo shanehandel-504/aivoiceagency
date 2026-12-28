@@ -1,7 +1,7 @@
 // node --test tools/tests/shane-overrides-guard.test.mjs · Dec 23 2026 · no browser, no network.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { check, judge, servedFilter, outsideBookingLinks, missingDoors } from '../shane-overrides-guard.mjs';
+import { check, judge, servedFilter, outsideBookingLinks, missingDoors, talkWords } from '../shane-overrides-guard.mjs';
 const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // every homepage fixture carries the three doors, so each test below reads one rule at a time
 const DOORS = '<a href="tel:+1">Call</a><a href="/book">Book</a><button data-tt-talk>Talk Live</button>';
@@ -9,12 +9,14 @@ const rules = (page, html) => check(page, html + DOORS).map((f) => f.rule).join(
 
 test('a homepage needs a 1-tap Call, our own /book and one browser talk door', () => {
   const call = '<a href="tel:+1">Call</a>', book = '<a href="/book/">Book Your Discovery Call</a>', talk = '<button data-tt-talk>Talk Live</button>';
-  const chat = '<div data-aa-go><button class="aa-pill">Let&#39;s Chat</button><p>Talk or type. Your choice.</p></div>';
+  const chat = '<div data-aa-go><button class="aa-pill">Push to talk</button><p>AI phone agent · Calls are recorded</p></div>';
   const only = (page, html) => check(page, html).filter((f) => f.rule === 'home-doors').map((f) => f.count).join(',');
-  assert.equal(only('index.html', call + book + talk), ''); assert.equal(only('index.html', call + book + chat), '', 'the chat door passes on its own');
+  assert.equal(only('index.html', call + book + talk), ''); assert.equal(only('index.html', call + book + chat), '', 'the Push to talk door passes on its own');
+  assert.equal(only('index.html', call + book + '<button data-pt-go>Push to talk</button>'), '', 'so does the in-page Push to talk door');
+  assert.equal(only('index.html', call + book + '<div data-aa-go><button>Let&#39;s Chat</button></div>'), '1', 'the retired words are not a door');
   assert.equal(only('ai100x/index.html', call + '<a href="https://ai100x.ai/book">Book</a>' + chat + talk), '');
   assert.deepEqual(missingDoors(book + chat), ['no 1-tap Call link']); assert.deepEqual(missingDoors(call + chat), ['no link to our own /book page']);
-  assert.equal(missingDoors(call + book).length, 1); assert.equal(missingDoors(call + book + '<div data-aa-go><button>Ask</button></div>').length, 1, 'the chat door needs its words');
+  assert.equal(missingDoors(call + book).length, 1); assert.equal(missingDoors(call + book + '<div data-aa-go><button>Ask</button></div>').length, 1, 'the Push to talk door needs its words');
   assert.equal(missingDoors('<!-- ' + call + book + talk + ' --><script>var a = \'' + call + '\'</script>').length, 3, 'a comment or a script is not a door');
   assert.equal(missingDoors(call + '<a href="https://example.com/book">Book</a>' + talk).length, 1, 'a calendar on another site is not our /book');
   assert.equal(only('about/index.html', '<p>no doors here</p>'), '', 'homepages only');
@@ -90,4 +92,23 @@ test('the command itself: passes with known lines, fails on a new one, and the o
     const k = JSON.parse(fs.readFileSync(path.join(dir, K), 'utf8')); assert.equal(k.hardFail, false); put(K, JSON.stringify({ ...k, hardFail: true })); assert.equal(run().status, 1);
     put('index.html', '<p>Talk Live in Browser</p>' + DOORS); assert.equal(run().status, 0, 'clean pages pass with the switch on'); assert.equal(run('--strct').status, 2);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the voice door is named Push to talk, and chat belongs to the Ask AI box alone (Shane, Dec 27 2026)', () => {
+  const only = (page, html) => check(page, html).filter((f) => /^(?:talk-words|chat-word)$/.test(f.rule)).map((f) => f.rule + ':' + f.count).join(',');
+  assert.equal(only('pricing/index.html', '<button>Push to talk</button><a href="tel:+1">Push to call</a>'), '');
+  assert.equal(only('pricing/index.html', '<button>Let&#39;s Chat</button>'), 'talk-words:1');
+  assert.equal(only('pricing/index.html', '<button aria-label="Push to Chat">Go</button><p>Talk or type. Your choice.</p>'), 'talk-words:2');
+  assert.equal(only('contact/index.html', '<p>Start a chat with us.</p>'), 'chat-word:1');
+  assert.equal(only('contact/index.html', '<section data-future-band><h2>Ask AI</h2><p>A chat box about our company.</p></section>'), '', 'the Ask AI box may say chat');
+  assert.equal(only('contact/index.html', '<section data-future-band><p>Tap Let&#39;s Chat.</p></section>'), 'talk-words:1', 'the Ask AI box may not bring the retired door name back');
+  assert.equal(only('index.html', '<details class="rw" data-rw-box><summary>Read the words +</summary><div><p>Tap Let&#39;s Chat to map your phones.</p></div></details>'), '', 'the words of a recording stay as recorded');
+  assert.equal(only('index.html', '<script type="application/ld+json">{"@type":"AudioObject","contentUrl":"https://x.test/a-lets-chat-12s.mp3","transcript":"Tap Let\'s Chat."}</script>'), '', 'so does a transcript, and a file address is not a word');
+  assert.equal(only('index.html', '<script type="application/ld+json">{"@type":"WebPage","description":"Tap Let\'s Chat to start."}</script>'), 'talk-words:1', 'other search data is read');
+  assert.equal(only('overview.html', '<p>Not a chatbot. Not a generic chat bot.</p>'), '', 'a chatbot is somebody else\'s product, not a door of ours');
+  assert.equal(only('deck/index.html', '<div data-k="chat" data-event="open_chat">Slide</div>'), '', 'a code label is not a word');
+  assert.equal(only('preview-old/index.html', '<meta name="robots" content="noindex"><button>Let&#39;s Chat</button>'), '', 'a noindex draft keeps its own words');
+  assert.equal(only('preview-round2/index.html', '<meta name="robots" content="noindex"><button>Let&#39;s Chat</button>'), 'talk-words:1', 'a homepage copy is held to the rule');
+  assert.equal(only('legacy/index-old.html', '<button>Let&#39;s Chat</button>'), '');
+  assert.ok(!/chat/i.test(talkWords('<p>One</p><div data-rw-box><p>chat</p><div><p>chat</p></div></div><p>Two</p>')), 'the whole drawer is left out, nested boxes too');
 });

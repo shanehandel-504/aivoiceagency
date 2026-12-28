@@ -327,7 +327,7 @@
     // ---- the silent note and the one question (Dec 27 2026, Round 2 combined build) ----
     // A clip may carry one short "Example" note and one question (tools/v4-audio-slots.json: note, ask). A clip with neither shows
     // nothing here. The note shows once the sound is really playing, and stays. When the clip plays to its end, "You could ask"
-    // shows under it. A tap stops every recording and puts the question in the Let's Chat box as words the visitor can change.
+    // shows under it. A tap stops every recording and puts the question in the Ask AI box as words the visitor can change.
     // Nothing is sent and no microphone is asked for. The room for both lines is kept, so nothing moves when they show.
     var xq = null, xn = null, xa = null, note = '', ask = '', skipEnd = false;
     function tidy(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 160); }

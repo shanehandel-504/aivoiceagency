@@ -11,10 +11,11 @@
 //      and two tabs that start in the same instant leave exactly one playing, never neither. A start is stamped when play
 //      is asked, so late news of an older start cannot stop a recording between its tap and its play event
 //   6. a talk in a second tab keeps the floor: the first tab cannot play over it
-//   7. a tap on Let's Chat pauses the recording, and asks for no microphone
+//   7. a tap on Push to talk pauses the recording inside the tap. A mic that is still waiting for Allow holds the floor: no
+//      call request goes out, and Close gives the floor back
 //   8. the note shows only once the sound is playing, and the question only when the clip has played to its end
 //   9. Chirp looks once for a topic in a visit, and not at all with less motion
-//  10. a tap on the question opens the chat with the question as words to change: nothing sent, no microphone
+//  10. a tap on the question puts it in the Ask AI box as words to change: nothing sent, no microphone
 //  11. words the visitor already typed are kept
 //  12. a clip dragged to its end shows no question
 // Run: node tools/audio-owner-check.mjs [--browser chromium|webkit] [--root <site folder>] [--path /]   (exit 1 on any miss)
@@ -50,7 +51,7 @@ const srv = http.createServer((req, res) => {
     res.setHeader('content-length', String(st.size)); fs.createReadStream(f).pipe(res);
   });
 });
-/* every microphone ask is counted and never answered: this check must never need one */
+/* every microphone ask is counted and never answered: only the Push to talk tap may ask for one */
 const INIT = () => {
   window.__gum = 0; window.__glance = 0; window.__perk = 0;
   const md = navigator.mediaDevices || {};
@@ -78,7 +79,7 @@ async function open(ctx) {
   await page.route(u => !String(u).startsWith(base), r => r.fulfill({ status: 200, contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/plain', body: '' }));
   await page.addInitScript(INIT);
   await page.goto(base + PAGE, { waitUntil: 'load' });
-  await page.waitForFunction(() => !!window.avaSession && document.querySelectorAll('.cp.card audio').length >= 2 && !!document.querySelector('#aa-hero [data-aa-go]') && !!document.querySelector('.cp[data-slot]') && !!document.querySelector('.cp[data-slot]')._load);
+  await page.waitForFunction(() => !!window.avaSession && document.querySelectorAll('.cp.card audio').length >= 2 && !!document.querySelector('#aa-hero [data-aa-go]') && !!window.pushTalk && !!window.callKit && !!document.querySelector('.fc-in') && !!document.querySelector('.cp[data-slot]') && !!document.querySelector('.cp[data-slot]')._load);
   return page;
 }
 const newCtx = (o) => br.newContext(Object.assign({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: ENGINE !== 'firefox' }, o || {}));
@@ -86,7 +87,7 @@ const newCtx = (o) => br.newContext(Object.assign({ viewport: { width: 390, heig
 const snap = page => page.evaluate(() => {
   const on = a => !!a && !a.paused && !a.ended;
   return { cards: Array.from(document.querySelectorAll('.cp.card audio')).map(on), hero: on(document.querySelector('.cp[data-slot] audio')), loose: on(window.__loose),
-    said: window.avaSession.playing(), mode: window.avaSession.mode(), gum: window.__gum, open: !!document.querySelector('.aa-chat') && !document.querySelector('.aa-chat').hidden };
+    said: window.avaSession.playing(), mode: window.avaSession.mode(), gum: window.__gum, open: !!window.pushTalk && window.pushTalk.isOpen(), phase: window.pushTalk ? window.pushTalk.phase() : '' };
 });
 const tapCard = (page, i) => page.evaluate(n => { window['__mv' + n] = null; document.querySelectorAll('.cp.card .cp-b')[n].click(); }, i);
 /* moving: the clip has really played on since this tap (0.12s of sound past the first look), also on a player that was used
@@ -97,8 +98,6 @@ const moving = (page, i) => page.waitForFunction(n => {
   return a.currentTime > window[k] + 0.12;
 }, i, { timeout: 8000 }).then(() => true, () => false);
 const stopAll = page => page.evaluate(() => { window.avaSession.stopAll(); if (window.__loose) window.__loose.pause(); });
-const closeChat = page => page.evaluate(() => { const k = document.querySelector('#aa-hero').__aa || (document.querySelector('[data-aa]') || {}).__aa; if (k && k.isOpen()) k.close(); });
-const dock = () => { const all = document.querySelectorAll('*'); for (const n of all) if (n.__aa && n.__aa.isOpen) return n.__aa; return null; };
 
 try {
   const ctx = await newCtx(); const page = await open(ctx); await sleep(600);
@@ -166,11 +165,12 @@ try {
   check('a talk in a second tab keeps the floor: the first tab cannot play over it', v2.mode === 'mic' && !v2.cards.some(Boolean) && !v.cards.some(Boolean), { v, v2 });
   await tab2.evaluate(() => window.avaSession.set(window.__who, 'idle')); await tab2.close(); await sleep(200);
 
-  /* a tap on Let's Chat */
-  await tapCard(page, 0); await moving(page, 0);
-  await page.evaluate(() => document.querySelector('#aa-hero [data-aa-go]').click()); await sleep(700); v = await snap(page);
-  check("a tap on Let's Chat pauses the recording, opens the chat and asks for no microphone", v.open === true && !v.cards.some(Boolean) && v.gum === 0, v);
-  await page.evaluate(dockClose => { const all = document.querySelectorAll('*'); for (const n of all) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } }); await sleep(400);
+  /* a tap on Push to talk */
+  await tapCard(page, 0); await moving(page, 0); const micBefore = (await snap(page)).gum; apiHits = 0;
+  const inTap = await page.evaluate(() => { document.querySelector('#aa-hero [data-aa-go]').click(); return Array.from(document.querySelectorAll('.cp.card audio')).every(a => a.paused); });
+  await sleep(700); v = await snap(page);
+  check('a tap on Push to talk pauses the recording inside the tap, opens the voice sheet and asks for the mic once, with no call request yet', inTap && v.open && v.phase === 'conn' && !v.cards.some(Boolean) && micBefore === 0 && v.gum === 1 && apiHits === 0, { inTap, micBefore, v, apiHits });
+  await page.evaluate(() => { window.pushTalk.close(); window.__gum = 0; }); await sleep(400);
 
   /* the note and the question, with a stand-in topic in the hero player */
   const NOTE = 'Example visit note \u00b7 Morning visit asked for \u00b7 Office to review', ASK = 'Who checks the visit time?';
@@ -195,17 +195,19 @@ try {
 
   apiHits = 0;
   await page.evaluate(() => document.querySelector('.cp[data-slot]').nextElementSibling.querySelector('.xq-a').click()); await sleep(900);
-  const chat = () => page.evaluate(() => { let k = null; for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { k = n.__aa; break; } const inp = document.querySelector('.aa-chat .aa-ask input'); return { open: k.isOpen(), state: k.state(), value: inp.value, said: document.querySelectorAll('.aa-chat .aa-msg.is-me, .aa-chat [data-me]').length, gum: window.__gum, playing: window.avaSession.playing() }; });
-  let c = await chat();
-  check('a tap on the question opens the chat with the question in the box: nothing sent, no microphone', c.open && c.value === ASK && c.state === 'draft' && apiHits === 0 && c.gum === 0 && !c.playing, { c, apiHits });
-  await sleep(2500); c = await chat();
-  check('the question is still only a draft a few seconds later', c.value === ASK && c.state === 'draft' && apiHits === 0 && c.gum === 0, { c, apiHits });
-  await page.evaluate(() => { const inp = document.querySelector('.aa-chat .aa-ask input'); inp.value = 'my own words'; inp.dispatchEvent(new Event('input', { bubbles: true })); for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } });
-  await sleep(400);
-  await page.evaluate(() => document.querySelector('.cp[data-slot]').nextElementSibling.querySelector('.xq-a').click()); await sleep(700); c = await chat();
-  check('words the visitor already typed are kept', c.open && c.value === 'my own words' && apiHits === 0 && c.gum === 0, { c, apiHits });
-  await page.evaluate(() => { const inp = document.querySelector('.aa-chat .aa-ask input'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); for (const n of document.querySelectorAll('*')) if (n.__aa && n.__aa.isOpen) { n.__aa.close(); break; } });
-  await sleep(400);
+  const ask = () => page.evaluate(() => { const inp = document.querySelector('.fc-in'), log = document.querySelector('.fc-log'), r = inp.getBoundingClientRect();
+    return { value: inp.value, turns: log.querySelectorAll('.fc-turn').length, seen: r.bottom > 0 && r.top < innerHeight, sheet: window.pushTalk.isOpen(), old: !!document.querySelector('.aa-chat') && !document.querySelector('.aa-chat').hidden, gum: window.__gum, playing: window.avaSession.playing() }; });
+  /* the box may be far down the page: the slow scroll gets up to four seconds to bring it into view */
+  await page.waitForFunction(() => { const r = document.querySelector('.fc-in').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }, null, { timeout: 4000 }).catch(() => {});
+  let c = await ask();
+  check('a tap on the question puts it in the Ask AI box, in view: nothing sent, no microphone, no second box', c.value === ASK && c.turns === 0 && c.seen && !c.sheet && !c.old && apiHits === 0 && c.gum === 0 && !c.playing, { c, apiHits });
+  await sleep(2500); c = await ask();
+  check('the question is still only a draft a few seconds later', c.value === ASK && c.turns === 0 && apiHits === 0 && c.gum === 0, { c, apiHits });
+  const type = t => page.evaluate(x => { const inp = document.querySelector('.fc-in'); inp.value = x; inp.dispatchEvent(new Event('input', { bubbles: true })); }, t);
+  await type('my own words'); await sleep(400);
+  await page.evaluate(() => document.querySelector('.cp[data-slot]').nextElementSibling.querySelector('.xq-a').click()); await sleep(700); c = await ask();
+  check('words the visitor already typed are kept', c.value === 'my own words' && c.turns === 0 && apiHits === 0 && c.gum === 0, { c, apiHits });
+  await type(''); await sleep(400);
 
   /* a clip dragged to its end */
   const two = await load('check-topic-two', 1); await heroPlay(); await heroMoving();

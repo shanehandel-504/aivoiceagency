@@ -239,14 +239,15 @@
       api({ action: 'aerial', address: place }).then(function (j) {
         if (mine !== seq) return;
         var v = j && j.video;
-        if (isLive(j) && j.found && v && (v.landscape || v.portrait)) {
+        if (isLive(j) && j.found && v && (v.posterLandscape || v.posterPortrait)) {
           var tall = window.matchMedia && matchMedia('(max-width:767px)').matches;
-          av.hidden = false; av.innerHTML = '<p class="w-k">3D aerial flyover · ' + esc(j.place) + '</p>';
-          var vid = document.createElement('video');
-          vid.muted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.controls = true; vid.preload = 'metadata';
-          vid.poster = (tall ? v.posterPortrait : v.posterLandscape) || '';
-          vid.src = (tall ? v.portrait : v.landscape) || v.landscape || v.portrait;
-          vid.className = 'w-vid'; av.appendChild(vid); aerialCaption(vid, j.place);
+          /* Dec 27 2026 (Shane): no moving clip on a public page. The box shows one still aerial picture of the pickup, or stays hidden. */
+          var pic = (tall ? v.posterPortrait : v.posterLandscape) || v.posterLandscape || v.posterPortrait || '';
+          if (!/^https:\/\//.test(pic)) { av.hidden = true; av.innerHTML = ''; busy(av, false); return; }
+          av.hidden = false; av.innerHTML = '<p class="w-k">3D aerial view · ' + esc(j.place) + '</p>';
+          var img = document.createElement('img');
+          img.alt = '3D aerial view of ' + j.place; img.loading = 'lazy'; img.decoding = 'async'; img.src = pic;
+          img.className = 'w-vid'; av.appendChild(img); aerialCaption(img, j.place);
           chip(av, 'Google Maps');
         } else {
           av.hidden = true; av.innerHTML = ''; /* no flyover for this pickup: no empty box */

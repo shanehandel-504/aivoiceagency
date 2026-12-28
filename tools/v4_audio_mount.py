@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-"""v4_audio_mount.py · one sound list, one stamp, for the three homepages (Round 2, Dec 27 2026).
+"""v4_audio_mount.py · one sound list for the three sites (Round 2, Dec 27 2026).
 
-tools/v4-audio-slots.json is the one list of every sound a homepage may play:
+tools/v4-audio-slots.json is the one list of every recording on a public page. A recording's key is its brand plus its slot,
+and one master may fill more than one slot. On a homepage the list holds:
   guide   the page guide ("How this page works"), played by the slim row in the hero
   chips   the three hero buttons. Each is a slot. A slot with "src": null has no sound yet: the hero player stays put
           away and the card shows its words only. When a studio master lands, put its path, true length and exact
           words in the list and run this tool. Nothing else needs a hand edit.
-  cards   the short service explainer clips, shown as player cards with one "Read the words +" drawer under them
+  cards   the short service explainer clips, shown as player cards with one "Read the words +" drawer under them. Three at most
+          are out in the open.
+  more    recorded calls that already play on that site's inner pages, tucked in one closed "Hear more ways we help +" drawer,
+          each with one line about it and a link to the page that shows its words
+  price   the one talk time clip inside the price card's talk time drawer. With no sound yet, nothing is put there.
+On the inner pages ("inner") the list names every recording (recordings) and the pages it sits on (placements). Those pages keep
+their own players. This tool checks that each page plays exactly the recordings the list names, and when a recording gets a new
+master (new "src", the old path moved to "was"), --write swaps the path on every page it sits on.
 
   python3 tools/v4_audio_mount.py [--aic ../aichauffeur]            check only (exit 1 if a page is out of step)
   python3 tools/v4_audio_mount.py [--aic ../aichauffeur] --write    stamp the pages
@@ -15,11 +23,13 @@ What it stamps, each from the same list entry, so the title, the words, the leng
   1. the data-rec on each hero chip (its slot, sound, length, title)
   2. the hero player               between <!-- v4-hero:start --> and <!-- v4-hero:end -->
   3. the explainer cards + drawer  between <!-- v4-cards:start --> and <!-- v4-cards:end -->
+     and the closed drawer of more recorded calls, right after them
   4. AudioObject JSON-LD           between <!-- read-words-ld:start --> and <!-- read-words-ld:end -->
+     and the talk time clip        between <!-- v4-price:start --> and <!-- v4-price:end -->
   5. data-rw on the page guide hook
   6. the silent note and the one question (Dec 27 2026): a sound may carry "note" (one short line that starts with the word
      Example, shown as an example and never as a finished job) and "ask" (one question, shown as "You could ask" when the sound
-     has played to its end; a tap puts it in the Let's Chat box as words the visitor can change, and nothing is sent). Both are
+     has played to its end; a tap puts it in the Ask AI box as words the visitor can change, and nothing is sent). Both are
      optional and only a bound sound can carry them. They ride on the player (data-note, data-ask), in the chip's data-rec (n, q)
      and in the drawer under the words. The page guide's pair must match the sound list file (master.note, master.ask).
 It writes only inside those marks and on those tags. It never invents a place: a missing mark stops the run.
@@ -76,6 +86,7 @@ def sounds(b):
     if bound(b['guide']): out.append(b['guide'])
     out += [c for c in b['chips'] if bound(c)]
     out += [c for c in b['cards'] if bound(c)]
+    if bound(b.get('price') or {}): out.append(b['price'])
     return out
 
 
@@ -107,7 +118,12 @@ def stamp(h, b, tok, page, errs):
         body += '\n<details class="rw" data-rw-box><summary>Read the words +</summary>\n%s\n</details>' % '\n'.join(
             '<div class="rw-i" data-rw-for="%s"><h3>%s · %s</h3><p>%s</p>%s%s</div>' % (esc(x['slot']), esc(x['title']), mmss(x['len']), esc(x['words']),
                 '<p class="rw-n">%s</p>' % esc(note(x)) if note(x) else '', '<p class="rw-q">You could ask · %s</p>' % esc(ask(x)) if ask(x) else '') for x in all_)
+    if b.get('more'):
+        body += '\n<details class="rw rw-more"><summary>Hear more ways we help +</summary>\n<p class="rw-l">Scripted call examples</p>\n<div class="calls v4-calls">\n%s\n</div>\n</details>' % '\n'.join(
+            '<div class="rw-m">%s<p>%s <a href="%s">Read the words</a></p></div>' % (player(c, tok, card=True), esc(c['about']), esc(c['read'])) for c in b['more'])
     h = region(h, 'v4-cards', body + '\n', errs, page)
+    x = b.get('price') or {}
+    h = region(h, 'v4-price', player(x, tok, card=True) if bound(x) else '', errs, page)
     # 4 · schema: exactly the sounds above
     host = b['host']
     graph = [{'@type': 'AudioObject', '@id': '%s/#clip-%s' % (host, x['slot']), 'name': x['title'], 'contentUrl': host + x['src'] + '.mp3', 'encodingFormat': 'audio/mpeg',
@@ -121,6 +137,43 @@ def stamp(h, b, tok, page, errs):
     return h
 
 
+# the inner pages: what a page really plays, by path without the extension
+FILE = re.compile(r'/(?:audio|assets/audio)/[A-Za-z0-9_/.-]+?(?=\.(?:m4a|mp3))')
+def on_page(h):
+    out = []
+    for s in FILE.findall(re.sub(r'<!--.*?-->', '', h, flags=re.S)):
+        if s not in out: out.append(s)
+    return out
+
+
+def inner(key, root, v, write, errs, drift):
+    """Every inner page against the list. Returns (pages, placements)."""
+    import audio_owner_mount as owner
+    lib, places = v['recordings'], v['placements']
+    for sid, x in lib.items():
+        if not SLOT.match(sid): errs.append('%s: bad slot name %r' % (key, sid))
+        if not any(os.path.isfile(os.path.join(root, x['src'].lstrip('/') + e)) for e in ('.m4a', '.mp3')): errs.append('%s: sound not on disk: %s' % (key, x['src']))
+    real = [p for p in owner.pages(root) if p != 'index.html' and owner.plays(open(os.path.join(root, p), encoding='utf-8').read())]
+    for p in sorted(set(real) ^ set(places)): errs.append('%s: %s %s' % (key, p, 'plays a recording and is not in the list' if p in real else 'is in the list and plays nothing'))
+    n = 0
+    for p, ids in places.items():
+        f = os.path.join(root, p); n += len(ids)
+        if p not in real: continue
+        for i in ids:
+            if i not in lib: errs.append('%s: %s names a slot the list does not have: %s' % (key, p, i))
+        h = old = open(f, encoding='utf-8', newline='').read()
+        for i in ids:
+            x = lib.get(i) or {}
+            if x.get('was'):
+                for e in ('.m4a', '.mp3'): h = h.replace(x['was'] + e, x['src'] + e)
+        want, got = sorted({lib[i]['src'] for i in ids if i in lib}), sorted(on_page(h))
+        if want != got: errs.append('%s: %s plays %s, the list says %s' % (key, p, ', '.join(got), ', '.join(want)))
+        if h != old:
+            drift.append(key + ':' + p)
+            if write and not errs: open(f, 'w', encoding='utf-8', newline='').write(h)
+    return len(places), n
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--aic', default=os.path.join(REPO, '..', 'aichauffeur')); ap.add_argument('--write', action='store_true')
     ap.add_argument('--list', default=os.path.join(HERE, 'v4-audio-slots.json'))
@@ -131,12 +184,14 @@ def main():
         root = roots[key]
         if not os.path.isdir(root): errs.append('%s: site folder not found (%s)' % (key, root)); continue
         seen = set()
-        for x in [b['guide']] + b['chips'] + b['cards']:
+        if len([c for c in b['cards'] if bound(c)]) > 3: errs.append('%s: more than three clips out in the open' % key)
+        for x in [b['guide']] + b['chips'] + b['cards'] + b.get('more', []) + ([b['price']] if b.get('price') else []):
             if not SLOT.match(x.get('slot', '')) or x['slot'] in seen: errs.append('%s: bad or repeated slot %r' % (key, x.get('slot')))
             seen.add(x.get('slot'))
             errs.extend(line_errs(key, x))
             if not bound(x): continue
-            if not SRC.match(x['src']) or not float(x.get('len') or 0) > 0 or not str(x.get('words') or '').strip() or not str(x.get('title') or '').strip():
+            words = x.get('words') or (x.get('about') and x.get('read'))      # a call in the drawer links to the page that shows its words
+            if not SRC.match(x['src']) or not float(x.get('len') or 0) > 0 or not str(words or '').strip() or not str(x.get('title') or '').strip():
                 errs.append('%s: slot %s needs a sound path, a true length, a title and its exact words together' % (key, x['slot'])); continue
             for ext in ('.m4a', '.mp3'):
                 if not os.path.isfile(os.path.join(root, x['src'].lstrip('/') + ext)): errs.append('%s: sound not on disk: %s%s' % (key, x['src'], ext))
@@ -155,8 +210,13 @@ def main():
             if new != old:
                 drift.append(key + ':' + page)
                 if a.write and not errs: open(p, 'w', encoding='utf-8', newline='').write(new)
+        for c in b.get('more', []):
+            r = c['read'].strip('/'); f = next((os.path.join(root, q) for q in (r + '/index.html', r + '.html') if os.path.isfile(os.path.join(root, q))), '')
+            if not f or c['src'] not in on_page(open(f, encoding='utf-8').read()): errs.append('%s: slot %s says its words are at %s and that page does not play it' % (key, c['slot'], c['read']))
+        if L.get('inner', {}).get(key): print('%-6s inner pages: %d pages, %d placements, %d recordings' % ((key,) + inner(key, root, L['inner'][key], a.write, errs, drift) + (len(L['inner'][key]['recordings']),)))
         n = sounds(b)
-        print('%-6s %d sounds bound (%s) · %d of %d hero slots waiting for a master' % (key, len(n), ', '.join(x['slot'] for x in n), sum(1 for c in b['chips'] if not bound(c)), len(b['chips'])))
+        print('%-6s %d sounds bound (%s) · %d of %d hero slots waiting for a master · %d more in the drawer · talk time clip %s' % (key, len(n), ', '.join(x['slot'] for x in n), sum(1 for c in b['chips'] if not bound(c)), len(b['chips']),
+              len(b.get('more', [])), 'bound' if bound(b.get('price') or {}) else 'waiting for a master'))
     for e in errs: print('STOP ' + e)
     if errs: sys.exit(2)
     if drift and not a.write: print('OUT OF STEP: ' + ', '.join(drift) + ' (run with --write)'); sys.exit(1)

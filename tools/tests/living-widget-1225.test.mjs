@@ -120,6 +120,6 @@ test('a cold page asks for no microphone and no talk token: both sit behind a ta
 });
 test('a browser talk may run twelve minutes', () => {
   assert.match(read('assets/js/tap-talk-2027.js'), /CAP_MS = 12 \* 60 \* 1000/);
-  assert.match(read('assets/ask-band/future-console.js'), /CALL_MS = 720000/);
+  assert.ok(!/getUserMedia\(|create-web-call|CALL_MS/.test(read('assets/ask-band/future-console.js')), 'the Ask AI box is typed only: Push to talk owns every browser talk');
   assert.match(read('preview-living-box/living.js'), /CALL_MS = 720000/);
 });

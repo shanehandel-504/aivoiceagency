@@ -1,6 +1,6 @@
 {
  "v": "2026-12-23-future",
- "n": 320,
+ "n": 332,
  "note": "Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.",
  "fallback": {
   "ava": "Our team can walk through how that works for your exact business on a 20-Minute Discovery Call — or tap one of the questions below to explore phones, website chat, texts, emails, and social replies.",
@@ -8,6 +8,24 @@
   "aic": "Our team can walk through how that works for your exact fleet on a 20-Minute Discovery Call — or tap one of the questions below."
  },
  "intents": [
+  {
+   "cat": "change_number",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "fut-a-number",
+    "ai100x": "fut-x-number",
+    "aic": "fut-c-number"
+   },
+   "t": "ask-ai-16-2026-12-27",
+   "rx": [
+    "\\b(have to|need to|must|got to|gotta|required to|forced to|make me|will i|would i|do i|should i|am i going to)\\b[^.?!]{0,40}\\b(chang\\w*|switch\\w*|swap\\w*|replac\\w*|give up|los\\w*|get|getting|buy\\w*)\\b[^.?!]{0,25}\\b(phone |business |office |main )?(numbers?|phone line|business line)\\b",
+    "\\b(new|different|another)\\s+(phone\\s+|business\\s+)?number\\b[^.?!]{0,30}\\b(required|needed|necessary)\\b"
+   ]
+  },
   {
    "cat": "consent_negation",
    "b": [
@@ -3743,7 +3761,172 @@
    "q": "I need to change a reservation",
    "a": "Is it your own ride? Call the limo company you booked with, and its team makes the change. Do you run the limo company? AI Chauffeur writes down the change and gives it to your team, or makes a Live Transfer.",
    "src": "living-2026-12-24"
+  },
+  {
+   "b": "ava",
+   "q": "Do I have to change my phone number?",
+   "a": "No — you keep your existing phone number. It stays yours and stays with your phone company. You forward calls to AVA with one setting. Forward every call, only the busy times, or only nights and weekends. You can switch the forward off any time.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "change switch new number port keep line carrier",
+   "id": "fut-a-number",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "setup"
+   ]
+  },
+  {
+   "b": "ava",
+   "q": "How does it work?",
+   "a": "It is an AI phone agent. It handles the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team. It is built around how your business runs.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "how work works explain start",
+   "id": "fut-a-how",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "calls",
+    "setup"
+   ]
+  },
+  {
+   "b": "ava",
+   "q": "What does my team hear before a Live Transfer?",
+   "a": "On Level 2 · Live Transfer With a 10-Second Heads-Up, AVA tells your team who is calling and why before it connects them. If nobody answers, it comes back to the caller. On Level 3 · Smart AI Live Transfer, it reads the whole call and gives your team a heads-up made for that caller. Level 1 · Instant Live Transfer sends the caller straight through.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "live transfer heads-up details hear told brief know before connect",
+   "id": "fut-a-heads-up",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "team",
+    "calls"
+   ]
+  },
+  {
+   "b": "ava",
+   "q": "Can I update daily specials or sold-out items myself?",
+   "a": "Yes. Tell us what changes day to day, like specials, sold-out items or today's hours. We map how your team updates it, such as a shared Google Doc or Notion sheet you already use, on your Discovery Call. AVA follows your exact playbook.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "update change daily today specials sold out hours menu google doc notion sheet myself edit",
+   "id": "fut-a-daily",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "setup",
+    "software"
+   ]
+  },
+  {
+   "b": "ai100x",
+   "q": "Do I have to change my phone number?",
+   "a": "No — you keep your existing phone number. It stays yours and stays with your phone company. You forward calls to AI100X with one setting. Forward every call, only the busy times, or only nights and weekends. You can switch the forward off any time.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "change switch new number port keep line carrier",
+   "id": "fut-x-number",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "setup"
+   ]
+  },
+  {
+   "b": "ai100x",
+   "q": "How does it work?",
+   "a": "They are AI phone agents. They handle the phone work a front-desk person, customer support rep, sales rep, or reservation agent handles — answering questions, checking your calendar or rate sheet, booking appointments, or running a Live Transfer to your team, at every location.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "how work works explain start",
+   "id": "fut-x-how",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "calls",
+    "setup"
+   ]
+  },
+  {
+   "b": "ai100x",
+   "q": "What does my manager hear before a Live Transfer?",
+   "a": "On Level 2 · Live Transfer With a 10-Second Heads-Up, AI100X tells your manager who is calling and why before it connects them. If nobody answers, it comes back to the caller. On Level 3 · Smart AI Live Transfer, it reads the whole call and gives your team a heads-up made for that caller. Level 1 · Instant Live Transfer sends the caller straight through.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "live transfer heads-up details hear told brief know before connect",
+   "id": "fut-x-heads-up",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "team",
+    "calls"
+   ]
+  },
+  {
+   "b": "ai100x",
+   "q": "Can each location update its own specials or hours?",
+   "a": "Yes. Tell us what changes day to day at each location, like specials, sold-out items or hours. We map how your managers update it, such as a shared Google Doc or Notion sheet you already use, on your Discovery Call. Teach it once, and every agent knows it.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "update change daily today specials sold out hours location branch google doc notion sheet edit",
+   "id": "fut-x-daily",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "setup",
+    "locations"
+   ]
+  },
+  {
+   "b": "aic",
+   "q": "Do I have to change my phone number?",
+   "a": "No — you keep your existing phone number. It stays yours and stays with your phone company. You forward calls to AI Chauffeur with one setting. Forward every call, only the busy times, or only nights and weekends. You can switch the forward off any time.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "change switch new number port keep line carrier",
+   "id": "fut-c-number",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "setup"
+   ]
+  },
+  {
+   "b": "aic",
+   "q": "How does it work?",
+   "a": "It is an AI phone agent. It handles the phone work a reservation agent, customer support rep, or sales rep handles — answering questions, checking your rate sheet, booking reservations, or running a Live Transfer to your team. It is built around how your fleet runs.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "how work works explain start",
+   "id": "fut-c-how",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "calls",
+    "setup"
+   ]
+  },
+  {
+   "b": "aic",
+   "q": "What does my dispatcher hear before a Live Transfer?",
+   "a": "On Level 2 · Live Transfer With a 10-Second Heads-Up, AI Chauffeur tells your dispatcher who is calling and why before it connects them. If nobody answers, it comes back to the caller. On Level 3 · Smart AI Live Transfer, it reads the whole call and gives your team a heads-up made for that caller. Level 1 · Instant Live Transfer sends the caller straight through.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "live transfer heads-up details hear told brief know before connect",
+   "id": "fut-c-heads-up",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "team",
+    "calls"
+   ]
+  },
+  {
+   "b": "aic",
+   "q": "Can I update today's rates or sold-out vehicles myself?",
+   "a": "Yes. Tell us what changes day to day, like rates, sold-out vehicles or blackout dates. We map how your team updates it, such as a shared Google Doc or Notion sheet you already use, on your Discovery Call. AI Chauffeur quotes from the rate sheet you approve.",
+   "src": "ask-ai-16-2026-12-27",
+   "k": "update change daily today rates sold out vehicles blackout availability google doc notion sheet myself edit",
+   "id": "fut-c-daily",
+   "core": true,
+   "set": 3,
+   "tags": [
+    "setup",
+    "software"
+   ]
   }
  ],
- "hash": "b07aabd2b5af"
+ "hash": "1186dcca003e"
 }

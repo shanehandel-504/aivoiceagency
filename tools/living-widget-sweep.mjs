@@ -180,7 +180,7 @@ async function widgetPage(ctx, base, url, site, screen, label) {
   if (!d1.cards) { await page.close(); return; }
   await page.locator('.lw-plan').scrollIntoViewIfNeeded(); await page.waitForTimeout(250); await shot(page, `${site.brand}-${label}-5-plan-card`, screen);
 
-  // Keep Your Phone Plan: the dark sheet, two separate empty boxes, the three policy links, the contact card
+  // Keep Your Phone Plan: the dark sheet, no form, Push to talk, the booking page, the contact card
   await page.locator('.lw-plan button', { hasText: 'Keep Your Phone Plan' }).click();
   await page.waitForSelector('dialog.lw-sheet[open]', { timeout: 4000 }).catch(() => {});
   const s1 = await sheetFacts(page, 'dialog.lw-sheet[open]');
@@ -205,7 +205,7 @@ async function widgetPage(ctx, base, url, site, screen, label) {
   check(tag, 'nudge: nothing before forty-five seconds', !early && !mid);
   check(tag, 'nudge: the bubble shows after forty-five quiet seconds', !!nd && nd.text === 'Psst\u2026 want to map your phones? I can talk live right now.', nd ? nd.text : 'no bubble');
   if (nd) {
-    check(tag, 'nudge: Talk Live (Uses your mic), Hear me and a close button', nd.btns.some(t => /Talk Live\s*Uses your mic/.test(t)) && nd.btns.includes('Hear me'), nd.btns.join(' | '));
+    check(tag, 'nudge: Push to talk, Hear me and a close button', nd.btns.some(t => /Push to talk/.test(t)) && nd.btns.includes('Hear me'), nd.btns.join(' | '));
     check(tag, 'nudge: the close button is at least forty-four by forty-four', nd.x[0] >= 44 && nd.x[1] >= 44, nd.x.join('x'));
     check(tag, 'nudge: it fits the screen, plays nothing and opens no microphone on its own', nd.inView && nd.gum === 0 && nd.playing === 0 && n.st.calls === 0, JSON.stringify(nd));
     check(tag, 'nudge: once per tab session', nd.stored === '1');
@@ -224,16 +224,14 @@ async function sheetFacts(page, sel) {
   }, sel);
 }
 function sheetChecks(tag, s, site) {
-  check(tag, 'consent: the sheet opened', !!s); if (!s) return;
-  check(tag, 'consent: two separate boxes, both empty', s.boxes === 2 && s.checked === 0, `${s.boxes} box(es), ${s.checked} checked`);
-  check(tag, 'consent: the text box carries the full disclosure for this brand', s.labels.some(l => l.includes(`Yes, text me my phone plan and setup follow-ups from ${site.who} at this number. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.`)), s.labels[0]);
-  check(tag, 'consent: the email box carries its own line for this brand', s.labels.some(l => l.includes(`Yes, email me my phone plan and setup ideas from ${site.who}. Unsubscribe anytime.`)), s.labels[1]);
-  check(tag, 'consent: terms, privacy and text policy links stay on our own site', ['/terms', '/privacy', '/sms-policy'].every(h => s.links.includes(h)), s.links.join(' '));
-  check(tag, 'consent: Download Plan needs no sign-up', s.btns.includes('Download Plan'));
-  check(tag, 'consent: Save Contact is there', s.btns.some(t => /^Save .+ Contact$/.test(t)) && /\.vcf$/.test(s.vcf), s.vcf);
-  check(tag, 'consent: the sheet is the dark one', /rgb\(9, 10, 13\)/.test(s.bg), s.bg);
-  check(tag, 'consent: no sideways scroll', s.sw <= s.iw + slack, `${s.sw}/${s.iw}`);
-  check(tag, 'consent: never says delivered or sent before a real receipt', !/\bdelivered\b|\bsent\b/i.test(s.text));
+  check(tag, 'plan sheet: the sheet opened', !!s); if (!s) return;
+  check(tag, 'plan sheet: no contact form at all (Shane, Dec 27 2026)', s.boxes === 0 && s.fields.length === 0, `${s.boxes} box(es), ${s.fields.length} field(s)`);
+  check(tag, 'plan sheet: Push to talk and the booking page are the next steps', s.btns.some(t => /^Push to talk/.test(t)) && s.links.some(h => /^\/book/.test(h || '')), s.btns.join(' | '));
+  check(tag, 'plan sheet: Download Plan needs no sign-up', s.btns.includes('Download Plan'));
+  check(tag, 'plan sheet: Save Contact is there', s.btns.some(t => /^Save .+ Contact$/.test(t)) && /\.vcf$/.test(s.vcf), s.vcf);
+  check(tag, 'plan sheet: the sheet is the dark one', /rgb\(9, 10, 13\)/.test(s.bg), s.bg);
+  check(tag, 'plan sheet: no sideways scroll', s.sw <= s.iw + slack, `${s.sw}/${s.iw}`);
+  check(tag, 'plan sheet: never says delivered or sent before a real receipt', !/\bdelivered\b|\bsent\b/i.test(s.text));
 }
 function vcfChecks(tag, vcf, site) {
   const n = (vcf.match(/^N:(.*)$/m) || [, ''])[1].trim(), tel = (vcf.match(/^TEL/gm) || []).length;
