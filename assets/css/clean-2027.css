@@ -109,6 +109,32 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .cp-bar i{position:relative;display:block;height:6px;width:0;border-radius:99px;background:var(--mark)}
 .cp.card{border:2px solid var(--edge);border-radius:16px;background:var(--card);padding:14px}
 .cp audio{display:none}
+.cp[hidden]{display:none}.cb.slim{padding:40px 0 44px}
+/* Dec 27 2026 (Round 2): the short explainer clips and the one "Read the words +" drawer under them */
+.v4-q{margin-top:18px;font-weight:700}
+.v4-calls{margin-top:12px}
+.rw{margin-top:12px}
+.rw>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:2px solid var(--edge);border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;-webkit-tap-highlight-color:transparent}
+.rw>summary::-webkit-details-marker{display:none}
+.rw>summary:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.rw[open]>summary{background:var(--ink);color:var(--card)}
+.rw-i{margin-top:12px;padding:12px 14px;border:2px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink)}
+.rw-i h3{font-size:15px;line-height:1.3;margin:0}
+.rw-i p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.rw.has-on .rw-i:not(.is-on){display:none}
+.rw-i .rw-n{font-weight:700}
+/* the closed drawer of more recorded calls (Dec 27 2026): one line and a link to the written words under each player */
+.rw-more .rw-l{margin:14px 0 -2px;font-size:15px;line-height:1.4;font-weight:600}
+.rw-m>p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.rw-m>p a{display:flex;width:max-content;align-items:center;min-height:44px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* the silent note and the one question under a clip (Dec 27 2026): the room is kept, so nothing moves when they show */
+.xq{min-height:48px;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.9375rem;line-height:1.4}
+.xq[hidden],.xq [hidden]{display:none}
+.xq-n{margin:0;padding:0;max-width:none}
+.xq-a{min-height:48px;margin:0;padding:8px 18px;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xq-a .xq-l{font-weight:400}
+.xq-a:focus-visible{outline:3px solid var(--focus,#1D4ED8);outline-offset:2px}
+.calls>.xq{grid-column:1/-1}
 .calls{display:grid;gap:12px}
 
 /* ---------- chips ---------- */
@@ -200,6 +226,30 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .cf .fam{color:#B8C0CE;margin-top:12px;font-size:13px;line-height:1.5}
 .pc .cf{padding-bottom:120px}
 @media (min-width:760px){.cf{padding-bottom:48px}}
+/* Dec 27 2026 (Round 2): the four-row footer. Row 1 the brand and three doors · Row 2 every page, closed until tapped (plain
+   links, in the page from the first byte) · Row 3 the policies and Pause motion · Row 4 the fine print.
+   The small chat pill steps away near the footer, so the old room under it is gone: only the phone's own safe area is kept. */
+.cf.cf4,.pc .cf.cf4{padding:18px 0 calc(16px + env(safe-area-inset-bottom));font-size:14px}
+.cf4 .cf-r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.cf4 .cf-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.cf4 .cf-go a{min-height:48px;display:inline-flex;align-items:center;font-weight:700;text-underline-offset:3px}
+.cf4 .cf-go .cf-call,.cf4 .cf-go .cf-book{padding:0 14px;border:2px solid currentColor;border-radius:999px;text-decoration:none}
+.cf4 details summary{margin-top:0}
+.cf4 .cf-all{margin-top:6px}
+.cf4 .cf-cols{display:grid;gap:0 24px;padding:0 0 8px}
+.cf4 .cf-cols h4{margin:10px 0 0;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#B8C0CE}
+.cf4 .dirl{list-style:none;margin:0;padding:0}
+.cf4 .dirl a{display:flex;align-items:center;min-height:48px;text-underline-offset:3px}
+.cf4 .cf-legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+.cf4 .cf-legal a{min-height:46px;display:inline-flex;align-items:center;text-underline-offset:3px}
+.cf4 .cf-pm{display:inline-flex;align-items:center;min-height:46px}
+.cf4 .cf-pm .lw-sw{min-height:46px;gap:8px;font-size:14px}
+.cf4 details.cf-all>summary{min-height:46px}
+.cf4 .legal,.cf4 .fam{margin:4px 0 0;font-size:13px;line-height:1.4}
+/* phones: the brand sits beside Call, Book and Pricing share the next line, and the policy row stays on one line down to 360 wide */
+@media (max-width:759px){.cf4 .cf-go{display:contents}.cf4 .cf-r1{gap:6px 12px}.cf4 .cf-r1 .ft-b{margin:0 auto 0 0}.cf4 .cf-go .cf-call{order:1}.cf4 .cf-go .cf-book{order:2}.cf4 .cf-go a:not(.cf-call):not(.cf-book){order:3}
+  .cf4 .cf-legal{gap:0 12px;font-size:13px}.cf4 .cf-pm .lw-sw{font-size:13px;gap:6px}}
+@media (min-width:760px){.cf.cf4,.pc .cf.cf4{padding:24px 0 28px}.cf4 .cf-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ---------- callback: one button that turns into the form, then into real status ---------- */
 .cbx{display:grid;gap:10px}

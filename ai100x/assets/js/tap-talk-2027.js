@@ -1,4 +1,4 @@
-/* tap-talk-2027.js · the three hero buttons: Call plus the number · Push to Talk Right Here · Book Your Discovery Call.
+/* tap-talk-2027.js · the three hero buttons: Call plus the number · Push to talk · Book Your Discovery Call.
    Three identical copies: assets/js/, ai100x/assets/js/ and the aichauffeur repo assets/js/. Change all three together.
    Load it BEFORE clean-2027.js and desktop-call.js. Dec 23 2026: the tested preview version, now live.
    1. The microphone comes first. The page waits for Allow, then asks for a call. No mic, no call request, nothing spent.
@@ -11,12 +11,17 @@
    The codes come from tools/tap-talk-qr.py. Run it with --check after a number changes.
    Dec 25 2026 (v11.1): every Talk button asks audio-session-2027.js for the floor inside the tap. That pauses any recording on the
    spot, and a second Talk button on the page starts nothing while a talk is on. The words follow the real steps:
-   "Allow your mic", then "Connecting…", then "Live · Listening". A tel: link never touches the microphone. */
+   "Allow your mic", then "Connecting…", then "Live · Listening". A tel: link never touches the microphone.
+   Dec 27 2026 (Push to talk on every page): the call request also carries the page the button was pushed on (entry_page), a
+   per-tab token (sid) and test_mode for an automated browser or a preview build. window.__pwc.fail says why a talk did not
+   start ('mic', 'limit' or 'line'), so push-talk-2027.js can show its calm card. An ended or canceled talk stops every
+   microphone track it can reach. A preview build of aivoiceagency.ai asks its own address for the call. */
 (function () {
   'use strict';
   if (window.callKit) return; window.__tt27 = 1;
   var d = document, host = location.hostname, ua = navigator.userAgent || '';
-  var ORIGIN = /(^|\.)aivoiceagency\.ai$/.test(host) || host === 'localhost' || host === '127.0.0.1' ? '' : 'https://aivoiceagency.ai';
+  var REAL = /(^|\.)(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)$/.test(host);
+  var ORIGIN = /(^|\.)aivoiceagency\.ai$/.test(host) || host === 'localhost' || host === '127.0.0.1' || /^aivoiceagency-[a-z0-9-]+\.vercel\.app$/.test(host) ? '' : 'https://aivoiceagency.ai';
   var API = ORIGIN + '/api/create-web-call', SDK = ORIGIN + '/assets/js/vendor/voice-web-3.0.2.js';
   var CAP_MS = 12 * 60 * 1000, HEAR_MS = 5000, DOUBLE_MS = 600, REST_MS = 900;
   var MIC = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
@@ -29,7 +34,7 @@
     '+14142408930': 'M4 4.5h7m1 0h1m3 0h2m1 0h1m2 0h7m-25 1h1m5 0h1m2 0h1m3 0h3m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m3 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m1 0h3m2 0h1m2 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h1m1 0h2m1 0h2m-15 1h7m1 0h4m2 0h2m2 0h2m3 0h1m-25 1h1m3 0h2m7 0h2m2 0h1m4 0h1m-21 1h1m1 0h4m1 0h1m2 0h5m1 0h1m2 0h1m1 0h2m-24 1h1m2 0h1m2 0h1m5 0h1m5 0h1m1 0h1m1 0h2m-25 1h1m1 0h7m1 0h1m1 0h1m1 0h3m1 0h3m1 0h3m-25 1h1m2 0h1m1 0h1m2 0h2m1 0h2m4 0h1m3 0h2m-23 1h1m1 0h2m1 0h5m5 0h5m1 0h4m-25 1h1m3 0h1m2 0h1m2 0h6m2 0h1m2 0h1m2 0h1m-25 1h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h9m-17 1h3m1 0h3m1 0h1m3 0h4m-24 1h7m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h3m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h2m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h6m1 0h6m1 0h1m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h1m3 0h4m2 0h4m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h3m6 0h1m-25 1h1m5 0h1m1 0h3m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1m-25 1h7m2 0h1m1 0h1m3 0h1m2 0h2m2 0h3',
     '+14147750019': 'M4 4.5h7m1 0h1m4 0h1m1 0h1m2 0h7m-25 1h1m5 0h1m2 0h7m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h3m2 0h2m-15 1h7m2 0h1m5 0h1m2 0h2m3 0h1m-25 1h4m6 0h5m2 0h1m4 0h1m-23 1h1m3 0h1m1 0h2m1 0h1m3 0h6m2 0h1m1 0h2m-25 1h1m2 0h3m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m-24 1h2m3 0h1m1 0h3m1 0h1m1 0h3m1 0h3m1 0h3m-25 1h1m1 0h3m3 0h1m1 0h1m6 0h1m3 0h2m-23 1h1m1 0h1m1 0h1m1 0h2m6 0h2m1 0h3m1 0h4m-25 1h1m2 0h1m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m-25 1h1m1 0h1m3 0h1m1 0h6m1 0h10m-17 1h1m5 0h1m1 0h1m3 0h4m-24 1h7m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m-25 1h1m5 0h1m1 0h5m1 0h3m3 0h2m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h8m1 0h1m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h5m2 0h4m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h1m6 0h1m-25 1h1m5 0h1m1 0h2m1 0h2m3 0h3m2 0h1m2 0h1m-25 1h7m2 0h2m2 0h1m1 0h1m1 0h3m2 0h3'
   };
-  var T = window.__pwc = { state: 'idle', events: [], errors: [], posts: 0, last: null, out: { routed: false, peak: 0, playing: false } };
+  var T = window.__pwc = { state: 'idle', events: [], errors: [], posts: 0, last: null, fail: '', out: { routed: false, peak: 0, playing: false } };
   var sdk = null, client = null, act = null, run = 0, cut = 0, hearT = 0, routeT = 0, pressAt = 0, endAt = 0;
   var probe = null, net = null, AC = null, OUT = null, peakT = 0;
   var S = window.avaSession || null, ME = { who: 'tap-talk' };   /* the page's one sound and microphone owner, when it is loaded */
@@ -55,6 +60,24 @@
       if (e) o.engine = String(e).slice(0, 40);
       if (l) o.landing = String(l).slice(0, 100);
     } catch (x) {}
+    return o;
+  }
+  /* Push to talk: the page, a per-tab token and the test word. The server checks each one again before it passes it on. */
+  function tabId() {
+    var k = 'pt-sid', v = '', i, a;
+    try { v = sessionStorage.getItem(k) || ''; } catch (e) {}
+    if (/^[a-z0-9]{24}$/.test(v)) return v;
+    v = ''; a = new Uint8Array(24);
+    try { window.crypto.getRandomValues(a); } catch (e) { for (i = 0; i < 24; i++) a[i] = Math.floor(Math.random() * 256); }
+    for (i = 0; i < 24; i++) v += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(a[i] % 36);
+    try { sessionStorage.setItem(k, v); } catch (e) {}
+    return v;
+  }
+  function withPage(o) {
+    var p = String(location.pathname || '/').slice(0, 100);
+    if (/^\/[A-Za-z0-9/_.-]{0,99}$/.test(p)) o.entry_page = p;
+    o.sid = tabId();
+    if (navigator.webdriver === true || !REAL) o.test_mode = true;   /* a check or a preview build never books or saves a lead */
     return o;
   }
   function within(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
@@ -189,6 +212,13 @@
     T.out.routed = T.out.playing = false;
   }
   function letGoMic() { if (probe) { try { probe.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} probe = null; log('mic released'); } }
+  /* the call's own microphone track: stopped by hand as the call closes, so the browser's mic light goes out at once */
+  function stopCallMic(c) {
+    try {
+      var lp = c.transport.room.localParticipant, pubs = lp.audioTrackPublications || lp.audioTracks;
+      pubs.forEach(function (p) { var t = p && p.track && p.track.mediaStreamTrack; if (t && t.readyState === 'live') t.stop(); });
+    } catch (e) {}
+  }
 
   /* ---------- the call ---------- */
   function reset(k, msg) {
@@ -196,7 +226,7 @@
     letGoMic();
     if (net) { try { net.abort(); } catch (e) {} net = null; }
     var c = client; client = null;
-    if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
+    if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} stopCallMic(c); }
     stopAudio(); act = null; T.state = 'idle'; T.muted = false; T.talking = false; endAt = Date.now(); floor('idle');
     if (k) { k.idle(); k.say(msg || ''); }
   }
@@ -224,13 +254,13 @@
   }
   async function start(k) {
     var mine = ++run;
-    act = k; T.state = 'connecting'; T.out.peak = 0; pressAt = Date.now(); log('press');
+    act = k; T.state = 'connecting'; T.fail = ''; T.out.peak = 0; pressAt = Date.now(); log('press');
     k.connecting('Allow your mic');
     var lib = loadSdk(); quiet(lib);                       /* a file from our own site: no call, no cost */
     /* 1. the microphone, and nothing else, until the visitor taps Allow */
     var got;
     try { got = await navigator.mediaDevices.getUserMedia(MIC); }
-    catch (e) { err(e); if (mine === run) { reset(k); k.banner(MIC_OFF); log('mic off'); } return; }
+    catch (e) { err(e); if (mine === run) { reset(k); T.fail = 'mic'; k.banner(MIC_OFF); log('mic off'); } return; }
     if (mine !== run) { got.getTracks().forEach(function (t) { t.stop(); }); log('mic released'); return; }
     probe = got; log('mic on');
     /* 2. only now ask for a call */
@@ -238,8 +268,8 @@
       floor('connecting'); k.connecting('Connecting\u2026');
       net = typeof AbortController === 'function' ? new AbortController() : null;
       T.posts++; log('post');
-      var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(withSource({ slug: k.slug, brand: k.brand })), signal: net ? net.signal : undefined }), 15000);
+      var r = await within(fetch(API, { method: 'POST', cache: 'no-store', credentials: ORIGIN ? 'omit' : 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(withPage(withSource({ slug: k.slug, brand: k.brand }))), signal: net ? net.signal : undefined }), 15000);
       var j = await r.json().catch(function () { return {}; });
       if (mine !== run) return;
       net = null; T.last = { status: r.status, ok: !!j.ok };
@@ -254,7 +284,7 @@
       c.on('call_ended', function () { if (mine === run) reset(k, 'Call ended. Tap to talk again.'); });
       c.on('agent_start_talking', function () { if (mine === run) { route(); T.talking = true; k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
       c.on('agent_stop_talking', function () { if (mine !== run) return; T.talking = false; k.pill.classList.remove('is-talk'); if (S) S.voice(ME, false); });
-      c.on('error', function (e) { err(e); if (mine === run) { reset(k); k.banner(NO_LINE); } });
+      c.on('error', function (e) { err(e); if (mine === run) { reset(k); T.fail = 'line'; k.banner(NO_LINE); } });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine !== run) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} return; }
       try { if (c.startAudioPlayback) quiet(c.startAudioPlayback()); } catch (e) {}
@@ -262,7 +292,7 @@
       live(k);
     } catch (e) {
       err(e);
-      if (mine === run) { reset(k); k.banner(String(e && e.message) === 'limit' ? BUSY : NO_LINE); }
+      if (mine === run) { var lim = String(e && e.message) === 'limit'; reset(k); T.fail = lim ? 'limit' : 'line'; k.banner(lim ? BUSY : NO_LINE); }
     }
   }
 
@@ -325,7 +355,7 @@
       clearBan(); ban = el('div', 'tt-ban', null, { role: 'alert' }); kids.forEach(function (n) { ban.appendChild(n); });
       row.parentNode.insertBefore(ban, row.nextSibling); return ban;
     }
-    function words(a, b) { T1.textContent = a; if (T2) T2.textContent = b; }
+    function words(a, b) { T1.textContent = a; if (T2) { T2.textContent = b; T2.hidden = !b; } }   /* at rest the button says "Push to talk" alone; its second line shows only while a talk connects */
     var k = {
       slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill, box: box, sw: sw,
       say: function (m) { if (sayAt) sayAt.textContent = m; },
@@ -346,7 +376,7 @@
       var now = Date.now();
       if (T.state === 'idle') {
         if (now - endAt < REST_MS) return;                 /* the second half of a double tap on End Call or cancel */
-        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { k.banner(MIC_OFF); return; }
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { T.fail = 'mic'; k.banner(MIC_OFF); return; }
         if (S && !S.claim(ME)) { k.say('You are already on a call on this page.'); return; }   /* the Ask box mic holds the floor */
         unlock(); halfRing(); start(k); return;
       }
@@ -368,7 +398,7 @@
     var x = el('div', 'tt ' + (o.cls || ''), null, { 'data-tt': '' });
     if (o.tone) x.setAttribute('data-tone', o.tone);
     x.innerHTML = '<a class="tt-b tt-go" data-tt-call>' + IC.phone + '<span class="tt-w"><b>Call <span data-tt-num></span></b><small data-tt-sub>Dials from your phone.</small></span></a>' +
-      '<button type="button" class="tt-b tt-ink" data-tt-talk data-slug="guest">' + IC.mic + '<span class="tt-w"><b data-pwc-text>Push to Talk Right Here</b><small data-pwc-sub>Push once, then talk. Uses your mic.</small></span></button>' +
+      '<button type="button" class="tt-b tt-ink" data-tt-talk data-slug="guest">' + IC.mic + '<span class="tt-w"><b data-pwc-text>Push to talk</b><small data-pwc-sub hidden></small></span></button>' +
       '<a class="tt-b tt-book">Book Your Discovery Call</a><p class="tt-say" data-pwc-status aria-live="polite"></p>';
     x.querySelector('[data-tt-call]').setAttribute('href', o.tel);
     x.querySelector('[data-tt-talk]').setAttribute('data-brand', o.brand);

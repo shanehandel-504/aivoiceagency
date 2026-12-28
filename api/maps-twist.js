@@ -7,6 +7,11 @@
 //        -> nearest demo hub, backup hub, drive miles and minutes, and the caller's time zone
 //   POST { action: 'solar', preset: 'wi-ranch' | ... }  or  { address }
 //        -> roof area, roofing squares, main pitch, sunshine hours and panel fit for one building
+//        Every roof answer carries a state (Dec 27 2026), so a page never credits Google for numbers Google did not give:
+//          example            a preset, or a typed lookup that could not run (then fallback: true). live: false. No credit.
+//          matched            live, the building is the one asked for, with a panel layout. source is set.
+//          matched_no_panels  live, the building is the one asked for, Google placed no panels. No maxPanels. source is set.
+//          check_building     live, but the closest building may be a neighbor. NO roof numbers are sent.
 //
 // $0 by default. With no GOOGLE_MAPS_SERVER_KEY in the project it never calls Google and answers at once
 // from a preset, marked example: true. A preset is a typical example, never a claim about the visitor's
@@ -87,7 +92,8 @@ const SOLAR_PRESETS = {
   'denver': { label: 'Hail-area home · Denver, CO', roofSqFt: 3150, roofingSquares: '31.5', pitchLabel: '8/12', sunshineHours: 1720, maxPanels: 40, kind: 'home' },
   'milwaukee-ci': { label: 'Flat-roof business building · Milwaukee, WI', roofSqFt: 44800, roofingSquares: '448.0', pitchLabel: 'Flat', sunshineHours: 1540, maxPanels: 620, kind: 'business' }
 };
-const EXAMPLE_NOTE = 'Typical example for a demo. Live lookups answer for the real address once the map service is switched on.';
+const EXAMPLE_NOTE = 'Example only · No live lookup';
+const SOLAR_SOURCE = 'Includes solar data from Google';   // printed only beside a live, matched roof answer
 
 function hostOf(v) { try { return new URL(v).hostname; } catch (e) { return ''; } }
 function allowedOrigin(req) { const h = hostOf(req.headers.origin || req.headers.referer || ''); return ALLOW.includes(h) ? h : ''; }
@@ -161,21 +167,24 @@ async function getJson(url, opts) {
 async function geocode(address, key) {
   const j = await getJson('https://maps.googleapis.com/maps/api/geocode/json?region=us&address=' + encodeURIComponent(address) + '&key=' + encodeURIComponent(key));
   const r = j && j.results && j.results[0];
-  return r ? { lat: r.geometry.location.lat, lng: r.geometry.location.lng, formatted: r.formatted_address } : null;
+  return r ? { lat: r.geometry.location.lat, lng: r.geometry.location.lng, formatted: r.formatted_address,
+    placeId: typeof r.place_id === 'string' ? r.place_id : '', rooftop: r.geometry.location_type === 'ROOFTOP' } : null;
 }
 
 // ---- presets ($0, instant)
 function presetPlaces(input) {
   const name = titleCase(clean(input, 60)) || 'Your Business';
-  return { ok: true, mode: 'preset', example: true, live: false, label: LABEL, exampleLabel: LABEL, shopName: name, address: '', category: 'Local business', note: 'Shown on this page only. The map fly-in over your building runs once the map service is switched on.' };
+  return { ok: true, mode: 'preset', example: true, live: false, label: LABEL, exampleLabel: LABEL, shopName: name, address: '', category: 'Local business', note: EXAMPLE_NOTE };
 }
 function presetMatrix(key) {
   const p = (Object.prototype.hasOwnProperty.call(MATRIX_PRESETS, key) && MATRIX_PRESETS[key]) || MATRIX_PRESETS.milwaukee;
   return Object.assign({ ok: true, mode: 'preset', example: true, live: false, note: EXAMPLE_NOTE }, p, { exampleLabel: LABEL });
 }
-function presetSolar(key) {
+// fallback = a typed address or a map point was asked for and could not be looked up. The page shows "We couldn't check that"
+// and puts an example on screen only after a tap, so a neighbor's or a made-up roof never reads as the visitor's own.
+function presetSolar(key, fallback) {
   const p = (Object.prototype.hasOwnProperty.call(SOLAR_PRESETS, key) && SOLAR_PRESETS[key]) || SOLAR_PRESETS['wi-ranch'];
-  return Object.assign({ ok: true, mode: 'preset', example: true, live: false, note: EXAMPLE_NOTE }, p, { exampleLabel: LABEL });
+  return Object.assign({ ok: true, mode: 'preset', example: true, live: false, state: 'example', note: EXAMPLE_NOTE }, p, { exampleLabel: LABEL }, fallback ? { fallback: true } : null);
 }
 // Typing or a pick that cannot go live (no key, a cap, the breaker, a counter outage, a Google error): the page keeps its own example.
 function noSuggest(reason) { return { ok: true, mode: 'preset', example: true, live: false, label: LABEL, exampleLabel: LABEL, reason, suggestions: [] }; }
@@ -256,16 +265,38 @@ async function liveGroup(name, at, address, key) {
     .sort((a, b) => a.raw - b.raw).map(({ raw, ...row }) => row);
   return all.length ? { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng, all } : null;
 }
+// Is the building Google sent back the one that was asked for? findClosest answers with the building whose center is
+// nearest the point, which can be the house next door. Google's own check is the place id: a building is named
+// "buildings/<place id>", so a typed address whose place id matches is the same building. Without a matching id, the asked
+// point has to sit inside the building's own outline box, and a typed address also has to be a rooftop-level match.
+const BOX_PAD = 0.00002;   // about 2 meters of slack on the outline box
+function sameBuilding(s, g, picked) {
+  if (g.placeId && s.name === 'buildings/' + g.placeId) return true;
+  const b = s.boundingBox || {}, sw = b.sw || {}, ne = b.ne || {};
+  const box = [sw.latitude, sw.longitude, ne.latitude, ne.longitude];
+  if (!box.every(v => typeof v === 'number' && Number.isFinite(v))) return false;
+  const inside = g.lat >= box[0] - BOX_PAD && g.lat <= box[2] + BOX_PAD && g.lng >= box[1] - BOX_PAD && g.lng <= box[3] + BOX_PAD;
+  return inside && (picked || g.rooftop === true);
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // at = a map point the page already holds (from a pick): the geocode call is skipped.
+// null = Google did not answer or found no building there. A value Google did not send is left out, never filled with 0.
 async function liveSolar(at, address, key) {
   const g = at || await geocode(address, key); if (!g) return null;
   const s = await getJson('https://solar.googleapis.com/v1/buildingInsights:findClosest?location.latitude=' + g.lat + '&location.longitude=' + g.lng + '&requiredQuality=MEDIUM&key=' + encodeURIComponent(key));
-  const sp = s && s.solarPotential; if (!sp || !sp.wholeRoofStats) return null;
-  const roofSqFt = Math.round((sp.wholeRoofStats.areaMeters2 || 0) * 10.7639);
-  const seg = (sp.roofSegmentStats || []).slice().sort((a, b) => ((b.stats || {}).areaMeters2 || 0) - ((a.stats || {}).areaMeters2 || 0))[0] || {};
-  const rise = Math.max(1, Math.round(Math.tan(((seg.pitchDegrees || 0) * Math.PI) / 180) * 12));
-  return { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng, roofSqFt, roofingSquares: (roofSqFt / 100).toFixed(1),
-    pitchLabel: rise + '/12', sunshineHours: Math.round(sp.maxSunshineHoursPerYear || 0), maxPanels: sp.maxArrayPanelsCount || 0 };
+  const sp = s && s.solarPotential; if (!sp) return null;
+  const out = { ok: true, mode: 'live', example: false, live: true, label: g.formatted || '', lat: g.lat, lng: g.lng };
+  if (!sameBuilding(s, g, !!at)) return Object.assign(out, { state: 'check_building' });
+  const area = sp.wholeRoofStats ? Number(sp.wholeRoofStats.areaMeters2) : 0;
+  if (area > 0) { out.roofSqFt = Math.round(area * 10.7639); out.roofingSquares = (out.roofSqFt / 100).toFixed(1); }   // squares = our math on Google's area
+  const seg = (Array.isArray(sp.roofSegmentStats) ? sp.roofSegmentStats : []).filter(x => x && typeof x.pitchDegrees === 'number')
+    .sort((a, b) => ((b.stats || {}).areaMeters2 || 0) - ((a.stats || {}).areaMeters2 || 0))[0];
+  if (seg) { const rise = Math.round(Math.tan((seg.pitchDegrees * Math.PI) / 180) * 12); out.pitchLabel = rise < 1 ? 'Flat' : rise + '/12'; }
+  if (Number(sp.maxSunshineHoursPerYear) > 0) out.sunshineHours = Math.round(sp.maxSunshineHoursPerYear);
+  const d = s.imageryDate; if (d && d.year >= 2000 && d.month >= 1 && d.month <= 12) out.imageryDate = MONTHS[d.month - 1] + ' ' + d.year;
+  const panels = Array.isArray(sp.solarPanelConfigs) && sp.solarPanelConfigs.length > 0 && Number(sp.maxArrayPanelsCount) > 0;
+  if (panels) out.maxPanels = Number(sp.maxArrayPanelsCount);
+  return Object.assign(out, { state: panels ? 'matched' : 'matched_no_panels', source: SOLAR_SOURCE });
 }
 
 module.exports = async function handler(req, res) {
@@ -344,8 +375,9 @@ module.exports = async function handler(req, res) {
   if (action === 'solar') {
     const at = pointIn(body.lat, body.lng);
     if (at === false) return bad();
-    if (!preset && (at || text) && key && origin && ipOk(ip) && await take(at ? { solar: 1 } : { solar: 1, geocode: 1 })) { const r = await liveSolar(at, text, key); if (r) return send(res, 200, r); }
-    return send(res, 200, presetSolar(preset));
+    const asked = !preset && !!(at || text);   // a real roof was asked for, not one of the labeled examples
+    if (asked && key && origin && ipOk(ip) && await take(at ? { solar: 1 } : { solar: 1, geocode: 1 })) { const r = await liveSolar(at, text, key); if (r) return send(res, 200, r); }
+    return send(res, 200, presetSolar(preset, asked));
   }
   return send(res, 400, { ok: false, error: 'unknown action' });
 };

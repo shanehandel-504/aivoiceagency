@@ -73,6 +73,7 @@ def main():
                                 '-fflags', '+bitexact', '-flags:a', '+bitexact', dst], check=True)
                 redone.append('%s (+%d ms)' % (web, lead))
             L = dur(dst)
+        if f == CLIPS[3][0]: rows += '<details class="more-calls"><summary>Hear three more clips +</summary>'   # three clips show, the rest wait in one closed drawer (Dec 27 2026)
         rows += ('<div class="et27"><h3>%s <span>%s</span></h3><p>%s.</p><audio controls preload="none" src="/audio/voice-lab/%s" aria-label="Practice call: %s" '
                  'onplay="document.querySelectorAll(\'audio\').forEach(a=>a!==this&&a.pause())"></audio></div>') % (name, mmss(L), what, web, name)
         graph.append({'@type': 'AudioObject', '@id': 'https://ai100x.ai/voice-lab/#' + web[:-4], 'name': name + ' · same-script practice call', 'description': what + '. One test caller, one script, one full practice call.',
@@ -80,7 +81,7 @@ def main():
                       'isPartOf': {'@id': 'https://ai100x.ai/voice-lab/#article'}})
     sec = ('<section class="cmp27" id="ear-test"><div class="cmp27-in"><h2>Same script, four voices. Play them here.</h2>'
            '<p>One test caller. One script. Four voice options for AVA. Each clip is one full practice call from our test tool, not a call on a phone line. Play them on your phone speaker. Pick by ear.</p>'
-           + rows +
+           + rows + '</details>'
            '<h3 class="et27-h">Where the five moments are</h3>'
            + table('The same five moments in every clip, with the time each one starts.', ['Moment', 'Option 1', 'Option 2', 'Option 3', 'Option 4', 'Fleet Charter Proof'], MOMENTS) +
            '<h3 class="et27-h">How fast each voice answered</h3>'
@@ -91,7 +92,9 @@ def main():
            '<p>These numbers come from practice calls in a test tool. A call on a real phone line adds its own wait.</p></div></section>')
     css = ('<style id="et27-css">.et27{border:1px solid #C9CDD6;background:#FFFFFF;color:#0A0A0F;max-width:760px;margin:16px 0 0;padding:14px 16px 16px;text-align:left}'
            '.et27 h3{font-size:18px;line-height:1.3;margin:0;display:flex;justify-content:space-between;gap:12px}.et27 h3 span{font-weight:600;font-variant-numeric:tabular-nums}'
-           '.et27 p{margin:6px 0 10px;font-size:16px;line-height:1.5}.et27 audio{display:block;width:100%;height:48px}.et27-h{font-size:20px;margin:32px 0 8px;text-align:left}</style>')
+           '.et27 p{margin:6px 0 10px;font-size:16px;line-height:1.5}.et27 audio{display:block;width:100%;height:48px}.et27-h{font-size:20px;margin:32px 0 8px;text-align:left}'
+           '.more-calls{margin:16px 0 0}'
+           '.more-calls>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:2px solid currentColor;border-radius:999px;font-size:16px;font-weight:700;line-height:1.3}.more-calls>summary::-webkit-details-marker{display:none}.more-calls>summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}</style>')
     h = open(page, encoding='utf-8').read()
     h = block(h, '<!-- ear-test-css:start -->', '<!-- ear-test-css:end -->', css, '<style id="ax27-fix">')
     h = block(h, '<!-- ear-test:start -->', '<!-- ear-test:end -->', sec, '<section class="cmp27"><div class="cmp27-in"><h2>Hear one of our recorded calls</h2>')

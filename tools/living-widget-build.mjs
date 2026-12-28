@@ -76,7 +76,9 @@ function planPage(brand, name, LW) {
 const SITES = [[ROOT, 'ava', 'AI Voice Agency'], [path.join(ROOT, 'ai100x'), 'ai100x', 'AI100X']].concat(AIC ? [[AIC, 'aic', 'AI Chauffeur']] : []);
 if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [site, brand, name] of SITES) {
-    const [h, LW] = preview(site), out = path.join(site, 'preview-living-widget');
+    // the hidden preview is built once from /preview-living-box/; after that only its cache token moves, like every other page (Dec 27 2026)
+    const out = path.join(site, 'preview-living-widget'), had = path.join(out, 'index.html');
+    const [h, LW] = fs.existsSync(had) && read(had).includes('/assets/js/living-widget-2027.js') ? widgetize(read(had), site) : preview(site);
     console.log(`${WRITE ? 'written' : 'would write'} ${path.relative(ROOT, out) || out}/index.html and plan/index.html · ${brand} · ${LW}`);
     if (WRITE) { fs.mkdirSync(path.join(out, 'plan'), { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), h); fs.writeFileSync(path.join(out, 'plan/index.html'), planPage(brand, name, LW)); }
     // pages that already carry the widget (the voice lab hubs, and the homepages once --roots has run) get the new cache token

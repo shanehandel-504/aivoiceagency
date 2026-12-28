@@ -25,7 +25,7 @@
   var paused = false;
   function still() { return mq.matches || paused; }
   /* a plain count of what Chirp did, for the page checks: moves started, notes shown, hellos said */
-  var STAT = w.__aaStat = w.__aaStat || { moves: 0, bubbles: 0, greets: 0 };
+  var STAT = w.__aaStat = w.__aaStat || { moves: 0, bubbles: 0 };
   var raf = w.requestAnimationFrame ? w.requestAnimationFrame.bind(w) : function (f) { return setTimeout(function () { f(Date.now()); }, 33); };
   var caf = w.cancelAnimationFrame ? w.cancelAnimationFrame.bind(w) : clearTimeout;
   var n = 0, all = [];
@@ -349,12 +349,12 @@
   /* ================= the words ================= */
   var WHO = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var T = {
-    chat: "Let's Chat", line: 'Talk or type. Your choice.', greet: 'Hi. Ask me anything.', tuck: ['Ask me anything', 'Talk or type'], hint: 'Type a question', send: 'Send your question', close: 'Close chat', voice: 'Talk instead',
+    chat: 'Push to talk', line: 'AI phone agent \u00b7 Calls are recorded', hint: 'Type a question', send: 'Send your question', close: 'Close', voice: 'Talk instead',
     noteX: 'Close this note', retry: 'Try again',
     s1: 'Reading your question', s2: 'Checking your business rules', s3: 'Building your phone plan', work: 'Working on it',
     tap: "Ha. Knew you would. What's your toughest phone question?",
     fail: 'That did not go through. Tap Try again, or call us anytime.',
-    voiceSub: 'AI phone agent. May be recorded.', talkOn: 'You are talking with an AI phone agent. This talk may be recorded. You can type anytime.',
+    voiceSub: 'AI phone agent \u00b7 Calls are recorded', talkOn: 'You are talking with an AI phone agent. Calls are recorded. You can type anytime.',
     voiceOff: 'Voice did not start. Type here, or call us anytime.', tourBusy: 'Finish talking to play this recording', voiceNone: 'Voice is not on this page. Type here.',
     voiceDemo: 'Practice rhythm. No mic. No call.', failQ: 'Show me a failed request.',
     cReady: 'Ready', cType: 'You are typing', cListen: 'Listening', cTalk: 'Speaking', cThink: 'Thinking', cMuted: 'Mic muted', stEnd: 'End', stMute: 'Mute my mic', stType: 'Type instead', stHere: 'Your talk is on. I am right here.', cPlan: 'Plan ready', cAnswer: 'Answered', cCare: 'Here to help', cFail: 'Did not go through', cConn: 'Connecting',
@@ -439,8 +439,8 @@
     var talkT = 0, talkSeen = false, talkIdle = 0, talkSaid = false, demoT = 0;
     /* Dec 26 2026, the calm homepage: rim = Chirp sits on the right rim of the hero pill (no room kept above it);
        calm = two places only (the hero pill, then one small pill at the bottom right), slow motion, still while the page scrolls. */
-    var rim = !!opt.rim, calm = !!opt.calm, frozenU = 0, scrollT = 0, scrolling = false, greetT = 0, greetIdle = 0, greeted = tab('aa-greeted') === '1';
-    var tuck = null, tuckSp = null, tuckT = 0, tuckAt = 0, heroOn = true, blocked = 0, covered = false, coverT = 0, dot = false, pillW = 0;
+    var rim = !!opt.rim, calm = !!opt.calm, frozenU = 0, scrollT = 0, scrolling = false;
+    var tuck = null, tuckSp = null, heroOn = true, blocked = 0, covered = false, coverT = 0, dot = false, pillW = 0, away = false, awayT = 0;
 
     function net(q, ctx) {
       return w.fetch(API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, signal: ctx.signal,
@@ -450,14 +450,12 @@
 
     /* ---- the hero: AVA on top of the pill, one button ---- */
     var smallEl = make('span'), pillA = make('span', 'aa-pill-a', T.chat), pillB = make('span', 'aa-pill-b', '', { 'aria-hidden': 'true' });
-    var pill = make('span', 'aa-pill', null, null, pillA, pillB), go, zone, rimG = null;
-    var goA = { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'chat_open_dock' };
+    var pill = make('span', 'aa-pill', null, null, pillA, pillB), go, zone;
+    var goA = { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'push_talk_hero' };
     el.classList.add('aa-dock'); el.setAttribute('data-brand', brand); el.setAttribute('data-state', 'idle'); el.setAttribute('data-mode', mode);
     if (rim) {
-      /* one pill: the words on the left, Chirp on the right rim. The greeting fades in over the small line, so nothing moves. */
-      rimG = make('small', 'aa-rim-g', '', { 'aria-hidden': 'true', 'data-nosnippet': '' });
+      /* one pill: the words in the middle, Chirp on the right rim. The button says "Push to talk" and nothing else (Shane, Dec 28 2026). */
       goA['data-aa-go'] = '';
-      pill.appendChild(make('small', 'aa-rim-s', T.line)); pill.appendChild(rimG);
       go = make('button', 'aa-go aa-rbar aa-rimbar', null, goA, pill, make('span', 'aa-perch', null, { 'data-aa-perch': '' }, smallEl));
       zone = el; el.classList.add('aa-rim'); el.appendChild(go);
     } else {
@@ -512,14 +510,14 @@
       make('header', 'aa-head', null, null, bigEl, who, chip, x), list, steps, ask, stage, foot, sr);
     var veil = make('div', 'aa-veil', null, { hidden: '', 'data-brand': brand });
     d.body.appendChild(veil); d.body.appendChild(chat);
-    var big = character(bigEl, { brand: brand, rank: 2, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
+    var big = character(bigEl, { brand: brand, rank: 2, calm: calm, onCore: function (c) { chat.setAttribute('data-core', c); } }); big.off = true;
     function paintChip(kind, text) { chip.setAttribute('data-k', kind); chipI.innerHTML = CHIP[kind] || CHIP.ready; chipT.textContent = text; }
 
     function words() {
       var W = WHO[brand];
       who.textContent = ''; who.appendChild(make('b', null, W)); who.appendChild(d.createTextNode(' \u00b7 ' + T.line));
       chat.setAttribute('aria-label', 'Chat with ' + W);
-      spots.forEach(function (sp) { sp.btn.setAttribute('aria-label', T.chat + ' with ' + W + '. ' + T.line); });
+      spots.forEach(function (sp) { sp.btn.setAttribute('aria-label', T.chat); });
     }
     function set(s) {
       state = s; el.setAttribute('data-state', s); chat.setAttribute('data-state', s); log.push(s); if (log.length > 80) log.shift();
@@ -613,10 +611,13 @@
     }
     hero = spot(el, { kind: 'hero', btn: go, perch: rim ? go.lastChild : go, pill: pill, zone: zone });
     here = hero; el.setAttribute('data-core', 'calm');
-    /* the tap on AVA or its pill: the click you can feel, and the chat opens at once. The burst plays on AVA inside the chat. */
+    /* the tap on Chirp or its pill (Dec 27 2026): Push to talk. The voice sheet opens and the talk starts, mic first
+       (push-talk-2027.js). No box to type in: Ask AI is the one place to type. The old typed panel opens only where that
+       file did not load. */
     function tapped(sp) {
       if (open) return;
       held = 0; hideSay(); unseat(true); tick();
+      if (w.pushTalk && opt.voice !== false) { w.pushTalk.open({ from: sp && sp.btn ? sp.btn : go }); return; }
       show(false, true);
     }
     function put(sp) {
@@ -707,7 +708,7 @@
       if (!t || !t.then) { fail(); return true; }
       /* the question is on its way: one small sign that AVA took it */
       next(T.s1); asks++;
-      if (mood === 'calm') big.look(0, .35); else if (tone === 'warm') big.love(); else big.toss(asks % 2 ? 'thumb' : 'spark');
+      if (mood === 'calm' || calm) big.look(0, .35); else if (tone === 'warm') big.love(); else big.toss(asks % 2 ? 'thumb' : 'spark');   /* calm page: no toss on a plain send */
       if (!run.staged) slow = setTimeout(function () { if (turn.live && shown === 1) next(T.work); }, 350);
       out = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } fail(); }, opt.timeout || 9000);
       t.then(null, function () { return null; }).then(function (j) {
@@ -724,7 +725,8 @@
         big.then(function () {
           if (state !== 'result' && state !== 'idle' && state !== 'draft') return;
           if (mood === 'calm') { if (!still()) { big.begin(600); big.once('is-nod', 560); } }
-          else if (okP) { big.kaboom({ roll: roll }); big.later(function () { big.once('is-smile', 900); big.once('p-wag', 900); }, 420); }
+          else if (okP && !calm) { big.kaboom({ roll: roll }); big.later(function () { big.once('is-smile', 900); big.once('p-wag', 900); }, 420); }
+          else if (okP) big.once('is-smile', 900);   /* the calm page: a smile, no burst and no rings */
           else big.answer(!okA);
         });
         setTimeout(function () { if (state === 'result') set('idle'); }, 1000);
@@ -746,21 +748,26 @@
     /* ---- open and close: AVA, any pill or the typing box opens the one chat ---- */
     function fit() {
       var vv = w.visualViewport;
-      if (!open || !vv || w.innerWidth >= 768) { chat.style.height = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', open && w.innerHeight < 540); return; }
+      var hk = calm ? 'maxHeight' : 'height';   /* the calm chat is only as tall as its words, up to the room above the keyboard */
+      if (!open || !vv || w.innerWidth >= 768) { chat.style[hk] = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', open && w.innerHeight < 540); return; }
       var under = Math.max(0, w.innerHeight - vv.height - vv.offsetTop);
-      if (under > 120) { chat.style.height = Math.round(vv.height) + 'px'; chat.style.bottom = Math.round(under) + 'px'; chat.classList.add('is-tight'); }
-      else { chat.style.height = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', w.innerHeight < 540); }
+      if (under > 120) { chat.style[hk] = Math.round(vv.height) + 'px'; chat.style.bottom = Math.round(under) + 'px'; chat.classList.add('is-tight'); }
+      else { chat.style[hk] = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', w.innerHeight < 540); }
       list.scrollTop = list.scrollHeight;
     }
     function show(typed, byTap) {
-      if (open) return; open = true; hideSay(); cycle(true); nudged = true; unseat(true); ungreet(); place();
+      if (open) return; open = true; hideSay(); cycle(true); nudged = true; unseat(true); place();
       chat.hidden = false; veil.hidden = false; spots.forEach(function (sp) { sp.btn.setAttribute('aria-expanded', 'true'); });
       chat.classList.remove('is-in'); void chat.offsetWidth; chat.classList.add('is-in');
       small.el.classList.add('is-away'); small.off = true; small.cancel(); big.off = false; big.state('idle');
       if (byTap && !talked) { talked = true; msg(T.tap, false, true); }
+      /* a tap on Let's Chat stops any recording that is playing on the page (Dec 27 2026). Each one keeps its place. */
+      if (byTap && w.avaSession && w.avaSession.stopAll) w.avaSession.stopAll();
       mountTalk();
       if (!talkT) { var P0 = kit(); if (P0 && P0.state !== 'idle' && !mine()) follow(); }   /* a talk is already on from another button: show it here */
-      if (!still() && !typed) { if (byTap) big.kaboom({ roll: roll, quiet: true }); else big.bounce(); }
+      /* Dec 27 2026, the calm page: the chat slides open and Chirp stays at rest. No burst, no bounce, no rings.
+         The one cheer is kept for a finished plan (see the answer code above). */
+      if (!still() && !typed && !calm) { if (byTap) big.kaboom({ roll: roll, quiet: true }); else big.bounce(); }
       fit(); list.scrollTop = list.scrollHeight;
       /* a mouse or keyboard visitor lands in the box. A phone keeps its keyboard down until the visitor taps the box. */
       var fine = w.matchMedia && w.matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -805,7 +812,7 @@
     /* a talk started by another button on the page (the hero's Talk button, the Ask box): Chirp grows into the chat and shows it.
        The chat places no call of its own here: one call a page. */
     function follow() {
-      if (talkT || opt.voice === false) return;
+      if (talkT || opt.voice === false || w.pushTalk) return;   /* the voice sheet shows a talk started anywhere on the page */
       mountTalk(); var P = kit(); if (!P || P.state === 'idle' || mine()) return;
       if (!open) { show(false, false); if (talkT) return; }   /* opening the chat already picked the talk up */
       clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });
@@ -1030,6 +1037,25 @@
       sp.btn.classList.add('is-cue'); setTimeout(function () { sp.btn.classList.remove('is-cue'); }, 900);
     });
 
+    /* a finished clip offered one question (audio-session-2027.js, ask): the chat opens the calm way, with no burst, and the
+       question goes into the box as words the visitor can change. Words already in a box stay as they are. Nothing is sent and
+       no microphone is asked for: the visitor presses Send, or taps the talk button. */
+    w.addEventListener('ava-session:ask', function (e) {
+      var det = e.detail || {}, q = String(det.q || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (!q || det.taken || state === 'submitted' || state === 'working') return;
+      if (w.pushTalk && d.querySelector('[data-future-band]')) return;   /* Dec 27 2026: the question goes to the Ask AI box, the one place to type */
+      clearTimeout(demoT); me.tours.forEach(function (t) { t.stop(); });
+      if (!open) show(true);
+      if (!open) return;
+      det.taken = true;
+      if (!askIn.value.trim() && !barIn.value.trim()) { askIn.value = q; typing(askIn, big); }
+    });
+    /* that clip played to its end: one soft ear perk, once. None with motion paused, and none while the chat is open. */
+    w.addEventListener('ava-session:glance', function () {
+      if (open || still() || d.documentElement.classList.contains('lw-still')) return;
+      try { if (w.AVAPuff && w.AVAPuff.mood) w.AVAPuff.mood('earPeek', 700); } catch (x) {}
+    });
+
     /* ================= the short tour: real sound, only after a tap ================= */
     function tour(box, data) {
       var b = make('button', 'aa-tour', null, { type: 'button', 'aria-pressed': 'false', 'data-event': 'tour_play' }), lab = make('span', 'aa-tour-l', T.tour), time = make('span', 'aa-tour-t', '', { 'aria-hidden': 'true' });
@@ -1042,9 +1068,9 @@
       function cur() { return data[brand] || data.ava; }
       function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
       function paint() {
-        var D = cur(), parts = D.text.split(/(Type a question|Let's Chat)/);
+        var D = cur(), parts = D.text.split(/(Type a question|Let's Chat|Push to talk)/);
         text.textContent = '';
-        parts.forEach(function (p) { if (!p) return; text.appendChild(p === 'Type a question' ? make('span', 'aa-cue-type', p) : p === "Let's Chat" ? make('span', 'aa-cue-chat', p) : d.createTextNode(p)); });
+        parts.forEach(function (p) { if (!p) return; text.appendChild(p === 'Type a question' ? make('span', 'aa-cue-type', p) : p === "Let's Chat" || p === 'Push to talk' ? make('span', 'aa-cue-chat', p) : d.createTextNode(p)); });
         time.textContent = '0:00 / ' + mmss(D.len);
       }
       function level() { var D = cur(); if (!au) return 0; return (D.env.charCodeAt(Math.min(D.env.length - 1, Math.floor(au.currentTime / .05))) - 48) / 9; }
@@ -1086,23 +1112,11 @@
     }
 
     /* ================= the calm page: two places, slow motion, still while the page scrolls (Dec 26 2026) ================= */
-    function ungreet() { clearTimeout(greetT); greetT = 0; if (rimG) go.classList.remove('is-greet'); }
-    /* one short hello a tab, after 3.5 still seconds. It fades in over the small line of the pill, so the page does not move.
-       It goes after 4 seconds, or at the first scroll or tap. */
-    function greet(force) {
-      if (!rimG || open || here !== hero || !heroOn || scrolling) return false;
-      if (!force && (greeted || still() || d.hidden)) return false;
-      greeted = true; tab('aa-greeted', '1'); STAT.greets++;
-      rimG.textContent = T.greet; go.classList.add('is-greet'); me.said.push(T.greet);
-      clearTimeout(greetT); greetT = setTimeout(ungreet, 4000);
-      return true;
-    }
-    function greetArm() { clearTimeout(greetIdle); if (!greeted && rimG) greetIdle = setTimeout(greet, 3500); }
     /* where Chirp is: on the hero pill while that pill is on screen, else on the one small pill at the bottom right.
        The small pill hides while the chat is open, near the Ask box and the footer, and whenever it would sit on a link, a button or a box. */
     function place() {
       if (!tuck) return;
-      var to = heroOn ? hero : tuckSp, on = !heroOn && !open && !blocked && !covered;
+      var to = heroOn ? hero : tuckSp, on = !heroOn && !open && !blocked && !covered && !away;
       if (here !== to) put(to);
       if (on !== tuck.classList.contains('is-in')) { tuck.classList.toggle('is-in', on); if (!on) tuckSp.pill.classList.remove('is-b'); }
       /* nothing is drawn for a Chirp nobody can see: the chat is open, or the small pill is tucked away */
@@ -1110,14 +1124,20 @@
     }
     /* is a link, a button or a box under this patch of the screen? With soft, a wide button may show a corner (under a fifth of it,
        never its middle); a box to type in or a link may not show at all. */
+    function inked(n, L, T, W, H) {
+      var rg = d.createRange(), rs, i; rg.selectNodeContents(n); rs = rg.getClientRects();
+      for (i = 0; i < rs.length; i++) if (rs[i].right > L && rs[i].left < L + W && rs[i].bottom > T && rs[i].top < T + H) return true;
+      return false;
+    }
     function under(L, T, W, H, soft) {
       var seen = [], i, j, k, at, n, c, r, ox, oy, cx, cy;
       for (i = 0; i <= 8; i++) for (j = 0; j <= 4; j++) {   /* nine points across on five lines, edge to edge */
         at = d.elementsFromPoint(L + .5 + (W - 1) * i / 8, T + .5 + (H - 1) * j / 4);
         for (k = 0; k < at.length; k++) {
           n = at[k]; if (tuck.contains(n) || !n.closest) continue;
-          c = n.closest('a[href],button,input,textarea,select,summary,label,audio,[role=button],[role=slider]');
+          c = n.closest('a[href],button,input,textarea,select,summary,label,audio,h1,h2,h3,h4,[role=button],[role=slider]');
           if (!c || seen.indexOf(c) > -1) continue; seen.push(c);
+          if (/^H[1-4]$/.test(c.tagName)) { if (inked(c, L, T, W, H)) return true; continue; }   /* a heading counts where its words are, not its whole row */
           if (!soft || /^(A|INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) return true;
           r = rect(c); ox = Math.max(0, Math.min(r.right, L + W) - Math.max(r.left, L)); oy = Math.max(0, Math.min(r.bottom, T + H) - Math.max(r.top, T));
           cx = r.left + r.width / 2; cy = r.top + r.height / 2;
@@ -1131,44 +1151,48 @@
       if (!tuck || !d.elementsFromPoint) return;
       var r = rect(tuck.firstChild); if (!r.width) return;
       if (!dot) pillW = r.width;
-      var full = under(r.right - pillW, r.top, pillW, r.height, false), small2 = full && under(r.right - r.height, r.top, r.height, r.height, true);
+      /* Dec 27 2026: on a phone the small pill keeps to a 56px gutter at the right edge, as Chirp alone in a 48px circle. It steps
+         away when a button, a link, a box, a pill or a heading reaches into that gutter, and while the keyboard is up. */
+      var vv = w.visualViewport, ae = d.activeElement, narrow = w.innerWidth < 760;
+      var kb = (!!vv && w.innerHeight - vv.height - vv.offsetTop > 120) || (narrow && !!ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName));
+      var full = narrow || under(r.right - pillW, r.top, pillW, r.height, false);
+      var small2 = kb || (full && (narrow ? under(w.innerWidth - 56, r.top - 4, 56, r.height + 8, false) : under(r.right - r.height, r.top, r.height, r.height, true)));
       var nd = full && !small2;
-      if (nd !== dot || small2 !== covered) { dot = nd; covered = small2; tuck.classList.toggle('is-dot', dot); if (dot) tuckSp.pill.classList.remove('is-b'); place(); }
+      if (nd !== dot || small2 !== covered) { dot = nd; covered = small2; tuck.classList.toggle('is-dot', dot || narrow); if (dot) tuckSp.pill.classList.remove('is-b'); place(); }   /* on a phone it keeps the round form while it fades, so no wide pill flashes */
     }
     function coverSoon() { clearTimeout(coverT); coverT = setTimeout(cover, 140); }
     /* the page is moving: Chirp holds its resting pose, and for 900ms after the last move. No hop, no flip, no note. */
     function onScroll() {
-      if (!scrolling) { scrolling = true; ungreet(); clearTimeout(greetIdle); hideSay(); small.freeze(true); }
+      if (!scrolling) { scrolling = true; hideSay(); small.freeze(true); }
       frozenU = Date.now() + 900;
-      clearTimeout(scrollT); scrollT = setTimeout(function () { scrolling = false; small.freeze(false); cover(); greetArm(); }, 900);
+      /* Dec 27 2026: on a phone the small pill steps away while the page moves, so it never rides over a pill, a button or a heading
+         that scrolls past. It comes back a moment after the page stops, and only where the gutter is clear. */
+      if (w.innerWidth < 760) { if (!away) { away = true; place(); } clearTimeout(awayT); awayT = setTimeout(function () { away = false; cover(); place(); }, 260); }
+      clearTimeout(scrollT); scrollT = setTimeout(function () { scrolling = false; small.freeze(false); cover(); }, 900);
       coverSoon();
     }
-    /* the small pill at rest: every 9 seconds its words fade between Let's Chat and one quiet line */
-    function tuckTick() {
-      if (!tuck || !tuck.classList.contains('is-in')) return;
-      var p = tuckSp.pill;
-      if (p.classList.contains('is-b')) { p.classList.remove('is-b'); return; }
-      if (dot || still() || d.hidden || open || scrolling || Date.now() < frozenU || resting(tuckSp)) return;
-      tuckSp.pillB.textContent = T.tuck[tuckAt++ % T.tuck.length]; p.classList.add('is-b');
-    }
     function calmStart() {
-      var tp = make('span', 'aa-pill', null, null, make('span', 'aa-pill-a', T.chat));
-      var tb = make('button', 'aa-go aa-tuck', null, { type: 'button', 'data-aa-go': '', 'data-event': 'chat_open_tuck', 'aria-label': T.chat }, tp, make('span', 'aa-perch', null, { 'data-aa-perch': '' }));
-      tuck = make('div', 'aa-tuckbox', null, { 'data-nosnippet': '' }, tb); d.body.appendChild(tuck);
-      tuckSp = spot(tuck, { kind: 'tuck', bare: true });
+      /* Dec 27 2026: with tuck false the page's one small button at the bottom right belongs to push-talk-2027.js, the same
+         on every page. Chirp then lives on the hero pill only. */
+      if (opt.tuck !== false) {
+        var tp = make('span', 'aa-pill', null, null, make('span', 'aa-pill-a', T.chat));
+        var tb = make('button', 'aa-go aa-tuck', null, { type: 'button', 'data-aa-go': '', 'data-event': 'push_talk_tuck', 'aria-label': T.chat }, tp, make('span', 'aa-perch', null, { 'data-aa-perch': '' }));
+        tuck = make('div', 'aa-tuckbox', null, { 'data-nosnippet': '' }, tb); d.body.appendChild(tuck);
+        tuckSp = spot(tuck, { kind: 'tuck', bare: true });
+      }
       if (w.IntersectionObserver) {
-        new IntersectionObserver(function (es) { heroOn = es[es.length - 1].isIntersecting; if (!heroOn) ungreet(); place(); }, { threshold: 0 }).observe(go);
-        var seenA = [], ioA = new IntersectionObserver(function (es) {
+        new IntersectionObserver(function (es) { heroOn = es[es.length - 1].isIntersecting; place(); }, { threshold: 0 }).observe(go);
+        var seenA = [], ioA = !tuck ? null : new IntersectionObserver(function (es) {
           es.forEach(function (e) { var i = seenA.indexOf(e.target); if (e.isIntersecting && i < 0) seenA.push(e.target); if (!e.isIntersecting && i > -1) seenA.splice(i, 1); });
           blocked = seenA.length; place();
         }, { threshold: 0 });
-        Array.prototype.forEach.call(d.querySelectorAll(opt.away || '#ask-band,footer'), function (x) { ioA.observe(x); });
+        if (ioA) Array.prototype.forEach.call(d.querySelectorAll(opt.away || '#ask-band,footer'), function (x) { ioA.observe(x); });
       }
       w.addEventListener('scroll', onScroll, { passive: true });
       w.addEventListener('resize', coverSoon);
-      ['pointerdown', 'keydown'].forEach(function (ev) { d.addEventListener(ev, function () { ungreet(); greetArm(); }, { passive: true, capture: true }); });
-      tuckT = setInterval(tuckTick, 9000);
-      greetArm();
+      if (w.visualViewport) w.visualViewport.addEventListener('resize', coverSoon);
+      ['toggle', 'focusin', 'focusout'].forEach(function (ev) { d.addEventListener(ev, coverSoon, true); });   /* a drawer opened, or the keyboard came or went */
+      coverSoon();
     }
 
     words();
@@ -1204,7 +1228,7 @@
       },
       setRoll: function (v) { roll = !!v; return me; },
       cue: cue, brand: function () { return brand; }, shape: function () { return shape; }, mode: function () { return mode; },
-      tuck: function () { return tuck; }, calm: function () { return calm; }, greet: greet, place: place, stat: STAT,
+      tuck: function () { return tuck; }, calm: function () { return calm; }, place: place, stat: STAT,
       talk: function () { return { on: !!talkT, mounted: !!foot.__ck, hooked: false, button: voice, foot: foot }; }, chip: function () { return [chip.getAttribute('data-k'), chipT.textContent]; }
     };
     if (calm) calmStart(); else { travel(); cycle(); }

@@ -75,11 +75,21 @@ test('the widget files: three copies each, the same bytes', () => {
 });
 /* Dec 26 2026 (Wave 1, Pack A): each site's sound list now names the studio masters of its own brand, kept in that site's own masters folder.
    The other brands on that list keep an empty master and play their recorded-call stand-in. So the list is one per site, not one shared copy. */
-test('the sound list: every brand has a tour, a flagship and a nudge from our own recordings, and a site carries the masters of its own brand only', () => {
+/* Dec 27 2026 (Round 2, Shane): the price-speaking flagship clip and the first nudge cue are off the pages until new studio masters
+   are approved. Their slots are empty, the site's own brand lists each one under "held", and both files stay in the masters folder. */
+test('the sound list: every brand has a tour from our own recordings, a held flagship and nudge stay on disk, and a site carries the masters of its own brand only', () => {
   for (const [dir, own] of [['', 'ava'], ['ai100x/', 'ai100x']]) {
     const m = JSON.parse(read(dir + 'assets/audio/audio-widget-manifest.json'));
     for (const b of ['ava', 'aic', 'ai100x']) for (const k of ['tour', 'flagship', 'nudge']) {
-      const s = m.brands[b][k], at = dir + ' ' + b + ' ' + k; assert.ok(s, at);
+      const s = m.brands[b][k], at = dir + ' ' + b + ' ' + k;
+      if (k !== 'tour' && s === null) {
+        if (b !== own) continue;
+        const h = (m.brands[b].held || []).find((x) => x.was === k); assert.ok(h, at + ' is listed as held');
+        assert.match(String(h.src), /^\/assets\/audio\/masters\/[a-z0-9-]+$/, at);
+        for (const ext of ['.m4a', '.mp3']) assert.ok(fs.existsSync(path.join(ROOT, dir + h.src.slice(1) + ext)), at + ' ' + ext + ' stays on disk');
+        continue;
+      }
+      assert.ok(s, at);
       assert.match(String(s.interim && s.interim.src || s.src || ''), /^\/audio\/calls\/[a-z0-9-]+$/, at);
       if (b !== own) { assert.equal(s.master, null, at); continue; }
       assert.match(String(s.master && s.master.src), /^\/assets\/audio\/masters\/[a-z0-9-]+$/, at);
@@ -110,6 +120,6 @@ test('a cold page asks for no microphone and no talk token: both sit behind a ta
 });
 test('a browser talk may run twelve minutes', () => {
   assert.match(read('assets/js/tap-talk-2027.js'), /CAP_MS = 12 \* 60 \* 1000/);
-  assert.match(read('assets/ask-band/future-console.js'), /CALL_MS = 720000/);
+  assert.ok(!/getUserMedia\(|create-web-call|CALL_MS/.test(read('assets/ask-band/future-console.js')), 'the Ask AI box is typed only: Push to talk owns every browser talk');
   assert.match(read('preview-living-box/living.js'), /CALL_MS = 720000/);
 });

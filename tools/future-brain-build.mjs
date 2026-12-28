@@ -21,23 +21,24 @@ const AIC = aicArg > -1 ? path.resolve(process.argv[aicArg + 1]) : null;
 const SRC = path.join(ROOT, 'api/_ask/brain-band.json');
 const B = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 
-// ---- what each site's console needs before the answer set loads: words, names, links and the 12 starter questions
-// The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), with his Dec 25 2026 Override 8 lines for the sub line and the talk line:
-// the box speaks as our company to a business owner. The same on all three brands. No price and no shop roleplay in any of them.
-const WORDS = { h: 'Ask Us Anything.', sub: 'This box answers questions about our company.',
-  steps: ['Type your question in the box.', 'Push Ask.', 'Read your answer live.'], mic: 'Push Talk Live to brainstorm how our shared AI brain stops missed calls and helps your business capture more work.',
-  hint: 'Type any question about our company here...', offer: 'Want this box on your website? We build it, teach it your company, and it answers your customers.',
+// ---- what each site's console needs before the answer set loads: words, names, links and the 16 starter questions
+// The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), with his Dec 25 2026 Override 8 line for the sub line.
+// Dec 27 2026 (Shane, 10:07 PM CT): the box is named "Ask AI", it is the one place to type, and it has no 1-2-3 row and no talk
+// sentence: voice is the Chirp "Push to talk" button. The same on all three brands. No price and no shop roleplay in any of them.
+const WORDS = { h: 'Ask AI', sub: 'This box answers questions about our company.',
+  hint: 'Type your question here...', offer: 'Want this box on your website? We build it and teach it your company. Then it answers your customers.',   // Dec 27 2026: on a phone the comma after "it" read as a period
   btn: 'Book Your Discovery Call' };
 const SITE = {
   ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
   ai100x: { name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
   aic: { name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
 };
-// the questions under the box: four at a time, twelve a brand, dealt in this order. No price, no dashboard and no "demo" in one.
+// the questions under the box: four at a time, sixteen a brand, dealt in this order. No price, no dashboard and no "demo" in one.
+// The fourth row of each brand is made by tools/ask-ai-16-build.mjs (Dec 27 2026).
 const DEAL = {
-  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar keep-number testing', 'hours software discovery prep'],
-  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-keep-number c-software', 'c-hours c-testing c-discovery c-prep'],
-  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-keep-number x-testing', 'x-hours x-software x-discovery x-prep']
+  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar after testing', 'hours software discovery prep', 'a-how a-number a-heads-up a-daily'],
+  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-after c-software', 'c-hours c-testing c-discovery c-prep', 'c-how c-number c-heads-up c-daily'],
+  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-after x-testing', 'x-hours x-software x-discovery x-prep', 'x-how x-number x-heads-up x-daily']
 };
 // Override 8 (Dec 25 2026): nothing around an Ask box may carry a price or have the visitor play a shop's customer. The build stops on one.
 const NO_PRICE = /\$\s?\d|\b497\b|custom build|scoped on (your|a)\b/i;

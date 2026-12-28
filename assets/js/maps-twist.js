@@ -4,8 +4,12 @@
         Type a business name and city: the call card, the box's prompt and the booking link take that name.
      <div data-twist="hub"></div>     nearest demo hub, backup hub and the caller's local clock
      <div data-twist="solar"></div>   roof area, pitch, sunshine and panel fit for one home
-   Answers come from /api/maps-twist (data-api on the container to point elsewhere). With the map
-   service off, the server answers at once with a typical example, and the card says so. */
+   Answers come from /api/maps-twist (data-api on the container to point elsewhere).
+   Every card says where its numbers came from (Dec 27 2026):
+     example  "Example only · No live lookup". No map credit, because nothing was looked up.
+     error    "We couldn't check that" with Try again and View an example. An example shows only after a tap.
+     live     the numbers the map service sent, with its credit right beside them.
+   The roof card adds two more live states: "No panel layout available" and "Check the building". */
 (function () {
   'use strict';
   var DEF_API = '/api/maps-twist';
@@ -32,7 +36,10 @@
       '.tw-pills li{padding:10px 12px;border:1px solid rgba(127,127,127,.45);border-radius:10px;font-size:14px;line-height:1.4}' +
       '.tw-pills li span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}' +
       '.tw-pills li strong{display:block;font-size:17px}' +
-      '.tw-close{margin:10px 0 0;font-size:14px;line-height:1.5}';
+      '.tw-close{margin:10px 0 0;font-size:14px;line-height:1.5}' +
+      '.tw-tag{display:block;margin:10px 0 0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}' +
+      '.tw-state{margin:10px 0 2px;font-size:17px;font-weight:700;line-height:1.3}' +
+      '.tw-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tw-acts .tw-go{min-height:48px}';
     document.head.appendChild(s);
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -54,6 +61,20 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value.trim(); if (v) onGo(v); });
     return { f: f, i: i };
   }
+  var EXAMPLE = 'Example only · No live lookup';
+  /* live = the map service really answered for what was asked. Anything else is an example or a miss. */
+  function isLive(j) { return !!j && j.live === true && j.example !== true; }
+  /* the map credit: one unbroken, untranslated name, printed only beside a live answer */
+  function credit(p) { var gm = el('span', null, 'Google Maps'); gm.setAttribute('translate', 'no'); gm.style.whiteSpace = 'nowrap'; p.appendChild(gm); return p; }
+  /* a lookup that did not come back: no numbers, no credit, two plain choices */
+  function miss(outEl, again, example) {
+    outEl.textContent = '';
+    outEl.appendChild(el('p', 'tw-state', 'We couldn\'t check that'));
+    var row = el('div', 'tw-acts');
+    var a = el('button', 'tw-go', 'Try again'); a.type = 'button'; a.addEventListener('click', again);
+    var b = el('button', 'tw-go', 'View an example'); b.type = 'button'; b.addEventListener('click', example);
+    row.appendChild(a); row.appendChild(b); outEl.appendChild(row);
+  }
 
   /* ---- Twist 1: answer as your shop ---- */
   function shop(box) {
@@ -73,7 +94,7 @@
     } catch (e) { /* older browsers */ }
 
     function go(v) {
-      card.hidden = false; card.textContent = 'Setting up your preview…';
+      card.hidden = false; card.textContent = 'Setting up your example…';
       post(api, { action: 'places', input: v }).then(function (j) {
         var name = (j && j.shopName) || v.replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); });
         apply(name, j);
@@ -81,17 +102,18 @@
     }
     function apply(name, j) {
       card.textContent = '';
-      card.appendChild(el('b', null, 'Live preview · ' + name));
+      card.appendChild(el('b', null, 'Your example · ' + name));
       card.appendChild(el('span', null, '“Thanks for calling ' + name + '. How can I help you today?”'));
-      var note = j && j.live ? (j.address ? j.address : '') : 'Preview on this page. The 3D map fly-in over your building runs once the map service is switched on.';
-      if (note) card.appendChild(el('span', 'tw-note', note));
+      /* a real address only when the lookup was live, with its credit. Otherwise the plain example label. */
+      if (isLive(j) && j.address) { var ad = el('span', 'tw-note', j.address + ' · '); card.appendChild(credit(ad)); }
+      else card.appendChild(el('span', 'tw-note', EXAMPLE));
       /* the demo call card on the page, when there is one */
       var bh = document.querySelector('[data-board] .board-h span');
       if (bh) bh.textContent = name;
       /* the Everything Box prompt */
       var q = document.querySelector('#askq, #ask-in');
       if (q) {
-        var ph = 'Ask how ' + who + ' backs up ' + name + ' for $497/month + talk time…';
+        var ph = 'Ask how ' + who + ' backs up ' + name + '…';
         try { Object.defineProperty(q, 'placeholder', { configurable: true, get: function () { return ph; }, set: function () {} }); } catch (e) { /* older browsers */ }
         q.setAttribute('placeholder', ph);
       }
@@ -124,12 +146,18 @@
     var ui = form('Or type a caller address', 'City or street address', 'Find hub', function (v) { press(chips, null); run({ action: 'matrix', address: v }); });
     box.appendChild(ui.f);
     var outEl = el('div'); outEl.setAttribute('aria-live', 'polite'); box.appendChild(outEl);
-    var tick = null;
+    var tick = null, seq = 0;
+    function first() { var b = chips.querySelector('.tw-chip'); press(chips, b); run({ action: 'matrix', preset: METROS[0][0] }); }
     function run(body) {
-      outEl.textContent = 'Checking drive times…';
+      var mine = ++seq; clearInterval(tick);
+      outEl.textContent = 'Checking drive times…';   /* this also clears the last result */
       post(api, body).then(function (j) {
+        if (mine !== seq) return;
         outEl.textContent = '';
-        if (!j || !j.closest) { outEl.textContent = 'Pick a city above to see the example.'; return; }
+        var live = isLive(j);
+        /* no answer, or a typed address that came back as an example: say so and let the visitor choose */
+        if (!j || !j.closest || (!body.preset && !live)) { miss(outEl, function () { run(body); }, first); return; }
+        if (!live) outEl.appendChild(el('p', 'tw-tag', EXAMPLE));
         var ul = el('ul', 'tw-pills');
         ul.appendChild(pill('Closest hub', j.closest.name, j.closest.miles + ' mi · ' + j.closest.minutes + ' min'));
         if (j.backup) ul.appendChild(pill('Backup hub', j.backup.name, j.backup.miles + ' mi · ' + j.backup.minutes + ' min'));
@@ -140,8 +168,9 @@
           try { strong.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: j.timeZoneId || 'America/Chicago', timeZoneName: 'short' }).format(new Date()); }
           catch (e) { strong.textContent = new Date().toLocaleTimeString(); }
         }
-        show(); clearInterval(tick); tick = setInterval(show, 30000);
-        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example with demo company hubs' + (j.label ? ' · caller in ' + j.label : '') + '. Live drive times answer for the real address once the map service is switched on.' : 'Live drive times' + (j.label ? ' from ' + j.label : '') + '.'));
+        show(); tick = setInterval(show, 30000);
+        if (live) outEl.appendChild(credit(el('p', 'tw-note', 'Drive times' + (j.label ? ' from ' + j.label : '') + ' to the example company hubs. Map data: ')));
+        else outEl.appendChild(el('p', 'tw-note', 'Example company hubs' + (j.label ? ' · caller in ' + j.label : '') + '.'));
       });
     }
   }
@@ -151,8 +180,15 @@
   }
   function press(group, on) { [].forEach.call(group.querySelectorAll('.tw-chip'), function (b) { b.setAttribute('aria-pressed', b === on ? 'true' : 'false'); }); }
 
-  /* ---- Twist 3: one roof, five numbers ---- */
+  /* ---- Twist 3: one roof card, four honest states ----
+     example            a labeled example home. No map credit.
+     matched            the map service found this building and a panel layout: the numbers, then the source line.
+     matched_no_panels  it found this building and placed no panels: "No panel layout available", then the source line.
+     check_building     the closest roof may be a neighbor: "Check the building", no numbers, no credit.
+     A lookup that did not come back shows "We couldn't check that". */
   var HOMES = [['wi-ranch', 'Ranch home · WI'], ['wi-two-story', 'Two-story · WI'], ['az-tile', 'Tile roof · AZ'], ['tx-hip', 'Hip roof · TX']];
+  var CLOSE = 'When a homeowner asks for a call, your AI phone agent asks your questions, then books the inspection or makes a Level 2 Live Transfer With a 10-Second Heads-Up.';
+  function num(v) { return Number(v).toLocaleString('en-US'); }
   function solar(box) {
     var api = box.getAttribute('data-api') || DEF_API;
     box.classList.add('tw');
@@ -168,21 +204,50 @@
     var ui = form('Or type a home address', 'Street address, city', 'Check roof', function (v) { press(chips, null); run({ action: 'solar', address: v }); });
     box.appendChild(ui.f);
     var outEl = el('div'); outEl.setAttribute('aria-live', 'polite'); box.appendChild(outEl);
+    var seq = 0;
+    function first() { var b = chips.querySelector('.tw-chip'); press(chips, b); run({ action: 'solar', preset: HOMES[0][0] }); }
     function run(body) {
-      outEl.textContent = 'Reading the roof…';
-      post(api, body).then(function (j) {
-        outEl.textContent = '';
-        if (!j || !j.roofSqFt) { outEl.textContent = 'Pick a home above to see the example.'; return; }
-        var ul = el('ul', 'tw-pills');
-        ul.appendChild(pill('Roof area', j.roofSqFt.toLocaleString('en-US') + ' sq ft', j.roofingSquares + ' roofing squares'));
-        ul.appendChild(pill('Main pitch', j.pitchLabel, ''));
-        ul.appendChild(pill('Sunshine', j.sunshineHours.toLocaleString('en-US') + ' hrs/yr', ''));
-        ul.appendChild(pill('Panel fit', 'Up to ' + j.maxPanels + ' panels', ''));
-        outEl.appendChild(ul);
-        outEl.appendChild(el('p', 'tw-note', j.example ? 'Typical example home (' + j.label + ').' : 'Live roof data' + (j.label ? ' for ' + j.label : '') + '.'));
-        var src = el('p', 'tw-note', 'Source: Includes solar data from Google. Map data: '); var gm = el('span', null, 'Google Maps'); gm.setAttribute('translate', 'no'); src.appendChild(gm); src.appendChild(document.createTextNode('.')); outEl.appendChild(src);
-        outEl.appendChild(el('p', 'tw-close', 'When a homeowner sends your ad form and asks for a call, your AI phone agent calls back in about 5 seconds, asks your questions, then books the inspection or makes a Level 2 Live Transfer With a 10-Second Heads-Up.'));
-      });
+      var mine = ++seq;
+      outEl.textContent = 'Reading the roof…';   /* this also clears the last result, so an old roof never stays on screen */
+      post(api, body).then(function (j) { if (mine !== seq) return; outEl.textContent = ''; paint(j, body); });
+    }
+    function paint(j, body) {
+      var live = isLive(j);
+      /* an example is shown only when an example was asked for. A typed address that comes back as an example is a miss. */
+      if (!live) { if (j && j.example === true && body.preset && Number(j.roofSqFt) > 0) example(j); else miss(outEl, function () { run(body); }, first); return; }
+      if (j.state === 'matched' || j.state === 'matched_no_panels') matched(j); else unsure();
+    }
+    function example(j) {
+      outEl.appendChild(el('p', 'tw-tag', EXAMPLE));
+      var ul = el('ul', 'tw-pills');
+      ul.appendChild(pill('Roof area', num(j.roofSqFt) + ' sq ft', j.roofingSquares + ' roofing squares'));
+      ul.appendChild(pill('Main pitch', j.pitchLabel, ''));
+      ul.appendChild(pill('Sunshine', num(j.sunshineHours) + ' hrs/yr', ''));
+      ul.appendChild(pill('Panel fit', 'Up to ' + j.maxPanels + ' panels', ''));
+      outEl.appendChild(ul);
+      outEl.appendChild(el('p', 'tw-note', 'Example home' + (j.label ? ': ' + j.label : '') + '.'));
+      outEl.appendChild(el('p', 'tw-close', CLOSE));
+    }
+    function matched(j) {
+      outEl.appendChild(el('p', 'tw-tag', 'Roof found' + (j.label ? ' · ' + j.label : '')));
+      var ul = el('ul', 'tw-pills');
+      /* only what the map service sent. Roofing squares are our own math on its roof area, and say so. */
+      if (Number(j.roofSqFt) > 0) ul.appendChild(pill('Roof area', num(j.roofSqFt) + ' sq ft', 'Our math: ' + j.roofingSquares + ' roofing squares'));
+      if (j.pitchLabel) ul.appendChild(pill('Main pitch', j.pitchLabel, 'Largest roof face'));
+      if (Number(j.sunshineHours) > 0) ul.appendChild(pill('Sunshine', num(j.sunshineHours) + ' hrs/yr', 'Sunniest spot on the roof'));
+      if (j.state === 'matched' && Number(j.maxPanels) > 0) ul.appendChild(pill('Panel fit', 'Up to ' + j.maxPanels + ' panels', 'Most that fit'));
+      else ul.appendChild(pill('Panel fit', 'No panel layout available', ''));
+      outEl.appendChild(ul);
+      var src = el('p', 'tw-note', 'Source: Includes solar data from Google' + (j.imageryDate ? ' · Imagery from ' + j.imageryDate : '') + '. Map data: ');
+      credit(src); src.appendChild(document.createTextNode('.')); outEl.appendChild(src);
+      outEl.appendChild(el('p', 'tw-note', 'Estimates from aerial imagery. Your crew confirms on the roof.'));
+      outEl.appendChild(el('p', 'tw-close', CLOSE));
+    }
+    function unsure() {
+      outEl.appendChild(el('p', 'tw-state', 'Check the building'));
+      outEl.appendChild(el('p', 'tw-note', 'The closest roof on file may be the building next door. Type the full street address with the house number.'));
+      var row = el('div', 'tw-acts'); var b = el('button', 'tw-go', 'View an example'); b.type = 'button'; b.addEventListener('click', first);
+      row.appendChild(b); outEl.appendChild(row);
     }
   }
 

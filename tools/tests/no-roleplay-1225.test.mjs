@@ -75,11 +75,12 @@ for (const [name, root, dir, brands] of sites) {
     const data = new Function('window', read(dir + 'future-data.js', root) + '\nreturn window.futureData;')({});
     for (const b of brands) {
       const c = data[b]; assert.ok(c, b + ' missing');
-      const words = [c.h, c.sub, c.mic, c.hint, c.offer, c.btn].concat(c.steps), qs = c.sets.flat().map(x => x.q);
-      assert.equal(qs.length, 12);
+      const words = [c.h, c.sub, c.hint, c.offer, c.btn], qs = c.sets.flat().map(x => x.q);
+      assert.equal(c.sets.length, 4); assert.ok(c.sets.every(s => s.length === 4)); assert.equal(new Set(qs).size, 16, 'sixteen different questions a brand');
+      assert.equal(c.h, 'Ask AI');
       for (const t of words.concat(qs)) { assert.doesNotMatch(t, PRICE, b + ' · ' + t); assert.doesNotMatch(t, ROLEPLAY, b + ' · ' + t); }
       assert.equal(c.sub, 'This box answers questions about our company.');
-      assert.match(c.mic, /^Push Talk Live to brainstorm how our shared AI brain stops missed calls and helps your business capture more work\.$/);
+      assert.ok(!('mic' in c) && !('steps' in c), 'no talk sentence and no 1-2-3 row in the typed box (Shane, Dec 27 2026)');
     }
     assert.equal(data.v, JSON.parse(read('assets/ask-band/brain.json')).hash, 'future-data.js names an older answer set: run tools/future-brain-build.mjs --data --write');
   });

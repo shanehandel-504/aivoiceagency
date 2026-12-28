@@ -259,6 +259,16 @@
   });
   each(d.querySelectorAll('[data-chips] .chip[aria-pressed="true"]'), function (c) { var id = String(c.getAttribute('data-chip') || '').toLowerCase(); if (CHIP.test(id)) tapped = id; });
 
+  // ---------- 2b. Read the words: one drawer for the page, showing the words of the sound that is on (Dec 27 2026) ----------
+  // Every sound's words sit in the drawer from the first byte. While one sound is on, the drawer shows that one alone.
+  var RW = d.querySelector('[data-rw-box]');
+  function rw(id) {
+    if (!RW) return; var hit = false;
+    each(RW.querySelectorAll('[data-rw-for]'), function (x) { var on = !!id && x.getAttribute('data-rw-for') === id; x.classList.toggle('is-on', on); if (on) hit = true; });
+    RW.classList.toggle('has-on', hit);
+  }
+  d.addEventListener('play', function (e) { var cp = e.target && e.target.closest ? e.target.closest('[data-rw]') : null; if (cp) rw(cp.getAttribute('data-rw')); }, true);
+
   // ---------- 3. recorded call players ----------
   // One sound at a time: any recording or film that starts pauses the rest. A live browser call plays a stream, so it is never touched.
   d.addEventListener('play', function (e) { var me = e.target; if (me && me.srcObject) return; each(d.querySelectorAll('audio,video'), function (o) { if (o !== me && !o.srcObject && !o.paused) { try { o.pause(); } catch (x) {} } }); }, true);
@@ -314,32 +324,81 @@
         onFailed: function () { state(false); tell('That did not play.', true); },
         onBusy: function (line) { tell(line + '.', false); } });
     }
+    // ---- the silent note and the one question (Dec 27 2026, Round 2 combined build) ----
+    // A clip may carry one short "Example" note and one question (tools/v4-audio-slots.json: note, ask). A clip with neither shows
+    // nothing here. The note shows once the sound is really playing, and stays. When the clip plays to its end, "You could ask"
+    // shows under it. A tap stops every recording and puts the question in the Ask AI box as words the visitor can change.
+    // Nothing is sent and no microphone is asked for. The room for both lines is kept, so nothing moves when they show.
+    var xq = null, xn = null, xa = null, note = '', ask = '', skipEnd = false;
+    function tidy(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 160); }
+    function xset(n, q) {
+      note = tidy(n); ask = tidy(q);
+      if (!note && !ask) { if (xq) xq.hidden = true; return; }
+      if (!xq) {
+        xq = el('div', 'xq'); xq.setAttribute('data-nosnippet', ''); xn = el('p', 'xq-n'); xn.setAttribute('role', 'status');
+        xa = el('button', 'xq-a'); xa.type = 'button'; xa.setAttribute('data-event', 'ask_suggest');
+        xa.addEventListener('click', function () {
+          var took = S && S.ask ? S.ask(ask, box.getAttribute('data-rw') || '') : false;
+          if (!took) { var open = d.querySelector('[data-aa-go]'); if (open) { try { open.focus(); } catch (e) {} } }
+        });
+        xq.appendChild(xn); xq.appendChild(xa); box.parentNode.insertBefore(xq, box.nextSibling);
+      }
+      xq.hidden = false; xn.hidden = true; xa.hidden = true; xn.textContent = ''; xa.textContent = '';
+    }
+    function xshow(atEnd) {
+      if (!xq || xq.hidden) return;
+      if (note && xn.hidden) { xn.textContent = note; xn.hidden = false; }
+      if (atEnd && ask && xa.hidden) {
+        xa.appendChild(el('span', 'xq-l', 'You could ask \u00b7 ')); xa.appendChild(d.createTextNode(ask)); xa.hidden = false;
+        // one small look from Chirp, once for each topic in a visit. The chat script holds it back when motion is paused.
+        var id = box.getAttribute('data-rw') || name, seen = '';
+        try { seen = sessionStorage.getItem('xq-seen') || ''; } catch (e) {}
+        if ((',' + seen + ',').indexOf(',' + id + ',') < 0) {
+          try { sessionStorage.setItem('xq-seen', seen ? seen + ',' + id : id); } catch (e) {}
+          try { window.dispatchEvent(new CustomEvent('ava-session:glance', { detail: { from: id } })); } catch (e) {}
+        }
+      }
+    }
+    xset(box.getAttribute('data-note'), box.getAttribute('data-ask'));
+    a.addEventListener('playing', function () { xshow(false); });
     btn.addEventListener('click', function () { if (a.paused) go(); else a.pause(); });
     window.addEventListener('ava-session:mode', function (e) { if (e.detail && e.detail.mode === 'idle' && row && !row.querySelector('button')) clearRow(); });
     a.addEventListener('play', function () { state(true); });
     a.addEventListener('pause', function () { state(false); });
-    a.addEventListener('ended', function () { state(false); try { a.currentTime = 0; } catch (e) {} paint(); });
+    // a clip that played to its end shows its question. One that was dragged to the end does not.
+    a.addEventListener('ended', function () { state(false); if (!skipEnd) xshow(true); skipEnd = false; try { a.currentTime = 0; } catch (e) {} paint(); });
     ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach(function (ev) { a.addEventListener(ev, paint); });
-    function seek(x) { var L = len(), r = bar.getBoundingClientRect(); if (!L || !r.width) return; try { a.currentTime = Math.max(0, Math.min(L - 0.2, (x - r.left) / r.width * L)); } catch (e) {} paint(); }
+    function seek(x) { var L = len(), r = bar.getBoundingClientRect(); if (!L || !r.width) return; var to = Math.max(0, Math.min(L - 0.2, (x - r.left) / r.width * L)); skipEnd = to >= L - 1.5; try { a.currentTime = to; } catch (e) {} paint(); }
     if (bar) {
       bar.addEventListener('pointerdown', function (e) { seek(e.clientX); });
       bar.addEventListener('keydown', function (e) {
         var step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0; if (!step) return;
-        e.preventDefault(); try { a.currentTime = Math.max(0, Math.min(len() - 0.2, (a.currentTime || 0) + step)); } catch (x) {} paint();
+        e.preventDefault(); var to = Math.max(0, Math.min(len() - 0.2, (a.currentTime || 0) + step)); skipEnd = to >= len() - 1.5; try { a.currentTime = to; } catch (x) {} paint();
       });
     }
     // Swap in another of our own recordings: sound, length, title and labels move together, so the words and the call always match.
     box._load = function (rec) {
       var src = String(rec && rec.src || ''), L = Number(rec && rec.len) || 0, t = String(rec && rec.t || '').slice(0, 60), ev = String(rec && rec.e || '');
-      var list = a.querySelectorAll('source'); if (!list.length || !/^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9-]+$/.test(src) || !L || !t) return;
-      if (String(list[0].getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === src) return;   // already in the player: a second tap never restarts it
-      try { a.pause(); } catch (e) {}
-      each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=v5'); });
+      var slot = /^[a-z0-9-]{1,60}$/.test(String(rec && rec.slot || '')) ? String(rec.slot) : '', tok = /^[a-z0-9]{1,8}$/.test(String(rec && rec.v || '')) ? String(rec.v) : 'v5';
+      var list = a.querySelectorAll('source'); if (!list.length) return;
+      // Dec 27 2026 (Round 2): a slot that waits for its studio sound. Stop what is playing, rewind, and put the player away.
+      // The card keeps its words. tools/v4_audio_mount.py fills the slot when the sound lands.
+      if (slot && !src) {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        box.hidden = true; box.setAttribute('data-rw', slot); clearRow(); state(false); if (fill) fill.style.width = '0%'; rw(''); xset('', '');
+        return;
+      }
+      if (!/^\/(?:audio\/calls|assets\/audio\/masters)\/[a-z0-9-]+$/.test(src) || !L || !t) return;
+      if (String(list[0].getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === src) { box.hidden = false; return; }   // already in the player: a second tap never restarts it
+      try { a.pause(); a.currentTime = 0; } catch (e) {}   // the sound before stops, and the bar starts from zero
+      each(list, function (s) { s.setAttribute('src', src + (s.type === 'audio/mpeg' ? '.mp3' : '.m4a') + '?v=' + tok); });
+      if (slot) { box.setAttribute('data-rw', slot); box.hidden = false; rw(slot); }
       box.setAttribute('data-len', String(L)); if (/^[a-z0-9_]{1,40}$/.test(ev)) box.setAttribute('data-event', ev);
-      known = L; swap = true; a.__counted = 0; a.__try = null; clearRow();
+      known = L; swap = true; a.__counted = 0; a.__try = null; clearRow(); skipEnd = false; xset(rec.n, rec.q);
       var h = box.querySelector('[data-call-t]'); if (h) h.textContent = t;
-      t = t.replace(/ call$/i, ''); name = 'Play the ' + t + ' call'; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + ' call');
-      a.load(); state(false); paint();
+      var kind = slot ? ' clip' : ' call';
+      t = t.replace(/ call$/i, ''); name = 'Play the ' + t + kind; if (bar) bar.setAttribute('aria-label', 'Position in the ' + t + kind);
+      a.load(); state(false); if (fill) fill.style.width = '0%'; paint();
     };
     a.addEventListener('loadedmetadata', function () { swap = false; paint(); });
     // The closer page asks for the recording's length up front so "0:00 / 4:24" shows before the first tap.

@@ -2,18 +2,19 @@
    Three identical copies: assets/js/, ai100x/assets/js/ and the aichauffeur repo assets/js/. Change all three together.
    Load order: audio-session-2027.js, tap-talk-2027.js, clean-2027.js, the Ask box files, then this file.
    What it adds:
-   1. The living icon on the Talk Live capsule. Three timers (5.3s, 7.9s, 11.7s) take turns at six small poses: blink, bounce,
+   1. The living icon on the talk capsule. Three timers (5.3s, 7.9s, 11.7s) take turns at six small poses: blink, bounce,
       breath, tilt, glance, and a voice wave while a live talk is on. It rests when the tab is hidden, when the visitor asks for
       less motion, and when they push Pause motion. Only transform and opacity move.
-   2. The 380ms press on Talk Live: 65ms down 3px, 115ms of light from the finger, 200ms to settle. A short buzz on Android.
+   2. The 380ms press on the talk button: 65ms down 3px, 115ms of light from the finger, 200ms to settle. A short buzz on Android.
       A soft press sound only when the visitor turned Sound cues on.
-   3. The tour pill above the box you type in ("Play · How this page works"), the explainer slot in the offer band, and the
+   3. The page guide: one play row beside the hero's Push to talk, and one small pill inside the Ask AI box that plays the
+      same recording ("How it works"). Then the explainer slot in the offer band, and the
       recorded call players a studio master can replace. All of them play through the one session owner, so plays are counted
       only when sound is really heard, and nothing plays while a live talk is on.
-   4. One nudge a tab, after 45 seconds of a still, visible page. It never opens the mic: only a tap on Talk Live does.
+   4. One nudge a tab, after 45 seconds of a still, visible page. It never opens the mic: only a tap on Push to talk does.
    5. The thinking pill and ONE phone plan card. Each step follows a real event on the page. The avatar slot stays empty.
-   6. Keep Your Phone Plan: a dark one-thumb card. The plan and its download need no sign-up. Two separate yes boxes, both empty
-      at the start, each with its own receipt (the words shown and the time). Nothing is ever shown as sent or delivered.
+   6. Keep Your Phone Plan: a dark one-thumb card. The plan and its download need no sign-up, and the card asks for no name,
+      email or phone number (Shane, Dec 27 2026: no contact forms). The next step on it is Push to talk or our own booking page.
    A cold page is silent: this file asks for no microphone and no call. tel: links are never touched here. */
 (function () {
   'use strict';
@@ -130,10 +131,13 @@
     menu.appendChild(sw('Sound cues on', sound, 'lw_sound_cues', function (v) { sound = v; keep('lw-sound', v ? '1' : '0'); if (v) cue(); }));
     perch.appendChild(menu); me.setAttribute('aria-expanded', 'true'); menu.firstChild.focus({ preventScroll: true });
   }
-  /* a page with no Talk Live button in its hero keeps Pause motion as one quiet switch at the end of the footer (Dec 26 2026) */
+  /* a page with no talk capsule in its hero keeps Pause motion as one quiet switch at the end of the footer (Dec 26 2026) */
   if (!talk) {
-    var fw = d.querySelector('footer .wrap') || d.querySelector('footer');
-    if (fw) { var pm = sw('Pause motion', paused, 'lw_pause_motion', setStill); pm.classList.add('lw-fsw'); fw.appendChild(el('p', 'lw-fp lw-x', null, { 'data-nosnippet': '' }, pm)); }
+    var spot = d.querySelector('footer [data-lw-pause]');   /* the four-row footer names its own spot, beside the policy links */
+    var fw = spot || d.querySelector('footer .wrap') || d.querySelector('footer');
+    if (fw) { var pm = sw('Pause motion', paused, 'lw_pause_motion', setStill); pm.classList.add('lw-fsw');
+      if (spot) { pm.classList.add('lw-x'); pm.setAttribute('data-nosnippet', ''); spot.appendChild(pm); }
+      else fw.appendChild(el('p', 'lw-fp lw-x', null, { 'data-nosnippet': '' }, pm)); }
   }
   if (talk) {
     var seat = el('div', 'lw-seat lw-x', null, { 'data-nosnippet': '' }); talk.parentNode.insertBefore(seat, talk); seat.appendChild(talk);
@@ -173,28 +177,39 @@
     hit.scrollIntoView({ block: 'start', behavior: mq.matches ? 'auto' : 'smooth' }); return true;
   }
   function target(k) {
-    if (k === 'type') return d.querySelector('.future-band .fc-ta');
+    if (k === 'type') return d.querySelector('.future-band .fc-form');
     if (k === 'chat') return d.querySelector('.aa-rimbar') || d.querySelector('.future-band [data-aa-go] .aa-pill') || d.querySelector('[data-aa-go] .aa-pill') || target('talk');
-    if (k === 'talk') return d.querySelector('.future-band .lv-act[data-event=talk_live_future_btn]:not([hidden])') || d.querySelector('.future-band .fc-mic:not([hidden])') || talk;
+    if (k === 'talk') return talk;
     return null;
   }
   function flash(n) { if (!n || mq.matches) return; var c = n === talk ? 'is-ready' : 'lw-hi-once'; n.classList.remove(c); void n.offsetWidth; n.classList.add(c); setTimeout(function () { n.classList.remove(c); }, 420); }
   (function tour() {
     /* Dec 26 2026: a page with a hero hook gets one slim row there (the play pill and a closed Read the words toggle).
-       Its room is kept by the hook, so nothing moves when the row lands. A page with no hook keeps the pill in its Ask box. */
-    var hook = d.querySelector('[data-lw-tour]'), ta = d.querySelector('.future-band .fc-form .fc-ta'); if (!hook && !ta) return;
-    var LBL = hook ? 'Hear how this page works' : 'Play \u00b7 How this page works';
+       Its room is kept by the hook, so nothing moves when the row lands.
+       Dec 27 2026: the Ask AI box holds a second, smaller button for the same recording, so there is one sound and two places to start it. */
+    var hook = d.querySelector('[data-lw-tour]'), ta = d.querySelector('.future-band [data-ask-guide]'); if (!hook && !ta) return;
+    var LBL = hook ? 'Hear how this page works' : 'How it works';
     S.slot(brand, 'tour').then(function (slot) {
       if (!slot) return;
       var a = S.clip(slot), row = el('div', 'lw-tour lw-x' + (hook ? ' is-hero' : ''), null, { 'data-nosnippet': '' });
       var play = btn('lw-tb', 'tour_play'); play.innerHTML = PLAY + '<span></span>'; play.lastChild.textContent = LBL;
       var st = el('span', 'lw-ts', '', { role: 'status' }), rp = btn('lw-tb', 'tour_replay', 'Replay'), again = btn('lw-tb is-fill', 'audio_play_retry', 'Try Play again'), read = btn('lw-tb' + (hook ? ' lw-tr' : ''), 'audio_read_transcript', hook ? 'Read the words' : 'Read transcript', hook ? { 'aria-expanded': 'false' } : null);
       var tag = el('p', 'lw-tg', ''), tx = el('p', 'lw-tx', ''), lit = null, on = false;
+      /* Dec 27 2026: the guide may carry one silent "Example" note and one question (the sound list: note, ask). The question
+         shows when the guide has played to its end. A tap hands it to the Ask AI box as words the visitor can change. */
+      var askB = btn('lw-tb lw-ask', 'ask_suggest'); askB.hidden = true;
+      askB.addEventListener('click', function () { S.ask(slot.ask, slot.key); });
       rp.hidden = again.hidden = tx.hidden = true; read.hidden = !hook;
       var len = el('span', 'lw-tl', slot.len ? mmss(slot.len) : '', { 'aria-hidden': 'true' });
       a.addEventListener('loadedmetadata', function () { if (slot.master && isFinite(a.duration) && a.duration > 0) len.textContent = mmss(a.duration); });
-      row.appendChild(play); row.appendChild(len); if (hook) row.appendChild(read); row.appendChild(st); row.appendChild(rp); row.appendChild(again); if (!hook) row.appendChild(read); row.appendChild(tag); row.appendChild(tx); row.appendChild(a);
-      if (hook) hook.appendChild(row); else ta.parentNode.insertBefore(row, ta);
+      row.appendChild(play); row.appendChild(len); if (hook) row.appendChild(read); row.appendChild(st); row.appendChild(rp); row.appendChild(again); if (!hook) row.appendChild(read); row.appendChild(tag); row.appendChild(askB); row.appendChild(tx); row.appendChild(a);
+      (hook || ta).appendChild(row);
+      if (hook && ta) {
+        var small = btn('lw-tb lw-tk', 'tour_play_ask', null, { 'aria-label': 'Play: How this page works', 'data-nosnippet': '' }); small.innerHTML = PLAY + '<span>How it works</span>';
+        small.addEventListener('click', function () { if (!play.hidden) play.click(); else if (!again.hidden) again.click(); else rp.click(); });
+        var tell = function () { var o = !a.paused && !a.ended; small.lastChild.textContent = o ? 'Pause' : 'How it works'; small.setAttribute('aria-label', (o ? 'Pause' : 'Play') + ': How this page works'); };
+        ['playing', 'pause', 'ended'].forEach(function (n) { a.addEventListener(n, tell); }); ta.appendChild(small);
+      }
       function said() { return slot.words || slot.cues.map(function (c) { return c.say; }).join(' '); }
       function unlit() { if (lit) { lit.classList.remove('lw-hi'); lit = null; } }
       function word(t) { if (st.textContent !== t) st.textContent = t; }
@@ -203,7 +218,7 @@
         again.hidden = true; if (!hook) read.hidden = tx.hidden = true; st.classList.remove('is-ready');
         if (fromStart) { try { a.currentTime = slot.start || 0; } catch (e) {} }
         S.play(a, { name: 'tour_playing',
-          onPlaying: function () { on = true; play.hidden = false; rp.hidden = true; play.lastChild.textContent = 'Pause'; tag.textContent = slot.tag; },
+          onPlaying: function () { on = true; play.hidden = false; rp.hidden = true; play.lastChild.textContent = 'Pause'; tag.textContent = slot.note || slot.tag; },
           onFailed: fail, onBusy: function (line) { word(line + '.'); } });
       }
       play.addEventListener('click', function () { if (on && !a.paused) { a.pause(); return; } go(a.ended); });
@@ -222,8 +237,9 @@
       a.addEventListener('pause', function () { if (!on || a.ended) return; unlit(); play.lastChild.textContent = LBL; word(''); if (S.busy()) word(S.BUSY_LINE + '.'); });
       /* the clip is over: the pill itself turns into the next step. It lights the button once. It never opens the mic. */
       a.addEventListener('ended', function () {
-        on = false; unlit(); play.hidden = true; rp.hidden = false; tag.textContent = '';
-        word(slot.master ? "Ready? Tap Let's Chat" : 'Ready? Tap Talk Live'); if (!mq.matches) { st.classList.remove('is-ready'); void st.offsetWidth; st.classList.add('is-ready'); }
+        on = false; unlit(); play.hidden = true; rp.hidden = false; tag.textContent = slot.note || '';
+        if (slot.ask && askB.hidden) { askB.textContent = 'You could ask \u00b7 ' + slot.ask; askB.hidden = false; }
+        word('Ready? Push to talk'); if (!mq.matches) { st.classList.remove('is-ready'); void st.offsetWidth; st.classList.add('is-ready'); }
         flash(target(slot.master ? 'chat' : 'talk')); note('tour:ready'); S.count('tour_ready');
       });
       w.addEventListener('ava-session:mode', function (e) { if (e.detail && e.detail.mode === 'idle' && st.textContent === S.BUSY_LINE + '.') word(''); });
@@ -264,12 +280,8 @@
   var textLine = '';
   S.brand(brand).then(function (b) {
     if (!b) return; textLine = b.text_line;
-    b.practice.forEach(function (p) {                              /* a studio master takes the place of the recorded call it wraps */
-      each(d.querySelectorAll('.cp[data-call]'), function (cp) {
-        var s = cp.querySelector('source'); if (!s || !cp._load) return;
-        if (String(s.getAttribute('src')).replace(/\.(m4a|mp3).*$/, '') === p.wraps) cp._load({ src: p.master.src, len: p.master.len, t: p.master.title });
-      });
-    });
+    /* Dec 27 2026: the wrapped practice masters are no longer swapped in here. Their closing words name the old talk button, so a
+       recorded call plays exactly the file its page names (tools/v4-audio-slots.json). The masters stay in their folder. */
   });
 
   /* ================= 4. the 45-second nudge ================= */
@@ -279,16 +291,17 @@
     var f = d.activeElement;
     if (S.busy() || S.playing()) return false;
     if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return false;
-    if (d.querySelector('dialog[open],main details[open],.lv-gift:not([hidden]),.lw-menu,.lw-dock')) return false;
+    if (d.querySelector('dialog[open],main details[open],.lv-gift:not([hidden]),.lw-menu,.lw-dock,.xq-a:not([hidden]),.lw-ask:not([hidden]),.aa-chat:not([hidden])')) return false;   /* a question or the chat is up: no nudge */
     return seen;
   }
   function showNudge() {
     bubble = el('div', 'lw-nudge lw-x', null, { role: 'group', 'aria-label': 'A note from ' + B.who, 'data-nosnippet': '' });
     var x = btn('lw-nx', 'nudge_dismiss', '\u00d7', { 'aria-label': 'Close this note' }), go = btn('lw-nb is-go', 'nudge_talk_live'), hm = btn('lw-nb', 'nudge_hear_me', 'Hear me'), tip = el('p', 'lw-nt', '');
-    go.appendChild(el('span', '', 'Talk Live')); go.appendChild(el('small', '', 'Uses your mic'));
+    go.appendChild(el('span', '', 'Push to talk')); go.appendChild(el('small', '', 'Uses your mic'));
     bubble.appendChild(el('p', '', 'Psst\u2026 want to map your phones? I can talk live right now.', { role: 'status' }));
     bubble.appendChild(el('div', 'lw-nr', null, {}, go, hm)); bubble.appendChild(tip); bubble.appendChild(x);
     perch.appendChild(bubble); note('nudge:shown'); S.count('nudge_shown');
+    S.slot(brand, 'nudge').then(function (slot) { if (!slot) { hm.hidden = true; hm.style.display = 'none'; } });   /* no sound in the list: no Hear me button (Dec 27 2026) */
     x.addEventListener('click', function () { shutNudge(true); });
     go.addEventListener('click', function () { shutNudge(false); talk.focus({ preventScroll: true }); talk.click(); });   /* the same deliberate tap as the capsule itself */
     function say(auto) {
@@ -406,11 +419,6 @@
   d.addEventListener('askband:sent', function () { asks++; if (asks < 2 || S.mode() === 'live' || editing) return; if (mountDock('ask')) { at = -1; step(1); } });
   d.addEventListener('askband:answered', function () { if (!dock || asks < 2 || S.mode() === 'live' || editing || at !== 1) return; step(2); paintCard(); });
 
-  w.addEventListener('ava-session:state', function (e) {
-    if (!card || !e.detail || e.detail.key !== 'consent_submitted' || !e.detail.value) return;
-    var n = card.querySelector('.lw-pn'); if (n) n.textContent = 'Your follow-up choice is saved with this plan.';
-  });
-
   /* ================= 6. Download Plan and Keep Your Phone Plan ================= */
   function pdf(title, lines) {
     function esc(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u00b7\u2014\u2013]/g, '-').replace(/\u2026/g, '...').replace(/[^\x20-\x7E]/g, '').replace(/([\\()])/g, '\\$1'); }
@@ -443,11 +451,8 @@
       note('download'); S.count('plan_download'); if (b) { var t = b.textContent; b.textContent = 'Plan Downloaded'; setTimeout(function () { b.textContent = t; }, 2200); }
     } catch (e) { if (b) b.textContent = 'Could not make the file'; }
   }
-  var SMS_WORDS = 'Yes, text me my phone plan and setup follow-ups from ' + B.name + ' at this number. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.';
-  var MAIL_WORDS = 'Yes, email me my phone plan and setup ideas from ' + B.name + '. Unsubscribe anytime.';
-  var receipts = { sms: { on: false, text: '', at: '' }, email_ok: { on: false, text: '', at: '' } };
-  L.receipts = function () { return JSON.parse(JSON.stringify(receipts)); };
-  function sheet(asPage, texting) {
+  /* No contact form here (Shane, Dec 27 2026): the plan and its download are free, and the next step is a talk or the booking page. */
+  function sheet(asPage) {
     var n = 'lws' + (++uid), box = el(asPage ? 'section' : 'dialog', 'lw-sheet lw-x' + (asPage ? ' is-page' : ''), null, { 'aria-labelledby': n + 'h', 'data-nosnippet': '' }), inn = el('div', 'lw-sin');
     var x = asPage ? null : btn('lw-sx', 'plan_keep_close', '\u00d7', { 'aria-label': 'Close' });
     inn.appendChild(el('div', 'lw-sh1', null, {}, icon(true), el('h2', '', 'Keep Your Phone Plan', { id: n + 'h' }), x));
@@ -455,38 +460,11 @@
     inn.appendChild(sum);
     var dn = btn('lw-pb', 'plan_download_sheet', 'Download Plan'); dn.addEventListener('click', function () { download(dn); }); inn.appendChild(dn);
     inn.appendChild(el('p', '', 'Your plan is yours to keep. No sign-up needed to see it or download it.'));
-    var form = el('form', 'lw-sa', null, { novalidate: '' });
-    function field(id, label, type, auto, mode) {
-      var i = el('input', '', null, { id: n + id, name: id, type: type, autocomplete: auto, maxlength: id === 'first' ? '40' : '120' }); if (mode) i.setAttribute('inputmode', mode);
-      var err = el('span', 'lw-err', '', { id: n + id + 'e', role: 'alert' }); i.setAttribute('aria-describedby', n + id + 'e');
-      var wrap = el('div', 'lw-f', null, {}, el('label', '', label, { 'for': n + id }), i, err); return { wrap: wrap, i: i, err: err };
-    }
-    var first = field('first', 'First name', 'text', 'given-name'), mail = field('email', 'Email', 'email', 'email', 'email'), cell = field('phone', 'Mobile number', 'tel', 'tel', 'tel');
-    var real = '';                                                    /* the mobile number is held here and shown masked when the field is not in use */
-    function digits(v) { v = String(v).replace(/\D/g, ''); return v.length === 11 && v[0] === '1' ? v.slice(1) : v; }
-    cell.i.addEventListener('focus', function () { if (real) cell.i.value = '(' + real.slice(0, 3) + ') ' + real.slice(3, 6) + '-' + real.slice(6); });
-    cell.i.addEventListener('blur', function () { var v = digits(cell.i.value); if (v.length === 10) { real = v; cell.i.value = '(\u2022\u2022\u2022) \u2022\u2022\u2022-' + v.slice(6); } else real = ''; });
-    cell.wrap.hidden = !texting;
-    function check(key, head, words) {
-      var c = el('input', '', null, { type: 'checkbox', name: key, id: n + key }), lab = el('label', 'lw-ck', null, { 'for': n + key }, c, el('span', '', null, {}, el('b', '', head), d.createTextNode(words)));
-      c.checked = false;
-      c.addEventListener('change', function () {
-        receipts[key] = c.checked ? { on: true, text: words, at: new Date().toISOString() } : { on: false, text: '', at: '' };
-        note('consent:' + key + ':' + (c.checked ? 'on' : 'off'));
-        if (key === 'sms') { cell.wrap.hidden = !c.checked && !texting; }
-      });
-      return { lab: lab, c: c };
-    }
-    var cs = check('sms', 'SMS Follow-Up', SMS_WORDS), ce = check('email_ok', 'Email Follow-Up', MAIL_WORDS);
-    receipts = { sms: { on: false, text: '', at: '' }, email_ok: { on: false, text: '', at: '' } };
-    var legal = el('p', 'lw-lg'); [['Terms', B.pol[0]], ['Privacy', B.pol[1]], ['SMS Policy', B.pol[2]]].forEach(function (p) { legal.appendChild(el('a', '', p[0], { href: p[1], target: '_blank', rel: 'noopener' })); });
-    var hp = el('input', 'lw-hp', null, { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-    var send = el('button', 'lw-pb is-go', 'Keep My Phone Plan', { type: 'submit', 'data-event': 'plan_keep_submit' }), msg = el('p', 'lw-msg', '', { role: 'status' });
-    form.appendChild(el('h3', '', 'Want follow-ups? Your choice.')); form.appendChild(first.wrap); form.appendChild(mail.wrap); form.appendChild(cs.lab); form.appendChild(cell.wrap); form.appendChild(ce.lab);
-    form.appendChild(legal); form.appendChild(hp); form.appendChild(send); form.appendChild(msg);
-    inn.appendChild(form);
+    var acts = el('div', 'lw-sa'), talk = el('button', 'pt-door', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': 'push_talk_plan' }, el('span', '', 'Push to talk'), el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
+    inn.appendChild(el('h3', '', 'Want us to build it for you?'));
+    acts.appendChild(talk);
+    acts.appendChild(el('a', 'lw-pb is-go', 'Book Your Discovery Call', { href: '/book?brand=' + brand, 'data-event': 'book_click_plan_keep' }));
     /* contact and message: one tap each, no hops through other apps */
-    var acts = el('div', 'lw-sa');
     acts.appendChild(el('a', 'lw-pb', 'Save ' + B.who + ' Contact', { href: B.vcf, download: B.vcf.split('/').pop(), type: 'text/vcard', 'data-event': 'contact_save' }));
     if (textLine) {
       var body = 'Send my custom phone plan', cp = btn('lw-pb', 'message_copy', 'Copy the Message');
@@ -498,37 +476,14 @@
       acts.appendChild(cp);
     }
     inn.appendChild(acts); box.appendChild(inn);
-    function err(f, t) { f.err.textContent = t || ''; if (t) f.i.setAttribute('aria-invalid', 'true'); else f.i.removeAttribute('aria-invalid'); }
-    form.addEventListener('submit', function (e) {
-      e.preventDefault(); if (send.disabled) return;
-      var v = { first: first.i.value.trim(), email: mail.i.value.trim(), phone: real || digits(cell.i.value) }, bad = null;
-      err(first); err(mail); err(cell); msg.textContent = '';
-      if (!v.first) { err(first, 'Add your first name.'); bad = bad || first.i; }
-      if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) { err(mail, 'Check the email.'); bad = bad || mail.i; }
-      if (ce.c.checked && !v.email) { err(mail, 'Add your email.'); bad = bad || mail.i; }
-      if (cs.c.checked && v.phone.length !== 10) { err(cell, 'Add your mobile number for texts.'); bad = bad || cell.i; }
-      if (!cs.c.checked && !ce.c.checked) { msg.textContent = 'Check a box so we know how to reach you. Or just download your plan.'; bad = bad || cs.c; }
-      if (bad) { bad.focus(); return; }
-      send.disabled = true; msg.textContent = 'One moment.';
-      fetch(HOME + '/api/plan', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'phone-plan', brand: brand, first: v.first, email: v.email, phone: cs.c.checked ? v.phone : '', plan: planRows(), sms: receipts.sms, email_ok: receipts.email_ok, page: location.pathname, call_id: S.callId || '', website: hp.value }) })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (o) {
-          send.disabled = false;
-          if (!o.ok || !o.j.ok) { var es = o.j.errors || {}; err(first, es.first); err(mail, es.email); err(cell, es.phone); msg.textContent = es.consent || o.j.error || 'That did not go through. Please try again.'; return; }
-          note('keep:' + o.j.mode); S.count('plan_keep_' + o.j.mode);
-          /* the page and a live talk on it both learn this the moment the server says yes */
-          S.note('consent_submitted', true); S.note('consent_channels', { sms: !!o.j.consent_sms, email: !!o.j.consent_email });
-          /* "queued" only when the server really handed it on. Never "sent" and never "delivered": this page has no receipt for either. */
-          msg.textContent = o.j.queued ? (o.j.consent_email ? 'Confirmed \u00b7 Plan queued to your inbox' : 'Confirmed \u00b7 Plan request queued') : 'Confirmed \u00b7 Your plan is on this page. Download it now.';
-        }, function () { send.disabled = false; msg.textContent = 'That did not go through. Please try again.'; });
-    });
-    return { box: box, x: x };
+    return { box: box, x: x, talk: talk };
   }
   var open = null;
   function openSheet(from) {
     if (open) return;
-    var s = sheet(false, false); open = s.box; d.body.appendChild(s.box);
+    var s = sheet(false); open = s.box; d.body.appendChild(s.box);
+    if (w.pushTalk) try { w.pushTalk.door(s.talk); } catch (e) {}
+    s.talk.addEventListener('click', shut);                           /* the plan closes, then the talk opens from the same tap */
     function shut() { if (!open) return; if (s.box.open && s.box.close) s.box.close(); s.box.remove(); open = null; if (from && from.isConnected) from.focus({ preventScroll: true }); }
     s.x.addEventListener('click', shut);
     s.box.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
@@ -539,7 +494,7 @@
   /* the same card as a page: the link in a text message opens it. The address holds one opaque token and nothing about the person. */
   var page = d.querySelector('[data-lw-plan-page]');
   if (page) {
-    var draw = function () { page.textContent = ''; page.appendChild(sheet(true, true).box); };
+    var draw = function () { page.textContent = ''; page.appendChild(sheet(true).box); };
     var tok = ''; try { tok = new URLSearchParams(location.search).get('ctx') || ''; } catch (e) {}
     draw();
     if (/^[A-Za-z0-9._~-]{16,900}$/.test(tok)) fetch(HOME + '/api/callback?ctx=' + encodeURIComponent(tok), { credentials: 'omit', cache: 'no-store' })

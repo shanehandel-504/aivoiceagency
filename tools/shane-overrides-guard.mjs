@@ -11,7 +11,11 @@
 // It fails on: (a) a link that sends a visitor to the outside booking widget, (b) the "in 5 seconds" callback words on a homepage,
 // (c) the callback form on a homepage, (d) "meet with the founder", (e) a visible "Made with AI" label,
 // (g) HOMEPAGE DOORS (Shane, Dec 26 2026, Wave 1): each homepage carries a 1-tap Call link, a link to our own /book page and one
-//     1-tap browser talk door. The door is the "Let's Chat" button ("Talk or type. Your choice.") or the Talk Live button. Either passes.
+//     1-tap browser talk door. The door is the Chirp "Push to talk" button or the Talk Live button. Either passes.
+// (h) TALK WORDS (Shane, Dec 27 2026): the browser voice door is named "Push to talk" on every page. "Let's Chat", "Push to Chat" and
+//     "Talk or type" are retired, and the word "chat" belongs to the Ask AI box alone. The words of a recording are left as recorded: a
+//     "Read the words" drawer (data-rw-box) and a transcript in the search data quote the audio word for word. Pages marked noindex keep
+//     their own words, apart from the homepage copies listed in PRICE_MIRRORS.
 // (f) ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1): a page that shows $497 carries exactly one element marked
 //     data-ava-price-card="1", and every visible "$497", "Custom build" and "scoped on your call" sits inside it. /book, /future-of-ai/ and
 //     /voice-live/ carry no card and no $497. A 497.00 USD Offer in the page's search data needs the one card; the three zero pages carry none.
@@ -32,7 +36,9 @@ export const RULES = {
   'callback-form': 'The callback form is on a homepage.',
   'founder': 'Say "meet with our team".',
   'made-with-ai': 'A written "Made with AI" label is visible.',
-  'home-doors': 'A homepage must carry a 1-tap Call link, a link to our own /book page and one browser talk door ("Let\'s Chat" or Talk Live).',
+  'home-doors': 'A homepage must carry a 1-tap Call link, a link to our own /book page and one browser talk door ("Push to talk" or Talk Live).',
+  'talk-words': 'The browser voice door is named "Push to talk". Take out "Let\'s Chat", "Push to Chat" and "Talk or type".',
+  'chat-word': 'The word "chat" belongs to the Ask AI box alone. Say "Push to talk" for voice, or move the words into the Ask AI box.',
   'price-card-count': 'A page that shows $497 carries exactly one price card: one element marked data-ava-price-card="1".',
   'price-card-words': 'The one price card must show "$497/month + talk time".',
   'price-outside-card': '"$497", "Custom build" or "scoped on your call" is visible outside the one price card. Move it into the card or take it out.',
@@ -73,22 +79,71 @@ export function outsideBookingLinks(html) {
 
 const COUNT = (s, rx) => [...s.matchAll(rx)].map((m) => m[0]);
 
-// ---- HOMEPAGE DOORS (Shane, Dec 26 2026): 1-tap Call + our own /book + one browser talk door ("Let's Chat" or Talk Live) ----
+// ---- HOMEPAGE DOORS (Shane, Dec 26 and 27 2026): 1-tap Call + our own /book + one browser talk door ("Push to talk" or Talk Live) ----
 export function missingDoors(html) {
   const h = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, ' '), out = [];
   const hrefs = [...h.matchAll(/<a\b(?:"[^"]*"|'[^']*'|[^'">])*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)].map((m) => decode(m[1] ?? m[2] ?? m[3] ?? '').trim());
   if (!hrefs.some((u) => /^tel:\+?\d/i.test(u))) out.push('no 1-tap Call link');
   if (!hrefs.some((u) => /^(?:https:\/\/(?:www\.)?(?:aivoiceagency|aichauffeur|ai100x)\.ai)?\/book(?:[\/?#]|$)/i.test(u))) out.push('no link to our own /book page');
-  const chat = /<(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-aa-go(?=[\s=>\/])/i.test(h) && /\blet['\u2019]s chat\b/i.test(shownWords(html) + ' ' + wordsOf(html));
+  const push = /<(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-(?:aa|pt)-go(?=[\s=>\/])/i.test(h) && /\bpush to talk\b/i.test(shownWords(html) + ' ' + wordsOf(html));
   const talk = /<(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-tt-talk(?=[\s=>\/])/i.test(h);
-  if (!chat && !talk) out.push('no browser talk door ("Let\'s Chat" or Talk Live)');
+  if (!push && !talk) out.push('no browser talk door ("Push to talk" or Talk Live)');
+  return out;
+}
+
+// where each element that an opening-tag pattern finds starts and ends: that tag through its own closing tag
+function elementSpans(html, openRx) {
+  const dead = [...html.matchAll(/<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi)].map((m) => [m.index, m.index + m[0].length]);
+  const live = (i) => !dead.some(([a, b]) => i >= a && i < b), spans = [];
+  for (const m of html.matchAll(openRx)) {
+    if (!live(m.index)) continue;
+    const rx = new RegExp('<(/?)' + m[1] + '\\b(?:"[^"]*"|\'[^\']*\'|[^\'">])*>', 'gi'); rx.lastIndex = m.index + m[0].length;
+    let depth = 1, end = html.length;
+    for (let t; (t = rx.exec(html));) { if (!live(t.index)) continue; depth += t[1] ? -1 : (/\/>$/.test(t[0]) ? 0 : 1); if (!depth) { end = t.index + t[0].length; break; } }
+    spans.push([m.index, end]);
+  }
+  return spans;
+}
+const marked = (attr) => new RegExp('<([a-z][\\w-]*)\\b(?:"[^"]*"|\'[^\']*\'|[^\'">])*?\\s(?:' + attr + ')(?=[\\s=>\\/])(?:"[^"]*"|\'[^\']*\'|[^\'">])*>', 'gi');
+
+// ---- TALK WORDS (Shane, Dec 27 2026): the voice door is "Push to talk"; "chat" belongs to the Ask AI box alone ----
+export const OLD_TALK = /\blet['\u2019]s\s+chat\b|\bpush\s+to\s+chat\b|\btalk\s+or\s+type\b/gi;
+export const CHAT_WORD = /\bchat(?:s|ting|ted)?\b(?![\s-]*bots?\b)/gi;   // "chatbot" and "chat bot" name other people's products, not a door of ours
+// What a visitor or a search engine reads, without the words of a recording. With { ask: true } the Ask AI box is left out too.
+export function talkWords(html, { ask = false } = {}) {
+  let h = html.replace(/<!--[\s\S]*?-->/g, ' ');
+  const out = [], cut = (attr) => { for (const [a, b] of elementSpans(h, marked(attr)).sort((x, y) => y[0] - x[0])) h = h.slice(0, a) + ' \u0001 ' + h.slice(Math.max(a, b)); };
+  cut('data-rw-box'); if (ask) cut('data-future-band|data-ask-ai');
+  const read = (o, key) => {
+    if (typeof o === 'string') { if (key !== 'transcript' && !/^(?:[a-z][\w+.-]*:|\/|#)/i.test(o.trim())) out.push(o); return; }
+    if (Array.isArray(o)) return o.forEach((v) => read(v, key));
+    if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) read(v, k);
+  };
+  h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_, attrs, body) => { if (/ld\+json/i.test(attrs)) { try { read(JSON.parse(body)); } catch { /* the search audit reports a block that does not parse */ } } return ' '; });
+  h = h.replace(/<(style|template)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+  for (const t of h.match(TAG) || []) {
+    const url = /^<meta\b/i.test(t) && /\b(?:property|name)\s*=\s*["']?[\w:.-]*(?:url|image)\b/i.test(t);
+    for (const a of t.matchAll(/\s(alt|title|aria-label|placeholder|content|value|data-h|data-q)\s*=\s*("[^"]*"|'[^']*')/gi)) if (!url && !/^["'](?:https?:)?\/\//i.test(a[2])) out.push(a[2].slice(1, -1));
+  }
+  out.push(h.replace(TAG, (t) => (/^<\/?(?:a|abbr|b|bdi|em|i|mark|small|span|strong|sup|sub|u|wbr|br)\b/i.test(t) ? ' ' : ' \u0001 ')));
+  return out.map(flat).join(' \u0001 ');
+}
+export const talkExempt = (page, html) => !PRICE_MIRRORS.has(site(page)) && (/^legacy(?:\/|$)/.test(site(page)) || /<meta\b[^>]*\bname\s*=\s*["']?(?:robots|googlebot)\b[^>]*\bnoindex/i.test(html));
+export function talkFindings(page, html) {
+  if (talkExempt(page, html)) return [];
+  const out = [], add = (rule, s, rx) => {
+    const n = COUNT(s, rx).length, near = n && s.match(new RegExp('.{0,30}(?:' + rx.source + ').{0,30}', 'i'));
+    if (n) out.push({ rule, page, count: n, first: near[0].replace(/\u0001/g, '|').trim().slice(0, 80) });
+  };
+  add('talk-words', talkWords(html), OLD_TALK);
+  add('chat-word', talkWords(html, { ask: true }).replace(OLD_TALK, ' '), CHAT_WORD);
   return out;
 }
 
 // ---- ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1) ----
 export const PRICE_WORDS = /\$\s?497|custom\s+build|scoped\s+on\s+your\s+call/gi;
 const site = (page) => page.replace(/^ai100x\//, '');
-export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html']);   // noindex copies of a homepage, held to the homepage rule
+export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html', 'preview-round2/index.html']);   // noindex copies of a homepage, held to the homepage rule
 export const priceZero = (page) => /^(?:book|future-of-ai|voice-live)(?:\/|\.html$)/.test(site(page));
 export function priceExempt(page, html) {
   const p = site(page);
@@ -99,16 +154,7 @@ export function priceExempt(page, html) {
 }
 // where each card starts and ends: the tag that carries the mark, through its own closing tag
 export function priceCards(html) {
-  const dead = [...html.matchAll(/<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi)].map((m) => [m.index, m.index + m[0].length]);
-  const live = (i) => !dead.some(([a, b]) => i >= a && i < b), cards = [];
-  for (const m of html.matchAll(/<([a-z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-ava-price-card\s*=\s*(?:"1"|'1'|1(?=[\s>\/]))(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
-    if (!live(m.index)) continue;
-    const rx = new RegExp('<(/?)' + m[1] + '\\b(?:"[^"]*"|\'[^\']*\'|[^\'">])*>', 'gi'); rx.lastIndex = m.index + m[0].length;
-    let depth = 1, end = html.length;
-    for (let t; (t = rx.exec(html));) { if (!live(t.index)) continue; depth += t[1] ? -1 : (/\/>$/.test(t[0]) ? 0 : 1); if (!depth) { end = t.index + t[0].length; break; } }
-    cards.push([m.index, end]);
-  }
-  return cards;
+  return elementSpans(html, /<([a-z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*?\sdata-ava-price-card\s*=\s*(?:"1"|'1'|1(?=[\s>\/]))(?:"[^"]*"|'[^']*'|[^'">])*>/gi);
 }
 // what a visitor reads in the body: text, plus the labels a browser shows or speaks (data-h is the phone table label, data-q a preset question)
 export function shownWords(html) {
@@ -162,6 +208,7 @@ export function check(page, html) {
   add('founder', COUNT(words, /\bmeet(?:ing|s)?\s+(?:up\s+)?(?:with\s+)?(?:the|our)\s+founder\b/gi));
   add('made-with-ai', COUNT(words, /\bmade\s+with\s+ai\b/gi));
   found.push(...priceFindings(page, html));
+  found.push(...talkFindings(page, html));
   return found;
 }
 

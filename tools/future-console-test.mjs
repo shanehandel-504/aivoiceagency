@@ -172,7 +172,7 @@ for (const c of CASES) {
 console.log('Dec 23 regression pack: ' + rows.filter(x => x.g === 'regress' && x.page && x.srv).length + '/' + rows.filter(x => x.g === 'regress').length + ' PASS');
 console.log('page matcher + real /api/ask handler: ' + (CASES.length - fail) + '/' + CASES.length + ' PASS');
 for (const b of BRANDS) { const m15 = rows.filter(r => r.brand === b && r.g === 'buyer'); console.log('  buyer pack ' + b + ': ' + m15.filter(r => r.page && r.srv).length + '/' + m15.length); }
-for (const b of BRANDS) { const mine = rows.filter(r => r.brand === b && (r.g === 'starter' || r.g === 'edge')); console.log('  ' + b + ': ' + mine.filter(r => r.page && r.srv).length + '/' + mine.length + ' (12 starter cards + 12 edge-case questions)'); }
+for (const b of BRANDS) { const mine = rows.filter(r => r.brand === b && (r.g === 'starter' || r.g === 'edge')); console.log('  ' + b + ': ' + mine.filter(r => r.page && r.srv).length + '/' + mine.length + ' (8 starter cards + 12 edge-case questions)'); }
 const pr = process.argv.indexOf('--print');
 if (pr > -1) {
   const NAME = { ava: 'aivoiceagency.ai', ai100x: 'ai100x.ai', aic: 'aichauffeur.ai' }; let md = '';
@@ -197,8 +197,8 @@ if (process.argv.includes('--dom')) {
     s.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream'); s.end(fs.readFileSync(f));
   }); srv.listen(0, () => done(srv)); });
   const s1 = await serve(ROOT), s2 = AICROOT ? await serve(AICROOT) : null;
-  const URLS = { ava: 'http://127.0.0.1:' + s1.address().port + '/preview-ask-box/', ai100x: 'http://127.0.0.1:' + s1.address().port + '/ai100x/preview-ask-box/' };
-  if (s2) URLS.aic = 'http://127.0.0.1:' + s2.address().port + '/preview-ask-box/';
+  const URLS = { ava: 'http://127.0.0.1:' + s1.address().port + '/preview-round2/', ai100x: 'http://127.0.0.1:' + s1.address().port + '/ai100x/preview-round2/' };
+  if (s2) URLS.aic = 'http://127.0.0.1:' + s2.address().port + '/preview-round2/';
   const b = await chromium.launch(); let dfail = 0, dn = 0;
   for (const brand of Object.keys(URLS).filter(b => !ONLY || b === ONLY)) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
@@ -209,8 +209,9 @@ if (process.argv.includes('--dom')) {
     for (const c of rows.filter(r => r.brand === brand)) {
       dn++;
       if (c.g === 'starter') {
-        // tap the real card on a fresh page: all four starters show from the first paint
+        // tap the real card on a fresh page: sixteen cards, four at a time, so walk Next until it shows
         await open();
+        for (let i = 0; i < 4 && !(await page.locator('.fc-q[data-id="' + c.id + '"]:visible').count()); i++) { await page.locator('.fc-ctl button', { hasText: 'Next 4 Questions' }).click(); await page.waitForTimeout(320); }
         await page.click('.fc-q[data-id="' + c.id + '"]');
       } else { await page.fill('.fc-in', c.q); await page.click('.fc-ask'); }
       await page.waitForFunction(q => { const e = document.querySelector('.fc-turn:last-child .fc-aq'); return e && e.textContent === q && !document.querySelector('.fc-aa.is-wait'); }, c.q.slice(0, 280), { timeout: 4000 }).catch(() => {});
