@@ -251,7 +251,7 @@
     if (edgeDirty || moving) { edgeDirty = false; edge(); }
     draw();
     if (++tickN % 40 === 0) { pick(); if (!ro && star && star.fit && star.el.offsetWidth && star.el.offsetWidth !== star.size) size(); }
-    if (star) raf = w.requestAnimationFrame(loop);
+    if (star && !raf) raf = w.requestAnimationFrame(loop);
   }
   function halt() { if (raf) { w.cancelAnimationFrame(raf); raf = 0; } }
   function wake() { if (!raf && star && !d.hidden && !lost && !still() && g) { last = w.performance.now(); raf = w.requestAnimationFrame(loop); } }
