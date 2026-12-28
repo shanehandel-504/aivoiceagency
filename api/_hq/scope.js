@@ -46,7 +46,7 @@ const SOW = {
       'It books into: {{booking}}',
       'Live Transfer to: {{tnum}} · Backup: {{tback}}',
       '{{lv1}} Level 1 · Instant Live Transfer   {{lv2}} Level 2 · Live Transfer With a 10-Second Heads-Up   {{lv3}} Level 3 · Smart AI Live Transfer',
-      'Basic Dashboard: included free with $497/month + talk time. Your agent goes live after it passes its test calls and you say yes. One to two written tune-ups a month are included. Bigger changes are priced in writing first.'
+      'System Dashboard: included with $497/month + talk time. Your agent goes live after it passes its test calls and you say yes. One to two written tune-ups a month are included. Bigger changes are priced in writing first.'
     ] },
     { t: 'Your price', p: [
       '**Due on Day 1, by card:** One-Time Setup ${{setup}} + Month 1 $497 = **${{due}}**. Nothing else is charged on Day 1.',

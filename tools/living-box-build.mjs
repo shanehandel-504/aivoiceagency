@@ -51,7 +51,7 @@ const offerData = (h, brand) => h.replace('</head>', () => '<script type="applic
 /* the promises in plain, true words: who gets a call, which calendar, who gets the urgent ones. [page name, live words, preview words] */
 const SCOPE = [
   ['AVA home', 'Books the job. Urgent callers get a Live Transfer.', 'Books the job when connected to your approved calendar. Routes urgent calls to your team.'],
-  ['AVA home', 'AVA answers on ring one, books the job on your calendar and sends urgent callers by Live Transfer.', 'AVA answers on ring one, books the job when connected to your approved calendar, and routes urgent calls to your team.'],
+  ['AVA home', 'AVA answers on ring one, books the job and sends urgent callers by Live Transfer.', 'AVA answers on ring one, books the job when connected to your approved calendar, and routes urgent calls to your team.'],
   ['AVA home', 'Calls new website quote forms in seconds. Books jobs right onto your calendar.', 'Calls new leads who asked for a call. Books jobs when connected to your approved calendar.'],
   ['AI100X home', 'Four ways to call new leads and answer every location.', 'Four ways to call new leads who asked for a call, and answer every location.'],
   ['AI100X home', '<th scope="row">First call to a new lead</th>', '<th scope="row">First call to a lead who asked for one</th>'],
@@ -83,8 +83,8 @@ function check(name, before, after, card) {
 
 /* ---------- the three homepages ---------- */
 const COL = '100% Done-For-You Stress-Tested Operator Build ($497/month + talk time)', COLNEW = '100% Done-For-You Build';
-const OFFER = '<p class="offer"><b>$497/month + talk time</b> · 100% Done-For-You · Month to month · Keep your existing phone number · Basic Dashboard included free</p>';
-const SHORT = ' $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · Basic Dashboard included free.';
+const OFFER = '<p class="offer"><b>$497/month + talk time</b> · 100% Done-For-You · Month to month · Keep your existing phone number · System Dashboard included · Custom company &amp; department dashboards available</p>';
+const SHORT = ' $497/month + talk time · 100% Done-For-You · Month to month · Keep your existing phone number · System Dashboard included · Custom company &amp; department dashboards available.';
 function bars(h, list) { for (const [open, line, q] of list) h = swap(h, open, open.slice(0, -1) + ` data-bar="${esc(line)}" data-bar-q="${esc(q)}">`); return h; }
 function home(src, brand, hero, more) {
   let h = read(src); const before = h;
@@ -100,7 +100,7 @@ function home(src, brand, hero, more) {
   return [before, h];
 }
 const ava = home(path.join(ROOT, 'index.html'), 'ava', ['I answer your phone and book the job. Ask me how.', 'How do you book a job on the call?'], h => {
-  h = swap(h, '<span class="tier">Included free with $497/month + talk time</span>', '');
+  h = swap(h, '<span class="tier">Included with $497/month + talk time</span>', '');
   h = swap(h, '<span class="tier">Custom build · scoped on your call</span>', '', 2);
   h = swap(h, 'Custom software connections are scoped on your Discovery Call.', 'We plan custom software connections on your Discovery Call.');
   return bars(h, [['<section class="band cb t-obsidian split" id="calls">', 'Heard a call? Ask me how I would answer yours.', 'How would you answer calls for my company?'],
@@ -109,7 +109,7 @@ const ava = home(path.join(ROOT, 'index.html'), 'ava', ['I answer your phone and
 });
 const x = home(path.join(ROOT, 'ai100x/index.html'), 'ai100x', ['I answer for every location, in its own name. Ask me how.', 'How do you answer for each location?'], h => {
   h = swap(h, '<p>One $497/month base runs the shared company brain. It can power up to 10 specialist phone setups on one talk time meter.</p>', slim('ai100x', 'One shared brain runs every setter. Want to see how that works for your stores?', 'How does one shared brain run all my stores?'));
-  h = swap(h, '<h4>Basic Dashboard</h4><p>Included free with $497/month + talk time</p>', '<h4>Basic Dashboard</h4><p>Every location’s calls on one screen.</p>');
+  h = swap(h, '<h4>System Dashboard</h4><p>Included with $497/month + talk time</p>', '<h4>System Dashboard</h4><p>Every location’s calls on one screen.</p>');
   h = swap(h, '<h4>Office &amp; Department Dashboards</h4><p>Custom build · scoped on your call</p>', '<h4>Office &amp; Department Dashboards</h4><p>A screen for each office, crew or department.</p>');
   h = swap(h, '<h4>Pro Executive Command Dashboard</h4><p>Custom build · scoped on your call</p>', '<h4>Pro Executive Command Dashboard</h4><p>The whole company in one owner view.</p>');
   h = swap(h, '<h4>$497/month + talk time</h4>', '<h4>One shared AI phone room</h4>');
@@ -126,7 +126,7 @@ const x = home(path.join(ROOT, 'ai100x/index.html'), 'ai100x', ['I answer for ev
 const pages = [[ROOT, `${DIR}/index.html`, ava, 'AVA home', 'id="start"'], [ROOT, `ai100x/${DIR}/index.html`, x, 'AI100X home', 'id="start"']];
 if (AIC) {
   const c = home(path.join(AIC, 'index.html'), 'aic', ['I answer your phone and take the trip details. Ask me how.', 'How do you take the trip details on a call?'], h => {
-    h = swap(h, '<h4>Basic Dashboard</h4><p>Included free with $497/month + talk time</p>', '<h4>Basic Dashboard</h4><p>Every call and trip on one screen.</p>');
+    h = swap(h, '<h4>System Dashboard</h4><p>Included with $497/month + talk time</p>', '<h4>System Dashboard</h4><p>Every call and trip on one screen.</p>');
     h = swap(h, '<h4>Office &amp; Dispatch Dashboards</h4><p>Custom build · scoped on your call</p>', '<h4>Office &amp; Dispatch Dashboards</h4><p>A screen for each office and your dispatch team.</p>');
     h = swap(h, '<h4>Pro Executive Command Dashboard</h4><p>Custom build · scoped on your call</p>', '<h4>Pro Executive Command Dashboard</h4><p>The whole company in one owner view.</p>');
     return bars(h, [['<section class="band cb t-champagne" id="how">', 'Want to know how this works? Ask me.', 'What does my team get after each call?'],

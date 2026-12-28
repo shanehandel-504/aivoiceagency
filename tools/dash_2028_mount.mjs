@@ -5,7 +5,7 @@
      node tools/dash_2028_mount.mjs --aic ../aichauffeur            check: exit 1 when a page or a copy is out of step
      node tools/dash_2028_mount.mjs --aic ../aichauffeur --write    write
    Homepages: right under the one price card, the last thing in <main>, so Ask Chirp comes next. aichauffeur.ai/dashboard/: under the
-   page's own headline. The card holds no price of ours: node tools/shane-overrides-guard.mjs still counts one price card a page. */
+   page's own headline, without the custom part, because the page's own two cards tell it. The card holds no price of ours: node tools/shane-overrides-guard.mjs still counts one price card a page. */
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2), WRITE = args.includes('--write');
@@ -14,7 +14,8 @@ const D = createRequire(import.meta.url)(path.join(ROOT, 'assets/js/dash-2028.js
 const FILES = ['assets/js/dash-2028.js', 'assets/css/dash-2028.css'];
 const V = 'd' + crypto.createHash('sha256').update(FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('')).digest('hex').slice(0, 8);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export function card(brand, tone) {
+export const MORE = 'Custom company, department & wall-screen dashboards';
+export function card(brand, tone, short) {
   const x = D.DAYS[brand], s = D.SHOP[brand], day = x.day, c = D.count(day, day.length), last = day.slice(-3).reverse();
   return `<!-- dash-2028:start · written by tools/dash_2028_mount.mjs -->
 <link rel="stylesheet" href="/assets/css/dash-2028.css?v=${V}">
@@ -32,7 +33,8 @@ ${last.map(e => `<button type="button" class="ds-ev" data-event="dash_event_ask"
 <div class="ds-say">
 <p class="ds-p">${esc(x.say)}</p>
 <div class="ds-xp" data-xp="M-S10" hidden></div>
-<details class="ds-dr"><summary data-event="dash_prices_open">Change my prices &amp; specials</summary>
+${short ? '' : `<div class="ds-more"><h3>${esc(MORE)}</h3><p>${esc(x.more)}</p><p class="ds-lab">Scoped on your Discovery Call</p></div>
+`}<details class="ds-dr"><summary data-event="dash_prices_open">Change my prices &amp; specials</summary>
 <div class="ds-b">
 <p class="ds-lab">Custom dashboard option · Example only</p>
 <div class="ds-xp" data-xp="M-S03" hidden></div>
@@ -50,14 +52,14 @@ ${last.map(e => `<button type="button" class="ds-ev" data-event="dash_event_ask"
 <!-- dash-2028:end -->
 `;
 }
-const PAGES = [[ROOT, 'index.html', 'ava', 't-paper'], [ROOT, 'ai100x/index.html', 'ai100x', 't-pearl'], ...(AIC ? [[AIC, 'index.html', 'aic', 't-champagne'], [AIC, 'dashboard/index.html', 'aic', 't-champagne']] : [])];
+const PAGES = [[ROOT, 'index.html', 'ava', 't-paper'], [ROOT, 'ai100x/index.html', 'ai100x', 't-pearl'], ...(AIC ? [[AIC, 'index.html', 'aic', 't-champagne'], [AIC, 'dashboard/index.html', 'aic', 't-champagne', true]] : [])];
 const BLOCK = /<!-- dash-2028:start[\s\S]*?<!-- dash-2028:end -->\n/;
 let stale = 0;
-for (const [root, file, brand, tone] of PAGES) {
+for (const [root, file, brand, tone, short] of PAGES) {
   const f = path.join(root, file), html = fs.readFileSync(f, 'utf8'); let out;
   /* a seat that already holds an approved recording keeps it: tools/v4_audio_mount.py fills the seats, this tool only places them */
   const full = Object.fromEntries([...html.matchAll(/<div class="ds-xp" data-xp="([^"]+)"[^>]*>(?:(?!<div class="ds-xp").)*?<\/div><!-- \/xp -->/gs)].map(m => [m[1], m[0]]));
-  const want = card(brand, tone).replace(/<div class="ds-xp" data-xp="([^"]+)" hidden><\/div>/g, (m, id) => full[id] || m);
+  const want = card(brand, tone, short).replace(/<div class="ds-xp" data-xp="([^"]+)" hidden><\/div>/g, (m, id) => full[id] || m);
   if (BLOCK.test(html)) out = html.replace(BLOCK, () => want);
   else {
     const mark = file === 'dashboard/index.html' ? '\n<section class="band cb t-espresso" id="yours">' : '</main>\n\n<!-- ask-band:here -->';

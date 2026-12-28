@@ -42,6 +42,10 @@
 
 /* the words beside it */
 .ds-say{display:grid;gap:14px;align-content:start;align-self:center}
+.ds .ds-more{display:grid;gap:6px;padding-top:14px;border-top:2px solid var(--ds-line2,#0A0A0F)}
+.ds .ds-more h3{font-size:19px;line-height:1.25;font-weight:700;text-wrap:balance}
+.ds .ds-more .ds-lab{color:inherit!important;font-weight:700!important}   /* this block sits on the light band, not on the dark screen */
+.ds .ds-more>p:not(.ds-lab){font-size:16px;line-height:1.45;font-weight:500;color:inherit;text-wrap:pretty;max-width:54ch}
 .ds .ds-p{font-size:17px;line-height:1.45;font-weight:500;color:inherit;text-wrap:pretty;max-width:46ch}
 .ds-xp{display:flex;flex-wrap:wrap;gap:10px}
 .ds .pt-xp{font-weight:700}

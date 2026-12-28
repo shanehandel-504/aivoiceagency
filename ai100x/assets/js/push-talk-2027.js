@@ -6,7 +6,7 @@
    1. One tap opens a small voice sheet and starts a talk. The microphone is asked first (tap-talk-2027.js). Only after
       Allow does the page ask for a call. No mic, no call request, nothing spent.
    2. The sheet is voice only: Chirp, one state word (Connecting, Listening, Thinking, Talking, Ended), a timer, Mute and End,
-      and the line "AI phone agent". Only the live voice says that calls are recorded (Shane, Dec 28 2026). The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
+      and the line "Live AI Phone Agent". Only the live voice says that calls are recorded (Shane, Dec 28 2026). The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
    3. Close, End, Escape or leaving the page ends the talk: a waiting request is dropped and every microphone track is stopped.
    4. Mic off, or too many calls right now: one calm card with "Push to call" and a link to Ask Chirp.
    5. One small Chirp button at the bottom right, inside the strip at the bottom of the screen (72px plus the safe area).
@@ -21,8 +21,9 @@
       for the agent. When a talk will not connect, or the phone holds the sound back, Chirp's ears go down and one slate card
       offers the ways on: No sound? Tap here (only while a live talk is silent), Retry, Push to call, Book.
    7. Short explainers: an empty seat [data-xp] opens a play button only when an approved recording is on the list.
-   8. One quiet line a visit: after 45 seconds with no touch, no key, no scroll, no sound and no talk, the corner Chirp hops
-      once beside one short line. It sits on nothing, it goes away by itself, and any touch puts it away for good.
+   8. One short line beside the corner Chirp, at two moments, each once a visit: at its first settled peek, and after 45 seconds with
+      no touch, no key, no scroll, no sound and no talk, when it hops once. The three lines take turns (Shane, Dec 28 2026, Prompt 4B).
+      A line sits on nothing, it goes away by itself, and any touch puts it away. The button itself always says "Push to talk".
    9. Chirp's two visits lower on the page (the dashboard card, the Ask Chirp box) live in chirp-moves-2028.js. This file loads it.
    window.pushTalk = { open(opt), close(), isOpen(), phase(), brand(), door(el), point(why, near), seats(el), cheer(x), fab(), settle(), spot(), hold(on), quiet() }
    This file opens no microphone and asks for no call by itself. tap-talk-2027.js owns both. A recording plays only on a tap. */
@@ -30,18 +31,18 @@
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt5', talk: 'tt10', chirp: 'aa11', moves: 'cm1' };   /* cache tokens of the four files this one loads */
+  var V = { css: 'pt8', talk: 'tt10', chirp: 'aa11', moves: 'cm1' };   /* cache tokens of the four files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
   var W = {
-    go: 'Push to talk', note: 'AI phone agent', conn: 'Connecting', allow: 'Tap Allow to use your mic.',
+    go: 'Push to talk', note: 'Live AI Phone Agent', conn: 'Connecting', allow: 'Tap Allow to use your mic.',
     listen: 'Listening', think: 'Thinking', talk: 'Talking', muted: 'Mic muted', ended: 'Ended',
     mute: 'Mute', unmute: 'Unmute', end: 'End', close: 'Close', call: 'Push to call', ask: 'Ask Chirp', again: 'Talk again', retry: 'Retry', book: 'Book',
     mic: 'Your mic is off in this browser.', limit: 'Lots of calls right now.', line: 'That did not connect.', way: 'Try again, push to call, or pick a time.',
     quiet: 'Your phone is holding the sound back.'
   };
-  var MONEY = { ava: 'Want more booked jobs?\nPush to talk', aic: 'Want more booked rides?\nPush to talk', ai100x: 'Ask me how to make more\nmoney with your phones' };   /* the one quiet line of a visit */
+  var LINES = ['Go ahead.\nPush my buttons.', 'Small button.\nBig ideas.', 'I can wait.\nYour callers won\u2019t.'];   /* what the corner Chirp can say, in this order */
   function pickBrand() {
     var b = (me && me.getAttribute('data-brand')) || '';
     if (!b) b = /(^|\.)aichauffeur\.ai$/.test(host) ? 'aic' : /(^|\.)ai100x\.ai$/.test(host) ? 'ai100x' : '';
@@ -330,7 +331,7 @@
     return (!!vv && w.innerHeight - vv.height - vv.offsetTop > 120) || (w.innerWidth < 760 && !!ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
   }
   function hideFab(now) {
-    clearTimeout(popT); clearTimeout(tuckT);
+    clearTimeout(popT); clearTimeout(tuckT); hush2();
     if (!fab) return;
     if (fabIn) { fabIn = false; fab.classList.remove('is-in'); fabB.tabIndex = -1; fab.setAttribute('aria-hidden', 'true'); }
     if (!fabDot) { fabDot = true; fab.classList.add('is-dot'); }
@@ -348,12 +349,17 @@
   function showFab(full) {
     if (!fabIn) { fabIn = true; fab.classList.add('is-in'); fabB.tabIndex = 0; fab.setAttribute('aria-hidden', 'false'); if (fabSlot) fabSlot.off(false); }
     clearTimeout(popT);
-    var wait = calmPage() ? 0 : 420, here;
+    var wait = calmPage() ? 0 : 420, here, line;
     if (!peeked && fabSlot) { peeked = true; if (!calmPage()) { fabSlot.star().mood('peek', 1200); wait = 1300; } }
-    if (!full) { if (!fabDot) tuckIn(); return; }
+    line = !!fabSlot && !calmPage() && !told('pt-peeked');   /* the first line of the visit is still owed: it shows at the first stop where it has clear room */
     if (saying) return;
-    here = part(); if (!fabDot || here === partAt) return;
-    popT = setTimeout(function () { if (!fabIn) return; partAt = here; fabDot = false; fab.classList.remove('is-dot'); clearTimeout(tuckT); tuckT = setTimeout(tuckIn, 4000); }, wait);
+    if (!full && !fabDot) tuckIn();
+    if (!full && !line) return;
+    here = part();
+    popT = setTimeout(function () {
+      if (!fabIn || (line && speak('pt-peeked', 4500)) || !full || !fabDot || here === partAt) return;
+      partAt = here; fabDot = false; fab.classList.remove('is-dot'); clearTimeout(tuckT); tuckT = setTimeout(tuckIn, 4000);
+    }, wait);
   }
   /* the page has stopped: find a clear spot, lowest first. One look, then it is kept until the page moves again. */
   function clearAt(r) { return !!r.width && !blocked(r.right - 49, r.top - 1, 50, 50); }
@@ -382,32 +388,40 @@
   /* nothing is going on: no talk, no sound, nobody typing, the tab in front, motion allowed. only: just the last two and the talk. */
   function quiet(only) { return !isOpen && !d.hidden && !calmPage() && (!w.__pwc || w.__pwc.state === 'idle') && (!!only || (!kbUp() && !sound() && !d.querySelector('dialog[open]'))); }
 
-  /* ================= the one quiet line of a visit ================= */
+  /* ================= the two short lines of a visit ================= */
   var QUIET = 45000, KEY = 'pt-nudged', lastAct = Date.now(), sayT = 0, sayE = null, saying = false;
-  function nudged() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return true; } }   /* no storage: never, so it can never repeat */
-  function act() { lastAct = Date.now(); if (saying) hush2(); }
+  function told(key) { try { return sessionStorage.getItem(key) === '1'; } catch (e) { return true; } }   /* no storage: never, so it can never repeat */
+  /* the next line in turn. The place in the row is kept for the next visit too. */
+  function nextLine() { var i = 0; try { i = (parseInt(localStorage.getItem('pt-line'), 10) || 0) % LINES.length; } catch (e) {} return i; }
+  function act(e) { lastAct = Date.now(); if (saying && !(e && e.target === sayE)) hush2(); }   /* a tap on the line itself opens the talk */
   function hush2() { if (!saying) return; saying = false; clearTimeout(sayT); sayE.classList.remove('is-in'); setTimeout(function () { if (!saying && sayE) sayE.hidden = true; }, 220); }
-  function nudge() {
-    if (nudged()) return;
-    if (!fabIn || !quiet() || Date.now() - lastAct < QUIET) return again();
+  /* one line beside the corner Chirp, when nothing is going on and the line has clear room. key: the moment, once a visit. */
+  function speak(key, ms) {
+    if (saying || !fabIn || !quiet() || told(key)) return false;
+    var n = nextLine();
     if (!sayE) {
-      sayE = el('span', 'pt-say', MONEY[brand], { 'aria-hidden': 'true', hidden: '', 'data-event': 'push_talk_nudge' }); fab.insertBefore(sayE, fabB);
+      sayE = el('span', 'pt-say', '', { 'aria-hidden': 'true', hidden: '', 'data-event': 'push_talk_nudge' }); fab.insertBefore(sayE, fabB);
       sayE.addEventListener('click', function () { track('push_talk_nudge'); open({ from: fabB }); });
     }
-    tuckIn(); sayE.hidden = false;
+    sayE.textContent = LINES[n]; tuckIn(); sayE.hidden = false;
     var r = sayE.getBoundingClientRect();
-    if (r.left < 4 || blocked(r.left - 1, r.top - 1, r.width + 2, r.height + 2)) { sayE.hidden = true; return again(); }   /* it would sit on something: another time */
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) { sayE.hidden = true; return; }
+    if (r.left < 4 || blocked(r.left - 1, r.top - 1, r.width + 2, r.height + 2)) { sayE.hidden = true; return false; }   /* it would sit on something: another time */
+    try { sessionStorage.setItem(key, '1'); } catch (e) { sayE.hidden = true; return false; }
+    try { localStorage.setItem('pt-line', String((n + 1) % LINES.length)); } catch (e) {}
     saying = true; void sayE.offsetWidth; sayE.classList.add('is-in');
+    sayT = setTimeout(hush2, ms); return true;
+  }
+  /* after 45 quiet seconds: one hop and the next line */
+  function nudge() {
+    if (told(KEY)) return;
+    if (!fabIn || !quiet() || Date.now() - lastAct < QUIET || !speak(KEY, 8000)) return again();
     if (fabSlot) fabSlot.star().mood('sayHi', 1100).hop();
-    sayT = setTimeout(hush2, 8000);
     function again() { setTimeout(nudge, Math.max(3000, QUIET - (Date.now() - lastAct))); }
   }
   function listenQuiet() {
-    if (nudged()) return;
     ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll', 'focusin'].forEach(function (n) { w.addEventListener(n, act, { capture: true, passive: true }); });
     d.addEventListener('play', act, true); d.addEventListener('pause', act, true);
-    setTimeout(nudge, QUIET);
+    if (!told(KEY)) setTimeout(nudge, QUIET);
   }
 
   /* something moved: the button steps away, and comes back a moment after the last move */

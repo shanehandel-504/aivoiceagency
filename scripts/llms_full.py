@@ -63,7 +63,7 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - Areas we serve in Wisconsin: Milwaukee, Waukesha, West Bend, Kewaskum, Madison, Green Bay, Wauwatosa, West Allis, Brookfield, Menomonee Falls, Germantown, Mequon, Racine, Kenosha, Sheboygan, Fond du Lac, Oshkosh and Appleton, and the rest of the state.
 - Wisconsin city pages: https://aivoiceagency.ai/milwaukee · https://aivoiceagency.ai/madison · https://aivoiceagency.ai/green-bay · https://aivoiceagency.ai/waukesha · https://aivoiceagency.ai/west-bend
 - Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on a call.
-- Dashboards: Basic Dashboard: included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
+- Dashboards: System Dashboard: included with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
 - Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.
 - Three Live Transfer options. Level 1 · Instant Live Transfer: AVA connects the caller straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: the caller goes on a short hold with no hold music, your team gets a 10-second heads-up on who is calling and why, then the call connects. If nobody answers, AVA comes back to the caller. The caller is not dropped. Level 3 · Smart AI Live Transfer: AVA reads the whole conversation, works out what matters most for an upset caller, a VIP or a tricky problem, and gives your team a heads-up made for that call before it connects.
 - One company, three sites: AI Voice Agency (https://aivoiceagency.ai) builds AI phone agents for local service businesses. AI Chauffeur (https://aichauffeur.ai) is built for limousine, black car and chauffeured transportation companies. AI100X (https://ai100x.ai) shows owners how to 100X a business with AI: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems and executive command dashboards.
@@ -238,7 +238,7 @@ AI100X is how business owners 100X a business with AI. AI answers your phones an
 - Phone: 414-240-8930
 - What we teach and build: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems, and executive command dashboards.
 - Price: $497/month + talk time. Month to month. Keep your existing phone number. One-time setup scoped on your call.
-- Dashboards: Basic Dashboard: included free with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
+- Dashboards: System Dashboard: included with $497/month + talk time. Office & Department Dashboards: Custom build · scoped on your call. Pro Executive Command Dashboard: Custom build · scoped on your call.
 - Active Voice Client Add-On · $250 Pro AI Setup Consultation. Reserved exclusively for active $497/month + talk time voice clients expanding into full-office AI or custom dashboards.
 - Three Live Transfer options. Level 1 · Instant Live Transfer: the caller goes straight to your team, with no hold. Level 2 · Live Transfer With a 10-Second Heads-Up: a short hold, your team gets a 10-second heads-up on who is calling and why, and the AI comes back to the caller if nobody answers. Level 3 · Smart AI Live Transfer: the AI reads the whole conversation, works out what matters for upset callers, VIPs and tricky problems, and gives your team a heads-up made for that call.
 - Calling new leads: only people who gave written permission, do-not-call lists checked first, calls only during each person's local hours, and it stops when someone asks.
@@ -276,8 +276,8 @@ RETIRED = ("One prompt makes a demo.", "Testing makes an AI phone agent.", "Chec
 
 def build_ai100x(root):
     src = (root / "ai100x" / "index.html").read_text(encoding="utf-8")
-    # the moving example card holds made-up amounts, so an answer engine must never read them as prices: only its true sentence goes in
-    src = re.sub(r"<!-- dash-2028:start.*?<!-- dash-2028:end -->", lambda m: "".join(re.findall(r"<p[^>]*>Your dashboard comes with your phone service.*?</p>", m.group(0), re.S)[:1]), src, flags=re.S)
+    # the moving example card holds made-up amounts, so an answer engine must never read them as prices: only its two true sentences go in
+    src = re.sub(r"<!-- dash-2028:start.*?<!-- dash-2028:end -->", lambda m: "".join(re.findall(r"<p[^>]*>(?:Your System Dashboard is included|Need one screen to run your whole operation).*?</p>", m.group(0), re.S)[:2]), src, flags=re.S)
     # this page stacks <b> and <span> labels inside one block: read them as separate words
     src = re.sub(r"<(b|span|small|strong|em)\b", r" <\1", src)
     lines = [l for l in main_lines(src)

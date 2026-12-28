@@ -24,7 +24,7 @@ export const PRICEY = /\$\s?497|\$\s?250|\b497\b|custom build|scoped on (your|a)
 const ASKED = new Set(['qa-001', 'cost', 'price', 'qa-013', 'fut-offer', 'fut-x-offer', 'aic-offer']);
 const METER = 'Talk time works like your electric meter. You pay for the minutes your agents are on the phone. All your agents share one meter. A paused agent uses nothing, and quiet months stay small.';
 const MULTI = w => 'Yes. One shared brain can run up to 10 specialist agents, like after-hours answering, daytime overflow booking and quote follow-up. They all share one meter. Teach it once, and every agent knows it. ' + w;
-const DASH = j => 'Your Basic Dashboard shows every call, recording, transcript, booked ' + j + ' and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.';
+const DASH = j => 'Your System Dashboard shows every call, recording, transcript, booked ' + j + ' and your talk-time total on one screen. Office and department dashboards add a view for each team. The Pro Executive Command Dashboard puts the whole company in one owner view. We plan the right one with you on your Discovery Call.';
 const CLIENT = 'That add-on is for our active voice clients. It plans full-office AI or a custom dashboard on top of the phone agent they already run. Our team sets it up with them.';
 const END = w => 'Once one ' + w + ' brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. Day one starts with your phones.';
 const BRAIN = (w, rules) => 'Yes. We start with an AI phone agent on your existing number. The same trained brain can then answer your website chat box and your Facebook and Instagram messages, and write email drafts. Every channel uses your approved ' + rules + '. We map which one to add first on your Discovery Call.';
@@ -67,12 +67,12 @@ const SWAP = [
   [' as a Custom build · scoped on your call, our Pro', ', our Pro'],
   ['with $497/month + talk time 24/7 AI phone backup', 'with 24/7 AI phone backup'],
   ['The setup price is scoped on your call and put in writing before you start.', 'You see the setup price in writing before you start.'],
-  [' It is included free with $497/month + talk time.', ''],
+  [' It is included with $497/month + talk time.', ''],
   [' (custom software connections scoped on your Discovery Call)', ''],
-  ['in your free Basic Dashboard', 'in your Basic Dashboard'], ['Every call recording sits in your free', 'Every call recording sits in your'],
+  ['in your System Dashboard', 'in your System Dashboard'], ['Every call recording sits in your free', 'Every call recording sits in your'],
   [' It is a Custom build — scoped on your call.', ''], [' It is a Custom build · scoped on your call.', ''],
   [' Each is a Custom build · scoped on your call.', ''],
-  [' Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.', ' Day one starts with your phones.'],
+  [' Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a System Dashboard.', ' Day one starts with your phones.'],
   ['Options priced on a quote include booking by text', 'We can also set up booking by text'], ['lead follow-up and call campaigns. We scope it on your Discovery Call.', 'and lead follow-up for people who asked for a call. We plan it on your Discovery Call.'],
   ['Yes, as an add-on. More than 50 languages, priced on a quote.', 'Yes. It can speak more than 50 languages. Tell us which ones your riders use.']
 ];
@@ -84,7 +84,7 @@ const log = [], pairs = D.pairs.filter(p => p.src !== TAG).map(p0 => {
   else { p.a = flat(p.a) === p.a ? p.a : p.a; for (const [f, t] of SWAP) { const ix = flat(p.a).indexOf(flat(f)); if (ix > -1) p.a = p.a.slice(0, ix) + t + p.a.slice(ix + f.length); } }
   p.a = p.a.replace(/\s{2,}/g, ' ').trim();
   // a question that carries the price loses it too (the box never brings the number up first)
-  p.q = p.q.replace('Can one $497/month brain run', 'Can one brain run').replace('How does $497/month + talk time work?', 'What does it cost?').replace('What is in the free Basic Dashboard vs. custom dashboards?', 'What does each dashboard show?').replace('can I run on one $497 fee?', 'can I run on one brain?').replace('What does the one-time setup cover?', 'What does the setup cover?')
+  p.q = p.q.replace('Can one $497/month brain run', 'Can one brain run').replace('How does $497/month + talk time work?', 'What does it cost?').replace('What is in the System Dashboard vs. custom dashboards?', 'What does each dashboard show?').replace('can I run on one $497 fee?', 'can I run on one brain?').replace('What does the one-time setup cover?', 'What does the setup cover?')
     // Override 8 (Dec 25 2026): a question card is an owner asking us. It never has the visitor play a rider, and it never promises a roof lookup.
     .replace('Can you change a mini coach to a 12-passenger van?', 'What if a rider wants a different vehicle?').replace("Can it check a caller's roof for solar or roofing leads?", 'How does it help solar and roofing companies?');
   if (p.a !== was) log.push({ id: p.id || '', b: p.b, q: p0.q, price: !!p.price, was, now: p.a });

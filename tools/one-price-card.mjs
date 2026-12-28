@@ -31,7 +31,7 @@ const ARG = process.argv.slice(2), WRITE = ARG.includes('--write'), QUIET = ARG.
 
 export const ANALOGY = 'One shared AI brain runs your phones. Specialist plug-ins handle each job. Talk time works like your electric or water bill. You pay for what you use. More talk time means more calls answered. More calls answered means more work captured.';
 export const BIG = '$497/month + talk time';
-export const ITEMS = ['100% Done-For-You', 'Month to month', 'Keep your existing phone number', 'One-time setup scoped on your call', 'Basic Dashboard included free', 'Office &amp; Executive Dashboards Custom build · scoped on your call'];
+export const ITEMS = ['100% Done-For-You', 'Month to month', 'Keep your existing phone number', 'One-time setup scoped on your call', 'System Dashboard included · Custom company &amp; department dashboards available, scoped on your call'];
 export const OFFER_LINE = ITEMS.join(' · ');                     // the big price sits right above it, so the card reads as the one offer line
 const FALLBACK = (a) => `One monthly price plus talk time. <a href="${a}">See the price card</a> on this page.`;
 const CAPSULE = 'One monthly price plus talk time · ';
@@ -135,8 +135,8 @@ const RULES = [
   ['stat tile', /<div class="stat-label">\/\/ Month to month, plus talk time<\/div>(\s*)<div class="stat-value stat-number" data-target="497" data-prefix="\$" data-suffix="\/month">\$497\/month<\/div>/g, '<div class="stat-label">// Hours a day AVA answers</div>$1<div class="stat-value stat-number" data-target="24">24</div>'],
   ['column name', new RegExp(`<h4>${P}</h4>`, 'g'), '<h4>One shared AI phone room</h4>'],
   ['column name', new RegExp(`(<th\\b[^>]*>|data-label=")(AVA|AI Chauffeur|AI100X) at ${P}`, 'g'), '$1$2, 100% Done-For-You'],
-  ['dashboard chip', new RegExp(`<span class="tier">(?:Included free with ${P}|Custom build · scoped on your call)</span>`, 'g'), ''],
-  ['dashboard tile', new RegExp(`(<h4>Basic Dashboard</h4>)<p>Included free with ${P}</p>`, 'g'), '$1<p>Comes with your phone room.</p>'],
+  ['dashboard chip', new RegExp(`<span class="tier">(?:Included (?:free )?with ${P}|Custom build · scoped on your call)</span>`, 'g'), ''],
+  ['dashboard tile', new RegExp(`(<h4>System Dashboard</h4>)<p>Included with ${P}</p>`, 'g'), '$1<p>Comes with your phone room.</p>'],
   ['dashboard tile', /(<h4>(?:Office &amp; (?:Department|Dispatch) Dashboards|Pro Executive Command Dashboard)<\/h4>)<p>Custom build · scoped on your call<\/p>/g, '$1<p>Built around your company. Planned on your Discovery Call.</p>'],
   ['closing line', new RegExp(`(<p class="line">)${P}\\. (Month to month\\. Keep your existing phone number\\.</p>)`, 'g'), '$1100% Done-For-You. $2'],
   ['brand is price, month to month', new RegExp(`\\b(AVA|AI Chauffeur|AI100X) is ${P}, month to month\\. (?=[A-Z])`, 'g'), '$1 is 100% Done-For-You and month to month. '],

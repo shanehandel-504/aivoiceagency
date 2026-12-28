@@ -92,7 +92,7 @@ const door = page => page.evaluate(() => document.querySelector('#aa-hero [data-
 const press = (page, sel) => page.evaluate(s => { const b = document.querySelector('.pt-sheet ' + s); if (!b || !b.getClientRects().length) throw new Error('not on screen: ' + s); b.click(); }, sel);
 const sheet = page => page.evaluate(() => { const s = document.querySelector('.pt-sheet'), v = n => !!n && n.getClientRects().length > 0;
   return { open: window.pushTalk.isOpen(), phase: window.pushTalk.phase(), word: (s.querySelector('.pt-state') || {}).textContent || '', boxes: s.querySelectorAll('input:not([type=checkbox]),textarea,select,form').length, mute: v(s.querySelector('.pt-mute')), end: v(s.querySelector('.pt-end')),
-    call: v(s.querySelector('.pt-call')) ? s.querySelector('.pt-call').textContent.replace(/\d/g, '#') : '', ask: v(s.querySelector('.pt-ask')) ? s.querySelector('.pt-ask').getAttribute('href') : '', again: v(s.querySelector('.pt-again')), note: /AI phone agent/.test(s.textContent) && !/recorded/i.test(s.textContent), say: v(s.querySelector('.pt-why')) ? s.querySelector('.pt-why').textContent : '' }; });
+    call: v(s.querySelector('.pt-call')) ? s.querySelector('.pt-call').textContent.replace(/\d/g, '#') : '', ask: v(s.querySelector('.pt-ask')) ? s.querySelector('.pt-ask').getAttribute('href') : '', again: v(s.querySelector('.pt-again')), note: /Live AI Phone Agent/.test(s.textContent) && !/recorded/i.test(s.textContent), say: v(s.querySelector('.pt-why')) ? s.querySelector('.pt-why').textContent : '' }; });
 const isLive = page => page.waitForFunction(() => window.__pwc.state === 'live', null, { timeout: 6000 }).catch(() => {});
 
 try {

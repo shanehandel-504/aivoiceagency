@@ -29,11 +29,11 @@
     'fut-webchat': 'How do I get this box on my website?', 'fut-one-brain': 'One brain for phones and DMs?', 'fut-keep-number': 'Can I keep my phone number?',
     'fut-live-transfer': 'What if a caller needs a real person?', 'fut-calendar': 'How does AVA book my calendar?', 'fut-software': 'Does it link to ServiceTitan?',
     'fut-endgame': 'What comes next once it is trained?', 'fut-testing': 'How do you test it before launch?', 'fut-after': 'What do I get after every call?',
-    'fut-multi': 'Can one brain run many locations?', 'fut-dash': 'What is in the free Basic Dashboard?',
+    'fut-multi': 'Can one brain run many locations?', 'fut-dash': 'What is in the System Dashboard?',
     'fut-c-keep-number': 'Can I keep my phone number?', 'fut-c-quote': 'How does it quote and book a trip?', 'fut-c-one-brain': 'One brain for phones and chat?',
     'fut-c-live-transfer': 'What if a caller needs a dispatcher?', 'fut-c-software': 'Does it work with my software?', 'fut-c-after': 'What does my team get after a call?',
     'fut-c-endgame': 'What comes next once it is trained?', 'fut-c-testing': 'How do you test it before launch?', 'fut-c-webchat': 'How do I get this box on my website?',
-    'fut-c-multi': 'Can one brain run several agents?', 'fut-c-dash': 'What is in the free Basic Dashboard?'
+    'fut-c-multi': 'Can one brain run several agents?', 'fut-c-dash': 'What is in the System Dashboard?'
   };
   Object.keys(SHORT).forEach(function (k) { if (/^fut-(?!c-)/.test(k)) SHORT[k.replace('fut-', 'fut-x-')] = SHORT[k].replace('AVA book', 'it book'); });
 

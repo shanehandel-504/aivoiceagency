@@ -651,6 +651,7 @@ Answer customer questions generously on **what** our AI phone agents and systems
 ## DASHBOARD PRICE RULE (Shane, Dec 11 2026, permanent)
 
 - No dollar prices on custom dashboards, anywhere: pages, temp pages, llms files, copy docs.
+- **Dec 28 2026 (Shane, Prompt 4B, newest word):** never say "free" about a dashboard. The line everywhere is "System Dashboard included · Custom company & department dashboards available". The two lines below are history for the names; the no-dollar rule stands.
 - Basic Dashboard reads "Included free with $497/month + talk time".
 - Office & Department Dashboards and the Pro Executive Command Dashboard read "Custom build · scoped on your call". Never a dollar figure or a range.
 - "$497/month + talk time" and "$250 Pro AI Setup Consultation" stay as they are.

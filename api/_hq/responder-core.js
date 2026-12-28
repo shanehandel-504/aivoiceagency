@@ -1094,8 +1094,8 @@ const TOPIC = [   // each: when it fits -> plain words. Brand words come in as (
 ];
 const FEATURE = [   // tried after a strong brain match
   { id: 'dashboard', re: /\bdash ?boards?\b/i,      // the page card is a price table, and a table reads badly as a text
-    say: () => 'Yes. Your Basic Dashboard is included free with $497/month + talk time. It shows every call, the recording and what got booked. A bigger one is a custom build, scoped on your call.',
-    mail: () => ({ open: 'Thanks for asking. Yes, you get a dashboard.', points: ['Your Basic Dashboard is included free with $497/month + talk time.', 'It shows every call, the recording and what got booked.', 'Office & Executive Dashboards are a custom build, scoped on your call.'] }) },
+    say: () => 'Yes. Your System Dashboard is included with $497/month + talk time. It shows every call, the recording and what got booked. A bigger one is a custom build, scoped on your call.',
+    mail: () => ({ open: 'Thanks for asking. Yes, you get a dashboard.', points: ['Your System Dashboard is included with $497/month + talk time.', 'It shows every call, the recording and what got booked.', 'Office & Executive Dashboards are a custom build, scoped on your call.'] }) },
   { id: 'locations', re: /\b(?:\d{1,2}|all|each|every|multiple|many|several|both|two|three|four|more than one|different|other|second|right|closest|nearest|correct)\b[^?.\n]{0,24}\b(?:locations?|clinics?|branch(?:es)?|stores?|offices?|sites?|shops?|cities)\b/i,
     say: (b) => b === 'aic' ? 'Yes. One brain can answer for every office you run. Each caller gets the right rates and the right trip.' : 'Yes. One shared brain answers for all of your locations. Each caller goes to the right one, or gets booked on the call.' },
   { id: 'events', brand: 'aic', re: /\bweddings?\b|\bproms?\b|\bparty bus(?:es)?\b|\bbachelor(?:ette)?\b|\bconcerts?\b|\bevents?\b|\bwine tours?\b|\bgroup (?:trips?|rides?)\b|\bhourly\b|\bmulti-?stop\b/i, say: () => 'Yes. It takes the date, the stops, the headcount and the vehicle they want. It quotes from your rate sheet and books the trip on the call.' },

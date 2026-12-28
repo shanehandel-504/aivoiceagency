@@ -45,7 +45,7 @@ h3{font-size:10.7pt;line-height:1.2;letter-spacing:-.01em;font-weight:750;margin
 <h1>${b.h}</h1><p class="sub">${b.sub}</p>
 <div class="g3">${b.c.map(([h, p]) => `<div class="bx"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
 <div class="plan"><p class="k">ONE PLAN · BUILT ON ENTERPRISE-GRADE VOICE INFRASTRUCTURE</p><p class="pr">$497/month + talk time</p>
-<ul><li>100% Done-For-You</li><li>Month to month</li><li>${b.keep}</li><li>Basic Dashboard included free</li><li>Up to 10 specialist AI phone agents on one shared brain</li><li>One-time setup scoped on your call</li></ul>
+<ul><li>100% Done-For-You</li><li>Month to month</li><li>${b.keep}</li><li>System Dashboard included · Custom company &amp; department dashboards available</li><li>Up to 10 specialist AI phone agents on one shared brain</li><li>One-time setup scoped on your call</li></ul>
 <p class="act"><a class="b" href="${b.url}">Book Your Discovery Call</a><a href="${b.url}">${b.show}</a><span>Live line ${b.tel}</span></p></div>
 <div class="lt"><p class="k">THREE LEVELS OF LIVE TRANSFER</p>
 <div class="r"><b>Level 1 · Instant Live Transfer</b><span>Urgent callers go straight to your team. Zero hold.</span></div>
@@ -53,7 +53,7 @@ h3{font-size:10.7pt;line-height:1.2;letter-spacing:-.01em;font-weight:750;margin
 <div class="r"><b>Level 3 · Smart AI Live Transfer</b><span>Reads the whole call first. Built for upset callers, VIPs and tricky problems.</span></div></div>
 <div class="g2"><div class="bx"><h3>Your 20-Minute Discovery Call</h3><p>Meet with our team by phone. We go over your calls and map your setup. You get your full price.</p></div>
 <div class="bx"><h3>How talk time works</h3><p>One shared meter, like an electric meter. You pay for the minutes your agents are on the phone. A report every month.</p></div>
-<div class="bx"><h3>Dashboards</h3><p>Basic Dashboard: included free with $497/month + talk time. Office &amp; Executive Dashboards: custom build · scoped on your call.</p></div>
+<div class="bx"><h3>Dashboards</h3><p>System Dashboard: included with $497/month + talk time. Office &amp; Executive Dashboards: custom build · scoped on your call.</p></div>
 <div class="bx"><h3>Month to month</h3><p>Keep your existing phone number. Stop with 30 days’ written notice and a full export.</p></div></div>
 <div class="ft"><b>SERVING ALL 50 U.S. STATES</b>${esc(b.bio)}</div>
 </body></html>`;

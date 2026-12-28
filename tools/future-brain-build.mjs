@@ -28,26 +28,28 @@ const B = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 const WORDS = { h: 'Have any questions? Ask Chirp.', sub: 'This box answers questions about our company.',
   hint: 'Ask Chirp anything about your business...', offer: 'Want this box on your website? We build it and teach it your company. Then it answers your customers.',   // Dec 27 2026: on a phone the comma after "it" read as a period
   btn: 'Book Your Discovery Call' };
-// the "+ Examples" button: five things an owner wants, four short steps each. A tap opens the steps in the box. Nothing is ever sent.
+// the "+ Examples" button (Shane, Dec 28 2026, Prompt 4B): five things an owner wants, four short steps each, then the question that goes
+// in the box for the visitor to change or send. A tap opens the steps and fills the empty box. Nothing is ever sent by itself.
+// Every question here has its own answer (tools/ask-chirp-build.mjs checks it).
 const EXAMPLES = {
   ava: [
-    ['Answer my missed calls', 'You forward your calls to AVA with one setting.', 'AVA answers when you can\'t.', 'It gets the name, address and job.', 'Your team gets the details by text.'],
-    ['Call my new leads back', 'A person asks for a call on your form.', 'AVA calls them right back.', 'It asks what they need.', 'It books the visit on your calendar.'],
-    ['Book jobs on my calendar', 'Tell us your hours and your service area.', 'AVA checks your open times on the call.', 'The caller picks a time.', 'The job goes on your calendar.'],
-    ['Get urgent calls to my team', 'You choose what counts as urgent.', 'AVA asks a few quick questions.', 'It tells your team who is calling and why.', 'Then it makes the Live Transfer.'],
-    ['Change my prices any day', 'We build your custom dashboard.', 'You change a price or turn on a special.', 'You mark a day open or sold out.', 'AVA tells callers what you set.']],
+    ['Answer my missed calls', 'You forward your calls to AVA with one setting.', 'AVA answers when you can\'t.', 'It gets the name, address and job.', 'Urgent call? AVA makes a Live Transfer to your team.', 'How do you answer my missed calls?'],
+    ['Call my consented ad leads back', 'A person checks the box and asks for a call.', 'AVA calls them right back.', 'It asks what they need.', 'It books the visit on your calendar.', 'Can you call my ad leads back?'],
+    ['Book jobs on my calendar', 'Tell us your hours and your service area.', 'AVA checks your open times on the call.', 'The caller picks a time.', 'The job goes on your calendar.', 'Can you book jobs on my calendar?'],
+    ['Change my prices & specials any day', 'We build your custom dashboard.', 'You change a price or turn on a special.', 'You mark a day open or sold out.', 'AVA tells callers what you set.', 'Can I change my prices and specials any day?'],
+    ['Will it work with my phone number & software?', 'Yes. You keep your existing phone number.', 'You forward calls to AVA with one setting.', 'AVA books open times and texts your team.', 'We plan your software connection on your Discovery Call.', 'Will it work with my phone number and software?']],
   aic: [
-    ['Book more rides', 'AI Chauffeur answers day and night.', 'It gets the pickup, drop-off, date and time.', 'It quotes from your approved rate sheet.', 'It books the ride. Your team gets the trip sheet.'],
-    ['Offer my packages', 'Tell us your packages and your rates.', 'A caller asks about a wedding or a big game.', 'AI Chauffeur offers the package that fits.', 'It books the trip or makes a Live Transfer.'],
-    ['Catch freight and deliveries', 'Tell us which deliveries you take.', 'AI Chauffeur asks what, where and when.', 'It asks about the size and the stops.', 'Your team gets the details by text.'],
-    ['Cover night dispatch', 'Your office closes. AI Chauffeur answers.', 'It takes reservations and rider questions.', 'A rider needs a person? It makes a Live Transfer.', 'Your team sees every call in the morning.'],
-    ['Change my rates any day', 'We build your custom dashboard.', 'You change a rate or turn on a special.', 'You mark a vehicle open or sold out.', 'AI Chauffeur tells callers what you set.']],
+    ['Quote my rate sheet & book more rides', 'You give us your rate sheet and your packages.', 'AI Chauffeur gets the pickup, drop-off, date and time.', 'It quotes only the rates you approve.', 'It books the ride. Your team gets the trip sheet.', 'Can you quote my rate sheet and book rides?'],
+    ['Cover nights, weekends & busy rushes', 'Your office is closed or every line is busy.', 'AI Chauffeur answers many calls at the same time.', 'It takes reservations and answers rider questions.', 'A rider needs a person? It makes a Live Transfer.', 'Can you cover nights, weekends and busy rushes?'],
+    ['Capture charter, freight & shuttle details', 'Tell us which jobs you take.', 'AI Chauffeur asks what, where and when.', 'It asks about the size, the stops and the hours.', 'Your team gets the details by text.', 'Can you take charter, freight and shuttle details?'],
+    ['Change my rates & specials any day', 'We build your custom dashboard.', 'You change a rate or turn on a special.', 'You mark a vehicle open or sold out.', 'AI Chauffeur tells callers what you set.', 'Can I change my rates and specials any day?'],
+    ['Will it work with my phone number & reservation software?', 'Yes. You keep your existing phone number.', 'You forward calls to AI Chauffeur with one setting.', 'Each trip sheet is formatted for your reservation software.', 'We plan your software connection on your Discovery Call.', 'Will it work with my phone number and reservation software?']],
   ai100x: [
-    ['Answer every location', 'Each location keeps its own phone number.', 'One company brain answers them all.', 'It knows each location\'s hours and prices.', 'Each manager gets the calls for that location.'],
-    ['Call back my ad leads', 'A person asks for a call on your ad.', 'AI100X calls them right back.', 'It asks what they need and where.', 'It books them at the right location.'],
-    ['Share openings between branches', 'One location is full.', 'AI100X checks the next closest one.', 'It offers the caller that open time.', 'The visit goes on that location\'s calendar.'],
-    ['Handle my busy days', 'The phones all ring at once.', 'AI100X answers many calls at the same time.', 'It books visits and takes messages.', 'Urgent calls go to your team by Live Transfer.'],
-    ['Change prices everywhere', 'We build your custom dashboard.', 'You change a price one time.', 'You pick the locations that get it.', 'AI100X tells callers what you set.']]
+    ['Answer every location in its own name', 'Each location keeps its own phone number.', 'AI100X answers with that location\'s name.', 'It knows each location\'s hours and prices.', 'It answers many calls at the same time.', 'Can you answer every location in its own name?'],
+    ['Call back consented ad leads fast', 'A person checks the box and asks for a call.', 'AI100X calls them right back.', 'It asks what they need and where.', 'It books them at the right location.', 'Can you call back my ad leads fast?'],
+    ['Route overflow to open branches', 'One location is busy or full.', 'AI100X checks the next closest one.', 'It offers the caller that open time.', 'The visit goes on that location\'s calendar.', 'Can you send overflow calls to open branches?'],
+    ['Update prices & specials across locations', 'We build your custom dashboard.', 'You change a price or a special one time.', 'You pick the locations that get it.', 'AI100X tells callers what you set.', 'Can I update prices and specials across my locations?'],
+    ['Will it work with all our numbers & software?', 'Yes. Every location keeps its own phone number.', 'You forward calls to AI100X with one setting.', 'AI100X books on each location\'s calendar.', 'We plan your software connections on your Discovery Call.', 'Will it work with all our numbers and software?']]
 };
 const SITE = {
   ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
@@ -71,10 +73,11 @@ for (const [k, v] of Object.entries(WORDS)) for (const t of [].concat(v)) {
 for (const [b, list] of Object.entries(EXAMPLES)) {
   if (list.length !== 5) throw new Error(b + ' needs five examples');
   for (const x of list) {
-    if (x.length !== 5) throw new Error('four steps for each example: ' + x[0]);
+    if (x.length !== 6) throw new Error('four steps and one question for each example: ' + x[0]);
+    if (!/\?$/.test(x[5]) || x[5].length > 64) throw new Error('not a question for the box: ' + x[5]);
     for (const t of x) {
       if (NO_PRICE.test(t) || ROLEPLAY.test(t)) throw new Error('a price or shop roleplay sits in an example: ' + t);
-      if (/\b(notion|google docs?|api|upload|file|crm|desk|alert|traffic|simple|handoff|whisper)\b/i.test(t)) throw new Error('a word that may not sit in an example: ' + t);
+      if (/\b(notion|google docs?|api|upload|file|crm|desk|alert|traffic|simple|handoff|whisper|night dispatch|recorded)\b/i.test(t)) throw new Error('a word that may not sit in an example: ' + t);
       if (t.split(/[.?!] /).some(z => z.split(/\s+/).length > 10)) throw new Error('too long for an example step: ' + t);
     }
   }
@@ -111,14 +114,14 @@ const LT = (who, team) => who + ' runs a Live Transfer to your team. Level 1 · 
 const KEEP = who => 'Yes. You keep your existing phone number. It stays yours and stays with your phone company. You forward calls to ' + who + ' with one setting. Forward every call, only the busy times, or only nights and weekends. You can switch the forward off any time.';
 const ENDGAME = who => 'Once one ' + who + ' brain knows your phones, website, social messages and email rules, that same voice and brain can power a face-to-face AI Avatar Sales Agent. It lives inside private buyer links. It explains your services and books appointments. This next phase is a ' + CUSTOM + '. Day one stays your AI phone agent for $497/month + talk time, month to month.';
 const MULTI = 'Yes. One $497 a month service fee runs your shared company brain. That brain can power up to 10 specialist AI phone agents, like after-hours answering, daytime overflow booking and quote follow-up. All agents share one talk-time meter. Each added agent has a one-time setup scoped on your call.';
-const DASH = job => 'Your Basic Dashboard is included free with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked ' + job + ' and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a ' + CUSTOM + '.';
-const LADDER = 'Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a free Basic Dashboard.';
+const DASH = job => 'Your System Dashboard is included with $497/month + talk time, 100% Done-For-You, month to month. It shows every call, recording, transcript, booked ' + job + ' and your talk-time total. Office & Department Dashboards and the Pro Executive Command Dashboard add team and owner views. Each one is a ' + CUSTOM + '.';
+const LADDER = 'Day one is your AI phone agent: $497/month + talk time · 100% Done-For-You · Month to month, with a System Dashboard.';
 const Q_PREP = 'What should I bring to my 20-minute Discovery Call?';
 const Q_DISC = 'What happens on the 20-minute Discovery Call?';
 const PREP = (facts, tools) => 'Just a few facts about your business. Know about how many calls you get and when you miss them. Have ' + facts + '. Tell us ' + tools + '. Think about who on your team should get a Live Transfer. If you have past call recordings, those help too. Rough numbers are fine.';
 const DISC = job => 'It is 20 focused minutes with our operator team. We look at your call volume, the software you use and who should get a Live Transfer. We map how your AI phone agent should answer and ' + job + '. You get an exact setup scope, with the full price in writing before you start. Pick any open time on our booking calendar.';
 const Q_END = 'What is the end game once my company brain is trained?';
-const Q_DASH = 'What is in the free Basic Dashboard vs. custom dashboards?';
+const Q_DASH = 'What is in the System Dashboard vs. custom dashboards?';
 
 // ---- the cards. set: which starter set a card opens in (1 to 3; 0 = follow-up only). tags: used to deal related follow-up cards.
 // Three tiers, in Shane's words (11:26 PM CT Dec 22): Day-1 Core ($497/month + talk time) · Connected Front-Office
@@ -132,18 +135,18 @@ const CARDS = [
   { id: 'fut-one-brain', b: 'ava', set: 1, tags: ['channels', 'social', 'email'], q: 'Can one AVA brain answer my phones, emails, and social DMs?',
     a: 'Yes. ' + CORE + ' The same trained brain can then expand to your website chat box, Facebook and Instagram messages, and trained email drafts. Each added channel is a ' + CUSTOM + '. Every channel uses your approved facts, hours and prices.' },
   { id: 'fut-offer', b: 'ava', set: 1, tags: ['price'], q: 'How does $497/month + talk time work?',
-    a: OFFER + ' Your Basic Dashboard is included free. Talk time works like an electric meter. Quiet months stay small.' },
+    a: OFFER + ' Your System Dashboard is included. Talk time works like an electric meter. Quiet months stay small.' },
   { id: 'fut-keep-number', b: 'ava', set: 1, tags: ['price', 'setup'], q: 'Can I keep my existing business phone number?', a: KEEP('AVA') },
   { id: 'fut-live-transfer', b: 'ava', set: 2, tags: ['team', 'calls'], q: 'What happens when a caller needs a real person on my team?', a: LT('AVA', 'team') },
   { id: 'fut-calendar', b: 'ava', set: 2, tags: ['calls', 'software'], q: 'How does AVA book appointments on my calendar?',
     a: 'While your caller is on the phone, AVA checks your open calendar times. It confirms the address is in your service area. Then it books the appointment and texts your team the details. It works with Google Calendar. We scope any other software connection on your Discovery Call.' },
   { id: 'fut-software', b: 'ava', set: 2, tags: ['software'], q: 'Does it connect with software like Jobber or ServiceTitan?',
-    a: 'We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your free Basic Dashboard.' },
+    a: 'We review how your shop uses Jobber, ServiceTitan, or Housecall Pro on your Discovery Call and scope the exact connection that fits. Right out of the box, AVA captures every job detail, books open calendar times, and texts your team the key points. Every call recording sits in your System Dashboard.' },
   { id: 'fut-endgame', b: 'ava', set: 2, tags: ['channels', 'web'], q: Q_END, a: ENDGAME('AVA') },
   { id: 'fut-testing', b: 'ava', set: 3, tags: ['setup', 'calls'], q: 'How do you test my AI phone agent before launch?',
     a: 'We build around your real calls, your hours, your service area and your prices. Then we stress-test it with practice calls before one real customer hears it. We test background noise, accents, interruptions, booking and Live Transfers. We tune what we find. You call it yourself last, and it goes live on your word.' },
   { id: 'fut-after', b: 'ava', set: 3, tags: ['calls', 'web', 'team'], q: 'What do I receive after every call or website chat?',
-    a: 'After every phone call, AVA texts you the key points, so you know who called and what they need. Every call, recording, transcript and booked appointment shows in your free Basic Dashboard. Website chat is a ' + ADDON + '. It answers from the same company brain, so your team and your customers always get the same facts.' },
+    a: 'After every phone call, AVA texts you the key points, so you know who called and what they need. Every call, recording, transcript and booked appointment shows in your System Dashboard. Website chat is a ' + ADDON + '. It answers from the same company brain, so your team and your customers always get the same facts.' },
   { id: 'fut-multi', b: 'ava', set: 3, tags: ['price', 'locations'], q: 'Can one $497/month brain run multiple locations?', a: MULTI + ' We map your locations on your Discovery Call.' },
   { id: 'fut-dash', b: 'ava', set: 3, tags: ['team', 'price'], q: Q_DASH, a: DASH('job') },
   { id: 'fut-hours', b: 'ava', set: 0, tags: ['calls', 'team'], q: 'Does AVA answer after hours and when my team is busy?',
@@ -168,7 +171,7 @@ const CARDS = [
   { id: 'ai100x-callback', b: 'ai100x', set: 0, tags: ['calls', 'price'], q: 'How does the 5-second callback work?',
     a: 'When a lead checks the consent box on your form or ad and asks for a call, AI100X calls them in about 5 seconds. It says up front that it is an automated AI phone agent. It answers questions, books an appointment on your calendar, or runs a Live Transfer to your team. Leads who do not ask for a call are not called.' },
   // AI Chauffeur: its own 12 starter cards, in fleet words
-  { id: 'aic-offer', b: 'aic', set: 1, tags: ['price'], q: 'How does $497/month + talk time work?', a: OFFER + ' Your Basic Dashboard is included free.' },
+  { id: 'aic-offer', b: 'aic', set: 1, tags: ['price'], q: 'How does $497/month + talk time work?', a: OFFER + ' Your System Dashboard is included.' },
   { id: 'fut-c-keep-number', b: 'aic', set: 1, tags: ['price', 'setup'], q: 'Can I keep my existing business phone number?', a: KEEP('AI Chauffeur') },
   { id: 'fut-c-quote', b: 'aic', set: 1, tags: ['calls', 'software'], q: 'How does AI Chauffeur quote and book a trip on the call?',
     a: 'While the caller is on the phone, AI Chauffeur gets the pickup, drop-off, date, time, passengers and bags. It quotes from your approved rate sheet. Then it books the reservation and texts your team the trip sheet. Every trip is formatted for your reservation and dispatch software. Anything outside your rate sheet goes to your team.' },
@@ -178,7 +181,7 @@ const CARDS = [
   { id: 'fut-c-software', b: 'aic', set: 2, tags: ['software'], q: 'Does it work with my reservation and dispatch software?',
     a: AIC_SOFTWARE },
   { id: 'fut-c-after', b: 'aic', set: 2, tags: ['calls', 'team'], q: 'What does my team receive after every call?',
-    a: 'Right after the call, your team gets a text with the trip sheet: pickup, drop-off, time, passengers, bags and the quoted price. Every trip is formatted for your reservation and dispatch software. Each call, recording and transcript shows in your free Basic Dashboard.' },
+    a: 'Right after the call, your team gets a text with the trip sheet: pickup, drop-off, time, passengers, bags and the quoted price. Every trip is formatted for your reservation and dispatch software. Each call, recording and transcript shows in your System Dashboard.' },
   { id: 'fut-c-endgame', b: 'aic', set: 2, tags: ['channels', 'web'], q: Q_END, a: ENDGAME('AI Chauffeur') },
   { id: 'fut-c-testing', b: 'aic', set: 3, tags: ['setup', 'calls'], q: 'How do you test my AI phone agent before launch?',
     a: 'We build around your real calls, your vehicles, your service area and your rate sheet. Then we stress-test it with practice calls before one real customer hears it. We test background noise, accents, interruptions, quotes and Live Transfers. We tune what we find. You call it yourself last, and it goes live on your word.' },
@@ -219,7 +222,7 @@ const STARTERS = [
   { id: 'fut-x-leads', b: 'ai100x', tags: ['calls'], q: 'How fast can AI call back a new lead?',
     a: 'About 5 seconds after a person checks the consent box and asks for a call. The AI phone agent says up front that it is automated. It asks your questions, sets a time on your calendar or runs a Live Transfer to your rep. People who do not ask for a call are not called. We set your questions with you before launch.' },
   { id: 'fut-x-managers', b: 'ai100x', tags: ['team', 'locations'], q: 'What could my managers see for every location?',
-    a: 'Each call shows up with its recording, its transcript and what the caller needed. Your Basic Dashboard shows calls, booked appointments and talk time in one place. From there, we can build views by location, by team or for the owner. Tell us what you check each morning, and we map it on your Discovery Call.' },
+    a: 'Each call shows up with its recording, its transcript and what the caller needed. Your System Dashboard shows calls, booked appointments and talk time in one place. From there, we can build views by location, by team or for the owner. Tell us what you check each morning, and we map it on your Discovery Call.' },
   { id: 'fut-c-box', b: 'aic', tags: ['web', 'channels'], q: 'What could a box like this do on my fleet website?',
     a: 'It answers rider questions from your own rules: vehicles, service area, hours and approved rates. A rider can type the trip or talk live with the microphone. It can be built to take the pickup, the drop-off, the date and the bags, then send your team a clean trip request. Our team can build one for your site.' },
   { id: 'fut-c-ideas', b: 'aic', tags: ['calls', 'software'], q: 'Give me 3 ways AI fits my fleet.',
