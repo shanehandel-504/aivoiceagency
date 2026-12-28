@@ -226,8 +226,8 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .cf .fam{color:#B8C0CE;margin-top:12px;font-size:13px;line-height:1.5}
 .pc .cf{padding-bottom:120px}
 @media (min-width:760px){.cf{padding-bottom:48px}}
-/* Dec 27 2026 (Round 2): the four-row footer. Row 1 the brand and three doors · Row 2 every page, closed until tapped (plain
-   links, in the page from the first byte) · Row 3 the policies and Pause motion · Row 4 the fine print.
+/* Dec 28 2026: the four-row footer. Row 1 the brand, Call and Book · Row 2 Pricing, the policies and Pause motion · Row 3 every page,
+   closed until tapped (plain links, in the page from the first byte) · Row 4 the fine print. Markup: tools/envelope_footer.py.
    The small chat pill steps away near the footer, so the old room under it is gone: only the phone's own safe area is kept. */
 .cf.cf4,.pc .cf.cf4{padding:18px 0 calc(16px + env(safe-area-inset-bottom));font-size:14px}
 .cf4 .cf-r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
@@ -246,9 +246,11 @@ body.cl{margin:0;font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,H
 .cf4 .cf-pm .lw-sw{min-height:46px;gap:8px;font-size:14px}
 .cf4 details.cf-all>summary{min-height:46px}
 .cf4 .legal,.cf4 .fam{margin:4px 0 0;font-size:13px;line-height:1.4}
-/* phones: the brand sits beside Call, Book and Pricing share the next line, and the policy row stays on one line down to 360 wide */
-@media (max-width:759px){.cf4 .cf-go{display:contents}.cf4 .cf-r1{gap:6px 12px}.cf4 .cf-r1 .ft-b{margin:0 auto 0 0}.cf4 .cf-go .cf-call{order:1}.cf4 .cf-go .cf-book{order:2}.cf4 .cf-go a:not(.cf-call):not(.cf-book){order:3}
-  .cf4 .cf-legal{gap:0 12px;font-size:13px}.cf4 .cf-pm .lw-sw{font-size:13px;gap:6px}}
+.cf4 .fam a{color:inherit;text-underline-offset:3px;white-space:nowrap;padding:6px 0}
+/* phones: the brand sits beside Call, Book is one full-width button, and the policy row stays on one line down to 360 wide */
+@media (max-width:759px){.cf4 .cf-go{display:contents}.cf4 .cf-r1{gap:8px 12px}.cf4 .cf-r1 .ft-b{margin:0 auto 0 0}.cf4 .cf-go .cf-book{flex:1 1 100%;justify-content:center}
+  .cf4 .cf-legal{gap:0 9px;font-size:13px}.cf4 .cf-pm .lw-sw{font-size:13px;gap:6px}.cf4 .cf-pm .lw-sw i{width:32px;height:20px}.cf4 .cf-pm .lw-sw i::after{width:12px;height:12px}.cf4 .cf-pm .lw-sw[aria-checked=true] i::after{transform:translateX(12px)}}
+@media (max-width:379px){.cf.cf4 .wrap{width:calc(100% - 28px)}.cf4 .cf-legal{gap:0 6px;font-size:12.5px}.cf4 .cf-pm .lw-sw{font-size:12.5px;gap:5px}}
 @media (min-width:760px){.cf.cf4,.pc .cf.cf4{padding:24px 0 28px}.cf4 .cf-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ---------- callback: one button that turns into the form, then into real status ---------- */

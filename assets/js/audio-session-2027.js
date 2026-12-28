@@ -25,7 +25,7 @@
   'use strict';
   if (window.avaSession) return;
   var d = document, mode = 'idle', owner = null, man = null;
-  var MAN = '/assets/audio/audio-widget-manifest.json?v=lw3';
+  var MAN = '/assets/audio/audio-widget-manifest.json?v=lw4';
   var BUSY_LINE = 'Finish talking to play this recording';
 
   function count(n) {

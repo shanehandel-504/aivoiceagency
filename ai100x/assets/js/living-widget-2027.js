@@ -188,7 +188,7 @@
        Its room is kept by the hook, so nothing moves when the row lands.
        Dec 27 2026: the Ask Chirp box holds a second, smaller button for the same recording, so there is one sound and two places to start it. */
     var hook = d.querySelector('[data-lw-tour]'), ta = d.querySelector('.future-band [data-ask-guide]');
-    if (ta && ta.hasAttribute('data-xp-on')) ta = null;   /* Dec 28 2026: the box has its own How it works recording there */
+    if (ta && ta.hasAttribute('data-xp')) ta = null;   /* Dec 28 2026: the box has its own How it works recording there */
     if (!hook && !ta) return;
     var LBL = hook ? 'Hear how this page works' : 'How it works';
     S.slot(brand, 'tour').then(function (slot) {

@@ -1,0 +1,49 @@
+/* env-foot-2028.css · the four-row envelope footer on inner pages (Shane, Dec 28 2026).
+   Row 1 brand, call, book · Row 2 pricing, policies, Pause motion · Row 3 every page, closed until tapped · Row 4 fine print.
+   Markup: tools/envelope_footer.py. Loaded from inside the footer, so one file serves every page family: the first rule hands
+   the footer back to the browser, then this file alone dresses it. Three identical copies: assets/, ai100x/assets/, aichauffeur assets/. */
+#ef28,#ef28 *,#ef28 *::before,#ef28 *::after{all:revert;box-sizing:border-box}
+#ef28 link{display:none}
+html body #ef28{--g:#0A0D12;--e:#6A7994;--w:#EDEFF3;--q:#B8C0CE;display:block;clear:both;width:auto;max-width:none;margin:0!important;padding:20px 0 calc(18px + env(safe-area-inset-bottom))!important;
+  background:var(--g)!important;color:var(--w)!important;border:0!important;border-top:2px solid var(--e)!important;text-align:left;font:400 15px/1.45 "Space Grotesk",Geist,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none}
+html body #ef28[data-b=aic]{--e:#C9933B}
+html body #ef28[data-b=ai100x]{--g:#060B16;--e:#2A6DFF}
+#ef28 .ef-w{max-width:1160px;margin:0 auto;padding:0 20px}
+html body #ef28 a{color:var(--w)!important;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+html body #ef28 a:hover{text-decoration-thickness:2px}
+html body #ef28 :is(a,summary,button):focus-visible{outline:3px solid #fff!important;outline-offset:2px;border-radius:6px}
+#ef28 .ef-r1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#ef28 .ef-b{margin:0;font-size:17px;font-weight:700}
+html body #ef28 .ef-b a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
+#ef28 .ef-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+html body #ef28 .ef-go a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:2px solid currentColor;border-radius:999px;font-weight:700;text-decoration:none;white-space:nowrap}
+#ef28 .ef-legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:4px;font-size:14px}
+#ef28 .ef-legal a{display:inline-flex;align-items:center;min-height:48px;white-space:nowrap}
+#ef28 .ef-pm{display:inline-flex;align-items:center;min-height:48px}
+#ef28 .ef-pm:empty{display:none}
+html body #ef28 :is(.ef-sw,.lw-sw){display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:0;border:0;background:none;color:var(--w);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#ef28 :is(.ef-sw,.lw-sw) i{position:relative;flex:none;width:36px;height:22px;border:2px solid currentColor;border-radius:999px}
+#ef28 :is(.ef-sw,.lw-sw) i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:currentColor;transition:transform .15s}
+#ef28 :is(.ef-sw,.lw-sw)[aria-checked=true] i{background:var(--w)}
+#ef28 :is(.ef-sw,.lw-sw)[aria-checked=true] i::after{background:var(--g);transform:translateX(14px)}
+#ef28 details{display:block;margin:0}
+#ef28 summary{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}
+#ef28 summary::-webkit-details-marker{display:none}
+#ef28 .ef-cols{display:grid;gap:4px 24px;padding:0 0 12px}
+#ef28 .ef-h{margin:10px 0 0;color:var(--q)!important;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#ef28 .ef-l{list-style:none;margin:0;padding:0}
+#ef28 .ef-l li{margin:0;padding:0}
+#ef28 .ef-l a{display:flex;align-items:center;min-height:48px;font-size:15px}
+html body #ef28 .ef-l a[aria-current]{font-weight:700;text-decoration:none}
+html body #ef28 :is(.ef-fine,.fam){max-width:none;margin:6px 0 0;padding:0;color:var(--q)!important;font-size:13px;line-height:1.5;letter-spacing:0;text-align:left;text-wrap:pretty}
+html body #ef28 .fam span{color:inherit!important}
+html body #ef28 .fam a{color:var(--q)!important;white-space:nowrap;padding:6px 0}
+@media (min-width:760px){#ef28 .ef-cols{grid-template-columns:repeat(3,minmax(0,1fr))}html body #ef28{padding:26px 0 28px!important}}
+/* phones: the brand sits beside Call, Book is one full-width button, and the policy row stays on one line down to 360 wide */
+@media (max-width:759px){#ef28 .ef-w{padding:0 16px}#ef28 .ef-go{display:contents}#ef28 .ef-r1{gap:8px 12px}#ef28 .ef-b{margin:0 auto 0 0}html body #ef28 .ef-go .ef-call{padding:0 14px}#ef28 .ef-go .ef-book{flex:1 1 100%}
+  #ef28 .ef-legal{gap:0 9px;font-size:13px}html body #ef28 :is(.ef-sw,.lw-sw){font-size:13px;gap:6px}#ef28 :is(.ef-sw,.lw-sw) i{width:32px;height:20px}#ef28 :is(.ef-sw,.lw-sw) i::after{width:12px;height:12px}#ef28 :is(.ef-sw,.lw-sw)[aria-checked=true] i::after{transform:translateX(12px)}
+  html[data-brand=aic] body:has(> #ef28){padding-bottom:0!important}}
+@media (max-width:379px){#ef28 .ef-w{padding:0 14px}#ef28 .ef-legal{gap:0 6px;font-size:12.5px}html body #ef28 :is(.ef-sw,.lw-sw){font-size:12.5px;gap:5px}}
+@media print{html body #ef28{background:none!important}#ef28 .ef-all,#ef28 .ef-pm{display:none}}
+/* Pause motion, wherever this footer is the one that carries it: every moving thing on the page finishes at once and stays put. */
+html.lw-still *,html.lw-still *::before,html.lw-still *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

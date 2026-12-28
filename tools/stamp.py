@@ -107,112 +107,16 @@ NAV = '''<!-- BRIDGE:NAV -->
 </div></header>
 <!-- /BRIDGE:NAV -->'''
 
-# Dec 22 2026 (BOX-021, Shane): single-brand footers. The 3-card brand band (BRAND3) and the two
-# cross-site links in this footer are gone, so a visitor stays on the site they landed on. One
-# quiet plain-text line, no links, is the last thing in the footer. /book carries its own footer.
-FAMILY = '    <p class="fam">Platform family: <span style="display:inline-block">aivoiceagency.ai · aichauffeur.ai · ai100x.ai</span></p>'
-FOOTER = '''<!-- BRIDGE:FOOTER -->
-<footer class="bfoot">
-  <div class="bfoot-wrap">
-    <div class="bfoot-grid">
-      <div class="bfoot-brand">
-        <span class="bmark"><span class="bdot" aria-hidden="true"></span>AI VOICE AGENCY</span>
-        <span class="bfoot-built">100% Done-For-You · Serving All 50 U.S. States</span>
-      </div>
-      <details class="bfoot-col" open>
-        <summary>Verticals</summary>
-        <div class="bfoot-items">
-          <a href="/home-services">AI phone agent for home services</a>
-          <a href="/medical-practices">AI phone agent for medical practices</a>
-          <a href="/professional-services">AI phone agent for professional services</a>
-          <a href="/hospitality">AI phone agent for hospitality &amp; events</a>
-          <a href="/ground-transportation">AI phone agent for transportation</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>Regional Service Hubs</summary>
-        <div class="bfoot-items">
-          <a href="/milwaukee">Milwaukee AI Phone Agent</a>
-          <a href="/madison">Madison</a>
-          <a href="/green-bay">Green Bay</a>
-          <a href="/waukesha">Waukesha</a>
-          <a href="/west-bend">West Bend</a>
-          <a href="/wisconsin-limo">Wisconsin Limo</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>By city &amp; trade</summary>
-        <div class="bfoot-items">
-          <span class="bfoot-sub">By trade</span>
-          <a href="/plumber-answering-service">Plumber answering service</a>
-          <a href="/hvac-answering-service">HVAC answering service</a>
-          <a href="/electrician-answering-service">Electrician answering service</a>
-          <a href="/24-hour-answering-service">24-hour answering service</a>
-          <span class="bfoot-sub">Milwaukee</span>
-          <a href="/milwaukee-hvac">HVAC answering</a>
-          <a href="/milwaukee-plumbing">Plumbing answering</a>
-          <a href="/milwaukee-electrical">Electrical answering</a>
-          <a href="/milwaukee-dental">Dental answering</a>
-          <a href="/milwaukee-roofing">Roofing answering</a>
-          <span class="bfoot-sub">Madison</span>
-          <a href="/madison-hvac">HVAC answering</a>
-          <a href="/madison-plumbing">Plumbing answering</a>
-          <a href="/madison-electrical">Electrical answering</a>
-          <a href="/madison-dental">Dental answering</a>
-          <a href="/madison-roofing">Roofing answering</a>
-          <span class="bfoot-sub">West Bend</span>
-          <a href="/west-bend-hvac">HVAC answering</a>
-          <a href="/west-bend-plumbing">Plumbing answering</a>
-          <a href="/west-bend-electrical">Electrical answering</a>
-          <a href="/west-bend-dental">Dental answering</a>
-          <a href="/west-bend-roofing">Roofing answering</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>Insights</summary>
-        <div class="bfoot-items">
-          <a href="/blog">The AVA blog</a>
-          <a href="/lsa">3AM. Google was listening</a>
-          <a href="/answers/servicetitan-after-hours-ai-phone-agent/">ServiceTitan after-hours answering</a>
-          <a href="/answers/jobber-missed-call-ai-phone-agent/">Jobber missed-call answering</a>
-          <a href="/blog/wisconsin-limo-crush">The Wisconsin limo call crush</a>
-          <a href="/answers/housecall-pro-ai-phone-agent/">Housecall Pro phone answering</a>
-          <a href="/home-services">Home services answering</a>
-          <a href="/guides/furnace-short-cycling.html">Furnace short cycling</a>
-          <a href="/guides/ac-running-but-not-cooling.html">AC running but not cooling</a>
-          <a href="/videos">Videos</a>
-          <a href="/live">Call AVA live</a>
-          <a href="/watch">Watch AVA book a job</a>
-          <a href="/backstage">Backstage: one call, start to finish</a>
-          <a href="/answers/ai-phone-agent-cost-for-small-business/">AI phone agent cost for small business</a>
-          <a href="/answers/done-for-you-ai-phone-agent-for-plumbers-hvac-electricians/">AI phone agent for plumbers, HVAC &amp; electricians</a>
-        </div>
-      </details>
-      <details class="bfoot-col" open>
-        <summary>Company</summary>
-        <div class="bfoot-items">
-          <a href="/overview">Overview</a>
-          <a href="/pricing">Pricing</a>
-          <a href="/deck">Interactive deck</a>
-          <a href="/roi">ROI Calculator</a>
-          <a href="/methodology.html">Methodology</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms.html">Terms</a>
-          <a href="/sms-policy.html">SMS Policy</a>
-        </div>
-      </details>
-    </div>
-    <div class="bfoot-action">
-      <a class="bf-tel" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA Live — 414-240-8930</a>
-      <a class="bf-book" href="/book?brand=ava" data-event="book_click_footer">Book My AVA Discovery Call</a>
-    </div>
-    <p class="bfoot-nap">AI Voice Agency &middot; Kewaskum, Wisconsin &middot; <a href="tel:+14142408930" data-event="tel_tap_footer_nap">414-240-8930</a></p>
-    <p class="bfoot-legal">AVA is an AI assistant. &copy; 2026 AI Voice Agency.</p>
-    <p class="bfoot-legal bfoot-tm"><span translate="no">Google Maps</span>™ and <span translate="no">Google Calendar</span>™ are trademarks of Google LLC.</p>
-''' + FAMILY + '''
-  </div>
-</footer>
-<!-- /BRIDGE:FOOTER -->'''
+# Dec 28 2026 (Shane, Prompt 4): one four-row envelope footer on every page, all three sites. Its words, links and
+# markup live in tools/envelope_footer.py + tools/envelope-footer.json; this file only puts it in the BRIDGE region,
+# so a stamp never brings the old open link walls back. /book keeps its own two lines (FOOTER_BOOK).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import envelope_footer  # noqa: E402
+
+
+def envelope(page, offer=''):
+    return '<!-- BRIDGE:FOOTER -->\n%s%s\n<!-- /BRIDGE:FOOTER -->' % (offer, envelope_footer.footer('ava', envelope_footer.address(page['f'])))
+
 
 # Dec 18 2026: one locked offer band per subpage, right above the footer.
 # Dec 21 2026 (BOX-001): the $250 planning-session strip left the band (client-only add-on
@@ -229,8 +133,6 @@ OFFER27 = '''<section class="o27" id="price-card" aria-label="AVA price" data-av
 <div class="o27-b"><a class="o27-go" href="/book?brand=ava" data-event="book_click_offer27">Book Your Discovery Call</a><a class="o27-tel" href="tel:+14142408930" data-event="tel_tap_offer27">Call Live &mdash; (414) 240-8930</a></div>
 </div></section>'''
 NO_OFFER = {'pricing/index.html', 'book/index.html'}
-FOOTER27 = FOOTER
-FOOTER27_OFFER = FOOTER.replace('<!-- BRIDGE:FOOTER -->\n', '<!-- BRIDGE:FOOTER -->\n' + OFFER27 + '\n', 1)
 
 
 # BOX-021 (Shane, Dec 22 2026): the booking page has one job, so its footer is two short
@@ -246,9 +148,9 @@ FOOTER_BOOK = '''<!-- BRIDGE:FOOTER -->
 def footer_block(page):
     if page['f'] == 'book/index.html':
         return FOOTER_BOOK
-    if page['f'] not in WAVE1:
-        return FOOTER
-    return FOOTER27 if page['f'] in NO_OFFER else FOOTER27_OFFER
+    if page['f'] not in WAVE1 or page['f'] in NO_OFFER:
+        return envelope(page)
+    return envelope(page, OFFER27 + '\n')
 
 # Dec 18 2026: the sticky twin-button phone bar is retired (the 2027 header carries the
 # phone and Book Call). The region keeps only the desktop in-browser call helper.
@@ -312,7 +214,7 @@ PAGES = [
     # with every BRIDGE marker in place, so `kind` only names its family.
     dict(f='pricing/index.html',                           kind='circulant', trail=[('Pricing', None)], jsonld=True),
     # Dec 14 2026 lane 2: free owner calculator. Kit chrome, no BRIDGE markers, so
-    # home2027 only stamps the cache token (and a FOOTER region if one is ever added).
+    # home2027 only stamps the cache token.
     dict(f='tools/storm-weather-call-surge-readiness/index.html', kind='home2027', trail=None),
 ]
 # RUN 3 TRADE PAGES (Oct 31): a city-trade page whose trade has a national page links its
@@ -553,8 +455,7 @@ def stamp(page):
     orig = c
     kind = page['kind']
     if kind == 'home2027':
-        done = between(c, 'FOOTER', FOOTER)
-        c = version_stamp(done if done is not None else c)
+        c = version_stamp(c)   # its footer is kept by tools/envelope_footer.py
         return _commit(path, orig, c)
     crumb = crumb_html(page['trail']) if page['trail'] else ''
     navblock = NAV + ('\n' + crumb if crumb else '')

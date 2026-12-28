@@ -1,4 +1,4 @@
-/* push-talk-2027.css · Dec 27 2026 · the look of "Push to talk" on every page. Pairs with assets/js/push-talk-2027.js.
+/* push-talk-2027.css · Dec 27 2026, Dec 28 2026 (wave, slate card, quiet line, Chirp's visits) · the look of "Push to talk" on every page. Pairs with assets/js/push-talk-2027.js.
    Three identical copies: assets/css/, ai100x/assets/css/ and the aichauffeur repo assets/css/. Change all three together.
    Four things live here: the small Chirp button at the bottom right, the voice sheet it opens, the Push to talk button
    a page can carry itself (.pt-door), and the small play button of a short explainer (.pt-xp).
@@ -8,11 +8,11 @@
 /* ---------- skins: the same values as the hero bar (ava-awakens-2027.css) ---------- */
 .pt-fab,.pt-sheet,.pt-door,.pt-xp{
   --pt-c:#E63926;--pt-card:#FFFFFF;--pt-tuck:#EFF2F7;--pt-ink:#14161C;--pt-quiet:#434A59;--pt-line:#D5DBE5;--pt-edge:#0A0A0F;
-  --pt-btn:#0A0A0F;--pt-btn-ink:#FFFFFF;--pt-focus:#1D4ED8;--pt-live:#15803D;
+  --pt-btn:#0A0A0F;--pt-btn-ink:#FFFFFF;--pt-focus:#1D4ED8;--pt-live:#15803D;--pt-teal:#0B8F84;--pt-slate:#E8ECF2;--pt-slate-e:#64748B;
   font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--pt-ink);-webkit-font-smoothing:antialiased;letter-spacing:0}
 .pt-fab[data-brand=aic],.pt-sheet[data-brand=aic],.pt-door[data-brand=aic],.pt-xp[data-brand=aic]{
   --pt-c:#F5A623;--pt-card:#11141C;--pt-tuck:#161A24;--pt-ink:#F2EEE6;--pt-quiet:#B4BAC6;--pt-line:#262B38;--pt-edge:#C9933B;
-  --pt-btn:#161A24;--pt-btn-ink:#F2EEE6;--pt-focus:#E8C27A;--pt-live:#4ADE80}
+  --pt-btn:#161A24;--pt-btn-ink:#F2EEE6;--pt-focus:#E8C27A;--pt-live:#4ADE80;--pt-teal:#2DD4C2;--pt-slate:#1C2330;--pt-slate-e:#7D8BA3}
 .pt-fab[data-brand=ai100x],.pt-sheet[data-brand=ai100x],.pt-door[data-brand=ai100x],.pt-xp[data-brand=ai100x]{
   --pt-c:#0052FF;--pt-card:#FFFFFF;--pt-tuck:#ECF0F8;--pt-ink:#0B1020;--pt-quiet:#3D4760;--pt-line:#D6DEEE;--pt-edge:#081226;
   --pt-btn:#081226;--pt-btn-ink:#FFFFFF;--pt-focus:#0043D1;--pt-live:#15803D}
@@ -49,6 +49,15 @@
 .pt-c.is-plain svg{width:22px;height:22px;fill:none;stroke:var(--pt-btn-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pt-go:active{transform:scale(.97)}
 html.pt-open .pt-fab{display:none}
+/* the one quiet line of a visit: beside the circle, inside the same strip */
+.pt-say{position:absolute;right:56px;top:0;box-sizing:border-box;display:flex;align-items:center;width:max-content;max-width:min(296px,calc(100vw - 76px));min-height:48px;padding:4px 14px;border:2px solid var(--pt-c);border-radius:18px 18px 6px 18px;
+  background:var(--pt-btn);color:var(--pt-btn-ink);font-size:15px;font-weight:600;line-height:1.25;white-space:pre-line;cursor:pointer;opacity:0;transform:translate3d(10px,0,0);transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.3,1)}
+.pt-say.is-in{opacity:1;transform:none}
+.pt-say[hidden]{display:none}
+/* Chirp visiting an edge of the page (chirp-moves-2028.js): nothing of it shows below the edge it stands on */
+.cm{position:absolute;z-index:3;display:block;pointer-events:none;clip-path:inset(-60px -600px 0 -600px)}
+.cm-run,.cm-seat{display:block;width:100%;height:100%}
+.cm-seat{transform:translate3d(0,130%,0)}
 @media print{.pt-fab,.pt-sheet{display:none!important}}
 
 /* ================= the voice sheet ================= */
@@ -71,6 +80,10 @@ html.pt-open .pt-fab{display:none}
 .pt-state i{flex:0 0 12px;width:12px;height:12px;border-radius:50%;border:2px solid var(--pt-quiet);background:none}
 .pt-sheet[data-ph=listen] .pt-state i,.pt-sheet[data-ph=think] .pt-state i,.pt-sheet[data-ph=talk] .pt-state i{border-color:var(--pt-live);background:var(--pt-live)}
 .pt-sheet[data-ph=muted] .pt-state i{border-color:var(--pt-live)}
+.pt-wave{flex:0 0 auto;display:flex;align-items:center;gap:4px;height:28px;margin-left:auto;opacity:0}
+.pt-wave i{display:block;width:4px;height:28px;border-radius:2px;background:var(--pt-c);transform:scaleY(.16);transition:transform .12s linear}
+.pt-sheet[data-ph=listen] .pt-wave,.pt-sheet[data-ph=talk] .pt-wave{opacity:1}
+.pt-sheet[data-ph=listen] .pt-wave i{background:var(--pt-teal)}
 .pt-time{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--pt-quiet)}
 .pt-sheet[data-ph=conn] .pt-time,.pt-sheet[data-ph=ended] .pt-time{opacity:.75}
 .pt-hint{display:block;min-height:0;margin:8px 2px 0;font-size:15px;font-weight:600;line-height:1.35;color:var(--pt-ink)}
@@ -84,11 +97,14 @@ html.pt-open .pt-fab{display:none}
 .pt-mute[aria-pressed=true]{border-color:var(--pt-c)}
 .pt-ask,.pt-done{border-color:var(--pt-edge)}
 .pt-b:active{transform:scale(.98)}
-.pt-res{margin-top:14px}
+.pt-res{margin-top:14px;padding:14px;border:2px solid var(--pt-slate-e);border-radius:16px;background:var(--pt-slate)}
+.pt-res>.pt-b{display:flex;margin-top:12px}
+.pt-res .pt-ways{margin-top:10px}
+.pt-silent .pt-ways .pt-b{padding:6px 10px}
+.pt-snd{border-color:var(--pt-c);background:var(--pt-btn);color:var(--pt-btn-ink)}
+.pt-more{display:flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 -6px;color:var(--pt-ink);font-size:15px;font-weight:600;text-underline-offset:3px}
 .pt-sheet .pt-res .pt-why{margin:0;max-width:none;font-size:16px;font-weight:500;line-height:1.4;color:var(--pt-ink)}
 .pt-why b{font-weight:700}
-.pt-sheet[data-ph=fail] .pt-after{margin-top:10px}
-.pt-sheet[data-ph=fail] .pt-again{border-color:var(--pt-line);background:var(--pt-card);color:var(--pt-ink)}
 /* the keyboard is up, or the screen is very short: the small form */
 .pt-sheet.is-tight{padding:10px 12px}
 .pt-sheet.is-tight .pt-chirp{flex-basis:36px;width:36px;height:36px;margin:4px 16px 4px 8px}
@@ -119,13 +135,20 @@ html.pt-open .pt-fab{display:none}
 .pt-xp[aria-pressed=true] .pt-pa{display:block}
 .pt-xt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--pt-quiet)}
 .pt-xp:focus-visible{outline:3px solid var(--pt-focus);outline-offset:3px}
-[data-xp][hidden]{display:none!important}
-[data-xp-on]{display:flex;flex-wrap:wrap;gap:10px}
+.pt-rb{min-height:48px;margin:0;padding:4px 2px;border:0;background:none;color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:underline;text-underline-offset:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pt-rb:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+.pt-rp{flex:1 0 100%;box-sizing:border-box;margin:0;max-width:64ch;font-size:17px;line-height:1.5;color:inherit}
+.pt-rp[hidden],[data-xp][hidden]{display:none!important}
+[data-xp]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 
 @media (prefers-reduced-motion:reduce){
+  .cm,.pt-say{display:none!important}
+  .pt-wave i{transition:none}
   .pt-fab,.pt-fab.is-in,.pt-w,.pt-go::before{transition:none}
   .pt-sheet.is-in{animation:none}
   .pt-go:active,.pt-b:active,.pt-door:active{transform:none}
 }
 html.lw-still .pt-fab,html.lw-still .pt-fab.is-in,html.lw-still .pt-w,html.lw-still .pt-go::before{transition:none}
 html.lw-still .pt-sheet.is-in{animation:none}
+html.lw-still .cm,html.lw-still .pt-say{display:none!important}
+html.lw-still .pt-wave i{transition:none}

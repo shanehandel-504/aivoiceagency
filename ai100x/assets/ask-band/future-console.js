@@ -4,8 +4,9 @@
    How it works. Under that: four questions at a time (16 a brand) with "Next 4 questions" beside them.
    "+ Examples" opens five things an owner wants. A tap on one opens four short steps in the box. It never sends a question.
    The dictation button turns spoken words into typed words the visitor can change. It never sends them. It uses the browser's own
-   speech to text. A browser without it shows no button (the phone keyboard has its own mic). It never touches the live talk: it
-   stops when a talk starts, and it does not start while one runs. A band marked data-private has no dictation button.
+   speech to text. The button is always there (Shane, Dec 28 2026): where the browser has none, or on a band marked data-private,
+   a tap puts the cursor in the box so the phone's own keyboard, with its own mic, comes up, and one small line says so for three
+   seconds. It never touches the live talk: it stops when a talk starts, and it does not start while one runs.
    Answers: a tapped question and every sure match come from brain.json through future-match.js, in the page, at once.
    A typed question with no sure match, or a typed follow-up in an open chat, goes to /api/ask. No answer there: the page's own line shows.
    A band marked data-private never sends a typed question (pages whose own words say nothing typed leaves the page). It books nothing.
@@ -77,7 +78,7 @@
   var note = el('p', 'fc-note', '', { role: 'status' });
   var plus = el('button', 'fc-plus', null, { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'fc-ex', 'data-event': 'ask_examples_open' });
   plus.appendChild(icon('i-plus', ['M12 5v14', 'M5 12h14'])); plus.appendChild(el('span', '', 'Examples'));
-  var mic = el('button', 'fc-dict', null, { type: 'button', hidden: '', 'aria-pressed': 'false', 'aria-label': 'Say your question. Your words show up in the box.', 'data-event': 'ask_dictate' });
+  var mic = el('button', 'fc-dict', null, { type: 'button', 'aria-pressed': 'false', 'aria-label': 'Say your question. Your words show up in the box.', 'data-event': 'ask_dictate' });
   mic.appendChild(icon('i-mic', ['M12 3.5a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0-3-3Z', 'M5.5 11.5a6.5 6.5 0 0 0 13 0', 'M12 18v3']));
   var go = el('button', 'fc-ask', 'Ask', { type: 'submit', 'data-event': 'ask_submit_future' });
   go.appendChild(icon('i-up', ['M12 19V5', 'M5.5 11.5 12 5l6.5 6.5']));
@@ -232,7 +233,8 @@
   }
   /* the one price card: on this page when it has one, on our homepage when it does not */
   function priceLink() {
-    var c = d.querySelector('#start[data-ava-price-card],[data-ava-price-card][id],#start,[data-price-card][id],#start-price,#price,#pricing');
+    var c = d.querySelector('#start,[data-ava-price-card]') || d.querySelector('[data-price-card][id],#start-price,#price,#pricing');
+    if (c && !c.id) c.id = 'price-card';   /* a price card with no name of its own gets one, so the link has a place to go */
     return el('a', 'fc-price', 'See the price card', { href: c ? '#' + c.id : '/#start', 'data-event': 'price_card_link' });
   }
   function ask(text, id) {
@@ -291,8 +293,15 @@
   /* ---------- dictation: spoken words become typed words. Nothing is sent, and the live talk is never touched. ---------- */
   (function () {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR || PRIVATE || !window.isSecureContext) return;
-    var rec = null, had = '';
+    var KEYS = 'Tap the mic on your keyboard to dictate, then tap Ask', tip = null, tipT = 0;
+    /* no speech to text here: the cursor goes in the box (inside the tap, so a phone brings its keyboard up) and the small line shows for 3 seconds */
+    function keys() {
+      if (!tip) { tip = el('p', 'fc-tip', '', { role: 'status', hidden: '' }); form.appendChild(tip); }
+      clearTimeout(tipT); note.textContent = ''; try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      tip.hidden = false; tip.textContent = KEYS; tipT = setTimeout(function () { tip.hidden = true; tip.textContent = ''; }, 3000);
+    }
+    if (!SR || PRIVATE || !window.isSecureContext) { mic.removeAttribute('aria-pressed'); mic.setAttribute('aria-label', 'Say your question with your keyboard mic'); mic.addEventListener('click', keys); return; }
+    var rec = null, had = '', none = false;
     function talking() { var S = window.avaSession; return !!(S && S.busy && S.busy()) || !!(window.__pwc && window.__pwc.state !== 'idle') || !!(window.pushTalk && window.pushTalk.isOpen()); }
     function off(line) {
       var r = rec; rec = null; mic.setAttribute('aria-pressed', 'false'); form.classList.remove('is-hearing');
@@ -302,7 +311,7 @@
     function on() {
       if (busy || talking()) { note.textContent = 'You are on a talk now. End it first.'; return; }
       if (window.avaSession && window.avaSession.pauseClips) window.avaSession.pauseClips();
-      var r; try { r = new SR(); } catch (e) { mic.hidden = true; return; }
+      var r; try { r = new SR(); } catch (e) { none = true; keys(); return; }
       had = input.value.replace(/\s+$/, ''); if (had) had += ' ';
       r.lang = d.documentElement.lang || 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
       r.onresult = function (e) {
@@ -312,16 +321,15 @@
       r.onerror = function (e) {
         var why = e && e.error;
         if (why === 'aborted') { off(''); return; }
-        off(why === 'no-speech' ? 'We heard no words. Tap the mic and try again.' : touch ? 'Tap the box and use the mic on your keyboard.' : 'The mic did not start. Please type your question.');
-        if (why === 'service-not-allowed' || why === 'language-not-supported') mic.hidden = true;
+        if (why === 'service-not-allowed' || why === 'language-not-supported' || (touch && why !== 'no-speech')) { off(''); none = why !== 'network'; keys(); return; }
+        off(why === 'no-speech' ? 'We heard no words. Tap the mic and try again.' : 'The mic did not start. Please type your question.');
       };
       r.onend = function () { if (rec === r) off(input.value.trim() ? 'Check your words. Then push Ask.' : 'We heard no words. Tap the mic and try again.'); };
       rec = r;
       try { r.start(); } catch (e) { off('The mic did not start. Please type your question.'); return; }
       mic.setAttribute('aria-pressed', 'true'); form.classList.add('is-hearing'); note.textContent = 'Listening. Say your question.';
     }
-    mic.hidden = false;
-    mic.addEventListener('click', function () { if (rec) { try { rec.stop(); } catch (e) { off(''); } } else on(); });
+    mic.addEventListener('click', function () { if (none) keys(); else if (rec) { try { rec.stop(); } catch (e) { off(''); } } else on(); });
     /* the talk button always wins: dictation lets go of the microphone first */
     d.addEventListener('click', function (e) { if (rec && e.target && e.target.closest && e.target.closest('[data-pt-go],[data-aa-go],[data-tt-talk]')) off(''); }, true);
     window.addEventListener('ava-session:mode', function (e) { if (rec && e.detail && e.detail.mode !== 'idle') off(''); });

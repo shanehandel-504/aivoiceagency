@@ -7,7 +7,7 @@
 
    var c = AVAPuff.slot(el, { brand: 'ava' | 'aic' | 'ai100x', size: 72, rank: 1 });
    c.mood('idleBubble' | 'earPeek' | 'barPeek' | 'sayHi' | 'fullRun' | 'flip' | 'listen' | 'think' | 'talk' | 'handPoint' | 'cheer' | 'calmStepBack', ms)
-   c.look(x, y)  c.voice(0..1)  c.blink()  c.hop()  c.happy(ms)  c.brand('aic')  c.star()  c.destroy()
+   c.look(x, y)  c.voice(0..1)  c.blink()  c.hop()  c.happy(ms)  c.brand('aic')  c.tint('teal' | 'slate' | null)  c.star()  c.destroy()
    AVAPuff.mood(name)  AVAPuff.brand(name)  AVAPuff.voice(level)  AVAPuff.svg(brand)  AVAPuff.info()
    Only this file draws Chirp. It makes no sound, opens no microphone and sends nothing anywhere. */
 (function (w, d) {
@@ -75,7 +75,7 @@
     'gl_FragColor=vec4(min(col,1.)*A,A)+gl*(1.-A);}'].join('\n');
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var HEX = { red: '#E63926', gold: '#C9933B', blue: '#0052FF' };
-  var CO = { red: [.902, .224, .149], gold: [.788, .576, .231], blue: [0, .322, 1] };
+  var CO = { red: [.902, .224, .149], gold: [.788, .576, .231], blue: [0, .322, 1], teal: [.05, .68, .62], slate: [.4, .46, .56] };   /* teal: it listens. slate: it steps back. */
   var BR = { ava: 'red', aic: 'gold', ai100x: 'blue', red: 'red', gold: 'gold', blue: 'blue' };
   var AL = { idleBubble: 'idle', earPeek: 'perk', barPeek: 'peek', sayHi: 'hi', handPoint: 'big', fullRun: 'run', flip: 'flip', listen: 'ear', think: 'think', talk: 'talk', cheer: 'yay', calmStepBack: 'sad' };
   var K = { D: 4, V: 3, P: 3, Q: 3, S: 2, L: 4, F: 4, H: 4, Y: 4, N: 4, C: 3, O: 3 }, KEYS = Object.keys(K);
@@ -113,7 +113,7 @@
   function base(s, m) {
     var u = TUCK.test(m);
     return { D: [1.02, 1, 1, 1], V: [0, 0, 1], P: [0, 0, 0], Q: [0, 0, 0], S: [1, 1], L: [.45, .45, 0, 0], F: u ? [-.16, -.24, .16, -.24] : [-.22, -.7, .22, -.7],
-      H: u ? [-.2, -.08, .2, -.08] : [-.78, -.26, .78, -.26], Y: [0, 0, 1, 0], N: [0, 0, 0, 1], C: CO[s.c], O: [0, 1, .45] };
+      H: u ? [-.2, -.08, .2, -.08] : [-.78, -.26, .78, -.26], Y: [0, 0, 1, 0], N: [0, 0, 0, 1], C: CO[s.tn || s.c], O: [0, 1, .45] };
   }
   function goal(s, t) {
     var m = em(s), z = base(s, m), e = t - (s.over && m === s.over && !s.frz && T < s.overU ? s.o0 : s.t0), sn = Math.sin, b = s.vl, en = 0, ft = TUCK.test(m) ? .58 : .82, c, f = 0, fs;
@@ -302,7 +302,7 @@
 
   function slot(el, opt) {
     opt = opt || {};
-    var s = { el: el, fit: !!opt.fit, size: opt.size || 72, rank: opt.rank || 1, touch: 0, vis: !io, off: false, calm: !!opt.calm, frz: false, m: 'idle', over: null, overU: 0, t0: T, o0: T, c: BR[opt.brand] || 'red', vl: 0, lk: null, pt: null, dir: 1,
+    var s = { el: el, fit: !!opt.fit, size: opt.size || 72, rank: opt.rank || 1, touch: 0, vis: !io, off: false, calm: !!opt.calm, frz: false, m: 'idle', over: null, overU: 0, t0: T, o0: T, c: BR[opt.brand] || 'red', tn: null, vl: 0, lk: null, pt: null, dir: 1,
       hop: -9, blink: T + 1.5, next: T + 2, act: 0, rot: 0, happyU: 0, rim: 0, st: null, v: {} }, me;
     el.classList.add('chirp'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-chirp', s.c); if (!s.fit) el.style.setProperty('--chirp-size', s.size + 'px');
     el.innerHTML = '<span class="chirp-still">' + svg(s.c) + '</span><span class="chirp-live"></span>';
@@ -323,6 +323,7 @@
       blink: function () { s.blink = T; return me; },
       hop: function () { if (!s.frz) s.hop = T; return me; },
       calm: function (v) { s.calm = !!v; return me; },
+      tint: function (x) { s.tn = CO[x] ? x : null; if (s.tn) el.setAttribute('data-tint', x); else el.removeAttribute('data-tint'); return me; },   /* a short change of color; null: the brand's own */
       /* held still: the page is scrolling. No hop and no timed move until it is let go. */
       freeze: function (v) { s.frz = !!v; if (s.frz) { s.hop = -9; s.over = null; } el.setAttribute('data-mood', em(s)); return me; },
       happy: function (ms) { s.happyU = T + (ms || 600) / 1000; return me; },

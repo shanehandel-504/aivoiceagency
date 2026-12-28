@@ -3,7 +3,7 @@
 
 tools/v4-audio-slots.json is the one list of every recording on a public page. A recording's key is its brand plus its slot,
 and one master may fill more than one slot. On a homepage the list holds:
-  guide   the page guide ("How this page works"), played by the slim row in the hero
+  guide   optional: a page guide played by the slim row in the hero (off the homepages since Dec 28 2026)
   chips   the three hero buttons. Each is a slot. A slot with "src": null has no sound yet: the hero player stays put
           away and the card shows its words only. When a studio master lands, put its path, true length and exact
           words in the list and run this tool. Nothing else needs a hand edit.
@@ -26,7 +26,7 @@ What it stamps, each from the same list entry, so the title, the words, the leng
      and the closed drawer of more recorded calls, right after them
   4. AudioObject JSON-LD           between <!-- read-words-ld:start --> and <!-- read-words-ld:end -->
      and the talk time clip        between <!-- v4-price:start --> and <!-- v4-price:end -->
-  5. data-rw on the page guide hook
+  5. data-rw on the page guide hook, when a brand has a guide
   6. the silent note and the one question (Dec 27 2026): a sound may carry "note" (one short line that starts with the word
      Example, shown as an example and never as a finished job) and "ask" (one question, shown as "You could ask" when the sound
      has played to its end; a tap puts it in the Ask Chirp box as words the visitor can change, and nothing is sent). Both are
@@ -34,8 +34,13 @@ What it stamps, each from the same list entry, so the title, the words, the leng
      and in the drawer under the words. The page guide's pair must match the sound list file (master.note, master.ask).
   7. the short explainers (Dec 28 2026, "explainers" in the list): each approved recording is written into the list inside
      push-talk-2027.js, between /*xp:start*/ and /*xp:end*/, in all three copies. A page keeps an empty, hidden seat
-     (data-xp="M-S10"); with no approved recording nothing shows. This tool checks that every seat on a page names a slot the
-     list has. After a change here run tools/push_talk_mount.py so visitors get the new file.
+     (data-xp="M-S10"); with no approved recording nothing shows. Once a recording is approved the tool fills the seat itself:
+     the play button, "Read the words +" with the exact words, and the AudioObject for search. The Ask Chirp box is built by its own
+     script, so its clip (M-S04) gets its words from the same list and its AudioObject on the homepage.
+     This tool checks that every seat on a page names a slot the list has, and that each approved recording has its 20 Hz sound
+     level and its "Push to talk" moment in that site's audio-widget-manifest.json (that is what moves Chirp).
+     After a change here run tools/push_talk_mount.py so visitors get the new file.
+  8. "put_away" holds older clips that are off the pages. Nothing in it is shown. Their files stay on disk.
 It writes only inside those marks and on those tags. It never invents a place: a missing mark stops the run.
 It also checks that every bound sound is on disk (.m4a and .mp3) and that the page guide in the list is the page guide in
 that site's assets/audio/audio-widget-manifest.json. Original recordings are never moved or deleted.
@@ -87,7 +92,7 @@ def rec(x, tok):
 def sounds(b):
     """Every bound sound on the page, in the order the drawer lists them."""
     out = []
-    if bound(b['guide']): out.append(b['guide'])
+    if bound(b.get('guide') or {}): out.append(b['guide'])
     out += [c for c in b['chips'] if bound(c)]
     out += [c for c in b['cards'] if bound(c)]
     if bound(b.get('price') or {}): out.append(b['price'])
@@ -102,7 +107,14 @@ def region(h, name, body, errs, page):
     return h[:i] + body + h[j:]
 
 
-def stamp(h, b, tok, page, errs):
+def audio_ld(host, ident, x):
+    """One recording for search: the same title, length and words the page shows."""
+    return {'@type': 'AudioObject', '@id': '%s/#clip-%s' % (host, ident), 'name': x['title'], 'contentUrl': host + x['src'] + '.mp3', 'encodingFormat': 'audio/mpeg',
+            'duration': iso(x['len']), 'inLanguage': 'en-US', 'transcript': x['words'], 'isPartOf': {'@id': host + '/#website'}}
+def ld_script(graph): return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+
+def stamp(h, b, tok, page, errs, box=None):
     # 1 · hero chips
     for c in b['chips']:
         m = re.search(r'<button type="button" class="chip"[^>]*\bdata-chip="%s"[^>]*>' % re.escape(c['chip']), h)
@@ -130,14 +142,14 @@ def stamp(h, b, tok, page, errs):
     h = region(h, 'v4-price', player(x, tok, card=True) if bound(x) else '', errs, page)
     # 4 · schema: exactly the sounds above
     host = b['host']
-    graph = [{'@type': 'AudioObject', '@id': '%s/#clip-%s' % (host, x['slot']), 'name': x['title'], 'contentUrl': host + x['src'] + '.mp3', 'encodingFormat': 'audio/mpeg',
-              'duration': iso(x['len']), 'inLanguage': 'en-US', 'transcript': x['words'], 'isPartOf': {'@id': host + '/#website'}} for x in all_]
-    ld = ('<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>') if graph else ''
-    h = region(h, 'read-words-ld', ld, errs, page)
+    graph = [audio_ld(host, x['slot'], x) for x in all_] + ([audio_ld(host, BOX.lower(), box)] if box else [])
+    h = region(h, 'read-words-ld', ld_script(graph) if graph else '', errs, page)
     # 5 · the page guide hook knows its own words
     m = re.search(r'<div class="lw-tourhook" data-lw-tour[^>]*>', h)
-    if not m: errs.append('%s: page guide hook not found' % page)
-    else: h = h[:m.start()] + '<div class="lw-tourhook" data-lw-tour%s>' % (' data-rw="%s"' % esc(b['guide']['slot']) if bound(b['guide']) else '') + h[m.end():]
+    if bound(b.get('guide') or {}):
+        if not m: errs.append('%s: page guide hook not found' % page)
+        else: h = h[:m.start()] + '<div class="lw-tourhook" data-lw-tour data-rw="%s">' % esc(b['guide']['slot']) + h[m.end():]
+    elif m: errs.append('%s: the page still has a page guide row, and the list has no guide for it' % page)
     return h
 
 
@@ -150,12 +162,12 @@ def on_page(h):
     return out
 
 
-def inner(key, root, v, write, errs, drift):
-    """Every inner page against the list. Returns (pages, placements)."""
+def inner(key, root, v, write, errs, drift, xlib):
+    """Every inner page against the list. A placement names a recording or a short explainer (M-S10). Returns (pages, placements)."""
     import audio_owner_mount as owner
-    lib, places = v['recordings'], v['placements']
+    places = v['placements']; lib = dict(v['recordings'], **{i: y['brands'][key] for i, y in xlib.items() if (y['brands'].get(key) or {}).get('src')})
     for sid, x in lib.items():
-        if not SLOT.match(sid): errs.append('%s: bad slot name %r' % (key, sid))
+        if sid not in xlib and not SLOT.match(sid): errs.append('%s: bad slot name %r' % (key, sid))
         if not any(os.path.isfile(os.path.join(root, x['src'].lstrip('/') + e)) for e in ('.m4a', '.mp3')): errs.append('%s: sound not on disk: %s' % (key, x['src']))
     real = [p for p in owner.pages(root) if p != 'index.html' and owner.plays(open(os.path.join(root, p), encoding='utf-8').read())]
     for p in sorted(set(real) ^ set(places)): errs.append('%s: %s %s' % (key, p, 'plays a recording and is not in the list' if p in real else 'is in the list and plays nothing'))
@@ -170,7 +182,8 @@ def inner(key, root, v, write, errs, drift):
             x = lib.get(i) or {}
             if x.get('was'):
                 for e in ('.m4a', '.mp3'): h = h.replace(x['was'] + e, x['src'] + e)
-        want, got = sorted({lib[i]['src'] for i in ids if i in lib}), sorted(on_page(h))
+        said = {y['brands'][key]['src'] for y in xlib.values() if (y['brands'].get(key) or {}).get('src')}      # the explainer seats are written and checked by seat()
+        want, got = sorted({lib[i]['src'] for i in ids if i in lib} - said), sorted(set(on_page(h)) - said)
         if want != got: errs.append('%s: %s plays %s, the list says %s' % (key, p, ', '.join(got), ', '.join(want)))
         if h != old:
             drift.append(key + ':' + p)
@@ -180,8 +193,32 @@ def inner(key, root, v, write, errs, drift):
 
 XP_MARK = re.compile(r'/\*xp:start\*/.*?/\*xp:end\*/', re.S)
 SEAT = re.compile(r'\bdata-xp(?:-more)?="([^"]*)"')
+SEAT_BOX = re.compile(r'<(div|span)\b([^>]*?)\s*\bdata-xp="([^"]*)"([^>]*)>(.*?)</\1><!-- /xp -->|<(div|span)\b([^>]*?)\s*\bdata-xp="([^"]*)"([^>]*)></\6>', re.S)
+BOX = 'M-S04'                                                          # the Ask Chirp box: its seat is made by future-console.js
+XP_SVG = '<svg class="pt-pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg><svg class="pt-pa" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/></svg>'
+
+
+def seat(m, lib, b, host, linked, errs, page):
+    """One seat on a page: empty and hidden with no approved recording, else the button, the words and the AudioObject."""
+    before, first, after = (m.group(2), m.group(3), m.group(4)) if m.group(1) else (m.group(7), m.group(8), m.group(9)); el = m.group(1) or m.group(6)
+    more = re.search(r'\bdata-xp-more="([^"]*)"', before + after); ids = [first] + (more.group(1).split() if more else [])
+    on = [(i, lib[i]['title'], lib[i]['brands'][b]) for i in ids if i in lib and b in lib[i]['brands'] and lib[i]['brands'][b].get('src')]
+    rest = re.sub(r'\s*\bhidden\b', '', after); head = '<%s%s data-xp="%s"%s' % (el, before.rstrip(), first, rest.rstrip())
+    if not on: return head + ' hidden></%s>' % el
+    if el != 'div': errs.append('%s: the seat for %s holds paragraphs now, so it must be a div' % (page, first)); return m.group(0)
+    inner = ''
+    for i, t, x in on:
+        k = 'xpw-' + i.lower()
+        inner += ('<button type="button" class="pt-xp" data-brand="%s" data-xp-play="%s" data-event="play_%s" aria-pressed="false"><span class="pt-xi" aria-hidden="true">%s</span><span class="pt-xw">%s</span><span class="pt-xt">%s</span></button>'
+                  '<button type="button" class="pt-rb" data-event="read_%s" aria-expanded="false" aria-controls="%s">Read the words +</button><p class="pt-rp" id="%s" hidden>%s</p>') % (
+                  b, i, i.lower().replace('-', '_'), XP_SVG, esc(t), mmss(x['len']), i.lower().replace('-', '_'), k, k, esc(x['words']))
+    inner += ld_script([audio_ld(host, i.lower(), dict(x, title=t)) for i, t, x in on])
+    # the style sheet is in the page's own head: show at once. Else the script shows the seat when its styles are in.
+    return head + ('' if linked else ' hidden') + '>' + inner + '</%s><!-- /xp -->' % el
+
+
 def explainers(L, roots, write, errs, drift):
-    """The short explainers: the approved ones go into push-talk-2027.js, and every seat on a page must name a slot of the list."""
+    """The short explainers: the approved ones go into push-talk-2027.js and into their seats, and every seat on a page must name a slot of the list."""
     lib = L['explainers']['slots']; on = {}; brands = L['brands']
     for sid, x in lib.items():
         if not re.match(r'^M-[A-Z]\d{2}$', sid) or not str(x.get('title') or '').strip(): errs.append('explainers: bad slot %r' % sid)
@@ -193,6 +230,7 @@ def explainers(L, roots, write, errs, drift):
             for ext in ('.m4a', '.mp3'):
                 if not os.path.isfile(os.path.join(roots[b], y['src'].lstrip('/') + ext)): errs.append('explainers: %s %s sound not on disk: %s%s' % (sid, b, y['src'], ext))
             on.setdefault(sid, {})[b] = {'t': x['title'], 's': y['src'], 'l': float(y['len'])}
+            if sid == BOX: on[sid][b]['w'] = y['words']
     body = '/*xp:start*/' + json.dumps(on, ensure_ascii=False, separators=(',', ':'), sort_keys=True).replace('</', '<\\/') + '/*xp:end*/'
     seats = {}
     for b, root in roots.items():
@@ -208,7 +246,13 @@ def explainers(L, roots, write, errs, drift):
             dirs[:] = [x for x in dirs if not x.startswith('.') and x not in ('node_modules', 'out', 'reports', 'legacy') and not x.startswith('preview') and not (b == 'ava' and d == root and x == 'ai100x')]
             for name in files:
                 if not name.endswith('.html'): continue
-                h = open(os.path.join(d, name), encoding='utf-8', errors='replace').read()
+                f = os.path.join(d, name); h = open(f, encoding='utf-8', errors='replace', newline='').read(); rel = os.path.relpath(f, root)
+                if 'data-xp="' in h:
+                    linked = bool(re.search(r'<link[^>]+push-talk-2027\.css', h))
+                    new = SEAT_BOX.sub(lambda m: seat(m, lib, b, brands[b]['host'], linked, errs, b + ':' + rel), h)
+                    if new != h:
+                        drift.append(b + ':' + rel)
+                        if write and not errs: open(f, 'w', encoding='utf-8', newline='').write(new)
                 for ids in SEAT.findall(h):
                     for sid in ids.split():
                         if sid not in lib: errs.append('explainers: %s %s has a seat for a slot the list does not have: %s' % (b, os.path.relpath(os.path.join(d, name), root), sid))
@@ -221,14 +265,14 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--aic', default=os.path.join(REPO, '..', 'aichauffeur')); ap.add_argument('--write', action='store_true')
     ap.add_argument('--list', default=os.path.join(HERE, 'v4-audio-slots.json'))
     a = ap.parse_args()
-    L = json.load(open(a.list, encoding='utf-8')); tok = L['token']; errs = []; drift = []
+    L = json.load(open(a.list, encoding='utf-8')); tok = L['token']; errs = []; drift = []; xlib = (L.get('explainers') or {}).get('slots') or {}
     roots = {'ava': REPO, 'ai100x': os.path.join(REPO, 'ai100x'), 'aic': os.path.abspath(a.aic)}
     for key, b in L['brands'].items():
         root = roots[key]
         if not os.path.isdir(root): errs.append('%s: site folder not found (%s)' % (key, root)); continue
         seen = set()
         if len([c for c in b['cards'] if bound(c)]) > 3: errs.append('%s: more than three clips out in the open' % key)
-        for x in [b['guide']] + b['chips'] + b['cards'] + b.get('more', []) + ([b['price']] if b.get('price') else []):
+        for x in ([b['guide']] if b.get('guide') else []) + b['chips'] + b['cards'] + b.get('more', []) + ([b['price']] if b.get('price') else []):
             if not SLOT.match(x.get('slot', '')) or x['slot'] in seen: errs.append('%s: bad or repeated slot %r' % (key, x.get('slot')))
             seen.add(x.get('slot'))
             errs.extend(line_errs(key, x))
@@ -240,23 +284,26 @@ def main():
                 if not os.path.isfile(os.path.join(root, x['src'].lstrip('/') + ext)): errs.append('%s: sound not on disk: %s%s' % (key, x['src'], ext))
         mp = os.path.join(root, 'assets', 'audio', 'audio-widget-manifest.json')
         try:
-            ms = (json.load(open(mp, encoding='utf-8'))['brands'][key]['tour'] or {}).get('master') or {}
-            if bound(b['guide']) and (ms.get('src') != b['guide']['src'] or abs(float(ms.get('len') or 0) - float(b['guide']['len'])) > .05 or (ms.get('words') or '') != b['guide']['words']):
+            man = json.load(open(mp, encoding='utf-8')); ms = (man['brands'][key]['tour'] or {}).get('master') or {}; g = b.get('guide') or {}
+            for x in sounds(b) + [dict(y['brands'][key], slot=i) for i, y in xlib.items() if (y['brands'].get(key) or {}).get('src')]:
+                lv = man['levels'].get(x['src'].rsplit('/', 1)[-1])
+                if not lv or not lv.get('c') or abs(len(lv['e']) * .05 - float(x['len'])) > .11 or not 0 < lv['c'][0] < float(x['len']) * 1000: errs.append('%s: %s has no 20 Hz level track or Push to talk moment that fits its length in %s' % (key, x['slot'], os.path.relpath(mp, REPO)))
+            if bound(g) and (ms.get('src') != g['src'] or abs(float(ms.get('len') or 0) - float(g['len'])) > .05 or (ms.get('words') or '') != g['words']):
                 errs.append('%s: the page guide in the list is not the page guide in %s' % (key, os.path.relpath(mp, REPO)))
-            if bound(b['guide']) and (' '.join(str(ms.get('note') or '').split()) != note(b['guide']) or ' '.join(str(ms.get('ask') or '').split()) != ask(b['guide'])):
+            if bound(g) and (' '.join(str(ms.get('note') or '').split()) != note(g) or ' '.join(str(ms.get('ask') or '').split()) != ask(g)):
                 errs.append('%s: the page guide note or question in the list is not the one in %s' % (key, os.path.relpath(mp, REPO)))
         except Exception as e: errs.append('%s: sound list not readable (%s)' % (key, e))
         for page in b['pages']:
             p = os.path.join(root, page)
             if not os.path.isfile(p): errs.append('%s: page not found: %s' % (key, page)); continue
-            old = open(p, encoding='utf-8', newline='').read(); new = stamp(old, b, tok, key + ':' + page, errs)
+            old = open(p, encoding='utf-8', newline='').read(); new = stamp(old, b, tok, key + ':' + page, errs, dict(xlib[BOX]['brands'][key], title=xlib[BOX]['title']) if (xlib.get(BOX, {}).get('brands', {}).get(key) or {}).get('src') else None)
             if new != old:
                 drift.append(key + ':' + page)
                 if a.write and not errs: open(p, 'w', encoding='utf-8', newline='').write(new)
         for c in b.get('more', []):
             r = c['read'].strip('/'); f = next((os.path.join(root, q) for q in (r + '/index.html', r + '.html') if os.path.isfile(os.path.join(root, q))), '')
             if not f or c['src'] not in on_page(open(f, encoding='utf-8').read()): errs.append('%s: slot %s says its words are at %s and that page does not play it' % (key, c['slot'], c['read']))
-        if L.get('inner', {}).get(key): print('%-6s inner pages: %d pages, %d placements, %d recordings' % ((key,) + inner(key, root, L['inner'][key], a.write, errs, drift) + (len(L['inner'][key]['recordings']),)))
+        if L.get('inner', {}).get(key): print('%-6s inner pages: %d pages, %d placements, %d recordings' % ((key,) + inner(key, root, L['inner'][key], a.write, errs, drift, xlib) + (len(L['inner'][key]['recordings']),)))
         n = sounds(b)
         print('%-6s %d sounds bound (%s) · %d of %d hero slots waiting for a master · %d more in the drawer · talk time clip %s' % (key, len(n), ', '.join(x['slot'] for x in n), sum(1 for c in b['chips'] if not bound(c)), len(b['chips']),
               len(b.get('more', [])), 'bound' if bound(b.get('price') or {}) else 'waiting for a master'))

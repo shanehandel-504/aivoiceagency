@@ -5,14 +5,16 @@
    nothing sent, nothing saved.
    The math: every number on the card is counted fresh from the list of events so far (count() below). Money goes up only for a
    booked job that has a price, and each booking counts once: the same booking sent twice adds nothing. A message, a transfer, a
-   question or a visit with no price adds no money.
+   question or a visit with no price adds no money. A canceled booking takes its own first price off again, one time. A booking that
+   moves to a new time changes nothing. A new price in the drawer never changes work that is already booked.
    The motion: one timer. It runs only while the card is on screen, the tab is open and the visitor has not pressed Pause. The day
    plays once and stops; Replay starts it again. With "reduce motion" on, the whole day is shown still and only Replay moves it.
    A tap on an event puts a question in the Ask Chirp box. The visitor can change it, and the visitor sends it. */
 (function (root) {
   'use strict';
   var STEP = 3200, START = 3;
-  /* k: job (booked), asked, message, transfer · usd: the price of a booked job, 0 when it has none · calls: calls answered in it */
+  /* k: job (booked), asked, message, transfer, cancel, move · usd: the price of a booked job, 0 when it has none · calls: calls
+     answered in it · of: the booking a cancel or a move is about */
   var DAYS = {
     ava: {
       title: 'While you were on the job', booked: 'Jobs booked',
@@ -69,17 +71,18 @@
   }
   /* the only place the numbers are made: from the first n events, each booking counted once */
   function count(day, n) {
-    var o = { money: 0, calls: 0, booked: 0, messages: 0 }, seen = {}, i, e;
+    var o = { money: 0, calls: 0, booked: 0, messages: 0 }, seen = {}, live = {}, i, e;
     for (i = 0; i < n && i < day.length; i++) {
       e = day[i]; if (seen[e.id]) continue; seen[e.id] = 1;
       o.calls += e.calls || 0;
-      if (e.k === 'job') { o.booked += 1; o.money += e.usd > 0 ? e.usd : 0; }
+      if (e.k === 'job') { live[e.id] = e.usd > 0 ? e.usd : 0; o.booked += 1; o.money += live[e.id]; }
+      if (e.k === 'cancel' && live[e.of] !== undefined) { o.booked -= 1; o.money -= live[e.of]; delete live[e.of]; }
       if (e.k === 'message') o.messages += e.msgs || 1;
     }
     return o;
   }
   function usd(n) { return '$' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
-  function tag(e) { return e.k === 'job' ? (e.usd > 0 ? '+' + usd(e.usd) : 'Booked') : e.k === 'message' ? 'Message' : e.k === 'transfer' ? 'Live Transfer' : 'Answered'; }
+  function tag(e) { return e.k === 'job' ? (e.usd > 0 ? '+' + usd(e.usd) : 'Booked') : e.k === 'message' ? 'Message' : e.k === 'transfer' ? 'Live Transfer' : e.k === 'cancel' ? 'Canceled' : e.k === 'move' ? 'Moved' : 'Answered'; }
   /* where the event sits on the line from 5 AM to midnight, in percent */
   function spot(e) { var m = /^(\d+):(\d+) ([AP])M$/.exec(e.at), h = (+m[1] % 12) + (m[3] === 'P' ? 12 : 0) + m[2] / 60; return Math.round((h - 5) / 19 * 1000) / 10; }
   var API = { DAYS: DAYS, SHOP: SHOP, STEP: STEP, START: START, line: line, count: count, usd: usd, tag: tag, spot: spot };

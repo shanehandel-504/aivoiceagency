@@ -19,7 +19,7 @@ Run:  python3 tools/audio_owner_mount.py [--aic ../aichauffeur]            check
 import argparse, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
-FILE = 'audio-session-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'ao1'
+FILE = 'audio-session-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'ao2'
 SKIP = ('your-call/', 'trip/', 'your-plan/', 'proposal/', 'preview-', 'legacy/', 'hq/', 'command-board/')
 MAKES = re.compile(r"new Audio\(|createElement\(\s*['\"]audio['\"]\s*\)")
 SOUND = re.compile(r'\.(?:mp3|m4a)\b')
