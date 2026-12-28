@@ -349,12 +349,12 @@
   /* ================= the words ================= */
   var WHO = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var T = {
-    chat: 'Push to talk', line: 'AI phone agent \u00b7 Calls are recorded', hint: 'Type a question', send: 'Send your question', close: 'Close', voice: 'Talk instead',
+    chat: 'Push to talk', line: 'AI phone agent', hint: 'Type a question', send: 'Send your question', close: 'Close', voice: 'Talk instead',
     noteX: 'Close this note', retry: 'Try again',
     s1: 'Reading your question', s2: 'Checking your business rules', s3: 'Building your phone plan', work: 'Working on it',
     tap: "Ha. Knew you would. What's your toughest phone question?",
     fail: 'That did not go through. Tap Try again, or call us anytime.',
-    voiceSub: 'AI phone agent \u00b7 Calls are recorded', talkOn: 'You are talking with an AI phone agent. Calls are recorded. You can type anytime.',
+    voiceSub: 'AI phone agent', talkOn: 'You are talking with an AI phone agent. You can type anytime.',
     voiceOff: 'Voice did not start. Type here, or call us anytime.', tourBusy: 'Finish talking to play this recording', voiceNone: 'Voice is not on this page. Type here.',
     voiceDemo: 'Practice rhythm. No mic. No call.', failQ: 'Show me a failed request.',
     cReady: 'Ready', cType: 'You are typing', cListen: 'Listening', cTalk: 'Speaking', cThink: 'Thinking', cMuted: 'Mic muted', stEnd: 'End', stMute: 'Mute my mic', stType: 'Type instead', stHere: 'Your talk is on. I am right here.', cPlan: 'Plan ready', cAnswer: 'Answered', cCare: 'Here to help', cFail: 'Did not go through', cConn: 'Connecting',

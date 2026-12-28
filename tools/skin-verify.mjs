@@ -14,7 +14,7 @@
  * of the gate is version-controlled data instead of a hand-typed shell string.
  *   --set=five     5 pages ->  20 checks   (canonical five)
  *   --set=city    25 pages -> 100 checks   (city x trade)
- *   --set=landers 22 pages ->  88 checks   (landers/hubs/backstage/chauffeur)
+ *   --set=landers 24 pages ->  96 checks   (landers/hubs/backstage/chauffeur)
  *
  * RUN 4.7 · SANITY CHECK. Every page is 4 checks (2 viewports x 2 themes). A page
  * that fails to navigate used to `continue` WITHOUT incrementing `checks`, so the

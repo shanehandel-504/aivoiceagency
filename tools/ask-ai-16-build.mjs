@@ -1,4 +1,4 @@
-// ask-ai-16-build.mjs · Dec 27 2026 · the Ask AI box carries 16 questions a brand (4 sets of 4).
+// ask-ai-16-build.mjs · Dec 27 2026 · the Ask Chirp box carries 16 questions a brand (4 sets of 4).
 // It adds one more set of four owner questions per brand to the answer set, with their answers, and one intent: a visitor who asks
 // whether they HAVE TO CHANGE their phone number is told "No — you keep your existing phone number." The older card answers
 // "Can I keep it?" with "Yes", which read backwards under that question.

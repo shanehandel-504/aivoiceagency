@@ -1,19 +1,19 @@
 /* push-talk-2027.css · Dec 27 2026 · the look of "Push to talk" on every page. Pairs with assets/js/push-talk-2027.js.
    Three identical copies: assets/css/, ai100x/assets/css/ and the aichauffeur repo assets/css/. Change all three together.
-   Three things live here: the small Chirp button at the bottom right, the voice sheet it opens, and the
-   Push to talk button a page can carry itself (.pt-door).
+   Four things live here: the small Chirp button at the bottom right, the voice sheet it opens, the Push to talk button
+   a page can carry itself (.pt-door), and the small play button of a short explainer (.pt-xp).
    The look follows the hero bar: each brand's own colors, hard 2px outlines, zero blur, zero drop shadows.
    Only transform and opacity move. Nothing loops. "Reduce motion" and Pause motion hold everything still. */
 
 /* ---------- skins: the same values as the hero bar (ava-awakens-2027.css) ---------- */
-.pt-fab,.pt-sheet,.pt-door{
+.pt-fab,.pt-sheet,.pt-door,.pt-xp{
   --pt-c:#E63926;--pt-card:#FFFFFF;--pt-tuck:#EFF2F7;--pt-ink:#14161C;--pt-quiet:#434A59;--pt-line:#D5DBE5;--pt-edge:#0A0A0F;
   --pt-btn:#0A0A0F;--pt-btn-ink:#FFFFFF;--pt-focus:#1D4ED8;--pt-live:#15803D;
   font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--pt-ink);-webkit-font-smoothing:antialiased;letter-spacing:0}
-.pt-fab[data-brand=aic],.pt-sheet[data-brand=aic],.pt-door[data-brand=aic]{
+.pt-fab[data-brand=aic],.pt-sheet[data-brand=aic],.pt-door[data-brand=aic],.pt-xp[data-brand=aic]{
   --pt-c:#F5A623;--pt-card:#11141C;--pt-tuck:#161A24;--pt-ink:#F2EEE6;--pt-quiet:#B4BAC6;--pt-line:#262B38;--pt-edge:#C9933B;
   --pt-btn:#161A24;--pt-btn-ink:#F2EEE6;--pt-focus:#E8C27A;--pt-live:#4ADE80}
-.pt-fab[data-brand=ai100x],.pt-sheet[data-brand=ai100x],.pt-door[data-brand=ai100x]{
+.pt-fab[data-brand=ai100x],.pt-sheet[data-brand=ai100x],.pt-door[data-brand=ai100x],.pt-xp[data-brand=ai100x]{
   --pt-c:#0052FF;--pt-card:#FFFFFF;--pt-tuck:#ECF0F8;--pt-ink:#0B1020;--pt-quiet:#3D4760;--pt-line:#D6DEEE;--pt-edge:#081226;
   --pt-btn:#081226;--pt-btn-ink:#FFFFFF;--pt-focus:#0043D1;--pt-live:#15803D}
 .pt-fab *,.pt-sheet *{box-sizing:border-box}
@@ -33,7 +33,8 @@
 .pt-fab{position:fixed;z-index:60;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--pt-up,0px));
   opacity:0;visibility:hidden;transition:opacity .12s linear,visibility 0s linear .12s}
 .pt-fab.is-in{opacity:1;visibility:visible;transition:opacity .28s ease}
-@media (max-width:759px){.pt-fab{right:max(8px,env(safe-area-inset-right))}}
+/* on a phone it stays inside the strip at the bottom: 72px plus the safe area. 6 + 16 + 48 = 70 at its highest */
+@media (max-width:759px){.pt-fab{right:max(8px,env(safe-area-inset-right));bottom:calc(max(6px,env(safe-area-inset-bottom)) + var(--pt-up,0px))}}
 .pt-go{position:relative;display:block;width:var(--pt-full,168px);height:48px;padding:0;border:0;border-radius:999px;background:none;text-align:left}
 .pt-fab.is-dot .pt-go{width:48px}
 /* the circle it starts as */
@@ -59,7 +60,7 @@ html.pt-open .pt-fab{display:none}
 @keyframes pt-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .pt-top{display:flex;align-items:center;gap:0}
 /* Chirp's ears and arms reach past its seat while it listens and talks: the seat keeps that room clear */
-.pt-sheet .pt-chirp{position:relative;display:block;flex:0 0 52px;width:52px;height:52px;margin:6px 22px 6px 12px}
+.pt-sheet .pt-chirp{position:relative;display:block;flex:0 0 76px;width:76px;height:76px;margin:10px 32px 10px 18px}
 .pt-id{flex:1 1 auto;min-width:0}
 .pt-id b{display:block;font-size:18px;font-weight:700;line-height:1.2}
 .pt-id small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.3;color:var(--pt-quiet)}
@@ -100,7 +101,7 @@ html.pt-open .pt-fab{display:none}
 /* ================= a Push to talk button inside a page ================= */
 /* <button type="button" class="pt-door" data-pt-go data-brand="aic"><span>Push to talk</span><span data-pt-chirp></span></button> */
 /* the words sit in the middle, whatever the width; Chirp keeps its own 58px on the right, and the left side matches it */
-.pt-door{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;margin:0;padding:6px 58px;
+.pt-door{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;margin:0;padding:6px 72px;
   border:2px solid var(--pt-c);border-radius:999px;background:var(--pt-btn);color:var(--pt-btn-ink);font-size:17px;font-weight:700;line-height:1.15;text-align:center;white-space:nowrap;text-decoration:none;
   cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pt-door [data-pt-chirp]{position:absolute;right:8px;top:50%;margin-top:-20px;display:block;width:40px;height:40px;pointer-events:none}
@@ -108,6 +109,18 @@ html.pt-open .pt-fab{display:none}
 .pt-door:active{transform:scale(.98)}
 /* the same tap on a button that keeps the page's own look: a small Chirp rides on its right */
 [data-pt-go]:not(.pt-door) [data-pt-chirp]{display:inline-block;flex:0 0 28px;width:28px;height:28px;margin-left:8px;vertical-align:middle;pointer-events:none}
+
+/* ================= the play button of a short explainer ================= */
+.pt-xp{display:inline-flex;align-items:center;gap:10px;box-sizing:border-box;min-height:48px;margin:0;padding:4px 16px 4px 6px;border:2px solid var(--pt-edge);border-radius:999px;background:var(--pt-card);color:var(--pt-ink);
+  font-size:16px;font-weight:700;line-height:1.2;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pt-xi{flex:0 0 36px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pt-ink);color:var(--pt-card)}
+.pt-xi svg{width:16px;height:16px;fill:currentColor}
+.pt-xp .pt-pa,.pt-xp[aria-pressed=true] .pt-pl{display:none}
+.pt-xp[aria-pressed=true] .pt-pa{display:block}
+.pt-xt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--pt-quiet)}
+.pt-xp:focus-visible{outline:3px solid var(--pt-focus);outline-offset:3px}
+[data-xp][hidden]{display:none!important}
+[data-xp-on]{display:flex;flex-wrap:wrap;gap:10px}
 
 @media (prefers-reduced-motion:reduce){
   .pt-fab,.pt-fab.is-in,.pt-w,.pt-go::before{transition:none}

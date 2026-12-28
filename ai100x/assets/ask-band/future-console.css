@@ -1,8 +1,8 @@
-/* future-console.css · "Ask AI", the one place to type on the site (clean white box, Dec 27 2026). One file for aivoiceagency.ai, ai100x.ai and
-   aichauffeur.ai (three copies, kept identical). Self-contained: own tokens, own resets.
+/* future-console.css · "Have any questions? Ask Chirp.", the one place to type on the site (Dec 28 2026). One file for aivoiceagency.ai,
+   ai100x.ai and aichauffeur.ai (three copies, kept identical). Self-contained: own tokens, own resets.
    Brand colors come from data-brand on the section: Signal Orange (ava), Burnished Amber (aic), Electric Cobalt (ai100x).
    Ink on the white box measures 18.07, its quiet hint 7.86, a question tile 16.4. Flat: no shadow, tone and line only.
-   The questions turn over until a pointer rests on the box, the keyboard is in it, or someone taps Pause. */
+   Nothing in the box moves by itself. */
 @font-face{font-family:"Space Grotesk";src:url("/fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
 .future-band{
   --future-band-bg:#FF5500;--future-band-top:#FF5900;--future-band-bot:#EC4E00;
@@ -25,7 +25,7 @@
 .future-band *,.future-band *::before,.future-band *::after{box-sizing:border-box}
 .future-band .fb-wrap{width:min(100% - 40px,1080px);margin:0 auto;display:grid;gap:12px}
 .future-band .fb-h{margin:0;padding:0;color:var(--future-band-ink);font-family:"Space Grotesk",Geist,system-ui,sans-serif;font-weight:600;
-  font-size:clamp(38px,10.8vw,64px);line-height:1;letter-spacing:-.025em;text-wrap:balance;max-width:26ch;background:none;border:0}
+  font-size:clamp(30px,8.6vw,60px);line-height:1.04;letter-spacing:-.025em;text-wrap:balance;max-width:26ch;background:none;border:0}
 /* some pages style every h2 with !important or a longer selector: the box keeps its own headline there */
 .future-band[data-brand] .fb-wrap .fb-h{color:var(--future-band-ink) !important;font-family:"Space Grotesk",Geist,system-ui,sans-serif !important;letter-spacing:-.025em !important}
 .future-band .fb-sub{margin:0;padding:0;color:var(--future-band-ink);font-size:17px;line-height:1.35;font-weight:600;max-width:44ch;text-wrap:balance}
@@ -42,18 +42,42 @@
 .future-band .fc-in::placeholder{color:#4A5262;opacity:1;font-weight:500}
 .future-band .fc-in:focus-visible{outline:0}
 .future-band .fc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
-.future-band .fc-guide{flex:1 1 auto;min-width:0;display:flex;align-items:center}
+.future-band .fc-guide{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .future-band .fc-guide:empty{display:none}
 .future-band .fc-note{white-space:normal;overflow-wrap:anywhere;min-width:0;margin:0;padding:0 2px;color:#14161C;font-size:16px;line-height:1.3;font-weight:700}
 .future-band .fc-note:empty{display:none}
-.future-band .fc-ask{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:112px;margin:0 0 0 auto;padding:0 22px;border:0;border-radius:999px;background:var(--ask);color:var(--ask-ink);
+.future-band .fc-ask{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:96px;margin:0;padding:0 18px;border:0;border-radius:999px;background:var(--ask);color:var(--ask-ink);
   font:inherit;font-size:18px;line-height:1;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+/* the three controls inside the box: + Examples on the left, dictation and Ask on the right */
+.future-band .fc-plus,.future-band .fc-dict{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:48px;margin:0;border:2px solid #6B7586;border-radius:999px;background:#FFFFFF;color:#14161C;font:inherit;font-size:16px;line-height:1;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.future-band .fc-plus{margin-right:auto;padding:0 16px 0 11px}
+.future-band .fc-dict{width:48px;padding:0}
+.future-band .fc-plus svg,.future-band .fc-dict svg,.future-band .fc-xb svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.future-band .fc-plus.is-on{background:#14161C;border-color:#14161C;color:#FFFFFF}
+.future-band .fc-plus.is-on svg{transform:rotate(45deg)}
+.future-band .fc-dict[aria-pressed="true"]{background:#14161C;border-color:#14161C;color:#FFFFFF}
+.future-band .fc-form.is-hearing{border-color:#14161C;outline:3px solid var(--ask-ring);outline-offset:1px}
 .future-band .fc-ask[aria-disabled="true"]{opacity:.6;cursor:default}
 .future-band .fc-ask svg,.fbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .future-band .fc-ask:active{transform:translateY(1px)}
 .future-band :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
 .future-band .fc :focus-visible{outline-color:#1D4ED8}
 .future-band .fc-form .fc-in:focus-visible{outline:0}
+
+/* + Examples: five things an owner wants. One opens at a time and shows four steps. */
+.future-band .fc-ex{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+.future-band .fc-xi{min-width:0;border:2px solid #D5DBE5;border-radius:18px;background:#FFFFFF;overflow:hidden}
+.future-band .fc-xi.is-on{border-color:#14161C}
+.future-band .fc-xb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0;padding:8px 14px 8px 16px;border:0;background:transparent;color:#14161C;font:inherit;font-size:17px;line-height:1.25;font-weight:700;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.future-band .fc-xi.is-on .fc-xb svg{transform:rotate(180deg)}
+.future-band .fc-xs{padding:0 16px 16px}
+.future-band .fc-xs ol{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none;counter-reset:fcx}
+.future-band .fc-xs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:0;padding:0;color:#14161C;font-size:17px;line-height:1.4;font-weight:500;counter-increment:fcx;text-wrap:pretty}
+.future-band .fc-xs li::before{content:counter(fcx);display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#14161C;color:#FFFFFF;font-size:15px;line-height:1;font-weight:700}
+.future-band .fc-xs li::marker{content:""}
+.future-band .fc-xs p{margin:0 0 12px;color:#14161C;font-size:17px;line-height:1.35;font-weight:700;text-wrap:pretty}
+/* under the box: Push to talk and How it works */
+.future-band .fc-door{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}
 
 /* the answers: up to three turns, the newest at the top of the view. The question sits right, the answer left. */
 .future-band .fc-log{position:relative;display:grid;gap:18px;max-height:min(50vh,400px);margin:0;padding:2px 2px 14px;border-bottom:2px solid #D5DBE5;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#6B7586 transparent}
@@ -69,18 +93,17 @@
 .future-band .fc-go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:8px 22px;border:2px solid #090B0F;border-radius:999px;background:#090B0F;color:#FFFFFF;font:inherit;font-size:17px;line-height:1.15;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
 .future-band .fc-talk{margin:0;font-family:inherit;cursor:pointer}
 
-.future-band .fc-or{margin:4px 2px -4px;color:#4A5262;font-size:15px;line-height:1.35;font-weight:700}
+.future-band .fc-or{margin:0 2px;color:#4A5262;font-size:15px;line-height:1.3;font-weight:700}
 .future-band .fc-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;overflow-anchor:none}
 .future-band .fc-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:64px;margin:0;padding:6px 14px;background:#F3F5F8;color:#14161C;border:2px solid #D5DBE5;border-radius:16px;
   font:inherit;font-size:16px;line-height:1.25;font-weight:600;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 .future-band .fc-q span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .future-band .fc-q i{font-style:normal;font-size:18px;color:#4A5262}
-.future-band .fc-q.is-spot{border-color:#14161C}
 .future-band .fc-q:active{transform:translateY(1px)}
-.future-band .fc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0}
-.future-band .fc-btn{min-height:48px;margin:0;padding:8px 18px;border:2px solid #6B7586;border-radius:999px;background:#FFFFFF;color:#14161C;font:inherit;font-size:15px;line-height:1.15;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
+.future-band .fc-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 0 0;border-top:2px solid #D5DBE5}
+.future-band .fc-btn{flex:none;min-height:48px;margin:0;padding:8px 16px;border:2px solid #6B7586;border-radius:999px;background:#FFFFFF;color:#14161C;font:inherit;font-size:15px;line-height:1.15;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:no-preference){.future-band .fc-q{transition:border-color .2s linear}.future-band .fc-q span{transition:opacity .2s linear}.future-band .is-turn .fc-q span{opacity:0}}
-@media (hover:hover){.future-band .fc-q:hover{border-color:#14161C;background:#FFFFFF}.future-band .fc-btn:hover{border-color:#14161C}}
+@media (hover:hover){.future-band .fc-q:hover{border-color:#14161C;background:#FFFFFF}.future-band .fc-btn:hover,.future-band .fc-plus:hover,.future-band .fc-dict:hover,.future-band .fc-xi:hover{border-color:#14161C}}
 
 /* under the box: one line and one button */
 .future-band .fb-acts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:8px 0 0}
@@ -104,6 +127,13 @@
 @media (max-width:374.98px){.fbar{padding-left:10px;padding-right:10px}.fbar-b{font-size:15px;padding-left:14px;gap:8px}.fbar-a{padding:0 13px}.fbar-a svg{width:19px;height:19px}}
 @media print{.fbar{display:none}}
 
+@media (max-width:767.98px){
+  .future-band .fc-row{gap:8px}
+  .future-band .fc-plus{gap:5px;padding:0 13px 0 9px;font-size:15px}
+  .future-band .fc-ask{gap:5px;min-width:84px;padding:0 13px 0 16px;font-size:17px}
+  .future-band .fc-ask svg,.future-band .fc-plus svg{width:20px;height:20px}
+  .future-band .fc-door>.fc-talk,.future-band .fc-door>.fc-go{flex:1 1 100%}
+}
 @media (min-width:768px){
   .future-band{padding:72px 0}
   .future-band .fb-wrap{width:min(100% - 80px,860px);gap:16px}
@@ -112,8 +142,9 @@
   .future-band .fc-form{padding:16px 14px 14px 18px}
   .future-band .fc-in{font-size:22px}
   .future-band .fc-cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .future-band .fc-ctl{justify-content:flex-start;gap:16px}
   .future-band .fb-acts{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px}
   .future-band .fb-btn{width:auto;min-width:300px}
   .future-band .fb-offer b{font-size:28px}
 }
-@media (max-width:380px){.future-band .fb-wrap{width:calc(100% - 32px)}.future-band .fc{padding:12px}.future-band .fc-in{font-size:19px}.future-band .fc-q{font-size:15px;padding:6px 12px}}
+@media (max-width:380px){.future-band .fb-wrap{width:calc(100% - 32px)}.future-band .fc{padding:12px}.future-band .fc-form{padding:12px 8px 8px 12px}.future-band .fc-ask{min-width:78px;padding:0 10px 0 13px}.future-band .fc-or{font-size:14px}.future-band .fc-btn{padding:8px 13px}.future-band .fc-in{font-size:19px}.future-band .fc-q{font-size:15px;padding:6px 12px}}

@@ -13,7 +13,7 @@
  * Dec 26 2026 (clean starts and stops):
  *   4. One press is one try. A cancel during the mic prompt, during the call request or on a double tap leaves no open
  *      mic and no call: the mic check is let go, the request is called off, and a late answer from an old try is dropped.
- *   5. The button says up front that it is an AI phone agent on a line that may be recorded. A soft half-ring plays in
+ *   5. The button says up front that it is an AI phone agent. Only the live voice says that calls are recorded (Shane, Dec 28 2026). A soft half-ring plays in
  *      the tap while the line connects. A Mute switch shows while the call is live.
  * Events: the button fires a bubbling 'pwc' CustomEvent, detail.type = connecting | live | talk | quiet | update | ended |
  *         micoff | fail | noaudio | unmuted | mute.
@@ -31,7 +31,7 @@
   var T = window.__pwc = { state: 'idle', events: [], errors: [], last: null, mic: null, out: { routed: false, peak: 0, playing: false, ctx: '' } };
   var sdk = null, client = null, act = null, run = 0, tick = 0, cut = 0, t0 = 0, hearT = 0, routeT = 0;
   var AC = null, OUT = null, AN = null, anSrc = null, anStream = null, peakT = 0;
-  var probe = null, net = null, pressAt = 0, TAP_MS = 600, TOLD = 'AI phone agent. May be recorded.';
+  var probe = null, net = null, pressAt = 0, TAP_MS = 600, TOLD = 'AI phone agent.';
 
   function log(e) { T.events.push({ e: e, t: Date.now() }); if (T.events.length > 80) T.events.shift(); }
   function emit(b, type, data) { try { b.dispatchEvent(new CustomEvent('pwc', { bubbles: true, detail: { type: type, data: data || null } })); } catch (e) {} }

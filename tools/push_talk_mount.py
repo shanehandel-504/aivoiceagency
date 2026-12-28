@@ -9,7 +9,7 @@ ava-home-2027.js) the tag goes right after that file. On every other page it goe
 site's brand, so a preview address shows the right colors and phone number. A page that already has the tag with the
 current cache token and brand is left alone; a tag with an old token or brand is rewritten in place.
 After-call pages and deal rooms are never touched (they are not in a sitemap, and the names below are skipped as well).
-The three /preview-round2/ pages are copies of the homepages (tools/preview_round2.py) and get the tag from there.
+The /preview-round2/ and /preview-master-2028/ pages are copies of the homepages (tools/preview_round2.py) and get the tag from there.
 
 Run:  python3 tools/push_talk_mount.py [--aic ../aichauffeur]            check only, exit 1 when a page is out of step
       python3 tools/push_talk_mount.py [--aic ../aichauffeur] --write    add or refresh the tag
@@ -17,7 +17,7 @@ Run:  python3 tools/push_talk_mount.py [--aic ../aichauffeur]            check o
 import argparse, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
-FILE = 'push-talk-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'pt5'
+FILE = 'push-talk-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'pt6'
 NEEDS = ('assets/js/push-talk-2027.js', 'assets/css/push-talk-2027.css', 'assets/js/tap-talk-2027.js', 'assets/js/chirp-2027.js')
 SKIP = ('your-call/', 'trip/', 'your-plan/', 'proposal/', 'preview-', 'legacy/', 'hq/', 'command-board/')
 SCRIPT = re.compile(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*</script>\n?', re.I)

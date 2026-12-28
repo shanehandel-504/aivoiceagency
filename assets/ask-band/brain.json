@@ -1,6 +1,6 @@
 {
  "v": "2026-12-23-future",
- "n": 332,
+ "n": 363,
  "note": "Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.",
  "fallback": {
   "ava": "Our team can walk through how that works for your exact business on a 20-Minute Discovery Call — or tap one of the questions below to explore phones, website chat, texts, emails, and social replies.",
@@ -75,6 +75,92 @@
    ],
    "not": [
     "\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"
+   ]
+  },
+  {
+   "cat": "chirp_what",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "chirp-ava-what",
+    "ai100x": "chirp-ai100x-what",
+    "aic": "chirp-aic-what"
+   },
+   "t": "ask-chirp-2026-12-28",
+   "rx": [
+    "\\b(what|who|whats|whos|tell me about|meet|explain)\\b.{0,24}\\bchirp\\b",
+    "^\\W*chirp\\W*$"
+   ],
+   "not": [
+    "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b",
+    "\\b(human|real person|robot|website|web site|price|prices|my)\\b"
+   ]
+  },
+  {
+   "cat": "chirp_website",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "chirp-ava-website",
+    "ai100x": "chirp-ai100x-website",
+    "aic": "chirp-aic-website"
+   },
+   "t": "ask-chirp-2026-12-28",
+   "rx": [
+    "\\b(put|add|have|install|use|place|want)\\b.{0,30}\\b(this|it|that|chirp|one|something like this)\\b.{0,16}\\b(on|to|in|for)\\b.{0,6}\\b(my|our)\\b.{0,16}\\b(web ?site|site|web ?page)\\b"
+   ],
+   "not": [
+    "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b",
+    "\\b(price|prices|fee|charge)\\b"
+   ]
+  },
+  {
+   "cat": "chirp_prices",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "chirp-ava-prices",
+    "ai100x": "chirp-ai100x-prices",
+    "aic": "chirp-aic-prices"
+   },
+   "t": "ask-chirp-2026-12-28",
+   "rx": [
+    "\\b(can|could|how (do|can|would)|do|may|let me|able to|want to|need to)\\b.{0,20}\\b(change|update|raise|lower|edit|adjust|control)\\b.{0,16}\\b(my|our|the|own|daily|today'?s?)\\b.{0,16}\\b(prices?|pricing|rates?|specials?|deals?|discounts?)\\b"
+   ],
+   "not": [
+    "\\b(sold[- ]out|each location|your (price|pricing|rate)s?|how often|rate sheet)\\b",
+    "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b"
+   ]
+  },
+  {
+   "cat": "chirp_solar",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "chirp-ava-solar",
+    "ai100x": "chirp-ai100x-solar",
+    "aic": "chirp-aic-solar"
+   },
+   "t": "ask-chirp-2026-12-28",
+   "rx": [
+    "\\b(call|calls|calling|phone)\\b.{0,24}\\b(back)?\\b.{0,24}\\bsolar\\b.{0,16}\\b(leads?|requests?|forms?|homeowners?)\\b",
+    "\\bsolar\\b.{0,24}\\bleads?\\b.{0,30}\\bcall(ed|s|ing)?[- ]?back\\b"
+   ],
+   "not": [
+    "\\b(batter(y|ies)|power ?wall|storage)\\b",
+    "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b"
    ]
   },
   {
@@ -3926,7 +4012,267 @@
     "setup",
     "software"
    ]
+  },
+  {
+   "b": "ava",
+   "q": "What is Chirp?",
+   "a": "Chirp is the little helper on this page. Push to talk, and you talk out loud with our AI phone agent right in your browser. You can type here too. The same kind of agent answers your phone, books visits and runs a Live Transfer to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "chirp helper character",
+   "id": "chirp-ava-what",
+   "door": 1
+  },
+  {
+   "b": "ava",
+   "q": "Can I put this on my website?",
+   "a": "Yes. We build it for your website and teach it your company: your services, hours, area and approved prices. Your visitors can type a question or push to talk. It uses the same facts as your AI phone agent. We plan it with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "website put add box talk button",
+   "id": "chirp-ava-website",
+   "door": 1
+  },
+  {
+   "b": "ava",
+   "q": "Can I change my prices?",
+   "a": "AVA says only the prices you approve. Want to change them yourself? Yes, a custom dashboard can give you the controls. You change a price, turn on a weekend special or mark a day sold out. Then AVA tells callers what you set. We plan it with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "change price rate special sold out dashboard control",
+   "id": "chirp-ava-prices",
+   "door": 1
+  },
+  {
+   "b": "ava",
+   "q": "Can you call back my solar leads?",
+   "a": "Yes, when the person asked for a call. They check the box on your form and leave their number. Then AVA calls them back and says it is an automated AI phone agent. It asks about the home, the ZIP code and the best day. Then it books the visit on your calendar. People who did not ask are not called.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "solar lead call back consent",
+   "id": "chirp-ava-solar",
+   "door": 1
+  },
+  {
+   "b": "ai100x",
+   "q": "What is Chirp?",
+   "a": "Chirp is the little helper on this page. Push to talk, and you talk out loud with our AI phone agent right in your browser. You can type here too. The same kind of agent answers your phone, books visits and runs a Live Transfer to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "chirp helper character",
+   "id": "chirp-ai100x-what",
+   "door": 1
+  },
+  {
+   "b": "ai100x",
+   "q": "Can I put this on my website?",
+   "a": "Yes. We build it for your website and teach it your company: your services, hours, area and approved prices. Your visitors can type a question or push to talk. It uses the same facts as your AI phone agent. We plan it with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "website put add box talk button",
+   "id": "chirp-ai100x-website",
+   "door": 1
+  },
+  {
+   "b": "ai100x",
+   "q": "Can I change my prices?",
+   "a": "AI100X says only the prices you approve. Want to change them yourself? Yes, a custom dashboard can give you the controls. You change a price, turn on a weekend special or mark a day sold out. Then AI100X tells callers what you set. We plan it with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "change price rate special sold out dashboard control",
+   "id": "chirp-ai100x-prices",
+   "door": 1
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you call back my solar leads?",
+   "a": "Yes, when the person asked for a call. They check the box on your form and leave their number. Then AI100X calls them back and says it is an automated AI phone agent. It asks about the home, the ZIP code and the best day. Then it books the visit on your calendar. People who did not ask are not called.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "solar lead call back consent",
+   "id": "chirp-ai100x-solar",
+   "door": 1
+  },
+  {
+   "b": "aic",
+   "q": "What is Chirp?",
+   "a": "Chirp is the little helper on this page. Push to talk, and you talk out loud with our AI phone agent right in your browser. You can type here too. The same kind of agent answers your phone, books rides and runs a Live Transfer to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "chirp helper character",
+   "id": "chirp-aic-what",
+   "door": 1
+  },
+  {
+   "b": "aic",
+   "q": "Can I put this on my website?",
+   "a": "Yes. We build it for your website and teach it your company: your services, hours, area and approved prices. Your visitors can type a question or push to talk. It uses the same facts as your AI phone agent. We plan it with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "website put add box talk button",
+   "id": "chirp-aic-website",
+   "door": 1
+  },
+  {
+   "b": "aic",
+   "q": "Can I change my prices?",
+   "a": "Yes. AI Chauffeur quotes only the rates you approve. Want to change them yourself? A custom dashboard can give you the controls. You change a rate, turn on a weekend special or mark a vehicle sold out. Then AI Chauffeur tells callers what you set. We plan it with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "change price rate special sold out dashboard control",
+   "id": "chirp-aic-prices",
+   "door": 1
+  },
+  {
+   "b": "aic",
+   "q": "Can you call back my solar leads?",
+   "a": "Yes, when the person asked for a call. They check the box on your form and leave their number. Then your AI phone agent calls them back and books the next step on your calendar. People who did not ask are not called. This site is for limo and car service fleets, so tell us about your solar business on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "solar lead call back consent",
+   "id": "chirp-aic-solar",
+   "door": 1
+  },
+  {
+   "b": "ava",
+   "q": "Can you book a no-heat call for me?",
+   "a": "Yes. AVA asks for the address, what is wrong and who is home. It checks your open times and books the visit. If you call it urgent, AVA runs a Live Transfer to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "no heat furnace urgent book",
+   "id": "chirp-ava-noheat"
+  },
+  {
+   "b": "ava",
+   "q": "Can you answer price questions for me?",
+   "a": "Yes. You give us the prices you want callers to hear. AVA says only those. For a job that needs a look first, it books a visit or gets the caller to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "caller price question answer approved",
+   "id": "chirp-ava-priceq"
+  },
+  {
+   "b": "ava",
+   "q": "Can you answer many calls at the same time?",
+   "a": "Yes. AVA answers many calls at the same time. We test it with your call volume before you go live.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "many calls same time busy",
+   "id": "chirp-ava-many"
+  },
+  {
+   "b": "ava",
+   "q": "Can you book a water heater job for me?",
+   "a": "Yes. AVA asks for the address, the problem and the best time. It checks that you work in that area. Then it books the job on your calendar and texts your team the details.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "water heater job book",
+   "id": "chirp-ava-heater"
+  },
+  {
+   "b": "ava",
+   "q": "Can you send an urgent call to my team?",
+   "a": "Yes. You choose what counts as urgent, like a burst pipe. AVA runs a Live Transfer to the person you pick. With a 10-second heads-up, your team hears who is calling and why first.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "urgent emergency call team live transfer",
+   "id": "chirp-ava-urgent"
+  },
+  {
+   "b": "ava",
+   "q": "Can you answer when my office is closed?",
+   "a": "Yes. AVA answers nights, weekends and holidays. It books the visit or takes a message, and your team gets the details by text.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "closed night weekend holiday office answer",
+   "id": "chirp-ava-closed"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you answer every location at once?",
+   "a": "Yes. AI100X answers many calls at the same time, for all your locations. It knows each location's hours, area and approved prices. Each location can keep its own phone number.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "every location at once calls",
+   "id": "chirp-ai100x-every"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you book visits for each location?",
+   "a": "Yes. AI100X asks where the caller is and checks that location's open times. Then it books the visit on that location's calendar and texts that team the details.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "book visit location calendar",
+   "id": "chirp-ai100x-visits"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you answer price questions for me?",
+   "a": "Yes. You give us the prices you want callers to hear. AI100X says only those. For a job that needs a look first, it books a visit or gets the caller to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "caller price question answer approved",
+   "id": "chirp-ai100x-priceq"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you share openings between my branches?",
+   "a": "Yes. We can set it up so AI100X checks the next closest location when one is full. It offers the caller that open time. We connect your calendars and plan the order with you on a 20-minute Discovery Call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "share opening branch location full next closest",
+   "id": "chirp-ai100x-share"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you call back my ad leads?",
+   "a": "Yes, when the person asked for a call. They check the box on your ad form and leave their number. Then AI100X calls them back, asks what they need and books them at the right location. People who did not ask are not called.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "ad lead call back facebook google form",
+   "id": "chirp-ai100x-adleads"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you send an upset customer to a manager?",
+   "a": "Yes. Level 3 · Smart AI Live Transfer is made for that. AI100X tells your manager what happened first. Then it connects the call.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "upset angry customer manager live transfer",
+   "id": "chirp-ai100x-upset"
+  },
+  {
+   "b": "ai100x",
+   "q": "Can you send messages to the right manager?",
+   "a": "Yes. AI100X takes the message and texts it to the manager for that location. You tell us who gets what.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "message manager location text",
+   "id": "chirp-ai100x-messages"
+  },
+  {
+   "b": "aic",
+   "q": "Can you answer many calls at the same time?",
+   "a": "Yes. AI Chauffeur answers many calls at the same time. We test it with your call volume before you go live.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "many calls same time busy",
+   "id": "chirp-aic-many"
+  },
+  {
+   "b": "aic",
+   "q": "Can you book an airport ride for me?",
+   "a": "Yes. AI Chauffeur asks for the airport, date, time, riders and bags. It quotes from your approved rate sheet. Then it books the reservation and texts your team the trip sheet.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "airport ride book flight",
+   "id": "chirp-aic-airport"
+  },
+  {
+   "b": "aic",
+   "q": "Can you take freight and delivery calls?",
+   "a": "Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. Then it sends the details to your team, or runs a Live Transfer. You choose which jobs you take.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "freight delivery package courier hotshot",
+   "id": "chirp-aic-freight"
+  },
+  {
+   "b": "aic",
+   "q": "Can you book a wedding shuttle for me?",
+   "a": "Yes. AI Chauffeur asks for the date, the stops, the number of guests and the hours. It quotes from your approved rate sheet and books it. For a big event, it can run a Live Transfer to your team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "wedding shuttle guests event",
+   "id": "chirp-aic-wedding"
+  },
+  {
+   "b": "aic",
+   "q": "Can you take a message from a rider?",
+   "a": "Yes. AI Chauffeur takes the message, like a bag left in the car. Your team gets it by text with the name and number.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "message rider left bag lost",
+   "id": "chirp-aic-message"
+  },
+  {
+   "b": "aic",
+   "q": "Can you cover my night dispatch calls?",
+   "a": "Yes. AI Chauffeur answers nights and weekends. It takes new reservations and rider questions. When a rider needs a person, it runs a Live Transfer to your night dispatcher.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "night dispatch overnight cover after hours",
+   "id": "chirp-aic-night"
   }
  ],
- "hash": "1186dcca003e"
+ "hash": "b7afa84cf01d"
 }

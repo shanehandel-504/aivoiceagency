@@ -20,6 +20,7 @@ function page(o = {}) {
     get textContent() { return this.childNodes.length ? this.childNodes.map(n => n.textContent).join('') : this._t; } set textContent(v) { this.childNodes.forEach(n => { n.parentNode = null; }); this.childNodes = []; this._t = String(v); }
     setAttribute(k, v) { this.at[k] = String(v); } getAttribute(k) { return k in this.at ? this.at[k] : null; } hasAttribute(k) { return k in this.at; } removeAttribute(k) { delete this.at[k]; }
     appendChild(n) { return this.insertBefore(n, null); } insertBefore(n, b) { if (n.parentNode) n.remove(); if (this._t && !this.childNodes.length) { const t = new El('#t'); t._t = this._t; this._t = ''; this.childNodes.push(t); } const i = b ? this.childNodes.indexOf(b) : -1; if (i < 0) this.childNodes.push(n); else this.childNodes.splice(i, 0, n); n.parentNode = this; return n; }
+    replaceChild(n, old) { this.insertBefore(n, old); old.remove(); return old; }
     remove() { const p = this.parentNode; if (p) { p.childNodes.splice(p.childNodes.indexOf(this), 1); this.parentNode = null; } }
     addEventListener(k, f, c) { (this.l[k] = this.l[k] || []).push({ f, c: c === true }); } contains(n) { for (; n; n = n.parentNode) if (n === this) return true; return false; }
     matches(q) { return q.split(',').some(s => { const m = s.trim().match(/^([a-z0-9]+)?((?:[.#][\w-]+|\[[^\]]+\]|:not\([^)]*\))*)$/i); if (!m) return false; if (m[1] && m[1].toUpperCase() !== this.tagName) return false; return (m[2].match(/[.#][\w-]+|\[[^\]]+\]|:not\([^)]*\)/g) || []).every(p => { if (p[0] === '.') return this.classList.contains(p.slice(1)); if (p[0] === '#') return this.id === p.slice(1); if (p[0] === ':') return !this.matches(p.slice(5, -1)); const a = p.slice(1, -1).match(/^([\w-]+)(?:(\^|\*)?=["']?(.*?)["']?)?$/); const v = this.getAttribute(a[1]); return v !== null && (a[3] === undefined || (a[2] === '^' ? v.startsWith(a[3]) : a[2] === '*' ? v.includes(a[3]) : v === a[3])); }); }); }
@@ -50,7 +51,8 @@ async function askBox(brand, api, root = SRC, folder = 'assets/ask-band') {
 for (const [name, root, folder, brand] of [['AVA', SRC, 'assets/ask-band', 'ava'], ['AI100X', SRC, 'ai100x/assets/ask-band', 'ai100x']].concat(AIC ? [['AI Chauffeur', AIC, 'assets/ask-band', 'aic']] : [])) {
   test('a · ' + name + ' · a question never changes under a finger inside the 200 ms turn', async () => {
     const P = await askBox(brand, () => json({ ok: false }), root, folder), b = P.qa('.fc-q')[0], before = b.getAttribute('data-id');
-    for (let i = 0; i < 60 && !P.q('.fc-cards').classList.contains('is-turn'); i++) await P.tick(250 - 1), await P.tick(1);
+    await P.tick(60000); assert.equal(b.getAttribute('data-id'), before, 'the questions never change by themselves (Shane, Dec 28 2026)');
+    P.q('.fc-ctl button').click(); await P.tick(1);
     assert.ok(P.q('.fc-cards').classList.contains('is-turn'), 'a turn is on its way');
     await P.tick(60); b.fire('pointerdown'); await P.tick(600);
     assert.equal(b.getAttribute('data-id'), before); assert.ok(!P.q('.fc-cards').classList.contains('is-turn'));

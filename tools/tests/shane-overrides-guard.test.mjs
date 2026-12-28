@@ -94,14 +94,14 @@ test('the command itself: passes with known lines, fails on a new one, and the o
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the voice door is named Push to talk, and chat belongs to the Ask AI box alone (Shane, Dec 27 2026)', () => {
+test('the voice door is named Push to talk, and chat belongs to the Ask Chirp box alone (Shane, Dec 27 2026)', () => {
   const only = (page, html) => check(page, html).filter((f) => /^(?:talk-words|chat-word)$/.test(f.rule)).map((f) => f.rule + ':' + f.count).join(',');
   assert.equal(only('pricing/index.html', '<button>Push to talk</button><a href="tel:+1">Push to call</a>'), '');
   assert.equal(only('pricing/index.html', '<button>Let&#39;s Chat</button>'), 'talk-words:1');
   assert.equal(only('pricing/index.html', '<button aria-label="Push to Chat">Go</button><p>Talk or type. Your choice.</p>'), 'talk-words:2');
   assert.equal(only('contact/index.html', '<p>Start a chat with us.</p>'), 'chat-word:1');
-  assert.equal(only('contact/index.html', '<section data-future-band><h2>Ask AI</h2><p>A chat box about our company.</p></section>'), '', 'the Ask AI box may say chat');
-  assert.equal(only('contact/index.html', '<section data-future-band><p>Tap Let&#39;s Chat.</p></section>'), 'talk-words:1', 'the Ask AI box may not bring the retired door name back');
+  assert.equal(only('contact/index.html', '<section data-future-band><h2>Have any questions? Ask Chirp.</h2><p>A chat box about our company.</p></section>'), '', 'the Ask Chirp box may say chat');
+  assert.equal(only('contact/index.html', '<section data-future-band><p>Tap Let&#39;s Chat.</p></section>'), 'talk-words:1', 'the Ask Chirp box may not bring the retired door name back');
   assert.equal(only('index.html', '<details class="rw" data-rw-box><summary>Read the words +</summary><div><p>Tap Let&#39;s Chat to map your phones.</p></div></details>'), '', 'the words of a recording stay as recorded');
   assert.equal(only('index.html', '<script type="application/ld+json">{"@type":"AudioObject","contentUrl":"https://x.test/a-lets-chat-12s.mp3","transcript":"Tap Let\'s Chat."}</script>'), '', 'so does a transcript, and a file address is not a word');
   assert.equal(only('index.html', '<script type="application/ld+json">{"@type":"WebPage","description":"Tap Let\'s Chat to start."}</script>'), 'talk-words:1', 'other search data is read');

@@ -32,7 +32,7 @@ test('a Push to talk button says Push to talk and nothing else, on every page an
   }
 });
 test('the button words are Push to talk, and the sheet never says chat', () => {
-  assert.match(code, /go: 'Push to talk', note: 'AI phone agent \\u00b7 Calls are recorded'/); assert.doesNotMatch(code.replace(/\.aa-chat/g, ''), /\bchat\b/i);
+  assert.match(code, /go: 'Push to talk', note: 'AI phone agent',/); assert.doesNotMatch(code, /\brecorded\b/i, 'only the live voice says calls are recorded (Shane, Dec 28 2026)'); assert.doesNotMatch(code.replace(/\.aa-chat/g, ''), /\bchat\b/i);
 });
 test('every page in the two sitemaps loads the one script once', () => {
   let n = 0; for (const [pre, host] of [['', 'https://aivoiceagency.ai'], ['ai100x/', 'https://ai100x.ai']]) for (const m of read(pre + 'sitemap.xml').matchAll(/<loc>\s*([^<\s]+)/g)) {

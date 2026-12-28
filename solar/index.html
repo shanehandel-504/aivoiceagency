@@ -54,6 +54,7 @@
 .sol .b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--accent);border-radius:0}
 .sol .b1{background:var(--accent);color:var(--void)}
 .sol .b2{color:var(--accent);background:transparent}
+.sol button.b{font-family:inherit;line-height:1.2;cursor:pointer}
 /* Dec 18 2026: daylight 2027 skin for /solar (the page opens with data-t27, so the old dark
    tokens read as light text on a light page). Ink 19.3:1 · body 10.0:1 · muted 7.4:1 · accent text 5.4:1 */
 html[data-t27] .sol{--void:#F8F9FA;--panel:#FFFFFF;--line:#E3E3DE;--text:#090A0D;--muted:#475467;--accent:#A82316;
@@ -87,6 +88,7 @@ html[data-t27] .sol .b2{color:#090A0D;background:transparent}
   .sol .split{grid-template-columns:1.1fr .9fr;align-items:start;gap:64px}
 }
 </style>
+<script defer src="/assets/js/push-talk-2027.js?v=pt6" data-brand="ava"></script>
 </head>
 <body>
 
@@ -107,8 +109,10 @@ html[data-t27] .sol .b2{color:#090A0D;background:transparent}
   <h1>AI for solar companies. <em>Every lead answered.</em></h1>
   <p class="sub">Solar leads cost a lot. AVA answers every call and books the appointment on your closer's calendar.</p>
   <div class="ctas">
-    <a class="b b1" href="tel:+14142408930" data-event="tel_tap_hero">Call AVA live</a>
+    <button type="button" class="b b1" data-pt-go data-brand="ava" data-event="push_talk_solar_hero">Push to talk<span data-pt-chirp aria-hidden="true"></span></button>
+    <a class="b b2" href="tel:+14142408930" data-event="tel_tap_hero">Call AVA live</a>
     <a class="b b2" href="/book?brand=ava" data-event="book_click_hero">Book the AVA Discovery Call</a>
+    <span class="xp" data-xp="M-S07" hidden></span>
   </div>
   <p class="micro">Talk to AVA yourself · No form · 414-240-8930</p>
 </section>
@@ -170,7 +174,8 @@ html[data-t27] .sol .b2{color:#090A0D;background:transparent}
   <h2>Hear it before you decide.</h2>
   <p>Call AVA live at 414-240-8930 and talk to it yourself. Then book the AVA Discovery Call. It takes 20 minutes, and we look at how your leads come in today.</p>
   <div class="ctas">
-    <a class="b b1" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA live</a>
+    <button type="button" class="b b1" data-pt-go data-brand="ava" data-event="push_talk_solar_end">Push to talk<span data-pt-chirp aria-hidden="true"></span></button>
+    <a class="b b2" href="tel:+14142408930" data-event="tel_tap_footer">Call AVA live</a>
     <a class="b b2" href="/book?brand=ava" data-event="book_click_footer">Book the AVA Discovery Call</a>
   </div>
 </section>
@@ -189,7 +194,7 @@ html[data-t27] .sol .b2{color:#090A0D;background:transparent}
 </div></section>
 
 
-<!-- ask-band:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css?v=3-ce2481eaa736"><section class="askband future-band" id="ask-band" data-future-band data-brand="ava"></section><script src="/assets/ask-band/future-data.js?v=3-ce2481eaa736" defer></script><script src="/assets/ask-band/future-match.js?v=3-ce2481eaa736" defer></script><script src="/assets/ask-band/future-console.js?v=3-ce2481eaa736" defer></script><!-- ask-band:end -->
+<!-- ask-band:start --><link rel="stylesheet" href="/assets/ask-band/future-console.css?v=3-8c5e4eac2a9b"><section class="askband future-band" id="ask-band" data-future-band data-brand="ava"></section><script src="/assets/ask-band/future-data.js?v=3-8c5e4eac2a9b" defer></script><script src="/assets/ask-band/future-match.js?v=3-8c5e4eac2a9b" defer></script><script src="/assets/ask-band/future-console.js?v=3-8c5e4eac2a9b" defer></script><!-- ask-band:end -->
 <footer class="bfoot">
   <div class="bfoot-wrap">
     <div class="bfoot-grid">
