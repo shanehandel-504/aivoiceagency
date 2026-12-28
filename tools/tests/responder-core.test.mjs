@@ -275,7 +275,7 @@ test('words · a client is never asked the trade, and a dashboard ask gets a cle
     assert.doesNotMatch(own.reply, /What trade are you in|What kind of business|How many cars/);
     for (const q of ['Do I get a dashboard?', 'Can you add a dashboard for my office?']) {
       const p = law(say(q, {}, { channel: c, brand: b }), q + b + c);
-      assert.match(p.reply, /Basic Dashboard is included free with \$497\/month \+ talk time/); assert.match(p.reply, /custom build, scoped on your call/i); assert.doesNotMatch(p.reply, /^\d\. Basic Dashboard\.$/m);
+      assert.match(p.reply, /System Dashboard is included with \$497\/month \+ talk time/); assert.match(p.reply, /custom build, scoped on your call/i); assert.doesNotMatch(p.reply, /^\d\. System Dashboard\.$/m);
     }
   }
 });

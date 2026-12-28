@@ -2,7 +2,8 @@
    <section data-future-band>. One file for aivoiceagency.ai, ai100x.ai and aichauffeur.ai (three copies, kept identical).
    The box: your answers on top, one rounded place to type with "+ Examples", a dictation button and Ask, then Push to talk and
    How it works. Under that: four questions at a time (16 a brand) with "Next 4 questions" beside them.
-   "+ Examples" opens five things an owner wants. A tap on one opens four short steps in the box. It never sends a question.
+   "+ Examples" opens five things an owner wants. A tap on one opens four short steps and puts that question in the box, ready to
+   change or send. It never sends one, and it never writes over the visitor's own words. Each one ends with Push to talk, Call and Book.
    The dictation button turns spoken words into typed words the visitor can change. It never sends them. It uses the browser's own
    speech to text. The button is always there (Shane, Dec 28 2026): where the browser has none, or on a band marked data-private,
    a tap puts the cursor in the box so the phone's own keyboard, with its own mic, comes up, and one small line says so for three
@@ -54,7 +55,7 @@
     b.appendChild(el('span', '', 'Push to talk')); b.appendChild(el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
     return b;
   }
-  function callLink(ev) { return el('a', 'fc-go', 'Push to call', { href: CFG.tel, 'data-event': ev }); }
+  function callLink(ev, say) { return el('a', 'fc-go', say || 'Push to call', { href: CFG.tel, 'data-event': ev }); }
   function canTalk() { return !!(window.pushTalk && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function seat(at) {
     Array.prototype.forEach.call(at.querySelectorAll('[data-pt-go]'), function (b) {
@@ -85,20 +86,28 @@
   tools.appendChild(plus); tools.appendChild(mic); tools.appendChild(go);
   form.appendChild(input); form.appendChild(note); form.appendChild(tools);
   /* the examples: five closed rows, one open at a time */
+  var filled = '';
+  function fill(q) {   /* only an empty box, or the last example's question that nobody changed */
+    if (!q || busy || (input.value.trim() && input.value !== filled)) return;
+    input.value = filled = q; grow(); sync(); note.textContent = 'Change it if you like. Then push Ask.';
+  }
   var exs = el('div', 'fc-ex', null, { id: 'fc-ex', role: 'group', 'aria-label': 'Examples', hidden: '' });
   (CFG.ex || []).forEach(function (x, i) {
     var item = el('div', 'fc-xi'), b = el('button', 'fc-xb', null, { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'fc-xs' + i, 'data-event': 'ask_example_' + (i + 1) });
     b.appendChild(el('span', '', x[0])); b.appendChild(icon('i-down', ['m6 9 6 6 6-6']));
     var st = el('div', 'fc-xs', null, { id: 'fc-xs' + i, hidden: '' }), ol = el('ol');
-    x.slice(1).forEach(function (t) { ol.appendChild(el('li', '', t)); });
+    x.slice(1, 5).forEach(function (t) { ol.appendChild(el('li', '', t)); });
     st.appendChild(ol); st.appendChild(el('p', '', 'Want this built into your system? Push to talk.'));
     item.appendChild(b); item.appendChild(st); exs.appendChild(item);
     b.addEventListener('click', function () {
       var on = st.hidden;
       Array.prototype.forEach.call(exs.children, function (n) { n.lastChild.hidden = true; n.firstChild.setAttribute('aria-expanded', 'false'); n.classList.remove('is-on'); });
       if (!on) return;
-      if (!st.querySelector('.fc-talk,.fc-go')) st.appendChild(talkButton('push_talk_example'));   /* made on the first look, so no hidden Chirp is drawn */
-      st.hidden = false; b.setAttribute('aria-expanded', 'true'); item.classList.add('is-on'); seat(st);
+      if (!st.querySelector('.fc-acts')) {   /* made on the first look, so no hidden Chirp is drawn */
+        var row = el('div', 'fc-acts'); if (canTalk()) row.appendChild(talkButton('push_talk_example'));
+        row.appendChild(callLink('tel_tap_example', 'Call')); row.appendChild(el('a', 'fc-go', CFG.btn, { href: CFG.book, 'data-event': 'book_click_example' })); st.appendChild(row);
+      }
+      st.hidden = false; b.setAttribute('aria-expanded', 'true'); item.classList.add('is-on'); seat(st); fill(x[5]);
       var r = b.getBoundingClientRect(); if (r.top < 60) try { item.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } catch (e) {}
       if (window.pushTalk && window.pushTalk.point) setTimeout(function () { if (!st.hidden) window.pushTalk.point('examples', st); }, 700);
     });

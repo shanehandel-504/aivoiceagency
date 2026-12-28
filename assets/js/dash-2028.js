@@ -18,7 +18,8 @@
   var DAYS = {
     ava: {
       title: 'While you were on the job', booked: 'Jobs booked',
-      say: 'Your dashboard comes with your phone service \u2014 see your calls, play recordings, read what was said, and check talk time. Custom dashboards are available to change prices, show open spots, and connect your software and whole business.',
+      say: 'Your System Dashboard is included \u2014 your control center to see every call, play recordings, read transcripts, and track your live talk-time meter and monthly usage.',
+      more: 'Need one screen to run your whole operation? We build custom dashboards around your business \u2014 update daily prices and specials, manage voice lines and schedules, track booked-job value, connect your software, or give your front office, shop, dispatch team, and drivers their own live department or big-screen views.',
       day: [
         { id: 'a1', at: '7:42 AM', k: 'job', usd: 189, calls: 1, t: 'No heat, two kids at home. Booked for 9:00 AM.', q: 'Can you book a no-heat call for me?' },
         { id: 'a2', at: '8:20 AM', k: 'asked', usd: 0, calls: 1, t: 'Asked for a price. Got a clear answer.', q: 'Can you answer price questions for me?' },
@@ -31,7 +32,8 @@
     },
     aic: {
       title: 'While your wheels were turning', booked: 'Trips booked',
-      say: 'Your dashboard comes with your phone service \u2014 see your calls, play recordings, read what was said, and check talk time. Custom dashboards are available to change prices, show open spots, and connect your reservation and dispatch software and whole business.',
+      say: 'Your System Dashboard is included \u2014 your control center to see every call, play recordings, read transcripts, and track your live talk-time meter and monthly usage.',
+      more: 'Need one screen to run your whole operation? We build custom dashboards around your business \u2014 update daily prices and specials, manage voice lines and schedules, track booked-job value, connect your reservation, fleet, and dispatch software, or give your front office, shop, dispatch team, and drivers their own live department or big-screen views.',
       day: [
         { id: 'c1', at: '5:05 AM', k: 'job', usd: 165, calls: 1, t: 'Airport ride in an SUV. Booked.', q: 'Can you book an airport ride for me?' },
         { id: 'c2', at: '7:30 AM', k: 'asked', usd: 0, calls: 1, t: 'Asked for an hourly rate. Quoted from your rates.', q: 'Can you quote my hourly rates?' },
@@ -39,12 +41,13 @@
         { id: 'c4', at: '11:40 AM', k: 'message', usd: 0, calls: 1, t: 'Freight pickup, two stops. Sent to dispatch.', q: 'Can you take freight and delivery calls?' },
         { id: 'c5', at: '3:10 PM', k: 'job', usd: 1375, calls: 1, t: 'Wedding shuttle, five hours. Booked.', q: 'Can you book a wedding shuttle for me?' },
         { id: 'c6', at: '6:25 PM', k: 'message', usd: 0, calls: 1, t: 'Rider left a bag. Message taken and sent.', q: 'Can you take a message from a rider?' },
-        { id: 'c7', at: '11:55 PM', k: 'transfer', usd: 0, calls: 1, t: 'Tow call. Live Transfer to night dispatch.', q: 'Can you cover my night dispatch calls?' }
+        { id: 'c7', at: '11:55 PM', k: 'transfer', usd: 0, calls: 1, t: 'Tow call. Live Transfer to your on-call team.', q: 'Can you cover nights and weekends for me?' }
       ]
     },
     ai100x: {
       title: 'While all your locations were busy', booked: 'Visits booked',
-      say: 'Your dashboard comes with your phone service \u2014 see your calls, play recordings, read what was said, and check talk time. Custom dashboards are available to change prices, show open spots, and connect your software and whole business.',
+      say: 'Your System Dashboard is included \u2014 your control center to see every call, play recordings, read transcripts, and track your live talk-time meter and monthly usage.',
+      more: 'Need one screen to run your whole operation? We build custom dashboards around your business \u2014 update daily prices and specials, manage voice lines and schedules, track booked-job value, connect your software, or give your front office, shop, dispatch team, and drivers their own live department or big-screen views.',
       day: [
         { id: 'x1', at: '8:30 AM', k: 'asked', usd: 0, calls: 12, t: 'Twelve calls, six locations. All answered.', q: 'Can you answer every location at once?' },
         { id: 'x2', at: '9:10 AM', k: 'job', usd: 149, calls: 1, t: 'Tune-up at the west office. Booked.', q: 'Can you book visits for each location?' },

@@ -71,7 +71,7 @@ def facts(host, root):
         'offer': {'price': '497.00', 'priceCurrency': 'USD', 'per': 'month', 'plus': 'talk time',
                   'words': OFFER_WORDS,
                   'talkTime': 'One shared meter across your AI phone agents, like an electric meter.',
-                  'basicDashboard': 'Included free with $497/month + talk time',
+                  'basicDashboard': 'Included with $497/month + talk time',
                   'otherDashboards': 'Custom build · scoped on your call'},
         'testLines': tests,
         'operatorProof': {'yearsInBusiness': 30, 'yearsRunningHighVolumePhoneRooms': 25,

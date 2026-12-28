@@ -80,10 +80,11 @@ const INIT = () => {
 const LOOK = () => {
   const vis = n => { const r = n.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     for (let x = n; x && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
-  const chirps = Array.from(document.querySelectorAll('.aa, .lw-icon, .lw-me, .pt-fab')).filter(vis).length;
+  const chirps = Array.from(document.querySelectorAll('.aa, .lw-icon, .lw-me, .pt-fab, .cm')).filter(vis).length, visit = Array.from(document.querySelectorAll('.cm')).some(vis);
   const notes = Array.from(document.querySelectorAll('.aa-bub, .lw-nudge')).filter(n => !n.hidden && vis(n)).length;
   const tb = document.querySelector('.pt-fab'), tk = tb && tb.querySelector('.pt-go'), on = !!(tb && tb.classList.contains('is-in'));
-  const o = { chirps, notes, tuck: on, y: Math.round(scrollY), over: document.documentElement.scrollWidth - innerWidth,
+  const line = document.querySelector('.pt-say.is-in');   /* Chirp's one short line beside the circle (Shane, Dec 28 2026) */
+  const o = { chirps, visit, line: line ? line.textContent.replace(/\s+/g, ' ').trim() : '', notes, tuck: on, y: Math.round(scrollY), over: document.documentElement.scrollWidth - innerWidth,
     frozen: !!document.querySelector('.aa.is-frozen'), mood: (document.querySelector('.aa:not(.is-away) .chirp') || { getAttribute() { return ''; } }).getAttribute('data-mood') || '' };
   const pill = document.querySelector('.aa-rimbar'); if (pill) { const p = pill.getBoundingClientRect(); o.hero = p.bottom > 0 && p.top < innerHeight; }
   if (tk && on) {
@@ -189,9 +190,10 @@ for (const site of SITES) {
   const shown = rest.filter(x => x.tuck), phone = screen.w < 760, edgeR = phone ? 8 : 14, UP = [0, 4, 8, 12, 16].map(u => u + (phone ? 6 : 14));
   /* it stays inside the bottom strip: 72px on a phone. It may step up 4, 8, 12 or 16px inside that strip, and where no spot is clear it stays away */
   check(tag, 'the small button is 48px tall, ' + edgeR + 'px from the right, on one of its five spots inside the bottom strip; the circle is 48px wide', shown.every(x => x.box.h === 48 && Math.abs(x.box.r - edgeR) <= 1 && UP.some(u => Math.abs(x.box.b - u) <= 1) && (x.dot ? x.box.w === 48 : x.box.w >= 120)), shown.map(x => x.box).slice(0, 3));
-  const free = rest.filter(x => !x.hero);
+  /* a stop where Chirp stands on the dashboard card or the Ask Chirp box does not count: the small button steps away for that one visit */
+  const free = rest.filter(x => !x.hero && !x.visit);
   check(tag, phone ? 'Chirp shows at the bottom right at one stop or more below the hero (it steps away from words, buttons and pills)' : 'Chirp is at the bottom right at most stops below the hero', phone ? shown.length >= 1 : shown.length * 2 > free.length, shown.length + ' of ' + free.length);
-  if (!phone) check(tag, 'the small button opens to say Push to talk at one stop or more', shown.some(x => !x.dot && x.say === 'Push to talk'), shown.map(x => x.y + ':' + (x.dot ? 'circle' : x.say)));
+  if (!phone) check(tag, 'the small button opens to say Push to talk, or Chirp says its one short line, at one stop or more', shown.some(x => (!x.dot && x.say === 'Push to talk') || /^(?:Go ahead\. Push my buttons\.|Small button\. Big ideas\.|I can wait\. Your callers won\u2019t\.)$/.test(x.line)), shown.map(x => x.y + ':' + (x.line || (x.dot ? 'circle' : x.say))));
   check(tag, 'at rest: 0 sideways scroll', rest.every(x => x.over <= screen.slack), rest.filter(x => x.over > screen.slack).map(x => x.y + ':' + x.over).slice(0, 4));
   lap('resting pass');
   /* the small button opens the one voice sheet. The mic is off in this check, so the calm card shows and no call request goes out. */

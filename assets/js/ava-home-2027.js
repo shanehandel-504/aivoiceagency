@@ -8,8 +8,9 @@
       mic first (push-talk-2027.js). Ask Chirp, lower on the page, is the one place to type.
    2. After the hero pill leaves the screen: the one small "Push to talk" button at the bottom right. It belongs to
       push-talk-2027.js and is the same on every page of the site.
-   Dec 28 2026: once a visit, Chirp takes a few quick steps along the clear gap above the hero pill, turns one somersault, hops onto
-   its seat and waves for 0.8 seconds. The gap is measured one time before it starts, and the whole move stays inside it. A tap, a
+   Dec 28 2026: once a visit, Chirp takes a few quick steps along the clear gap above the hero pill, turns one somersault and hops onto
+   its seat. That is the only opening move on the page (Shane, Prompt 4B): no roll across, no wave. The gap is measured one time before
+   it starts, and the whole move stays inside it. A tap, a
    key, a scroll or an open talk panel ends it at once. Only transform and opacity move.
    Chirp breathes slowly, holds still while the page scrolls and for 900ms after.
    A cold page is silent: no microphone and no call until a visitor taps "Push to talk". */
@@ -44,7 +45,7 @@
     function at(x, y, k2) { return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + k2; }
     try { sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
     on = true; stops.forEach(function (n) { w.addEventListener(n, end, { capture: true, passive: true }); }); w.addEventListener('scroll', end, { passive: true });
-    body.begin(3000);
+    body.begin(2100);
     body.anim(fly, [
       { transform: at(left, up, z), opacity: 0, offset: 0, easing: 'linear' },
       { transform: at(left, up, z), opacity: 1, offset: .08, easing: 'cubic-bezier(.45,.1,.6,1)' },
@@ -56,7 +57,7 @@
     var c1 = body.puff(); if (c1) c1.face(1).mood('fullRun', 760);
     body.anim(turn, [{ transform: 'rotate(0) scale(1,1)', offset: 0 }, { transform: 'rotate(0) scale(1,1)', offset: .32, easing: 'ease-out' }, { transform: 'rotate(-10deg) scale(1.08,.86)', offset: .4, easing: 'cubic-bezier(.35,0,.3,1)' },
       { transform: 'rotate(360deg) scale(1,1)', offset: .78 }, { transform: 'rotate(360deg) scale(1,1)', offset: 1 }], 2000);
-    t = setTimeout(function () { if (w.AVAPuff.touch) w.AVAPuff.touch(); var c2 = body.puff(); if (on && c2) c2.mood('sayHi', 800); t = setTimeout(function () { on = false; drop(); }, 820); }, 2010);
+    t = setTimeout(function () { if (w.AVAPuff.touch) w.AVAPuff.touch(); on = false; drop(); }, 2010);
   }
   function soon() { setTimeout(function () { (w.requestIdleCallback || function (f) { f(); })(roll, { timeout: 1500 }); }, 900); }
   if (d.readyState === 'complete') soon(); else w.addEventListener('load', soon);

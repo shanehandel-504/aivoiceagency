@@ -250,7 +250,7 @@ OFFER = """<div class="split" id="price">
 <ul><li>Month to month</li><li>Keep your existing phone number</li><li>One-time setup scoped on your call</li><li>Your hours, your service area, your prices</li></ul></div>
 <div class="plan-r"><p class="eyebrow">Dashboards</p>
 <dl class="dash">
-<div><dt>Basic Dashboard</dt><dd>Included free with $497/month + talk time</dd></div>
+<div><dt>System Dashboard</dt><dd>Included with $497/month + talk time</dd></div>
 <div><dt>Office &amp; Department Dashboards</dt><dd>Custom build · scoped on your call</dd></div>
 <div><dt>Pro Executive Command Dashboard</dt><dd>Custom build · scoped on your call</dd></div>
 </dl>

@@ -18,7 +18,7 @@ L3 = "Level 3 · Smart AI Live Transfer"
 TIERS = [
     dict(
         id="single_shop", tab="One Location", name="Northside Heating", sub="One shop, one main number. Demo company.",
-        offer=["$497/month + talk time", "Month to month", "Keep your existing phone number", "Basic Dashboard included free"],
+        offer=["$497/month + talk time", "Month to month", "Keep your existing phone number", "System Dashboard included · Custom company & department dashboards available"],
         flow=[
             [("A call comes in on your existing business number", "", "")],
             [("Your team is free", "Your staff answers like always.", ""), ("Busy, after hours or the weekend", "AVA picks up in your business name.", "")],
@@ -26,7 +26,7 @@ TIERS = [
              ("Has an everyday question", "Answers from your approved hours, service area and prices.", ""),
              ("Urgent, or asks for a person", L2 + ".", "")],
             [("Your team picks up", "They already know who is calling and why.", "ok"), ("Nobody is free", "AVA comes back to the caller and sets a priority callback.", "")],
-            [("Owner text + Basic Dashboard", "Recording, transcript, booked slot and talk-time meter for every call.", "dark")],
+            [("Owner text + System Dashboard", "Recording, transcript, booked slot and talk-time meter for every call.", "dark")],
         ],
         zones=[
             ("Zone 1 · Your front door", [
@@ -43,7 +43,7 @@ TIERS = [
             ]),
             ("Zone 4 · What you see", [
                 ("Owner text after each call", "A short text with what the caller needed and what happened.", "Phase 1", 1, ""),
-                ("Basic Dashboard", "Included free with $497/month + talk time. Calls, recordings, transcripts, appointments and your talk-time meter.", "Phase 1", 1, "dark"),
+                ("System Dashboard", "Included with $497/month + talk time. Calls, recordings, transcripts, appointments and your talk-time meter.", "Phase 1", 1, "dark"),
                 ("Office & Department Dashboards", "Custom build · scoped on your call.", "Phase 3", 3, ""),
             ]),
         ],
@@ -51,7 +51,7 @@ TIERS = [
     ),
     dict(
         id="multi_location", tab="Multi-Location", name="Lakeshore Home Services", sub="Four locations on one shared company brain. Demo company.",
-        offer=["$497/month + talk time", "Up to 10 specialist agents on one shared brain", "Keep every location's phone number", "Basic Dashboard included free", "Office & Department Dashboards · Custom build · scoped on your call"],
+        offer=["$497/month + talk time", "Up to 10 specialist agents on one shared brain", "Keep every location's phone number", "System Dashboard included · Custom company & department dashboards available", "Office & Department Dashboards · Custom build · scoped on your call"],
         flow=[
             [("Calls come in on every location's existing number", "", "")],
             [("One shared company brain", "Works out which location and which kind of call. No phone menus.", "")],
@@ -77,7 +77,7 @@ TIERS = [
                 (L3, "For upset callers, VIPs and tricky problems. Your team gets a heads-up made for that call.", "Phase 2", 2, ""),
             ]),
             ("Zone 4 · Dashboards", [
-                ("Basic Dashboard", "Included free with $497/month + talk time.", "Phase 1", 1, ""),
+                ("System Dashboard", "Included with $497/month + talk time.", "Phase 1", 1, ""),
                 ("Office & Department Dashboards", "A screen for each team: dispatch, sales, billing, support. Custom build · scoped on your call.", "Phase 3", 3, ""),
                 ("Pro Executive Command Dashboard", "One owner screen across every location. Custom build · scoped on your call.", "Phase 3", 3, "dark"),
             ]),
@@ -86,7 +86,7 @@ TIERS = [
     ),
     dict(
         id="enterprise_dealership", tab="15-Store Dealer Group", name="15-Store Dealer Group", sub="Sales, service, parts and a central appointment team. Demo company.",
-        offer=["Shared company brain · $497/month + talk time to start on store one", "Keep every store's local phone numbers", "Basic Dashboard included free", "Office & Department and Pro Executive Command Dashboards · Custom build · scoped on your call"],
+        offer=["Shared company brain · $497/month + talk time to start on store one", "Keep every store's local phone numbers", "System Dashboard included · Custom company & department dashboards available", "Office & Department and Pro Executive Command Dashboards · Custom build · scoped on your call"],
         flow=[
             [("15 store main lines", "Overflow, nights and closed days.", ""), ("Consented web and ad lead forms", "Only leads who ticked the consent box.", ""), ("Website chat and talk box", "", "")],
             [("Central AI phone room · one shared dealer group brain", "Finds the store and the department in plain English. No “press 1” phone menus.", "")],
@@ -117,7 +117,7 @@ TIERS = [
                 ("Comes back to the caller", "If nobody answers, AVA comes back to the caller and sets a priority callback.", "Phase 2", 2, ""),
             ]),
             ("Zone 4 · Dealership dashboards", [
-                ("Basic Dashboard", "Included free with $497/month + talk time.", "Phase 1", 1, ""),
+                ("System Dashboard", "Included with $497/month + talk time.", "Phase 1", 1, ""),
                 ("Office & Department Dashboards", "Live screens for sales, service lane, parts and the appointment team. Custom build · scoped on your call.", "Phase 3", 3, ""),
                 ("Pro Executive Command Dashboard", "All 15 stores, calls and appointments on one owner screen. Custom build · scoped on your call.", "Phase 3", 3, "dark"),
             ]),
@@ -130,7 +130,7 @@ RECAP = dict(
     q=[("What the caller needed", "No heat. The furnace will not start."),
        ("When they need it", "Today, before the kids get home."),
        ("What happened", "Appointment set for today, 4:00 PM. Owner text sent.")],
-    steps=["Open your Basic Dashboard to hear the recording.", "Pick the Live Transfer level you want for urgent calls.", "Book your AVA Discovery Call and we map the rest of your calls."],
+    steps=["Open your System Dashboard to hear the recording.", "Pick the Live Transfer level you want for urgent calls.", "Book your AVA Discovery Call and we map the rest of your calls."],
 )
 
 ARROW = '<svg class="vm-arrow" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1v22M5 17l7 7 7-7" vector-effect="non-scaling-stroke"/></svg>'
