@@ -86,8 +86,8 @@
   "not_needed": [
     {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/home-services", "why": "Google read it on Dec 27 2026 at 7:55 AM CT, after the Dec 27 change went live (Search Console date in MEMO INDI 52). No ask until it changes again."}
   ],
-  "top10_ranked_on": "2026-12-27",
-  "top10_ranked_note": "Re-ranked Dec 27 2026, about 2:50 PM CT, on Shane's Round 2 order: only addresses that changed on live main and that Google has not read since the change. changed_on is the day the page last changed on main. last_crawl_seen is the last Google read date seen in Search Console (from MEMO INDI 52, read Dec 27); NOT READ means nobody has read that date yet, never that it is zero. The Dec 27 morning run asked nothing, so no address is inside its 7 days. seo-02 keeps both fields on every entry when it re-ranks.",
+  "top10_ranked_on": "2026-12-28",
+  "top10_ranked_note": "Re-ranked Dec 27 2026, about 2:50 PM CT, on Shane's Round 2 order: only addresses that changed on live main and that Google has not read since the change. changed_on is the day the page last changed on main. last_crawl_seen is the last Google read date seen in Search Console (from MEMO INDI 52, read Dec 27); NOT READ means nobody has read that date yet, never that it is zero. The Dec 27 morning run asked nothing, so no address is inside its 7 days. seo-02 keeps both fields on every entry when it re-ranks. Checked again Dec 28 2026 by seo-02: nothing changed on main since Dec 27, there was no morning card, and all ten passed the 200 and noindex check, so the order stands.",
   "top10_note": "Empty means use owner_slots in order. seo-02 fills this each night: owner slots not yet asked come first in their own order, then owner_extra addresses not yet asked in their own order, then the pages with the most impressions and a position from 8 to 30 that changed on main or show a stale cached copy. Copy an entry's check_first text into its top10 entry word for word, and keep the entry even when its check does not pass at night: the morning run does the check.",
   "carry_over": [],
   "asked_log": [],
@@ -95,6 +95,7 @@
     "tool": "node scripts/indexnow-ping.mjs (aivoiceagency repo) and the same script in the aichauffeur repo",
     "last_main_sha_sent": { "aivoiceagency": "90c630d5", "aichauffeur": "3082371d" },
     "last_sent_on": "2026-12-27",
+    "changed_since_baseline": { "checked_on": "2026-12-28", "aivoiceagency": [], "aichauffeur": [], "note": "Both baselines equal the head of main, so nothing changed and nothing is due to be sent." },
     "ledger": "tools/indexnow-ledger.json in each repo (held in aivoiceagency PR 358 and aichauffeur PR 180 until they merge). It holds each address with its sitemap date and content hash as last sent. node tools/indexnow-ledger.mjs --diff lists what a change-only send would carry. A blank or missing ledger means send nothing and say so.",
     "note": "Filled Dec 27 2026. Before that it was blank although the Dec 27 merges were sent (12, 1 and 31 addresses), so a change-only send had no baseline."
   },
@@ -106,6 +107,6 @@
   },
   "authority_draft": {
     "note": "seo-02 writes one ready-to-paste Google Business Profile or LinkedIn draft each night into its Drive drop. It is never posted by a schedule.",
-    "last_drop": "2026-12-27-AVA2-MAIN-SEO-02-SERP-AND-CITATION-DIFF.md"
+    "last_drop": "2026-12-28-AVA2-MAIN-SEO-02-SERP-AND-CITATION-DIFF"
   }
 }
