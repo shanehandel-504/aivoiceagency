@@ -161,9 +161,8 @@ CALLBAR = '''<!-- BRIDGE:CALLBAR -->
 
 # Demo pill (RUN 3) config: trade preselected in the homepage theater + the sample-call
 # result line + the anchor key (per-template insertion point, see PILL_ANCHORS).
-# href (Dec 26 2026): where the pill goes. Default is the homepage recorded-call capsule.
-# /overview/ points at its own recorded call so the result line and the call always match.
-def P(trade, result, when, anchor, href='/#hear'):
+# href (Dec 28 2026): where the pill goes. Every pill opens the short recordings page, /videos.
+def P(trade, result, when, anchor, href='/videos'):
     return dict(trade=trade, result=result, when=when, anchor=anchor, href=href)
 
 
@@ -201,7 +200,7 @@ PAGES = [
     # page the compact Backstage 2.0 component links to; it owns the canonical
     # agent roster and keeps its RUN 3.5 GLOSS treatment.
     dict(f='backstage/index.html',                         kind='circulant', trail=[('Backstage', None)], jsonld=True),
-    dict(f='overview.html',                                kind='insert',    trail=[('Overview', None)], jsonld=True, pill=P('vet-clinic', 'EXAM BOOKED', 'TMRW 8:30 AM', 'ovw', href='#quick-answer')),   # Dec 26 2026: matches the Vet Clinic call on the page (spoken time: eight-thirty tomorrow morning)
+    dict(f='overview.html',                                kind='insert',    trail=[('Overview', None)], jsonld=True, pill=P('vet-clinic', 'EXAM BOOKED', 'TMRW 8:30 AM', 'ovw')),   # Dec 26 2026: matches the Vet Clinic call on the page (spoken time: eight-thirty tomorrow morning)
     dict(f='roi/index.html',                               kind='insert',    trail=[('ROI Calculator', None)], jsonld=True, pill=P('plumbing', 'JOB BOOKED', 'TMRW 7:00 AM', 'roi')),
     dict(f='methodology.html',                             kind='legal',     trail=[('Methodology', None)], jsonld=True),
     # RUN 9.5: the privacy policy MOVED privacy.html -> /privacy/ (SMS/TCR rebuild).
@@ -405,7 +404,7 @@ def between(content, tag, block):
 
 # --- demo pill (RUN 3): ONE component, injected after each hub's hero. Per-template
 #     anchors below pick where "after the hero" is; the pill is a plain <a> deep-linking
-#     to the recorded calls on the homepage (/#hear) with its own ava-pulse edge ring.
+#     to the short recordings page (/videos) with its own ava-pulse edge ring.
 PILL_ANCHORS = {
     'circ': re.compile(r'<section class="hero" id="hero">[\s\S]*?</section>'),
     'roi':  re.compile(r'<section class="hero">[\s\S]*?</section>'),
@@ -421,16 +420,16 @@ def pill_html(pill):
     return ('<!-- BRIDGE:PILL -->\n'
             '<div class="dp-wrap">\n'
             '  <a class="dp-pill ava-pulse%s" href="%s" data-event="demo_pill_tap" '
-            'data-trade="%s" aria-label="Hear AVA book it &mdash; one-minute call">\n'
+            'data-trade="%s" aria-label="Hear how it works in short recordings">\n'
             '    <span class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>\n'
             '    <span class="dp-copy">\n'
-            '      <span class="dp-kicker"><b>1-MIN</b> CALL</span>\n'
+            '      <span class="dp-kicker"><b>EXAMPLE</b> CALL</span>\n'
             '      <span class="dp-result%s">CALL RESULT &rarr; <b>%s</b> &middot; %s</span>\n'
             '    </span>\n'
-            '    <span class="dp-go">HEAR THE FULL CALL <span aria-hidden="true">&rarr;</span></span>\n'
+            '    <span class="dp-go">HEAR HOW IT WORKS <span aria-hidden="true">&rarr;</span></span>\n'
             '  </a>\n'
             '</div>\n'
-            '<!-- /BRIDGE:PILL -->') % (pill_class, pill.get('href', '/#hear'), pill['trade'], result_class, pill['result'], pill['when'])
+            '<!-- /BRIDGE:PILL -->') % (pill_class, pill.get('href', '/videos'), pill['trade'], result_class, pill['result'], pill['when'])
 
 
 def inject_pill(c, page):

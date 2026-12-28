@@ -73,7 +73,7 @@ test('the mount tool writes a note and a question only for a bound sound, and tu
   assert.equal(r.status, 2);
   r = run(b => { b.cards[0].ask = 'Call us today'; });
   assert.equal(r.status, 2); assert.match(r.stdout, /question must end with a question mark/);
-  r = run(b => { b.chips[0].ask = 'Who checks the visit time?'; });
+  r = run(b => { b.cards[0].src = null; b.cards[0].ask = 'Who checks the visit time?'; });
   assert.equal(r.status, 2); assert.match(r.stdout, /has a note or a question but no sound yet/);
   assert.equal(read('index.html').includes('data-ask='), false, 'the live page carries no question yet');
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -33,6 +33,7 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/')(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', ico: 'image/x-icon', woff2: 'font/woff2', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
 let apiHits = 0;
+const HERO = '<div class="cp" data-call data-len="0" data-event="play_slot_check" data-slot hidden><button type="button" class="cp-b" aria-label="Play the test clip"><svg class="i-pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg><svg class="i-pa" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/></svg></button><div><div class="cp-t"><span data-call-t>Test</span><span class="cp-time">0:00 / 0:00</span></div><div class="cp-bar" role="slider" tabindex="0" aria-label="Position in the test clip" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></div></div><audio preload="none"><source type="audio/mp4"><source type="audio/mpeg"></audio></div>';
 /* the end of the <div> that starts at `at` */
 const closeOf = (s, at) => { const re = /<div\b|<\/div>/g; re.lastIndex = at; let n = 0, m; while ((m = re.exec(s))) { n += m[0] === '</div>' ? -1 : 1; if (!n) return re.lastIndex; } return -1; };
 const srv = http.createServer((req, res) => {
@@ -46,7 +47,9 @@ const srv = http.createServer((req, res) => {
     /* a homepage carries one recorded clip since Dec 28 2026: the check puts a second card (the Meet Chirp file) on the test page only */
     if (/\.html$/.test(f)) { const page = fs.readFileSync(f, 'utf8'), at = page.search(/<div class="cp card"/), end = at < 0 ? -1 : closeOf(page, at);
       const two = at < 0 || (page.match(/class="cp card"/g) || []).length > 1 ? page : page.slice(0, end) + page.slice(at, end).replace(/masters\/[a-z0-9-]+\.(m4a|mp3)/g, 'masters/m-s02-meet-chirp.$1').replace(/data-len="[\d.]+"/, 'data-len="18"') + page.slice(end);
-      res.setHeader('content-type', TYPES.html); return res.end(two); }
+      /* the hero example player left the homepages on Dec 28 2026 (real recordings took its place). Its script is still here, so the check puts an empty one on the test page only */
+      const h = two.indexOf('id="aa-hero"'), z = h < 0 || / data-slot[ >]/.test(two) ? -1 : two.indexOf('</section>', h);
+      res.setHeader('content-type', TYPES.html); return res.end(z < 0 ? two : two.slice(0, z) + HERO + two.slice(z)); }
     const type = TYPES[path.extname(f).slice(1)] || 'application/octet-stream', range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
     res.setHeader('content-type', type); res.setHeader('accept-ranges', 'bytes');
     if (range) {   // a sound player asks for a piece of the file when it seeks
