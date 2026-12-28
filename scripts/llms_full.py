@@ -276,6 +276,8 @@ RETIRED = ("One prompt makes a demo.", "Testing makes an AI phone agent.", "Chec
 
 def build_ai100x(root):
     src = (root / "ai100x" / "index.html").read_text(encoding="utf-8")
+    # the moving example card holds made-up amounts, so an answer engine must never read them as prices: only its true sentence goes in
+    src = re.sub(r"<!-- dash-2028:start.*?<!-- dash-2028:end -->", lambda m: "".join(re.findall(r"<p[^>]*>Your dashboard comes with your phone service.*?</p>", m.group(0), re.S)[:1]), src, flags=re.S)
     # this page stacks <b> and <span> labels inside one block: read them as separate words
     src = re.sub(r"<(b|span|small|strong|em)\b", r" <\1", src)
     lines = [l for l in main_lines(src)

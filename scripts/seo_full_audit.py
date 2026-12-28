@@ -105,7 +105,8 @@ def main():
         elif len(re.findall('Platform family', ft)) > 1 or 'I run' in ft:
             fail.append((u, 'footer names more than one brand'))
         host = r['host']
-        for h in re.findall(r'<a\b[^>]*?href="([^"]+)"', s):
+        # the one family line at the bottom of the footer links the three sites (Shane, Dec 28 2026): not a stray link
+        for h in re.findall(r'<a\b[^>]*?href="([^"]+)"', re.sub(r'<p class="fam">.*?</p>', '', s, flags=re.S)):
             h = html.unescape(h)
             if h.startswith('/') and not h.startswith('//'):
                 h = host + h

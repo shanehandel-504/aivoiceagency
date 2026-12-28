@@ -31,7 +31,8 @@ LISTS = json.load(io.open(os.path.join(HERE, 'envelope-footer.json'), encoding='
 CSS_V = 'ef1'
 TM = '<span translate="no">%s</span>™'
 BRANDS = {
-    'ava': dict(name='AI Voice Agency', tel='+14142408930', num='(414) 240-8930', book='/book?brand=ava', price='/pricing',
+    'ava': dict(name='AI Voice Agency', town=' · Kewaskum, Wisconsin',   # the town was in the old inner footer: a local search fact, kept
+                tel='+14142408930', num='(414) 240-8930', book='/book?brand=ava', price='/pricing',
                 legal=('/privacy', '/terms.html', '/sms-policy.html'), site='aivoiceagency.ai',
                 line='Built by U.S. Phone-Room Operators — 30 years in business, 25 years running high-volume phone rooms.',
                 tm=TM % 'Google Maps' + ' and ' + TM % 'Google Calendar' + ' are trademarks of Google LLC.'),
@@ -88,7 +89,7 @@ def footer(brand, page='/', home=False):
     ] + cols + [
         '</div>',
         '</details>',
-        '<p class="%s">© 2026 %s · %s · Serving All 50 U.S. States</p>' % (k('legal'), b['name'], b['line']),
+        '<p class="%s">© 2026 %s · %s · Serving All 50 U.S. States</p>' % (k('legal'), b['name'] + b.get('town', ''), b['line']),
         '<p class="fam">%s Platform family: <span>%s</span></p>' % (b['tm'], family(brand)),
         '</div></footer>',
     ]

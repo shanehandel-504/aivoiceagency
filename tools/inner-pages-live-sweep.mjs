@@ -29,7 +29,7 @@ const SHEET = ['https://aivoiceagency.ai/plumber-answering-service', 'https://ai
 
 const READ = () => {
   const d = document.documentElement, t = document.body.innerText, own = location.hostname.replace(/^www\./, ''), sis = ['aivoiceagency.ai', 'aichauffeur.ai', 'ai100x.ai'];
-  const f = [...document.querySelectorAll('footer')].pop(), out = r => r ? [...r.querySelectorAll('a[href]')].filter(a => sis.includes(a.hostname.replace(/^www\./, '')) && a.hostname.replace(/^www\./, '') !== own).map(a => a.href) : [];
+  const f = [...document.querySelectorAll('footer')].pop(), out = r => r ? [...r.querySelectorAll('a[href]')].filter(a => !a.closest('footer .fam') && sis.includes(a.hostname.replace(/^www\./, '')) && a.hostname.replace(/^www\./, '') !== own).map(a => a.href) : [];
   let ldBad = 0; const types = []; const walk = x => { if (Array.isArray(x)) return x.forEach(walk); if (x && typeof x === 'object') { [].concat(x['@type'] || []).forEach(k => types.push(k)); Object.values(x).forEach(walk); } };
   document.querySelectorAll('script[type="application/ld+json"]').forEach(s => { try { walk(JSON.parse(s.textContent)); } catch { ldBad++; } });
   return { sx: d.scrollWidth - innerWidth, video: document.querySelectorAll('video').length, h1: document.querySelectorAll('h1').length, title: document.title || '', desc: (document.querySelector('meta[name=description]') || { content: '' }).content,

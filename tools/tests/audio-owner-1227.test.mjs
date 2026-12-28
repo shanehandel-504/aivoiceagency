@@ -61,7 +61,7 @@ test('the homepage player shows the question only after a real end, and its tap 
 
 test('the mount tool writes a note and a question only for a bound sound, and turns away a price, a number or a plain claim', () => {
   const list = JSON.parse(read('tools/v4-audio-slots.json'));
-  for (const b of Object.values(list.brands)) for (const x of [b.guide, ...b.chips, ...b.cards]) assert.ok(!x.note && !x.ask, 'no note or question is mounted until Shane approves the scripts: ' + x.slot);
+  for (const b of Object.values(list.brands)) for (const x of [b.guide, ...b.chips, ...b.cards].filter(Boolean)) assert.ok(!x.note && !x.ask, 'no note or question is mounted until Shane approves the scripts: ' + x.slot);
   if (!hasAic) delete list.brands.aic;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'v4slots-')), file = path.join(tmp, 'list.json');
   const run = (edit) => { const L = JSON.parse(JSON.stringify(list)); edit(L.brands.ava); fs.writeFileSync(file, JSON.stringify(L)); return spawnSync('python3', [path.join(REPO, 'tools', 'v4_audio_mount.py'), '--aic', AIC, '--list', file], { encoding: 'utf8' }); };

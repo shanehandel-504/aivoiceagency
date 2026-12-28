@@ -6,13 +6,13 @@
    What it proves on each homepage:
      a) the gap from the line above the hero pill to the top of "Push to talk" is 24px or less, and nothing moves after the page lands;
      b) the hero holds one browser-talk door (Push to talk), one Call door and one Book door, no "Talk Live" button, all on screen one;
-        then one slim "Hear how this page works" row with a closed "Read the words" toggle;
+        then one slim "Meet Chirp" row (recording M-S02) with a closed "Read the words +" toggle;
      c) Chirp is on the right rim of the pill (38px on a phone, 44px from 768px) and the words never run under it;
      d) at every scroll depth there is at most one Chirp on screen; while the page scrolls no move and no note starts;
         the small bottom-right button (push-talk-2027.js, the same on every page) starts as a 48px circle and opens to say
         "Push to talk"; it sits on no word, link, button or box, and it is away while the hero pill is on screen;
      e) a tap on either one opens the voice sheet: 0 boxes to type in, one mic ask, 0 bursts, 0 rings, 0 scale changes. With the
-        mic off it shows one calm card with Push to call and Ask Chirp, and no call request goes out;
+        mic off it shows one calm card with Push to call, Retry and Book, and no call request goes out;
      f) 0 sideways scroll and 0 console errors. The page itself never asks for the mic and never asks for a call.
    Where WebKit is not installed (a cloud runner) the phone screens run in Chromium with phone emulation and every line says
    "chromium-emulated". Run it on the Left PC for the true WebKit pass. Every request to another host is answered here, empty. */
@@ -112,9 +112,9 @@ const HERO = () => {
   o.talkBtn = top.querySelectorAll('[data-tt-talk]').length; o.talkWords = /Talk Live/.test(top.textContent);
   o.doorsBottom = Math.round(Math.max.apply(null, chat.concat(call, book).map(n => R(n).bottom)));
   const order = [chat[0], call[0], book[0]].map(n => n ? Math.round(R(n).top) : -1); o.order = order;
-  const row = top.querySelector('.lw-tour.is-hero'), hook = top.querySelector('[data-lw-tour]'); o.hook = !!hook; o.row = !!row;
-  if (row) { const pb = row.querySelector('.lw-tb'), rd = row.querySelector('.lw-tr'), tx = row.querySelector('.lw-tx');
-    o.play = pb ? pb.textContent.trim() : ''; o.read = rd ? rd.textContent.trim() : ''; o.readOpen = rd ? rd.getAttribute('aria-expanded') : ''; o.wordsHidden = tx ? tx.hidden : null;
+  const row = top.querySelector('.aa-meet:not([hidden])'), hook = row; o.hook = !!hook; o.row = !!row;
+  if (row) { const pb = row.querySelector('.pt-xp'), rd = row.querySelector('.pt-rb'), tx = row.querySelector('.pt-rp');
+    o.play = pb ? pb.querySelector('.pt-xw').textContent.trim() : ''; o.len = pb ? pb.querySelector('.pt-xt').textContent.trim() : ''; o.read = rd ? rd.textContent.trim() : ''; o.readOpen = rd ? rd.getAttribute('aria-expanded') : ''; o.wordsHidden = tx ? tx.hidden : null;
     o.rowH = Math.round(R(row).height); o.rowTop = Math.round(R(row).top); o.rowBottom = Math.round(R(row).bottom); o.oneRow = pb && rd ? Math.abs(R(pb).top - R(rd).top) < 12 : false; o.hookH = Math.round(R(hook).height); }
   const ch = pill.querySelector('.aa'); if (ch) { const c = R(ch), p = R(pill), a = R(pill.querySelector('.aa-pill-a'));
     o.chirp = { w: Math.round(c.width), h: Math.round(c.height), right: Math.round(p.right - c.right), inside: c.left >= p.left && c.right <= p.right + 1 && c.top >= p.top - 1 && c.bottom <= p.bottom + 1, clear: Math.round(c.left - a.right) }; }
@@ -155,7 +155,7 @@ for (const site of SITES) {
   check(tag, 'no Talk Live button in the hero', h.talkBtn === 0 && !h.talkWords, { buttons: h.talkBtn, words: h.talkWords });
   check(tag, 'the doors run Push to talk, Call, Book', h.order[0] >= 0 && h.order[1] < h.order[2] && (!screen.phone || h.order[0] < h.order[1]), h.order);
   check(tag, `the three doors end by y ${screen.fold}`, h.doorsBottom <= screen.fold, h.doorsBottom);
-  check(tag, 'the hear-this-page row follows the doors', h.row && h.play === 'Hear how this page works' && h.read === 'Read the words' && h.readOpen === 'false' && h.wordsHidden === true && h.oneRow && h.rowTop >= h.order[2], h);
+  check(tag, 'the Meet Chirp row follows the doors, with its real length', h.row && h.play === 'Meet Chirp' && /^0:\d\d$/.test(h.len) && h.read === 'Read the words +' && h.readOpen === 'false' && h.wordsHidden === true && h.oneRow && h.rowTop >= h.order[2], h);
   check(tag, 'that row is one slim row in its kept room', h.row && h.rowH <= 56 && h.hookH >= h.rowH && h.hookH <= 56, { row: h.rowH, hook: h.hookH });
   /* c) Chirp on the rim */
   const want = screen.w < 768 ? 38 : 44;
@@ -196,7 +196,7 @@ for (const site of SITES) {
   lap('resting pass');
   /* the small button opens the one voice sheet. The mic is off in this check, so the calm card shows and no call request goes out. */
   const SHEET = () => { const s = document.querySelector('.pt-sheet'), v = n => !!n && n.getClientRects().length > 0, r = s ? s.getBoundingClientRect() : { height: 0, left: 0, right: 0, bottom: 0 };
-    return { open: !!s && !s.hidden, phase: window.pushTalk.phase(), boxes: s ? s.querySelectorAll('input:not([type=checkbox]),textarea,select,form').length : -1, call: !!s && v(s.querySelector('.pt-call')), ask: !!s && v(s.querySelector('.pt-ask')), fab: document.querySelector('.pt-fab').getClientRects().length > 0 && document.querySelector('.pt-fab').classList.contains('is-in'),
+    return { open: !!s && !s.hidden, phase: window.pushTalk.phase(), boxes: s ? s.querySelectorAll('input:not([type=checkbox]),textarea,select,form').length : -1, call: !!s && v(s.querySelector('.pt-res:not([hidden]) .pt-call')), ask: !!s && ['push_talk_retry', 'push_talk_book'].every(k => v(s.querySelector('.pt-res:not([hidden]) [data-event=' + k + ']'))), fab: document.querySelector('.pt-fab').getClientRects().length > 0 && document.querySelector('.pt-fab').classList.contains('is-in'),
       gum: window.__gum, h: Math.round(r.height), vh: innerHeight, inside: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, watch: window.__openWatch }; };
   if (shown.length) {
     await page.evaluate(v => scrollTo(0, v), shown[0].y); await page.waitForTimeout(1300);
@@ -205,7 +205,7 @@ for (const site of SITES) {
     check(tag, 'the small button opens to say Push to talk only where the whole pill has clear room', grown.tuck && (grown.dot || grown.say === 'Push to talk') && !grown.sat.length, grown);
     let why = ''; if (grown.tuck) { await page.locator('.pt-go').click({ timeout: 6000 }).catch(e => { why = String(e).replace(/\s+/g, ' ').slice(0, 600); }); await page.waitForTimeout(700); }
     const c = await page.evaluate(SHEET);
-    check(tag, 'a tap on the small button opens the voice sheet: 0 boxes to type in, one mic ask, and with the mic off Push to call and Ask Chirp', grown.tuck && c.open && c.phase === 'fail' && c.boxes === 0 && c.call && c.ask && c.gum === 1 && !c.fab && c.inside, why ? Object.assign(c, { why }) : c);
+    check(tag, 'a tap on the small button opens the voice sheet: 0 boxes to type in, one mic ask, and with the mic off Push to call, Retry and Book', grown.tuck && c.open && c.phase === 'fail' && c.boxes === 0 && c.call && c.ask && c.gum === 1 && !c.fab && c.inside, why ? Object.assign(c, { why }) : c);
     check(tag, 'no call request without a mic', hits.call === 0, hits.call);
     await page.keyboard.press('Escape'); await page.waitForTimeout(900);
     const back = await page.evaluate(SHEET);
@@ -236,9 +236,10 @@ for (const site of SITES) {
   lap('hero pill tap');
   /* the page's own extras */
   const x = await page.evaluate(() => ({ spots: document.querySelectorAll('#aa-reveal, #aa-price, #aa-footer, #aa-ask, .aa-band').length, ask: !!document.getElementById('ask-band'),
-    gap: Array.from(document.querySelectorAll('details.rw[data-rw-box]')).map(d => d.open), old: document.querySelectorAll('section.pa-words, section.gap-audio, .dir-band').length, clips: document.querySelectorAll('.v4-calls .cp[data-call]').length, pause: !!document.querySelector('footer .lw-fsw'), env: document.querySelectorAll('.cf-env').length, envOpen: document.querySelectorAll('.cf-env[open]').length, H: document.documentElement.scrollHeight }));
+    gap: Array.from(document.querySelectorAll('details.rw[data-rw-box]')).map(d => d.open), old: document.querySelectorAll('section.pa-words, section.gap-audio, .dir-band').length, clips: Array.from(document.querySelectorAll('#calls .cp[data-call], .cp.card[data-call]')).filter(n => !n.closest('[hidden]') && +n.getAttribute('data-len') > 0).length, empty: Array.from(document.querySelectorAll('.cp[data-slot]')).filter(n => !n.closest('[hidden]')).length, acted: /Scripted call example|Let's Chat/.test(document.body.innerText), pause: !!document.querySelector('footer .lw-fsw'), env: document.querySelectorAll('.cf-env').length, envOpen: document.querySelectorAll('.cf-env[open]').length, H: document.documentElement.scrollHeight }));
   check(tag, 'the extra talk rows are gone and the Ask Chirp box stays', x.spots === 0 && x.ask, x);
-  check(tag, 'one "Read the words" drawer, closed at the start, and the two stacked word sections are gone', x.gap.length === 1 && !x.gap[0] && x.old === 0 && x.clips >= 3, { gap: x.gap, old: x.old, clips: x.clips });
+  check(tag, 'one "Read the words" drawer, closed at the start, and the two stacked word sections are gone', x.gap.length === 1 && !x.gap[0] && x.old === 0, { gap: x.gap, old: x.old });
+  check(tag, 'the recorded clip shows with its real length, no empty slot shows, and no acted call or old tour is on the page', x.clips >= 1 && x.empty === 0 && !x.acted, { clips: x.clips, empty: x.empty, acted: x.acted });
   check(tag, 'Pause motion is in the footer', x.pause);
   if (site.id === 'ai100x') {
     check(tag, 'three location envelopes, all closed at the start', x.env === 3 && x.envOpen === 0, { env: x.env, open: x.envOpen });
