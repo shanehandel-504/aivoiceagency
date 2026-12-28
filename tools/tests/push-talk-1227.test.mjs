@@ -3,7 +3,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { Readable } from 'node:stream';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const js = read('assets/js/push-talk-2027.js'), css = read('assets/css/push-talk-2027.css'), code = js.replace(/\/\*[\s\S]*?\*\//g, '');
+const js = read('assets/js/push-talk-2027.js'), css = read('assets/css/push-talk-2027.css'), code = js.replace(/\/\*xp:start\*\/[\s\S]*?\/\*xp:end\*\//, '{}').replace(/\/\*[\s\S]*?\*\//g, '');   // the list of recordings is data: its titles may say Live Transfer
 
 test('the two copies in this repo are the same file', () => {
   assert.equal(read('ai100x/assets/js/push-talk-2027.js'), js); assert.equal(read('ai100x/assets/css/push-talk-2027.css'), css);

@@ -198,7 +198,7 @@ def build(root):
         parts += ["", "=" * 72, HOST + url, "=" * 72, ""] + lines
     answers = sitemap_answers(root)
     parts += ["", "=" * 72, "ANSWERS — " + HOST + "/answers/", "=" * 72, "",
-              "Each answer page also has a step-by-step table or a recorded call with every word written out."]
+              "Each answer page also has a step-by-step table or a short recording with every word written out."]
     for url, f in answers:
         parts += ["", "-" * 72, HOST + url, "-" * 72, ""] + answer_lines((root / f).read_text(encoding="utf-8"))
     text = "\n".join(parts).rstrip() + "\n"

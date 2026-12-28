@@ -4,7 +4,9 @@
 tools/v4-audio-slots.json is the one list of every recording on a public page. A recording's key is its brand plus its slot,
 and one master may fill more than one slot. On a homepage the list holds:
   guide   optional: a page guide played by the slim row in the hero (off the homepages since Dec 28 2026)
-  chips   the three hero buttons. Each is a slot. A slot with "src": null has no sound yet: the hero player stays put
+  chips   three hero buttons. Off the homepages since Dec 28 2026 (Shane: "that should be all audio buttons"): the hero now holds a
+          list of short explainers, item 7 below, and this list is empty. The code stays for a brand that brings chips back.
+          Each is a slot. A slot with "src": null has no sound yet: the hero player stays put
           away and the card shows its words only. When a studio master lands, put its path, true length and exact
           words in the list and run this tool. Nothing else needs a hand edit.
   cards   the short service explainer clips, shown as player cards with one "Read the words +" drawer under them. Three at most
@@ -111,6 +113,7 @@ def audio_ld(host, ident, x):
     """One recording for search: the same title, length and words the page shows."""
     return {'@type': 'AudioObject', '@id': '%s/#clip-%s' % (host, ident), 'name': x['title'], 'contentUrl': host + x['src'] + '.mp3', 'encodingFormat': 'audio/mpeg',
             'duration': iso(x['len']), 'inLanguage': 'en-US', 'transcript': x['words'], 'isPartOf': {'@id': host + '/#website'}}
+def words(t): return esc(t).replace('Google Maps', '<span translate="no">Google Maps</span>')      # the map name is never translated
 def ld_script(graph): return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 
@@ -122,8 +125,10 @@ def stamp(h, b, tok, page, errs, box=None):
         tag = m.group(0); new = re.sub(r'\s+data-rec="[^"]*"', '', tag)[:-1] + ' data-rec="%s">' % rec(c, tok)
         h = h[:m.start()] + new + h[m.end():]
     # 2 · hero player: the pressed chip's sound, or put away until a sound is bound
-    first = next((c for c in b['chips'] if re.search(r'aria-pressed="true"[^>]*\bdata-chip="%s"' % re.escape(c['chip']), h)), b['chips'][0])
-    h = region(h, 'v4-hero', player(first, tok, card=False, hidden=not bound(first), hero=True), errs, page)
+    if b['chips']:
+        first = next((c for c in b['chips'] if re.search(r'aria-pressed="true"[^>]*\bdata-chip="%s"' % re.escape(c['chip']), h)), b['chips'][0])
+        h = region(h, 'v4-hero', player(first, tok, card=False, hidden=not bound(first), hero=True), errs, page)
+    elif 'v4-hero:start' in h or 'data-chip=' in h: errs.append('%s: the page still has hero chips, and the list has none' % page)
     # 3 · explainer cards and the one drawer
     cards = [c for c in b['cards'] if bound(c)]; all_ = sounds(b)
     body = ''
@@ -139,7 +144,7 @@ def stamp(h, b, tok, page, errs, box=None):
             '<div class="rw-m">%s<p>%s <a href="%s">Read the words</a></p></div>' % (player(c, tok, card=True), esc(c['about']), esc(c['read'])) for c in b['more'])
     h = region(h, 'v4-cards', body + '\n', errs, page)
     x = b.get('price') or {}
-    h = region(h, 'v4-price', player(x, tok, card=True) if bound(x) else '', errs, page)
+    if x or 'v4-price:start' in h: h = region(h, 'v4-price', player(x, tok, card=True) if bound(x) else '', errs, page)
     # 4 · schema: exactly the sounds above
     host = b['host']
     graph = [audio_ld(host, x['slot'], x) for x in all_] + ([audio_ld(host, BOX.lower(), box)] if box else [])
@@ -169,7 +174,8 @@ def inner(key, root, v, write, errs, drift, xlib):
     for sid, x in lib.items():
         if sid not in xlib and not SLOT.match(sid): errs.append('%s: bad slot name %r' % (key, sid))
         if not any(os.path.isfile(os.path.join(root, x['src'].lstrip('/') + e)) for e in ('.m4a', '.mp3')): errs.append('%s: sound not on disk: %s' % (key, x['src']))
-    real = [p for p in owner.pages(root) if p != 'index.html' and owner.plays(open(os.path.join(root, p), encoding='utf-8').read())]
+    def plays(h): return owner.plays(h) or any(i in lib for ids in SEAT.findall(h) for i in ids.split())      # a seat that is about to be filled counts
+    real = [p for p in owner.pages(root) if p != 'index.html' and plays(open(os.path.join(root, p), encoding='utf-8').read())]
     for p in sorted(set(real) ^ set(places)): errs.append('%s: %s %s' % (key, p, 'plays a recording and is not in the list' if p in real else 'is in the list and plays nothing'))
     n = 0
     for p, ids in places.items():
@@ -193,12 +199,13 @@ def inner(key, root, v, write, errs, drift, xlib):
 
 XP_MARK = re.compile(r'/\*xp:start\*/.*?/\*xp:end\*/', re.S)
 SEAT = re.compile(r'\bdata-xp(?:-more)?="([^"]*)"')
-SEAT_BOX = re.compile(r'<(div|span)\b([^>]*?)\s*\bdata-xp="([^"]*)"([^>]*)>(.*?)</\1><!-- /xp -->|<(div|span)\b([^>]*?)\s*\bdata-xp="([^"]*)"([^>]*)></\6>', re.S)
+# a filled seat never reaches over another seat, and an empty seat is an empty seat: the words between two seats are never touched
+SEAT_BOX = re.compile(r'<(div|span)\b([^>]*?)\s*\bdata-xp="([^"]*)"([^>]*)>((?:(?!\bdata-xp=").)+?)</\1><!-- /xp -->|<(div|span)\b([^>]*?)\s*\bdata-xp="([^"]*)"([^>]*)></\6>', re.S)
 BOX = 'M-S04'                                                          # the Ask Chirp box: its seat is made by future-console.js
 XP_SVG = '<svg class="pt-pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg><svg class="pt-pa" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/></svg>'
 
 
-def seat(m, lib, b, host, linked, errs, page):
+def seat(m, lib, b, host, linked, errs, page, site=True):
     """One seat on a page: empty and hidden with no approved recording, else the button, the words and the AudioObject."""
     before, first, after = (m.group(2), m.group(3), m.group(4)) if m.group(1) else (m.group(7), m.group(8), m.group(9)); el = m.group(1) or m.group(6)
     more = re.search(r'\bdata-xp-more="([^"]*)"', before + after); ids = [first] + (more.group(1).split() if more else [])
@@ -211,8 +218,10 @@ def seat(m, lib, b, host, linked, errs, page):
         k = 'xpw-' + i.lower()
         inner += ('<button type="button" class="pt-xp" data-brand="%s" data-xp-play="%s" data-event="play_%s" aria-pressed="false"><span class="pt-xi" aria-hidden="true">%s</span><span class="pt-xw">%s</span><span class="pt-xt">%s</span></button>'
                   '<button type="button" class="pt-rb" data-event="read_%s" aria-expanded="false" aria-controls="%s">Read the words +</button><p class="pt-rp" id="%s" hidden>%s</p>') % (
-                  b, i, i.lower().replace('-', '_'), XP_SVG, esc(t), mmss(x['len']), i.lower().replace('-', '_'), k, k, esc(x['words']))
-    inner += ld_script([audio_ld(host, i.lower(), dict(x, title=t)) for i, t, x in on])
+                  b, i, i.lower().replace('-', '_'), XP_SVG, esc(t), mmss(x['len']), i.lower().replace('-', '_'), k, k, words(x['words']))
+    nodes = [audio_ld(host, i.lower(), dict(x, title=t)) for i, t, x in on]
+    if not site: [n.pop('isPartOf') for n in nodes]          # the page's own search data has no WebSite entry to point at
+    inner += ld_script(nodes)
     # the style sheet is in the page's own head: show at once. Else the script shows the seat when its styles are in.
     return head + ('' if linked else ' hidden') + '>' + inner + '</%s><!-- /xp -->' % el
 
@@ -249,10 +258,12 @@ def explainers(L, roots, write, errs, drift):
                 f = os.path.join(d, name); h = open(f, encoding='utf-8', errors='replace', newline='').read(); rel = os.path.relpath(f, root)
                 if 'data-xp="' in h:
                     linked = bool(re.search(r'<link[^>]+push-talk-2027\.css', h))
-                    new = SEAT_BOX.sub(lambda m: seat(m, lib, b, brands[b]['host'], linked, errs, b + ':' + rel), h)
+                    site = bool(re.search(r'"@id":\s*"%s/#website"\s*,|"@type":\s*"WebSite",\s*"@id"' % re.escape(brands[b]['host']), h)); new = SEAT_BOX.sub(lambda m: seat(m, lib, b, brands[b]['host'], linked, errs, b + ':' + rel, site), h)
                     if new != h:
                         drift.append(b + ':' + rel)
                         if write and not errs: open(f, 'w', encoding='utf-8', newline='').write(new)
+                named = [i for ids in SEAT.findall(h) for i in ids.split()]
+                for i in sorted({i for i in named if named.count(i) > 1}): errs.append('explainers: %s %s has two seats for %s' % (b, rel, i))
                 for ids in SEAT.findall(h):
                     for sid in ids.split():
                         if sid not in lib: errs.append('explainers: %s %s has a seat for a slot the list does not have: %s' % (b, os.path.relpath(os.path.join(d, name), root), sid))

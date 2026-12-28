@@ -203,10 +203,10 @@
     x.hidden = true; each(x.querySelectorAll('audio'), function (a) { try { a.pause(); } catch (e) {} });
   }
   d.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('.tm-pills button[aria-controls]') : null; if (!b) return;
+    var b = e.target && e.target.closest ? e.target.closest('.tm-pills button[aria-controls]:not(.pt-rb)') : null; if (!b) return;   // "Read the words" inside a drawer opens its own text
     var dr = d.getElementById(b.getAttribute('aria-controls')); if (!dr) return;
     var open = b.getAttribute('aria-expanded') === 'true', band = b.closest('.cb') || d;
-    each(band.querySelectorAll('.tm-pills button[aria-expanded="true"]'), function (o) { if (o !== b) closePill(o); });
+    each(band.querySelectorAll('.tm-pills button[aria-expanded="true"]:not(.pt-rb)'), function (o) { if (o !== b) closePill(o); });
     if (open) { closePill(b); return; }
     b.setAttribute('aria-expanded', 'true'); dr.hidden = false; track('drawer_open_' + dr.id);
     var r = dr.getBoundingClientRect();

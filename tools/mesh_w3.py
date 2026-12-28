@@ -57,7 +57,7 @@ def ava():
              '/medical-practices': 'AI phone agent for medical and dental offices', '/24-hour-answering-service': '24-hour answering service',
              '/wisconsin/': 'Wisconsin service area', '/hospitality': 'AI phone agent for hotels and restaurants',
              '/professional-services': 'AI phone agent for law, tax and other offices', '/pricing': 'Pricing and talk time',
-             '/live': 'Call AVA from your phone', '/videos': 'Recorded calls to play', '/backstage/': 'Every step of one booked call',
+             '/live': 'Call AVA from your phone', '/videos': 'Short recordings to play', '/backstage/': 'Every step of one booked call',
              '/lsa/': 'What Google sees when a call goes to voicemail', '/methodology.html': 'How we talk about missed calls',
              T('missed-call-csr-calculator'): 'Missed call cost calculator', T('storm-weather-call-surge-readiness'): 'Storm call-surge calculator',
              T('service-area-checker'): 'Service area and mileage checker', T('replace-phone-tree-keep-number'): 'Replace your phone menu, keep your number',
