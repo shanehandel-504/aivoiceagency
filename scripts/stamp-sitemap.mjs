@@ -205,6 +205,8 @@ const SITE_CHROME = new Set([
   'div.t27f', 'footer.lfoot',
   // the three homepages (first pair: since the Dec 22 2026 root swap)
   'header.ch', 'footer.cf', 'header#hd', 'footer.ft',
+  // the four-row footer every shared page wears since Dec 28 2026 (tools/envelope_footer.py)
+  'footer.ef',
   // the skip link at the top of every page
   'a.skip',
 ]);
