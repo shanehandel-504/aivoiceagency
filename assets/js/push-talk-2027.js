@@ -68,7 +68,7 @@
   function whenCss(f) { if (cssOk) f(); else cssQ.push(f); }
 
   /* ================= the voice sheet ================= */
-  var sheet = null, seat, stW, hint, time, muteB, endB, xB, live, acts, res, why, callA, askA, againB, doneB, kitBox, talkB = null;
+  var sheet = null, seat, stW, hint, time, muteB, endB, xB, live, acts, sndB, snd, res, why, callA, askA, againB, doneB, kitBox, talkB = null;
   var puff = null, isOpen = false, ph = 'idle', tick = 0, t0 = 0, seen = false, idleN = 0, heard = 0, quietAt = 0, from = null, closeT = 0, want = false;
   function askHref() { return d.querySelector('#ask-band,[data-future-band]') ? '#ask-band' : '/#ask-band'; }
   function build() {
@@ -81,6 +81,8 @@
     xB = el('button', 'pt-x', '\u00d7', { type: 'button', 'aria-label': W.close });
     live = el('div', 'pt-live', null, null, el('p', 'pt-state', null, { role: 'status' }, el('i', null, null, { 'aria-hidden': 'true' }), stW), time);
     acts = el('div', 'pt-acts', null, null, muteB, endB);
+    sndB = el('button', 'pt-b pt-snd', 'No sound? Tap here', { type: 'button' });
+    snd = el('div', 'pt-ways', null, { hidden: '', role: 'alert' }, sndB);
     why = el('p', 'pt-why');
     callA = el('a', 'pt-b pt-call', null, { href: 'tel:' + TEL[brand], 'data-event': 'push_talk_call' }, el('b', null, W.call), el('small', null, pretty(TEL[brand])));
     askA = el('a', 'pt-b pt-ask', W.ask, { href: askHref(), 'data-event': 'push_talk_ask' });
@@ -90,7 +92,7 @@
     kitBox = el('div', 'pt-kit', null, { hidden: '', 'aria-hidden': 'true' });
     sheet = el('section', 'pt-sheet', null, { role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'pt-h', tabindex: '-1', hidden: '', 'data-brand': brand, 'data-ph': 'idle', 'data-nosnippet': '' },
       el('header', 'pt-top', null, null, seat, el('div', 'pt-id', null, null, el('b', null, NAME[brand], { id: 'pt-h' }), el('small', null, W.note)), xB),
-      live, hint, acts, res, el('div', 'pt-after', null, null, againB, doneB), kitBox);
+      live, hint, snd, acts, res, el('div', 'pt-after', null, null, againB, doneB), kitBox);
     d.body.appendChild(sheet);
     xB.addEventListener('click', function () { close(); });
     doneB.addEventListener('click', function () { close(); });
@@ -100,6 +102,7 @@
       if (!P || !P.mute || !P.mute(on)) on = !!(P && P.muted);
       paintMute(on);
     });
+    sndB.addEventListener('click', function () { var b = woke(); if (b) b.click(); snd.hidden = !woke(); });   /* inside the visitor's own tap, which is what lets a phone play sound */
     againB.addEventListener('click', function () { start(); });
     askA.addEventListener('click', function () { close(); });
     sheet.addEventListener('keydown', function (e) {
@@ -128,11 +131,14 @@
     stW.textContent = p === 'conn' ? W.conn : p === 'listen' ? W.listen : p === 'think' ? W.think : p === 'talk' ? W.talk : p === 'muted' ? W.muted : p === 'ended' ? W.ended : '';
     hint.textContent = sub || '';
     var onCall = p === 'conn' || p === 'listen' || p === 'think' || p === 'talk' || p === 'muted';
+    if (!onCall || p === 'conn') snd.hidden = true;
     live.hidden = p === 'fail'; acts.hidden = !onCall; muteB.hidden = p === 'conn';
     res.hidden = p !== 'fail'; againB.hidden = !(p === 'ended' || p === 'fail'); doneB.hidden = p !== 'ended';
     if (puff && was !== p) { puff.voice(0); if (calmPage()) puff.mood('idle'); else puff.mood(MOOD[p] || 'idle'); }
     if (was !== p) fit();
   }
+  /* the phone held the sound back: the talk code makes its No sound button in the hidden kit, so the sheet shows one that presses it */
+  function woke() { return kitBox.querySelector('[data-event="webcall_unmute"]'); }
   function mountKit() {
     if (talkB) return true;
     if (!w.callKit || !w.callKit.make) return false;
@@ -168,6 +174,7 @@
     if (st === 'connecting') { sub = talkB && talkB.querySelector('[data-pwc-sub]'); phase('conn', sub && /allow/i.test(sub.textContent) ? W.allow : ''); return; }
     if (!t0) { t0 = now; track('push_talk_live'); }
     time.textContent = fmt(now - t0);
+    if (snd.hidden !== !woke()) { snd.hidden = !woke(); fit(); }
     if (P.talking) { heard = 0; if (ph !== 'talk') phase('talk'); if (puff && !calmPage()) puff.voice(P.lv ? P.lv.out : 0); return; }
     if (P.muted) { heard = 0; if (ph !== 'muted') { phase('muted'); paintMute(true); } return; }
     if (muteB.getAttribute('aria-pressed') === 'true') paintMute(false);

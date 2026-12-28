@@ -35,7 +35,7 @@ const SDK = `export class RetellWebClient {
   constructor() { this.h = {}; this.stream = null; window.__clients = (window.__clients || 0) + 1; }
   on(n, f) { (this.h[n] = this.h[n] || []).push(f); } removeAllListeners() { this.h = {}; }
   async startCall() { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); this.transport = { room: { on() {}, remoteParticipants: new Map() } }; (this.h.call_started || []).forEach(f => f()); }
-  mute() {} unmute() {} startAudioPlayback() { return Promise.resolve(); } stopCall() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); }
+  mute() {} unmute() {} startAudioPlayback() { window.__woke = (window.__woke || 0) + 1; return Promise.resolve(); } stopCall() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); }
 }`;
 /* the stand-in for the microphone: the ask waits until the test says Allow, and every track is counted */
 const INIT = () => {
@@ -131,6 +131,12 @@ async function one(addr) {
     await page.waitForFunction(() => window.pushTalk.phase() === 'listen', null, { timeout: 6000 }).catch(() => {}); const b = await page.evaluate(SHEET);
     let say = {}; try { say = JSON.parse(asks[0]); } catch (e) {}
     check(tag, 'after Allow: one call request with the page and the brand on it, one open mic, Listening', b.phase === 'listen' && asks.length === 1 && b.live === 1 && b.clients === 1 && say.entry_page === '/' + addr.split('/').slice(1).join('/') && say.test_mode === true, { b, asks: asks.length, entry: say.entry_page });
+    /* the stand-in agent is silent, which is what a visitor hears when an iPhone holds the sound back: the way out has to be on screen, and one tap has to ask for the sound */
+    const SND = () => { const n = Array.from(document.querySelectorAll('.pt-sheet button')).find(x => x.textContent === 'No sound? Tap here' && x.getClientRects().length), r = n ? n.getBoundingClientRect() : null, s = document.querySelector('.pt-sheet').getBoundingClientRect(); return { seen: !!n, tall: r ? Math.round(r.height) : 0, inside: !!r && r.left >= s.left && r.right <= s.right && s.top >= 0 && s.bottom <= innerHeight + 1, woke: window.__woke || 0 }; };
+    const s0 = await page.evaluate(SND); await sleep(5400); const s1 = await page.evaluate(SND);
+    if (/preview|contact/.test(addr)) await page.screenshot({ path: path.join(OUT, `${SID}-${addr.replace(/[^a-z0-9]+/gi, '-')}-silent.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
+    await page.evaluate(() => { const n = Array.from(document.querySelectorAll('.pt-sheet button')).find(x => x.textContent === 'No sound? Tap here' && x.getClientRects().length); if (n) n.click(); }); await sleep(300); const s2 = await page.evaluate(SND);
+    check(tag, 'a silent talk shows No sound? Tap here inside the sheet, and one tap asks for the sound', !s0.seen && s1.seen && s1.tall >= 48 && s1.inside && s2.woke > s1.woke && !s2.seen, { s0, s1, s2 });
     await page.evaluate(() => document.querySelector('.pt-end').click()); await sleep(350); const c = await page.evaluate(SHEET);
     check(tag, 'End stops every mic track and the sheet says Ended', c.phase === 'ended' && c.live === 0, c);
     await page.evaluate(() => document.querySelector('.pt-x').click()); await sleep(150); const z = await page.evaluate(SHEET);
