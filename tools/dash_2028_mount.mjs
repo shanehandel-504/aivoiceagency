@@ -21,7 +21,7 @@ export function card(brand, tone) {
 <link rel="stylesheet" href="/assets/css/dash-2028.css?v=${V}">
 <section class="${tone ? 'band cb ' + tone + ' ' : ''}ds" id="dashboards" data-dash data-brand="${brand}" aria-labelledby="ds-h"${tone ? '' : ' style="scroll-margin-top:64px"'}><div class="${wrap}">
 <div class="ds-card">
-<p class="ds-eye">Example day · <span>Made-up calls and amounts</span></p>
+<p class="ds-eye"><span>Example day ·</span> <span>Made-up calls and amounts</span></p>
 <h2 id="ds-h">${esc(x.title)}</h2>
 <div class="ds-top"><div><p class="ds-lab">Booked today</p><span class="ds-money" data-ds="money">${D.usd(c.money)}</span></div><button type="button" class="ds-play" data-event="dash_play" hidden>Pause</button></div>
 <span class="ds-day" aria-hidden="true">${day.map(e => `<i class="${e.usd > 0 ? 'is-usd ' : ''}is-in" style="left:${D.spot(e)}%"></i>`).join('')}</span>
