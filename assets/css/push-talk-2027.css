@@ -98,12 +98,12 @@ html.pt-open .pt-fab{display:none}
 .pt-kit{display:none!important}
 
 /* ================= a Push to talk button inside a page ================= */
-/* <button type="button" class="pt-door" data-pt-go data-brand="aic"><span>Push to talk<small>…</small></span><span data-pt-chirp></span></button> */
-.pt-door{position:relative;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;min-height:56px;margin:0;padding:6px 8px 6px 22px;
-  border:2px solid var(--pt-c);border-radius:999px;background:var(--pt-btn);color:var(--pt-btn-ink);font-size:17px;font-weight:700;line-height:1.15;text-align:left;text-decoration:none;
+/* <button type="button" class="pt-door" data-pt-go data-brand="aic"><span>Push to talk</span><span data-pt-chirp></span></button> */
+/* the words sit in the middle, whatever the width; Chirp keeps its own 58px on the right, and the left side matches it */
+.pt-door{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;margin:0;padding:6px 58px;
+  border:2px solid var(--pt-c);border-radius:999px;background:var(--pt-btn);color:var(--pt-btn-ink);font-size:17px;font-weight:700;line-height:1.15;text-align:center;white-space:nowrap;text-decoration:none;
   cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pt-door small{display:block;margin-top:3px;font-size:13px;font-weight:500;line-height:1.25;color:inherit}
-.pt-door [data-pt-chirp]{flex:0 0 40px;display:block;width:40px;height:40px;pointer-events:none}
+.pt-door [data-pt-chirp]{position:absolute;right:8px;top:50%;margin-top:-20px;display:block;width:40px;height:40px;pointer-events:none}
 .pt-door:focus-visible{outline:3px solid var(--pt-focus);outline-offset:3px}
 .pt-door:active{transform:scale(.98)}
 /* the same tap on a button that keeps the page's own look: a small Chirp rides on its right */

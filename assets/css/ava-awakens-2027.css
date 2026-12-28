@@ -445,20 +445,16 @@ a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transpare
 }
 @media (min-width:980px){.hero .wrap:has(>.sub):has(>.aa-home){grid-template-rows:auto auto auto auto;align-content:center}}
 /* ===== Dec 26 2026 · the calm homepage ==================================================================================
-   1. The hero pill: the words on the left, Chirp on its right rim (38px on a phone, 44px from 768px). No room is kept above it.
-      58px of the pill's right side belongs to Chirp, so the words never run under it.
+   1. The hero pill: "Push to talk" in the middle and nothing else, Chirp on its right rim (38px on a phone, 44px from 768px).
+      No room is kept above it. 58px on each side stays clear, so the words are centered and never run under Chirp.
    2. One small pill at the bottom right, shown only after the hero pill has left the screen. */
 .aa-dock.aa-rim{display:block;width:100%;max-width:560px}
 .aa-home.aa-rim{justify-self:stretch;min-height:64px}
-.aa-rim .aa-nojs{display:flex;align-items:center;justify-content:flex-start;min-height:64px;padding:0 58px 0 22px;font-size:20px}
-.aa-go.aa-rimbar{position:relative;min-height:64px;padding:0 58px 0 22px}
-.aa-rimbar .aa-pill{font-size:20px}
+.aa-rim .aa-nojs{display:flex;align-items:center;justify-content:center;min-height:64px;padding:0 58px;font-size:20px}
+.aa-go.aa-rimbar{position:relative;justify-content:center;min-height:64px;padding:0 58px;text-align:center}
+.aa-rimbar .aa-pill{place-items:center;font-size:20px}
 .aa-rimbar .aa-perch{position:absolute;right:10px;top:50%;margin-top:calc(var(--aa-size)*-.5)}
 .aa-rim .aa-perch,.aa-rim .aa{--aa-size:38px}
-.aa-rimbar small{transition:opacity .5s ease}
-.aa-rimbar .aa-rim-g{opacity:0}
-.aa-rimbar.is-greet .aa-rim-s{opacity:0}
-.aa-rimbar.is-greet .aa-rim-g{opacity:1}
 .aa-go.aa-rimbar.is-cue{outline:3px solid var(--aa-c);outline-offset:4px}
 .aa-go.aa-rimbar.is-cue .aa-pill{outline:0}
 @media (min-width:760px){
@@ -485,7 +481,7 @@ a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transpare
 /* where the full pill would sit on a control, it is just Chirp in a 48px circle, same corner */
 .aa-tuckbox.is-dot .aa-go.aa-tuck{width:48px;padding:0;gap:0;justify-content:center}
 .aa-tuckbox.is-dot .aa-tuck .aa-pill{display:none}
-@media (prefers-reduced-motion:reduce){.aa-rimbar small,.aa-dock.aa-tuckbox,.aa-dock.aa-tuckbox.is-in,.aa-tuck .aa-pill-a,.aa-tuck .aa-pill-b{transition:none}}
+@media (prefers-reduced-motion:reduce){.aa-dock.aa-tuckbox,.aa-dock.aa-tuckbox.is-in,.aa-tuck .aa-pill-a,.aa-tuck .aa-pill-b{transition:none}}
 /* one living character a page: the small companion on the Talk Live button keeps its motion and sound menu, drawn as a plain pause chip */
 html[data-aa-live] .lw-me .lw-icon{display:none}
 html[data-aa-live] .lw-me{display:grid;place-items:center;min-width:48px;min-height:48px;color:var(--ink,#14161C)}

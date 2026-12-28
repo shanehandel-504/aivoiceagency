@@ -9,7 +9,7 @@ const rules = (page, html) => check(page, html + DOORS).map((f) => f.rule).join(
 
 test('a homepage needs a 1-tap Call, our own /book and one browser talk door', () => {
   const call = '<a href="tel:+1">Call</a>', book = '<a href="/book/">Book Your Discovery Call</a>', talk = '<button data-tt-talk>Talk Live</button>';
-  const chat = '<div data-aa-go><button class="aa-pill">Push to talk</button><p>AI phone agent · Calls are recorded</p></div>';
+  const chat = '<div data-aa-go><button class="aa-pill">Push to talk</button></div>';
   const only = (page, html) => check(page, html).filter((f) => f.rule === 'home-doors').map((f) => f.count).join(',');
   assert.equal(only('index.html', call + book + talk), ''); assert.equal(only('index.html', call + book + chat), '', 'the Push to talk door passes on its own');
   assert.equal(only('index.html', call + book + '<button data-pt-go>Push to talk</button>'), '', 'so does the in-page Push to talk door');

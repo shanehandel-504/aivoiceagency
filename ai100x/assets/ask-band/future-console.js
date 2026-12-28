@@ -172,8 +172,8 @@
      button when the answer is not a sure one. Where the page has no Push to talk, the brand's own line: Push to call. */
   function talkDoor() {
     if (window.pushTalk && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      var b = el('button', 'pt-door fc-talk', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': 'push_talk_ask_answer' }), w = el('span', '', 'Push to talk');
-      w.appendChild(el('small', '', 'AI phone agent \u00b7 Calls are recorded')); b.appendChild(w); b.appendChild(el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
+      var b = el('button', 'pt-door fc-talk', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': 'push_talk_ask_answer' });
+      b.appendChild(el('span', '', 'Push to talk')); b.appendChild(el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
       return b;
     }
     return el('a', 'fc-go', 'Push to call', { href: CFG.tel, 'data-event': 'tel_tap_ask_answer' });

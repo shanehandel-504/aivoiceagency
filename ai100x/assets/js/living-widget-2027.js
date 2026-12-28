@@ -460,7 +460,7 @@
     inn.appendChild(sum);
     var dn = btn('lw-pb', 'plan_download_sheet', 'Download Plan'); dn.addEventListener('click', function () { download(dn); }); inn.appendChild(dn);
     inn.appendChild(el('p', '', 'Your plan is yours to keep. No sign-up needed to see it or download it.'));
-    var acts = el('div', 'lw-sa'), talk = el('button', 'pt-door', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': 'push_talk_plan' }, el('span', '', 'Push to talk', {}, el('small', '', 'AI phone agent \u00b7 Calls are recorded')), el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
+    var acts = el('div', 'lw-sa'), talk = el('button', 'pt-door', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': 'push_talk_plan' }, el('span', '', 'Push to talk'), el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
     inn.appendChild(el('h3', '', 'Want us to build it for you?'));
     acts.appendChild(talk);
     acts.appendChild(el('a', 'lw-pb is-go', 'Book Your Discovery Call', { href: '/book?brand=' + brand, 'data-event': 'book_click_plan_keep' }));

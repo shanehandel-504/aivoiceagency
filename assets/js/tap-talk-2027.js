@@ -355,7 +355,7 @@
       clearBan(); ban = el('div', 'tt-ban', null, { role: 'alert' }); kids.forEach(function (n) { ban.appendChild(n); });
       row.parentNode.insertBefore(ban, row.nextSibling); return ban;
     }
-    function words(a, b) { T1.textContent = a; if (T2) T2.textContent = b; }
+    function words(a, b) { T1.textContent = a; if (T2) { T2.textContent = b; T2.hidden = !b; } }   /* at rest the button says "Push to talk" alone; its second line shows only while a talk connects */
     var k = {
       slug: talk.getAttribute('data-slug') || 'guest', brand: talk.getAttribute('data-brand') || 'ava', pill: pill, box: box, sw: sw,
       say: function (m) { if (sayAt) sayAt.textContent = m; },
@@ -398,7 +398,7 @@
     var x = el('div', 'tt ' + (o.cls || ''), null, { 'data-tt': '' });
     if (o.tone) x.setAttribute('data-tone', o.tone);
     x.innerHTML = '<a class="tt-b tt-go" data-tt-call>' + IC.phone + '<span class="tt-w"><b>Call <span data-tt-num></span></b><small data-tt-sub>Dials from your phone.</small></span></a>' +
-      '<button type="button" class="tt-b tt-ink" data-tt-talk data-slug="guest">' + IC.mic + '<span class="tt-w"><b data-pwc-text>Push to talk</b><small data-pwc-sub>Push once, then talk. Uses your mic.</small></span></button>' +
+      '<button type="button" class="tt-b tt-ink" data-tt-talk data-slug="guest">' + IC.mic + '<span class="tt-w"><b data-pwc-text>Push to talk</b><small data-pwc-sub hidden></small></span></button>' +
       '<a class="tt-b tt-book">Book Your Discovery Call</a><p class="tt-say" data-pwc-status aria-live="polite"></p>';
     x.querySelector('[data-tt-call]').setAttribute('href', o.tel);
     x.querySelector('[data-tt-talk]').setAttribute('data-brand', o.brand);

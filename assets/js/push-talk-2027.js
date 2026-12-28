@@ -6,7 +6,7 @@
    1. One tap opens a small voice sheet and starts a talk. The microphone is asked first (tap-talk-2027.js). Only after
       Allow does the page ask for a call. No mic, no call request, nothing spent.
    2. The sheet is voice only: Chirp, one state word (Connecting, Listening, Thinking, Talking, Ended), a timer, Mute and End,
-      and the line "AI phone agent · Calls are recorded". No box to type in, no form, no transfer button.
+      and the line "AI phone agent · Calls are recorded". The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
    3. Close, End, Escape or leaving the page ends the talk: a waiting request is dropped and every microphone track is stopped.
    4. Mic off, or too many calls right now: one calm card with "Push to call" and a link to Ask AI.
    5. One small Chirp button at the bottom right. It starts as a small circle, then opens to say "Push to talk".
@@ -312,7 +312,7 @@
     if (fab || root.getAttribute('data-pt') === 'off') return;
     fabW = el('span', 'pt-w', null, null, el('span', null, W.go));
     fabC = el('span', 'pt-c', null, { 'aria-hidden': 'true' });
-    fabB = el('button', 'pt-go', null, { type: 'button', 'data-pt-fab': '', 'data-event': 'push_talk_fab', 'aria-label': W.go + '. ' + W.note, tabindex: '-1' }, fabW, fabC);
+    fabB = el('button', 'pt-go', null, { type: 'button', 'data-pt-fab': '', 'data-event': 'push_talk_fab', 'aria-label': W.go, tabindex: '-1' }, fabW, fabC);
     fab = el('div', 'pt-fab is-dot', null, { 'data-brand': brand, 'data-nosnippet': '', 'aria-hidden': 'true' }, fabB);
     d.body.appendChild(fab);
     fabB.addEventListener('click', function () { open({ from: fabB }); });

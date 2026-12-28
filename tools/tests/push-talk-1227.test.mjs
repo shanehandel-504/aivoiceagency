@@ -21,6 +21,16 @@ test('every Chirp here is calm, and nothing in the styles loops, blurs or drops 
   const slots = code.match(/AVAPuff\.slot\([^)]*\)/g); assert.ok(slots.length >= 3); slots.forEach(s => assert.match(s, /calm: true/));
   assert.doesNotMatch(css, /infinite|backdrop-filter|blur\(|box-shadow:(?!none)/); assert.match(css, /prefers-reduced-motion/);
 });
+test('a Push to talk button says Push to talk and nothing else, on every page and in every script that makes one', () => {
+  const old = /Calls are recorded|Hi\. Ask me anything|Push once, then talk\. Uses your mic/;
+  assert.match(code, /'aria-label': W\.go, tabindex/); assert.doesNotMatch(css, /\.pt-door small/);
+  for (const pre of ['', 'ai100x/']) {
+    const hero = read(pre + 'assets/js/ava-awakens-2027.js'); assert.doesNotMatch(hero, /Hi\. Ask me anything|aa-rim-s|aa-rim-g|is-greet/); assert.match(hero, /setAttribute\('aria-label', T\.chat\)/);
+    for (const f of ['assets/js/living-widget-2027.js', 'assets/ask-band/future-console.js', 'assets/js/tap-talk-2027.js']) assert.doesNotMatch(read(pre + f), old, pre + f);
+    for (const m of read(pre + 'sitemap.xml').matchAll(/<loc>\s*https:\/\/[^/<]+(\/[^<\s]*)?/g)) { const p = (m[1] || '/').slice(1), f = (!p || p.endsWith('/') ? [p + 'index.html'] : [p, p + '.html', p + '/index.html']).map(x => pre + x).find(x => fs.existsSync(path.join(ROOT, x)) && fs.statSync(path.join(ROOT, x)).isFile());
+      for (const b of read(f).matchAll(/<(button|a)\b[^>]*data-(?:pt-go|aa-go|tt-talk)[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(b[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), 'Push to talk', f); }
+  }
+});
 test('the button words are Push to talk, and the sheet never says chat', () => {
   assert.match(code, /go: 'Push to talk', note: 'AI phone agent \\u00b7 Calls are recorded'/); assert.doesNotMatch(code.replace(/\.aa-chat/g, ''), /\bchat\b/i);
 });

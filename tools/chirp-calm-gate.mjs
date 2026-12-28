@@ -83,7 +83,7 @@ const LOOK = () => {
   const chirps = Array.from(document.querySelectorAll('.aa, .lw-icon, .lw-me, .pt-fab')).filter(vis).length;
   const notes = Array.from(document.querySelectorAll('.aa-bub, .lw-nudge')).filter(n => !n.hidden && vis(n)).length;
   const tb = document.querySelector('.pt-fab'), tk = tb && tb.querySelector('.pt-go'), on = !!(tb && tb.classList.contains('is-in'));
-  const o = { chirps, notes, tuck: on, y: Math.round(scrollY), over: document.documentElement.scrollWidth - innerWidth, greet: !!document.querySelector('.aa-rimbar.is-greet'),
+  const o = { chirps, notes, tuck: on, y: Math.round(scrollY), over: document.documentElement.scrollWidth - innerWidth,
     frozen: !!document.querySelector('.aa.is-frozen'), mood: (document.querySelector('.aa:not(.is-away) .chirp') || { getAttribute() { return ''; } }).getAttribute('data-mood') || '' };
   const pill = document.querySelector('.aa-rimbar'); if (pill) { const p = pill.getBoundingClientRect(); o.hero = p.bottom > 0 && p.top < innerHeight; }
   if (tk && on) {
@@ -105,7 +105,8 @@ const HERO = () => {
   const R = n => n.getBoundingClientRect(), shown = n => { const r = R(n), c = getComputedStyle(n); return r.width > 2 && r.height > 2 && c.display !== 'none' && c.visibility !== 'hidden' && !n.hidden; };
   const above = dock.previousElementSibling; o.above = above ? above.tagName + (above.className ? '.' + above.className : '') : '';
   o.gap = Math.round((R(pill).top - R(above).bottom) * 10) / 10; o.pillTop = Math.round(R(pill).top); o.pillH = Math.round(R(pill).height);
-  const chat = Array.from(top.querySelectorAll('[data-aa-go]')).filter(shown); o.chat = chat.length; o.chatWords = pill.querySelector('.aa-pill-a').textContent + ' | ' + pill.querySelector('.aa-rim-s').textContent;
+  const chat = Array.from(top.querySelectorAll('[data-aa-go]')).filter(shown); o.chat = chat.length; o.chatWords = pill.textContent.replace(/\s+/g, ' ').trim() + ' | ' + pill.getAttribute('aria-label') + ' | ' + pill.querySelectorAll('small').length;
+  { const g = document.createRange(); g.selectNodeContents(pill.querySelector('.aa-pill-a')); const t = g.getBoundingClientRect(), b = R(pill); o.mid = [Math.abs((t.left + t.right) - (b.left + b.right)) / 2, Math.abs((t.top + t.bottom) - (b.top + b.bottom)) / 2].map(n => Math.round(n * 10) / 10); }
   const call = Array.from(top.querySelectorAll('[data-tt-call], [data-event=dial_card_open]')).filter(shown); o.call = call.length; o.callWords = call[0] ? call[0].textContent.replace(/\s+/g, ' ').trim().replace(/\d/g, '#') : '';
   const book = Array.from(top.querySelectorAll('a[href*="/book"]')).filter(shown); o.book = book.length; o.bookWords = book[0] ? book[0].textContent.trim() : '';
   o.talkBtn = top.querySelectorAll('[data-tt-talk]').length; o.talkWords = /Talk Live/.test(top.textContent);
@@ -115,8 +116,8 @@ const HERO = () => {
   if (row) { const pb = row.querySelector('.lw-tb'), rd = row.querySelector('.lw-tr'), tx = row.querySelector('.lw-tx');
     o.play = pb ? pb.textContent.trim() : ''; o.read = rd ? rd.textContent.trim() : ''; o.readOpen = rd ? rd.getAttribute('aria-expanded') : ''; o.wordsHidden = tx ? tx.hidden : null;
     o.rowH = Math.round(R(row).height); o.rowTop = Math.round(R(row).top); o.rowBottom = Math.round(R(row).bottom); o.oneRow = pb && rd ? Math.abs(R(pb).top - R(rd).top) < 12 : false; o.hookH = Math.round(R(hook).height); }
-  const ch = pill.querySelector('.aa'); if (ch) { const c = R(ch), p = R(pill), a = R(pill.querySelector('.aa-pill-a')), s = R(pill.querySelector('.aa-rim-s'));
-    o.chirp = { w: Math.round(c.width), h: Math.round(c.height), right: Math.round(p.right - c.right), inside: c.left >= p.left && c.right <= p.right + 1 && c.top >= p.top - 1 && c.bottom <= p.bottom + 1, clear: Math.round(c.left - Math.max(a.right, s.right)) }; }
+  const ch = pill.querySelector('.aa'); if (ch) { const c = R(ch), p = R(pill), a = R(pill.querySelector('.aa-pill-a'));
+    o.chirp = { w: Math.round(c.width), h: Math.round(c.height), right: Math.round(p.right - c.right), inside: c.left >= p.left && c.right <= p.right + 1 && c.top >= p.top - 1 && c.bottom <= p.bottom + 1, clear: Math.round(c.left - a.right) }; }
   o.hearTop = Math.round(R(document.getElementById('hear')).top + scrollY); o.video = document.querySelectorAll('video').length; o.cards = document.querySelectorAll('[data-ava-price-card]').length;
   return o;
 };
@@ -147,7 +148,8 @@ for (const site of SITES) {
   check(tag, 'gap above Push to talk is 24px or less', h.gap >= 0 && h.gap <= 24, h.gap + 'px under ' + h.above);
   check(tag, 'nothing moves after the page lands', early.ok && Math.abs(early.hearTop - h.hearTop) <= 1 && early.pillTop === h.pillTop, { early: early.hearTop, late: h.hearTop });
   /* b) the three doors */
-  check(tag, 'one Push to talk door in the hero', h.chat === 1 && /^Push to talk \| AI phone agent \u00b7 Calls are recorded$/.test(h.chatWords), h.chat + ' · ' + h.chatWords);
+  check(tag, 'one Push to talk door in the hero: those three words, no small print', h.chat === 1 && h.chatWords === 'Push to talk | Push to talk | 0', h.chat + ' · ' + h.chatWords);
+  check(tag, 'its words sit in the middle of the button', h.mid && h.mid[0] <= 1.5 && h.mid[1] <= 1.5, h.mid);
   check(tag, 'one Call door in the hero', h.call === 1 && /^Call /.test(h.callWords) && /Answers on the first ring\.$/.test(h.callWords), h.call + ' · ' + h.callWords);
   check(tag, 'one Book door in the hero', h.book === 1 && h.bookWords === 'Book Your Discovery Call', h.book + ' · ' + h.bookWords);
   check(tag, 'no Talk Live button in the hero', h.talkBtn === 0 && !h.talkWords, { buttons: h.talkBtn, words: h.talkWords });
@@ -160,14 +162,13 @@ for (const site of SITES) {
   check(tag, `Chirp is ${want}px on the right rim, clear of the words`, h.chirp && h.chirp.w === want && h.chirp.h === want && h.chirp.inside && h.chirp.right >= 4 && h.chirp.right <= 14 && h.chirp.clear >= 4, h.chirp);
   check(tag, 'one price card, no video', h.cards === 1 && h.video === 0, { cards: h.cards, video: h.video });
   await page.screenshot({ path: path.join(OUT, `${SID}-${site.id}-top.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
-  /* the one hello: after 3.5 still seconds, over the small line, moving nothing; gone at the first scroll */
+  /* the page at rest: the button's words never change, and nothing moves */
   await page.waitForTimeout(2100);
-  const g = await page.evaluate(() => { const b = document.querySelector('.aa-rimbar'), t = b.querySelector('.aa-rim-g'); return { on: b.classList.contains('is-greet'), text: t.textContent, hear: Math.round(document.getElementById('hear').getBoundingClientRect().top + scrollY), pos: getComputedStyle(b.querySelector('.aa-pill')).display }; });
-  check(tag, 'one hello of five words or fewer, moving nothing', g.on && g.text.trim().split(/\s+/).length <= 5 && g.hear === h.hearTop, g);
+  const g = await page.evaluate(() => ({ say: document.querySelector('.aa-rimbar').textContent.replace(/\s+/g, ' ').trim(), hear: Math.round(document.getElementById('hear').getBoundingClientRect().top + scrollY) }));
+  check(tag, 'after four still seconds the button still says Push to talk alone, and nothing moved', g.say === 'Push to talk' && g.hear === h.hearTop, g);
   await page.evaluate(SCROLL, [60, false]); await page.waitForTimeout(120);
-  check(tag, 'the hello goes at the first scroll', !(await page.evaluate(() => document.querySelector('.aa-rimbar').classList.contains('is-greet'))));
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(1100);
-  lap('hero and hello');
+  lap('hero at rest');
   /* d) one moving pass down the page: nothing starts while it scrolls */
   const H = await page.evaluate(() => document.documentElement.scrollHeight), VH = await page.evaluate(() => innerHeight);
   const s0 = await page.evaluate(() => Object.assign({}, window.__aaStat || {}));
@@ -175,7 +176,7 @@ for (const site of SITES) {
   for (let y = 0; y < H - VH; y += 190) { await page.evaluate(SCROLL, [y, true]); await page.waitForTimeout(45); moved++; if (moved % 3 === 0) live.push(await page.evaluate(LOOK)); }
   const s1 = await page.evaluate(() => Object.assign({}, window.__aaStat || {}));
   check(tag, 'while scrolling: at most one Chirp on screen', live.every(x => x.chirps <= 1), live.filter(x => x.chirps > 1).map(x => x.y + ':' + x.chirps));
-  check(tag, 'while scrolling: 0 moves and 0 notes start', s0.moves != null && s1.moves === s0.moves && s1.bubbles === s0.bubbles && s1.greets === s0.greets && live.every(x => x.notes === 0 && !x.greet), { before: s0, after: s1 });
+  check(tag, 'while scrolling: 0 moves and 0 notes start', s0.moves != null && s1.moves === s0.moves && s1.bubbles === s0.bubbles && live.every(x => x.notes === 0), { before: s0, after: s1 });
   check(tag, 'while scrolling: Chirp holds its resting pose', live.every(x => x.frozen && (x.mood === 'idle' || x.mood === '')), live.filter(x => !x.frozen || (x.mood && x.mood !== 'idle')).map(x => x.y + ':' + x.frozen + ':' + x.mood).slice(0, 6));
   check(tag, 'while scrolling: 0 sideways scroll', live.every(x => x.over <= screen.slack), live.filter(x => x.over > screen.slack).map(x => x.y + ':' + x.over).slice(0, 4));
   lap('moving pass');

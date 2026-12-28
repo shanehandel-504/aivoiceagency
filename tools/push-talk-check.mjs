@@ -104,6 +104,11 @@ async function one(addr) {
     await page.waitForFunction(() => !!window.pushTalk && !!window.pushTalk.fab() && !!window.callKit, null, { timeout: 12000 }); await sleep(900);
     const st = await page.evaluate(() => ({ video: document.querySelectorAll('video').length, tags: document.querySelectorAll('script[src*="push-talk-2027.js"]').length, brand: window.pushTalk.brand() }));
     check(tag, '0 videos and one Push to talk script, in the right brand', st.video === 0 && st.tags === 1 && st.brand === { 'aivoiceagency.ai': 'ava', 'ai100x.ai': 'ai100x', 'aichauffeur.ai': 'aic' }[host], st);
+    /* every Push to talk button on the page: those three words and nothing else, on screen and read aloud, with the words in the middle (Shane, Dec 28 2026) */
+    const said = await page.evaluate(() => Array.from(document.querySelectorAll('.pt-fab .pt-go,.pt-door,[data-pt-go],#aa-hero [data-aa-go],[data-tt-talk]')).filter(n => !n.closest('.pt-sheet,.aa-chat')).map(n => {
+      const words = n.textContent.replace(/\s+/g, ' ').trim(), label = n.getAttribute('aria-label'), b = n.getBoundingClientRect(), x = n.querySelector('.aa-pill-a,.pt-door>span:first-child'), o = { words, label, off: 0, small: Array.from(n.querySelectorAll('small')).filter(m => m.getClientRects().length).length };
+      if (b.width && x && !n.closest('.pt-fab')) { const g = document.createRange(); g.selectNodeContents(x); const t = g.getBoundingClientRect(); o.off = Math.round(Math.max(Math.abs(t.left + t.right - b.left - b.right), Math.abs(t.top + t.bottom - b.top - b.bottom)) / 2); } return o; }));
+    check(tag, 'every Push to talk button says Push to talk and nothing else, with its words in the middle', said.length > 0 && said.every(x => x.words === 'Push to talk' && (x.label === null || x.label === 'Push to talk') && x.off <= 1 && x.small === 0), said);
     const forms = await page.evaluate(FORMS); check(tag, '0 lead forms', forms.length === 0, forms);
     const stops = [], H = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), step = Math.round(screen.h / 2);
     const list = []; for (let y = 0; y < H + step; y += step) list.push(Math.min(y, H)); 
