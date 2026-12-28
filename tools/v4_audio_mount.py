@@ -29,9 +29,13 @@ What it stamps, each from the same list entry, so the title, the words, the leng
   5. data-rw on the page guide hook
   6. the silent note and the one question (Dec 27 2026): a sound may carry "note" (one short line that starts with the word
      Example, shown as an example and never as a finished job) and "ask" (one question, shown as "You could ask" when the sound
-     has played to its end; a tap puts it in the Ask AI box as words the visitor can change, and nothing is sent). Both are
+     has played to its end; a tap puts it in the Ask Chirp box as words the visitor can change, and nothing is sent). Both are
      optional and only a bound sound can carry them. They ride on the player (data-note, data-ask), in the chip's data-rec (n, q)
      and in the drawer under the words. The page guide's pair must match the sound list file (master.note, master.ask).
+  7. the short explainers (Dec 28 2026, "explainers" in the list): each approved recording is written into the list inside
+     push-talk-2027.js, between /*xp:start*/ and /*xp:end*/, in all three copies. A page keeps an empty, hidden seat
+     (data-xp="M-S10"); with no approved recording nothing shows. This tool checks that every seat on a page names a slot the
+     list has. After a change here run tools/push_talk_mount.py so visitors get the new file.
 It writes only inside those marks and on those tags. It never invents a place: a missing mark stops the run.
 It also checks that every bound sound is on disk (.m4a and .mp3) and that the page guide in the list is the page guide in
 that site's assets/audio/audio-widget-manifest.json. Original recordings are never moved or deleted.
@@ -174,6 +178,45 @@ def inner(key, root, v, write, errs, drift):
     return len(places), n
 
 
+XP_MARK = re.compile(r'/\*xp:start\*/.*?/\*xp:end\*/', re.S)
+SEAT = re.compile(r'\bdata-xp(?:-more)?="([^"]*)"')
+def explainers(L, roots, write, errs, drift):
+    """The short explainers: the approved ones go into push-talk-2027.js, and every seat on a page must name a slot of the list."""
+    lib = L['explainers']['slots']; on = {}; brands = L['brands']
+    for sid, x in lib.items():
+        if not re.match(r'^M-[A-Z]\d{2}$', sid) or not str(x.get('title') or '').strip(): errs.append('explainers: bad slot %r' % sid)
+        for b, y in x['brands'].items():
+            if b not in brands: errs.append('explainers: %s names a brand the list does not have: %s' % (sid, b)); continue
+            if not y.get('src'): continue
+            if not SRC.match(y['src']) or not float(y.get('len') or 0) > 0 or not str(y.get('words') or '').strip():
+                errs.append('explainers: %s %s needs a sound path, a true length and its exact words together' % (sid, b)); continue
+            for ext in ('.m4a', '.mp3'):
+                if not os.path.isfile(os.path.join(roots[b], y['src'].lstrip('/') + ext)): errs.append('explainers: %s %s sound not on disk: %s%s' % (sid, b, y['src'], ext))
+            on.setdefault(sid, {})[b] = {'t': x['title'], 's': y['src'], 'l': float(y['len'])}
+    body = '/*xp:start*/' + json.dumps(on, ensure_ascii=False, separators=(',', ':'), sort_keys=True).replace('</', '<\\/') + '/*xp:end*/'
+    seats = {}
+    for b, root in roots.items():
+        f = os.path.join(root, 'assets', 'js', 'push-talk-2027.js')
+        try: old = open(f, encoding='utf-8', newline='').read()
+        except OSError: errs.append('explainers: %s has no push-talk-2027.js' % b); continue
+        if len(XP_MARK.findall(old)) != 1: errs.append('explainers: %s push-talk-2027.js has no single xp mark' % b); continue
+        new = XP_MARK.sub(lambda m: body, old)
+        if new != old:
+            drift.append(b + ':assets/js/push-talk-2027.js')
+            if write and not errs: open(f, 'w', encoding='utf-8', newline='').write(new)
+        for d, dirs, files in os.walk(root):
+            dirs[:] = [x for x in dirs if not x.startswith('.') and x not in ('node_modules', 'out', 'reports', 'legacy') and not x.startswith('preview') and not (b == 'ava' and d == root and x == 'ai100x')]
+            for name in files:
+                if not name.endswith('.html'): continue
+                h = open(os.path.join(d, name), encoding='utf-8', errors='replace').read()
+                for ids in SEAT.findall(h):
+                    for sid in ids.split():
+                        if sid not in lib: errs.append('explainers: %s %s has a seat for a slot the list does not have: %s' % (b, os.path.relpath(os.path.join(d, name), root), sid))
+                        elif b not in lib[sid]['brands']: errs.append('explainers: %s %s has a seat for %s, which is not made for this brand' % (b, os.path.relpath(os.path.join(d, name), root), sid))
+                        else: seats[sid] = seats.get(sid, 0) + 1
+    print('explainers: %d of %d slots have an approved recording · seats on pages: %s' % (len(on), len(lib), ', '.join('%s %d' % (k, seats.get(k, 0)) for k in lib)))
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--aic', default=os.path.join(REPO, '..', 'aichauffeur')); ap.add_argument('--write', action='store_true')
     ap.add_argument('--list', default=os.path.join(HERE, 'v4-audio-slots.json'))
@@ -217,6 +260,7 @@ def main():
         n = sounds(b)
         print('%-6s %d sounds bound (%s) · %d of %d hero slots waiting for a master · %d more in the drawer · talk time clip %s' % (key, len(n), ', '.join(x['slot'] for x in n), sum(1 for c in b['chips'] if not bound(c)), len(b['chips']),
               len(b.get('more', [])), 'bound' if bound(b.get('price') or {}) else 'waiting for a master'))
+    if 'explainers' in L: explainers(L, {k: r for k, r in roots.items() if os.path.isdir(r)}, a.write, errs, drift)
     for e in errs: print('STOP ' + e)
     if errs: sys.exit(2)
     if drift and not a.write: print('OUT OF STEP: ' + ', '.join(drift) + ' (run with --write)'); sys.exit(1)

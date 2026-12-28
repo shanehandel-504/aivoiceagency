@@ -41,6 +41,7 @@ const RE_BLOCK = /<!-- ask-band:start -->[\s\S]*?<!-- ask-band:end -->\n?/;
 const SKIP = new Set(['book', 'booked', 'privacy', 'terms', 'sms-policy', 'hq', 'look', 'command-board', 'proposal', 'for',
   'your-call', 'trip', 'your-plan', 'shane', 'cockpit', 'legacy', 'templates', 'site', 'roger', 'tanya', 'staging', 'next',
   'card', 'deck', 'try', 'thanks', 'thank-you', '404', 'offline', 'unsubscribe', 'portal', 'dashboard', 'call', 'go']);
+if (isAic) SKIP.delete('dashboard');   // Dec 28 2026 (Shane): the AI Chauffeur dashboard page has the moving card, and a tap on it fills this box
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.claude', '.vercel', 'reports', 'scripts', 'docs', 'automation', 'infra', 'archive',
   'ops', 'audits', 'bricks', 'api', 'assets', 'audio', 'video', 'img', 'images', 'css', 'js', 'fonts', 'retell-backups',
   'config-snapshots', '.ava_build_tmp', 'AVA_WEBSITE', '.githooks']);

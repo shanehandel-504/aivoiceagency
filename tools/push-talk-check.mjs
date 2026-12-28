@@ -125,7 +125,7 @@ async function one(addr) {
     const at = stops.find(s => s.on) || stops.find(s => s.door); await page.evaluate(v => scrollTo(0, v), at.y); await sleep(1100);
     await page.evaluate(() => { const f = document.querySelector('.pt-fab.is-in .pt-go'), g = Array.from(document.querySelectorAll('[data-pt-go],#aa-hero [data-aa-go]')).find(n => n.getClientRects().length); (f || g).click(); });
     await sleep(700); const a = await page.evaluate(SHEET), before = asks.length;
-    check(tag, 'one tap opens the voice sheet inside the screen: Connecting in the same bold type on every page, 0 boxes, one mic ask, no call request before Allow', a.open && a.type === '700 20px' && a.phase === 'conn' && a.boxes === 0 && a.inside && a.gum === 1 && before === 0 && /AI phone agent · Calls are recorded/.test(a.words), { a, before });
+    check(tag, 'one tap opens the voice sheet inside the screen: Connecting in the same bold type on every page, 0 boxes, one mic ask, no call request before Allow', a.open && a.type === '700 20px' && a.phase === 'conn' && a.boxes === 0 && a.inside && a.gum === 1 && before === 0 && /AI phone agent/.test(a.words) && !/recorded/i.test(a.words), { a, before });
     if (/preview|contact|solar|limo-any/.test(addr)) await page.screenshot({ path: path.join(OUT, `${SID}-${addr.replace(/[^a-z0-9]+/gi, '-')}.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
     await page.evaluate(() => { window.__auto = true; window.__wait.splice(0).forEach(f => f()); });
     await page.waitForFunction(() => window.pushTalk.phase() === 'listen', null, { timeout: 6000 }).catch(() => {}); const b = await page.evaluate(SHEET);

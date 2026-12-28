@@ -82,7 +82,7 @@
   var ks = { D: [120, 20], V: [260, 26], P: [190, 17], Q: [120, 14], S: [300, 17], L: [190, 13], F: [900, 46], H: [190, 15], Y: [420, 34], N: [260, 24], C: [90, 19], O: [600, 44] };
   var FLOOR = -.58, SPAN = 2.6, TUCK = /idle|sad|perk|flip/;
   var mq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var slots = [], star = null, cv = null, g = null, U = {}, dead = false, lost = false, raf = 0, last = 0, T = 0, ql = 1, slow = 0, n = 0, tickN = 0, cssW = 0, shift = 0;
+  var slots = [], star = null, cv = null, g = null, U = {}, dead = false, lost = false, raf = 0, last = 0, T = 0, ql = 1, slow = 0, n = 0, cssW = 0, shift = 0;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function still() { var h = d.documentElement; return mq.matches || h.hasAttribute('data-reduce-motion') || h.classList.contains('lw-still'); }   /* lw-still: the page's Pause motion switch */
 
@@ -116,7 +116,7 @@
       H: u ? [-.2, -.08, .2, -.08] : [-.78, -.26, .78, -.26], Y: [0, 0, 1, 0], N: [0, 0, 0, 1], C: CO[s.c], O: [0, 1, .45] };
   }
   function goal(s, t) {
-    var m = em(s), z = base(s, m), e = t - s.t0, sn = Math.sin, b = s.vl, en = 0, ft = TUCK.test(m) ? .58 : .82, c, f = 0, fs;
+    var m = em(s), z = base(s, m), e = t - (s.over && m === s.over && !s.frz && T < s.overU ? s.o0 : s.t0), sn = Math.sin, b = s.vl, en = 0, ft = TUCK.test(m) ? .58 : .82, c, f = 0, fs;
     /* calm: one slow breath every 4.6 seconds (Dec 26 2026) */
     var bw = s.calm ? 1.3659 : 2.4, hw = s.calm ? 1.3659 : 2.1;
     s.rot = 0; z.S[1] *= 1 + .015 * sn(t * bw); z.S[0] *= 1 - .01 * sn(t * bw);
@@ -200,30 +200,40 @@
       g = x; return true;
     } catch (e) { dead = true; g = null; return false; }
   }
-  function size() {
+  /* wide: the seat's own width when the browser has just told us (ResizeObserver), so nothing is measured twice */
+  function size(wide) {
     if (!star || !cv) return;
-    if (star.fit) star.size = star.el.offsetWidth || star.size;
+    if (star.fit) star.size = (wide > 0 ? Math.round(wide) : star.el.offsetWidth) || star.size;
     var px = Math.round(star.size * SPAN), dp = ql * Math.min(Math.max(w.devicePixelRatio || 1, 1.5), 2);
     cv.style.width = cv.style.height = px + 'px'; cv.width = cv.height = Math.round(px * dp); cssW = px; edge();
   }
   /* the drawing surface is wider than Chirp so the ears and hands have room. Near the right side of the page it slides back
      inside the page, and Chirp is drawn that much to the right, so the page never grows sideways.
-     Dec 27 2026: the page is measured only when something moved (a new size, a turn of the phone, the keyboard, the end of a
-     scroll, a slide of the pill), never on every frame. The answer is kept until the next such move. */
-  var edgeDirty = true, edgeT = 0, moving = 0, moveT = 0, ro = null, roEl = null;
-  function touch() { edgeDirty = true; }
-  function settle() { w.clearTimeout(edgeT); edgeT = w.setTimeout(touch, 140); }
+     Dec 28 2026: the page is never measured inside an animation frame. It is measured once when the size of the seat or the
+     page changes (ResizeObserver), once when a scroll or a turn of the phone has settled, and once when a slide starts and
+     ends. The answer is kept until the next such move. */
+  var edgeT = 0, moveT = 0, ro = null, roEl = null, watchT = 0;
+  function touch() { w.clearTimeout(edgeT); edgeT = w.setTimeout(edge, 0); }
+  function settle() { w.clearTimeout(edgeT); edgeT = w.setTimeout(edge, 140); }
   function moved(e) { return !!(star && e && e.target && e.target.nodeType === 1 && e.target.contains(star.el)); }
-  function moveOn(e) { if (!moved(e)) return; moving++; edgeDirty = true; w.clearTimeout(moveT); moveT = w.setTimeout(function () { moving = 0; edgeDirty = true; }, 700); }
-  function moveOff(e) { if (!moved(e)) return; moving = Math.max(0, moving - 1); edgeDirty = true; }
+  function moveOn(e) { if (!moved(e)) return; touch(); w.clearTimeout(moveT); moveT = w.setTimeout(edge, 700); }
+  function moveOff(e) { if (moved(e)) touch(); }
   function watch() {
     if (!w.ResizeObserver) return;
-    if (!ro) { ro = new ResizeObserver(function (list) { edgeDirty = true; for (var i = 0; i < list.length; i++) if (star && list[i].target === star.el && star.fit) fitDirty = true; }); ro.observe(d.documentElement); }
+    if (!ro) {
+      ro = new ResizeObserver(function (list) {
+        for (var i = 0; i < list.length; i++) if (star && star.fit && list[i].target === star.el) {
+          var b = list[i].borderBoxSize, wide = b && b[0] ? b[0].inlineSize : list[i].contentRect.width;
+          if (wide > 0 && Math.round(wide) !== star.size) { size(wide); draw(); return; }
+        }
+        edge();
+      });
+      ro.observe(d.documentElement);
+    }
     if (roEl !== (star && star.el)) { if (roEl) ro.unobserve(roEl); roEl = star ? star.el : null; if (roEl) ro.observe(roEl); }
   }
-  var fitDirty = false;
   function edge() {
-    if (!cv || !cssW) return;
+    if (!star || !cv || !cssW) return;
     var r = cv.getBoundingClientRect(), vw = d.documentElement.clientWidth, k = r.width / cssW || 1, over = r.right - vw, next = shift;
     if (over > 0) next = shift - over / k - 1; else if (shift < 0) next = Math.min(0, shift - over / k - 1);
     next = Math.max(-cssW, Math.min(0, next));
@@ -245,16 +255,15 @@
   function loop(now) {
     raf = 0; if (!star || d.hidden || lost || still()) return;
     var dt = Math.min(.05, (now - last) / 1000 || .016); last = now; slow = slow * .96 + dt * .04;
-    if (slow > .04 && ql > .5) { ql *= .75; slow = .02; size(); }
+    if (slow > .04 && ql > .5) { ql *= .75; slow = .02; w.setTimeout(function () { size(); draw(); }, 0); }
     for (var i = 0, m = Math.ceil(dt / .008); i < m; i++) { T += dt / m; step(star, T, dt / m); }
-    if (fitDirty) { fitDirty = false; if (star && star.fit) { var fw = star.el.offsetWidth; if (fw && fw !== star.size) size(); } }
-    if (edgeDirty || moving) { edgeDirty = false; edge(); }
     draw();
-    if (++tickN % 40 === 0) { pick(); if (!ro && star && star.fit && star.el.offsetWidth && star.el.offsetWidth !== star.size) size(); }
     if (star && !raf) raf = w.requestAnimationFrame(loop);
   }
-  function halt() { if (raf) { w.cancelAnimationFrame(raf); raf = 0; } }
-  function wake() { if (!raf && star && !d.hidden && !lost && !still() && g) { last = w.performance.now(); raf = w.requestAnimationFrame(loop); } }
+  /* a place can be hidden without any signal: look again now and then, outside the frame, and only while Chirp is moving */
+  function look() { pick(); if (!ro && star && star.fit && star.el.offsetWidth && star.el.offsetWidth !== star.size) { size(); draw(); } }
+  function halt() { if (raf) { w.cancelAnimationFrame(raf); raf = 0; } w.clearInterval(watchT); watchT = 0; }
+  function wake() { if (!raf && star && !d.hidden && !lost && !still() && g) { last = w.performance.now(); raf = w.requestAnimationFrame(loop); if (!watchT) watchT = w.setInterval(look, 900); } }
   function seen(s) { return s.vis && !s.off && s.el.isConnected && s.el.offsetParent !== null; }
   function lum(el) {
     for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
@@ -293,7 +302,7 @@
 
   function slot(el, opt) {
     opt = opt || {};
-    var s = { el: el, fit: !!opt.fit, size: opt.size || 72, rank: opt.rank || 1, touch: 0, vis: !io, off: false, calm: !!opt.calm, frz: false, m: 'idle', over: null, overU: 0, t0: T, c: BR[opt.brand] || 'red', vl: 0, lk: null, pt: null, dir: 1,
+    var s = { el: el, fit: !!opt.fit, size: opt.size || 72, rank: opt.rank || 1, touch: 0, vis: !io, off: false, calm: !!opt.calm, frz: false, m: 'idle', over: null, overU: 0, t0: T, o0: T, c: BR[opt.brand] || 'red', vl: 0, lk: null, pt: null, dir: 1,
       hop: -9, blink: T + 1.5, next: T + 2, act: 0, rot: 0, happyU: 0, rim: 0, st: null, v: {} }, me;
     el.classList.add('chirp'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-chirp', s.c); if (!s.fit) el.style.setProperty('--chirp-size', s.size + 'px');
     el.innerHTML = '<span class="chirp-still">' + svg(s.c) + '</span><span class="chirp-live"></span>';
@@ -302,7 +311,8 @@
     slots.push(s); if (io) io.observe(el);
     me = {
       el: el,
-      mood: function (x, ms) { x = AL[x] || x; if (!CO || !/^(idle|perk|peek|hi|big|run|flip|ear|think|talk|yay|sad)$/.test(x)) x = 'idle'; if (ms) { s.over = x; s.overU = T + ms / 1000; } else { s.over = null; if (s.m !== x) { s.m = x; s.t0 = T; } } el.setAttribute('data-mood', em(s)); s.touch = ++n; return me; },
+      mood: function (x, ms) { x = AL[x] || x; if (!CO || !/^(idle|perk|peek|hi|big|run|flip|ear|think|talk|yay|sad)$/.test(x)) x = 'idle'; if (ms) { s.over = x; s.o0 = T; s.overU = T + ms / 1000; }   /* a short move starts at its own beginning */
+        else { s.over = null; if (s.m !== x) { s.m = x; s.t0 = T; } } el.setAttribute('data-mood', em(s)); s.touch = ++n; return me; },
       now: function () { return em(s); },
       base: function () { return s.m; },
       look: function (x, y) { s.lk = x == null ? null : [clamp(x, -1, 1), clamp(y || 0, -1, 1)]; return me; },

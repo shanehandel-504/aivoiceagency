@@ -12,7 +12,7 @@
         the small bottom-right button (push-talk-2027.js, the same on every page) starts as a 48px circle and opens to say
         "Push to talk"; it sits on no word, link, button or box, and it is away while the hero pill is on screen;
      e) a tap on either one opens the voice sheet: 0 boxes to type in, one mic ask, 0 bursts, 0 rings, 0 scale changes. With the
-        mic off it shows one calm card with Push to call and Ask AI, and no call request goes out;
+        mic off it shows one calm card with Push to call and Ask Chirp, and no call request goes out;
      f) 0 sideways scroll and 0 console errors. The page itself never asks for the mic and never asks for a call.
    Where WebKit is not installed (a cloud runner) the phone screens run in Chromium with phone emulation and every line says
    "chromium-emulated". Run it on the Left PC for the true WebKit pass. Every request to another host is answered here, empty. */
@@ -186,9 +186,9 @@ for (const site of SITES) {
   check(tag, 'at rest: at most one Chirp at every depth', rest.every(x => x.chirps <= 1), rest.filter(x => x.chirps > 1).map(x => x.y + ':' + x.chirps));
   check(tag, 'at rest: the small button sits on no word, link, button, picture or box, at every depth', rest.every(x => !x.sat || !x.sat.length), rest.filter(x => x.sat && x.sat.length).map(x => x.y + ':' + x.sat.join(',')).slice(0, 4));
   check(tag, 'at rest: no small button while the hero pill is on screen', rest.every(x => !(x.tuck && x.hero)), rest.filter(x => x.tuck && x.hero).map(x => x.y));
-  const shown = rest.filter(x => x.tuck), phone = screen.w < 760, edgeR = phone ? 8 : 14, UP = [14, 74, 134, 194];
-  /* it stands 14px from the bottom, or one, two or three steps of 60px higher where the lowest spot has words under it */
-  check(tag, 'the small button is 48px tall, ' + edgeR + 'px from the right, on one of its four spots; the circle is 48px wide', shown.every(x => x.box.h === 48 && Math.abs(x.box.r - edgeR) <= 1 && UP.some(u => Math.abs(x.box.b - u) <= 1) && (x.dot ? x.box.w === 48 : x.box.w >= 120)), shown.map(x => x.box).slice(0, 3));
+  const shown = rest.filter(x => x.tuck), phone = screen.w < 760, edgeR = phone ? 8 : 14, UP = [0, 4, 8, 12, 16].map(u => u + (phone ? 6 : 14));
+  /* it stays inside the bottom strip: 72px on a phone. It may step up 4, 8, 12 or 16px inside that strip, and where no spot is clear it stays away */
+  check(tag, 'the small button is 48px tall, ' + edgeR + 'px from the right, on one of its five spots inside the bottom strip; the circle is 48px wide', shown.every(x => x.box.h === 48 && Math.abs(x.box.r - edgeR) <= 1 && UP.some(u => Math.abs(x.box.b - u) <= 1) && (x.dot ? x.box.w === 48 : x.box.w >= 120)), shown.map(x => x.box).slice(0, 3));
   const free = rest.filter(x => !x.hero);
   check(tag, phone ? 'Chirp shows at the bottom right at one stop or more below the hero (it steps away from words, buttons and pills)' : 'Chirp is at the bottom right at most stops below the hero', phone ? shown.length >= 1 : shown.length * 2 > free.length, shown.length + ' of ' + free.length);
   if (!phone) check(tag, 'the small button opens to say Push to talk at one stop or more', shown.some(x => !x.dot && x.say === 'Push to talk'), shown.map(x => x.y + ':' + (x.dot ? 'circle' : x.say)));
@@ -205,7 +205,7 @@ for (const site of SITES) {
     check(tag, 'the small button opens to say Push to talk only where the whole pill has clear room', grown.tuck && (grown.dot || grown.say === 'Push to talk') && !grown.sat.length, grown);
     let why = ''; if (grown.tuck) { await page.locator('.pt-go').click({ timeout: 6000 }).catch(e => { why = String(e).replace(/\s+/g, ' ').slice(0, 600); }); await page.waitForTimeout(700); }
     const c = await page.evaluate(SHEET);
-    check(tag, 'a tap on the small button opens the voice sheet: 0 boxes to type in, one mic ask, and with the mic off Push to call and Ask AI', grown.tuck && c.open && c.phase === 'fail' && c.boxes === 0 && c.call && c.ask && c.gum === 1 && !c.fab && c.inside, why ? Object.assign(c, { why }) : c);
+    check(tag, 'a tap on the small button opens the voice sheet: 0 boxes to type in, one mic ask, and with the mic off Push to call and Ask Chirp', grown.tuck && c.open && c.phase === 'fail' && c.boxes === 0 && c.call && c.ask && c.gum === 1 && !c.fab && c.inside, why ? Object.assign(c, { why }) : c);
     check(tag, 'no call request without a mic', hits.call === 0, hits.call);
     await page.keyboard.press('Escape'); await page.waitForTimeout(900);
     const back = await page.evaluate(SHEET);
@@ -237,7 +237,7 @@ for (const site of SITES) {
   /* the page's own extras */
   const x = await page.evaluate(() => ({ spots: document.querySelectorAll('#aa-reveal, #aa-price, #aa-footer, #aa-ask, .aa-band').length, ask: !!document.getElementById('ask-band'),
     gap: Array.from(document.querySelectorAll('details.rw[data-rw-box]')).map(d => d.open), old: document.querySelectorAll('section.pa-words, section.gap-audio, .dir-band').length, clips: document.querySelectorAll('.v4-calls .cp[data-call]').length, pause: !!document.querySelector('footer .lw-fsw'), env: document.querySelectorAll('.cf-env').length, envOpen: document.querySelectorAll('.cf-env[open]').length, H: document.documentElement.scrollHeight }));
-  check(tag, 'the extra talk rows are gone and the Ask AI box stays', x.spots === 0 && x.ask, x);
+  check(tag, 'the extra talk rows are gone and the Ask Chirp box stays', x.spots === 0 && x.ask, x);
   check(tag, 'one "Read the words" drawer, closed at the start, and the two stacked word sections are gone', x.gap.length === 1 && !x.gap[0] && x.old === 0 && x.clips >= 3, { gap: x.gap, old: x.old, clips: x.clips });
   check(tag, 'Pause motion is in the footer', x.pause);
   if (site.id === 'ai100x') {

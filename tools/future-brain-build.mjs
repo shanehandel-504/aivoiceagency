@@ -23,11 +23,32 @@ const B = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 
 // ---- what each site's console needs before the answer set loads: words, names, links and the 16 starter questions
 // The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), with his Dec 25 2026 Override 8 line for the sub line.
-// Dec 27 2026 (Shane, 10:07 PM CT): the box is named "Ask AI", it is the one place to type, and it has no 1-2-3 row and no talk
-// sentence: voice is the Chirp "Push to talk" button. The same on all three brands. No price and no shop roleplay in any of them.
-const WORDS = { h: 'Ask AI', sub: 'This box answers questions about our company.',
-  hint: 'Type your question here...', offer: 'Want this box on your website? We build it and teach it your company. Then it answers your customers.',   // Dec 27 2026: on a phone the comma after "it" read as a period
+// Dec 28 2026 (Shane, 1:36 PM CT): the box is named "Have any questions? Ask Chirp." It is the one place to type. It has no 1-2-3 row
+// and no talk sentence: voice is the "Push to talk" button. No price and no shop roleplay in any of it.
+const WORDS = { h: 'Have any questions? Ask Chirp.', sub: 'This box answers questions about our company.',
+  hint: 'Ask Chirp anything about your business...', offer: 'Want this box on your website? We build it and teach it your company. Then it answers your customers.',   // Dec 27 2026: on a phone the comma after "it" read as a period
   btn: 'Book Your Discovery Call' };
+// the "+ Examples" button: five things an owner wants, four short steps each. A tap opens the steps in the box. Nothing is ever sent.
+const EXAMPLES = {
+  ava: [
+    ['Answer my missed calls', 'You forward your calls to AVA with one setting.', 'AVA answers when you can\'t.', 'It gets the name, address and job.', 'Your team gets the details by text.'],
+    ['Call my new leads back', 'A person asks for a call on your form.', 'AVA calls them right back.', 'It asks what they need.', 'It books the visit on your calendar.'],
+    ['Book jobs on my calendar', 'Tell us your hours and your service area.', 'AVA checks your open times on the call.', 'The caller picks a time.', 'The job goes on your calendar.'],
+    ['Get urgent calls to my team', 'You choose what counts as urgent.', 'AVA asks a few quick questions.', 'It tells your team who is calling and why.', 'Then it makes the Live Transfer.'],
+    ['Change my prices any day', 'We build your custom dashboard.', 'You change a price or turn on a special.', 'You mark a day open or sold out.', 'AVA tells callers what you set.']],
+  aic: [
+    ['Book more rides', 'AI Chauffeur answers day and night.', 'It gets the pickup, drop-off, date and time.', 'It quotes from your approved rate sheet.', 'It books the ride. Your team gets the trip sheet.'],
+    ['Offer my packages', 'Tell us your packages and your rates.', 'A caller asks about a wedding or a big game.', 'AI Chauffeur offers the package that fits.', 'It books the trip or makes a Live Transfer.'],
+    ['Catch freight and deliveries', 'Tell us which deliveries you take.', 'AI Chauffeur asks what, where and when.', 'It asks about the size and the stops.', 'Your team gets the details by text.'],
+    ['Cover night dispatch', 'Your office closes. AI Chauffeur answers.', 'It takes reservations and rider questions.', 'A rider needs a person? It makes a Live Transfer.', 'Your team sees every call in the morning.'],
+    ['Change my rates any day', 'We build your custom dashboard.', 'You change a rate or turn on a special.', 'You mark a vehicle open or sold out.', 'AI Chauffeur tells callers what you set.']],
+  ai100x: [
+    ['Answer every location', 'Each location keeps its own phone number.', 'One company brain answers them all.', 'It knows each location\'s hours and prices.', 'Each manager gets the calls for that location.'],
+    ['Call back my ad leads', 'A person asks for a call on your ad.', 'AI100X calls them right back.', 'It asks what they need and where.', 'It books them at the right location.'],
+    ['Share openings between branches', 'One location is full.', 'AI100X checks the next closest one.', 'It offers the caller that open time.', 'The visit goes on that location\'s calendar.'],
+    ['Handle my busy days', 'The phones all ring at once.', 'AI100X answers many calls at the same time.', 'It books visits and takes messages.', 'Urgent calls go to your team by Live Transfer.'],
+    ['Change prices everywhere', 'We build your custom dashboard.', 'You change a price one time.', 'You pick the locations that get it.', 'AI100X tells callers what you set.']]
+};
 const SITE = {
   ava: { name: 'AVA', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book' },
   ai100x: { name: 'AI100X', tel: 'tel:+14142408930', num: '414-240-8930', book: '/book/' },
@@ -47,6 +68,17 @@ for (const [k, v] of Object.entries(WORDS)) for (const t of [].concat(v)) {
   if (NO_PRICE.test(t)) throw new Error('a price sits in the words around the box: ' + k);
   if (ROLEPLAY.test(t)) throw new Error('shop roleplay sits in the words around the box: ' + k);
 }
+for (const [b, list] of Object.entries(EXAMPLES)) {
+  if (list.length !== 5) throw new Error(b + ' needs five examples');
+  for (const x of list) {
+    if (x.length !== 5) throw new Error('four steps for each example: ' + x[0]);
+    for (const t of x) {
+      if (NO_PRICE.test(t) || ROLEPLAY.test(t)) throw new Error('a price or shop roleplay sits in an example: ' + t);
+      if (/\b(notion|google docs?|api|upload|file|crm|desk|alert|traffic|simple|handoff|whisper)\b/i.test(t)) throw new Error('a word that may not sit in an example: ' + t);
+      if (t.split(/[.?!] /).some(z => z.split(/\s+/).length > 10)) throw new Error('too long for an example step: ' + t);
+    }
+  }
+}
 // ---- --data: write future-data.js only (the words, names, links and starter questions), from the answer set the pages load now.
 // It never touches an answer set, so it is safe after tools/living-brain-build.mjs has put the price rule on top.
 if (process.argv.includes('--data')) {
@@ -57,7 +89,7 @@ if (process.argv.includes('--data')) {
     return { id: p.id, q: p.q, tags: p.tags || [] }; }));
   const v = D.hash || crypto.createHash('sha256').update(JSON.stringify([D.pairs, D.intents, D.fallback])).digest('hex').slice(0, 12);
   const js = brands => '/* future-data.js · made by tools/future-brain-build.mjs. Do not edit by hand. */\nwindow.futureData = ' +
-    JSON.stringify(Object.assign({ v }, Object.fromEntries(brands.map(b => [b, Object.assign({}, WORDS, SITE[b], { sets: sets(b) })])))) + ';\n';
+    JSON.stringify(Object.assign({ v }, Object.fromEntries(brands.map(b => [b, Object.assign({}, WORDS, SITE[b], { ex: EXAMPLES[b], sets: sets(b) })])))) + ';\n';
   const out = [[path.join(ROOT, 'assets/ask-band/future-data.js'), js(['ava', 'ai100x'])], [path.join(ROOT, 'ai100x/assets/ask-band/future-data.js'), js(['ava', 'ai100x'])]];
   if (AIC) out.push([path.join(AIC, 'assets/ask-band/future-data.js'), js(['aic'])]);
   for (const [file, next] of out) {

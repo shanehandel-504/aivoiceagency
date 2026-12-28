@@ -34,7 +34,7 @@ const TRADES = ['hvac', 'plumbing', 'electrical', 'dental', 'roofing'];
    Derived from the same two arrays stamp.py loops over, so the two cannot drift. */
 export const PAGES_CITY = CITIES.flatMap((c) => TRADES.map((t) => `/${c}-${t}/index.html`));
 
-/* 22 surfaces — the 88/88 sweep. Landers + hubs + the four named extras.
+/* 24 surfaces — the 96/96 sweep. Landers + hubs + the four named extras.
    /index, /live, /book, /lsa are deliberately NOT here: they are the canonical
    five (20/20) and would double-count. */
 export const PAGES_LANDERS = [
@@ -45,6 +45,7 @@ export const PAGES_LANDERS = [
   // '/chauffeur/index.html' removed: aichauffeur.ai moved to shanehandel-504/aichauffeur on 2026-10-22
   // vertical hubs
   '/home-services/index.html',
+  '/solar/index.html',   // Dec 28 2026: a buyer page like the rest, so it goes through every release gate (Shane)
   '/medical-practices/index.html',
   '/professional-services/index.html',
   '/hospitality/index.html',
@@ -101,7 +102,7 @@ export const SETS = {
   landers: PAGES_LANDERS,
   five: PAGES_FIVE,
   rest: PAGES_REST,
-  /* every stamped page exactly once — 61 pages, 244 checks */
+  /* every stamped page exactly once, plus /solar — 63 pages, 252 checks */
   all: [...PAGES_FIVE.filter((p) => !p.includes('#')), ...PAGES_CITY, ...PAGES_LANDERS, ...PAGES_REST],
 };
 
@@ -114,10 +115,10 @@ export const expectedChecks = (pages) => pages.length * CHECKS_PER_PAGE;
    rather than shipping a gate that quietly measures the wrong thing. */
 const ASSERT = [
   ['PAGES_CITY', PAGES_CITY, 25, 100],
-  ['PAGES_LANDERS', PAGES_LANDERS, 22, 88],
+  ['PAGES_LANDERS', PAGES_LANDERS, 24, 96],
   ['PAGES_FIVE', PAGES_FIVE, 5, 20],
   ['PAGES_REST', PAGES_REST, 10, 40],
-  ['SETS.all', SETS.all, 61, 244],
+  ['SETS.all', SETS.all, 63, 252],
 ];
 for (const [name, list, pages, checks] of ASSERT) {
   if (list.length !== pages) throw new Error(`gate-pages: ${name} has ${list.length} pages, expected ${pages}`);

@@ -7,7 +7,7 @@
       less motion, and when they push Pause motion. Only transform and opacity move.
    2. The 380ms press on the talk button: 65ms down 3px, 115ms of light from the finger, 200ms to settle. A short buzz on Android.
       A soft press sound only when the visitor turned Sound cues on.
-   3. The page guide: one play row beside the hero's Push to talk, and one small pill inside the Ask AI box that plays the
+   3. The page guide: one play row beside the hero's Push to talk, and one small pill inside the Ask Chirp box that plays the
       same recording ("How it works"). Then the explainer slot in the offer band, and the
       recorded call players a studio master can replace. All of them play through the one session owner, so plays are counted
       only when sound is really heard, and nothing plays while a live talk is on.
@@ -186,8 +186,10 @@
   (function tour() {
     /* Dec 26 2026: a page with a hero hook gets one slim row there (the play pill and a closed Read the words toggle).
        Its room is kept by the hook, so nothing moves when the row lands.
-       Dec 27 2026: the Ask AI box holds a second, smaller button for the same recording, so there is one sound and two places to start it. */
-    var hook = d.querySelector('[data-lw-tour]'), ta = d.querySelector('.future-band [data-ask-guide]'); if (!hook && !ta) return;
+       Dec 27 2026: the Ask Chirp box holds a second, smaller button for the same recording, so there is one sound and two places to start it. */
+    var hook = d.querySelector('[data-lw-tour]'), ta = d.querySelector('.future-band [data-ask-guide]');
+    if (ta && ta.hasAttribute('data-xp-on')) ta = null;   /* Dec 28 2026: the box has its own How it works recording there */
+    if (!hook && !ta) return;
     var LBL = hook ? 'Hear how this page works' : 'How it works';
     S.slot(brand, 'tour').then(function (slot) {
       if (!slot) return;
@@ -196,7 +198,7 @@
       var st = el('span', 'lw-ts', '', { role: 'status' }), rp = btn('lw-tb', 'tour_replay', 'Replay'), again = btn('lw-tb is-fill', 'audio_play_retry', 'Try Play again'), read = btn('lw-tb' + (hook ? ' lw-tr' : ''), 'audio_read_transcript', hook ? 'Read the words' : 'Read transcript', hook ? { 'aria-expanded': 'false' } : null);
       var tag = el('p', 'lw-tg', ''), tx = el('p', 'lw-tx', ''), lit = null, on = false;
       /* Dec 27 2026: the guide may carry one silent "Example" note and one question (the sound list: note, ask). The question
-         shows when the guide has played to its end. A tap hands it to the Ask AI box as words the visitor can change. */
+         shows when the guide has played to its end. A tap hands it to the Ask Chirp box as words the visitor can change. */
       var askB = btn('lw-tb lw-ask', 'ask_suggest'); askB.hidden = true;
       askB.addEventListener('click', function () { S.ask(slot.ask, slot.key); });
       rp.hidden = again.hidden = tx.hidden = true; read.hidden = !hook;

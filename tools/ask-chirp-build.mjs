@@ -1,0 +1,122 @@
+// ask-chirp-build.mjs · Dec 28 2026 · the answers behind "Have any questions? Ask Chirp."
+// It adds, for each brand: the answers to four questions Shane named (What is Chirp? Can I put this on my website? Can I change my
+// prices? Can you call back my solar leads?), and one plain answer for every question the moving dashboard card can put in the box.
+// "What does it cost?" keeps its one approved answer; the box shows the price card link and both buttons under it.
+// door:1 on an answer means: end it with Push to talk and our own /book page.
+//
+//   node tools/ask-chirp-build.mjs                               check only
+//   node tools/ask-chirp-build.mjs --write --aic ../aichauffeur  write every copy of the answer set
+// Then: node tools/future-brain-build.mjs --data --write --aic ../aichauffeur   (the words around the box and the question list)
+//
+// Safe to run twice: a card that is already there is replaced by the same card. It sends nothing and calls nothing.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WRITE = process.argv.includes('--write');
+const aicArg = process.argv.indexOf('--aic');
+const AIC = aicArg > -1 ? path.resolve(process.argv[aicArg + 1]) : null;
+const SRC = 'ask-chirp-2026-12-28';
+const need = createRequire(import.meta.url);
+const main = path.join(ROOT, 'assets/ask-band/brain.json');
+const D = JSON.parse(fs.readFileSync(main, 'utf8'));
+const BRANDS = ['ava', 'ai100x', 'aic'], NAME = { ava: 'AVA', ai100x: 'AI100X', aic: 'AI Chauffeur' };
+
+const card = (b, key, q, a, k, door) => Object.assign({ b, q, a, src: SRC, k, id: 'chirp-' + b + '-' + key }, door ? { door: 1 } : {});
+const CARDS = [];
+for (const b of BRANDS) {
+  const who = NAME[b], calls = b === 'aic' ? 'books rides' : 'books visits';
+  CARDS.push(
+    card(b, 'what', 'What is Chirp?',
+      'Chirp is the little helper on this page. Push to talk, and you talk out loud with our AI phone agent right in your browser. You can type here too. The same kind of agent answers your phone, ' + calls + ' and runs a Live Transfer to your team.', 'chirp helper character', 1),
+    card(b, 'website', 'Can I put this on my website?',
+      'Yes. We build it for your website and teach it your company: your services, hours, area and approved prices. Your visitors can type a question or push to talk. It uses the same facts as your AI phone agent. We plan it with you on a 20-minute Discovery Call.', 'website put add box talk button', 1),
+    card(b, 'prices', 'Can I change my prices?',
+      b === 'aic'
+        ? 'Yes. AI Chauffeur quotes only the rates you approve. Want to change them yourself? A custom dashboard can give you the controls. You change a rate, turn on a weekend special or mark a vehicle sold out. Then AI Chauffeur tells callers what you set. We plan it with you on a 20-minute Discovery Call.'
+        : who + ' says only the prices you approve. Want to change them yourself? Yes, a custom dashboard can give you the controls. You change a price, turn on a weekend special or mark a day sold out. Then ' + who + ' tells callers what you set. We plan it with you on a 20-minute Discovery Call.',
+      'change price rate special sold out dashboard control', 1),
+    card(b, 'solar', 'Can you call back my solar leads?',
+      b === 'aic'
+        ? 'Yes, when the person asked for a call. They check the box on your form and leave their number. Then your AI phone agent calls them back and books the next step on your calendar. People who did not ask are not called. This site is for limo and car service fleets, so tell us about your solar business on a 20-minute Discovery Call.'
+        : 'Yes, when the person asked for a call. They check the box on your form and leave their number. Then ' + who + ' calls them back and says it is an automated AI phone agent. It asks about the home, the ZIP code and the best day. Then it books the visit on your calendar. People who did not ask are not called.',
+      'solar lead call back consent', 1));
+}
+const many = who => 'Yes. ' + who + ' answers many calls at the same time. We test it with your call volume before you go live.';
+const PRICEQ = who => 'Yes. You give us the prices you want callers to hear. ' + who + ' says only those. For a job that needs a look first, it books a visit or gets the caller to your team.';
+CARDS.push(
+  card('ava', 'noheat', 'Can you book a no-heat call for me?', 'Yes. AVA asks for the address, what is wrong and who is home. It checks your open times and books the visit. If you call it urgent, AVA runs a Live Transfer to your team.', 'no heat furnace urgent book'),
+  card('ava', 'priceq', 'Can you answer price questions for me?', PRICEQ('AVA'), 'caller price question answer approved'),
+  card('ava', 'many', 'Can you answer many calls at the same time?', many('AVA'), 'many calls same time busy'),
+  card('ava', 'heater', 'Can you book a water heater job for me?', 'Yes. AVA asks for the address, the problem and the best time. It checks that you work in that area. Then it books the job on your calendar and texts your team the details.', 'water heater job book'),
+  card('ava', 'urgent', 'Can you send an urgent call to my team?', 'Yes. You choose what counts as urgent, like a burst pipe. AVA runs a Live Transfer to the person you pick. With a 10-second heads-up, your team hears who is calling and why first.', 'urgent emergency call team live transfer'),
+  card('ava', 'closed', 'Can you answer when my office is closed?', 'Yes. AVA answers nights, weekends and holidays. It books the visit or takes a message, and your team gets the details by text.', 'closed night weekend holiday office answer'),
+  card('ai100x', 'every', 'Can you answer every location at once?', 'Yes. AI100X answers many calls at the same time, for all your locations. It knows each location\'s hours, area and approved prices. Each location can keep its own phone number.', 'every location at once calls'),
+  card('ai100x', 'visits', 'Can you book visits for each location?', 'Yes. AI100X asks where the caller is and checks that location\'s open times. Then it books the visit on that location\'s calendar and texts that team the details.', 'book visit location calendar'),
+  card('ai100x', 'priceq', 'Can you answer price questions for me?', PRICEQ('AI100X'), 'caller price question answer approved'),
+  card('ai100x', 'share', 'Can you share openings between my branches?', 'Yes. We can set it up so AI100X checks the next closest location when one is full. It offers the caller that open time. We connect your calendars and plan the order with you on a 20-minute Discovery Call.', 'share opening branch location full next closest'),
+  card('ai100x', 'adleads', 'Can you call back my ad leads?', 'Yes, when the person asked for a call. They check the box on your ad form and leave their number. Then AI100X calls them back, asks what they need and books them at the right location. People who did not ask are not called.', 'ad lead call back facebook google form'),
+  card('ai100x', 'upset', 'Can you send an upset customer to a manager?', 'Yes. Level 3 · Smart AI Live Transfer is made for that. AI100X tells your manager what happened first. Then it connects the call.', 'upset angry customer manager live transfer'),
+  card('ai100x', 'messages', 'Can you send messages to the right manager?', 'Yes. AI100X takes the message and texts it to the manager for that location. You tell us who gets what.', 'message manager location text'),
+  card('aic', 'many', 'Can you answer many calls at the same time?', many('AI Chauffeur'), 'many calls same time busy'),
+  card('aic', 'airport', 'Can you book an airport ride for me?', 'Yes. AI Chauffeur asks for the airport, date, time, riders and bags. It quotes from your approved rate sheet. Then it books the reservation and texts your team the trip sheet.', 'airport ride book flight'),
+  card('aic', 'freight', 'Can you take freight and delivery calls?', 'Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. Then it sends the details to your team, or runs a Live Transfer. You choose which jobs you take.', 'freight delivery package courier hotshot'),
+  card('aic', 'wedding', 'Can you book a wedding shuttle for me?', 'Yes. AI Chauffeur asks for the date, the stops, the number of guests and the hours. It quotes from your approved rate sheet and books it. For a big event, it can run a Live Transfer to your team.', 'wedding shuttle guests event'),
+  card('aic', 'message', 'Can you take a message from a rider?', 'Yes. AI Chauffeur takes the message, like a bag left in the car. Your team gets it by text with the name and number.', 'message rider left bag lost'),
+  card('aic', 'night', 'Can you cover my night dispatch calls?', 'Yes. AI Chauffeur answers nights and weekends. It takes new reservations and rider questions. When a rider needs a person, it runs a Live Transfer to your night dispatcher.', 'night dispatch overnight cover after hours'));
+
+const to = key => Object.fromEntries(BRANDS.map(b => [b, 'chirp-' + b + '-' + key]));
+const COST = '\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b';
+const INTENTS = [
+  { cat: 'chirp_what', b: BRANDS, to: to('what'), t: SRC, rx: ['\\b(what|who|whats|whos|tell me about|meet|explain)\\b.{0,24}\\bchirp\\b', '^\\W*chirp\\W*$'], not: [COST, '\\b(human|real person|robot|website|web site|price|prices|my)\\b'] },
+  { cat: 'chirp_website', b: BRANDS, to: to('website'), t: SRC, rx: ['\\b(put|add|have|install|use|place|want)\\b.{0,30}\\b(this|it|that|chirp|one|something like this)\\b.{0,16}\\b(on|to|in|for)\\b.{0,6}\\b(my|our)\\b.{0,16}\\b(web ?site|site|web ?page)\\b'], not: [COST, '\\b(price|prices|fee|charge)\\b'] },
+  { cat: 'chirp_prices', b: BRANDS, to: to('prices'), t: SRC, rx: ['\\b(can|could|how (do|can|would)|do|may|let me|able to|want to|need to)\\b.{0,20}\\b(change|update|raise|lower|edit|adjust|control)\\b.{0,16}\\b(my|our|the|own|daily|today\'?s?)\\b.{0,16}\\b(prices?|pricing|rates?|specials?|deals?|discounts?)\\b'], not: ['\\b(sold[- ]out|each location|your (price|pricing|rate)s?|how often|rate sheet)\\b', COST] },
+  { cat: 'chirp_solar', b: BRANDS, to: to('solar'), t: SRC, rx: ['\\b(call|calls|calling|phone)\\b.{0,24}\\b(back)?\\b.{0,24}\\bsolar\\b.{0,16}\\b(leads?|requests?|forms?|homeowners?)\\b', '\\bsolar\\b.{0,24}\\bleads?\\b.{0,30}\\bcall(ed|s|ing)?[- ]?back\\b'], not: ['\\b(batter(y|ies)|power ?wall|storage)\\b', COST] }
+];
+
+// the same stops the other builds use: no price, no shop roleplay, nothing that names how the service is built, none of the words we never say
+const NO_PRICE = /\$\s?\d|\b497\b|custom build|scoped on (your|a)\b/i;
+const NEVER = /\b(receptionist|sounds human|sample|speed[- ]to[- ]lead|simple|standard jobs?|API|unlimited|locked|guarantee[ds]?|whisper|handoff|warm transfer|demo)\b/i;
+const match = need('../assets/ask-band/future-match.js');
+for (const c of CARDS) {
+  if (c.q.length > 64) throw new Error('too long for a question: ' + c.q);
+  if (NO_PRICE.test(c.q + ' ' + c.a)) throw new Error('a price sits in: ' + c.id);
+  if (NEVER.test(c.q + ' ' + c.a)) throw new Error('a word we never say sits in: ' + c.id + ' · ' + NEVER.exec(c.q + ' ' + c.a)[0]);
+  if (c.b === 'aic' && /\b(crm|desk|alert|traffic)\b/i.test(c.q + ' ' + c.a)) throw new Error('a word AI Chauffeur never says sits in: ' + c.id);
+  if (/\b(she|her|hers)\b/i.test(c.a)) throw new Error('our agent is "it": ' + c.id);
+}
+
+const ids = new Set(CARDS.map(c => c.id)), cats = new Set(INTENTS.map(i => i.cat));
+const pairs = D.pairs.filter(p => !ids.has(p.id)).concat(CARDS);
+const rest = D.intents.filter(i => !cats.has(i.cat)), at = rest.findIndex(i => i.cat === 'consent_negation');   // the "no" to calls always comes first
+let last = at; while (rest[last + 1] && rest[last + 1].cat === 'consent_negation') last++;
+const intents = rest.slice(0, last + 1).concat(INTENTS, rest.slice(last + 1));
+const OUT = Object.assign({}, D, { n: pairs.length, intents, pairs });
+OUT.hash = crypto.createHash('sha256').update(JSON.stringify([pairs, intents])).digest('hex').slice(0, 12);
+
+// proof before anything is written: every new question gets its own answer on its own site, and so does every way of asking listed here
+const M = match.build(OUT), say = (q, b) => M.answer(q, b);
+for (const c of CARDS) { const r = say(c.q, c.b); if (r.id !== c.id || r.a !== c.a || !!r.door !== !!c.door) throw new Error('the box does not give ' + c.id + ' its own answer: ' + JSON.stringify(r).slice(0, 200)); }
+const WAYS = { what: ['what is chirp', 'Who is Chirp?', 'whats chirp', 'What does Chirp do?', 'chirp'], website: ['can i add this to my website', 'Can you put Chirp on our site?', 'I want this on my website'],
+  prices: ['can I change our rates', 'How do I update my prices?', 'can i change the prices any day', 'Can I raise my prices on weekends?'], solar: ['can you call my solar leads back', 'Do you call back solar leads?', 'could AVA call my solar leads'] };
+for (const [key, list] of Object.entries(WAYS)) for (const q of list) for (const b of BRANDS) { const r = say(q, b); if (r.id !== 'chirp-' + b + '-' + key) throw new Error('[' + b + '] "' + q + '" went to ' + (r.id || r.kind)); }
+for (const b of BRANDS) for (const q of ['What does it cost?', 'How much is Chirp?', 'how much does it cost to put this on my website']) { const r = say(q, b); if (!r.price && !/box-price|price|offer/.test(r.id || '')) throw new Error('[' + b + '] "' + q + '" is not a price answer: ' + r.id); }
+// every question the moving dashboard card can put in the box has a real answer (the hourly rate one was in the set already)
+const DASH = need('../assets/js/dash-2028.js').DAYS;
+for (const b of BRANDS) for (const e of Object.values(DASH[b]).find(Array.isArray)) { const r = say(e.q, b); if (!/^chirp-|^qa-014$/.test(r.id || '')) throw new Error('[' + b + '] the dashboard question "' + e.q + '" has no answer of its own: ' + (r.id || r.kind)); }
+
+const json = o => JSON.stringify(o, null, 1) + '\n';
+const targets = [[main, OUT], [path.join(ROOT, 'ai100x/assets/ask-band/brain.json'), OUT], [path.join(ROOT, 'api/_ask/brain-band.json'), OUT]];
+if (AIC) {
+  const only = Object.assign({}, OUT, { fallback: { aic: D.fallback.aic }, pairs: pairs.filter(p => p.b === 'aic'), intents: intents.filter(x => x.b.includes('aic')).map(x => Object.assign({}, x, { b: ['aic'], to: { aic: x.to.aic } })) });
+  only.n = only.pairs.length; targets.push([path.join(AIC, 'assets/ask-band/brain.json'), only]);
+}
+for (const [file, o] of targets) {
+  const next = json(o), had = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  console.log((had === next ? 'same     ' : WRITE ? 'written  ' : 'would write ') + path.relative(ROOT, file) + ' · ' + o.pairs.length + ' answers');
+  if (WRITE && had !== next) fs.writeFileSync(file, next);
+}
+console.log('answer set ' + OUT.hash + ' · ' + CARDS.length + ' new answers · ' + INTENTS.length + ' new ways of asking');

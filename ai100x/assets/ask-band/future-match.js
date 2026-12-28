@@ -100,9 +100,9 @@
       if (!p) return { kind: 'fallback', a: fallback(brand) };
       var a = priceGuard(own(p.a, brand), !!p.price) || fallback(brand);
       if (named(a)) return { kind: 'card', a: CARD };
-      return { price: !!p.price, kind: it ? 'intent' : 'brain', cat: it ? it.cat : '', id: p.id || '', q: own(p.q, brand), a: a };
+      return { price: !!p.price, door: !!(p.door || p.price), kind: it ? 'intent' : 'brain', cat: it ? it.cat : '', id: p.id || '', q: own(p.q, brand), a: a };
     }
-    function byIdAnswer(id, brand) { var p = byId[id]; return p ? { kind: 'brain', price: !!p.price, id: id, q: own(p.q, brand), a: priceGuard(own(p.a, brand), !!p.price) || fallback(brand) } : null; }
+    function byIdAnswer(id, brand) { var p = byId[id]; return p ? { kind: 'brain', price: !!p.price, door: !!(p.door || p.price), id: id, q: own(p.q, brand), a: priceGuard(own(p.a, brand), !!p.price) || fallback(brand) } : null; }
     return { answer: answer, byId: byIdAnswer, pairs: pairs, fallback: fallback };
   }
   var api = { build: build, CARD: CARD, MAX: MAX, priceGuard: priceGuard, moneyQ: function (t) { return MONEYQ.test(t); }, hasPrice: function (t) { return OURS.test(t); } };

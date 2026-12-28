@@ -79,7 +79,7 @@ try {
   let { ctx, page, st } = await fresh(); await sleep(1600);
   let v = await snap(page);
   check('cold load: 0 mic asks, 0 call requests, 0 sound engines', v.gum === 0 && apiHits === 0 && v.ac === 0 && v.clients === 0 && v.state === 'idle', JSON.stringify(v));
-  check('the AI and recorded-line words show before any tap', /AI phone agent\. May be recorded\./.test(v.said), v.said);
+  check('the AI words show before any tap, and nothing printed says recorded', /AI phone agent\./.test(v.said) && !/recorded/i.test(v.said), v.said);
 
   /* 2. slow Allow -> cancel -> late Allow */
   await page.evaluate(() => { window.__auto = false; }); apiDelay = 0; apiHits = 0;

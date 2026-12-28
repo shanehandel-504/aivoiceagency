@@ -1,14 +1,18 @@
-/* future-console.js · "Ask AI", the one place to type on the site (clean white box, Dec 27 2026). It builds itself inside
+/* future-console.js · "Have any questions? Ask Chirp.", the one place to type on the site (Dec 28 2026). It builds itself inside
    <section data-future-band>. One file for aivoiceagency.ai, ai100x.ai and aichauffeur.ai (three copies, kept identical).
-   The box: your answers on top, the place to type, then Ask. Under it: four questions at a time (16 a brand) with
-   "Next 4 Questions" and "Pause", and one line that offers the same box.
+   The box: your answers on top, one rounded place to type with "+ Examples", a dictation button and Ask, then Push to talk and
+   How it works. Under that: four questions at a time (16 a brand) with "Next 4 questions" beside them.
+   "+ Examples" opens five things an owner wants. A tap on one opens four short steps in the box. It never sends a question.
+   The dictation button turns spoken words into typed words the visitor can change. It never sends them. It uses the browser's own
+   speech to text. A browser without it shows no button (the phone keyboard has its own mic). It never touches the live talk: it
+   stops when a talk starts, and it does not start while one runs. A band marked data-private has no dictation button.
    Answers: a tapped question and every sure match come from brain.json through future-match.js, in the page, at once.
    A typed question with no sure match, or a typed follow-up in an open chat, goes to /api/ask. No answer there: the page's own line shows.
    A band marked data-private never sends a typed question (pages whose own words say nothing typed leaves the page). It books nothing.
-   Voice is not in this box: an answer that is not sure shows the Chirp "Push to talk" button (push-talk-2027.js), and an answer that
-   names the Discovery Call shows a real button to our own /book page.
-   The questions never turn over under a pointer or while the keyboard is in the box. Nothing takes the cursor on load, so no keyboard
-   opens by itself. A clip's "ask" line (audio-session-2027.js, ava-session:ask) is put in the box for the visitor to send.
+   Voice is the "Push to talk" button (push-talk-2027.js). It sits under the box, and under an answer that is not sure or that is
+   marked with a door. An answer that names the Discovery Call, or has a door, shows a real button to our own /book page.
+   The four questions change only when the visitor asks for it. Nothing takes the cursor on load, so no keyboard opens by itself.
+   A clip's "ask" line and a dashboard event (audio-session-2027.js, ava-session:ask) are put in the box for the visitor to send.
    A question going out and its answer coming back are told to the page (askband:sent, askband:answered). */
 (function () {
   'use strict';
@@ -42,8 +46,25 @@
     return s;
   }
 
+  /* our own "Push to talk" button: the tap is caught by push-talk-2027.js, which also seats its Chirp. A page without that file
+     (or a browser with no microphone) shows the brand's own line instead: Push to call. */
+  function talkButton(ev) {
+    var b = el('button', 'pt-door fc-talk', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': ev });
+    b.appendChild(el('span', '', 'Push to talk')); b.appendChild(el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
+    return b;
+  }
+  function callLink(ev) { return el('a', 'fc-go', 'Push to call', { href: CFG.tel, 'data-event': ev }); }
+  function canTalk() { return !!(window.pushTalk && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function seat(at) {
+    Array.prototype.forEach.call(at.querySelectorAll('[data-pt-go]'), function (b) {
+      if (!canTalk()) { if (d.readyState === 'complete') b.parentNode.replaceChild(callLink('tel_tap_ask_box'), b); return; }
+      if (b.offsetParent !== null) try { window.pushTalk.door(b); } catch (e) {}
+    });
+    if (window.pushTalk && window.pushTalk.seats) window.pushTalk.seats(at);
+  }
+
   /* ---------- build ---------- */
-  band.classList.add('future-band'); band.setAttribute('data-brand', brand); band.setAttribute('data-look', 'ask-ai'); band.setAttribute('aria-labelledby', 'fb-h');
+  band.classList.add('future-band'); band.setAttribute('data-brand', brand); band.setAttribute('data-look', 'ask-chirp'); band.setAttribute('aria-labelledby', 'fb-h');
   var wrap = el('div', 'fb-wrap');
   wrap.appendChild(el('h2', 'fb-h', CFG.h, { id: 'fb-h' }));
   wrap.appendChild(el('p', 'fb-sub', CFG.sub));
@@ -54,19 +75,48 @@
     'aria-label': 'Type your question', placeholder: CFG.hint });
   var tools = el('div', 'fc-row');
   var note = el('p', 'fc-note', '', { role: 'status' });
-  var guide = el('div', 'fc-guide', null, { 'data-ask-guide': '' });   /* a page may seat one small play pill here: how this page works */
+  var plus = el('button', 'fc-plus', null, { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'fc-ex', 'data-event': 'ask_examples_open' });
+  plus.appendChild(icon('i-plus', ['M12 5v14', 'M5 12h14'])); plus.appendChild(el('span', '', 'Examples'));
+  var mic = el('button', 'fc-dict', null, { type: 'button', hidden: '', 'aria-pressed': 'false', 'aria-label': 'Say your question. Your words show up in the box.', 'data-event': 'ask_dictate' });
+  mic.appendChild(icon('i-mic', ['M12 3.5a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0-3-3Z', 'M5.5 11.5a6.5 6.5 0 0 0 13 0', 'M12 18v3']));
   var go = el('button', 'fc-ask', 'Ask', { type: 'submit', 'data-event': 'ask_submit_future' });
   go.appendChild(icon('i-up', ['M12 19V5', 'M5.5 11.5 12 5l6.5 6.5']));
-  tools.appendChild(guide); tools.appendChild(go);
+  tools.appendChild(plus); tools.appendChild(mic); tools.appendChild(go);
   form.appendChild(input); form.appendChild(note); form.appendChild(tools);
+  /* the examples: five closed rows, one open at a time */
+  var exs = el('div', 'fc-ex', null, { id: 'fc-ex', role: 'group', 'aria-label': 'Examples', hidden: '' });
+  (CFG.ex || []).forEach(function (x, i) {
+    var item = el('div', 'fc-xi'), b = el('button', 'fc-xb', null, { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'fc-xs' + i, 'data-event': 'ask_example_' + (i + 1) });
+    b.appendChild(el('span', '', x[0])); b.appendChild(icon('i-down', ['m6 9 6 6 6-6']));
+    var st = el('div', 'fc-xs', null, { id: 'fc-xs' + i, hidden: '' }), ol = el('ol');
+    x.slice(1).forEach(function (t) { ol.appendChild(el('li', '', t)); });
+    st.appendChild(ol); st.appendChild(el('p', '', 'Want this built into your system? Push to talk.'));
+    item.appendChild(b); item.appendChild(st); exs.appendChild(item);
+    b.addEventListener('click', function () {
+      var on = st.hidden;
+      Array.prototype.forEach.call(exs.children, function (n) { n.lastChild.hidden = true; n.firstChild.setAttribute('aria-expanded', 'false'); n.classList.remove('is-on'); });
+      if (!on) return;
+      if (!st.querySelector('.fc-talk,.fc-go')) st.appendChild(talkButton('push_talk_example'));   /* made on the first look, so no hidden Chirp is drawn */
+      st.hidden = false; b.setAttribute('aria-expanded', 'true'); item.classList.add('is-on'); seat(st);
+      var r = b.getBoundingClientRect(); if (r.top < 60) try { item.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } catch (e) {}
+      if (window.pushTalk && window.pushTalk.point) setTimeout(function () { if (!st.hidden) window.pushTalk.point('examples', st); }, 700);
+    });
+  });
+  if (!exs.firstChild) plus.hidden = true;
+  plus.addEventListener('click', function () {
+    var on = exs.hidden; exs.hidden = !on; plus.setAttribute('aria-expanded', on ? 'true' : 'false'); plus.classList.toggle('is-on', on);
+  });
+  /* right under the box: the voice button, and one small play pill that tells how this page works */
+  var doorRow = el('div', 'fc-door'), guide = el('div', 'fc-guide', null, { 'data-ask-guide': '', 'data-xp': 'M-S04' });
+  doorRow.appendChild(talkButton('push_talk_ask_box')); doorRow.appendChild(guide);
   var grid = el('div', 'fc-cards', null, { role: 'group', 'aria-label': 'Questions to pick' });
   var btns = [0, 1, 2, 3].map(function () {
     var b = el('button', 'fc-q', null, { type: 'button', 'data-event': 'ask_card_future' });
     b.appendChild(el('span')); b.appendChild(el('i', '', '\u2192', { 'aria-hidden': 'true' })); grid.appendChild(b); return b;
   });
-  var ctl = el('div', 'fc-ctl'), nextBtn = el('button', 'fc-btn', 'Next 4 Questions', { type: 'button' }), pauseBtn = el('button', 'fc-btn', 'Pause', { type: 'button', hidden: '' });
-  ctl.appendChild(nextBtn); ctl.appendChild(pauseBtn);
-  box.appendChild(live); box.appendChild(form); box.appendChild(el('p', 'fc-or', 'Or pick a question:')); box.appendChild(grid); box.appendChild(ctl);
+  var ctl = el('div', 'fc-ctl'), nextBtn = el('button', 'fc-btn', 'Next 4 questions', { type: 'button', 'data-event': 'ask_next_four' });
+  ctl.appendChild(el('p', 'fc-or', 'Or pick a question:')); ctl.appendChild(nextBtn);
+  box.appendChild(live); box.appendChild(form); box.appendChild(exs); box.appendChild(doorRow); box.appendChild(ctl); box.appendChild(grid);
   wrap.appendChild(box);
 
   var acts = el('div', 'fb-acts'), offer = CFG.offer.split('? ');
@@ -76,7 +126,8 @@
   /* look: brand color by default. White when the section carries data-skin="white", or on a preview page opened with ?skin=white */
   var skinQ = /^\/preview-/.test(location.pathname) && /[?&]skin=(white|brand)(&|$)/.exec(location.search);
   if (skinQ) { if (skinQ[1] === 'white') band.setAttribute('data-skin', 'white'); else band.removeAttribute('data-skin'); }
-  band.textContent = ''; band.appendChild(wrap);
+  band.textContent = ''; band.appendChild(wrap); seat(band);
+  if (d.readyState !== 'complete') window.addEventListener('load', function () { setTimeout(function () { seat(band); }, 0); });
 
   /* ---------- the answer set ---------- */
   var ready = null, M = null;
@@ -168,24 +219,21 @@
     busy = false; sync(); settle(t);
     try { d.dispatchEvent(new CustomEvent('askband:answered', { detail: { n: turns.length, stored: !(j && j.reply), hasVerifiedAnswer: ok === true, hasVerifiedPlan: false, error: failed === true } })); } catch (e) {}
   }
-  /* Under an answer: a real button to our own /book page when the answer names the Discovery Call, and the Chirp "Push to talk"
-     button when the answer is not a sure one. Where the page has no Push to talk, the brand's own line: Push to call. */
-  function talkDoor() {
-    if (window.pushTalk && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      var b = el('button', 'pt-door fc-talk', null, { type: 'button', 'data-pt-go': '', 'data-brand': brand, 'data-event': 'push_talk_ask_answer' });
-      b.appendChild(el('span', '', 'Push to talk')); b.appendChild(el('span', '', null, { 'data-pt-chirp': '', 'aria-hidden': 'true' }));
-      return b;
-    }
-    return el('a', 'fc-go', 'Push to call', { href: CFG.tel, 'data-event': 'tel_tap_ask_answer' });
-  }
-  function doors(t, a, sure) {
-    var row = el('div', 'fc-acts'), talk = sure ? null : talkDoor();
+  /* Under an answer: the Chirp "Push to talk" button when the answer is not a sure one or is marked with a door, and a real button to
+     our own /book page when the answer names the Discovery Call or has a door. */
+  function doors(t, a, sure, door) {
+    var row = el('div', 'fc-acts'), talk = sure && !door ? null : canTalk() ? talkButton('push_talk_ask_answer') : callLink('tel_tap_ask_answer');
     if (talk) row.appendChild(talk);
-    if (/discovery call/i.test(a)) row.appendChild(el('a', 'fc-go', CFG.btn, { href: CFG.book, 'data-event': 'book_click_ask_answer' }));
+    if (door || /discovery call/i.test(a)) row.appendChild(el('a', 'fc-go', CFG.btn, { href: CFG.book, 'data-event': 'book_click_ask_answer' }));
     if (!row.firstChild) return;
     t.appendChild(row);
     if (talk && talk.hasAttribute('data-pt-go')) try { window.pushTalk.door(talk); } catch (e) {}
     live.scrollTop = Math.max(0, t.offsetTop - 2);                  /* the buttons came after the words: keep both in view */
+  }
+  /* the one price card: on this page when it has one, on our homepage when it does not */
+  function priceLink() {
+    var c = d.querySelector('#start[data-ava-price-card],[data-ava-price-card][id],#start,[data-price-card][id],#start-price,#price,#pricing');
+    return el('a', 'fc-price', 'See the price card', { href: c ? '#' + c.id : '/#start', 'data-event': 'price_card_link' });
   }
   function ask(text, id) {
     var q = String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAXQ);
@@ -202,9 +250,8 @@
         if (!reply && r.id) { asked[r.id] = 1; last = r.id; }
         var said = reply || r.a || m.fallback(brand), sure = !!reply || (!!r.a && r.kind !== 'fallback');
         close(t, q, said, reply ? '' : r.id, j, sure);
-        doors(t, said, sure && (!!reply || r.kind !== 'card'));
-        var card = !reply && r.price && d.querySelector('[data-price-card],#start-price,#price,#pricing');   /* point at the one price card, only on a page that has it */
-        if (card && card.id) t.appendChild(el('a', 'fc-price', 'See the price card', { href: '#' + card.id, 'data-event': 'price_card_link' }));
+        if (!reply && r.price) t.appendChild(priceLink());
+        doors(t, said, sure && (!!reply || r.kind !== 'card'), !reply && r.door);
         paint(deal());
       });
     }).catch(function () {
@@ -230,41 +277,64 @@
   }
   paint(START); sync();
 
-  /* ---------- the four questions turn over: a light on one every 2.5 s, a new four every 6.5 s. Pause holds them. ----------
-     Only while the row is on screen and nobody has asked, typed or touched the box. They never change under a pointer that rests
-     on the box, or while the keyboard is in it. "Reduce motion" keeps them still. */
-  var setNo = 0, hold = calm, spot = 0, ticks = 0, inView = false, turnT = 0, over = false;
-  function inBox() { var f = d.activeElement; return over || !!(f && f !== d.body && box.contains(f) && f !== pauseBtn); }
-  function rest() { if (turnT) { clearTimeout(turnT); turnT = 0; grid.classList.remove('is-turn'); } ticks = 0; }
-  box.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { over = true; rest(); } });
-  box.addEventListener('pointerleave', function () { over = false; ticks = 0; });
-  function light(i) { spot = i; btns.forEach(function (b, k) { b.classList.toggle('is-spot', k === i); }); }
+  /* ---------- "Next 4 questions": the visitor asks, four new ones come. They never change by themselves. ---------- */
+  var setNo = 0, turnT = 0;
   function turn4() {
     var list = turns.length ? deal() : CFG.sets[setNo = (setNo + 1) % CFG.sets.length];
     grid.classList.add('is-turn');
-    clearTimeout(turnT); turnT = setTimeout(function () { turnT = 0; paint(list); light(hold ? -1 : 0); grid.classList.remove('is-turn'); }, calm ? 0 : 200);   /* a tap on Next: the visitor asked for it */
+    clearTimeout(turnT); turnT = setTimeout(function () { turnT = 0; paint(list); grid.classList.remove('is-turn'); }, calm ? 0 : 200);
   }
-  /* a press stops the turn that is already on its way too, so a question never changes under a finger */
-  function stopTurning() { if (turnT) { clearTimeout(turnT); turnT = 0; grid.classList.remove('is-turn'); } if (hold) return; hold = true; light(-1); pauseBtn.textContent = 'Play'; }
-  nextBtn.addEventListener('click', function () { ticks = 0; if (!busy) (M ? Promise.resolve() : load()).then(turn4, turn4); });
-  pauseBtn.addEventListener('click', function () { if (hold) { hold = false; ticks = 0; light(0); pauseBtn.textContent = 'Pause'; } else stopTurning(); });
-  if (!calm && 'IntersectionObserver' in window) {
-    pauseBtn.hidden = false; light(0);
-    new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; }, { threshold: 0.25 }).observe(box);
-    setInterval(function () {
-      if (hold || !inView || d.hidden || busy || turns.length) return;
-      if (inBox()) { ticks = 0; return; }
-      ticks++;
-      if (ticks >= 26) { ticks = 0; turn4(); } else if (ticks % 10 === 0) light((spot + 1) % 4);
-    }, 250);
-  }
-  ['pointerdown', 'focusin'].forEach(function (n) { grid.addEventListener(n, stopTurning); form.addEventListener(n, stopTurning); });
+  // a finger that lands on a card while the four are changing keeps the question it landed on
+  grid.addEventListener('pointerdown', function () { if (turnT) { clearTimeout(turnT); turnT = 0; grid.classList.remove('is-turn'); } }, true);
+  nextBtn.addEventListener('click', function () { if (!busy) (M ? Promise.resolve() : load()).then(turn4, turn4); });
+
+  /* ---------- dictation: spoken words become typed words. Nothing is sent, and the live talk is never touched. ---------- */
+  (function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || PRIVATE || !window.isSecureContext) return;
+    var rec = null, had = '';
+    function talking() { var S = window.avaSession; return !!(S && S.busy && S.busy()) || !!(window.__pwc && window.__pwc.state !== 'idle') || !!(window.pushTalk && window.pushTalk.isOpen()); }
+    function off(line) {
+      var r = rec; rec = null; mic.setAttribute('aria-pressed', 'false'); form.classList.remove('is-hearing');
+      if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+      if (line != null) note.textContent = line;
+    }
+    function on() {
+      if (busy || talking()) { note.textContent = 'You are on a talk now. End it first.'; return; }
+      if (window.avaSession && window.avaSession.pauseClips) window.avaSession.pauseClips();
+      var r; try { r = new SR(); } catch (e) { mic.hidden = true; return; }
+      had = input.value.replace(/\s+$/, ''); if (had) had += ' ';
+      r.lang = d.documentElement.lang || 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      r.onresult = function (e) {
+        var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        input.value = (had + t.replace(/\s+/g, ' ').replace(/^ /, '')).slice(0, MAXQ); grow(); sync();
+      };
+      r.onerror = function (e) {
+        var why = e && e.error;
+        if (why === 'aborted') { off(''); return; }
+        off(why === 'no-speech' ? 'We heard no words. Tap the mic and try again.' : touch ? 'Tap the box and use the mic on your keyboard.' : 'The mic did not start. Please type your question.');
+        if (why === 'service-not-allowed' || why === 'language-not-supported') mic.hidden = true;
+      };
+      r.onend = function () { if (rec === r) off(input.value.trim() ? 'Check your words. Then push Ask.' : 'We heard no words. Tap the mic and try again.'); };
+      rec = r;
+      try { r.start(); } catch (e) { off('The mic did not start. Please type your question.'); return; }
+      mic.setAttribute('aria-pressed', 'true'); form.classList.add('is-hearing'); note.textContent = 'Listening. Say your question.';
+    }
+    mic.hidden = false;
+    mic.addEventListener('click', function () { if (rec) { try { rec.stop(); } catch (e) { off(''); } } else on(); });
+    /* the talk button always wins: dictation lets go of the microphone first */
+    d.addEventListener('click', function (e) { if (rec && e.target && e.target.closest && e.target.closest('[data-pt-go],[data-aa-go],[data-tt-talk]')) off(''); }, true);
+    window.addEventListener('ava-session:mode', function (e) { if (rec && e.detail && e.detail.mode !== 'idle') off(''); });
+    window.addEventListener('pagehide', function () { if (rec) off(''); });
+    form.addEventListener('submit', function () { if (rec) off(null); }, true);
+    d.addEventListener('visibilitychange', function () { if (d.hidden && rec) off(''); });
+  })();
 
   /* ---------- a clip's question: it is put in the box for the visitor to send. Nothing is sent and no keyboard opens. ---------- */
   window.addEventListener('ava-session:ask', function (e) {
     var det = e && e.detail, q = det && String(det.q || '').replace(/\s+/g, ' ').trim().slice(0, MAXQ);
     if (!q || busy) return;
-    det.taken = true; stopTurning();
+    det.taken = true;
     if (!input.value.trim()) { input.value = q; grow(); sync(); }   /* words already typed are kept */
     note.textContent = 'Push Ask to send it.';
     try { box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } catch (x) {}
@@ -272,7 +342,7 @@
 
   /* ---------- the slim Ask bar: the three homepages only ---------- */
   if (/^\/(index\.html|preview-clean\/(index\.html)?)?$/.test(location.pathname)) (function () {
-    var bar = el('div', 'fbar', null, { 'data-brand': brand }), b = el('button', 'fbar-b', null, { type: 'button', 'data-event': 'ask_bar_open', 'aria-label': 'Ask AI. Opens the Ask AI box.' });
+    var bar = el('div', 'fbar', null, { 'data-brand': brand }), b = el('button', 'fbar-b', null, { type: 'button', 'data-event': 'ask_bar_open', 'aria-label': 'Ask Chirp. Opens the box where you type a question.' });
     var q = el('span', 'fbar-q'), a = el('span', 'fbar-a', 'Ask'); a.appendChild(icon('i-up', ['M12 19V5', 'M5.5 11.5 12 5l6.5 6.5']));
     b.appendChild(q); b.appendChild(a); bar.appendChild(b); d.body.appendChild(bar);
     var all = CFG.sets[1].concat(CFG.sets[0], CFG.sets[2], CFG.sets[3] || []).filter(function (c) { return !/box/.test(c.id) && c.q.length <= 44; }), at = 0, top = d.querySelector('[data-tt]');

@@ -10,7 +10,7 @@
 //   5. Mute and unmute while live: the call stays one call, the switch follows
 //   6. a double tap is one press: 1 call request, 1 call
 //   7. leaving the page (back) while live: the call is stopped and 0 mic tracks stay open
-//   8. mic said no: one calm card with Push to call and Ask AI, 0 call requests
+//   8. mic said no: one calm card with Push to call and Ask Chirp, 0 call requests
 //   9. too many calls right now (429): the same card, the mic is stopped, 0 calls
 // The microphone here is a stand-in, so this proves the page's own logic in the chosen engine. It does not prove a real
 // microphone or a real call on a phone.
@@ -92,7 +92,7 @@ const door = page => page.evaluate(() => document.querySelector('#aa-hero [data-
 const press = (page, sel) => page.evaluate(s => { const b = document.querySelector('.pt-sheet ' + s); if (!b || !b.getClientRects().length) throw new Error('not on screen: ' + s); b.click(); }, sel);
 const sheet = page => page.evaluate(() => { const s = document.querySelector('.pt-sheet'), v = n => !!n && n.getClientRects().length > 0;
   return { open: window.pushTalk.isOpen(), phase: window.pushTalk.phase(), word: (s.querySelector('.pt-state') || {}).textContent || '', boxes: s.querySelectorAll('input:not([type=checkbox]),textarea,select,form').length, mute: v(s.querySelector('.pt-mute')), end: v(s.querySelector('.pt-end')),
-    call: v(s.querySelector('.pt-call')) ? s.querySelector('.pt-call').textContent.replace(/\d/g, '#') : '', ask: v(s.querySelector('.pt-ask')) ? s.querySelector('.pt-ask').getAttribute('href') : '', again: v(s.querySelector('.pt-again')), note: /AI phone agent \u00b7 Calls are recorded/.test(s.textContent), say: v(s.querySelector('.pt-why')) ? s.querySelector('.pt-why').textContent : '' }; });
+    call: v(s.querySelector('.pt-call')) ? s.querySelector('.pt-call').textContent.replace(/\d/g, '#') : '', ask: v(s.querySelector('.pt-ask')) ? s.querySelector('.pt-ask').getAttribute('href') : '', again: v(s.querySelector('.pt-again')), note: /AI phone agent/.test(s.textContent) && !/recorded/i.test(s.textContent), say: v(s.querySelector('.pt-why')) ? s.querySelector('.pt-why').textContent : '' }; });
 const isLive = page => page.waitForFunction(() => window.__pwc.state === 'live', null, { timeout: 6000 }).catch(() => {});
 
 try {
@@ -150,7 +150,7 @@ try {
   /* 8. mic said no */
   ({ ctx, page, st } = await fresh()); apiDelay = 0; apiHits = 0;
   await page.evaluate(() => { window.__deny = true; }); await door(page); await sleep(900); v = await snap(page); sh = await sheet(page);
-  check('mic said no: one calm card with Push to call and Ask AI, 0 call requests, 0 open mic', sh.phase === 'fail' && /^Push to call\(###\) ###-####$/.test(sh.call) && /#ask-band$/.test(sh.ask) && /^Your mic is off/.test(sh.say) && apiHits === 0 && v.open === 0 && v.clients === 0, JSON.stringify({ sh, v, apiHits }));
+  check('mic said no: one calm card with Push to call and Ask Chirp, 0 call requests, 0 open mic', sh.phase === 'fail' && /^Push to call\(###\) ###-####$/.test(sh.call) && /#ask-band$/.test(sh.ask) && /^Your mic is off/.test(sh.say) && apiHits === 0 && v.open === 0 && v.clients === 0, JSON.stringify({ sh, v, apiHits }));
   await press(page, '.pt-x'); await page.evaluate(() => { window.__deny = false; });
 
   /* 9. too many calls right now */

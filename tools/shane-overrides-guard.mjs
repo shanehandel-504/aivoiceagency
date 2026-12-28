@@ -13,7 +13,7 @@
 // (g) HOMEPAGE DOORS (Shane, Dec 26 2026, Wave 1): each homepage carries a 1-tap Call link, a link to our own /book page and one
 //     1-tap browser talk door. The door is the Chirp "Push to talk" button or the Talk Live button. Either passes.
 // (h) TALK WORDS (Shane, Dec 27 2026): the browser voice door is named "Push to talk" on every page. "Let's Chat", "Push to Chat" and
-//     "Talk or type" are retired, and the word "chat" belongs to the Ask AI box alone. The words of a recording are left as recorded: a
+//     "Talk or type" are retired, and the word "chat" belongs to the Ask Chirp box alone. The words of a recording are left as recorded: a
 //     "Read the words" drawer (data-rw-box) and a transcript in the search data quote the audio word for word. Pages marked noindex keep
 //     their own words, apart from the homepage copies listed in PRICE_MIRRORS.
 // (f) ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1): a page that shows $497 carries exactly one element marked
@@ -38,7 +38,7 @@ export const RULES = {
   'made-with-ai': 'A written "Made with AI" label is visible.',
   'home-doors': 'A homepage must carry a 1-tap Call link, a link to our own /book page and one browser talk door ("Push to talk" or Talk Live).',
   'talk-words': 'The browser voice door is named "Push to talk". Take out "Let\'s Chat", "Push to Chat" and "Talk or type".',
-  'chat-word': 'The word "chat" belongs to the Ask AI box alone. Say "Push to talk" for voice, or move the words into the Ask AI box.',
+  'chat-word': 'The word "chat" belongs to the Ask Chirp box alone. Say "Push to talk" for voice, or move the words into the Ask Chirp box.',
   'price-card-count': 'A page that shows $497 carries exactly one price card: one element marked data-ava-price-card="1".',
   'price-card-words': 'The one price card must show "$497/month + talk time".',
   'price-outside-card': '"$497", "Custom build" or "scoped on your call" is visible outside the one price card. Move it into the card or take it out.',
@@ -106,10 +106,10 @@ function elementSpans(html, openRx) {
 }
 const marked = (attr) => new RegExp('<([a-z][\\w-]*)\\b(?:"[^"]*"|\'[^\']*\'|[^\'">])*?\\s(?:' + attr + ')(?=[\\s=>\\/])(?:"[^"]*"|\'[^\']*\'|[^\'">])*>', 'gi');
 
-// ---- TALK WORDS (Shane, Dec 27 2026): the voice door is "Push to talk"; "chat" belongs to the Ask AI box alone ----
+// ---- TALK WORDS (Shane, Dec 27 2026): the voice door is "Push to talk"; "chat" belongs to the Ask Chirp box alone ----
 export const OLD_TALK = /\blet['\u2019]s\s+chat\b|\bpush\s+to\s+chat\b|\btalk\s+or\s+type\b/gi;
 export const CHAT_WORD = /\bchat(?:s|ting|ted)?\b(?![\s-]*bots?\b)/gi;   // "chatbot" and "chat bot" name other people's products, not a door of ours
-// What a visitor or a search engine reads, without the words of a recording. With { ask: true } the Ask AI box is left out too.
+// What a visitor or a search engine reads, without the words of a recording. With { ask: true } the Ask Chirp box is left out too.
 export function talkWords(html, { ask = false } = {}) {
   let h = html.replace(/<!--[\s\S]*?-->/g, ' ');
   const out = [], cut = (attr) => { for (const [a, b] of elementSpans(h, marked(attr)).sort((x, y) => y[0] - x[0])) h = h.slice(0, a) + ' \u0001 ' + h.slice(Math.max(a, b)); };
@@ -143,7 +143,7 @@ export function talkFindings(page, html) {
 // ---- ONE PRICE CARD PER PRICED PAGE (Shane, Dec 25 2026, v11.1) ----
 export const PRICE_WORDS = /\$\s?497|custom\s+build|scoped\s+on\s+your\s+call/gi;
 const site = (page) => page.replace(/^ai100x\//, '');
-export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html', 'preview-round2/index.html']);   // noindex copies of a homepage, held to the homepage rule
+export const PRICE_MIRRORS = new Set(['preview-clean/index.html', 'preview-living-box/index.html', 'preview-round2/index.html', 'preview-master-2028/index.html']);   // noindex copies of a homepage, held to the homepage rule
 export const priceZero = (page) => /^(?:book|future-of-ai|voice-live)(?:\/|\.html$)/.test(site(page));
 export function priceExempt(page, html) {
   const p = site(page);

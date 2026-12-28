@@ -6,29 +6,33 @@
    1. One tap opens a small voice sheet and starts a talk. The microphone is asked first (tap-talk-2027.js). Only after
       Allow does the page ask for a call. No mic, no call request, nothing spent.
    2. The sheet is voice only: Chirp, one state word (Connecting, Listening, Thinking, Talking, Ended), a timer, Mute and End,
-      and the line "AI phone agent · Calls are recorded". The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
+      and the line "AI phone agent". Only the live voice says that calls are recorded (Shane, Dec 28 2026). The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
    3. Close, End, Escape or leaving the page ends the talk: a waiting request is dropped and every microphone track is stopped.
-   4. Mic off, or too many calls right now: one calm card with "Push to call" and a link to Ask AI.
-   5. One small Chirp button at the bottom right. It starts as a small circle, then opens to say "Push to talk".
+   4. Mic off, or too many calls right now: one calm card with "Push to call" and a link to Ask Chirp.
+   5. One small Chirp button at the bottom right, inside the strip at the bottom of the screen (72px plus the safe area).
+      Chirp peeks once, opens into "Push to talk" for four seconds in each new part of the page, then is a small circle again.
       It reads the page only after the page has stopped moving, never on every frame. It sits on no word, link, button,
-      picture or box (it tries three higher spots, then stays away), and it steps away while the page moves, for the
-      keyboard, and while another talk button is on screen. Chirp is calm here: no hop, no burst, no ring.
+      picture or box (no clear spot in the strip: it stays away), and it steps away while the page moves, for the
+      keyboard, when a drawer opens, and while another talk button is on screen. Chirp is calm here: no hop, no burst, no ring.
       "Reduce motion" and the footer's Pause motion hold it still.
-   window.pushTalk = { open(opt), close(), isOpen(), phase(), brand(), door(el), fab(), settle(), spot() }
-   This file makes no sound, opens no microphone and asks for no call by itself. tap-talk-2027.js owns all three. */
+   6. In the sheet Chirp listens with the visitor's own mic level, thinks in the wait, and talks with the agent's voice level.
+      One 1.5 second flip for a real booking only: see cheer().
+   7. Short explainers: an empty seat [data-xp] opens a play button only when an approved recording is on the list.
+   window.pushTalk = { open(opt), close(), isOpen(), phase(), brand(), door(el), point(why, near), seats(el), cheer(x), fab(), settle(), spot() }
+   This file opens no microphone and asks for no call by itself. tap-talk-2027.js owns both. A recording plays only on a tap. */
 (function (w, d) {
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt3', talk: 'tt10', chirp: 'aa9' };   /* cache tokens of the three files this one loads */
+  var V = { css: 'pt4', talk: 'tt10', chirp: 'aa10' };   /* cache tokens of the three files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
   var W = {
-    go: 'Push to talk', note: 'AI phone agent \u00b7 Calls are recorded', conn: 'Connecting', allow: 'Tap Allow to use your mic.',
+    go: 'Push to talk', note: 'AI phone agent', conn: 'Connecting', allow: 'Tap Allow to use your mic.',
     listen: 'Listening', think: 'Thinking', talk: 'Talking', muted: 'Mic muted', ended: 'Ended',
-    mute: 'Mute', unmute: 'Unmute', end: 'End', close: 'Close', call: 'Push to call', ask: 'Ask AI', again: 'Talk again',
-    mic: 'Your mic is off in this browser.', limit: 'Lots of calls right now.', line: 'That did not connect.', way: 'Push to call, or type in Ask AI.'
+    mute: 'Mute', unmute: 'Unmute', end: 'End', close: 'Close', call: 'Push to call', ask: 'Ask Chirp', again: 'Talk again',
+    mic: 'Your mic is off in this browser.', limit: 'Lots of calls right now.', line: 'That did not connect.', way: 'Push to call, or type in Ask Chirp.'
   };
   function pickBrand() {
     var b = (me && me.getAttribute('data-brand')) || '';
@@ -69,7 +73,7 @@
 
   /* ================= the voice sheet ================= */
   var sheet = null, seat, stW, hint, time, muteB, endB, xB, live, acts, sndB, snd, res, why, callA, askA, againB, doneB, kitBox, talkB = null;
-  var puff = null, isOpen = false, ph = 'idle', tick = 0, t0 = 0, seen = false, idleN = 0, heard = 0, quietAt = 0, from = null, closeT = 0, want = false;
+  var puff = null, isOpen = false, ph = 'idle', tick = 0, t0 = 0, cheerU = 0, cheered = {}, seen = false, idleN = 0, heard = 0, quietAt = 0, from = null, closeT = 0, want = false;
   function askHref() { return d.querySelector('#ask-band,[data-future-band]') ? '#ask-band' : '/#ask-band'; }
   function build() {
     if (sheet) return;
@@ -134,7 +138,7 @@
     if (!onCall || p === 'conn') snd.hidden = true;
     live.hidden = p === 'fail'; acts.hidden = !onCall; muteB.hidden = p === 'conn';
     res.hidden = p !== 'fail'; againB.hidden = !(p === 'ended' || p === 'fail'); doneB.hidden = p !== 'ended';
-    if (puff && was !== p) { puff.voice(0); if (calmPage()) puff.mood('idle'); else puff.mood(MOOD[p] || 'idle'); }
+    if (puff && was !== p) { puff.voice(0); if (calmPage()) puff.mood('idle'); else if (Date.now() >= cheerU || !onCall) puff.mood(MOOD[p] || 'idle'); }
     if (was !== p) fit();
   }
   /* the phone held the sound back: the talk code makes its No sound button in the hidden kit, so the sheet shows one that presses it */
@@ -178,10 +182,25 @@
     if (P.talking) { heard = 0; if (ph !== 'talk') phase('talk'); if (puff && !calmPage()) puff.voice(P.lv ? P.lv.out : 0); return; }
     if (P.muted) { heard = 0; if (ph !== 'muted') { phase('muted'); paintMute(true); } return; }
     if (muteB.getAttribute('aria-pressed') === 'true') paintMute(false);
-    if ((P.lv && P.lv.now != null ? P.lv.now : 0) > .06) { heard = 1; quietAt = now; if (ph !== 'listen') phase('listen'); }
+    var mic = P.lv && P.lv.now != null ? P.lv.now : 0;   /* how loud the visitor is right now: Chirp's ears and hands follow it */
+    if (puff && !calmPage()) puff.voice(Math.min(1, mic * 1.8));
+    if (mic > .06) { heard = 1; quietAt = now; if (ph !== 'listen') phase('listen'); }
     else if (heard && now - quietAt > 650) { if (ph !== 'think') phase('think'); }
     else if (ph !== 'listen') phase('listen');
   }
+  /* The cheer. One flip, 1.5 seconds, and only for a real booking in this very talk: the message must carry the calendar's own
+     event id and the id of the talk that is live now, and each event id counts once. Spoken words never set it off. */
+  function cheer(x) {
+    var P = w.__pwc, S = w.avaSession, id = String((x && x.event_id) || ''), call = String((x && x.call_id) || '');
+    if (!isOpen || !t0 || !P || P.state !== 'live' || !S || !S.callId || call !== S.callId || !/^[A-Za-z0-9_-]{10,200}$/.test(id) || cheered[id]) return false;
+    cheered[id] = 1;
+    if (puff && !calmPage()) {
+      cheerU = Date.now() + 1500; puff.star(); puff.mood('flip', 1500);
+      setTimeout(function () { cheerU = 0; if (isOpen && puff && !calmPage()) puff.mood(MOOD[ph] || 'idle'); }, 1500);
+    }
+    return true;
+  }
+  w.addEventListener('ava-booking:verified', function (e) { cheer(e && e.detail); });
   function ended() {
     clearInterval(tick); tick = 0; phase('ended'); track('push_talk_ended');
     clearTimeout(closeT); closeT = setTimeout(function () { if (isOpen && ph === 'ended' && !sheet.contains(d.activeElement)) close(); }, 8000);
@@ -200,6 +219,7 @@
     build();
     if (isOpen) { if (ph === 'ended' || ph === 'fail') start(); try { sheet.focus({ preventScroll: true }); } catch (e) {} return api; }
     from = o.from || d.activeElement; isOpen = true;
+    xpAll.forEach(function (a) { if (!a.paused) a.pause(); });
     if (w.avaSession && w.avaSession.stopAll) { try { w.avaSession.stopAll(); } catch (e) {} }   /* any recording on the page stops inside the tap */
     sheet.hidden = false; root.classList.add('pt-open'); sheet.classList.remove('is-in'); void sheet.offsetWidth; sheet.classList.add('is-in');
     hideFab(true);
@@ -232,8 +252,11 @@
   }, true);
 
   /* ================= the small button at the bottom right ================= */
-  var fab = null, fabB, fabW, fabC, fabSlot = null, fabIn = false, fabDot = true, fabUp = 0, fullW = 0, settleT = 0, popT = 0, awayN = 0, doorN = 0, ioA = null, ioD = null;
-  var STOPS = [0, 60, 120, 180];
+  var fab = null, fabB, fabW, fabC, fabSlot = null, fabIn = false, fabDot = true, fabUp = 0, fullW = 0, settleT = 0, popT = 0, tuckT = 0, peeked = false, partAt = null, awayN = 0, doorN = 0, seenD = [], ioA = null, ioD = null;
+  /* Dec 28 2026: the button never leaves the strip at the bottom of the screen (72px, plus the phone's own safe area). Inside
+     that strip it may sit a few pixels higher or lower, to stay clear of a line of words. No clear spot in the strip: no button.
+     On a page with its own fixed bar at the bottom, the strip is the 72px above that bar. */
+  var STOPS = [0, 4, 8, 12, 16];
   var HARD = 'a[href],button,input,textarea,select,summary,label,audio,video,iframe,img,canvas,svg,[role=button],[role=slider],[contenteditable]';
   function ours(n) { return (fab && fab.contains(n)) || (sheet && sheet.contains(n)); }
   /* the words of this element's own text, inside the patch */
@@ -260,27 +283,46 @@
     }
     return false;
   }
+  /* A page with its own fixed bar at the bottom (Call, Book): the strip starts at the top of that bar, never on it. */
+  function bar() {
+    var at = d.elementsFromPoint(w.innerWidth / 2, w.innerHeight - 4), i, n, h;
+    for (i = 0; i < at.length; i++) for (n = at[i]; n && n !== d.body && n !== root && !ours(n); n = n.parentElement) if (getComputedStyle(n).position === 'fixed') {
+      h = Math.round(w.innerHeight - n.getBoundingClientRect().top); return h > 0 && h < 140 ? h : 0;
+    }
+    return 0;
+  }
   function kbUp() {
     var vv = w.visualViewport, ae = d.activeElement;
     return (!!vv && w.innerHeight - vv.height - vv.offsetTop > 120) || (w.innerWidth < 760 && !!ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
   }
   function hideFab(now) {
-    clearTimeout(popT);
+    clearTimeout(popT); clearTimeout(tuckT);
     if (!fab) return;
     if (fabIn) { fabIn = false; fab.classList.remove('is-in'); fabB.tabIndex = -1; fab.setAttribute('aria-hidden', 'true'); }
     if (!fabDot) { fabDot = true; fab.classList.add('is-dot'); }
     if (fabSlot) fabSlot.off(true);
     if (now) clearTimeout(settleT);
   }
+  /* Chirp peeks once a page. In each new part of the page the circle opens into "Push to talk" for four seconds, when the wide
+     pill has clear room too, and then goes back to the circle. */
+  function tuckIn() {
+    clearTimeout(popT); clearTimeout(tuckT); if (!fab || fabDot) return;
+    if (d.activeElement === fabB || (fabB.matches && fabB.matches(':hover'))) { tuckT = setTimeout(tuckIn, 1500); return; }   /* a visitor is on it: it waits */
+    fabDot = true; fab.classList.add('is-dot');
+  }
+  function part() { var n = d.elementFromPoint(w.innerWidth / 2, w.innerHeight / 2); return (n && n.closest && n.closest('section,footer,main>*')) || d.body; }
   function showFab(full) {
     if (!fabIn) { fabIn = true; fab.classList.add('is-in'); fabB.tabIndex = 0; fab.setAttribute('aria-hidden', 'false'); if (fabSlot) fabSlot.off(false); }
     clearTimeout(popT);
-    if (full && fabDot) popT = setTimeout(function () { if (fabIn) { fabDot = false; fab.classList.remove('is-dot'); } }, calmPage() ? 0 : 420);   /* it starts small, then opens */
-    else if (!full && !fabDot) { fabDot = true; fab.classList.add('is-dot'); }
+    var wait = calmPage() ? 0 : 420, here;
+    if (!peeked && fabSlot) { peeked = true; if (!calmPage()) { fabSlot.star().mood('peek', 1200); wait = 1300; } }
+    if (!full) { if (!fabDot) tuckIn(); return; }
+    here = part(); if (!fabDot || here === partAt) return;
+    popT = setTimeout(function () { if (!fabIn) return; partAt = here; fabDot = false; fab.classList.remove('is-dot'); clearTimeout(tuckT); tuckT = setTimeout(tuckIn, 4000); }, wait);
   }
   /* the page has stopped: find a clear spot, lowest first. One look, then it is kept until the page moves again. */
-  function clearAt(r) { return !!r.width && !blocked(r.right - 52, r.top - 4, 56, 56); }
-  function wideAt(r) { return !blocked(r.right - fullW - 4, r.top - 4, fullW + 8, 56); }
+  function clearAt(r) { return !!r.width && !blocked(r.right - 49, r.top - 1, 50, 50); }
+  function wideAt(r) { return !blocked(r.right - fullW - 1, r.top - 1, fullW + 2, 50); }
   function settle() {
     settleT = 0;
     if (!fab || !d.elementsFromPoint) return;
@@ -292,8 +334,9 @@
       if (clearAt(r)) showFab(wideAt(r)); else { hideFab(); soon(); }
       return;
     }
+    var low = bar();
     for (i = 0; i < STOPS.length; i++) {
-      if (fabUp !== STOPS[i]) { fabUp = STOPS[i]; fab.style.setProperty('--pt-up', fabUp + 'px'); }
+      if (fabUp !== low + STOPS[i]) { fabUp = low + STOPS[i]; fab.style.setProperty('--pt-up', fabUp + 'px'); }
       r = fabB.getBoundingClientRect();
       if (clearAt(r)) { showFab(wideAt(r)); return; }
     }
@@ -303,7 +346,7 @@
   function soon() { clearTimeout(settleT); settleT = setTimeout(settle, 300); }
   function watch() {
     if (!w.IntersectionObserver) return;
-    var seenA = [], seenD = [];
+    var seenA = [];
     function io(list, set) {
       return new IntersectionObserver(function (es) {
         es.forEach(function (e) { var i = list.indexOf(e.target); if (e.isIntersecting && i < 0) list.push(e.target); if (!e.isIntersecting && i > -1) list.splice(i, 1); });
@@ -333,18 +376,19 @@
     w.addEventListener('resize', moved);
     if (w.visualViewport) w.visualViewport.addEventListener('resize', moved);
     ['toggle', 'focusin', 'focusout'].forEach(function (ev) { d.addEventListener(ev, function (e) { if (!ours(e.target)) moved(); }, true); });   /* a drawer opened, or the keyboard came or went */
+    d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[aria-expanded]') && !ours(e.target)) moved(); }, true);
     d.addEventListener('visibilitychange', moved);
     if (w.ResizeObserver) new ResizeObserver(function () { soon(); }).observe(d.body);   /* the page grew or shrank under it */
     soon();
   }
   /* A page can carry its own Push to talk button: <button type="button" class="pt-door" data-pt-go> with a [data-pt-chirp] seat
-     inside it. One tap opens the same voice sheet. A button added later works too (the Ask AI box adds one under an answer):
+     inside it. One tap opens the same voice sheet. A button added later works too (the Ask Chirp box adds one under an answer):
      the tap is caught on the page, and pushTalk.door(button) seats its Chirp and tells the small button to wait while it shows. */
   var doorSlots = [];
   function door(b) {
     if (!b || ours(b)) return;
     var c = b.querySelector('[data-pt-chirp]');
-    if (c && !c.__pt) { c.__pt = 1; needChirp(function (ok) { if (!ok) return; try { doorSlots.push(w.AVAPuff.slot(c, { brand: brand, rank: 2, fit: true, calm: true })); } catch (e) {} }); }
+    if (c && !c.__pt) { c.__pt = 1; needChirp(function (ok) { if (!ok) return; try { b.__ptSlot = w.AVAPuff.slot(c, { brand: brand, rank: 2, fit: true, calm: true }); doorSlots.push(b.__ptSlot); } catch (e) {} }); }
     if (ioD) ioD.observe(b);
   }
   d.addEventListener('click', function (e) {
@@ -352,13 +396,65 @@
     if (!b || ours(b)) return;
     e.preventDefault(); open({ from: b });
   });
+  /* Chirp points once at the words "Push to talk": when a short explainer has played to its end, or when a drawer with the
+     next step in it opens. Once for each reason. It points from the button that is on screen; with none there, the small one does it. */
+  var pointed = {};
+  function point(why, near) {
+    why = String(why || 'page'); if (pointed[why] || isOpen || calmPage()) return false;
+    var list = near ? Array.prototype.filter.call(near.querySelectorAll('[data-pt-go]'), function (b) { return b.offsetParent !== null; }) : [], s;
+    var b = list.concat(seenD).filter(function (x) { return x.__ptSlot && x.offsetParent !== null; })[0];
+    s = b ? b.__ptSlot : fabIn ? fabSlot : null; if (!s) return false;
+    pointed[why] = 1; s.star().point(-.9, .08).mood('handPoint', 1800);
+    return true;
+  }
+
+  /* ================= short explainers, one play button for each =================
+     A page keeps an empty, hidden seat: <span data-xp="M-S10" hidden></span>. data-xp-more="M-A09 M-A11" puts more in the same seat.
+     The seat opens only when this list holds a real recording for that slot and brand. The list is written by
+     tools/v4_audio_mount.py from tools/v4-audio-slots.json, "explainers", once Shane has approved a recording. Nothing here is
+     edited by hand, and an empty slot shows nothing at all. */
+  var XP = /*xp:start*/{}/*xp:end*/;
+  var PLAY = '<svg class="pt-pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg><svg class="pt-pa" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/></svg>';
+  var xpAll = [];
+  function clock(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function xpPill(id, x) {
+    var ic = el('span', 'pt-xi', null, { 'aria-hidden': 'true' }), tm = el('span', 'pt-xt', clock(x.l)), a = null; ic.innerHTML = PLAY;
+    var b = el('button', 'pt-xp', null, { type: 'button', 'data-brand': brand, 'data-xp-play': id, 'data-event': 'play_' + id.toLowerCase().replace(/[^a-z0-9]+/g, '_'), 'aria-pressed': 'false' }, ic, el('span', 'pt-xw', x.t), tm);
+    function off() { b.setAttribute('aria-pressed', 'false'); }
+    function make() {
+      a = el('audio', null, null, { preload: 'none', playsinline: '' });
+      [['.m4a', 'audio/mp4'], ['.mp3', 'audio/mpeg']].forEach(function (f) { a.appendChild(el('source', null, null, { src: x.s + f[0] + '?v=m1', type: f[1] })); });
+      b.parentNode.appendChild(a); xpAll.push(a);
+      a.addEventListener('timeupdate', function () { tm.textContent = clock(x.l - a.currentTime); });
+      a.addEventListener('playing', function () { b.setAttribute('aria-pressed', 'true'); }); a.addEventListener('pause', off);
+      a.addEventListener('ended', function () { off(); tm.textContent = clock(x.l); try { a.currentTime = 0; } catch (e) {} point('sound', b.closest('section')); });
+    }
+    b.addEventListener('click', function () {
+      if (isOpen) return; if (!a) make();
+      if (!a.paused) { a.pause(); return; }
+      var S = w.avaSession, p;
+      if (S && S.play) { S.play(a, { name: b.getAttribute('data-event'), onFailed: off, onBusy: off }); return; }
+      Array.prototype.forEach.call(d.querySelectorAll('audio'), function (o) { if (o !== a && !o.paused) o.pause(); });
+      p = a.play(); if (p && p.catch) p.catch(off);
+    });
+    return b;
+  }
+  function seats(at) {
+    Array.prototype.forEach.call((at || d).querySelectorAll('[data-xp]'), function (n) {
+      if (n.hasAttribute('data-xp-on')) return;
+      var ids = [n.getAttribute('data-xp')].concat((n.getAttribute('data-xp-more') || '').split(/\s+/)).filter(function (id) { return id && XP[id] && XP[id][brand]; });
+      if (!ids.length) return;
+      n.setAttribute('data-xp-on', ''); n.textContent = ''; ids.forEach(function (id) { n.appendChild(xpPill(id, XP[id][brand])); }); n.hidden = false;
+    });
+  }
+
   /* Pause motion or "reduce motion" was switched: every Chirp goes back to rest */
   function rest() { if (!calmPage()) return; if (puff) { puff.voice(0); puff.mood('idle'); } if (fabSlot) fabSlot.mood('idle'); doorSlots.forEach(function (x) { x.mood('idle'); }); }
   if (w.MutationObserver) new MutationObserver(rest).observe(root, { attributes: true, attributeFilter: ['class', 'data-reduce-motion'] });
   if (mq.addEventListener) mq.addEventListener('change', rest);
   var api = w.pushTalk = {
     open: open, close: close, isOpen: function () { return isOpen; }, phase: function () { return ph; }, brand: function () { return brand; },
-    door: door, fab: function () { return fab; }, settle: function () { clearTimeout(settleT); settle(); return fabIn ? (fabDot ? 'dot' : 'pill') : 'away'; },
+    door: door, point: point, seats: seats, cheer: cheer, fab: function () { return fab; }, settle: function () { clearTimeout(settleT); settle(); return fabIn ? (fabDot ? 'dot' : 'pill') : 'away'; },
     spot: function () { return { on: fabIn, dot: fabDot, up: fabUp, away: awayN, door: doorN }; }
   };
   /* the page comes first: the small button is made once the page has loaded and gone quiet */
@@ -366,5 +462,6 @@
     var idle = w.requestIdleCallback || function (f) { return setTimeout(f, 600); };
     idle(function () { whenCss(function () { makeFab(); Array.prototype.forEach.call(d.querySelectorAll('[data-pt-go]'), door); }); needTalk(function () {}); }, { timeout: 2500 });
   }
+  whenCss(function () { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { seats(); }); else seats(); });
   if (d.readyState === 'complete') boot(); else w.addEventListener('load', boot);
 })(window, document);

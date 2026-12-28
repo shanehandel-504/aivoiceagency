@@ -1,0 +1,87 @@
+/* dash-2028.css · Dec 28 2026 · the moving dashboard card (dash-2028.js). Three identical copies: assets/css/, ai100x/assets/css/ and the
+   aichauffeur repo assets/css/. Self-contained: it also sits on aichauffeur.ai/dashboard/, which has its own page styles.
+   One dark screen on a light band. Flat: tone and a 2px line, no shadow, no blur, nothing loops. Rows keep one height, so nothing jumps. */
+.ds{--s:#0A0D12;--s-ink:#F7F8FA;--s-quiet:#B4BCCB;--s-edge:#6A7994;--s-line:#2A3140;--s-tuck:#171C27;--s-mark:#FF8A7A;--go:#C41C1C;--go-ink:#FFFFFF;--ring:#1D4ED8;scroll-margin-top:0}
+.ds[data-brand=aic]{--s:#11151E;--s-ink:#F2EEE6;--s-quiet:#B4BAC6;--s-edge:#C9933B;--s-line:#2B303D;--s-tuck:#1B2130;--s-mark:#E8C27A;--go:#C9933B;--go-ink:#0A0D12;--ring:#8A6524}
+.ds[data-brand=ai100x]{--s:#081226;--s-ink:#EAF0FF;--s-quiet:#B3C0DF;--s-edge:#2A6DFF;--s-line:#1C2D52;--s-tuck:#10224A;--s-mark:#7FA6FF;--go:#0052FF;--go-ink:#FFFFFF;--ring:#0043D1}
+.ds *,.ds *::before,.ds *::after{box-sizing:border-box}
+.ds [hidden]{display:none!important}
+.ds p,.ds h2,.ds h3,.ds dl,.ds dd,.ds dt,.ds ul{margin:0;padding:0}
+.ds button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.ds .ds-in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+
+.ds .ds-eye span{display:inline-block}
+
+/* the screen */
+.ds-card{background:var(--s);color:var(--s-ink);border:2px solid var(--s-edge);border-radius:20px;padding:16px 14px 8px}
+.ds-card :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.ds .ds-eye{font-size:15px;line-height:1.35;font-weight:600!important;color:var(--s-quiet)!important;letter-spacing:-.005em;text-transform:none;text-wrap:balance}
+.ds .ds-in .ds-card h2{margin-top:8px;font-family:inherit!important;font-size:26px;line-height:1.12;font-weight:800!important;letter-spacing:-.02em;color:var(--s-ink)!important;text-wrap:balance}
+.ds-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin-top:16px}
+.ds .ds-lab{font-size:16px;line-height:1.3;font-weight:600!important;color:var(--s-quiet)!important}
+.ds-money{display:block;font-size:54px;line-height:1;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--s-ink)}
+.ds-play{min-width:96px;min-height:48px;padding:8px 18px;border:2px solid var(--s-edge);border-radius:999px;background:transparent;color:var(--s-ink);font-size:16px!important;line-height:1.15!important;font-weight:700!important}
+/* the day, 5 AM to midnight: one mark an event, a taller one for a job with a price */
+.ds-day{position:relative;display:block;height:26px;margin:14px 6px 0}
+.ds-day::before{content:"";position:absolute;left:-6px;right:-6px;bottom:3px;height:2px;background:var(--s-line)}
+.ds-day i{position:absolute;bottom:0;width:8px;height:8px;margin-left:-4px;border-radius:4px;background:var(--s-quiet);opacity:.28}
+.ds-day i.is-usd{height:24px;background:var(--s-mark)}
+.ds-day i.is-in{opacity:1}
+.ds-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px!important}
+.ds-nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.ds .ds-nums dd{font-size:28px;line-height:1.1;font-weight:800!important;font-variant-numeric:tabular-nums;color:var(--s-ink)}
+.ds .ds-nums dt{font-size:14px;line-height:1.25;font-weight:600!important;color:var(--s-quiet)}
+.ds-list{margin-top:12px;overflow:hidden;border-top:2px solid var(--s-line)}
+.ds-ev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:10px;width:100%;min-height:79px;margin:0;padding:8px 2px;border:0;border-bottom:1px solid var(--s-line);border-radius:0;background:var(--s);color:var(--s-ink);text-align:left}
+.ds-ev:last-child{border-bottom:0}
+.ds-ev:focus-visible{outline-offset:-3px}
+.ds-at{font-size:14px;line-height:1.3;font-weight:600;color:var(--s-quiet);font-variant-numeric:tabular-nums}
+.ds-tag{font-size:15px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}
+.ds-t{grid-column:1/-1;font-size:16px;line-height:1.3;font-weight:600;text-wrap:pretty}
+@media (hover:hover){.ds-ev:hover .ds-t{text-decoration:underline;text-underline-offset:3px}}
+
+/* the words beside it */
+.ds-say{display:grid;gap:14px;align-content:start;align-self:center}
+.ds .ds-p{font-size:17px;line-height:1.45;font-weight:500;color:inherit;text-wrap:pretty;max-width:46ch}
+.ds-xp{display:flex;flex-wrap:wrap;gap:10px}
+
+/* change my prices & specials */
+.ds-dr>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 20px;border:2px solid var(--ds-line2,#0A0A0F);border-radius:999px;background:var(--ds-pill,#FFFFFF);color:var(--ds-pill-ink,#14161C);font-size:17px;line-height:1.2;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ds-dr>summary::-webkit-details-marker{display:none}
+.ds-dr>summary::after{content:"+";flex:none;font-size:22px;line-height:1;font-weight:800}
+.ds-dr[open]>summary::after{content:"\2013"}
+.ds-dr>summary:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.ds-b{display:grid;gap:14px;margin-top:12px;padding:16px 14px;border:2px solid var(--s-edge);border-radius:20px;background:var(--s);color:var(--s-ink)}
+.ds-b :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.ds-set{display:grid;gap:8px}
+.ds-rate{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:8px;text-align:center}
+.ds-rate button{width:56px;height:56px;padding:0;border:2px solid var(--s-edge);border-radius:50%;background:var(--s-tuck);color:var(--s-ink);font-size:26px!important;line-height:1!important;font-weight:700!important}
+.ds-rate button:disabled{opacity:.45;cursor:default}
+.ds-rate output{font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ds-off{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:10px 16px;border:2px solid var(--s-edge);border-radius:16px;background:var(--s-tuck);color:var(--s-ink);font-size:16px!important;line-height:1.25!important;font-weight:600!important;text-align:left}
+.ds-off b{flex:none;min-width:48px;padding:6px 10px;border-radius:999px;border:2px solid var(--s-quiet);text-align:center;font-weight:800}
+.ds-off[aria-pressed=true] b{background:var(--s-ink);border-color:var(--s-ink);color:var(--s)}
+.ds-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ds-seg button{min-height:52px;padding:8px 10px;border:2px solid var(--s-edge);border-radius:999px;background:transparent;color:var(--s-ink);font-size:16px!important;line-height:1.15!important;font-weight:700!important}
+.ds-seg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--s)}
+.ds-hear{display:grid;gap:6px;padding:14px;border-radius:16px;background:var(--s-ink);color:#0A0D12}
+.ds .ds-b .ds-hear h3{font-family:inherit;font-size:16px;line-height:1.3;font-weight:700!important;color:#0A0D12!important;letter-spacing:0;text-transform:none}
+.ds .ds-hear p{min-height:6.75em;font-size:19px;line-height:1.35;font-weight:600!important;color:#0A0D12!important;text-wrap:pretty}
+.ds-ask{display:grid;gap:10px}
+.ds .ds-ask p{font-size:17px;line-height:1.35;font-weight:600!important;color:var(--s-ink)!important}
+.ds-go{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 60px;border:2px solid var(--s-ink);border-radius:999px;background:var(--go);color:var(--go-ink);font-size:18px!important;line-height:1.15!important;font-weight:700!important}
+.ds-go [data-pt-chirp]{position:absolute;right:10px;top:50%;width:38px;height:38px;margin-top:-19px}
+.ds-reset{justify-self:start;min-height:48px;padding:8px 18px;border:2px solid var(--s-edge);border-radius:999px;background:transparent;color:var(--s-ink);font-size:16px!important;line-height:1.15!important;font-weight:700!important}
+
+@media (max-width:379.98px){.ds-money{font-size:48px}.ds .ds-in .ds-card h2{font-size:24px}}
+@media (min-width:900px){
+  .ds .ds-in{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+  .ds-card{padding:24px 24px 12px}
+  .ds .ds-in .ds-card h2{font-size:32px}
+  .ds-money{font-size:72px}
+  .ds .ds-nums dt{font-size:16px}.ds .ds-nums dd{font-size:34px}
+  .ds-ev{min-height:64px}
+  .ds .ds-p{font-size:20px}
+  .ds .ds-hear p{min-height:5.4em}
+}
+@media (forced-colors:active){.ds-day i{background:CanvasText}}

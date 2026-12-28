@@ -15,7 +15,7 @@
 //      call request goes out, and Close gives the floor back
 //   8. the note shows only once the sound is playing, and the question only when the clip has played to its end
 //   9. Chirp looks once for a topic in a visit, and not at all with less motion
-//  10. a tap on the question puts it in the Ask AI box as words to change: nothing sent, no microphone
+//  10. a tap on the question puts it in the Ask Chirp box as words to change: nothing sent, no microphone
 //  11. words the visitor already typed are kept
 //  12. a clip dragged to its end shows no question
 // Run: node tools/audio-owner-check.mjs [--browser chromium|webkit] [--root <site folder>] [--path /]   (exit 1 on any miss)
@@ -200,7 +200,7 @@ try {
   /* the box may be far down the page: the slow scroll gets up to four seconds to bring it into view */
   await page.waitForFunction(() => { const r = document.querySelector('.fc-in').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }, null, { timeout: 4000 }).catch(() => {});
   let c = await ask();
-  check('a tap on the question puts it in the Ask AI box, in view: nothing sent, no microphone, no second box', c.value === ASK && c.turns === 0 && c.seen && !c.sheet && !c.old && apiHits === 0 && c.gum === 0 && !c.playing, { c, apiHits });
+  check('a tap on the question puts it in the Ask Chirp box, in view: nothing sent, no microphone, no second box', c.value === ASK && c.turns === 0 && c.seen && !c.sheet && !c.old && apiHits === 0 && c.gum === 0 && !c.playing, { c, apiHits });
   await sleep(2500); c = await ask();
   check('the question is still only a draft a few seconds later', c.value === ASK && c.turns === 0 && apiHits === 0 && c.gum === 0, { c, apiHits });
   const type = t => page.evaluate(x => { const inp = document.querySelector('.fc-in'); inp.value = x; inp.dispatchEvent(new Event('input', { bubbles: true })); }, t);
