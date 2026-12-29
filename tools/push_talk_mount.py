@@ -17,9 +17,10 @@ Run:  python3 tools/push_talk_mount.py [--aic ../aichauffeur]            check o
 import argparse, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
-FILE = 'push-talk-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'pt9'
+FILE = 'push-talk-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'pt10'
 NEEDS = ('assets/js/push-talk-2027.js', 'assets/css/push-talk-2027.css', 'assets/js/tap-talk-2027.js', 'assets/js/chirp-2027.js')
 SKIP = ('your-call/', 'trip/', 'your-plan/', 'proposal/', 'preview-', 'legacy/', 'hq/', 'command-board/')
+EXTRA = {'ava': ['booked/index.html']}   # not in a sitemap, but it carries the button, so its version is kept in step here
 SCRIPT = re.compile(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*</script>\n?', re.I)
 
 
@@ -64,7 +65,7 @@ def main():
         gone = [n for n in NEEDS if not os.path.isfile(os.path.join(root, n))]
         if gone: errs.append('%s: not in this site: %s' % (key, ', '.join(gone))); continue
         have = 0; done = []
-        for rel in pages(root):
+        for rel in sorted(set(pages(root) + EXTRA.get(key, []))):
             if rel.startswith(SKIP) or (key == 'ava' and rel.startswith('ai100x/')): continue
             p = os.path.join(root, rel); html = open(p, encoding='utf-8', newline='').read()
             try: new, what = mount(html, key)

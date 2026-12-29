@@ -50,7 +50,11 @@
     INDEX.forEach(function (e) { var seen = {}; [e.q, e.k, e.a].forEach(function (s) { Object.keys(s).forEach(function (w) { seen[w] = 1; }); }); Object.keys(seen).forEach(function (w) { DF[w] = (DF[w] || 0) + 1; }); });
     function idf(w) { return Math.log(1 + INDEX.length / (DF[w] || 1)); }
     var INTENTS = (DATA.intents || []).map(function (i) { return { cat: i.cat, b: i.b, to: i.to, rx: i.rx.map(function (r) { return new RegExp(r, 'i'); }), not: (i.not || []).map(function (r) { return new RegExp(r, 'i'); }) }; });
-    function own(t, brand) { return (POOLS[brand] || POOLS.ava)[0] === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : String(t); }
+    /* the two sites share their answers, and each names its own agent (the name of the call, AVA Discovery Call, is one name everywhere) */
+    function own(t, brand) {
+      var home = (POOLS[brand] || POOLS.ava)[0];
+      return home === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : home === 'ai100x' ? String(t).replace(/\bAVA\b(?! Discovery Call)/g, 'AI100X') : String(t);
+    }
     function fallback(brand) { return (DATA.fallback && (DATA.fallback[brand] || DATA.fallback.ava)) || ''; }
 
     function intent(text, brand) {
