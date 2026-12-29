@@ -71,9 +71,9 @@ async function one(host) {
   await v.say('agent', 'You are booked for Tuesday at 2 PM. Booking confirmed.'); await sleep(300);
   const fire = x => v.page.evaluate(q => window.dispatchEvent(new CustomEvent('ava-booking:verified', { detail: q })), x), good = { booking_confirmed: true, event_id: 'stand_in_event_0001', call_id: 'local-test-call', slot: 'Tuesday, December 29 at 2:00 PM Central' };
   for (const bad of [{ ...good, booking_confirmed: undefined }, { ...good, booking_confirmed: 'true' }, { ...good, event_id: '' }, { ...good, call_id: 'another-call' }]) await fire(bad);
-  o = await v.look(); check(tag, 'spoken words and half receipts show no booking and no cheer', !o.slot && o.mood !== 'flip', o);
-  await fire(good); await sleep(250); o = await v.look(); await v.shot('5-booked'); check(tag, 'a full receipt shows the time and one flip', o.slot === 'BookedTuesday, December 29 at 2:00 PM Central' && o.mood === 'flip', o);
-  await sleep(1700); await fire(good); await sleep(200); o = await v.look(); check(tag, 'the same receipt again: no second flip', o.mood !== 'flip', o.mood);
+  o = await v.look(); check(tag, 'spoken words and half receipts show no booking and no cheer', !o.slot && o.mood !== 'yay', o);
+  await fire(good); await sleep(250); o = await v.look(); await v.shot('5-booked'); check(tag, 'a full receipt shows the time and one cheer', o.slot === 'BookedTuesday, December 29 at 2:00 PM Central' && o.mood === 'yay', o);
+  await sleep(2700); await fire(good); await sleep(200); o = await v.look(); check(tag, 'the same receipt again: no second cheer', o.mood !== 'yay', o.mood);
   await v.page.evaluate(() => window.pushTalk.close()); await sleep(500); o = await v.look(); check(tag, 'Close: no ring, no card', !o.ring && !o.slot, o);
   check(tag, '0 page errors', v.errs.length === 0, v.errs.slice(0, 4)); await v.ctx.close();
 

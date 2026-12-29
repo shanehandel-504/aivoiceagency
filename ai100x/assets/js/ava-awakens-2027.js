@@ -1,9 +1,11 @@
 /* ava-awakens-2027.js · Dec 26 2026 · AVA Awakens v4: Chirp the pearl-white chat bubble, six color states, real talk, one traveling AVA.
-   Staged for the hidden /preview-ava-awakens/ page only. No live page loads this file until Shane types GO.
+   Three identical copies: assets/js/, ai100x/assets/js/ and the aichauffeur repo assets/js/. Change all three together.
+   Live on the three homepages through ava-home-2027.js, and on the hidden /preview-ava-awakens/ page.
    Pairs with assets/css/ava-awakens-2027.css.
 
    var k = AvaAwakens.dock(el, { brand: 'ava', mode: 'A' });     AVA on top of the Push to talk pill, the typing bar and the chat
    k.open()  k.close()  k.send('a question')  k.move('peek' | 'hop' | 'kaboom' | 'seat' | 'trot' | 'steps' | 'upset' | 'nudge' | 'typing' | 'voice' | 'fail')
+   AvaAwakens.opening(o)     the first 13 seconds of a visit: in on tiptoe, one slow somersault, its seat, its line, the point at the player
    k.setBrand('aic')  k.setShape('flick')  k.setMode('B')  k.setRoll(false)  k.spot(el)  k.travel()  k.tour(el, data)
 
    var c = AvaAwakens.character(span, { brand: 'aic' });      the character alone
@@ -899,13 +901,13 @@
       setTimeout(function () { if (parked && !barIn.value && d.activeElement !== barIn && !small.busy()) unseat(); }, 7500);
       return true;
     }
-    /* 5 · the trot: along the clear track above the bar on little bouncing feet, a point at the sound player, then back to its perch */
+    /* 5 · the opening, on the bar: in on tiptoe, one slow somersault, onto its seat, its line, then a point at the sound player */
     function trotBar(sp) {
       sp = sp || spots.filter(function (s) { return s.kind === 'reveal'; })[0];
       if (!sp || open) return false;
       var line = cue(LINE.trot), play = sp.target && (sp.target.querySelector('.aa-tour') || sp.target);
       put(sp); small.cancel(); sp.seen = true;
-      if (!stroll({ body: small, pill: sp.btn, perch: sp.perch, roof: rect(sp.el).top, play: play, done: function () { if (here === sp && !open) speak(line, sp); } })) speak(line, sp);
+      if (!opening({ body: small, pill: sp.btn, perch: sp.perch, roof: rect(sp.el).top, play: play, say: function (ms) { if (here === sp && !open) speak(line, sp, ms); } })) speak(line, sp);
       return true;
     }
     var MOVES = {
@@ -1195,61 +1197,74 @@
     return me;
   }
 
-  /* ---------- the trot (Dec 28 2026, Shane: slow and cute, little feet bouncing, then "the player move") ----------
-     Chirp hops off its seat onto the clear track above a button, trots along it on little bouncing feet, stops, points at the sound
-     player, then hops back down onto its seat. It never leaves the track: the track is the button's own top edge, the room above it is kept
-     by the page's css, and the whole move is measured once before it starts. Only transform and opacity move.
-     o.body  the character on the seat          o.pill   the button it trots along      o.perch  its seat (the resting place)
-     o.roof  the lowest edge of what is above   o.play   the player it points at        o.done   called when Chirp is back on its seat
-     Returns how long the move takes, or 0 when there is no room, motion is off, or Chirp is busy: then Chirp just stays on its seat. */
-  function stroll(o) {
-    var b = o && o.body, fly = b && b.fly, puff = b && b.puff && b.puff();
-    if (!fly || !fly.animate || !o.pill || !o.perch || still() || d.hidden || b.busy() || b.frozen()) return 0;
+  /* ---------- the opening of a visit (Dec 28 2026, Shane: slow and cute, little feet, one somersault, then "the player move") ----------
+     1. Chirp tiptoes in along the clear track above a button, does one slow somersault on it, and hops down onto its seat.
+     2. It says its line (o.say), and gives it time to be read.
+     3. It points at the sound player, with one soft ring there, then looks back at the button and nods.
+     It never leaves the track: the track is the button's own top edge, the room above it is kept by the page's css, and the whole move is
+     measured once before it starts. Only transform and opacity move, so nothing on the page shifts.
+     o.body  the character on the seat          o.pill   the button it walks on         o.perch  its seat (the resting place)
+     o.roof  the lowest edge of what is above   o.play   the player it points at        o.say    called when it sits: says the line, ms long
+     o.start called when it steps out           o.done   called at the end
+     Returns how long it all takes, or 0 when there is no room, motion is off, or Chirp is busy: then Chirp just stays on its seat. */
+  var LINE_MS = 3400;
+  function opening(o) {
+    var b = o && o.body, fly = b && b.fly, puff = b && b.puff && b.puff(), G = w.AVAPuff && w.AVAPuff.ROLL;
+    if (!fly || !fly.animate || !G || !o.pill || !o.perch || still() || d.hidden || b.busy() || b.frozen()) return 0;
     var p = rect(o.pill), c = rect(o.perch), m = o.play ? rect(o.play) : null, size = c.height, gap = p.top - o.roof;
-    if (!size || gap < 26 || !m || !m.width) return 0;
+    if (!size || gap < 26 || (m && !m.width)) return 0;
     var s = Math.min(1, (gap - 2) / (1.34 * size)), half = size * s * .66;      /* ears to feet Chirp is 1.34 times its seat, arms 1.32 times */
     var up = p.top - c.bottom + .06 * size * s, home = c.left + size / 2;       /* the feet stand on the button's top edge */
-    var mx = m.left + Math.min(26, m.width / 2), my = m.top + m.height / 2;     /* the round play button */
-    var right = m.left > p.right - 4;                                           /* the player is beside the button (a wide screen), else it is under it (a phone) */
-    var far = Math.max(p.left + half + 4, right ? home - Math.min(230, p.width * .42) : Math.min(mx + 44, home - 90)) - home;   /* how far left it goes */
-    if (far > -60) return 0;
-    var go = clamp(-far / 84 * 1000, 900, 3300), hop = 560, turn = 220, aim = o.aim || 2000, all = hop + go + (right ? turn + go + aim : aim + turn + go) + hop;
+    var ball = 3.05 * size * s, last = .6 * size;                               /* the ground one full turn covers, and the last little step */
+    var far = Math.max(p.left + half + 10, home - 330) - home, walk = -far - ball - last;
+    if (walk < 40) return 0;
+    var go = walk / 62 * 1000, wait = G[0] * 1000, turn = G[1] * 1000, up2 = 260, step = last / 62 * 1000, hop = 560;   /* 62px a second: a tiptoe */
+    var sit = go + wait + turn + up2 + step + hop, look = m ? 2100 : 0, back = m ? 1500 : 0, all = sit + 200 + LINE_MS + 300 + look + back;
     function at(x, y, k) { return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(3) + ')'; }
-    var F = [], t = 0, soft = 'cubic-bezier(.35,.1,.65,.9)', st;
-    function key(tr, ms, ease) { F.push({ transform: tr, offset: Math.min(1, t / all), easing: ease || 'linear' }); t += ms; }
-    key(at(0, 0, 1), 120, 'ease-out');
-    key(at(0, 2, .96), hop - 120, 'cubic-bezier(.25,.8,.4,1)');
-    key(at(0, up, s), go, soft);
-    st = right ? 0 : aim; if (st) key(at(far, up, s), st);
-    key(at(far, up, s), turn); key(at(far, up, s), go, soft);
-    if (right) key(at(0, up, s), aim);
-    key(at(0, up, s), hop * .62, 'cubic-bezier(.45,0,.7,.6)');
-    key(at(0, 2, .96), hop * .38, 'ease-out');
+    var F = [], t = 0;
+    function key(x, y, k, ms, ease) { F.push({ transform: at(x, y, k), offset: Math.min(1, t / sit), easing: ease || 'linear' }); t += ms; }
+    key(far, up, s, go); key(-ball - last, up, s, wait); key(-ball - last, up, s, turn, 'cubic-bezier(.3333,0,.6667,1)');   /* the same curve the turn is drawn with */
+    key(-last, up, s, up2); key(-last, up, s, step); key(0, up, s, hop * .62, 'cubic-bezier(.45,0,.7,.6)'); key(0, 2, .96, hop * .38, 'ease-out');
     F.push({ transform: at(0, 0, 1), offset: 1 });
-    b.begin(all + 60); if (!b.anim(fly, F, all)) { b.cancel(); return 0; }
+    b.begin(all + 2000); var A0 = b.anim(fly, F, sit); if (!A0) { b.cancel(); return 0; }
+    b.anim(fly, [{ opacity: 0 }, { opacity: 1 }], 320);
+    if (o.start) o.start();
     var ring = null;
-    function tidy() { b.onCancel = null; if (ring && ring.parentNode) ring.parentNode.removeChild(ring); ring = null; if (puff) puff.rank(o.rank || 1); }
-    b.onCancel = tidy; if (puff) puff.rank(5);        /* while it trots, this is the Chirp that is drawn live */
-    function step(dir, wait) { b.later(function () { b.look(dir * .7, .1); if (puff) puff.face(dir).mood('trot', go + 320); }, Math.max(0, wait - 240)); }   /* the feet are out before it lands and stay out through the turn */
-    function show(wait) {
-      b.later(function () {
-        var x = right ? 1 : -.8, y = right ? clamp((p.top - my) / 60, -.5, .8) : -.55;
-        b.look(x, right ? -.2 : .7); if (puff) puff.point(x, y).mood('handPoint', aim - 120);
-        /* one soft ring around the player while Chirp points at it: it grows and fades, twice. It holds no words. */
-        ring = make('span', 'aa-cue', null, { 'aria-hidden': 'true' }); o.play.appendChild(ring);
-        b.anim(ring, [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: 0, transform: 'scale(1.06)' }], aim / 2 - 40, { iterations: 2, easing: 'ease-out' });
-      }, wait);
+    function tidy() { b.onCancel = null; if (ring && ring.parentNode) ring.parentNode.removeChild(ring); ring = null; if (puff) { puff.point(); puff.rank(o.rank || 1); } o.pill.classList.remove('is-cue'); }
+    b.onCancel = tidy;
+    /* the steps count from the frame the walk really starts on, so on a slow phone the turn and the line still come at the right place */
+    function steps() {
+      if (puff) puff.rank(5).face(1).mood('trot', go);        /* while it moves, this is the Chirp that is drawn live */
+      b.look(.7, .1);
+      b.later(function () { b.look(0, 0); if (puff) puff.mood('roll', wait + turn + up2); }, go);
+      b.later(function () { b.look(.6, .1); if (puff) puff.mood('trot', step + 200); }, go + wait + turn + up2);
+      b.later(function () { b.look(0, 0); if (puff) puff.happy(900); if (o.say) o.say(LINE_MS); }, sit + 200);
+      if (m) {
+        b.later(function () {
+          var x = m.left + Math.min(26, m.width / 2) - home, y = m.top + m.height / 2 - (c.top + size / 2), k = Math.max(Math.abs(x), Math.abs(y)) || 1;      /* the round play button, seen from the seat */
+          x = x / k; y = -y / k; if (Math.abs(x) < .75) x = x < 0 ? -.75 : .75;
+          b.look(x, -y * .8); if (puff) puff.point(x, clamp(y, -.6, .7)).mood('handPoint', look - 100);
+          b.anim(fly, [{ transform: at(0, 0, 1) }, { transform: at(0, 0, 1.14), offset: .14 }, { transform: at(0, 0, 1.14), offset: .86 }, { transform: at(0, 0, 1) }], look, { easing: 'ease-in-out' });
+          /* one soft ring around the player while Chirp points at it: it grows and fades, twice. It holds no words. */
+          ring = make('span', 'aa-cue', null, { 'aria-hidden': 'true' }); o.play.appendChild(ring);
+          b.anim(ring, [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: 0, transform: 'scale(1.06)' }], look / 2 - 40, { iterations: 2, easing: 'ease-out' });
+        }, sit + 200 + LINE_MS + 300);
+        b.later(function () { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); ring = null; b.look(-.9, .05); o.pill.classList.add('is-cue'); if (puff) puff.point(-1, .05).mood('handPoint', 1000); }, all - back);
+        b.later(function () { if (puff) puff.point().mood('idleBubble').hop().happy(700); }, all - 480);
+      }
+      b.later(function () { tidy(); b.look(0, 0); if (o.done) o.done(); }, all);
     }
-    step(-1, hop);
-    if (right) { step(1, hop + go + turn); show(hop + 2 * go + turn); } else { show(hop + go); step(1, hop + go + aim + turn); }
-    /* no 3D on this device: the still Chirp gets its small bounce from here */
-    if (!puff || !puff.live()) { var rig = fly.firstChild, bit = { iterations: Math.max(1, Math.round(go / 380)), delay: hop }, hopF = [{ transform: 'translateY(0) rotate(-3deg)' }, { transform: 'translateY(-4px) rotate(0)', offset: .5 }, { transform: 'translateY(0) rotate(3deg)' }];
-      b.anim(rig, hopF, 380, bit); b.anim(rig, hopF, 380, { iterations: bit.iterations, delay: right ? hop + go + turn : hop + go + aim + turn }); }
-    b.later(function () { tidy(); b.look(0, 0); if (puff) puff.happy(700); if (o.done) o.done(); }, all);
+    if (A0.ready && A0.ready.then) A0.ready.then(steps, function () {}); else steps();
+    /* no 3D on this device: the still Chirp gets its little steps and its one turn from here */
+    if (!puff || !puff.live()) {
+      var rig = fly.firstChild, bit = [{ transform: 'translateY(0) rotate(-3deg)' }, { transform: 'translateY(-4px) rotate(0)', offset: .5 }, { transform: 'translateY(0) rotate(3deg)' }];
+      b.anim(rig, bit, 380, { iterations: Math.max(1, Math.floor(go / 380)) });
+      b.anim(rig, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], turn, { delay: go + wait, easing: 'cubic-bezier(.3333,0,.6667,1)' });
+    }
     return all;
   }
   w.AvaAwakens = {
-    dock: dock, character: character, stroll: stroll, glyph: glyph, shapes: SHAPES, order: ORDER, norm: norm, cues: CUES, lines: LINE, fromStream: fromStream, sim: sim, tick: tick, toneOf: toneOf, words: T,
+    dock: dock, character: character, opening: opening, glyph: glyph, shapes: SHAPES, order: ORDER, norm: norm, cues: CUES, lines: LINE, fromStream: fromStream, sim: sim, tick: tick, toneOf: toneOf, words: T,
     hasVerifiedAnswer: hasVerifiedAnswer, hasVerifiedPlan: hasVerifiedPlan,
     pause: function (v) { paused = !!v; d.documentElement.classList.toggle('aa-paused', paused); if (paused) all.forEach(function (c) { c.cancel(); }); return paused; },
     paused: function () { return still(); }

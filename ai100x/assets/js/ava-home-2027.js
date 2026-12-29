@@ -8,10 +8,12 @@
       mic first (push-talk-2027.js). Ask Chirp, lower on the page, is the one place to type.
    2. After the hero pill leaves the screen: the one small "Push to talk" button at the bottom right. It belongs to
       push-talk-2027.js and is the same on every page of the site.
-   Dec 28 2026, evening (Shane: "He runs way too fast, it should be his little feet bouncing around ... he needs to point at how it works,
-   that's the player move"): once a visit, Chirp hops onto the clear track above the hero pill, trots along it on little bouncing feet,
-   stops, points at the "Meet Chirp" player, and hops back onto its seat. The move itself is AvaAwakens.stroll. It is the only
-   opening move on the page. The track is kept by the css, so nothing shifts. A tap, a key, a scroll or an open talk panel ends it at once.
+   Dec 28 2026 (Shane: slow and cute, "his little feet bouncing around ... he needs to point at how it works, that's the player move"):
+   once a visit, Chirp tiptoes in along the clear track above the hero pill, does one slow somersault, hops down onto its seat and says
+   "Go ahead. Push my buttons." A moment later it points at the "Meet Chirp" player and looks back at Push to talk. The move itself is
+   AvaAwakens.opening. It is the only opening move on the page. The track is kept by the css, so nothing shifts. A tap, a key, a scroll
+   or an open talk panel ends it at once, and Chirp is on its seat.
+   After 45 quiet seconds push-talk-2027.js asks for one gentle hop and one line. While the hero pill is on screen, this Chirp does it.
    Only transform and opacity move.
    Chirp breathes slowly, holds still while the page scrolls and for 900ms after.
    A cold page is silent: no microphone and no call until a visitor taps "Push to talk". */
@@ -28,24 +30,42 @@
 
   /* the page's own Pause motion switch holds Chirp still too */
   function hold() { A.pause(root.classList.contains('lw-still')); }
-  hold(); if (w.MutationObserver) new MutationObserver(function () { hold(); if (root.classList.contains('pt-open')) end(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  hold(); if (w.MutationObserver) new MutationObserver(function () { hold(); if (root.classList.contains('pt-open') || A.paused()) { end(); arrive(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
-  /* ---------- the one trot of the visit ---------- */
-  var KEY = 'aa-trot1', body = k.small, stops = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'resize'], on = false;
-  function seen() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return true; } }   /* no storage: no trot, so it can never repeat */
-  function end() { if (!on) return; off(); body.cancel(); if (w.AVAPuff && w.AVAPuff.touch) w.AVAPuff.touch(); }
+  /* ---------- the opening of the visit ---------- */
+  var KEY = 'chirp-open', body = k.small, stops = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'resize'], on = false, P = w.AVAPuff;
+  var pill = heroEl.querySelector('.aa-rimbar'), perch = heroEl.querySelector('.aa-perch'), play = d.querySelector('.aa-meet .pt-xp');
+  function seen() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return true; } }   /* no storage: no opening, so it can never repeat */
+  function arrive() { heroEl.classList.remove('aa-soon'); }
+  function end() { if (!on) return; off(); body.cancel(); if (P) { P.hush(); P.touch(); } }
   function off() { on = false; stops.forEach(function (n) { w.removeEventListener(n, end, true); }); w.removeEventListener('scroll', end); }
-  function trot() {
-    var pill = heroEl.querySelector('.aa-rimbar'), perch = heroEl.querySelector('.aa-perch'), above = heroEl.previousElementSibling, play = d.querySelector('.aa-meet .pt-xp');
-    if (!pill || !perch || !above || !play || !A.stroll || !w.AVAPuff || seen() || A.paused() || w.scrollY > 4) return;
-    if (w.pushTalk && w.pushTalk.isOpen()) return;
+  /* Chirp's line, in the clear track above the pill, with its point down at Chirp. Nothing sits under it, and it is never on the button. */
+  function line(text, ms) {
+    return !!P && P.say(heroEl, text, function (e) {
+      var h = heroEl.getBoundingClientRect(), p = pill.getBoundingClientRect(), c = perch.getBoundingClientRect();
+      e.setAttribute('data-tail', 'down'); e.style.right = (h.right - p.right + 6).toFixed(1) + 'px'; e.style.top = (p.top - h.top - e.offsetHeight - 7).toFixed(1) + 'px';
+      e.style.setProperty('--tail', (p.right - 6 - c.left - c.width / 2 - 7).toFixed(1) + 'px');
+    }, ms, w.pushTalk && w.pushTalk.clear);
+  }
+  function show() {
+    var above = heroEl.previousElementSibling;
+    if (!pill || !perch || !above || !play || !A.opening || !P || seen() || A.paused() || w.scrollY > 4 || (w.pushTalk && w.pushTalk.isOpen())) return arrive();
     var p = pill.getBoundingClientRect(), m = play.getBoundingClientRect();
-    if (p.top < 0 || p.bottom > w.innerHeight || m.bottom > w.innerHeight) return;   /* the button or the player is off the screen: Chirp stays on its seat */
-    if (!A.stroll({ body: body, pill: pill, perch: perch, play: play, roof: above.getBoundingClientRect().bottom, done: function () { off(); if (w.AVAPuff.touch) w.AVAPuff.touch(); } })) return;
+    if (p.top < 0 || p.bottom > w.innerHeight) return arrive();   /* the button is off the screen: Chirp is on its seat */
+    if (!A.opening({ body: body, pill: pill, perch: perch, play: m.bottom > w.innerHeight ? null : play, roof: above.getBoundingClientRect().bottom, start: arrive,
+      say: function (ms) { line(A.cues[0], ms); }, done: function () { off(); P.touch(); } })) return arrive();
     try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
     on = true; stops.forEach(function (n) { w.addEventListener(n, end, { capture: true, passive: true }); }); w.addEventListener('scroll', end, { passive: true });
   }
-  function soon() { setTimeout(function () { (w.requestIdleCallback || function (f) { f(); })(trot, { timeout: 1500 }); }, 900); }
+  /* until it steps out, the seat is empty, so Chirp never jumps from its seat to the start of the track. Whatever happens, it is back in four seconds. */
+  if (!seen() && !A.paused() && P && w.scrollY < 5) { heroEl.classList.add('aa-soon'); setTimeout(function () { if (!on) arrive(); }, 4000); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { w.addEventListener(n, arrive, { capture: true, passive: true, once: true }); }); }
+  function soon() { setTimeout(function () { (w.requestIdleCallback || function (f) { f(); })(show, { timeout: 1500 }); }, 700); }
   if (d.readyState === 'complete') soon(); else w.addEventListener('load', soon);
+
+  /* the 45 quiet seconds, while the hero pill is on screen: one gentle hop and the line. push-talk-2027.js keeps the clock and asks once. */
+  k.idle = function (text, ms) {
+    var p = pill.getBoundingClientRect(); if (on || body.busy() || body.frozen() || p.top < 0 || p.bottom > w.innerHeight || !line(text, ms)) return false;
+    var f = body.puff(); if (f) f.star().hop().happy(1400); return true;
+  };
 
 })(window, document);

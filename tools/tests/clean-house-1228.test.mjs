@@ -13,6 +13,10 @@ test('three copies · every shared file changed tonight is the same in all three
   const d = read('js/desktop-call.js'); assert.equal(read('ai100x/assets/js/desktop-call.js'), d); if (HAS) assert.equal(read('assets/desktop-call.js', AIC), d);
 });
 
+test('one character · a page with Push to talk seats the pearl-white Chirp over its button, never a second drawn face', () => {
+  const j = read('assets/js/living-widget-2027.js'); assert.match(j, /chirp = !!\(w\.pushTalk && w\.pushTalk\.door\)/); assert.match(j, /main = chirp \? el\('span', 'lw-icon lw-pearl', null, \{ 'data-pt-chirp': ''/); assert.match(j, /if \(chirp\) w\.pushTalk\.door\(me\)/);
+  for (const f of ['ai100x/voice-lab/index.html', 'ai100x/voice-lab/grok-eve-sal-voice-benchmark/index.html', 'ai100x/voice-lab/elevenlabs-v4-expressive-business-voices/index.html']) { const h = read(f), a = h.indexOf('/assets/js/push-talk-2027.js'), b = h.indexOf('/assets/js/living-widget-2027.js'); assert.ok(a > 0 && b > a, f + ': Push to talk loads first'); }
+});
 test('after the call · "What You Asked For" shows a real need or nothing at all', () => {
   const src = read('assets/portal-2027/portal.js'), box = { window: {}, module: { exports: {} } }; box.self = box.window;
   assert.match(src, /need/); vm.createContext(box);

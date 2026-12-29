@@ -452,9 +452,14 @@ a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transpare
    2. One small pill at the bottom right, shown only after the hero pill has left the screen. */
 .aa-dock.aa-rim{display:block;width:100%;max-width:560px}
 /* Chirp's track (Dec 28 2026): a clear strip of fixed height above the hero pill, always kept, so nothing on the page moves when Chirp
-   trots along it and no headline letter is ever in its way. */
+   tiptoes along it and no headline letter is ever in its way. Before the opening move its seat is empty (aa-soon), so it never jumps. */
+.aa-rim .aa-perch .aa-fly{transition:opacity .25s ease}
+.aa-rim.aa-soon .aa-perch .aa-fly{opacity:0;transition:none}
+@media (max-width:759px){body.cl .future-band .fc{margin-top:42px}}   /* the same kind of clear strip on top of the homepage Ask box on a phone */
 .aa-home.aa-rim{--aa-run:24px;box-sizing:border-box;justify-self:stretch;min-height:calc(64px + var(--aa-run));padding-top:var(--aa-run)}
+@media (max-width:379px){.aa-home.aa-rim{--aa-run:30px}}   /* the narrow phones have a smaller gap above the pill: the strip makes it up */
 .aa-meet .pt-xp,.aa-tour{position:relative}
+.aa-home.aa-rim{position:relative}
 .aa-cue{position:absolute;inset:-6px;border:3px solid var(--pt-c,var(--aa-c,#D92D20));border-radius:999px;opacity:0;pointer-events:none}
 .pt-xp[data-brand=ai100x] .aa-cue{border-color:#7FA6FF}
 .aa-rim .aa-nojs{display:flex;align-items:center;justify-content:center;min-height:64px;padding:0 58px;font-size:20px}

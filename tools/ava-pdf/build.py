@@ -15,7 +15,7 @@ TEL = 'tel:+14142408930'
 BOOK = 'https://aivoiceagency.ai/book?brand=ava'
 SITE = 'https://aivoiceagency.ai/'
 MAIL = 'mailto:shane@aivoiceagency.ai'
-HEAR = 'https://aivoiceagency.ai/#plumbing'
+HEAR = 'https://aivoiceagency.ai/'
 N = 8
 
 
@@ -348,7 +348,7 @@ def build():
 <title>AI Voice Agency: what AVA does for your business</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="AI Voice Agency">
-<meta name="description" content="What AVA does for a local service business: answers every call, quotes your prices, books the job and puts it in your CRM.">
+<meta name="description" content="What AVA does for a local service business: answers every call, checks your open slots, pulls your rates and books the job during the call.">
 <link rel="stylesheet" href="overview.css"></head>
 <body class="paper">
 {chr(10).join(pages)}
