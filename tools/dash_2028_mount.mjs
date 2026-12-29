@@ -19,7 +19,7 @@ export function card(brand, tone, short) {
   const x = D.DAYS[brand], s = D.SHOP[brand], day = x.day, c = D.count(day, day.length), last = day.slice(-3).reverse();
   return `<!-- dash-2028:start · written by tools/dash_2028_mount.mjs -->
 <link rel="stylesheet" href="/assets/css/dash-2028.css?v=${V}">
-<section class="band cb ${tone} ds" id="dashboards" data-dash data-brand="${brand}" aria-labelledby="ds-h"><div class="wrap ds-in">
+<section class="band cb ${tone} ds" data-nosnippet id="dashboards" data-dash data-brand="${brand}" aria-labelledby="ds-h"><div class="wrap ds-in">
 <div class="ds-card">
 <p class="ds-eye"><span>Example day ·</span> <span>Made-up calls and amounts</span></p>
 <h2 id="ds-h">${esc(x.title)}</h2>

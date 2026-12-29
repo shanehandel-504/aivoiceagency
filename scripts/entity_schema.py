@@ -157,7 +157,7 @@ GRAPH = [
         "@id": AVA_ID,
         "name": "AI Voice Agency",
         "url": "https://aivoiceagency.ai",
-        "logo": "https://aivoiceagency.ai/og-image.png",
+        "logo": "https://aivoiceagency.ai/icon-512.png",
         "description": (
             "AI Voice Agency builds AI phone agents for local service businesses. AVA answers "
             "every call in the company's name, books the job on the calendar, and sends the "
@@ -193,7 +193,7 @@ GRAPH = [
         "@id": AIC_ID,
         "name": "AI Chauffeur",
         "url": "https://aichauffeur.ai",
-        "logo": "https://aichauffeur.ai/assets/brand/lockup-short.svg",
+        "logo": "https://aichauffeur.ai/icon-512.png",
         "description": (
             "Built for limousine, black car & chauffeured transportation companies. It answers "
             "calls in your company's name, quotes from your rate sheet in your service area, books "
@@ -251,7 +251,7 @@ GRAPH = [
         "url": "https://aivoiceagency.ai/",
         "telephone": "+1-414-240-8930",
         "image": "https://aivoiceagency.ai/og-image.png",
-        "logo": "https://aivoiceagency.ai/og-image.png",
+        "logo": "https://aivoiceagency.ai/icon-512.png",
         "description": (
             "AI Voice Agency builds AI phone agents for Wisconsin businesses. AVA backs up your "
             "team on missed calls, overflow, nights and weekends."
