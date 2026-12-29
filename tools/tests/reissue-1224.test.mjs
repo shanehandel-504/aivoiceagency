@@ -110,7 +110,7 @@ const media = { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] })
 test('d · a connected top-button call counts as the one call tap', { skip: !AIC }, async () => {
   const P = page({ host: 'aichauffeur.ai', search: '?gclid=test1' }); P.win.AIC_ADS = { AW_ID: 'AW-123456789', AW_LABEL_CALL_TAP: 'LBL', NUMBERS: {}, QR: {} };
   P.run(read('assets/aic-track.js', AIC)); const conv = () => (P.win.dataLayer || []).filter(a => a[0] === 'event' && a[1] === 'conversion').length;
-  assert.match(read('assets/js/tap-talk-2027.js', AIC), /track\('talk_live_connected'\);\s*try \{ window\.dispatchEvent\(new CustomEvent\('talk-live:connected'\)\)/, 'the top button says it connected');
+  assert.match(read('assets/js/tap-talk-2027.js', AIC), /track\('talk_live_connected'\);[^\n]*\n\s*try \{ window\.dispatchEvent\(new CustomEvent\('talk-live:connected'\)\)/, 'the top button says it connected');
   P.win.dispatchEvent({ type: 'talk-live:connected' }); assert.equal(conv(), 1); P.win.dispatchEvent({ type: 'talk-live:connected' }); P.win.dispatchEvent({ type: 'desktop-call:start' }); assert.equal(conv(), 1, 'once a page');
 });
 test('d · the call door: our sites only, our room names only, one guard for a burst, no upstream request when it says no', async () => {

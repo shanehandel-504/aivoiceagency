@@ -27,9 +27,10 @@
     for (var q = e.closest('details:not([open])'), s; q; q = q.parentElement && q.parentElement.closest('details:not([open])')) { s = q.querySelector('summary'); if (!s || !s.contains(e)) return true; }
     return false;
   }
-  /* the clear part of an element's top edge: from the end of the nearest words above it to its own right corner */
-  function track(edge, size, zone) {
-    var e = edge.getBoundingClientRect(), top = e.top - size * 1.2, from = e.left + 14, to = e.right - 18, walk, n, rg = d.createRange(), rs, i;
+  /* the clear part of an element's top edge: from the end of the nearest words above it to its own right corner. `tall` = how many times its own
+     size Chirp reaches over the edge at the top of its bounce: 1.4 on tiptoe (measured), so words up to that height count as in the way */
+  function track(edge, size, zone, tall) {
+    var e = edge.getBoundingClientRect(), top = e.top - size * (tall || 1.2), from = e.left + 14, to = e.right - 18, walk, n, rg = d.createRange(), rs, i;
     walk = d.createTreeWalker(zone, 4, null);
     while ((n = walk.nextNode())) {
       if (!/\S/.test(n.nodeValue) || edge.contains(n) || !n.parentElement || n.parentElement.closest('.cm') || tucked(n.parentElement)) continue;
@@ -118,7 +119,7 @@
   function ask() {
     var band = d.getElementById('ask-band'), box = band && band.querySelector('.fc'), door = box && box.querySelector('[data-pt-go]'); if (!box || !door) return false;
     add(box, 'ask-walk', function () {
-      var s = 0, t, g, me, far, ms; if (![52, 44, 36].some(function (n) { t = track(box, s = n, band); return t.room >= n * (w.innerWidth < 760 ? 6 : 4); })) return false;   /* the biggest Chirp that walks clear of the headline */
+      var s = 0, t, g, me, far, ms; if (![52, 48, 44, 41, 38, 35].some(function (n) { t = track(box, s = n, band, 1.42); return t.room >= n * (w.innerWidth < 760 ? 6 : 4); })) return false;   /* the biggest Chirp that walks clear of the headline */
       far = Math.min(t.room - s, 300); ms = Math.round(far / 66 * 1000);                                        /* 66px a second: a tiptoe */
       g = guest(box.parentNode, t.to - s - far, t.y, s, band.getAttribute('data-brand') || P.brand()); me = begin(g, 'ask-walk');
       play(me, [
