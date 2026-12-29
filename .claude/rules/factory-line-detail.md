@@ -18,7 +18,9 @@ Dec 11), "No setup fee is shown" (now "One-time setup scoped on your call"), "sa
 
 **v8.4 SYNC (Dec 21 2026, BOX-001).** Shane's Dec 21 GO BUILD is newer than the square-corner, no-pill and no-gradient lines below (section 2 tokens, section 3 constraints, the Dec 12 evening band rules) and wins on the three homepages and the post-call pages: soft pills, tonal 1px cards, text-message bubbles, `+` pill drawers and one focal aurora light per screen. The client-only `$250` rule also replaces every older line that lists the `$250 Pro AI Setup Consultation` as a front-door offer. Full detail: the `BOX-001 KIT` section at the end of this file. GO BUILD also counted as the homepage un-freeze.
 
-**v11.1 SYNC (Dec 25 2026).** Shane un-froze every page. Read § POLISH FREEZE, § HOMEPAGE FREEZE LAW and every other page-freeze line below as history, not law. The live rule is `AGENTS.md` section 3: stage it, show Shane, merge on his typed `GO`, then re-index.
+**v11.1 SYNC (Dec 25 2026).** Shane un-froze every page. Read § POLISH FREEZE, § HOMEPAGE FREEZE LAW and every other page-freeze line below as history, not law. The live rule is `AGENTS.md` section 3.
+
+**STANDING GO SYNC (Dec 28 2026).** Shane: "both accounts may merge website changes when every check passes, an undo is saved and the claim board is clear", and "the standing GO covers price cards too". Read every line below that makes a website merge wait for his typed `GO`, for `swap root` or for one account as history, not law. The live rule is `AGENTS.md` section 3. Sends, spending, deletes, phone agents and new schedules still wait for his typed word.
 
 **v11.3 SYNC (Dec 26 2026).** Shane's cloud-only order. Read every line below that has a brain file or report mirrored to `PASTE` or saved through a `G:` drive folder as history, not law. The live rule is the Cloud-Only Save Law in the short `CLAUDE.md`, section 0A: save straight to cloud Drive through the connector, reopen it from the cloud, then say saved.
 
@@ -400,7 +402,7 @@ Source: claude/FACT-SHEET-v3.6-2026-11-20.md (project doc; a copy in OneDrive\De
 - Hard cap: 5 pushes per hour
 - Local preview FIRST
 - Before any push: have I batched all related changes?
-- **Publish-always** (REPEALED Dec 25 2026: merge only on Shane's typed `GO`) — finish the unit, push it live, end with a DONE table + the production URL.
+- **Publish-always** (back since Dec 28 2026 under Shane's standing GO, `AGENTS.md` section 3) — finish the unit, push it live, end with a DONE table + the production URL.
   If it is NOT live, first line = `RUN INCOMPLETE — what / why / next step` in caps.
 
 ## FORBIDDEN WORDS
@@ -686,7 +688,7 @@ Answer customer questions generously on **what** our AI phone agents and systems
 Six standing rules from Shane's Dec 12 brief. Shane's word in the session still wins (§ 0).
 
 1. **Can-do-only replies.** Replies to Shane lead with what we can build, what ships next and how we win. No "what we can't do" or STOP sections. Every technical, compliance and brand guardrail in this file is still enforced, quietly, inside the build and its checks.
-2. **Plan complete first, then up to 5 parallel threads.** Write the full spec before any code. Then run up to 5 isolated `git worktree` sessions at once, one lane each, with no two lanes touching the same file. Never remove or reuse a worktree another session is using. Each lane ends as its own draft PR; merging still waits on Shane's typed go.
+2. **Plan complete first, then up to 5 parallel threads.** Write the full spec before any code. Then run up to 5 isolated `git worktree` sessions at once, one lane each, with no two lanes touching the same file. Never remove or reuse a worktree another session is using. Each lane ends as its own PR; it merges under the standing GO (`AGENTS.md` section 3).
 3. **Plain business English on live pages.** Visible customer copy says **Live Transfer** (all three levels, see WEBSITE WORDING RULE) and everyday owner words: "Built around how your business runs", "Your hours, your service area, your prices". No visible "handoff" and no visible "set rules" / "your rules" style wording. Rich SEO and AEO phrases go in `<title>`/`<meta>`, JSON-LD schema and `/llms.txt` + `/llms-full.txt`, never in visible copy. llms lines that quote a page still match that page word for word.
 4. **One footer per brand and one funnel.** **Replaced Dec 22 2026 (Shane, BOX-021):** visitors stay on the site they landed on. No "I run…" row and no cross-brand cards. Each footer names the active brand only and ends with at most one 13px plain-text line, `Platform family: aivoiceagency.ai · aichauffeur.ai · ai100x.ai` (no links). `/book` and the post-call text pages carry no family line and no link to a sister site. The shared schema graph and the one shared calendar and CRM stay. Older text: Every page on aivoiceagency.ai, aichauffeur.ai and ai100x.ai carries the same 3-brand footer bar linking all three sites, the same `Organization` + `LocalBusiness` + `sameAs` schema graph (no `Person` node: Dec 16 2026 privacy rule in CLAUDE.md), and points to ONE shared AVA Discovery Call calendar and CRM funnel. Footer markup stays stamp-owned (`tools/stamp.py` / the AIC stamp tool), never hand-edited per page.
 5. **Address check = Box #2.** The Google Maps route / place / address check sits right under the hero and the `$497/month + talk time` price bar on aichauffeur.ai, and is a featured block on aivoiceagency.ai and ai100x.ai. No key = $0 preset mode; live keys stay inside the free-tier guard.
@@ -729,9 +731,9 @@ From Shane's Dec 12 evening EXECUTE ONLY brief. The same block sits in the aivoi
 
 Never regex-splice or pass raw `$` replacement strings into HTML containing `<script>`; always syntax-check inline scripts and assert `!innerText.includes('function ')` + `left >= 16` at `390x844` on the real served URL.
 
-## TYPED-GO DEPLOY GATE (Shane, Dec 25 2026) · the Dec 14 push-live law below is history
+## STANDING-GO DEPLOY GATE (Shane, Dec 28 2026) · replaces the Dec 25 typed-GO gate
 
-**REPEALED Dec 25 2026:** live merges need Shane's typed `GO` (see `AGENTS.md` section 3). The gates, rollback and safety lines below still stand.
+**Dec 28 2026:** Shane's standing GO lets both accounts merge website changes (see `AGENTS.md` section 3). The gates, rollback and safety lines below still stand.
 
 When Shane asks for a website, page, visual or tool update, and the automated gates pass, squash-merge to `main` and deploy live right away. Do not leave the work in a draft PR waiting for a second "yes". This replaces the "merging waits on Shane's typed go" lines above for site work.
 

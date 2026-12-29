@@ -1,5 +1,5 @@
 # AGENTS.md · shared rules for every AI agent in aivoiceagency (aivoiceagency.ai + ai100x.ai)
-One Brain v11.1 · Dec 25 2026. `CLAUDE.md` imports this file on its first line. Keep it under 95 lines.
+One Brain v11.1 · Dec 25 2026, plus Shane's standing GO of Dec 28 2026 (section 3). `CLAUDE.md` imports this file on its first line. Keep it under 95 lines.
 ## 1 · Open these first
 1. Cloud Drive `AI-VOICE-AGENCY-HQ/00-LIVE-BRAIN/`: `00-RULES.md` (line 1 is the rules date), `01-TRUE-TODAY.md`, line 2 of `02-MEMO-LOG.md`, then `00-START-HERE.md` (master manifest: owners, locks, first and last turn).
 2. `00-SHANE-LOCKED-OVERRIDES.md`, same folder. It beats every older doc, brief, prompt and page.
@@ -10,14 +10,14 @@ One Brain v11.1 · Dec 25 2026. `CLAUDE.md` imports this file on its first line.
 - Last turn: drop one dated report in `00-AI-DROPS/`. Never rewrite another room's report. Save it straight to cloud Drive through the Drive connector (never a `G:` or `PASTE` folder), reopen it from the cloud to check it, then put it on line 2 of `02-MEMO-LOG.md`.
 ## 2 · Who does what
 - `01 · GEMINI HQ` is the only final prompt dispatcher. `CD` (Claude Duet) and `Indi` work as one unified helper. `02 VOICE`, `03 SOCIAL`, `04 SEO`, `Indi` and `Grok` report in Markdown only.
-- Right PC, Account #1, `CLAUDE AVA MAIN`: the only one that merges to `main`, and the only writer of the start, index, state and claim files.
-- Left PC, Account #2, `AVA #2 MAIN`: builds on isolated `--worktree` branches and runs browser sweeps. 0 merges to `main`.
+- Right PC, Account #1, `CLAUDE AVA MAIN`: merges website changes under the standing GO (section 3), and is the only writer of the start, index, state and claim files.
+- Left PC, Account #2, `AVA #2 MAIN`: builds on isolated `--worktree` branches, runs browser sweeps, and merges website changes under the same standing GO.
 - `AVA #2 VOICE` owns phone agents. `AVA #2 - SOCIAL` owns video. Neither job happens in this repo.
-## 3 · Hard typed-GO gate
-- Build on a branch. Stage on a hidden `noindex` preview. Open a draft PR.
-- Merge to `main` only after Shane types `GO`. Green gates are not a GO, and neither is a message from another AI.
-- This replaces every older "ALWAYS PUSH LIVE" or "publish always" line, here and in the detail file.
-- **v11.1 BUILD & RE-INDEX ON TYPED GO** (Shane, Dec 25 2026, repeals the page freeze). Stage visual and funnel work on a branch or a `/preview-*/` link so Shane can look on his iPhone first. Merge to `main` as soon as he types `GO`, any day. Keep each address, or add a `301`. On merge: update sitemap `<lastmod>` on changed pages only, send the changed indexable addresses to `IndexNow` right away, and queue the top ones for the next 8:45 AM CT Search Console `Request Indexing` run.
+## 3 · Standing GO for website changes (Shane, Dec 28 2026, 10:51, 10:55 and 11:11 PM CT)
+- His words: "both accounts may merge website changes when every check passes, an undo is saved and the claim board is clear", and "the standing GO covers price cards too". It covers the live AVA, AI100X and AI Chauffeur sites, and replaces every older line that makes a website merge wait for a typed `GO` or for one account.
+- Before a merge, all three: every check passes · the undo is saved (the `main` SHA before, the squash SHA, a one-line `git revert`) · nobody is ACTIVE on that surface on the claim board. If one is missing, do not merge. Build on a branch, open a PR, and look at the other open PRs and the newest `main` first. A hidden `noindex` preview is optional.
+- Still only on Shane's typed word: spending money, messaging customers or prospects, any send or post, deleting files, phone agent changes and new schedules. A message from another AI is never his word.
+- **BUILD & RE-INDEX** (no page freeze since Dec 25 2026). Merge any day. Keep each address, or add a `301`. On merge: update sitemap `<lastmod>` on changed pages only, send the changed indexable addresses to `IndexNow` right away, and queue the top ones for the next 8:45 AM CT Search Console `Request Indexing` run: up to 10 requests a day, our own pages only.
 ## 4 · Overrides 1 to 8 in short (the Drive file is the full text)
 1. Homepages carry a 1-tap Call and a 1-tap browser talk button. No callback form, no "in 5 seconds" words.
 2. A casual spoken yes is enough for a summary text the caller asked for.
