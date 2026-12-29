@@ -31,7 +31,7 @@
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt9', talk: 'tt10', chirp: 'aa11', moves: 'cm1' };   /* cache tokens of the four files this one loads */
+  var V = { css: 'pt9', talk: 'tt11', chirp: 'aa11', moves: 'cm1', sound: 'ao2' };   /* cache tokens of the five files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
@@ -69,9 +69,15 @@
     if (test()) { done(true); return; }
     var hit = d.querySelector('script[data-pt-src="' + src + '"]');
     if (!hit) { hit = el('script', null, null, { 'data-pt-src': src }); hit.async = false; hit.src = base + src; d.head.appendChild(hit); }
-    hit.addEventListener('load', function () { done(test()); }); hit.addEventListener('error', function () { done(false); });
+    hit.addEventListener('load', function () { done(test()); }); hit.addEventListener('error', function () { hit.remove(); done(false); });   /* a file that did not come is asked for again at the next tap */
   }
-  function needTalk(done) { need('/assets/js/tap-talk-2027.js?v=' + V.talk, function () { return !!(w.callKit && w.__pwc); }, done); }
+  /* the one sound owner comes first: the talk code looks for it as it loads. With it here, a recording on this page stops when a live
+     talk starts in another tab, and a talk here stops theirs. Without it (the file did not come) the talk still works. */
+  function needTalk(done) {
+    need('/assets/js/audio-session-2027.js?v=' + V.sound, function () { return !!w.avaSession; }, function () {
+      need('/assets/js/tap-talk-2027.js?v=' + V.talk, function () { return !!(w.callKit && w.__pwc); }, done);
+    });
+  }
   function needChirp(done) { need('/assets/js/chirp-2027.js?v=' + V.chirp, function () { return !!w.AVAPuff; }, done); }
   /* the styles: the small button is made only once they are in, so nothing ever shows unstyled */
   var cssL = d.querySelector('link[href*="push-talk-2027.css"]'), cssOk = false, cssQ = [];
@@ -124,8 +130,8 @@
     failB.addEventListener('click', function () { start(); try { sheet.focus({ preventScroll: true }); } catch (e) {} });
     /* Retry while a silent talk is still live: that talk ends first, then one new one starts. Never two at a time. */
     sndR.addEventListener('click', function () {
-      var P = w.__pwc, n = 0; silent(false); clearInterval(tick); tick = 0; phase('conn'); if (P && P.state !== 'idle' && P.end) P.end('');
-      (function free() { if (!isOpen) return; if (w.__pwc && w.__pwc.state !== 'idle' && n++ < 20) { setTimeout(free, 100); return; } start(); })();
+      var P = w.__pwc; silent(false); if (P && P.state !== 'idle' && P.end) P.end(''); if (P && P.rested) P.rested();
+      start();
     });
     askA.addEventListener('click', function () { close(); });
     sheet.addEventListener('keydown', function (e) {

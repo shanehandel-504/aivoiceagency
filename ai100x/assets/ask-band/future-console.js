@@ -246,7 +246,9 @@
     if (c && !c.id) c.id = 'price-card';   /* a price card with no name of its own gets one, so the link has a place to go */
     return el('a', 'fc-price', 'See the price card', { href: c ? '#' + c.id : '/#start', 'data-event': 'price_card_link' });
   }
+  var micOff = function () {};   /* set below when this browser can take dictation: lets go of the microphone at once */
   function ask(text, id) {
+    micOff();   /* every way of asking comes through here: Enter, the Ask button and the question cards */
     var q = String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAXQ);
     if (!q || busy) return;
     busy = true; sync();
@@ -278,6 +280,7 @@
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
   function send() {
+    micOff();
     if (busy) return;
     var v = input.value.trim();
     if (!v) { note.textContent = 'Type your question first. Then push Ask.'; input.focus({ preventScroll: true }); return; }
@@ -343,7 +346,7 @@
     d.addEventListener('click', function (e) { if (rec && e.target && e.target.closest && e.target.closest('[data-pt-go],[data-aa-go],[data-tt-talk]')) off(''); }, true);
     window.addEventListener('ava-session:mode', function (e) { if (rec && e.detail && e.detail.mode !== 'idle') off(''); });
     window.addEventListener('pagehide', function () { if (rec) off(''); });
-    form.addEventListener('submit', function () { if (rec) off(null); }, true);
+    micOff = function () { if (rec) off(null); };
     d.addEventListener('visibilitychange', function () { if (d.hidden && rec) off(''); });
   })();
 

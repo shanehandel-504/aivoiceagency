@@ -235,6 +235,9 @@
   T.talking = false;
   T.owner = function () { return act ? act.box : null; };
   T.end = function (msg) { if (act) { reset(act, msg || 'Call ended. Tap to talk again.'); log('end:stage'); return true; } return false; };
+  /* Retry on a silent talk: the page ended that talk itself, inside the visitor's tap. The short rest that follows a visitor's own
+     End is skipped once, so the new talk starts in the same tap, which is what lets a phone play its sound. */
+  T.rested = function () { if (T.state === 'idle') endAt = 0; };
   T.mute = function (on) { if (!act || !act.sw || T.state !== 'live') return false; act.sw.checked = !!on; act.sw.dispatchEvent(new Event('change')); return !!T.muted === !!on; };
   function live(k) {
     if (T.state === 'live') return;

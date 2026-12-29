@@ -133,7 +133,12 @@
     if (w.ResizeObserver) new w.ResizeObserver(function () { rows.forEach(function (r) { r.__h = r.offsetHeight; }); }).observe(card);   /* the row height, read when the card changes size, never while it moves */
     if (w.IntersectionObserver) new w.IntersectionObserver(function (es) { on = es[es.length - 1].isIntersecting; if (on) run(); else stop(); }, { threshold: .35 }).observe(card); else on = true;
     d.addEventListener('visibilitychange', function () { if (d.hidden) stop(); else run(); });
-    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () { if (still()) { stop(); play = false; n = day.length; paint(); face(); } });
+    /* "reduce motion" on the device, or Pause motion in the footer, also when a saved pause comes back after this card is made: the
+       day stops and shows whole. Only a change to still does this, so Replay works for a visitor who asks for it. */
+    var was = still();
+    function rest() { var s = still(); if (s === was) return; was = s; if (s) { stop(); play = false; n = day.length; paint(); face(); } }
+    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(rest);
+    if (w.MutationObserver) new w.MutationObserver(rest).observe(d.documentElement, { attributes: true, attributeFilter: ['class', 'data-reduce-motion'] });
     /* a row under the pointer or the keyboard stays where it is */
     var list = $('.ds-list');
     function hold(v) { held = v; if (v) stop(); else run(); }

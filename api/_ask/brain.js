@@ -22,8 +22,11 @@ const stem = w => SYN[w] || w.replace(/(ers|er|ing|ed|es|s)$/, '').slice(0, 7);
 
 const TOOLQ = /tool|calculat|checker|guide|free|jobber|servicetitan|housecall|speed to lead|mileage|service area/i;
 const POOLS = { aic: ['aic'], ava: ['ava', 'ai100x'], ai100x: ['ai100x', 'ava'] };
-// aivoiceagency.ai speaks as AVA: an AI100X pair may answer there, but never prints the other brand's name
-const own = (t, brand) => (POOLS[brand] || POOLS.ava)[0] === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : t;
+// Each site speaks as its own agent: a shared pair may answer on the other site, but never prints the other brand's name
+const own = (t, brand) => {
+  const home = (POOLS[brand] || POOLS.ava)[0];
+  return home === 'ava' ? String(t).replace(/\bAI100X\b(?!\.ai)/g, 'AVA') : home === 'ai100x' ? String(t).replace(/\bAVA\b(?! Discovery Call)/g, 'AI100X') : t;
+};
 
 function build(DATA) {
 const INDEX = DATA.pairs.map(p => ({
