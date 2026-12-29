@@ -64,7 +64,7 @@
   function live() { return !!(w.__pwc && w.__pwc.state === 'live'); }
 
   /* ---------- the visitor's own hands ---------- */
-  var hands = Date.now(), ours = 0;   /* ours: until then the page moves because this file asked it to */
+  var hands = 0, ours = 0;   /* hands: when the visitor last moved the page, 0 = not yet. ours: until then the page moves because this file asked it to */
   function hand() { hands = Date.now(); ours = 0; }
   ['wheel', 'touchmove'].forEach(function (n) { w.addEventListener(n, hand, { capture: true, passive: true }); });
   w.addEventListener('keydown', function (e) { if (/^(Arrow|Page|Home|End| $|Tab$)/.test(e.key)) hand(); }, true);
@@ -131,7 +131,9 @@
   function special(e) { var b = e.querySelector && e.querySelector('[data-ds-off]'); if (played || !b || !live() || !e.open || b.getAttribute('aria-pressed') === 'true') return; played = true; b.click(); }
 
   /* ---------- one cue ---------- */
-  var said = false, turn = '', mark = '', used = false, was = 0, lastAt = {}, log = [], moveT = 0;
+  var said = false, turn = '', mark = '', used = false, was = 0, lastAt = {}, log = [], moveT = 0, onWay = null;
+  /* a cue still on its way to its part: forget it, so an old talk can never ring anything in the next one */
+  function drop() { clearTimeout(moveT); if (onWay) w.removeEventListener('scrollend', onWay); onWay = null; }
   function note(name, how) { log.push({ part: name, how: how, at: Date.now() }); if (log.length > 40) log.shift(); return how === 'shown'; }
   function count(name) { try { var n = 'talk_reveal_' + name; if (w.gtag) w.gtag('event', n, { page: location.pathname }); if (w.va) w.va('event', { name: n }); } catch (e) {} }
   function typing() { var a = d.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
@@ -144,15 +146,16 @@
     if (now - was < APART || now - (lastAt[name] || 0) < AGAIN) return note(name, 'too soon');
     ours = now + 700;                                   /* a drawer that opens can move the page by itself */
     e = part(name); if (!seen(e)) return note(name, 'not here');
-    was = lastAt[name] = now; clearTimeout(moveT); off();
+    was = lastAt[name] = now; drop(); off();
     r = e.getBoundingClientRect(); f = room(); h = f.bottom - f.top;
     y = r.height <= h ? (r.top >= f.top && r.bottom <= f.bottom ? 0 : r.top - f.top - Math.max(0, (h - r.height) / 2)) : (r.top >= f.top - 4 && r.top <= f.top + h * .35 ? 0 : r.top - f.top);
     y = Math.max(-w.scrollY, Math.min(y, html.scrollHeight - w.innerHeight - w.scrollY));
     gone = function () {
-      clearTimeout(moveT); w.removeEventListener('scrollend', gone); if (!live() || calm()) return; ours = Date.now() + 120; on(e);
-      setTimeout(function () { if (live() && ring && P() && P().aim) P().aim(ring); }, 260);
-      if (name === 'prices') setTimeout(function () { special(e); }, 900);
+      if (onWay !== gone) return; drop(); if (!live() || calm()) return; ours = Date.now() + 120; on(e); var mine = ring;
+      setTimeout(function () { if (live() && ring === mine && P() && P().aim) P().aim(ring); }, 260);
+      if (name === 'prices') setTimeout(function () { if (ring === mine) special(e); }, 900);
     };
+    onWay = gone;
     if (Math.abs(y) < 6) gone();
     else { ours = now + 1800; w.addEventListener('scrollend', gone); moveT = setTimeout(gone, 1700); w.scrollTo({ top: w.scrollY + y, behavior: 'smooth' }); }
     count(name); return note(name, 'shown');
@@ -172,7 +175,7 @@
     used = true; show(name);   /* shown or not, this turn had its one chance */
   }
   /* the talk is over: the ring goes, and the next talk starts fresh */
-  function reset() { said = used = false; turn = mark = ''; clearTimeout(moveT); off(); }
+  function reset() { said = used = false; turn = mark = ''; drop(); off(); }
   mq.addEventListener && mq.addEventListener('change', function () { if (calm()) off(); });
   w.talkReveal = { hear: hear, reset: reset, topic: topic, log: function () { return log.slice(); } };
 })(typeof window === 'undefined' ? this : window);

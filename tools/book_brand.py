@@ -54,9 +54,11 @@ A_TAG = re.compile(r"<a\b[^>]*>", re.I | re.S)
 
 # BOX-021 (Shane, Dec 22 2026): the one shared calendar wears each brand's own color. The
 # widget reads its look from its address. It needs default=false and 8-digit colors; leave
-# either out and it falls back to its own blue. The gold on aichauffeur.ai comes from the
-# calendar's custom CSS, which keys on the 0A0D12 below, so change the two together.
-HUES = {"ava": "C41C1C", "aic": "0A0D12", "ai100x": "0052FF"}
+# either out and it falls back to its own blue. aichauffeur.ai sends its deep gold (6.4:1 on
+# white, so white words on it read too). It used to send ink and leave the gold to the
+# calendar's own custom CSS, but on Dec 28 2026 the live calendar loaded no custom CSS at all,
+# so every open time there was a plain black box.
+HUES = {"ava": "C41C1C", "aic": "7D5818", "ai100x": "0052FF"}
 
 
 def theme(brand):
@@ -107,7 +109,7 @@ BRAND_JS = """<!-- BOOK:BRAND -->
   var b = m && m[1] !== '%(brand)s' ? m[1] : null;
   var keep = ['utm_source', 'utm_medium', 'utm_term', 'ai_referral_engine'].filter(function(k){ return q.get(k); });
   if (!b && !keep.length) return;
-  var HUE = { ava: 'C41C1C', aic: '0A0D12', ai100x: '0052FF' };
+  var HUE = { ava: 'C41C1C', aic: '7D5818', ai100x: '0052FF' };
   var swap = function(u){
     if (b) u = u.replace(/brand=%(brand)s/, 'brand=' + b).replace(/utm_content=%(brand)s/, 'utm_content=' + b)
       .replace(/primaryColor=[^&]*/, 'primaryColor=%%23' + HUE[b] + 'FF'); /* this brand's own color on the shared calendar */

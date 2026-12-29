@@ -119,6 +119,8 @@ def build():
     p.swap('"item":"https://aivoiceagency.ai/book"}', '"item":"https://ai100x.ai/book/"}')
     p.cut("<!-- ENTITY:GRAPH -->", "<!-- /ENTITY:GRAPH -->", entity_schema.region("\n", HOST).strip("\n"))
     p.swap(f'<link rel="stylesheet" href="/assets/css/book-energy-2027.css?v={energy}">\n', "")
+    push = re.search(r'<script defer src="/assets/js/push-talk-2027\.js\?v=\w+" data-brand="', p.t).group(0)  # Push to talk opens this site's own agent
+    p.swap(push + 'ava"', push + BRAND + '"')
 
     # ---- body
     p.swap("<!-- BRIDGE:NAV -->\n", "")
@@ -134,9 +136,8 @@ def build():
     p.cut("<!-- BRIDGE:FOOTER -->", "<!-- /BRIDGE:FOOTER -->", FOOTER)
     p.cut("<!-- Nov 29 2026 · Shane: the back button.", "</script>\n\n")
     p.cut("<!-- BRIDGE:CALLBAR -->", "<!-- /BRIDGE:CALLBAR -->\n")
-    p.swap(f'/assets/js/book-energy-2027.js?v={energy}"', f'/assets/js/book-energy-2027.js?v={token(js)}"')
-    cb = re.search(r'/assets/js/callback-inline-2027\.js\?v=(\w+)"', p.t).group(1)  # its own token: the bar can change between stamp runs
-    p.swap(f'/assets/js/callback-inline-2027.js?v={cb}"', f'/assets/js/callback-inline-2027.js?v={token(read("ai100x/assets/js/callback-inline-2027.js"))}"')
+    ejs = re.search(r'/assets/js/book-energy-2027\.js\?v=(\w+)"', p.t).group(1)  # its own token: the styles can change without the script
+    p.swap(f'/assets/js/book-energy-2027.js?v={ejs}"', f'/assets/js/book-energy-2027.js?v={token(js)}"')
     p.swap(f'<script src="/js/back-pill.js?v={ver}" defer></script>\n', "")
     p.swap("<!DOCTYPE html>\n", "<!DOCTYPE html>\n<!-- Built by tools/book_ai100x.py from book/index.html. Change that page, then run the tool. -->\n")
     return {PAGE: p.t, CSS: css, JS: js}

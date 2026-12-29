@@ -53,7 +53,7 @@ const inView = (o, H) => !!o.ring && o.ring.l >= 0 && o.ring.r <= S[0] && o.ring
 
 async function one(host) {
   const tag = SID + ' ' + host, v = await visit(host); let o, y0;
-  await sleep(4300);
+  /* no wait here on purpose: the first question can come right after the hello, and a visitor who never scrolled has scrolled nothing */
   await v.say('agent', 'Hi, how much time do you have? I can tell you the price and what is on your dashboard.'); await sleep(900); o = await v.look();
   check(tag, 'the hello moves nothing', !o.ring && !o.log.length && o.y === 0, o);
   const before = v.reqs.length;
@@ -85,6 +85,10 @@ async function one(host) {
   /* Pause motion in the footer, in the middle of a talk */
   await u.page.evaluate(() => document.documentElement.classList.add('lw-still')); await u.say('agent', 'It is one price a month.'); await sleep(900); o = await u.look(); check(tag, 'Pause motion: nothing moves', !o.ring && Math.abs(o.y - y0) < 3 && /motion off/.test(o.log.slice(-1)[0]), o); await u.ctx.close();
   /* "reduce motion" on the device: the file is never asked for */
+  /* a talk that ends while the page is still on its way: the next talk rings nothing by itself */
+  const z = await visit(host); await z.say('agent', 'Hi.'); await z.say('user', 'How much is it?');
+  await z.page.evaluate(() => { window.talkReveal.reset(); window.dispatchEvent(new Event('scrollend')); }); await sleep(2200); o = await z.look();
+  check(tag, 'a cue left over from the last talk never rings in the next one', !o.ring && o.log.join() === 'price:shown', o); await z.ctx.close();
   const q = await visit(host, { calm: true }); await q.say('user', 'How much is it?'); await sleep(900); o = await q.look(); check(tag, 'reduce motion: the file is not even loaded', !q.reqs.some(p => /talk-reveal/.test(p)) && o.y === 0 && !o.ring, o); check(tag, '0 page errors in the still visit', q.errs.length === 0, q.errs.slice(0, 3)); await q.ctx.close();
 }
 console.log(`talk reveal check · ${SID} ${S[0]}x${S[1]}${S[2] ? ' chromium-emulated' : ''}`);
