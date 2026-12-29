@@ -51,26 +51,32 @@
       return hasRec ? t + ' & Call Recording' : t;
     };
 
-    // Dec 28 2026: "What You Asked For" shows a real business need or it is not on the page. Small talk ("It should all be like that.",
-    // "Yeah, okay", "just testing") never stands in for one. A word a business call turns on has to be there.
+    // Dec 28 2026: "What You Asked For" shows what the caller wanted, or it is not on the page. Small talk ("It should all be like that.",
+    // "Yeah, okay", "just testing", "That was a good call") never stands in for it. A line is small talk only when every word in it is one:
+    // a sink, a street, a trip or a price keeps the line, whatever the trade.
     // "No, I need ..." loses its "No,". "No heat in the house" and "Right side door" keep every word: a word that can carry meaning only goes when a pause follows it.
     var HELLO = /^(?:(?:yeah|yes|yep|yup|nope|nah|ok|okay|um+|uh+|hm+|oh|ah|hi|hello|hey|alright|all right|please|thanks|thank you|sorry|you know|i mean|no (?:thanks|thank you|problem|worries))\b(?!-\w)[\s,.!?;:\u2026-]*|(?:no|so|well|like|right|sure|great|perfect|cool)(?:\s*[,.!?;:\u2026]+(?!\s*\d)\s*|\s+[-\u2013\u2014]+\s+|\s*$)|so\s+(?=(?:i|we|my|our|the|they|it)\b))+/i;
-    var REAL = /\b(how .{2,40} works?|call(?:s|er|ers|ing)?|phones?|answer(?:s|ed|ing)?|voice|agents?|messages?|book(?:s|ed|ing|ings)?|appointments?|schedul\w*|calendar|visits?|jobs?|quotes?|quoted|pric(?:e|es|ing)|costs?|rates?|estimates?|demo|set ?up|service|services|software|dashboards?|website|leads?|customers?|clients?|patients?|locations?|branch(?:es)?|stores?|shops?|office|offices|business|company|crews?|techs?|staff|dispatch\w*|transfers?|after.hours|overnight|weekends?|missed|repairs?|install\w*|replac\w*|leak\w*|burst|flood\w*|water|drain\w*|sewer|toilet|faucet|pumps?|pipes?|plumb\w*|heat\w*|furnace|boiler|cooling|ac|a\/c|hvac|air condition\w*|thermostat|power|breaker|panels?|outlets?|electric\w*|wiring|roof\w*|shingles?|hail|storm|solar|batter(?:y|ies)|gutters?|siding|windows?|doors?|garage|lawn|landscap\w*|tree|snow|clean\w*|pest|paint\w*|remodel\w*|dent\w*|tooth|teeth|doctor|clinic|exam|vet|pets?|legal|lawyer|attorney|insurance|claims?|rides?|trips?|pick.?ups?|drop.?offs?|airports?|flights?|limos?|limousines?|cars?|sedans?|suvs?|sprinters?|vans?|bus(?:es)?|coach(?:es)?|shuttles?|charters?|wedding|prom|fleets?|trucks?|trucking|freight|loads?|pallets?|deliver\w*|tow\w*|roadside|stranded|broken?|stopped|locks?|locksmith|appliances?|fridge|freezer|washer|dryer|tires?|accident|emergency|urgent)\b/i;
+    var CHAT = {}; ('a an the and or but if so then than as at in on to of for from with by up out off over about around i im ive id ill me my mine we our ours us you your yours youre he she they them their it its this that thats these those there theres here ' +
+      'is are was were be been being am do does did doing done dont didnt doesnt can cant could couldnt will wont would wouldnt should shouldnt shall may might must have has had having get got gets getting go goes going gone gonna wanna gotta let lets make makes made ' +
+      'who whos what whats when where why which how all any some every each both more most much many lot lots little bit few other another one ones two three thing things stuff way ways something anything nothing everything someone anyone everyone nobody ' +
+      'no nope nah not never yes yeah yep yup ok okay um umm uh huh hm hmm mm mhm oh ah wow hi hello hey bye goodbye please thanks thank sorry welcome alright right sure fine good great nice cool perfect awesome amazing wonderful excellent better best bad worse crazy funny weird interesting impressive love loved like liked hate ' +
+      'just really very pretty too also even still again already now later today tomorrow tonight day night morning afternoon evening well maybe perhaps actually basically literally honestly probably kind kinda sort sorta ' +
+      'want wants wanted need needs needed think thinking thought know knows knew known guess mean means meant say says said saying see saw seen look looks looking hear heard hearing listen listening sound sounds sounded talk talks talking talked speak speaking tell told ask asked asking wonder wondering curious sense mind point idea ' +
+      'try tries tried trying test tests testing tested check checking checked browse browsing play playing show showing work working call called back wait hold hang stop start real person human robot machine ai bot joke true correct exactly totally absolutely definitely course whatever same far else').split(' ').forEach(function (w) { CHAT[w] = 1; });
     var need = function (v) {
-      v = plain(v).replace(HELLO, '').trim(); if (bad(v) || !REAL.test(v)) return '';
-      if (/^(?:it|that|this|they|he|she|there)\b/i.test(v) && v.split(/\s+/).length < 7 && !/\b(?:leak|burst|broke|stopp|out|down|flood|no )/i.test(v)) return '';   // "That was a good call." is talk about the call, not a need
+      v = plain(v).replace(HELLO, '').trim(); if (bad(v)) return '';
+      var words = v.toLowerCase().replace(/['\u2019]/g, '').split(/[\s,.!?;:\u2026"()\/\u2013\u2014-]+/).filter(Boolean);
+      var asks = /\bhow\b.{2,40}\bworks?\b|\b(?:call|text) (?:me|us)\b|\b(?:i|we)(?: really| just| also)? (?:need|want) (?!to (?:see|try|test|check|know|ask|say|hear)\b|(?:any|no)thing\b)/i.test(v);
+      if (!asks && words.every(function (w) { return CHAT[w]; })) return '';
       return v.charAt(0).toUpperCase() + v.slice(1);
     };
-
-    // A Trip or Route row is two places, so it needs no business word: an arrow, a hidden house number, a time or "to" a named place is enough.
-    var way = function (v) { v = plain(v); return !bad(v) && /[\u2192\u2022]|->|\d|\bto\s+(?:the\s+)?[A-Z]|,\s*[A-Z]/.test(v) ? v : ''; };
 
     // Your Call in 3 Quick Points: what the caller asked for, what the agent did, what happens next.
     // c = { trip, intent, agent, sum: [[label, value]], from, to, total, booked, hasRec, hasTx }
     var points = function (c) {
       var sum = c.sum || [];
       var row = function (re) { for (var i = 0; i < sum.length; i++) if (re.test(sum[i][0])) return sum[i][1]; return ''; };
-      var asked = ''; sum.forEach(function (r) { if (!asked && /need|asked|reason|about|request|^trip|route|^plan|goal/i.test(r[0])) asked = need(r[1]) || (/^(?:trip|route)\b/i.test(r[0]) ? way(r[1]) : ''); });
+      var asked = ''; sum.forEach(function (r) { if (!asked && /need|asked|reason|about|request|^trip|route|^plan|goal/i.test(r[0])) asked = need(r[1]); });
       asked = asked || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '');   // nothing real was said: the row is left out
       var total = c.total || row(/quote|total|\brate\b/i);
       var did = row(/\bdid\b|action|outcome|result|on this call/i);
