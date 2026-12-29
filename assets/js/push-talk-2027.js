@@ -33,7 +33,7 @@
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt9', talk: 'tt13', chirp: 'aa11', moves: 'cm1', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
+  var V = { css: 'pt9', talk: 'tt14', chirp: 'aa12', moves: 'cm1', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };

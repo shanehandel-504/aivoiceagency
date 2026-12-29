@@ -18,7 +18,7 @@ import argparse, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from push_talk_mount import REPO, SCRIPT, pages
 
-FILE = 'desktop-call.js'; TOKEN = 'dc2'
+FILE = 'desktop-call.js'; TOKEN = 'dc3'
 SRC = {'ava': '/js/' + FILE, 'ai100x': '/assets/js/' + FILE, 'aic': '/assets/' + FILE}
 SKIP = ('your-call/', 'trip/', 'your-plan/', 'proposal/', 'legacy/', 'hq/', 'docs/', 'reports/', 'node_modules/', '.git/', '.claude/',
         'tools/go-template.html', 'tools/go-thanks-template.html')   # page makers, not pages: the rest of tools/ holds real public pages

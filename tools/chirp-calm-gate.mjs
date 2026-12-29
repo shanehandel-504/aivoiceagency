@@ -4,7 +4,8 @@
      node tools/chirp-calm-gate.mjs --screen wk390 [--aic ../aichauffeur] [--sites ava,ai100x,aic] [--out dir] [--soft]
      screens: wk360 (WebKit 360x800) · wk390 (WebKit 390x844) · ch1440 (Chromium 1440x900)
    What it proves on each homepage:
-     a) the gap from the line above the hero pill to the top of "Push to talk" is 24px or less, and nothing moves after the page lands;
+     a) the track above "Push to talk", where Chirp trots, is there from the first paint and never taller than 44px (Shane, Dec 28 2026:
+        a clear track of its own; the older 24px limit left no room for it), and nothing moves after the page lands;
      b) the hero holds one browser-talk door (Push to talk), one Call door and one Book door, no "Talk Live" button, all on screen one;
         then one slim "Meet Chirp" row (recording M-S02) with a closed "Read the words +" toggle;
      c) Chirp is on the right rim of the pill (38px on a phone, 44px from 768px) and the words never run under it;
@@ -146,7 +147,7 @@ for (const site of SITES) {
   if (!h.ok) { await ctx.close(); continue; }
   lap('load');
   /* a) the gap */
-  check(tag, 'gap above Push to talk is 24px or less', h.gap >= 0 && h.gap <= 24, h.gap + 'px under ' + h.above);
+  check(tag, 'the track above Push to talk is 44px or less', h.gap >= 26 && h.gap <= 44, h.gap + 'px under ' + h.above);
   check(tag, 'nothing moves after the page lands', early.ok && Math.abs(early.hearTop - h.hearTop) <= 1 && early.pillTop === h.pillTop, { early: early.hearTop, late: h.hearTop });
   /* b) the three doors */
   check(tag, 'one Push to talk door in the hero: those three words, no small print', h.chat === 1 && h.chatWords === 'Push to talk | Push to talk | 0', h.chat + ' · ' + h.chatWords);

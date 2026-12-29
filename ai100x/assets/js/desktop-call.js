@@ -27,7 +27,7 @@
   }
   if (isPhone() || !d.addEventListener || !w.Promise) return;
 
-  var V = { sound: 'ao2', talk: 'tt13' };   /* cache tokens of the two files this one can load: the same as in push-talk-2027.js */
+  var V = { sound: 'ao2', talk: 'tt14' };   /* cache tokens of the two files this one can load: the same as in push-talk-2027.js */
   var me = d.currentScript, src = (me && me.src) || '', base = '';
   try { base = new URL(src).origin; } catch (e) {}
   var AVA = '4142408930', AIC = '4147750019', NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
