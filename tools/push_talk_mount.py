@@ -17,7 +17,7 @@ Run:  python3 tools/push_talk_mount.py [--aic ../aichauffeur]            check o
 import argparse, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
-FILE = 'push-talk-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'pt10'
+FILE = 'push-talk-2027.js'; SRC = '/assets/js/' + FILE; TOKEN = 'pt11'
 NEEDS = ('assets/js/push-talk-2027.js', 'assets/css/push-talk-2027.css', 'assets/js/tap-talk-2027.js', 'assets/js/chirp-2027.js')
 SKIP = ('your-call/', 'trip/', 'your-plan/', 'proposal/', 'preview-', 'legacy/', 'hq/', 'command-board/')
 EXTRA = {'ava': ['booked/index.html']}   # not in a sitemap, but it carries the button, so its version is kept in step here
