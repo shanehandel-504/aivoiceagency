@@ -22,9 +22,9 @@ const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/')('playwright'); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SITES = {
-  ava: { root: HERE, name: 'AVA', brand: 'ava', pages: ['/', '/book/', '/pricing/', '/home-services/', '/solar/', '/tools/service-area-checker/', '/live/'] },
+  ava: { root: HERE, name: 'AVA', brand: 'ava', pages: ['/', '/book/', '/pricing/', '/home-services/', '/solar/', '/tools/service-area-checker/', '/live/'], menus: ['/'] },
   ai100x: { root: path.join(HERE, 'ai100x'), name: 'AI100X', brand: 'ai100x', pages: ['/', '/book/', '/for/solar-phone-rooms/', '/voice-lab/', '/terms/'] },
-  aic: { root: AIC, name: 'AI Chauffeur', brand: 'aic', pages: ['/', '/book/', '/pricing/', '/dashboard/', '/contact/', '/go/hudson/'] }
+  aic: { root: AIC, name: 'AI Chauffeur', brand: 'aic', pages: ['/', '/book/', '/pricing/', '/dashboard/', '/contact/', '/go/hudson/'], menus: ['/', '/pricing/', '/contact/', '/go/hudson/'] }
 };
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', ico: 'image/x-icon', woff2: 'font/woff2', mp3: 'audio/mpeg', m4a: 'audio/mp4', opus: 'audio/ogg' };
 const SDK = `export class RetellWebClient {
@@ -160,11 +160,37 @@ for (const [key, site] of Object.entries(SITES)) {
       check(`${key} 0 page errors`, !page.errs.length, page.errs.join(' | '));
       await ctx.close();
     }
+    /* A Call link inside a menu or a drawer: the menu closes over the pressed button, by itself or by the visitor. An End call must stay in reach. */
+    if (!PART || PART === 'menu') for (const kind of ['iPad', 'computer']) for (const url of site.menus || []) {
+      const { ctx, page } = await open(site, kind, url, base), bad = []; let found = 0;
+      const shown = () => page.evaluate(() => { const on = e => { const r = e.getBoundingClientRect(); if (r.width < 1) return false; const h = document.elementFromPoint(Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), Math.min(innerHeight - 2, Math.max(1, r.top + r.height / 2))); return !!h && (e.contains(h) || h.contains(e)); };
+        return { at: window.deskCall.state(), end: [...document.querySelectorAll('a[data-dc=live],.dc-note:not([hidden]) button.dc-end')].filter(on).length }; });
+      const doors = await page.evaluate(() => { let n = 0; document.querySelectorAll('button[aria-expanded],summary,[aria-controls]').forEach(b => { if (b.getClientRects().length && !b.closest('.pt-sheet,[data-aa-go],[data-tt-talk]') && !/push to talk/i.test(b.textContent + (b.getAttribute('aria-label') || ''))) b.setAttribute('data-door', ++n); }); return n; });
+      for (let i = 1; i <= doors; i++) {
+        const see = () => page.evaluate(() => [...document.querySelectorAll('a[href^="tel:"]')].map((a, k) => (a.setAttribute('data-k', k), a)).filter(a => { const r = a.getBoundingClientRect(); return r.width > 0 && getComputedStyle(a).visibility === 'visible' && (!a.checkVisibility || a.checkVisibility()) && !a.closest('.pt-sheet'); }).map(a => a.dataset.k));
+        const was = await see(), door = page.locator('[data-door="' + i + '"]'); if (!(await door.isVisible().catch(() => false))) continue;
+        if (!(await door.click({ timeout: 1500 }).then(() => true, () => false))) continue;
+        await sleep(450); const fresh = (await see()).filter(k => !was.includes(k));
+        if (fresh.length) {
+          found++; const l = page.locator('[data-k="' + fresh[0] + '"]');
+          await l.click({ timeout: 3000 }).catch(e => bad.push('door ' + i + ' click: ' + String(e.message).split('\n')[0])); if (!(await until(page, 'live'))) bad.push('door ' + i + ' not live');
+          await sleep(900); const x = await shown(); await page.evaluate(n => { const b = document.querySelector('[data-door="' + n + '"]'); if (b.getAttribute('aria-expanded') === 'true' || (b.tagName === 'SUMMARY' && b.parentElement.open)) b.click(); }, i);
+          await sleep(900); const y = await shown(); await sleep(6200); const z = await shown();
+          if (OUT) await page.screenshot({ path: path.join(OUT, [key, 'menu', kind, url.replace(/\W+/g, '_'), i].join('-') + '.png') });
+          for (const v of [x, y, z]) if (v.at !== 'live' || !v.end) bad.push('door ' + i + ': ' + JSON.stringify([x, y, z]));
+          await page.evaluate(() => window.deskCall.end()); await sleep(1000);
+        }
+        await page.evaluate(n => { const b = document.querySelector('[data-door="' + n + '"]'); if (b.getAttribute('aria-expanded') === 'true' || (b.tagName === 'SUMMARY' && b.parentElement.open)) b.click(); }, i); await sleep(250);
+      }
+      if (found) check(`${key} ${kind} ${url} · ${found} menu or drawer with a phone link: End call stays in reach after it closes`, !bad.length && !page.errs.length, bad.concat(page.errs).join(' | '));
+      else console.log(`  --   ${key} ${kind} ${url} · no phone link inside a menu`);
+      await ctx.close();
+    }
     if (!PART || PART === 'phone') for (const kind of ['iPhone', 'iPhone, desktop site', 'Android phone']) for (const url of site.pages) {
       const { ctx, page } = await open(site, kind, url, base); const n = await mark(page); hits = 0;
       const r = await page.evaluate(() => { window.__noDial = true; const l = [...document.querySelectorAll('[data-t]')]; l.forEach(a => a.click()); return { n: l.length, dialed: window.__dialed || 0, gum: window.__gum, desk: !!window.deskCall, faces: document.querySelectorAll('[data-dc]').length, cards: document.querySelectorAll('.tt-card,[data-event=dial_card_open]').length }; });
       await sleep(200); const talk = await page.evaluate(() => { const v = x => x.getClientRects().length > 0; return [...document.querySelectorAll('[data-tt-talk],[data-aa-go],.pt-fab,[data-pt-open],.aa-tuckbox')].length; });
-      check(`${key} ${kind} ${url} · ${n} phone links dial, 0 mic asks, and Push to talk is there too`, n > 0 && r.dialed === r.n && r.gum === 0 && hits === 0 && !r.desk && !r.faces && !r.cards && (talk > 0 || url === '/go/hudson/' ) && !page.errs.length, JSON.stringify({ ...r, talk, errs: page.errs }));
+      check(`${key} ${kind} ${url} · ${n} phone links dial, 0 mic asks, and Push to talk is there too`, n > 0 && r.dialed === r.n && r.gum === 0 && hits === 0 && !r.desk && !r.faces && !r.cards && talk > 0 && !page.errs.length, JSON.stringify({ ...r, talk, errs: page.errs }));
       await ctx.close();
     }
   } finally { srv.close(); }

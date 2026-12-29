@@ -95,17 +95,17 @@
   var note = d.createElement('div'), noteFor = null, noteKind = '', noteKey = '';
   note.className = 'dc-note'; note.hidden = true; note.setAttribute('role', 'status'); note.setAttribute('data-nosnippet', '');
   d.body.appendChild(note);
-  /* kind: talk (stays through the talk) · miss (stays until a click somewhere else) · more: number, button {t, cls, f} */
+  /* kind: talk (stays through the talk) · miss (stays until a click somewhere else) · more: number, buttons [{t, cls, f}] */
   function tell(a, kind, text, more) {
-    more = more || {};
-    var key = kind + text + (more.num || '') + (more.btn ? more.btn.t : ''), host = a.closest('dialog[open]') || d.body, s, b;
+    more = more || {}; var btns = more.btns || [];
+    var key = kind + text + (more.num || '') + btns.map(function (x) { return x.t; }).join(), host = a.closest('dialog[open]') || d.body, s, b;
     noteFor = a; noteKind = kind;
     if (note.parentNode !== host) host.appendChild(note);
     if (key !== noteKey || note.hidden) {
       noteKey = key; note.textContent = ''; note.hidden = false;
       s = d.createElement('span'); s.textContent = text; note.appendChild(s);
       if (more.num) { b = d.createElement('b'); b.textContent = more.num; note.appendChild(b); }
-      if (more.btn) { b = d.createElement('button'); b.type = 'button'; b.textContent = more.btn.t; if (more.btn.cls) b.className = more.btn.cls; b.addEventListener('click', more.btn.f); note.appendChild(b); }
+      btns.forEach(function (x) { b = d.createElement('button'); b.type = 'button'; b.textContent = x.t; if (x.cls) b.className = x.cls; b.addEventListener('click', x.f); note.appendChild(b); });
     }
     place();
   }
@@ -164,13 +164,27 @@
     if (s.css == null) a.removeAttribute('style'); else a.setAttribute('style', s.css);
     a.removeAttribute('data-dc'); a.removeAttribute('data-dc-line');
   }
-  function seen(a) { var r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < w.innerHeight && r.right > 0 && r.left < w.innerWidth; }
+  /* Can the visitor see it? A closed menu keeps its size and place on some pages and only turns invisible, see-through or cut off, so
+     the size alone is not enough. */
+  function seen(a) {
+    var r = a.getBoundingClientRect(), L = Math.max(r.left, 0), T = Math.max(r.top, 0), R = Math.min(r.right, w.innerWidth), B = Math.min(r.bottom, w.innerHeight), el = a, cs = getComputedStyle(a), b;
+    if (R - L < 1 || B - T < 1 || cs.visibility !== 'visible' || (a.checkVisibility && !a.checkVisibility())) return false;
+    for (;;) {
+      if (cs.opacity === '0') return false;
+      if (el !== a && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')) {
+        b = el.getBoundingClientRect(); L = Math.max(L, b.left); T = Math.max(T, b.top); R = Math.min(R, b.right); B = Math.min(B, b.bottom);
+        if (R - L < 1 || B - T < 1) return false;
+      }
+      if (cs.position === 'fixed' || !el.parentElement || el.parentElement === d.body) return true;
+      el = el.parentElement; cs = getComputedStyle(el);
+    }
+  }
   /* The pressed button left the screen (a menu closed over it, or the page moved): the End call face goes to a Call button the visitor
      can still see. None in sight: the line itself waits at the bottom of the screen with an End call button. */
   function follow() {
     if (seen(act)) return true;
     var all = d.querySelectorAll('a[href^="tel:"]'), i, a;
-    for (i = 0; i < all.length; i++) { a = all[i]; if (a !== act && callLink(a) && !backup(a) && seen(a) && getComputedStyle(a).visibility !== 'hidden') { unwear(); act = a; wear(a); return true; } }
+    for (i = 0; i < all.length; i++) { a = all[i]; if (a !== act && callLink(a) && !backup(a) && seen(a)) { unwear(); act = a; wear(a); return true; } }
     return false;
   }
 
@@ -194,15 +208,15 @@
   }
   /* reads the talk that is on, a few times a second, and shows only what is real */
   function look() {
-    var P = w.__pwc, st = P.state, here, wake;
+    var P = w.__pwc, st = P.state, here, wake, stopBtn;
     if (st === 'idle' || (P.owner && P.owner() !== kit.box)) { if (st === 'idle' && P.fail) miss(P.fail); else stop(); return; }
     if (st === 'live' && !live) { live = true; t0 = Date.now(); }
-    here = follow(); face();
+    here = follow(); face(); stopBtn = here ? [] : [{ t: 'End call', cls: 'dc-end', f: end }];   /* no End call button in sight: the line carries one */
     if (Date.now() < flashU) { place(); return; }
     wake = live && kit.box.querySelector('[data-event="webcall_unmute"]');
-    if (wake) tell(act, 'talk', 'Your browser is holding the sound back.', { btn: { t: 'No sound? Click here', f: function () { var u = kit && kit.box.querySelector('[data-event="webcall_unmute"]'); if (u) u.click(); } } });
+    if (wake) tell(act, 'talk', 'Your browser is holding the sound back.', { btns: [{ t: 'No sound? Click here', f: function () { var u = kit && kit.box.querySelector('[data-event="webcall_unmute"]'); if (u) u.click(); } }].concat(stopBtn) });
     else if (live && here && Date.now() - t0 > 6000) { if (!note.hidden) hide(); }              /* the button says it all: the line stops covering the page */
-    else if (live) tell(act, 'talk', 'Talking to ' + NAME[brandOf(digits(act))] + ' in your browser. Ask anything.', here ? null : { btn: { t: 'End call', cls: 'dc-end', f: end } });
+    else if (live) tell(act, 'talk', 'Talking to ' + NAME[brandOf(digits(act))] + ' in your browser. Ask anything.', { btns: stopBtn });
     else tell(act, 'talk', kit.sub && /allow/i.test(kit.sub.textContent) ? 'Click Allow to use your mic.' : 'Connecting you to ' + NAME[brandOf(digits(act))] + ' in your browser.');
   }
   function end() { var P = w.__pwc; if (P && P.end && kit && P.state !== 'idle' && P.owner && P.owner() === kit.box) P.end(''); stop(); }
