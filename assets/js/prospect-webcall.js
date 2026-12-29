@@ -328,7 +328,7 @@
     } catch (e) {
       if (mine !== run) return;                                     /* a cancel: reset already cleaned up */
       err(e);
-      reset(b, String(e && e.message) === 'limit' ? 'Lots of calls right now. Tap the phone number to talk.' : 'Could not connect. Tap to try again, or tap the phone number.'); emit(b, 'fail');
+      reset(b, 'That didn\'t connect. Tap to try again, or call us now.'); emit(b, 'fail');
     }
   }
 

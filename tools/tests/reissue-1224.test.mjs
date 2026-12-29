@@ -113,12 +113,12 @@ test('d · a connected top-button call counts as the one call tap', { skip: !AIC
   assert.match(read('assets/js/tap-talk-2027.js', AIC), /track\('talk_live_connected'\);\s*try \{ window\.dispatchEvent\(new CustomEvent\('talk-live:connected'\)\)/, 'the top button says it connected');
   P.win.dispatchEvent({ type: 'talk-live:connected' }); assert.equal(conv(), 1); P.win.dispatchEvent({ type: 'talk-live:connected' }); P.win.dispatchEvent({ type: 'desktop-call:start' }); assert.equal(conv(), 1, 'once a page');
 });
-test('d · the call door: our sites only, our room names only, held limits, no upstream request when it says no', async () => {
+test('d · the call door: our sites only, our room names only, one guard for a burst, no upstream request when it says no', async () => {
   const W = require(path.join(SRC, 'api/create-web-call.js')); process.env.PROSPECT_WEBCALL_URL = 'https://hook.example.test/x'; let up = 0, status = 200; W._fetch = async () => { up++; return status === 200 ? json({ access_token: 't', call_id: 'c' }) : json({ error: 'unknown room' }, status); };
   const go = async (body, origin, who) => { const o = {}; await W({ method: 'POST', headers: { origin, 'x-forwarded-for': who }, body }, { setHeader() {}, end(s) { o.body = JSON.parse(s); }, set statusCode(v) { o.code = v; }, get statusCode() { return o.code; } }); return o; };
   assert.equal((await go({ slug: 'guest' }, 'https://evil.example', '1.1.1.1')).code, 403); assert.equal((await go({ slug: '../x' }, 'https://aivoiceagency.ai', '1.1.1.1')).code, 400); assert.equal(up, 0);
   status = 404; const r = await go({ slug: 'no-such-room' }, 'https://aivoiceagency.ai', '1.1.1.2'); assert.equal(r.code, 502); assert.ok(!r.body.access_token); status = 200; up = 0;
-  let ok = 0; for (let i = 0; i < 12; i++) { const s = i % 2 ? 'https://aichauffeur.ai' : 'https://ai100x.ai'; if ((await go({ slug: i % 3 ? 'guest' : 'ask-band' }, s, '1.1.1.3')).code === 200) ok++; } assert.ok(ok <= 6, 'one visitor, all sites: ' + ok); assert.equal(up, ok); W._fetch = null;
+  let ok = 0; for (let i = 0; i < 12; i++) { const s = i % 2 ? 'https://aichauffeur.ai' : 'https://ai100x.ai'; if ((await go({ slug: i % 3 ? 'guest' : 'ask-band' }, s, '1.1.1.3')).code === 200) ok++; } assert.equal(ok, 5, 'five in a burst, all sites together'); assert.equal(up, ok); W._fetch = null;
 });
 test('d · mic says no, or the visitor cancels: zero call requests and the mic is let go', async () => {
   for (const how of ['no', 'cancel']) {

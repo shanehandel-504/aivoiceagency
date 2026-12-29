@@ -28,8 +28,8 @@
   var MIC = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
   var SILENT = 'data:audio/wav;base64,UklGRqQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
   var MIC_OFF = 'Your mic is off in this browser. Call us here';
-  var NO_LINE = 'That did not connect. Call us here';
-  var BUSY = 'Lots of calls right now. Call us here';
+  var MISS = 'That didn\'t connect. Tap to try again, or call us now.';   /* one honest line for every talk that did not start, also when a count said no: never "lots of calls" (Shane, Dec 28 2026) */
+  var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
   /* Who can dial: a phone, also one that asks for the desktop site. The same test sits in desktop-call.js. */
   function isPhone() {
     var ua = navigator.userAgent || '', hint = navigator.userAgentData, sc = window.screen, small = !!sc && Math.min(sc.width, sc.height) < 600;
@@ -298,7 +298,7 @@
       c.on('agent_start_talking', function () { if (mine === run) { route(); T.talking = true; k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
       c.on('agent_stop_talking', function () { if (mine !== run) return; T.talking = false; k.pill.classList.remove('is-talk'); if (S) S.voice(ME, false); });
       c.on('update', function (u) { if (mine === run && T.state === 'live' && T.words) try { T.words(u); } catch (e) {} });   /* the live talk's own words, handed to talk-reveal-2028.js in this page and kept nowhere */
-      c.on('error', function (e) { err(e); if (mine === run) { reset(k); T.fail = 'line'; k.banner(NO_LINE); } });
+      c.on('error', function (e) { err(e); if (mine === run) { reset(k); T.fail = 'line'; k.banner(MISS); } });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine !== run) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} return; }
       try { if (c.startAudioPlayback) quiet(c.startAudioPlayback()); } catch (e) {}
@@ -306,7 +306,7 @@
       live(k);
     } catch (e) {
       err(e);
-      if (mine === run) { var lim = String(e && e.message) === 'limit'; reset(k); T.fail = lim ? 'limit' : 'line'; k.banner(lim ? BUSY : NO_LINE); }
+      if (mine === run) { var lim = String(e && e.message) === 'limit'; reset(k); T.fail = lim ? 'limit' : 'line'; k.banner(MISS); }
     }
   }
 
@@ -366,7 +366,7 @@
     var ban = null;
     function clearBan() { box.classList.remove('has-ban'); if (ban) { ban.remove(); ban = null; } }
     function note(kids) {
-      clearBan(); ban = el('div', 'tt-ban', null, { role: 'alert' }); kids.forEach(function (n) { ban.appendChild(n); });
+      clearBan(); ban = el('div', 'tt-ban', null, { role: 'alert', 'data-nosnippet': '' }); kids.forEach(function (n) { ban.appendChild(n); });
       row.parentNode.insertBefore(ban, row.nextSibling); return ban;
     }
     function words(a, b) { T1.textContent = a; if (T2) { T2.textContent = b; T2.hidden = !b; } }   /* at rest the button says "Push to talk" alone; its second line shows only while a talk connects */
@@ -377,8 +377,9 @@
       connecting: function (m) { clearBan(); k.say(''); talk.classList.add('is-wait'); talk.setAttribute('aria-busy', 'true'); words('Tap to cancel', m); },
       live: function () { var had = d.activeElement === talk; talk.classList.remove('is-wait'); talk.removeAttribute('aria-busy'); talk.hidden = true; row.hidden = false; if (had) end.focus({ preventScroll: true }); },
       banner: function (m) {
-        var n = note([el('p', '', m)]), tel = num(); box.classList.add('has-ban');
-        if (tel) n.appendChild(canDial ? el('a', '', pretty(tel), { href: 'tel:' + tel, 'data-event': 'tel_tap_mic_line' }) : el('b', '', pretty(tel)));
+        var n = note([el('p', '', m)]), tel = num(), bk = box.querySelector('a[href*="/book"]'); box.classList.add('has-ban');
+        if (tel) n.appendChild(canDial ? el('a', '', 'Call ' + pretty(tel), { href: 'tel:' + tel, 'data-event': 'tel_tap_mic_line' }) : el('b', '', pretty(tel)));
+        n.appendChild(el('a', '', 'Book', { href: bk ? bk.getAttribute('href') : BOOK[k.brand] || '/book', 'data-event': 'book_tap_mic_line' }));
       },
       rescue: function () {
         var u = el('button', 'tt-b', 'No sound? Tap here', { type: 'button', 'data-event': 'webcall_unmute' });

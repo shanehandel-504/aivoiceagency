@@ -48,9 +48,9 @@ async function ask(body, reply, headers) {
   const was = process.env.PROSPECT_WEBCALL_URL; process.env.PROSPECT_WEBCALL_URL = 'https://example.invalid/door'; let sent = null, out = '';
   handler._fetch = async (u, o) => { sent = JSON.parse(o.body); return { ok: reply.status === 200, status: reply.status, json: async () => reply.json }; };
   const req = Readable.from([Buffer.from(JSON.stringify(body))]); req.method = 'POST'; req.headers = Object.assign({ origin: 'https://aivoiceagency.ai', 'x-forwarded-for': '203.0.113.' + ip++ }, headers || {});
-  const res = { statusCode: 200, setHeader() {}, end(x) { out = x || ''; } };
+  const head = {}, res = { statusCode: 200, setHeader(k, v) { head[k.toLowerCase()] = v; }, end(x) { out = x || ''; } };
   try { await handler(req, res); } finally { handler._fetch = null; if (was === undefined) delete process.env.PROSPECT_WEBCALL_URL; else process.env.PROSPECT_WEBCALL_URL = was; }
-  return { code: res.statusCode, sent, body: JSON.parse(out || '{}') };
+  return { code: res.statusCode, sent, head, body: JSON.parse(out || '{}') };
 }
 const YES = { status: 200, json: { access_token: 'local-test-pass', call_id: 'local-test-call' } };
 test('a talk carries the channel, the page and the visit tag, and no test flag from a live page', async () => {
@@ -66,4 +66,35 @@ test('an automated browser is marked as a test', async () => { const r = await a
 test('a cap answer reaches the page as one word, with which cap it was', async () => {
   for (const reason of ['daily_cap', 'visitor_cap', 'token_burst']) { const r = await ask({ slug: 'guest', brand: 'ava' }, { status: 429, json: { ok: false, error: 'limit', reason } }); assert.equal(r.code, 429); assert.deepEqual(r.body, { ok: false, error: 'limit', reason }); }
   const old = await ask({ slug: 'guest', brand: 'ava' }, { status: 429, json: { error: 'daily_cap' } }); assert.deepEqual(old.body, { ok: false, error: 'limit', reason: 'daily_cap' });
+});
+/* Dec 28 2026 (Shane: "nobody gets blocked. Everybody gets a call."): no hourly count, one guard against a script, one answer for a double tap */
+const SITES = ['https://aivoiceagency.ai', 'https://aichauffeur.ai', 'https://ai100x.ai'];
+async function at(ms, run) { const real = Date.now; let t = ms; Date.now = () => t; try { return await run((n) => { t += n; }); } finally { Date.now = real; } }
+test('one address may start talk after talk on all three sites, the Ask band too: 30 in an hour, 30 answers', async () => at(1e12, async (skip) => {
+  for (let i = 0; i < 30; i++) { skip(120000); const r = await ask({ slug: i % 2 ? 'guest' : 'ask-band', brand: 'ava' }, YES, { 'x-forwarded-for': '198.51.100.7', origin: SITES[i % 3] }); assert.equal(r.code, 200, 'talk ' + (i + 1)); }
+}));
+test('six quick starts in 25 seconds are six answers', async () => at(2e12, async (skip) => {
+  for (let i = 0; i < 6; i++) { const r = await ask({ slug: 'guest', brand: 'ava' }, YES, { 'x-forwarded-for': '198.51.100.8', origin: SITES[i % 3] }); assert.equal(r.code, 200); skip(4000); }
+}));
+test('the sixth token request inside 10 seconds waits, says how long, reaches no one, and the door opens again by itself', async () => at(3e12, async (skip) => {
+  const who = { 'x-forwarded-for': '198.51.100.9' };
+  for (let i = 0; i < 5; i++) { assert.equal((await ask({ slug: 'guest', brand: 'ava' }, YES, who)).code, 200); skip(1000); }
+  for (let i = 0; i < 3; i++) { const r = await ask({ slug: 'guest', brand: 'ava' }, YES, who); assert.equal(r.code, 429); assert.deepEqual(r.body, { ok: false, error: 'limit', reason: 'burst' }); assert.equal(r.sent, null); assert.equal(r.head['retry-after'], '5'); }
+  assert.equal((await ask({ slug: 'guest', brand: 'ava' }, YES, { 'x-forwarded-for': '198.51.100.10' })).code, 200, 'another visitor is not held');
+  skip(5000); assert.equal((await ask({ slug: 'guest', brand: 'ava' }, YES, who)).code, 200, 'ten seconds after the first one');
+}));
+test('a double tap in one tab is one token request and one count, and two tabs are two', async () => {
+  const was = process.env.PROSPECT_WEBCALL_URL; process.env.PROSPECT_WEBCALL_URL = 'https://example.invalid/door'; let up = 0;
+  const go = async (sid) => { let out = ''; const req = Readable.from([Buffer.from(JSON.stringify({ slug: 'guest', brand: 'ava', sid }))]); req.method = 'POST'; req.headers = { origin: SITES[0], 'x-forwarded-for': '198.51.100.11' }; const res = { statusCode: 0, setHeader() {}, end(x) { out = x; } }; await handler(req, res); return { code: res.statusCode, id: JSON.parse(out).call_id }; };
+  handler._fetch = async () => { const n = ++up; await new Promise((r) => setTimeout(r, 40)); return { ok: true, status: 200, json: async () => ({ access_token: 'pass-' + n, call_id: 'call-' + n }) }; };
+  try {
+    const a = 'a'.repeat(24), b = 'b'.repeat(24), four = await Promise.all([go(a), go(a), go(a), go(b)]);
+    assert.deepEqual(four.map((x) => x.code), [200, 200, 200, 200]); assert.equal(up, 2); assert.equal(four[0].id, four[1].id); assert.equal(four[1].id, four[2].id); assert.notEqual(four[0].id, four[3].id);
+    assert.notEqual((await go(a)).id, four[0].id, 'a new tap later is a new talk');
+    for (const c of ['c', 'd']) assert.equal((await go(c.repeat(24))).code, 200, 'the shared taps did not use up the count');
+    assert.equal((await go('e'.repeat(24))).code, 429);
+  } finally { handler._fetch = null; if (was === undefined) delete process.env.PROSPECT_WEBCALL_URL; else process.env.PROSPECT_WEBCALL_URL = was; }
+});
+test('the door names no person, no address and no phone that is let through or kept out', () => {
+  const src = read('api/create-web-call.js'); assert.doesNotMatch(src, /\b\d{1,3}(?:\.\d{1,3}){3}\b|allow_?list|white_?list|OWNER_|3600000/i);
 });
