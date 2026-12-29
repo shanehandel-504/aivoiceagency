@@ -1,357 +1,255 @@
-/* desktop-call.js · aivoiceagency.ai · DESKTOP-CALL v1 (2026-10-28)
+/* desktop-call.js · every phone-number link on aivoiceagency.ai, ai100x.ai and aichauffeur.ai, on a computer (v2, Dec 28 2026)
+   Three identical copies: js/ (aivoiceagency.ai), ai100x/assets/js/ and the aichauffeur repo assets/. Change all three together.
+   tools/desktop_call_mount.py puts the one tag on each page.
 
-   On a phone every call button dials the line exactly as it always has: this
-   file decides once per page load and, on a phone or a tablet, stops before it
-   touches anything. On a desktop or laptop the same buttons start the call in
-   the browser, in place, with the mic. No form, no number typed.
+   On a phone this file does nothing: a tap on a number is a real phone call, so the caller's number comes with it.
+   On a computer or a tablet a phone link has nothing to dial with. So the click starts the live browser talk instead, in that same
+   button (Shane, Dec 28 2026: "They should all be like that", about the button on /book). The buttons keep their own words and looks:
+   1. Click. The button reads "Connecting…" and one short line opens under it. The browser asks for the mic.
+   2. Live. The button turns red and reads "End call" with a timer. One more click ends the talk.
+   3. It ends, or it did not start: the button is back the way it was. After a miss the line shows the number to dial from a phone.
+   The line floats, and the button keeps its size, so nothing on the page moves.
 
-   One click: the orienting line appears under the button -> the browser asks
-   for the mic while n8n hands out a one-time puzzle -> a worker solves it ->
-   n8n checks it and its limits, reads what answers the line, and creates the
-   web call -> Retell's own client joins it. The page holds no secret; the
-   Retell key stays in n8n.
-
-   Cost guard: a call ends itself at 5 minutes (here, and again in n8n), and one
-   browser gets 3 browser calls a day. The counter lives in localStorage; when
-   storage is blocked the guard steps aside, never the button.
-
-   Only SITE differs between this file and aichauffeur.ai/assets/desktop-call.js. */
-(function () {
+   The talk itself belongs to tap-talk-2027.js, the same talk as every "Push to talk" button: the microphone first, one talk at a
+   time, the same visitor limits, and each brand's own agent. This file only presses that button, in a set of buttons that is never
+   put in the page. It loads the talk code when a page does not have it yet. No keys and no private numbers live here.
+   v1 (Oct 28 2026) had its own talk code and its own door. A page without this file has dead phone links on a computer. */
+(function (w, d) {
   'use strict';
-  var ua = navigator.userAgent || '';
-  var canDial = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || navigator.maxTouchPoints > 1;
-  if (canDial || !window.fetch || !window.Promise || !document.addEventListener) return;
-
-  var SITE = {
-    webhook: 'https://circulant.app.n8n.cloud/webhook/5b8e2f0c71d94a36be0f1c8a92d47e53',
-    ours: function (d) { return d === '4142408930'; },
-    number: function (d) { return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6); },
-    extra: function () { return {}; },
-    orient: 'Talking to AVA in your browser. Allow the mic and talk like a customer would.',
-    fallback: 'Your browser blocked the mic. Call from your phone instead.',
-    ink: '#EEF0F4', panel: '#12121A', line: '#23232E'
-  };
-  var SDK = 'https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.2/+esm';
-  var CAP_MS = 300000, PER_DAY = 3, STORE = 'dc_calls';
-
-  var state = 'idle', act = null, saved = null, client = null, run = 0;
-  var t0 = 0, tick = 0, cut = 0, noteFor = null, noteKind = '';
-
-  /* ── THE DAILY GUARD ─────────────────────────────────────────────────── */
-  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  function used() {
-    try { var o = JSON.parse(localStorage.getItem(STORE) || 'null'); return o && o.d === today() ? (o.n | 0) : 0; }
-    catch (e) { return 0; }
+  if (w.deskCall) return;
+  /* Who can dial: a phone, also one that asks for the desktop site. The same test sits in tap-talk-2027.js. */
+  function isPhone() {
+    var ua = navigator.userAgent || '', hint = navigator.userAgentData, sc = window.screen, small = !!sc && Math.min(sc.width, sc.height) < 600;
+    if (/iPad/.test(ua)) return false;
+    if (/iPhone|iPod/.test(ua) || (hint && hint.mobile)) return true;
+    if (/Android/.test(ua)) return /Mobile/.test(ua) || small;
+    return /Mobi/.test(ua) || (navigator.maxTouchPoints > 1 && small);
   }
-  function spend() { try { localStorage.setItem(STORE, JSON.stringify({ d: today(), n: used() + 1 })); } catch (e) {} }
+  if (isPhone() || !d.addEventListener || !w.Promise) return;
 
-  /* ── THE LINE UNDER THE BUTTON ───────────────────────────────────────────
-     One element for the life of the page, so a screen reader hears each line
-     as it changes. It floats (absolute, or fixed under a fixed or sticky
-     ancestor), so it never pushes the page around: zero layout shift. */
-  var style = document.createElement('style');
+  var V = { sound: 'ao2', talk: 'tt13' };   /* cache tokens of the two files this one can load: the same as in push-talk-2027.js */
+  var me = d.currentScript, src = (me && me.src) || '', base = '';
+  try { base = new URL(src).origin; } catch (e) {}
+  var AVA = '4142408930', AIC = '4147750019', NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
+  var brand = (function () {
+    var h = location.hostname, p = d.querySelector('script[data-brand][src*="push-talk-2027.js"]'), b = (me && me.getAttribute('data-brand')) || '';
+    if (!b) b = /(^|\.)aichauffeur\.ai$/.test(h) ? 'aic' : /(^|\.)ai100x\.ai$/.test(h) ? 'ai100x' : /(^|\.)aivoiceagency\.ai$/.test(h) ? 'ava' : p ? p.getAttribute('data-brand') : /\/assets\/desktop-call/.test(src) ? 'aic' : '';
+    return NAME[b] ? b : 'ava';
+  })();
+  var MIC = { mic: 'Your mic is off in this browser. Turn it on, or call from your phone.', limit: 'Lots of calls right now. Call from your phone.', line: 'That did not connect. Try again, or call from your phone.' };
+  var act = null, saved = null, kit = null, kits = {}, live = false, t0 = 0, tick = 0, pressAt = 0, endAt = 0, flashU = 0, runN = 0;
+
+  /* ---------- numbers ---------- */
+  function digits(a) { return (a.getAttribute('href') || '').replace(/[^0-9]/g, '').slice(-10); }
+  function aicLine(n) {   /* the AI Chauffeur line, and any ad line aic-track.js put on these buttons */
+    if (n === AIC) return true;
+    var L = (w.AIC_ADS && w.AIC_ADS.NUMBERS) || {};
+    for (var k in L) if (String(L[k]).replace(/[^0-9]/g, '').slice(-10) === n) return true;
+    return false;
+  }
+  function ours(n) { return n === AVA || aicLine(n); }
+  function brandOf(n) { return aicLine(n) ? 'aic' : brand === 'aic' ? 'ava' : brand; }
+  function pretty(n) { return '(' + n.slice(0, 3) + ') ' + n.slice(3, 6) + '-' + n.slice(6); }
+  /* a Call link of ours. The "Push to talk" links have their own door. */
+  function callLink(t) { var a = t && t.closest ? t.closest('a[href^="tel:"]') : null; return a && ours(digits(a)) && !a.closest('[data-aa-go]') ? a : null; }
+  function backup(a) { return !!a.closest('.pt-sheet,.tt-ban,.tt-card'); }   /* the number shown after a talk could not start */
+
+  /* ---------- the talk code, loaded once, shared with push-talk-2027.js ---------- */
+  function need(path, test, done) {
+    if (test()) { done(true); return; }
+    var hit = d.querySelector('script[data-pt-src="' + path + '"]');
+    if (!hit) { hit = d.createElement('script'); hit.setAttribute('data-pt-src', path); hit.async = false; hit.src = base + path; d.head.appendChild(hit); }
+    hit.addEventListener('load', function () { done(test()); }); hit.addEventListener('error', function () { hit.remove(); done(false); });
+  }
+  function needTalk(done) {
+    need('/assets/js/audio-session-2027.js?v=' + V.sound, function () { return !!w.avaSession; }, function () {
+      need('/assets/js/tap-talk-2027.js?v=' + V.talk, function () { return !!(w.callKit && w.__pwc); }, done);
+    });
+  }
+  function kitFor(b) {
+    if (!kits[b]) {
+      var box = w.callKit.make({ tel: 'tel:+1' + (b === 'aic' ? AIC : AVA), brand: b, book: '/book', cls: 'dc-kit' });
+      w.callKit.mount(box);
+      kits[b] = { box: box, talk: box.querySelector('[data-tt-talk]'), sub: box.querySelector('[data-pwc-sub]') };
+    }
+    return kits[b];
+  }
+
+  /* ---------- the line under the button: one element for the life of the page, so a screen reader hears each change ---------- */
+  var style = d.createElement('style'), RED = '#BE1A1A', PANEL = brand === 'aic' ? '#161410' : '#12121A';
   style.textContent =
-    '.dc-note{position:absolute;z-index:1100;box-sizing:border-box;width:max-content;' +
-    'max-width:min(360px,calc(100vw - 32px));margin:0;padding:12px 16px;background:' + SITE.panel + ';' +
-    'color:' + SITE.ink + ';border:1px solid ' + SITE.line + ';border-radius:0;box-shadow:none;' +
-    'font-family:inherit;font-size:16px;font-weight:400;line-height:1.5;letter-spacing:0;' +
+    '.dc-note{position:absolute;z-index:1100;box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 16px;' +
+    'background:' + PANEL + ';color:#EEF0F4;border:1px solid #3A3A46;border-radius:14px;font-family:inherit;font-size:16px;font-weight:400;line-height:1.5;letter-spacing:0;' +
     'text-align:left;text-transform:none;text-wrap:pretty;white-space:normal}' +
     '.dc-note[hidden]{display:none}' +
-    '.dc-note .dc-num{display:block;margin-top:4px;font-weight:600;font-variant-numeric:tabular-nums}' +
-    '.dc-live{white-space:nowrap}.dc-time{margin-left:.5em;font-size:.85em;font-variant-numeric:tabular-nums}';
-  document.head.appendChild(style);
-  var note = document.createElement('div');
-  note.className = 'dc-note';
-  note.setAttribute('role', 'status');
-  note.hidden = true;
-  document.body.appendChild(note);
-
-  function show(a, text, d) {
-    noteFor = a;
-    noteKind = d ? 'fallback' : 'orient';
-    note.textContent = '';
-    var p = document.createElement('span');
-    p.textContent = text;
-    note.appendChild(p);
-    if (d) {
-      var n = document.createElement('span');
-      n.className = 'dc-num';
-      n.textContent = SITE.number(d);
-      note.appendChild(n);
+    '.dc-note b{display:block;margin-top:4px;font-weight:600;font-variant-numeric:tabular-nums}' +
+    '.dc-note button{display:block;box-sizing:border-box;min-height:48px;margin:10px 0 2px;padding:10px 18px;border:0;border-radius:999px;background:#EEF0F4;color:#12121A;font:600 16px/1.3 inherit;font-family:inherit;cursor:pointer}' +
+    '.dc-note button.dc-end{background:' + RED + ';color:#FFF}' +
+    '.dc-note button:focus-visible{outline:3px solid #EEF0F4;outline-offset:3px}' +
+    'a[data-dc]{cursor:pointer;justify-content:center!important}' +
+    'a[data-dc]{transition:none!important;animation:none!important}' +
+    'a[data-dc-line]{text-align:center}a[data-dc=live][data-dc-line]{box-shadow:0 0 0 5px ' + RED + '!important}' +
+    'a[data-dc=live]::before,a[data-dc=live]::after{content:none!important}' +
+    '.dc-live{white-space:nowrap}.dc-time{margin-left:.5em;font-variant-numeric:tabular-nums}';
+  d.head.appendChild(style);
+  var note = d.createElement('div'), noteFor = null, noteKind = '', noteKey = '';
+  note.className = 'dc-note'; note.hidden = true; note.setAttribute('role', 'status'); note.setAttribute('data-nosnippet', '');
+  d.body.appendChild(note);
+  /* kind: talk (stays through the talk) · miss (stays until a click somewhere else) · more: number, buttons [{t, cls, f}] */
+  function tell(a, kind, text, more) {
+    more = more || {}; var btns = more.btns || [];
+    var key = kind + text + (more.num || '') + btns.map(function (x) { return x.t; }).join(), host = a.closest('dialog[open]') || d.body, s, b;
+    noteFor = a; noteKind = kind;
+    if (note.parentNode !== host) host.appendChild(note);
+    if (key !== noteKey || note.hidden) {
+      noteKey = key; note.textContent = ''; note.hidden = false;
+      s = d.createElement('span'); s.textContent = text; note.appendChild(s);
+      if (more.num) { b = d.createElement('b'); b.textContent = more.num; note.appendChild(b); }
+      btns.forEach(function (x) { b = d.createElement('button'); b.type = 'button'; b.textContent = x.t; if (x.cls) b.className = x.cls; b.addEventListener('click', x.f); note.appendChild(b); });
     }
-    note.hidden = false;
     place();
   }
-  function hide() { note.hidden = true; note.textContent = ''; noteFor = null; noteKind = ''; }
-
-  function anchored(el) {
-    for (; el && el !== document.body; el = el.parentElement) {
-      var p = getComputedStyle(el).position;
-      if (p === 'fixed' || p === 'sticky') return true;
-    }
+  function hide() { note.hidden = true; note.textContent = ''; noteFor = null; noteKind = noteKey = ''; }
+  function pinned(el) {
+    for (; el && el !== d.body; el = el.parentElement) { var p = getComputedStyle(el).position; if (p === 'fixed' || p === 'sticky') return true; }
     return false;
   }
   function place() {
     if (note.hidden || !noteFor) return;
-    var r = noteFor.getBoundingClientRect();
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    var gone = !r.width && !r.height, fixed = gone || anchored(noteFor);
-    note.style.position = fixed ? 'fixed' : 'absolute';
-    var w = note.offsetWidth, h = note.offsetHeight;
-    var left = gone ? 16 : Math.min(Math.max(16, r.left), Math.max(16, vw - 16 - w));
-    var top = gone ? vh - 16 - h : r.bottom + 8;
-    // A bar at the foot of the screen: the line sits just above it instead.
-    if (fixed && !gone && r.top > vh / 2) top = r.top - 8 - h;
-    if (!fixed) { top += window.pageYOffset; left += window.pageXOffset; }
-    note.style.left = Math.round(left) + 'px';
-    note.style.top = Math.round(top) + 'px';
+    var r = noteFor.getBoundingClientRect(), vw = d.documentElement.clientWidth, vh = w.innerHeight, away = act ? !seen(noteFor) : !r.width, fix = away || pinned(noteFor);
+    note.style.position = fix ? 'fixed' : 'absolute';
+    var nw = note.offsetWidth, nh = note.offsetHeight, x = away ? 16 : Math.min(Math.max(16, r.left), Math.max(16, vw - 16 - nw)), y = away ? vh - 16 - nh : r.bottom + 10;
+    if (!away && y + nh > vh - 8 && r.top - 10 - nh > 8) y = r.top - 10 - nh;   /* no room below the button: the line sits above it */
+    if (!fix) { y += w.pageYOffset; x += w.pageXOffset; }
+    note.style.left = Math.round(x) + 'px'; note.style.top = Math.round(y) + 'px';
   }
 
-  /* ── THE BUTTON ──────────────────────────────────────────────────────────
-     Live, the pressed button reads End call with a small timer. Same element,
-     same classes, so the same colour; its box is held at the size it had. */
+  /* ---------- the button ---------- */
   function wear(a) {
-    var r = a.getBoundingClientRect(), cs = getComputedStyle(a);
-    saved = { a: a, html: a.innerHTML, label: a.getAttribute('aria-label'), w: a.style.minWidth, h: a.style.minHeight };
-    if (cs.display !== 'inline') {
-      var px = function (k) { return parseFloat(cs[k]) || 0; };
-      var inner = cs.boxSizing === 'border-box' ? 0 : 1;
-      a.style.minWidth = (r.width - inner * (px('paddingLeft') + px('paddingRight') + px('borderLeftWidth') + px('borderRightWidth'))) + 'px';
-      a.style.minHeight = (r.height - inner * (px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth'))) + 'px';
-    }
-    var icon = a.querySelector('svg');
-    a.innerHTML = (icon ? icon.outerHTML : '') + '<span class="dc-live">End call<span class="dc-time">0:00</span></span>';
-    a.setAttribute('aria-label', 'End call');
+    var r = a.getBoundingClientRect(), cs = getComputedStyle(a), f = d.createElement('span'), p = function (k) { return parseFloat(cs[k]) || 0; };
+    saved = { a: a, kids: Array.prototype.slice.call(a.childNodes), label: a.getAttribute('aria-label'), css: a.getAttribute('style') };
+    var line = cs.display === 'inline', sideW = p('paddingLeft') + p('paddingRight') + p('borderLeftWidth') + p('borderRightWidth');
+    if (line) { a.setAttribute('data-dc-line', ''); a.style.display = 'inline-block'; }
+    a.style.boxSizing = 'border-box'; a.style.width = a.style.minWidth = a.style.maxWidth = r.width + 'px';
+    /* a button that its row stretches keeps its own natural height as the floor, and the row stretches it as before */
+    if (!line) { var self = a.style.alignSelf; a.style.alignSelf = 'start'; var tall = a.getBoundingClientRect().height; a.style.alignSelf = self; a.style.minHeight = tall + 'px'; }
+    if (parseFloat(cs.borderTopLeftRadius) === 0 && parseFloat(cs.borderTopWidth) === 0 && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor)) a.style.borderRadius = '8px';   /* a plain number link has no button shape of its own */
+    f.className = 'dc-live'; saved.words = d.createElement('span'); saved.time = d.createElement('span'); saved.time.className = 'dc-time';
+    f.appendChild(saved.words); f.appendChild(saved.time);
+    a.textContent = ''; a.appendChild(f);
+    /* the words fit the button as it is: the widest ones are measured once, and a small button gets slightly smaller letters */
+    saved.words.textContent = 'End call'; saved.time.textContent = '00:00';
+    var room = r.width - sideW, need = f.getBoundingClientRect().width, size = parseFloat(getComputedStyle(f).fontSize) || 16;
+    if (need > room && room > 0) f.style.fontSize = Math.max(11, Math.floor(size * room / need * 10) / 10) + 'px';
+    saved.words.textContent = ''; face();
+  }
+  function face() {
+    if (!saved) return;
+    var a = saved.a, s = Math.floor((Date.now() - t0) / 1000), time = live ? Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) : '', words = live ? 'End call' : 'Connecting\u2026';
+    if (saved.words.textContent !== words) { saved.words.textContent = words; a.setAttribute('aria-label', live ? 'End call' : 'Connecting. Click to cancel.'); a.setAttribute('data-dc', live ? 'live' : 'wait'); if (live) { a.removeAttribute('aria-busy'); paint(a); } else a.setAttribute('aria-busy', 'true'); }
+    if (saved.time.textContent !== time) saved.time.textContent = time;
+    saved.time.hidden = !live;
+  }
+  /* red with white letters, set on the button itself so no style of the page can win over it */
+  function paint(a) {
+    [['background', RED], ['border-color', RED], ['color', '#FFF'], ['-webkit-text-fill-color', '#FFF'], ['text-decoration', 'none'], ['opacity', '1']].forEach(function (x) { a.style.setProperty(x[0], x[1], 'important'); });
+    saved.words.parentNode.style.setProperty('color', '#FFF', 'important');
   }
   function unwear() {
-    if (!saved) return;
-    var a = saved.a;
-    a.innerHTML = saved.html;
-    if (saved.label == null) a.removeAttribute('aria-label'); else a.setAttribute('aria-label', saved.label);
-    a.style.minWidth = saved.w;
-    a.style.minHeight = saved.h;
-    saved = null;
-  }
-  function seen(a) {
-    var r = a.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
-  }
-  // A drawer that closes on the press can take the pressed button with it. The
-  // End call face then moves to a call button the visitor can still see.
-  function adopt() {
-    if (!act || seen(act)) return;
-    var all = document.querySelectorAll('a[href^="tel:"]');
-    for (var i = 0; i < all.length; i++) {
-      if (all[i] !== act && SITE.ours(digits(all[i])) && seen(all[i])) {
-        unwear(); act = all[i]; wear(act); noteFor = act; return;
-      }
-    }
-  }
-  function paint() {
-    adopt();
-    var s = Math.floor((Date.now() - t0) / 1000);
-    var el = act && act.querySelector('.dc-time');
-    if (el) el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    place();
-  }
-
-  /* ── THE PUZZLE ──────────────────────────────────────────────────────────
-     n8n will not create a call until this browser finds a counter where
-     SHA-256("nonce:counter") starts with `bits` zero bits: about a million
-     hashes at 20, a fraction of a second on a desktop, in a worker so the page
-     keeps painting. Each nonce is single use and expires in three minutes. */
-  function powSolve(nonce, bits, start, limit) {
-    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
-    var W = new Int32Array(64), msg = new Uint8Array(64);
-    var prefix = nonce + ':', plen = prefix.length, shift = 32 - bits;
-    for (var i = 0; i < plen; i++) msg[i] = prefix.charCodeAt(i);
-    for (var n = start; n < start + limit; n++) {
-      var s = String(n), len = plen + s.length, t;
-      for (t = 0; t < s.length; t++) msg[plen + t] = s.charCodeAt(t);
-      for (t = 0; t < 16; t++) W[t] = 0;
-      for (t = 0; t < len; t++) W[t >> 2] |= msg[t] << (24 - ((t & 3) << 3));
-      W[len >> 2] |= 0x80 << (24 - ((len & 3) << 3));
-      W[15] = len << 3;
-      for (t = 16; t < 64; t++) {
-        var x = W[t - 15], y = W[t - 2];
-        var s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
-        var s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
-        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
-      }
-      var a = 0x6a09e667, b = 0xbb67ae85 | 0, c = 0x3c6ef372, d = 0xa54ff53a | 0,
-        e = 0x510e527f, f = 0x9b05688c | 0, g = 0x1f83d9ab, h = 0x5be0cd19;
-      for (t = 0; t < 64; t++) {
-        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
-        var ch = (e & f) ^ (~e & g);
-        var t1 = (h + S1 + ch + K[t] + W[t]) | 0;
-        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
-        var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-      }
-      if ((((a + 0x6a09e667) | 0) >>> shift) === 0) return n;
-    }
-    return -1;
-  }
-  function solve(nonce, bits) {
-    return new Promise(function (resolve) {
-      var worker = null, url = null, done = false;
-      var finish = function (n) {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        if (worker) worker.terminate();
-        if (url) URL.revokeObjectURL(url);
-        resolve(n);
-      };
-      var timer = setTimeout(function () { finish(-1); }, 30000);
-      var slices = function () {
-        var at = 0;
-        (function step() {
-          if (done) return;
-          var n = powSolve(nonce, bits, at, 20000);
-          if (n >= 0) return finish(n);
-          at += 20000;
-          setTimeout(step, 0);
-        })();
-      };
-      try {
-        var src = powSolve.toString() + '\nonmessage = function (e) { postMessage(powSolve(e.data[0], e.data[1], 0, 4294967295)); };';
-        url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-        worker = new Worker(url);
-        worker.onmessage = function (e) { finish(e.data); };
-        worker.onerror = function () { worker.terminate(); worker = null; slices(); };
-        worker.postMessage([nonce, bits]);
-      } catch (e) { worker = null; slices(); }
-    });
-  }
-  // Form-encoded on purpose: a simple request, so the browser sends no preflight.
-  function post(fields) {
-    return fetch(SITE.webhook, { method: 'POST', cache: 'no-store', credentials: 'omit', body: new URLSearchParams(fields) });
-  }
-  function within(p, ms) {
-    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]);
-  }
-  async function proof() {
-    var r = await within(post({ step: 'challenge' }), 10000);
-    if (!r.ok) return null;
-    var c = await r.json();
-    if (!/^[0-9a-f]{32}$/.test(String(c.nonce)) || !(c.bits >= 1 && c.bits <= 24)) return null;
-    var n = await solve(c.nonce, c.bits);
-    return n < 0 ? null : { nonce: c.nonce, counter: n };
-  }
-
-  // Retell's own browser client, pinned, fetched on the first press only.
-  var sdk = null;
-  function loadSdk() { return sdk || (sdk = import(SDK).catch(function (e) { sdk = null; throw e; })); }
-
-  /* ── ONE CALL ─────────────────────────────────────────────────────────── */
-  function digits(a) { return (a.getAttribute('href') || '').replace(/[^0-9]/g, '').slice(-10); }
-
-  async function start(a) {
-    var mine = ++run, d = digits(a);
-    if (used() >= PER_DAY) { fail(a, d); return; }
-    state = 'connecting';
-    act = a;
-    a.setAttribute('aria-busy', 'true');
-    show(a, SITE.orient, '');
-    var lib = loadSdk(), pass = proof();
-    lib.catch(function () {});
-    pass.catch(function () {});
-    try {
-      var probe = await navigator.mediaDevices.getUserMedia({ audio: true });
-      probe.getTracks().forEach(function (t) { t.stop(); });
-    } catch (e) { if (mine === run) fail(a, d); return; }
-    try {
-      var p = await within(pass, 30000);
-      if (mine !== run) return;
-      if (!p) throw new Error('proof');
-      var ask = { step: 'call', nonce: p.nonce, counter: String(p.counter), page: location.pathname };
-      var more = SITE.extra();
-      for (var k in more) ask[k] = more[k];
-      var r = await within(post(ask), 15000);
-      if (!r.ok) throw new Error('refused');
-      var j = await r.json();
-      if (mine !== run) return;
-      if (!j.access_token) throw new Error('token');
-      spend();
-      var mod = await within(lib, 15000);
-      if (mine !== run) return;
-      client = new mod.RetellWebClient();
-      client.on('call_started', function () { if (mine === run) live(); });
-      client.on('call_ended', function () { if (mine === run) done(); });
-      client.on('error', function () { if (mine !== run) return; if (state === 'live') done(); else fail(a, d); });
-      await client.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url });
-      if (mine === run) live();
-    } catch (e) { if (mine === run) fail(a, d); }
-  }
-  function live() {
-    if (state === 'live' || !act) return;
-    state = 'live';
-    act.removeAttribute('aria-busy');
-    wear(act);
-    t0 = Date.now();
-    tick = setInterval(paint, 1000);
-    cut = setTimeout(hang, CAP_MS);
-    place();
-  }
-  function hang() {
-    if (client) { try { client.stopCall(); } catch (e) {} }
-    done();
-  }
-  function done() {
-    run++;
-    clearInterval(tick);
-    clearTimeout(cut);
-    tick = cut = 0;
-    var c = client;
-    client = null;
-    if (c) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} }
-    unwear();
     if (act) act.removeAttribute('aria-busy');
-    act = null;
-    state = 'idle';
-    hide();
+    if (!saved) return;
+    var s = saved, a = s.a; saved = null;
+    a.textContent = ''; s.kids.forEach(function (n) { a.appendChild(n); });
+    if (s.label == null) a.removeAttribute('aria-label'); else a.setAttribute('aria-label', s.label);
+    if (s.css == null) a.removeAttribute('style'); else a.setAttribute('style', s.css);
+    a.removeAttribute('data-dc'); a.removeAttribute('data-dc-line');
   }
-  function fail(a, d) {
-    done();
-    show(a, SITE.fallback, d);
-  }
-
-  /* ── THE PRESS ───────────────────────────────────────────────────────────
-     Capture phase, so it runs before any handler on the button itself. The
-     first press is left to travel on: the site's trackers count it as the call
-     tap it is. A press while a call is starting or live ends that call and
-     stops here, so it is never counted as a second call. */
-  document.addEventListener('click', function (e) {
-    if (e.button) return;
-    if (noteKind === 'fallback' && !note.contains(e.target)) hide();
-    var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
-    if (!a || !SITE.ours(digits(a))) return;
-    e.preventDefault();
-    if (state !== 'idle') {
-      e.stopPropagation();
-      if (a === act || (saved && a === saved.a)) hang();
-      return;
+  /* Can the visitor see it? A closed menu keeps its size and place on some pages and only turns invisible, see-through or cut off, so
+     the size alone is not enough. */
+  function seen(a) {
+    var r = a.getBoundingClientRect(), L = Math.max(r.left, 0), T = Math.max(r.top, 0), R = Math.min(r.right, w.innerWidth), B = Math.min(r.bottom, w.innerHeight), el = a, cs = getComputedStyle(a), b;
+    if (R - L < 1 || B - T < 1 || cs.visibility !== 'visible' || (a.checkVisibility && !a.checkVisibility())) return false;
+    for (;;) {
+      if (cs.opacity === '0') return false;
+      if (el !== a && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')) {
+        b = el.getBoundingClientRect(); L = Math.max(L, b.left); T = Math.max(T, b.top); R = Math.min(R, b.right); B = Math.min(B, b.bottom);
+        if (R - L < 1 || B - T < 1) return false;
+      }
+      if (cs.position === 'fixed' || !el.parentElement || el.parentElement === d.body) return true;
+      el = el.parentElement; cs = getComputedStyle(el);
     }
-    start(a);
-  }, true);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && noteKind === 'fallback') hide(); });
-  window.addEventListener('resize', place);
-  // Some browsers hold the agent's audio until a tap; any tap during a call lets it play.
-  document.addEventListener('pointerdown', function () { if (client) client.startAudioPlayback().catch(function () {}); });
-  // Leaving the page hangs up, so an abandoned tab never keeps the line open.
-  window.addEventListener('pagehide', function () { if (client) hang(); });
+  }
+  /* The pressed button left the screen (a menu closed over it, or the page moved): the End call face goes to a Call button the visitor
+     can still see. None in sight: the line itself waits at the bottom of the screen with an End call button. */
+  function follow() {
+    if (seen(act)) return true;
+    var all = d.querySelectorAll('a[href^="tel:"]'), i, a;
+    for (i = 0; i < all.length; i++) { a = all[i]; if (a !== act && callLink(a) && !backup(a) && seen(a)) { unwear(); act = a; wear(a); return true; } }
+    return false;
+  }
 
-  // A page that still carries the desktop QR pop-up: the browser call replaces it.
-  var qr = document.getElementById('call-qr');
-  if (qr) qr.showModal = function () {};
-  var renamed = document.querySelectorAll('a[data-event="qr_open_hero"]');
-  for (var i = 0; i < renamed.length; i++) renamed[i].setAttribute('data-event', 'tel_tap_hero');
-})();
+  /* ---------- one talk ---------- */
+  function press(a) {
+    var mine = ++runN, b = brandOf(digits(a));
+    act = a; live = false; pressAt = Date.now();
+    a.setAttribute('aria-busy', 'true');                    /* aic-track.js waits for the real connection before it counts an ad call */
+    setTimeout(function () { if (mine === runN && act === a && !saved) wear(a); }, 0);   /* after the click has gone round: the site's counters still read the button as it was */
+    tell(a, 'talk', 'Click Allow to use your mic.');
+    function go(ok) {
+      if (mine !== runN || !act) return;
+      if (!ok) { miss('line'); return; }
+      var P = w.__pwc; kit = kitFor(b);
+      if (P.state !== 'idle') { stop(); return; }
+      P.fail = ''; kit.talk.click();                       /* the talk code asks for the mic, then for the talk */
+      if (P.state === 'idle') { if (P.fail) miss(P.fail); else stop(); return; }
+      clearInterval(tick); tick = setInterval(look, 200); look();
+    }
+    if (w.callKit && w.__pwc) go(true); else needTalk(go);
+  }
+  /* reads the talk that is on, a few times a second, and shows only what is real */
+  function look() {
+    var P = w.__pwc, st = P.state, here, wake, stopBtn;
+    if (st === 'idle' || (P.owner && P.owner() !== kit.box)) { if (st === 'idle' && P.fail) miss(P.fail); else stop(); return; }
+    if (st === 'live' && !live) { live = true; t0 = Date.now(); }
+    here = follow(); face(); stopBtn = here ? [] : [{ t: 'End call', cls: 'dc-end', f: end }];   /* no End call button in sight: the line carries one */
+    if (Date.now() < flashU) { place(); return; }
+    wake = live && kit.box.querySelector('[data-event="webcall_unmute"]');
+    if (wake) tell(act, 'talk', 'Your browser is holding the sound back.', { btns: [{ t: 'No sound? Click here', f: function () { var u = kit && kit.box.querySelector('[data-event="webcall_unmute"]'); if (u) u.click(); } }].concat(stopBtn) });
+    else if (live && here && Date.now() - t0 > 6000) { if (!note.hidden) hide(); }              /* the button says it all: the line stops covering the page */
+    else if (live) tell(act, 'talk', 'Talking to ' + NAME[brandOf(digits(act))] + ' in your browser. Ask anything.', { btns: stopBtn });
+    else tell(act, 'talk', kit.sub && /allow/i.test(kit.sub.textContent) ? 'Click Allow to use your mic.' : 'Connecting you to ' + NAME[brandOf(digits(act))] + ' in your browser.');
+  }
+  function end() { var P = w.__pwc; if (P && P.end && kit && P.state !== 'idle' && P.owner && P.owner() === kit.box) P.end(''); stop(); }
+  function stop() { runN++; clearInterval(tick); tick = 0; unwear(); act = null; kit = null; live = false; flashU = 0; endAt = Date.now(); hide(); }
+  function miss(why) { var a = act, n = digits(a); stop(); tell(a, 'miss', MIC[why] || MIC.line, { num: pretty(n) }); }
+
+  /* ---------- the click ----------
+     On the window, before anything else hears it. The first click travels on: the site's counters count it as the call tap it is.
+     A click that ends a talk stops here, so it is never counted as a second call. */
+  w.addEventListener('click', function (e) {
+    if (e.button) return;
+    var a = callLink(e.target), P = w.__pwc, now = Date.now();
+    if (noteKind === 'miss' && !note.contains(e.target)) hide();
+    if (!a) return;
+    e.preventDefault();
+    if (a === act) { e.stopImmediatePropagation(); if (now - pressAt > 600) end(); return; }           /* the second half of a double click does nothing */
+    if (now - endAt < 900) { e.stopImmediatePropagation(); return; }
+    if (backup(a)) { tell(a, 'miss', 'Call from your phone.', { num: pretty(digits(a)) }); return; }
+    if (act || (P && P.state !== 'idle')) { e.stopImmediatePropagation(); flashU = now + 3000; tell(a, act ? 'talk' : 'miss', 'You are already on a call on this page.'); return; }
+    press(a);
+  }, true);
+  /* the talk code comes when the pointer or the keyboard reaches a Call button, so the click itself does not wait for it */
+  function warm(e) {
+    if (!callLink(e.target)) return;
+    ['pointerover', 'focusin'].forEach(function (n) { d.removeEventListener(n, warm, true); });
+    needTalk(function (ok) { if (ok) kitFor(brandOf(digits(callLink(e.target) || { getAttribute: function () { return AVA; } }))).talk.dispatchEvent(new Event('pointerenter')); });
+  }
+  ['pointerover', 'focusin'].forEach(function (n) { d.addEventListener(n, warm, true); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && noteKind === 'miss') hide(); });
+  w.addEventListener('resize', place);
+
+  /* a page that still has the old code-to-scan window: the browser talk replaces it */
+  var qr = d.getElementById('call-qr'); if (qr) qr.showModal = function () {};
+  Array.prototype.forEach.call(d.querySelectorAll('a[data-event="qr_open_hero"]'), function (x) { x.setAttribute('data-event', 'tel_tap_hero'); });
+  w.deskCall = { state: function () { return !act ? 'idle' : live ? 'live' : 'wait'; }, button: function () { return act; }, end: end };
+})(window, document);
