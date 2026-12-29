@@ -1,14 +1,17 @@
-/* chirp-moves-2028.js · Dec 28 2026 (Shane, Prompt 4) · Chirp's two short visits lower on the page.
+/* chirp-moves-2028.js · Dec 28 2026 (Shane, Prompt 4 and Round 2) · Chirp's two short visits lower on the page.
    Three identical copies: assets/js/, ai100x/assets/js/ and the aichauffeur repo assets/js/. Change all three together.
    push-talk-2027.js loads it, and only on a page that carries the dashboard card or the Ask Chirp box.
-   1. The dashboard card, once a page view: ears first from behind the card's top edge, a look left and right, down again. Then
-      Chirp stands up and points one time at "Change my prices & specials". On a phone that button is further down, so the
-      point waits until the button is on screen and there is clear room on its top edge.
-   2. The Ask Chirp box, once a page view: a slow glide along the clear part of the box's top edge, then one point at "Push to talk".
+   1. The dashboard card, once a page view: ears first from behind the card's top edge, then the eyes, a look left and right, and
+      "You found me. Now what?" Then Chirp stands up and points one time at "Change my prices & specials". On a phone that button is
+      further down, so the point waits until the button is on screen and there is clear room on its top edge.
+   2. The Ask Chirp box, once a page view: on tiptoe along the clear part of the box's top edge, one hop and a soft squash, then a point
+      at "Push to talk" and "Think you can stump me?" (or "I can do more than bounce.", when the first was said already in this visit).
    The rules both keep:
    - One Chirp moves at a time. The small corner button steps away for the visit (pushTalk.hold).
    - Only when the page has been still for half a second, with no talk, no sound, no typing and no other Chirp move going on.
    - Never on words. The free part of an edge is measured one time, just before the visit. No room, no visit.
+   - A line is said once in a visit (AVAPuff.say). Its bubble stands beside Chirp, clear of its ears and hands, and only where it covers
+     no word and no button. No clear spot: Chirp makes the move without a line.
    - A tap, a key, a scroll, an open drawer or a turn of the phone ends it at once, and it does not come back on that page view.
    - "Reduce motion" and Pause motion: no visit at all.
    - Only transform and opacity move, by the browser's own animations. This file has no frame loop: chirp-2027.js owns the one there is. */
@@ -26,7 +29,7 @@
   }
   /* the clear part of an element's top edge: from the end of the nearest words above it to its own right corner */
   function track(edge, size, zone) {
-    var e = edge.getBoundingClientRect(), top = e.top - size - 2, from = e.left + 14, to = e.right - 18, walk, n, rg = d.createRange(), rs, i;
+    var e = edge.getBoundingClientRect(), top = e.top - size * 1.2, from = e.left + 14, to = e.right - 18, walk, n, rg = d.createRange(), rs, i;
     walk = d.createTreeWalker(zone, 4, null);
     while ((n = walk.nextNode())) {
       if (!/\S/.test(n.nodeValue) || edge.contains(n) || !n.parentElement || n.parentElement.closest('.cm') || tucked(n.parentElement)) continue;
@@ -45,6 +48,7 @@
     run.appendChild(seat); box.appendChild(run); host.appendChild(box);
     return { box: box, run: run, seat: seat, size: size, slot: w.AVAPuff.slot(seat, { brand: brand, rank: 2, fit: true, calm: true }) };
   }
+  function fin() { end(); clearTimeout(still); still = setTimeout(look, 2600); }   /* it left by itself: a rest, then the next edge, when one is still on screen */
   function begin(g, name) {
     var me = { g: g, name: name, t: [], a: [] };
     on = me; P.hold(true); g.slot.star();
@@ -56,7 +60,7 @@
     var me = on; if (!me) return; on = null;
     STOP.forEach(function (n) { w.removeEventListener(n, end, true); });
     w.removeEventListener('scroll', end); w.removeEventListener('resize', end); d.removeEventListener('toggle', end, true);
-    me.t.forEach(clearTimeout);
+    me.t.forEach(clearTimeout); w.AVAPuff.hush();
     var f = me.g.box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
     f.onfinish = f.oncancel = function () { me.a.forEach(function (x) { x.cancel(); }); me.g.slot.destroy(); if (me.g.box.parentNode) me.g.box.parentNode.removeChild(me.g.box); P.hold(false); };
   }
@@ -71,6 +75,12 @@
     g.slot.point(x, Math.max(-.5, Math.min(.6, y))).mood('handPoint', 1800);
   }
 
+  /* the line, on the left of where Chirp stands (dx: how far it has walked), its point toward Chirp's cheek */
+  function say(me, list, dx, ms) {
+    var g = me.g, reach = Math.round(g.size * .42) + 6;   /* the pointing hand reaches 42 percent of a seat past it */
+    w.AVAPuff.say(g.box, w.AVAPuff.fresh(list), function (e) { e.setAttribute('data-tail', 'right'); e.style.left = (dx - reach - e.offsetWidth).toFixed(1) + 'px'; e.style.bottom = '7px'; }, ms, P.clear);
+  }
+
   /* 1 · the dashboard card */
   function dash() {
     var sec = d.getElementById('dashboards'), card = sec && sec.querySelector('.ds-card'), door = sec && sec.querySelector('.ds-dr>summary'); if (!card || !door) return;
@@ -81,13 +91,14 @@
       g = guest(card.parentNode, t.to - s, t.y, s, brand); me = begin(g, 'dash-peek');
       var list = [
         [0, function () { g.slot.mood('earPeek', 900); move(me, g.seat, up(130), up(84), 380); }],                /* ears first */
-        [860, function () { g.slot.mood('barPeek', 1900); move(me, g.seat, up(84), up(46), 320); }],              /* then the eyes, a look each way */
-        [2700, function () { move(me, g.seat, up(46), up(130), 240, 'ease-in'); }]                                /* and down */
+        [860, function () { g.slot.mood('barPeek', 3700); move(me, g.seat, up(84), up(46), 320); }],              /* then the eyes, a look each way */
+        [1250, function () { say(me, ['You found me. Now what?'], 0, 3000); }],
+        [4500, function () { move(me, g.seat, up(46), up(130), 260, 'ease-in'); }]                                /* and down */
       ];
       if (near && !done['dash-point']) {
         done['dash-point'] = 1;
-        list.push([3050, function () { move(me, g.seat, up(130), up(0), 360); aim(g, door); }], [4950, function () { g.slot.mood('idleBubble'); move(me, g.seat, up(0), up(130), 300, 'ease-in'); }], [5280, end]);
-      } else list.push([3000, end]);
+        list.push([4850, function () { move(me, g.seat, up(130), up(0), 360); aim(g, door); }], [6750, function () { g.slot.mood('idleBubble'); move(me, g.seat, up(0), up(130), 300, 'ease-in'); }], [7080, fin]);
+      } else list.push([4800, fin]);
       play(me, list); return true;
     });
     add(door, 'dash-point', function () {
@@ -97,7 +108,7 @@
       play(me, [
         [0, function () { g.slot.mood('earPeek', 500); move(me, g.seat, up(130), up(84), 320); }],
         [480, function () { move(me, g.seat, up(84), up(0), 340); aim(g, door); }],
-        [2400, function () { g.slot.mood('idleBubble'); move(me, g.seat, up(0), up(130), 300, 'ease-in'); }], [2740, end]
+        [2400, function () { g.slot.mood('idleBubble'); move(me, g.seat, up(0), up(130), 300, 'ease-in'); }], [2740, fin]
       ]);
       return true;
     });
@@ -106,15 +117,17 @@
   /* 2 · the Ask Chirp box */
   function ask() {
     var band = d.getElementById('ask-band'), box = band && band.querySelector('.fc'), door = box && box.querySelector('[data-pt-go]'); if (!box || !door) return false;
-    add(box, 'ask-glide', function () {
-      var s = w.innerWidth < 760 ? 40 : 52, t = track(box, s, band), g, me, far, ms; if (t.room < s * 1.5) return false;
-      far = Math.min(t.room - s, 420); ms = Math.max(1100, Math.min(2200, far * 7));
-      g = guest(box.parentNode, t.to - s - far, t.y, s, band.getAttribute('data-brand') || P.brand()); me = begin(g, 'ask-glide');
+    add(box, 'ask-walk', function () {
+      var s = 0, t, g, me, far, ms; if (![52, 44, 36].some(function (n) { t = track(box, s = n, band); return t.room >= n * (w.innerWidth < 760 ? 6 : 4); })) return false;   /* the biggest Chirp that walks clear of the headline */
+      far = Math.min(t.room - s, 300); ms = Math.round(far / 66 * 1000);                                        /* 66px a second: a tiptoe */
+      g = guest(box.parentNode, t.to - s - far, t.y, s, band.getAttribute('data-brand') || P.brand()); me = begin(g, 'ask-walk');
       play(me, [
         [0, function () { g.slot.mood('earPeek', 700).look(.8, .1); move(me, g.seat, up(130), up(0), 420); }],
-        [560, function () { move(me, g.run, 'translate3d(0,0,0)', 'translate3d(' + far.toFixed(1) + 'px,0,0)', ms, 'cubic-bezier(.45,0,.35,1)'); }],
-        [660 + ms, function () { g.slot.look(null); aim(g, door); }],
-        [2560 + ms, function () { g.slot.mood('idleBubble'); move(me, g.seat, up(0), up(130), 300, 'ease-in'); }], [2900 + ms, end]
+        [560, function () { g.slot.face(1).mood('trot', ms + 60); move(me, g.run, 'translate3d(0,0,0)', 'translate3d(' + far.toFixed(1) + 'px,0,0)', ms, 'cubic-bezier(.35,.1,.65,.9)'); }],
+        [680 + ms, function () { g.slot.look(null).hop().happy(900); }],                                         /* the hop and the soft squash */
+        [1750 + ms, function () { aim(g, door); say(me, ['Think you can stump me?', 'I can do more than bounce.'], far, 3000); }],
+        [3600 + ms, function () { aim(g, door); }],
+        [5300 + ms, function () { g.slot.mood('idleBubble'); move(me, g.seat, up(0), up(130), 300, 'ease-in'); }], [5640 + ms, fin]
       ]);
       return true;
     });

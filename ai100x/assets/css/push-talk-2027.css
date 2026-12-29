@@ -49,11 +49,18 @@
 .pt-c.is-plain svg{width:22px;height:22px;fill:none;stroke:var(--pt-btn-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pt-go:active{transform:scale(.97)}
 html.pt-open .pt-fab{display:none}
-/* one short line, two times a visit: beside the circle, inside the same strip */
-.pt-say{position:absolute;right:56px;top:0;box-sizing:border-box;display:flex;align-items:center;width:max-content;max-width:min(296px,calc(100vw - 76px));min-height:48px;padding:4px 14px;border:2px solid var(--pt-c);border-radius:18px 18px 6px 18px;
-  background:var(--pt-btn);color:var(--pt-btn-ink);font-size:15px;font-weight:600;line-height:1.25;white-space:pre-line;cursor:pointer;opacity:0;transform:translate3d(10px,0,0);transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.3,1)}
+/* one short line, two times a visit: beside the circle, inside the same strip. Every line Chirp says looks the same: ink on pearl white. */
+.pt-say{position:absolute;right:58px;top:0;box-sizing:border-box;display:flex;align-items:center;width:max-content;max-width:min(296px,calc(100vw - 78px));min-height:48px;padding:4px 14px;border:2px solid #14161C;border-radius:18px 18px 6px 18px;
+  background:#FFFFFF;color:#14161C;font-size:15px;font-weight:600;line-height:1.25;white-space:pre-line;cursor:pointer;opacity:0;transform:translate3d(10px,0,0);transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.3,1)}
 .pt-say.is-in{opacity:1;transform:none}
 .pt-say[hidden]{display:none}
+/* the line of a Chirp out on the page (AVAPuff.say): one row, its small point toward Chirp, never in the way of a tap */
+.chirp-say{position:absolute;z-index:4;box-sizing:border-box;display:block;width:max-content;padding:5px 12px;border:2px solid #14161C;border-radius:14px;background:#FFFFFF;color:#14161C;
+  font-size:15px;font-weight:600;line-height:19px;letter-spacing:0;text-align:left;white-space:nowrap;pointer-events:none;opacity:0;transform:translate3d(0,6px,0);transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.3,1)}
+.chirp-say.is-in{opacity:1;transform:none}
+.chirp-say::after{content:"";position:absolute;width:9px;height:9px;box-sizing:border-box;background:#FFFFFF;border:solid #14161C;border-width:0 2px 2px 0}
+.chirp-say[data-tail=down]::after{right:var(--tail,16px);bottom:-6px;transform:rotate(45deg)}
+.chirp-say[data-tail=right]::after{right:-6px;bottom:9px;transform:rotate(-45deg)}
 /* Chirp visiting an edge of the page (chirp-moves-2028.js): nothing of it shows below the edge it stands on */
 .cm{position:absolute;z-index:3;display:block;pointer-events:none;clip-path:inset(-60px -600px 0 -600px)}
 .cm-run,.cm-seat{display:block;width:100%;height:100%}
@@ -69,7 +76,19 @@ html.pt-open .pt-fab{display:none}
 @keyframes pt-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .pt-top{display:flex;align-items:center;gap:0}
 /* Chirp's ears and arms reach past its seat while it listens and talks: the seat keeps that room clear */
-.pt-sheet .pt-chirp{position:relative;display:block;flex:0 0 76px;width:76px;height:76px;margin:10px 32px 10px 18px}
+.pt-sheet .pt-chirp{position:relative;display:block;flex:0 0 76px;width:76px;height:76px;margin:16px 32px 10px 18px}
+@media (max-width:379px){.pt-sheet .pt-chirp{margin-top:8px}}
+/* the tap: a soft glow, two rings and ten short rays behind Chirp, one time, over in under a second. All of it stays inside the corner that is kept for Chirp. */
+.pt-boom{position:absolute;inset:0;display:block;pointer-events:none}
+.pt-boom>i{position:absolute;display:block;opacity:0}
+.pt-glow{inset:-20px;border-radius:50%;background:radial-gradient(circle,var(--pt-c) 0,transparent 68%);animation:pt-glow .78s ease-out both}
+.pt-ring{inset:6px;border:4px solid var(--pt-c);border-radius:50%;animation:pt-ring .56s cubic-bezier(.15,.7,.3,1) .16s both}
+.pt-r2{border-width:2px;border-color:var(--pt-ink);animation-delay:.27s}
+.pt-ray{left:50%;top:50%;width:4px;height:15px;margin:-7.5px 0 0 -2px;border-radius:2px;background:var(--pt-c);animation:pt-ray .52s cubic-bezier(.15,.7,.3,1) .18s both}
+.pt-ray:nth-child(odd){background:var(--pt-ink)}
+@keyframes pt-glow{0%{opacity:0;transform:scale(.45)}24%{opacity:.75;transform:scale(.6)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes pt-ring{0%{opacity:0;transform:scale(.5)}20%{opacity:1}100%{opacity:0;transform:scale(1.72)}}
+@keyframes pt-ray{0%{opacity:0;transform:rotate(var(--a)) translateY(-24px) scaleY(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-55px) scaleY(1)}}
 .pt-id{flex:1 1 auto;min-width:0}
 .pt-id b{display:block;font-size:18px;font-weight:700;line-height:1.2}
 .pt-id small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.3;color:var(--pt-quiet)}
@@ -98,8 +117,9 @@ html.pt-open .pt-fab{display:none}
 .pt-ask,.pt-done{border-color:var(--pt-edge)}
 .pt-b:active{transform:scale(.98)}
 .pt-res{margin-top:14px;padding:14px;border:2px solid var(--pt-slate-e);border-radius:16px;background:var(--pt-slate)}
-.pt-res>.pt-b{display:flex;margin-top:12px}
+.pt-res>.pt-b{display:flex;width:100%;margin-top:12px}
 .pt-res .pt-ways{margin-top:10px}
+.pt-res .pt-ways>.pt-b{flex:1 1 0;margin-top:0}
 .pt-silent .pt-ways .pt-b{padding:6px 10px}
 .pt-snd{border-color:var(--pt-c);background:var(--pt-btn);color:var(--pt-btn-ink)}
 .pt-more{display:flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 -6px;color:var(--pt-ink);font-size:15px;font-weight:600;text-underline-offset:3px}
@@ -156,9 +176,11 @@ html.pt-open .pt-fab{display:none}
 @media (max-width:480px){.aa-meet .pt-xp{display:inline-grid;grid-template-columns:36px auto;column-gap:10px;row-gap:0;padding-right:14px}.aa-meet .pt-xi{grid-row:1/3}
   .aa-meet .pt-xw{align-self:end}.aa-meet .pt-xt{align-self:start;font-size:13px;line-height:1.2}.aa-meet[data-xp]{column-gap:10px}.aa-meet .pt-rb{font-size:15px;white-space:nowrap}}
 @media (max-width:380px){.aa-meet .pt-xp{column-gap:8px;padding-right:10px}.aa-meet[data-xp]{column-gap:6px}}
+/* a phone number in a Call button or a footer never breaks in two on the smallest phones */
+@media (max-width:380px){a.contact-phone[href^="tel:"]{white-space:nowrap;font-size:26px}a.btn[href^="tel:"],a.cx-btn[href^="tel:"]{white-space:nowrap;padding-left:10px;padding-right:10px}}
 
 @media (prefers-reduced-motion:reduce){
-  .cm,.pt-say{display:none!important}
+  .cm,.pt-say,.chirp-say,.pt-boom{display:none!important}
   .pt-wave i{transition:none}
   .pt-fab,.pt-fab.is-in,.pt-w,.pt-go::before{transition:none}
   .pt-sheet.is-in{animation:none}
@@ -166,5 +188,6 @@ html.pt-open .pt-fab{display:none}
 }
 html.lw-still .pt-fab,html.lw-still .pt-fab.is-in,html.lw-still .pt-w,html.lw-still .pt-go::before{transition:none}
 html.lw-still .pt-sheet.is-in{animation:none}
-html.lw-still .cm,html.lw-still .pt-say{display:none!important}
+html.lw-still .cm,html.lw-still .pt-say,html.lw-still .chirp-say,html.lw-still .pt-boom{display:none!important}
+@media print{.cm,.chirp-say{display:none!important}}
 html.lw-still .pt-wave i{transition:none}

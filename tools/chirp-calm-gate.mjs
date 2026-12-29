@@ -4,7 +4,7 @@
      node tools/chirp-calm-gate.mjs --screen wk390 [--aic ../aichauffeur] [--sites ava,ai100x,aic] [--out dir] [--soft]
      screens: wk360 (WebKit 360x800) · wk390 (WebKit 390x844) · ch1440 (Chromium 1440x900)
    What it proves on each homepage:
-     a) the track above "Push to talk", where Chirp trots, is there from the first paint and never taller than 44px (Shane, Dec 28 2026:
+     a) the track above "Push to talk", where Chirp tiptoes in, is there from the first paint and never taller than 44px (Shane, Dec 28 2026:
         a clear track of its own; the older 24px limit left no room for it), and nothing moves after the page lands;
      b) the hero holds one browser-talk door (Push to talk), one Call door and one Book door, no "Talk Live" button, all on screen one;
         then one slim "Meet Chirp" row (recording M-S02) with a closed "Read the words +" toggle;
@@ -12,8 +12,9 @@
      d) at every scroll depth there is at most one Chirp on screen; while the page scrolls no move and no note starts;
         the small bottom-right button (push-talk-2027.js, the same on every page) starts as a 48px circle and opens to say
         "Push to talk"; it sits on no word, link, button or box, and it is away while the hero pill is on screen;
-     e) a tap on either one opens the voice sheet: 0 boxes to type in, one mic ask, 0 bursts, 0 rings, 0 scale changes. With the
-        mic off it shows one calm card with Push to call, Retry and Book, and no call request goes out;
+     e) a tap on either one opens the voice sheet: 0 boxes to type in, one mic ask, 0 scale changes of the box, and at most the one
+        short burst of light behind Chirp (Shane, Dec 28 2026). With the mic off it shows one calm card with Call, Book and Retry, no burst
+        stays, and no call request goes out;
      f) 0 sideways scroll and 0 console errors. The page itself never asks for the mic and never asks for a call.
    Where WebKit is not installed (a cloud runner) the phone screens run in Chromium with phone emulation and every line says
    "chromium-emulated". Run it on the Left PC for the true WebKit pass. Every request to another host is answered here, empty. */
@@ -82,7 +83,7 @@ const LOOK = () => {
   const vis = n => { const r = n.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     for (let x = n; x && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
   const chirps = Array.from(document.querySelectorAll('.aa, .lw-icon, .lw-me, .pt-fab, .cm')).filter(vis).length, visit = Array.from(document.querySelectorAll('.cm')).some(vis);
-  const notes = Array.from(document.querySelectorAll('.aa-bub, .lw-nudge')).filter(n => !n.hidden && vis(n)).length;
+  const notes = Array.from(document.querySelectorAll('.aa-bub, .lw-nudge, .chirp-say')).filter(n => !n.hidden && vis(n)).length;
   const tb = document.querySelector('.pt-fab'), tk = tb && tb.querySelector('.pt-go'), on = !!(tb && tb.classList.contains('is-in'));
   const line = document.querySelector('.pt-say.is-in');   /* Chirp's one short line beside the circle (Shane, Dec 28 2026) */
   const o = { chirps, visit, line: line ? line.textContent.replace(/\s+/g, ' ').trim() : '', notes, tuck: on, y: Math.round(scrollY), over: document.documentElement.scrollWidth - innerWidth,
@@ -194,7 +195,7 @@ for (const site of SITES) {
   /* a stop where Chirp stands on the dashboard card or the Ask Chirp box does not count: the small button steps away for that one visit */
   const free = rest.filter(x => !x.hero && !x.visit);
   check(tag, phone ? 'Chirp shows at the bottom right at one stop or more below the hero (it steps away from words, buttons and pills)' : 'Chirp is at the bottom right at most stops below the hero', phone ? shown.length >= 1 : shown.length * 2 > free.length, shown.length + ' of ' + free.length);
-  if (!phone) check(tag, 'the small button opens to say Push to talk, or Chirp says its one short line, at one stop or more', shown.some(x => (!x.dot && x.say === 'Push to talk') || /^(?:Go ahead\. Push my buttons\.|Small button\. Big ideas\.|I can wait\. Your callers won\u2019t\.)$/.test(x.line)), shown.map(x => x.y + ':' + (x.line || (x.dot ? 'circle' : x.say))));
+  if (!phone) check(tag, 'the small button opens to say Push to talk, or Chirp says its one short line, at one stop or more', shown.some(x => (!x.dot && x.say === 'Push to talk') || /^(?:Go ahead\. Push my buttons\.|Small button\. Big ideas\.|I can wait\. Your callers won\u2019t\.|I'm not just here to look cute\.)$/.test(x.line)), shown.map(x => x.y + ':' + (x.line || (x.dot ? 'circle' : x.say))));
   check(tag, 'at rest: 0 sideways scroll', rest.every(x => x.over <= screen.slack), rest.filter(x => x.over > screen.slack).map(x => x.y + ':' + x.over).slice(0, 4));
   lap('resting pass');
   /* the small button opens the one voice sheet. The mic is off in this check, so the calm card shows and no call request goes out. */
@@ -208,7 +209,7 @@ for (const site of SITES) {
     check(tag, 'the small button opens to say Push to talk only where the whole pill has clear room', grown.tuck && (grown.dot || grown.say === 'Push to talk') && !grown.sat.length, grown);
     let why = ''; if (grown.tuck) { await page.locator('.pt-go').click({ timeout: 6000 }).catch(e => { why = String(e).replace(/\s+/g, ' ').slice(0, 600); }); await page.waitForTimeout(700); }
     const c = await page.evaluate(SHEET);
-    check(tag, 'a tap on the small button opens the voice sheet: 0 boxes to type in, one mic ask, and with the mic off Push to call, Retry and Book', grown.tuck && c.open && c.phase === 'fail' && c.boxes === 0 && c.call && c.ask && c.gum === 1 && !c.fab && c.inside, why ? Object.assign(c, { why }) : c);
+    check(tag, 'a tap on the small button opens the voice sheet: 0 boxes to type in, one mic ask, and with the mic off Call, Book and Retry', grown.tuck && c.open && c.phase === 'fail' && c.boxes === 0 && c.call && c.ask && c.gum === 1 && !c.fab && c.inside, why ? Object.assign(c, { why }) : c);
     check(tag, 'no call request without a mic', hits.call === 0, hits.call);
     await page.keyboard.press('Escape'); await page.waitForTimeout(900);
     const back = await page.evaluate(SHEET);
@@ -219,12 +220,12 @@ for (const site of SITES) {
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(1300);
   const home = await page.evaluate(LOOK), h2 = await page.evaluate(HERO);
   check(tag, 'back at the top: Chirp is on the hero pill and the small button is gone', home.chirps === 1 && !home.tuck && h2.chirp && h2.chirp.inside, { chirps: home.chirps, tuck: home.tuck, chirp: h2.chirp });
-  /* Dec 27 2026 (Round 2): watch every frame of the open. No burst, no rings, no press, no scale change on the sheet or on Chirp. */
+  /* watch every frame of the open: no old burst, ring or press, no scale change on the sheet, and never more than the one light behind Chirp */
   await page.evaluate(() => { window.__gum = 0;
-    const o = window.__openWatch = { frames: 0, boom: 0, ring: 0, cls: 0, scale: 0, until: performance.now() + 1500 };
+    const o = window.__openWatch = { frames: 0, boom: 0, ring: 0, cls: 0, scale: 0, light: 0, end: 0, until: performance.now() + 1500 };
     const tick = () => {
       o.frames++; o.boom += document.querySelectorAll('.aa-boom').length; o.ring += document.querySelectorAll('.aa-ring,.aa-gyro').length;
-      o.cls += document.querySelectorAll('.aa.is-boom,.aa.is-press,.aa.is-throw').length;
+      o.end = document.querySelectorAll('.pt-boom').length; o.light = Math.max(o.light, o.end); o.cls += document.querySelectorAll('.aa.is-boom,.aa.is-press,.aa.is-throw').length;
       const ch = document.querySelector('.pt-sheet'); if (ch && !ch.hidden) { const m = new DOMMatrixReadOnly(getComputedStyle(ch).transform); if (Math.abs(m.a - 1) > .001 || Math.abs(m.d - 1) > .001) o.scale++; }
       if (performance.now() < o.until) requestAnimationFrame(tick);
     }; requestAnimationFrame(tick);
@@ -232,7 +233,7 @@ for (const site of SITES) {
   await page.locator('#aa-hero .aa-rimbar').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(1600);
   const c2 = await page.evaluate(SHEET);
   check(tag, 'the hero pill opens the voice sheet with one mic ask, no call request without a mic, and no old chat box', c2.open && c2.gum === 1 && c2.boxes === 0 && hits.call === 0 && await page.evaluate(() => { const o = document.querySelector('.aa-chat'); return !o || o.hidden; }), c2);
-  check(tag, 'the sheet opens at rest: 0 bursts, 0 rings, 0 press or throw moves and 0 scale changes over ' + (c2.watch ? c2.watch.frames : 0) + ' frames', !!c2.watch && c2.watch.frames > 20 && c2.watch.boom === 0 && c2.watch.ring === 0 && c2.watch.cls === 0 && c2.watch.scale === 0, c2.watch);
+  check(tag, 'the sheet opens calm: at most one short light behind Chirp, gone again, 0 press or throw moves and 0 scale changes over ' + (c2.watch ? c2.watch.frames : 0) + ' frames', !!c2.watch && c2.watch.frames > 20 && c2.watch.boom === 0 && c2.watch.ring === 0 && c2.watch.cls === 0 && c2.watch.scale === 0 && c2.watch.light <= 1 && c2.watch.end === 0, c2.watch);
   check(tag, 'the open sheet is a small box inside the screen (under half its height)', c2.h > 0 && c2.h <= c2.vh * .5 && c2.inside, { h: c2.h, vh: c2.vh });
   await page.screenshot({ path: path.join(OUT, `${SID}-${site.id}-sheet.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);

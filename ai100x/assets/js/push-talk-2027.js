@@ -8,22 +8,25 @@
    2. The sheet is voice only: Chirp, one state word (Connecting, Listening, Thinking, Talking, Ended), a timer, Mute and End,
       and the line "Live AI Phone Agent". Only the live voice says that calls are recorded (Shane, Dec 28 2026). The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
    3. Close, End, Escape or leaving the page ends the talk: a waiting request is dropped and every microphone track is stopped.
-   4. Mic off, or a talk that did not connect: one calm card with "Push to call" and a link to Ask Chirp.
+   4. Mic off, or a talk that did not connect: one calm card. The words, then Call and Book side by side
+      right under them, then Retry and a link to Ask Chirp. Chirp sits still with its ears down: no joke, no burst, no visit.
    5. One small Chirp button at the bottom right, inside the strip at the bottom of the screen (72px plus the safe area).
       Chirp peeks once, opens into "Push to talk" for four seconds in each new part of the page, then is a small circle again.
       It reads the page only after the page has stopped moving, never on every frame. It sits on no word, link, button,
       picture or box (no clear spot in the strip: it stays away), and it steps away while the page moves, for the
-      keyboard, when a drawer opens, and while another talk button is on screen. Chirp is calm here: no hop, no burst, no ring.
+      keyboard, when a drawer opens, and while another talk button is on screen. Chirp is calm here: no burst, no ring.
       "Reduce motion" and the footer's Pause motion hold it still.
    6. In the sheet Chirp listens with the visitor's own mic level, thinks in the wait, and talks with the agent's voice level.
-      One 1.5 second flip, and the booked time on a small card, for a real booking only: see cheer().
+      On the tap itself: one short burst of light behind Chirp while the talk connects, see boom(). It adds no wait.
+      Arms up and two happy hops, and the booked time on a small card, for a real booking only: see cheer().
       The three-line wave beside the state word moves with the same two levels: teal for the visitor, the brand's own color
       for the agent. When a talk will not connect, or the phone holds the sound back, Chirp's ears go down and one slate card
-      offers the ways on: No sound? Tap here (only while a live talk is silent), Retry, Push to call, Book.
+      offers the ways on: No sound? Tap here (only while a live talk is silent), Retry, Call, Book.
    7. Short explainers: an empty seat [data-xp] opens a play button only when an approved recording is on the list.
-   8. One short line beside the corner Chirp, at two moments, each once a visit: at its first settled peek, and after 45 seconds with
-      no touch, no key, no scroll, no sound and no talk, when it hops once. The three lines take turns (Shane, Dec 28 2026, Prompt 4B).
-      A line sits on nothing, it goes away by itself, and any touch puts it away. The button itself always says "Push to talk".
+   8. One short line beside the corner Chirp, at its first settled peek, and one after 45 seconds with no touch, no key, no scroll, no
+      sound and no talk, with one gentle hop: "I'm not just here to look cute." Each once a visit, and no line is ever said twice in one
+      visit, by any Chirp (AVAPuff.fresh). A line sits on nothing, it goes away by itself, and any touch puts it away. The button itself
+      always says "Push to talk". After a talk that did not connect there are no lines and no visits until one does.
    9. Chirp's two visits lower on the page (the dashboard card, the Ask Chirp box) live in chirp-moves-2028.js. This file loads it.
    10. While a talk is live the page follows it: ask about the price and the page moves to the price card and rings it for a few
       seconds. talk-reveal-2028.js. This file loads it.
@@ -33,18 +36,19 @@
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt9', talk: 'tt14', chirp: 'aa12', moves: 'cm1', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
+  var V = { css: 'pt10', talk: 'tt14', chirp: 'aa13', moves: 'cm2', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
   var W = {
     go: 'Push to talk', note: 'Live AI Phone Agent', conn: 'Connecting', allow: 'Tap Allow to use your mic.',
     listen: 'Listening', think: 'Thinking', talk: 'Talking', muted: 'Mic muted', ended: 'Ended',
-    mute: 'Mute', unmute: 'Unmute', end: 'End', close: 'Close', call: 'Push to call', ask: 'Ask Chirp', again: 'Talk again', retry: 'Retry', book: 'Book',
+    mute: 'Mute', unmute: 'Unmute', end: 'End', close: 'Close', call: 'Call', ask: 'Ask Chirp', again: 'Talk again', retry: 'Retry', book: 'Book',
     mic: 'Your mic is off in this browser.', limit: 'That didn\'t connect.', line: 'That didn\'t connect.', way: 'Tap to try again, or call us now.', micWay: 'Turn it on and tap Retry, or call us now.',
     quiet: 'Your phone is holding the sound back.'
   };
-  var LINES = ['Go ahead.\nPush my buttons.', 'Small button.\nBig ideas.', 'I can wait.\nYour callers won\u2019t.'];   /* what the corner Chirp can say, in this order */
+  var LINES = ['Go ahead.\nPush my buttons.', 'Small button.\nBig ideas.', 'I can wait.\nYour callers won\u2019t.'];   /* what the corner Chirp can say at its first peek, in this order */
+  var IDLE = "I'm not just here\nto look cute.";   /* the one line after 45 quiet seconds (Shane, Dec 28 2026) */
   function pickBrand() {
     var b = (me && me.getAttribute('data-brand')) || '';
     if (!b) b = /(^|\.)aichauffeur\.ai$/.test(host) ? 'aic' : /(^|\.)ai100x\.ai$/.test(host) ? 'ai100x' : '';
@@ -90,7 +94,7 @@
 
   /* ================= the voice sheet ================= */
   var sheet = null, seat, stW, hint, time, muteB, endB, xB, live, acts, sndB, snd, sndR, wave, res, why, callA, askA, againB, failB, doneB, slotB, kitBox, talkB = null;
-  var puff = null, isOpen = false, ph = 'idle', tick = 0, t0 = 0, cheerU = 0, cheered = {}, seen = false, idleN = 0, heard = 0, quietAt = 0, from = null, closeT = 0, want = false;
+  var sore = false, puff = null, isOpen = false, ph = 'idle', tick = 0, t0 = 0, cheerU = 0, cheered = {}, seen = false, idleN = 0, heard = 0, quietAt = 0, from = null, closeT = 0, want = false;
   function askHref() { return d.querySelector('#ask-band,[data-future-band]') ? '#ask-band' : '/#ask-band'; }
   function build() {
     if (sheet) return;
@@ -108,11 +112,12 @@
     snd = el('div', 'pt-res pt-silent', null, { hidden: '', role: 'alert' }, el('p', 'pt-why', W.quiet), sndB,
       el('div', 'pt-ways', null, null, sndR, el('a', 'pt-b pt-ask', W.call, { href: 'tel:' + TEL[brand], 'data-event': 'push_talk_call' }), el('a', 'pt-b pt-ask', W.book, { href: BOOK[brand], 'data-event': 'push_talk_book' })));
     why = el('p', 'pt-why');
+    /* the talk did not connect: the words, then Call and Book side by side right under them, then Retry */
     callA = el('a', 'pt-b pt-call', null, { href: 'tel:' + TEL[brand], 'data-event': 'push_talk_call' }, el('b', null, W.call), el('small', null, pretty(TEL[brand])));
     askA = el('a', 'pt-more', 'Or type in ' + W.ask, { href: askHref(), 'data-event': 'push_talk_ask' });
     againB = el('button', 'pt-b pt-again', W.again, { type: 'button', hidden: '', 'data-event': 'push_talk_again' });
     failB = el('button', 'pt-b pt-ask', W.retry, { type: 'button', 'data-event': 'push_talk_retry' });
-    res = el('div', 'pt-res', null, { hidden: '' }, why, callA, el('div', 'pt-ways', null, null, failB, el('a', 'pt-b pt-ask', W.book, { href: BOOK[brand], 'data-event': 'push_talk_book' })), askA);
+    res = el('div', 'pt-res', null, { hidden: '' }, why, el('div', 'pt-ways', null, null, callA, el('a', 'pt-b pt-ask', W.book, { href: BOOK[brand], 'data-event': 'push_talk_book' })), failB, askA);
     doneB = el('button', 'pt-b pt-done', W.close, { type: 'button', hidden: '' });
     slotB = el('div', 'pt-res pt-slot', null, { hidden: '', role: 'status' }, el('p', 'pt-why', null, null, el('b', null, 'Booked')), el('p', 'pt-why'));
     kitBox = el('div', 'pt-kit', null, { hidden: '', 'aria-hidden': 'true' });
@@ -166,6 +171,17 @@
     for (var i = 0; i < 5; i++) wave.children[i].style.transform = 'scaleY(' + (.16 + .84 * v * BARS[i]).toFixed(3) + ')';
   }
   function hue(p) { if (puff && puff.tint) puff.tint(TINT[p] || null); }
+  /* The tap (Shane, Dec 28 2026): Chirp gathers itself for a moment, glows, and pops with one burst of light. It is a picture only: it starts
+     after the talk has been asked for, so it adds nothing to the time a talk takes to start. Once a tap, only while the talk connects,
+     only inside Chirp's own corner of the sheet, and never with motion off. */
+  var boomT = 0;
+  function boom() {
+    calmBoom(); if (!puff || calmPage() || ph !== 'conn') return;
+    var b = el('span', 'pt-boom'), i, ray; b.appendChild(el('i', 'pt-glow')); b.appendChild(el('i', 'pt-ring')); b.appendChild(el('i', 'pt-ring pt-r2'));
+    for (i = 0; i < 10; i++) { ray = el('i', 'pt-ray'); ray.style.setProperty('--a', i * 36 + 'deg'); b.appendChild(ray); }
+    seat.insertBefore(b, seat.firstChild); puff.hop().happy(900); boomT = setTimeout(calmBoom, 1000);
+  }
+  function calmBoom() { clearTimeout(boomT); var b = seat && seat.querySelector('.pt-boom'); if (b) seat.removeChild(b); }
   /* the phone is holding the sound back in a live talk: ears down, the slate card, and the way back in one tap */
   var hush = false;
   function silent(on) {
@@ -209,6 +225,7 @@
     }
     want = true;
     if (w.callKit && w.__pwc) go(true); else needTalk(go);
+    boom();   /* after the talk was asked for, never before */
   }
   function poll() {
     var P = w.__pwc, st = P ? P.state : 'idle', now = Date.now(), sub;
@@ -220,7 +237,7 @@
     }
     seen = true;
     if (st === 'connecting') { sub = talkB && talkB.querySelector('[data-pwc-sub]'); phase('conn', sub && /allow/i.test(sub.textContent) ? W.allow : ''); return; }
-    if (!t0) { t0 = now; track('push_talk_live'); }
+    if (!t0) { t0 = now; sore = false; track('push_talk_live'); }
     time.textContent = fmt(now - t0);
     silent(!!woke());
     if (P.talking) { heard = 0; if (ph !== 'talk') phase('talk'); level(P.lv ? P.lv.out : 0); if (puff && !calmPage()) puff.voice(P.lv ? P.lv.out : 0); return; }
@@ -246,7 +263,7 @@
     setTimeout(function () { if (cheerU !== until) return; cheerU = 0; puff.point(); if (isOpen && !calmPage()) puff.mood(hush ? 'calmStepBack' : MOOD[ph] || 'idle'); }, 1800);
     return true;
   }
-  /* The cheer. One flip, 1.5 seconds, and only for a real booking in this very talk: the server's own yes (booking_confirmed), the
+  /* The cheer. Arms up and two happy hops, 2.4 seconds, and only for a real booking in this very talk: the server's own yes (booking_confirmed), the
      calendar's own event id and the id of the talk that is live now, and each event id counts once. Spoken words never set it off.
      x.slot is the time in words from that same receipt: the sheet shows it under the word "Booked". */
   function cheer(x) {
@@ -254,8 +271,8 @@
     if (!isOpen || !t0 || !x || x.booking_confirmed !== true || !P || P.state !== 'live' || !S || !S.callId || call !== S.callId || !/^[A-Za-z0-9_-]{10,200}$/.test(id) || cheered[id]) return false;
     cheered[id] = 1; slot(x.slot);
     if (puff && !calmPage()) {
-      var until = cheerU = Date.now() + 1500; puff.point(); puff.star(); puff.mood('flip', 1500);
-      setTimeout(function () { if (cheerU !== until) return; cheerU = 0; if (isOpen && puff && !calmPage()) puff.mood(MOOD[ph] || 'idle'); }, 1500);
+      var until = cheerU = Date.now() + 2400; puff.point(); puff.star(); puff.mood('cheer', 2400);
+      setTimeout(function () { if (cheerU !== until) return; cheerU = 0; if (isOpen && puff && !calmPage()) puff.mood(MOOD[ph] || 'idle'); }, 2400);
     }
     return true;
   }
@@ -274,6 +291,7 @@
     var k = kind === 'mic' || kind === 'limit' ? kind : 'line';
     why.textContent = ''; why.appendChild(el('b', null, W[k])); why.appendChild(d.createTextNode(' ' + (k === 'mic' ? W.micWay : W.way)));
     askA.setAttribute('href', askHref());
+    sore = true; calmBoom(); if (w.AVAPuff && w.AVAPuff.hush) w.AVAPuff.hush();   /* no joke and no visit after a talk that did not connect, until one does */
     phase('fail'); track('push_talk_' + k);
     try { callA.focus({ preventScroll: true }); } catch (e) {}
   }
@@ -300,7 +318,7 @@
     want = false; clearInterval(tick); tick = 0; clearTimeout(closeT);
     if (P && P.state !== 'idle' && P.end) P.end('');   /* drops a waiting request, ends the call, stops every mic track */
     if (w.talkReveal) w.talkReveal.reset();
-    silent(false); slot(); isOpen = false; sheet.hidden = true; sheet.classList.remove('is-in', 'is-tight'); sheet.style.bottom = ''; root.classList.remove('pt-open');
+    silent(false); slot(); calmBoom(); isOpen = false; sheet.hidden = true; sheet.classList.remove('is-in', 'is-tight'); sheet.style.bottom = ''; root.classList.remove('pt-open');
     if (puff) { puff.voice(0); puff.mood('idle'); hue('idle'); puff.off(true); }
     ph = 'idle'; sheet.setAttribute('data-ph', 'idle');
     try { if (from && from.focus && d.contains(from)) from.focus({ preventScroll: true }); } catch (e) {}
@@ -415,37 +433,45 @@
   function hold(v) { held = !!v; if (held) hideFab(true); else soon(); }
   function sound() { return Array.prototype.some.call(d.querySelectorAll('audio'), function (a) { return !a.paused && !a.ended; }); }
   /* nothing is going on: no talk, no sound, nobody typing, the tab in front, motion allowed. only: just the last two and the talk. */
-  function quiet(only) { return !isOpen && !d.hidden && !calmPage() && (!w.__pwc || w.__pwc.state === 'idle') && (!!only || (!kbUp() && !sound() && !d.querySelector('dialog[open]'))); }
+  function quiet(only) { return !isOpen && !sore && !d.hidden && !calmPage() && (!w.__pwc || w.__pwc.state === 'idle') && (!!only || (!kbUp() && !sound() && !d.querySelector('dialog[open]'))); }
 
   /* ================= the two short lines of a visit ================= */
   var QUIET = 45000, KEY = 'pt-nudged', lastAct = Date.now(), sayT = 0, sayE = null, saying = false;
+  function mark(key) { try { sessionStorage.setItem(key, '1'); return true; } catch (e) { return false; } }
   function told(key) { try { return sessionStorage.getItem(key) === '1'; } catch (e) { return true; } }   /* no storage: never, so it can never repeat */
-  /* the next line in turn. The place in the row is kept for the next visit too. */
-  function nextLine() { var i = 0; try { i = (parseInt(localStorage.getItem('pt-line'), 10) || 0) % LINES.length; } catch (e) {} return i; }
-  function act(e) { lastAct = Date.now(); if (saying && !(e && e.target === sayE)) hush2(); }   /* a tap on the line itself opens the talk */
+  /* the next line in turn that nobody said yet in this visit. The place in the row is kept for the next visit too. */
+  function nextLine() {
+    var i = 0, C = w.AVAPuff; try { i = (parseInt(localStorage.getItem('pt-line'), 10) || 0) % LINES.length; } catch (e) {}
+    return C && C.fresh ? C.fresh(LINES.slice(i).concat(LINES.slice(0, i))) : '';
+  }
+  function act(e) { lastAct = Date.now(); if (w.AVAPuff && w.AVAPuff.hush) w.AVAPuff.hush(); if (saying && !(e && e.target === sayE)) hush2(); }   /* a tap on the line itself opens the talk */
   function hush2() { if (!saying) return; saying = false; clearTimeout(sayT); sayE.classList.remove('is-in'); setTimeout(function () { if (!saying && sayE) sayE.hidden = true; }, 220); }
   /* one line beside the corner Chirp, when nothing is going on and the line has clear room. key: the moment, once a visit. */
-  function speak(key, ms) {
+  function speak(key, ms, own) {
     if (saying || !fabIn || !quiet() || told(key)) return false;
-    var n = nextLine();
+    var line = own || nextLine(); if (!line || !w.AVAPuff.fresh([line])) return false;
     if (!sayE) {
       sayE = el('span', 'pt-say', '', { 'aria-hidden': 'true', hidden: '', 'data-event': 'push_talk_nudge' }); fab.insertBefore(sayE, fabB);
       sayE.addEventListener('click', function () { track('push_talk_nudge'); open({ from: fabB }); });
     }
-    sayE.textContent = LINES[n]; tuckIn(); sayE.hidden = false;
+    sayE.textContent = line; tuckIn(); sayE.hidden = false;
     var r = sayE.getBoundingClientRect();
     if (r.left < 4 || blocked(r.left - 1, r.top - 1, r.width + 2, r.height + 2)) { sayE.hidden = true; return false; }   /* it would sit on something: another time */
-    try { sessionStorage.setItem(key, '1'); } catch (e) { sayE.hidden = true; return false; }
-    try { localStorage.setItem('pt-line', String((n + 1) % LINES.length)); } catch (e) {}
+    if (!mark(key) || !w.AVAPuff.tell(line)) { sayE.hidden = true; return false; }
+    if (!own) try { localStorage.setItem('pt-line', String((LINES.indexOf(line) + 1) % LINES.length)); } catch (e) {}
     saying = true; void sayE.offsetWidth; sayE.classList.add('is-in');
     sayT = setTimeout(hush2, ms); return true;
   }
-  /* after 45 quiet seconds: one hop and the next line */
+  /* after 45 quiet seconds, once a visit: one gentle hop and the line. On a homepage with the hero button on screen the hero's Chirp
+     does it (ava-home-2027.js), everywhere else the one in the corner. */
   function nudge() {
     if (told(KEY)) return;
-    if (!fabIn || !quiet() || Date.now() - lastAct < QUIET || !speak(KEY, 8000)) return again();
-    if (fabSlot) fabSlot.star().mood('sayHi', 1100).hop();
-    function again() { setTimeout(nudge, Math.max(3000, QUIET - (Date.now() - lastAct))); }
+    if (quiet() && Date.now() - lastAct >= QUIET) {
+      var H = w.__aaHome;
+      if (H && H.idle && H.idle(IDLE, 6000)) { mark(KEY); track('push_talk_idle_line'); return; }
+      if (fabIn && speak(KEY, 8000, IDLE)) { if (fabSlot) fabSlot.star().hop().happy(1400); return; }
+    }
+    setTimeout(nudge, Math.max(3000, QUIET - (Date.now() - lastAct)));
   }
   function listenQuiet() {
     ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll', 'focusin'].forEach(function (n) { w.addEventListener(n, act, { capture: true, passive: true }); });
@@ -597,7 +623,9 @@
     open: open, close: close, isOpen: function () { return isOpen; }, phase: function () { return ph; }, brand: function () { return brand; },
     door: door, point: point, seats: seats, cheer: cheer, aim: aim, fab: function () { return fab; }, settle: function () { clearTimeout(settleT); settle(); return fabIn ? (fabDot ? 'dot' : 'pill') : 'away'; },
     spot: function () { return { on: fabIn, dot: fabDot, up: fabUp, away: awayN, door: doorN, held: held, saying: saying }; },
-    hold: hold, quiet: quiet
+    hold: hold, quiet: quiet,
+    /* is this patch of the screen free of words, buttons, pictures and boxes? The other Chirps ask before they say a line. */
+    clear: function (r) { return !blocked(r.left, r.top, r.width, r.height); }
   };
   /* the page comes first: the small button is made once the page has loaded and gone quiet */
   function boot() {

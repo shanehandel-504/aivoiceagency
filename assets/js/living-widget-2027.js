@@ -91,7 +91,7 @@
   var clocks = [], turnB = 0, turnC = 0;
   function rest() { clocks.forEach(clearInterval); clocks = []; }
   function wake() {
-    rest(); if (!main || still() || AA) return;   /* one living character a page: where the big AVA is staged, this icon stays still */
+    rest(); if (!main || still() || AA || main.classList.contains('lw-pearl')) return;   /* one living character a page: where the big AVA is staged, this icon stays still */
     clocks.push(setInterval(function () { pose('blink', 340); }, 5300));
     clocks.push(setInterval(function () { if (turnB++ % 2) pose('breath', 1520); else pose('bounce', 640); }, 7900));
     clocks.push(setInterval(function () { if (turnC++ % 2) glance(); else pose('tilt', 1120); }, 11700));
@@ -142,11 +142,13 @@
   }
   if (talk) {
     var seat = el('div', 'lw-seat lw-x', null, { 'data-nosnippet': '' }); talk.parentNode.insertBefore(seat, talk); seat.appendChild(talk);
-    main = icon(false);
+    /* one character on every page: the seat over the button holds the same pearl-white Chirp as everywhere else; the drawn icon is only the stand-in where Chirp's file is not on the page */
+    var chirp = !!(w.pushTalk && w.pushTalk.door);
+    main = chirp ? el('span', 'lw-icon lw-pearl', null, { 'data-pt-chirp': '', 'aria-hidden': 'true', style: '--chirp-size:62px' }) : icon(false);
     me = btn('lw-me', 'lw_icon_menu', null, { 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': B.who + ' companion. Motion and sound settings.' }); me.appendChild(main);
     vap = el('span', 'lw-vap', null, { 'aria-hidden': 'true' }, el('i'), el('i'), el('i'));
     perch = el('div', 'lw-perch', null, {}, me, vap); seat.insertBefore(perch, talk);
-    me.addEventListener('click', openMenu);
+    me.addEventListener('click', openMenu); if (chirp) w.pushTalk.door(me);
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (menu) shutMenu(true); else if (bubble) shutNudge(true); } });
     d.addEventListener('pointerdown', function (e) { if (menu && !perch.contains(e.target)) shutMenu(false); }, true);
 

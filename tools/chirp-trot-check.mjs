@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-/* chirp-trot-check.mjs · Chirp's little-feet trot on the three homepages, and the five fixes on /preview-ava-awakens/ (Dec 28 2026).
+/* chirp-trot-check.mjs · Chirp's opening move on the three homepages, and the five fixes on /preview-ava-awakens/ (Dec 28 2026).
      node tools/chirp-trot-check.mjs [--aic ../aichauffeur] [--part trot|stop|preview] [--jobs 5]
-   trot     each homepage at 360, 390, 820 and 1440: one trot a visit, 6 seconds or longer, on top of the button and never on a word,
-            one soft ring on the Meet Chirp player, back on its seat at the end, only transform and opacity move, nothing on the page shifts.
-   stop     reduced motion: no trot at all. A scroll, a key and Pause motion each end it.
+   trot     each homepage at 360, 390, 820, 1024 and 1440, one time a visit: the seat is empty, Chirp tiptoes in on top of the button, does one
+            slow somersault, sits down, says "Go ahead. Push my buttons.", points at the Meet Chirp player (one soft ring), then looks
+            back at Push to talk. Never on a word, its line never on a word, a button or Chirp's ears, only transform and opacity move,
+            nothing on the page shifts, and a second page of the same visit stays calm.
+   stop     reduced motion: no opening at all. A scroll, a key and Pause motion each end it, and Chirp is on its seat.
    preview  the hidden page at seven sizes and three colors: the open voice sheet and typed panel never cover part of Push to talk or the
             typing box on a tablet or computer, the answers are the real ones with that brand's own booking page, the four cute lines
             come round in order, a bubble never sits on Chirp's ears or hand, and the old words are gone.
@@ -42,7 +44,7 @@ async function open(url, w, h, extra) {
     const pool = () => {                                          /* one look a frame, from before the page's own scripts */
       const T = window.__t, H = document.getElementById('aa-hero'), fly = H && H.querySelector('.aa-perch .aa-fly'), pill = H && H.querySelector('.aa-rimbar');
       if (fly && pill) {
-        const on = fly.getAnimations().filter(a => a.playState === 'running' && a.effect.getComputedTiming().duration > 5000)[0], now = performance.now();
+        const on = fly.getAnimations().filter(a => a.playState === 'running' && a.effect.getComputedTiming().duration > 4000)[0], now = performance.now();
         if (on) {
           if (!T.from) { T.from = now; T.n++; T.clsAt = window.__cls; T.heads = [].slice.call(document.querySelectorAll('h1,h2,p')).filter(e => e.offsetWidth && !pill.contains(e)).map(e => { const r = document.createRange(); r.selectNodeContents(e); return [].slice.call(r.getClientRects()); }).flat().map(r => [r.left, r.top, r.right, r.bottom]); }
           T.to = now; on.effect.getKeyframes().forEach(k => Object.keys(k).forEach(x => { T.props[x] = 1; }));
@@ -52,6 +54,14 @@ async function open(url, w, h, extra) {
         }
         T.cue = Math.max(T.cue, document.querySelectorAll('.aa-cue').length); const cue = document.querySelector('.aa-cue'); if (cue) T.on = !!cue.closest('.aa-meet');
       }
+      if (fly) {
+        const m = fly.querySelector('.chirp'), mood = m && m.getAttribute('data-mood'), log = T.moods = T.moods || []; if (mood && log[log.length - 1] !== mood) log.push(mood);
+        if (H.classList.contains('aa-soon')) T.empty = 1; else if (T.empty && !T.shown) T.shown = performance.now();
+        const say = document.querySelector('.chirp-say.is-in');
+        if (say && !T.said) { const b = say.getBoundingClientRect(), k = m.getBoundingClientRect(), q = document.createRange(); T.said = { t: say.textContent, snip: say.hasAttribute('data-nosnippet'), aria: say.getAttribute('aria-hidden'), sit: performance.now() - T.to, in: b.left >= 4 && b.right <= innerWidth - 4,
+          ears: Math.round(k.top - b.bottom + 6), btn: Math.round(pill.getBoundingClientRect().top - b.bottom + 6), words: T.heads.filter(h => h[0] < b.right && h[2] > b.left && h[1] < b.bottom && h[3] - (h[3] - h[1]) * .16 > b.top - 6).length }; }   /* 6: the last little step it slides up; .16: the empty part under the letters */
+        T.bubs = Math.max(T.bubs || 0, document.querySelectorAll('.chirp-say.is-in,.pt-say.is-in,.aa-bub:not([hidden])').length); if (pill.classList.contains('is-cue') && T.cue) T.back = 1;
+      }
       requestAnimationFrame(pool);
     };
     requestAnimationFrame(pool);
@@ -60,24 +70,30 @@ async function open(url, w, h, extra) {
 }
 const started = p => p.waitForFunction(() => window.__t.from > 0, null, { timeout: 16000 }).then(() => true, () => false);
 const jobs = [];
-if (!PART || PART === 'trot') for (const k of Object.keys(up)) for (const [w, h] of [[390, 844], [360, 800], [820, 1180], [1440, 900]]) jobs.push(async () => {
-  const tag = `trot ${k} ${w}`, p = await open(up[k].url + '/', w, h), on = await started(p); check(tag, 'Chirp trots', on, 'no trot in 16 seconds');
+if (!PART || PART === 'trot') for (const k of Object.keys(up)) for (const [w, h] of [[390, 844], [360, 800], [820, 1180], [1024, 1366], [1440, 900]]) jobs.push(async () => {
+  const tag = `trot ${k} ${w}`, p = await open(up[k].url + '/', w, h), on = await started(p); check(tag, 'Chirp makes its opening move', on, 'nothing in 16 seconds');
   if (on) {
-    await p.waitForTimeout(9800);
+    await p.waitForTimeout(16000);
     const v = await p.evaluate(() => { const T = window.__t, f = document.querySelector('#aa-hero .aa-perch .aa-fly'), a = f.getBoundingClientRect(), b = f.closest('.aa-perch').getBoundingClientRect(); return { ms: Math.round(T.to - T.from), cue: T.cue, on: T.on, left: document.querySelectorAll('.aa-cue').length, words: T.words, hid: T.hid, go: Math.round(T.max - T.min), props: Object.keys(T.props).filter(x => !/^(offset|computedOffset|easing|composite)$/.test(x)).join(), cls: +(window.__cls - T.clsAt).toFixed(4), off: Math.round(Math.abs(a.left + a.width / 2 - b.left - b.width / 2)), sx: document.documentElement.scrollWidth - innerWidth }; });
-    check(tag, 'slow: the whole move takes 6 to 11 seconds', v.ms >= 6000 && v.ms <= 11000, v.ms); check(tag, 'it covers real ground', v.go >= 60, v.go);
+    check(tag, 'slow: the way to its seat takes 4.5 to 10 seconds', v.ms >= 4500 && v.ms <= 10000, v.ms); check(tag, 'it covers real ground', v.go >= 60, v.go);
     check(tag, 'it never crosses a word', v.words === 0, v.words); check(tag, 'one ring, on the Meet Chirp player, gone at the end', v.cue === 1 && v.on && v.left === 0, v);
     check(tag, 'only transform moves', v.props === 'transform', v.props); check(tag, 'nothing on the page shifts', v.cls === 0, v.cls);
+    const m = await p.evaluate(() => { const T = window.__t; return { moods: T.moods, empty: T.empty, gap: Math.round(T.shown - T.from), said: T.said, bubs: T.bubs, back: T.back, soon: document.querySelector('#aa-hero').classList.contains('aa-soon'), left: document.querySelectorAll('.chirp-say').length }; }), s = m.said || {};
+    check(tag, 'the seat is empty until Chirp steps out, then it is there', m.empty === 1 && Math.abs(m.gap) < 120 && !m.soon, m);
+    check(tag, 'tiptoe, one somersault, tiptoe, then two points: at the player and back at the button', m.moods.filter(x => x === 'roll').length === 1 && m.moods.indexOf('trot') < m.moods.indexOf('roll') && m.moods.lastIndexOf('trot') > m.moods.indexOf('roll') && m.moods.indexOf('big') > m.moods.lastIndexOf('trot') && m.back === 1, m.moods);
+    check(tag, 'its line, after it sits: kept out of search snippets and screen readers', s.t === LINES[0] && s.snip && s.aria === 'true' && s.sit >= 0 && s.sit < 900, s);
+    check(tag, 'the line sits on no word and no button, clear of the ears, one bubble at a time, gone at the end', s.in && s.words === 0 && s.btn >= 5 && s.ears >= 5 && m.bubs === 1 && m.left === 0, { ...s, bubs: m.bubs, left: m.left });
     check(tag, 'back on its seat', v.off <= 2, v.off); check(tag, 'hidden from screen readers', v.hid, v.hid); check(tag, '0 sideways scroll', v.sx <= 0, v.sx);
   }
+  if (w === 390) { await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(3200); const again = await p.evaluate(() => ({ from: window.__t.from, empty: window.__t.empty || 0 })); check(tag, 'one time a visit: the next page load stays calm, with Chirp on its seat', !again.from && !again.empty, again); }
   check(tag, '0 page errors', !p.errs.length, p.errs.join(' | ')); await p.context().close();
 });
 if (!PART || PART === 'stop') for (const k of Object.keys(up)) {
-  jobs.push(async () => { const p = await open(up[k].url + '/', 390, 844, { reducedMotion: 'reduce' }); await p.waitForTimeout(8000); check(`stop ${k}`, 'reduced motion: no trot', await p.evaluate(() => window.__t.from === 0), 'it moved'); await p.context().close(); });
+  jobs.push(async () => { const p = await open(up[k].url + '/', 390, 844, { reducedMotion: 'reduce' }); await p.waitForTimeout(8000); check(`stop ${k}`, 'reduced motion: no opening move, and Chirp is on its seat', await p.evaluate(() => window.__t.from === 0 && !window.__t.empty && !document.querySelector('#aa-hero').classList.contains('aa-soon')), 'it moved'); await p.context().close(); });
   for (const [name, act] of [['a scroll', p => p.mouse.wheel(0, 300)], ['a key', p => p.keyboard.press('Tab')], ['Pause motion', p => p.evaluate(() => { const b = [].slice.call(document.querySelectorAll('button')).filter(x => /pause motion/i.test(x.textContent + ' ' + (x.getAttribute('aria-label') || '')))[0]; if (!b) throw new Error('no Pause motion button'); b.click(); })]])
     jobs.push(async () => {
-      const p = await open(up[k].url + '/', name === 'a scroll' ? 1440 : 390, 844), on = await started(p); if (!on) check(`stop ${k}`, name + ': the trot started', false, 'no trot');
-      else { await p.waitForTimeout(1500); await act(p); await p.waitForTimeout(700); const v = await p.evaluate(() => ({ run: performance.now() - window.__t.to < 300, cue: document.querySelectorAll('.aa-cue').length })); check(`stop ${k}`, name + ' ends the trot', !v.run && !v.cue, v); }
+      const p = await open(up[k].url + '/', name === 'a scroll' ? 1440 : 390, 844), on = await started(p); if (!on) check(`stop ${k}`, name + ': the move started', false, 'nothing');
+      else { await p.waitForTimeout(1500); await act(p); await p.waitForTimeout(700); const v = await p.evaluate(() => ({ run: performance.now() - window.__t.to < 300, cue: document.querySelectorAll('.aa-cue').length, off: Math.round(Math.hypot(...(a => b => [a.left - b.left, a.top - b.top])(document.querySelector('#aa-hero .aa-perch .aa-fly').getBoundingClientRect())(document.querySelector('#aa-hero .aa-perch').getBoundingClientRect()))), soon: document.querySelector('#aa-hero').classList.contains('aa-soon') })); check(`stop ${k}`, name + ' ends the move, and Chirp is on its seat', !v.run && !v.cue && !v.soon && v.off <= 2, v); }
       await p.context().close();
     });
 }
@@ -89,7 +105,9 @@ if (!PART || PART === 'preview') for (const [w, h] of [[360, 800], [390, 844], [
   }, sel);
   const said = []; let touch = 0;
   for (let i = 0; i < 4; i++) {
-    await p.evaluate(() => document.querySelector('[data-o=next]').click()); await p.waitForTimeout(620);
+    await p.evaluate(() => document.querySelector('[data-o=next]').click()); await p.waitForTimeout(500);
+    /* a busy machine fades slower: wait for the bubble itself, not for a clock */
+    await p.waitForFunction(t => [].slice.call(document.querySelectorAll('.aa-bub')).some(x => !x.hidden && x.textContent.indexOf(t) > -1 && +getComputedStyle(x).opacity > .95), LINES[i], { timeout: 3500, polling: 50 }).catch(() => {});
     const b = await p.evaluate(() => { const n = [].slice.call(document.querySelectorAll('#dock .aa-bub, .aa-hero .aa-bub, .aa-bub')).filter(x => !x.hidden && x.getBoundingClientRect().width && +getComputedStyle(x).opacity > .5); const f = document.querySelector('#dock .aa'); const a = n[0] && n[0].getBoundingClientRect(), c = f.getBoundingClientRect(); return { n: n.length, t: n.map(x => x.textContent.replace(/[×✕]/g, '').trim()).join('|'), gap: a ? Math.round(c.top - a.bottom) : null, size: Math.round(c.height), snip: n.every(x => x.closest('[data-nosnippet]')) }; });
     said.push(b.t); if (b.n !== 1 || b.gap < b.size * .12 || !b.snip) touch++;
     if (touch && i === 0) said.push(JSON.stringify(b));

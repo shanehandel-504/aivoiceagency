@@ -1,7 +1,8 @@
 # print_check.py · prints pdf/ava-overview.html in both looks with Chrome (Playwright), finishes the two PDFs
 # (title, author, bookmarks), checks them, and saves one picture per page in the run folder.
-# Usage: python -X utf8 tools/ava-pdf/print_check.py
-import re, shutil
+# Usage: python -X utf8 tools/ava-pdf/print_check.py [folder for the page pictures]
+# Needs: pip install playwright pymupdf opencv-python-headless pypdf pillow numpy. In a cloud container set CHROME=/opt/pw-browsers/chromium
+import os, re, sys, shutil, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import pymupdf
@@ -14,7 +15,7 @@ from pypdf.generic import NameObject, TextStringObject
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PDF = REPO / 'pdf'
-RUN = Path(r'C:\Users\offic\OneDrive\Desktop\PASTE\ava-try-pdf-polish')
+RUN = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.gettempdir()) / 'ava-pdf-check'
 PAGES = RUN / 'pdf-pages'
 TMP = RUN / 'pdf-tmp'
 PAGES.mkdir(parents=True, exist_ok=True)
@@ -22,7 +23,7 @@ TMP.mkdir(parents=True, exist_ok=True)
 OUT = {'paper': PDF / 'ai-voice-agency-overview.pdf', 'night': PDF / 'ai-voice-agency-overview-night.pdf'}
 BOOK = 'https://aivoiceagency.ai/book?brand=ava'
 QR = 'https://aivoiceagency.ai/book/'   # what the printed QR images open
-LINKS_OK = {'tel:+14142408930', BOOK, 'https://aivoiceagency.ai/', 'mailto:shane@aivoiceagency.ai', 'https://aivoiceagency.ai/#plumbing'}
+LINKS_OK = {'tel:+14142408930', BOOK, 'https://aivoiceagency.ai/', 'mailto:shane@aivoiceagency.ai'}
 JS = r"""(()=>{const out={over:[],clip:[],gap:[]};
 document.querySelectorAll('.page').forEach((s,i)=>{const r=s.getBoundingClientRect();
  s.querySelectorAll('*').forEach(e=>{const cs=getComputedStyle(e); if(cs.display==='none') return; const q=e.getBoundingClientRect(); if(!q.width||!q.height) return;
@@ -38,15 +39,19 @@ BANNED = [r'sounds?\s+human', r'\bam\s+i\s+real\b', r'\bthe\s+only\s+ai\s+built\
           r'\bunlimited\b', r'\bmulti-?lingual\b', r'\bmoney[-\s]back\b', r'\bflat\b', r'\bone\s+call\s+or\s+a\s+thousand\b', r'\bfirst[-\s]ring\b',
           r'\btry\s+to\s+break\s+it\b', r'\btry\s+to\s+stump\s+it\b', r'\bapis?\b', r'\bintegrations?\b', r'\bwebhooks?\b', r'\bworkflows?\b',
           r'\bautomations?\b', r'\bagentic\b', r'\bplatforms?\b', r'\b17\s+years\b', r'(?<![\d-])911(?![\d-])', r'\bnine[-\s]one[-\s]one\b',
-          r'\bscope\s+my\s+setup\b', r'\bscop(?:e|ed|es|ing)\b', r'\bshe\b', r'\bher\b', '\u2014', '\u2013', r'talk\s+time', r'per[-\s]minute',
+          r'\bscope\s+my\s+setup\b', r'\bshe\b', r'\bher\b', '\u2013', r'per[-\s]minute',
           r'\bcents?\b', r'setup\s+fee', r'\$997', r'guarantee', r'\bconfirmed\b', r'strategy\s+call', r'\bretell\b', r'\btwilio\b', r'\bdispatcher\b']
-MUST = ['$497 a month', 'month to month with no contract', 'includes putting every job in your crm', 'priced on the ava discovery call',
-        '20-minute', '414-240-8930', 'aivoiceagency.ai/book', 'shane@aivoiceagency.ai', 'every job lands in your crm, your texts and your inbox']
+# Dec 29 2026 (Shane, Round 2): no promise that jobs are written into a customer's software on day one, no printed recording notice, nothing "free".
+BANNED += [r'\bcrms?\b', r'\bdesk\b', r'hand-?off', r'\bfree\b', r'(?:may be|are) recorded', r'recorded line', r'writes? (?:it|the job|every job|each job)', r'lands? in your (?:crm|software)']
+MUST = ['$497/month + talk time', '100% done-for-you', 'month to month', 'keep your existing phone number', 'one-time setup scoped on your call',
+        'checks your open slots, pulls your rates and books the job during the call', 'a custom software connection is scoped on your 20-minute discovery call',
+        'system dashboard included · custom company & department dashboards available', '414-240-8930', 'aivoiceagency.ai/book', 'shane@aivoiceagency.ai',
+        'built by u.s. phone-room operators — 30 years in business, 25 years running high-volume phone rooms.']
 # FIX-2 (re-entry 2): the partner line is a status claim a Registered firm may not make; it must not print.
 BANNED += [r'partner\s+network', r'anthropic']
 ok = True
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
     for look in ('paper', 'night'):
         pg = b.new_page()
         pg.goto((PDF / 'ava-overview.html').as_uri())
@@ -73,7 +78,7 @@ for look, dst in OUT.items():
         first[NameObject('/Title')] = TextStringObject('Overview')
     w.add_metadata({'/Title': 'AI Voice Agency: what AVA does for your business', '/Author': 'AI Voice Agency', '/Creator': 'AI Voice Agency',
                     '/Producer': 'AI Voice Agency', '/Subject': 'AVA overview for local service businesses',
-                    '/Keywords': 'AVA, AI Voice Agency, phone, calls, bookings, CRM, dashboard, auto attendant'})
+                    '/Keywords': 'AVA, AI Voice Agency, phone, calls, bookings, software, dashboard, auto attendant'})
     w.write(str(dst))
     doc = pymupdf.open(str(dst))
     print(f'== {dst.name}: {dst.stat().st_size} bytes, pages {doc.page_count}, title "{doc.metadata.get("title")}", author "{doc.metadata.get("author")}"')
@@ -131,5 +136,7 @@ for look, dst in OUT.items():
         sheet.paste(im.resize((tw, th)), (10 + (k % 4) * (tw + 10), 10 + (k // 4) * (th + 10)))
     sheet.save(str(RUN / f'AVA-PDF-{look.upper()}-all-pages.png'))
     doc.close()
-    shutil.copy2(dst, RUN / dst.name)
+    if RUN.resolve() != dst.parent.resolve():
+        shutil.copy2(dst, RUN / dst.name)
 print('ALL OK' if ok else 'CHECK FAILED')
+sys.exit(0 if ok else 1)

@@ -1,8 +1,8 @@
 /* The AVA sales PDF. One source, two looks (body.paper / body.night).
    Framework: the AI Chauffeur PDF studio's "route sheet". Tokens: CIRCULANT-X (CLAUDE.md § 2).
-   Night: void #0A0A0F, panel #12121A, line #23232E, text #EEF0F4, muted #7E8299, cyan #00D4FF, Booked-Green #2EE6A8.
-   Paper: Paper #F7F8FA, Ink #14161C, Deep Cyan #0090C8 (marks and large type only). The paper hairline, muted
-   and soft inks are derived for print and measured AA in the run's DECISIONS.txt.
+   Dec 29 2026: AVA's one brand color, vermilion, as on the live site (cyan retired from this PDF).
+   Night: void #0A0A0F, panel #12121A, line #23232E, text #EEF0F4, muted #9197AC, vermilion rims #E63926 and type #FF8A7A, Booked-Green #2EE6A8.
+   Paper: Paper #F7F8FA, Ink #14161C, vermilion rims #E63926 and type #B42318.
    Printed by Chrome: Letter, no margins, backgrounds on. Space Grotesk only, tabular figures. Green means booked. */
 @font-face{font-family:"Space Grotesk";src:url("assets/fonts/SpaceGrotesk-400.ttf") format("truetype");font-weight:400}
 @font-face{font-family:"Space Grotesk";src:url("assets/fonts/SpaceGrotesk-600.ttf") format("truetype");font-weight:600}
@@ -13,8 +13,8 @@ html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:"Space Grotesk",sans-serif;font-size:10pt;line-height:1.45;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
 
-.night{--bg:#0A0A0F;--panel:#12121A;--line:#23232E;--rule:#5A5E70;--ink:#EEF0F4;--soft:#B7BFCE;--mute:#7E8299;--ice:#00D4FF;--icet:#00D4FF;--green:#2EE6A8;--gtext:#2EE6A8;--fill:#00D4FF;--onfill:#0A0A0F}
-.paper{--bg:#F7F8FA;--panel:#FFFFFF;--line:#DCDFE6;--rule:#9A9FAD;--ink:#14161C;--soft:#3A3F4C;--mute:#5A5F6E;--ice:#0090C8;--icet:#14161C;--green:#0B9A69;--gtext:#087A53;--fill:#14161C;--onfill:#F7F8FA}
+.night{--bg:#0A0A0F;--panel:#12121A;--line:#23232E;--rule:#5A5E70;--ink:#EEF0F4;--soft:#B7BFCE;--mute:#9197AC;--ice:#E63926;--icet:#FF8A7A;--green:#2EE6A8;--gtext:#2EE6A8;--fill:#E63926;--onfill:#FFFFFF}
+.paper{--bg:#F7F8FA;--panel:#FFFFFF;--line:#DCDFE6;--rule:#9A9FAD;--ink:#14161C;--soft:#3A3F4C;--mute:#5A5F6E;--ice:#E63926;--icet:#B42318;--green:#0B9A69;--gtext:#087A53;--fill:#14161C;--onfill:#F7F8FA}
 .qr-night{display:none}
 .night .qr-night{display:block}
 .night .qr-paper{display:none}
