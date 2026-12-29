@@ -64,7 +64,13 @@ async function run(b, site, w) {
     await p.reload({ waitUntil: 'load' }); const kept = await p.evaluate(() => [document.querySelector('.scale-opt input:checked')?.value, document.querySelector('#book-site').value, getComputedStyle(document.querySelector('.scale-opt input:checked + span')).backgroundColor].join(' ')); ok(n + 'a return visit shows the same pick', kept === `one smithplumbing.com ${hue}`, kept);
     if (!touch) { await p.focus('.scale-opt input:checked'); await p.keyboard.press('ArrowRight'); const k = await p.evaluate(() => { const i = document.activeElement, g = getComputedStyle(i.nextElementSibling); return i.value + ' ' + g.outlineStyle + ' ' + g.outlineWidth; }); ok(n + 'arrow keys move the pick, ring shows', k === 'mid solid 3px', k);
       await p.keyboard.press('Tab'); ok(n + 'then the website', await p.evaluate(() => document.activeElement.id) === 'book-site'); await p.keyboard.press('Tab'); await p.keyboard.press('Space'); ok(n + 'then the tags, Space picks', await p.evaluate(() => document.activeElement.dataset.found + document.activeElement.getAttribute('aria-pressed')) === 'googletrue');
-      await p.locator('.pre-cal').screenshot({ path: path.join(out, `${site}-${w}-keyboard.png`) }); }
+      await p.locator('.pre-cal').screenshot({ path: path.join(out, `${site}-${w}-keyboard.png`) });
+      // Safari drops :focus-visible when an arrow key moves the pick, Chromium keeps it. So switch every :focus-visible rule off and look again.
+      await p.evaluate(() => { const off = l => { for (const r of l) { if (r.selectorText && r.selectorText.includes(':focus-visible')) r.selectorText = r.selectorText.replaceAll(':focus-visible', ':not(*)'); if (r.cssRules) off(r.cssRules); } };
+        for (const s of document.styleSheets) { let l = null; try { l = s.cssRules; } catch (e) {} if (l) off(l); } });
+      const ring = () => p.evaluate(() => { const i = document.querySelector('.scale-opt input:checked'), g = getComputedStyle(i.nextElementSibling); return i.value + ' ' + g.outlineStyle + ' ' + g.outlineWidth; });
+      await p.focus('.scale-opt input:checked'); await p.keyboard.press('ArrowRight'); const s1 = await ring(); ok(n + 'the ring still shows the way Safari sees it', s1 === 'big solid 3px', s1);
+      await p.click('.scale-opt:nth-child(1)'); const s2 = await ring(); ok(n + 'a mouse click shows no ring', /^one none/.test(s2), s2); }
     ok(n + '0 page errors', !errs.length, errs[0] || '');
   } catch (e) { ok(n + 'ran to the end', false, String(e).slice(0, 220)); }
   await c.close();

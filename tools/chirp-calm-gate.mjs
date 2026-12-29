@@ -76,7 +76,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const INIT = () => {
   window.__gum = 0;
-  try { const md = navigator.mediaDevices; if (md && md.getUserMedia) md.getUserMedia = function () { window.__gum++; const e = new Error('Permission denied'); e.name = 'NotAllowedError'; return Promise.reject(e); }; } catch (e) {}
+  try { let md = navigator.mediaDevices; if (!md) { md = {}; Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true }); } md.getUserMedia = function () { window.__gum++; const e = new Error('Permission denied'); e.name = 'NotAllowedError'; return Promise.reject(e); }; } catch (e) {}
 };
 /* what is on screen now: every Chirp a visitor could see, any note, the small button and what it sits on */
 const LOOK = () => {
