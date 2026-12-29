@@ -10,6 +10,7 @@
 //   GET  /api/hq?op=board   Authorization: Bearer <token> -> { ok, html, at }  (the full Command Board, private store)
 //        with &part=links -> { ok, rooms, deals, more }  (the private room links for /look/ and All My Links)
 //   GET  /api/hq?op=visits  Authorization: Bearer <token> -> { ok, items, today, stored, clarity }  (LIVE VISITOR & ROOM OPENS)
+//   Usage (api/_hq/usage.js). Owner token: GET and POST usage. Feed secret: POST usage-ingest (a reading, or { action:'read' })
 //   Inbox (api/_hq/inbox.js). Owner token: GET responder-feed · POST responder-review { id, action } · POST responder-approve { id }
 //     Feed secret: POST responder-ingest (a card) · responder-claim { id, aid } · responder-sent { id, aid, ok, … } · responder-desk { stage, … }
 //     responder-approve is the only door that can start a customer message: one owner tap, one card, one send. This file still sends
@@ -36,6 +37,7 @@ const visits = require('./visits.js');
 const bookings = require('./bookings.js');
 const inbox = require('./inbox.js');
 const checks = require('./checks.js');
+const usage = require('./usage.js');
 const boardStore = require('./board.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
@@ -445,6 +447,24 @@ async function handler(req, res, fetchImpl) {
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
     return send(res, 200, await checks.feed(f));
   }
+  // Usage (Dec 28 2026): how much of the week each AI account has used. The owner types a number in, or a room or reader posts one.
+  if (op === 'usage') {
+    const auth = String((req.headers && req.headers.authorization) || '');
+    if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
+    if (req.method === 'GET') return send(res, 200, await usage.feed(f));
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    let body; try { body = await readCapped(req, 1000); } catch (e) { return badBody(res, e); }
+    const out = await usage.save(f, body, 'hand');
+    return send(res, out.code, out.body);
+  }
+  if (op === 'usage-ingest') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false });
+    if (!inbox.ingestOk(req)) return send(res, 401, { ok: false, reason: 'unauthorized' });
+    if (!inbox.limit('usage|' + ipOf(req), 120)) return send(res, 429, { ok: false, reason: 'slow' });
+    let body; try { body = await readCapped(req, 1000); } catch (e) { return badBody(res, e); }
+    const out = await usage.ingest(f, req, body);
+    return send(res, out.code, out.body);
+  }
   if (op === 'responder-feed' || op === 'responder-review') {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, 401, { ok: false, reason: 'locked' });
@@ -512,7 +532,7 @@ async function handler(req, res, fetchImpl) {
 
 module.exports = (req, res) => handler(req, res);
 module.exports.handler = handler;
-module.exports._reset = () => { visits._reset(); inbox._reset(); tries._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; searchCache = { t: 0, v: null }; };
+module.exports._reset = () => { visits._reset(); inbox._reset(); usage._reset(); tries._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; searchCache = { t: 0, v: null }; };
 // Make the env value for a new passcode (run on a private machine, never commit the output):
 //   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" "the new passcode"
 module.exports.hashFor = pass => {

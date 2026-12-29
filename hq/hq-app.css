@@ -62,7 +62,7 @@ h1,h2,h3,p{margin:0}
 .top-lock{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;font-weight:600}
 .views{grid-row:3;min-height:0;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px calc(var(--sr) + 16px) 28px calc(var(--sl) + 16px)}
-.tabbar{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:0 var(--sr) var(--sb) var(--sl)}
+.tabbar{grid-row:4;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:0 var(--sr) var(--sb) var(--sl)}
 .tabbar button{position:relative;min-height:var(--bar);border:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;padding:6px 2px}
 .tabbar svg{width:24px;height:24px}
 .tabbar button[aria-current="page"]{color:var(--text)}
@@ -390,3 +390,21 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
   .ibgo.count i{display:none}
   .ibcall>summary::after{transition:none}
 }
+/* ---------- Usage tab (Dec 28 2026) ---------- */
+.us-body{display:grid;gap:26px}
+.us-advice{font-size:18px;font-weight:700;line-height:1.4;text-wrap:pretty}
+.us-card{gap:10px}
+.us-card .num{font-size:48px}
+.us-card .num small{font-size:16px;font-weight:600;letter-spacing:0;color:var(--mute)}
+.us-card .btn{justify-self:start}
+.us-bar{position:relative;height:14px;overflow:visible}
+.us-bar.ok i{background:var(--ok)}.us-bar.warn i{background:var(--warn)}.us-bar.bad i{background:var(--bad)}
+.us-bar u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--text)}
+.us-card .us-old{color:var(--warn);font-weight:600}
+.us-form{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.us-form .field input{min-width:0;max-width:100%;color-scheme:dark}
+.us-err{color:var(--bad);font-weight:700}.us-err:empty{display:none}
+.us-btns{display:flex;flex-wrap:wrap;gap:10px}
+.us-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px}
+.us-row .sub{color:var(--mute);font-size:14px}
+.ibstrip.us-hot{border-left-color:var(--bad)}.us-hot small{color:var(--bad)}
