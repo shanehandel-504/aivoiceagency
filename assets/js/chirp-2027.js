@@ -6,7 +6,7 @@
    4. One star per screen: the surface draws only for the one place that is on screen, and sleeps when the tab is hidden.
 
    var c = AVAPuff.slot(el, { brand: 'ava' | 'aic' | 'ai100x', size: 72, rank: 1 });
-   c.mood('idleBubble' | 'earPeek' | 'barPeek' | 'sayHi' | 'fullRun' | 'flip' | 'listen' | 'think' | 'talk' | 'handPoint' | 'cheer' | 'calmStepBack', ms)
+   c.mood('idleBubble' | 'earPeek' | 'barPeek' | 'sayHi' | 'fullRun' | 'trot' | 'flip' | 'listen' | 'think' | 'talk' | 'handPoint' | 'cheer' | 'calmStepBack', ms)
    c.look(x, y)  c.voice(0..1)  c.blink()  c.hop()  c.happy(ms)  c.brand('aic')  c.tint('teal' | 'slate' | null)  c.star()  c.destroy()
    AVAPuff.mood(name)  AVAPuff.brand(name)  AVAPuff.voice(level)  AVAPuff.svg(brand)  AVAPuff.info()
    Only this file draws Chirp. It makes no sound, opens no microphone and sends nothing anywhere. */
@@ -77,10 +77,10 @@
   var HEX = { red: '#E63926', gold: '#C9933B', blue: '#0052FF' };
   var CO = { red: [.902, .224, .149], gold: [.788, .576, .231], blue: [0, .322, 1], teal: [.05, .68, .62], slate: [.4, .46, .56] };   /* teal: it listens. slate: it steps back. */
   var BR = { ava: 'red', aic: 'gold', ai100x: 'blue', red: 'red', gold: 'gold', blue: 'blue' };
-  var AL = { idleBubble: 'idle', earPeek: 'perk', barPeek: 'peek', sayHi: 'hi', handPoint: 'big', fullRun: 'run', flip: 'flip', listen: 'ear', think: 'think', talk: 'talk', cheer: 'yay', calmStepBack: 'sad' };
+  var AL = { idleBubble: 'idle', earPeek: 'perk', barPeek: 'peek', sayHi: 'hi', handPoint: 'big', fullRun: 'run', trot: 'trot', flip: 'flip', listen: 'ear', think: 'think', talk: 'talk', cheer: 'yay', calmStepBack: 'sad' };
   var K = { D: 4, V: 3, P: 3, Q: 3, S: 2, L: 4, F: 4, H: 4, Y: 4, N: 4, C: 3, O: 3 }, KEYS = Object.keys(K);
   var ks = { D: [120, 20], V: [260, 26], P: [190, 17], Q: [120, 14], S: [300, 17], L: [190, 13], F: [900, 46], H: [190, 15], Y: [420, 34], N: [260, 24], C: [90, 19], O: [600, 44] };
-  var FLOOR = -.58, SPAN = 2.6, TUCK = /idle|sad|perk|flip/;
+  var FLOOR = -.58, SPAN = 2.6, TROT = 8.2, TUCK = /idle|sad|perk|flip/;
   var mq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var slots = [], star = null, cv = null, g = null, U = {}, dead = false, lost = false, raf = 0, last = 0, T = 0, ql = 1, slow = 0, n = 0, cssW = 0, shift = 0;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -164,10 +164,16 @@
       z.S = [.8, .8 + .03 * Math.abs(sn(ph))]; z.N[0] = .28; z.F = [-.19 + dd * .22 * sw[0], -.72 + .22 * up[0], .19 + dd * .22 * sw[1], -.72 + .22 * up[1]];
       z.H = [-.76, -.1 + .18 * sw[1], .76, -.1 + .18 * sw[0]]; z.Q = [-dd * .5, 0, -dd * .13]; z.Y = [dd * .7, 0, 1, 0]; z.O[0] = .45; z.O[2] = .9; z.L = [.5, .5, 0, 0];
     }
+    if (m === 'trot') {
+      /* Dec 28 2026 (Shane): slow and cute. Little feet, one small bounce a step, the body rocks from foot to foot, the ears flop. */
+      en = .7; var th = e * TROT, d2 = s.dir || 1, sa = sn(th), fa = Math.max(0, sa), fb = Math.max(0, -sa), hopU = Math.abs(sa);
+      z.S = [1 + .05 * (1 - hopU), .95 + .07 * hopU]; z.F = [-.23 + d2 * .07 * Math.cos(th), -.72 + .3 * fa, .23 - d2 * .07 * Math.cos(th), -.72 + .3 * fb];
+      z.H = [-.77, -.2 + .1 * fb, .77, -.2 + .1 * fa]; z.Q = [-d2 * .26, 0, .075 * sa]; z.Y = [d2 * .55, .05, 1, 0]; z.O[0] = .18; z.O[2] = .8; z.L = [.2 + .14 * hopU, .2 + .14 * hopU, 0, 0];
+    }
     z.V[1] = en; z.V[0] *= .82;
-    if (s.lk && m !== 'peek') { z.Y[0] = s.lk[0]; z.Y[1] = s.lk[1]; if (m !== 'run') z.Q[0] = -s.lk[0] * .35; }
+    if (s.lk && m !== 'peek') { z.Y[0] = s.lk[0]; z.Y[1] = s.lk[1]; if (m !== 'run' && m !== 'trot') z.Q[0] = -s.lk[0] * .35; }
     if (t < s.happyU && m !== 'sad') { z.Y[3] = 1; z.O[0] = Math.max(z.O[0], .3); }
-    var fl = FLOOR + ft * z.S[1], j = t - s.hop; z.P[1] = fl;
+    var fl = FLOOR + ft * z.S[1], j = t - s.hop; z.P[1] = fl + (m === 'trot' ? .17 * Math.abs(sn(e * TROT)) : 0);   /* the bounce in the trot: up on each step, down between them */
     if (s.calm && m === 'idle' && !s.frz) z.P[1] = fl + .04 + .04 * sn(t * 1.3659);   /* about one pixel of float, never more than 2.5 */
     if (j >= 0 && j < .75 && m !== 'sad' && !s.frz) { if (j < .17) { z.S[0] *= 1.13; z.S[1] *= .76; z.P[1] = FLOOR + ft * z.S[1]; z.Y[2] = .15; } else { var h = (j - .17) / .58; z.P[1] = fl + 1.1 * h * (1 - h); z.S[0] *= .95; z.S[1] *= 1.07; } }
     if (m === 'flip' && s.rot) z.P[1] += 1.2 * f * (1 - f);
@@ -311,7 +317,7 @@
     slots.push(s); if (io) io.observe(el);
     me = {
       el: el,
-      mood: function (x, ms) { x = AL[x] || x; if (!CO || !/^(idle|perk|peek|hi|big|run|flip|ear|think|talk|yay|sad)$/.test(x)) x = 'idle'; if (ms) { s.over = x; s.o0 = T; s.overU = T + ms / 1000; }   /* a short move starts at its own beginning */
+      mood: function (x, ms) { x = AL[x] || x; if (!CO || !/^(idle|perk|peek|hi|big|run|trot|flip|ear|think|talk|yay|sad)$/.test(x)) x = 'idle'; if (ms) { s.over = x; s.o0 = T; s.overU = T + ms / 1000; }   /* a short move starts at its own beginning */
         else { s.over = null; if (s.m !== x) { s.m = x; s.t0 = T; } } el.setAttribute('data-mood', em(s)); s.touch = ++n; return me; },
       now: function () { return em(s); },
       base: function () { return s.m; },
