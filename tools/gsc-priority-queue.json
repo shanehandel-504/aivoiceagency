@@ -24,7 +24,7 @@
     "what": "Search Console, Removals, New request, Temporarily remove URL. Shane's Dec 26 2026 order is the newest word; it replaces the Dec 23 line in the dated files that said check only and Clear cached URL.",
     "do_once": true,
     "done_on": "2026-12-28",
-    "done_note": "Filed once from the Left PC about 10:55 PM CT, Temporarily remove URL, this URL only. Google showed Processing request. Next Search Console visit: read the Removals list for Temporarily removed. Do not file again.",
+    "done_note": "Filed once from the Left PC Dec 28, about 10:55 PM CT, Temporarily remove URL, this URL only. Read back Dec 29, about 2:20 PM CT: Google shows Temporarily removed. Finished. Do not file again.",
     "check_first": "Open Removals and look for an existing request for this address. If one is there and not expired, do nothing and say so.",
     "urls": [
       {
@@ -34,79 +34,467 @@
     ]
   },
   "owner_slots": [
-    { "slot": 1, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/electrician-answering-service", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over." },
-    { "slot": 2, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/home-services", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: AI Phone Answering for Home Services: Stop Missing Job Calls. Otherwise skip it, name it in the card, and carry it over." },
-    { "slot": 3, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a night call to a job ticket. Otherwise skip it, name it in the card, and carry it over.", "was": "resolve servicetitan, fallback https://aivoiceagency.ai/tools/servicetitan-after-hours-calls/ (until Dec 26 2026, 11 PM CT). The Wave 4A thread named this address as the ServiceTitan guide." },
-    { "slot": 4, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a missed call to a job ticket. Otherwise skip it, name it in the card, and carry it over.", "was": "resolve jobber, fallback https://aivoiceagency.ai/tools/jobber-missed-calls/" },
-    { "slot": 5, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a phone call to a job ticket. Otherwise skip it, name it in the card, and carry it over.", "was": "resolve housecall, fallback https://aivoiceagency.ai/tools/housecall-pro-phone-answering/" },
-    { "slot": 6, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/overview", "added": "Shane, Dec 26 2026, 7:55 PM CT finisher order, item 1: add /overview into the revolving top ten. No trailing slash: the canonical and the sitemap both say /overview.", "check_first": "Ask only when the live page shows EXAM BOOKED \u00b7 TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over." },
-    { "slot": 7, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/" },
-    { "slot": 8, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/" },
-    { "slot": 9, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/" },
-    { "slot": 10, "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/" }
+    {
+      "slot": 1,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/electrician-answering-service",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "slot": 2,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/home-services",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: AI Phone Answering for Home Services: Stop Missing Job Calls. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "slot": 3,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a night call to a job ticket. Otherwise skip it, name it in the card, and carry it over.",
+      "was": "resolve servicetitan, fallback https://aivoiceagency.ai/tools/servicetitan-after-hours-calls/ (until Dec 26 2026, 11 PM CT). The Wave 4A thread named this address as the ServiceTitan guide."
+    },
+    {
+      "slot": 4,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a missed call to a job ticket. Otherwise skip it, name it in the card, and carry it over.",
+      "was": "resolve jobber, fallback https://aivoiceagency.ai/tools/jobber-missed-calls/"
+    },
+    {
+      "slot": 5,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page has a table whose caption starts with: Ten steps from a phone call to a job ticket. Otherwise skip it, name it in the card, and carry it over.",
+      "was": "resolve housecall, fallback https://aivoiceagency.ai/tools/housecall-pro-phone-answering/"
+    },
+    {
+      "slot": 6,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/overview",
+      "added": "Shane, Dec 26 2026, 7:55 PM CT finisher order, item 1: add /overview into the revolving top ten. No trailing slash: the canonical and the sitemap both say /overview.",
+      "check_first": "Ask only when the live page shows EXAM BOOKED · TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "slot": 7,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/"
+    },
+    {
+      "slot": 8,
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/"
+    },
+    {
+      "slot": 9,
+      "property": "sc-domain:ai100x.ai",
+      "url": "https://ai100x.ai/"
+    },
+    {
+      "slot": 10,
+      "property": "sc-domain:ai100x.ai",
+      "url": "https://ai100x.ai/for/solar-phone-rooms/"
+    }
   ],
   "owner_extra": [
-    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/livery-coach/", "note": "Was slot 10 until the aivoiceagency.ai /overview slot was added. First in line for any ask a skipped slot frees up, so it is still asked on a morning when the /overview check does not pass." },
-    { "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "note": "The Wave 4B order names three addresses for its last two slots. This one follows the address above if the quota allows, otherwise it is first in the next morning's carry_over." },
-    { "property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/voice-lab/", "note": "Changed on main in the Dec 26 2026 homepage merge (about 9:59 PM CT), with the three homepages that already hold slots 7 to 9. The ten slots were full, so it waits here behind the two addresses Shane named: it takes a freed ask if one is left, otherwise it goes to the next morning's carry_over." },
-    { "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/hvac-answering-service", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: HVAC Answering Service: No-Heat Calls Booked Day and Night. Otherwise skip it, name it in the card, and carry it over." },
-    { "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-hvac", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: Milwaukee HVAC Answering Service: No-Heat Calls Booked 24/7. Otherwise skip it, name it in the card, and carry it over." },
-    { "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-plumbing", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: Milwaukee Plumbing Answering Service: Burst Pipes at 1 AM. Otherwise skip it, name it in the card, and carry it over." },
-    { "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-electrical", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: Milwaukee Electrician Answering Service for Calls on the Job. Otherwise skip it, name it in the card, and carry it over." },
-    { "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-roofing", "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.", "check_first": "Ask only when the live page title starts with: Milwaukee Roofing Answering Service for Storm and Leak Calls. Otherwise skip it, name it in the card, and carry it over." },
-    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/solar", "check_first": "Ask only when the live page answers 200, names itself as its canonical (https://aivoiceagency.ai/solar), sits in the live sitemap.xml and loads push-talk-2027.js. The page was really repaired on Dec 28 2026, so a Google read from before that day is an old read. If Search Console shows only a same-day date, write freshness UNKNOWN."}
+    {
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/integrations/livery-coach/",
+      "note": "Was slot 10 until the aivoiceagency.ai /overview slot was added. First in line for any ask a skipped slot frees up, so it is still asked on a morning when the /overview check does not pass."
+    },
+    {
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/overview/",
+      "note": "The Wave 4B order names three addresses for its last two slots. This one follows the address above if the quota allows, otherwise it is first in the next morning's carry_over."
+    },
+    {
+      "property": "sc-domain:ai100x.ai",
+      "url": "https://ai100x.ai/voice-lab/",
+      "note": "Changed on main in the Dec 26 2026 homepage merge (about 9:59 PM CT), with the three homepages that already hold slots 7 to 9. The ten slots were full, so it waits here behind the two addresses Shane named: it takes a freed ask if one is left, otherwise it goes to the next morning's carry_over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/hvac-answering-service",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: HVAC Answering Service: No-Heat Calls Booked Day and Night. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-hvac",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: Milwaukee HVAC Answering Service: No-Heat Calls Booked 24/7. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-plumbing",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: Milwaukee Plumbing Answering Service: Burst Pipes at 1 AM. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-electrical",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: Milwaukee Electrician Answering Service for Calls on the Job. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-roofing",
+      "changes_in": "Wave 4A inner pages (aivoiceagency pull request 356). Ask only after that change is live.",
+      "check_first": "Ask only when the live page title starts with: Milwaukee Roofing Answering Service for Storm and Leak Calls. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/solar",
+      "check_first": "Ask only when the live page answers 200, names itself as its canonical (https://aivoiceagency.ai/solar), sits in the live sitemap.xml and loads push-talk-2027.js. The page was really repaired on Dec 28 2026, so a Google read from before that day is an old read. If Search Console shows only a same-day date, write freshness UNKNOWN."
+    }
   ],
   "resolve_rule": "No slot uses resolve since Dec 26 2026, 11 PM CT (slots 3 to 5 now name their address). Kept for a later slot. For a slot with resolve: read https://aivoiceagency.ai/sitemap.xml that morning and take the guide address whose path holds that word and sits under /integrations/ or /guides/ if one exists and answers 200; otherwise use fallback. One address per software, never two.",
   "top10": [
-    {"rank": 1, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/limo-anywhere/", "changed_on": "2026-12-28", "last_crawl_seen": "2026-12-17"},
-    {"rank": 2, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/answers/hiring-front-desk-vs-ai-phone-agent/", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ", "check_first": "New page, Dec 28 2026. Ask only when it answers 200 and sits in the live sitemap.xml."},
-    {"rank": 3, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/answers/hiring-reservations-staff-vs-ai-phone-agent/", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ", "check_first": "New page, Dec 28 2026. Ask only when it answers 200 and sits in the live sitemap.xml."},
-    {"rank": 4, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/electrician-answering-service", "changed_on": "2026-12-28", "last_crawl_seen": "2026-12-02", "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 5, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/home-services", "changed_on": "2026-12-29", "last_crawl_seen": "2026-12-27"},
-    {"rank": 6, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/pricing/", "changed_on": "2026-12-29", "last_crawl_seen": "2026-12-24"},
-    {"rank": 7, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-hvac", "changed_on": "2026-12-28", "last_crawl_seen": "2026-12-23", "check_first": "Ask only when the live page title starts with: Milwaukee HVAC Answering Service: No-Heat Calls Booked 24/7. Otherwise skip it, name it in the card, and carry it over."},
-    {"rank": 8, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/", "changed_on": "2026-12-28", "last_crawl_seen": "2026-12-21"},
-    {"rank": 9, "property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/limo-answering-service/", "changed_on": "2026-12-28", "last_crawl_seen": "2026-12-10"},
-    {"rank": 10, "property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/hvac-answering-service", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: HVAC Answering Service: No-Heat Calls Booked Day and Night. Otherwise skip it, name it in the card, and carry it over."}
+    {
+      "rank": 1,
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/integrations/limo-anywhere/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "2026-12-17"
+    },
+    {
+      "rank": 2,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/answers/hiring-front-desk-vs-ai-phone-agent/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "New page, Dec 28 2026. Ask only when it answers 200 and sits in the live sitemap.xml."
+    },
+    {
+      "rank": 3,
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/answers/hiring-reservations-staff-vs-ai-phone-agent/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "New page, Dec 28 2026. Ask only when it answers 200 and sits in the live sitemap.xml."
+    },
+    {
+      "rank": 4,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/electrician-answering-service",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "2026-12-02",
+      "check_first": "Ask only when the live page title starts with: Electrician Answering Service: Stop Missing Calls on the Job. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "rank": 5,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/home-services",
+      "changed_on": "2026-12-29",
+      "last_crawl_seen": "2026-12-27"
+    },
+    {
+      "rank": 6,
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/pricing/",
+      "changed_on": "2026-12-29",
+      "last_crawl_seen": "2026-12-24"
+    },
+    {
+      "rank": 7,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-hvac",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "2026-12-23",
+      "check_first": "Ask only when the live page title starts with: Milwaukee HVAC Answering Service: No-Heat Calls Booked 24/7. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "rank": 8,
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/integrations/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "2026-12-21"
+    },
+    {
+      "rank": 9,
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/limo-answering-service/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "2026-12-10"
+    },
+    {
+      "rank": 10,
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/hvac-answering-service",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "Ask only when the live page title starts with: HVAC Answering Service: No-Heat Calls Booked Day and Night. Otherwise skip it, name it in the card, and carry it over."
+    }
   ],
   "next_up": [
-    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/overview", "changed_on": "2026-12-29", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page shows EXAM BOOKED · TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over."},
-    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-plumbing", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: Milwaukee Plumbing Answering Service: Burst Pipes at 1 AM. Otherwise skip it, name it in the card, and carry it over."},
-    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-electrical", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: Milwaukee Electrician Answering Service for Calls on the Job. Otherwise skip it, name it in the card, and carry it over."},
-    {"property": "sc-domain:aivoiceagency.ai", "url": "https://aivoiceagency.ai/milwaukee-roofing", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ", "check_first": "Ask only when the live page title starts with: Milwaukee Roofing Answering Service for Storm and Leak Calls. Otherwise skip it, name it in the card, and carry it over."},
-    {"property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/integrations/livery-coach/", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ"},
-    {"property": "sc-domain:aichauffeur.ai", "url": "https://aichauffeur.ai/overview/", "changed_on": "2026-12-29", "last_crawl_seen": "NOT READ"},
-    {"property": "sc-domain:ai100x.ai", "url": "https://ai100x.ai/for/solar-phone-rooms/", "changed_on": "2026-12-28", "last_crawl_seen": "NOT READ"}
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/overview",
+      "changed_on": "2026-12-29",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "Ask only when the live page shows EXAM BOOKED · TMRW 8:30 AM and has no plan chooser (aivoiceagency PR 353 merged). Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-plumbing",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "Ask only when the live page title starts with: Milwaukee Plumbing Answering Service: Burst Pipes at 1 AM. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-electrical",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "Ask only when the live page title starts with: Milwaukee Electrician Answering Service for Calls on the Job. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aivoiceagency.ai",
+      "url": "https://aivoiceagency.ai/milwaukee-roofing",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ",
+      "check_first": "Ask only when the live page title starts with: Milwaukee Roofing Answering Service for Storm and Leak Calls. Otherwise skip it, name it in the card, and carry it over."
+    },
+    {
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/integrations/livery-coach/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ"
+    },
+    {
+      "property": "sc-domain:aichauffeur.ai",
+      "url": "https://aichauffeur.ai/overview/",
+      "changed_on": "2026-12-29",
+      "last_crawl_seen": "NOT READ"
+    },
+    {
+      "property": "sc-domain:ai100x.ai",
+      "url": "https://ai100x.ai/for/solar-phone-rooms/",
+      "changed_on": "2026-12-28",
+      "last_crawl_seen": "NOT READ"
+    }
   ],
   "next_up_note": "Added Dec 27 2026. The addresses that take a freed ask, in order, and that seo-02 promotes into top10 as the ones above are asked. Same rules: 200, no noindex, its own check, never the same address twice in 7 days.",
   "not_needed": [],
   "top10_ranked_on": "2026-12-29",
-  "owner_order_14": {"from": "Shane's Prompt 5 (Gemini HQ), sent Dec 28 2026", "note": "Work these 14 in this exact order: top10 holds the first ten, the first four of next_up are the last four, asked the next morning when the ten daily asks are used. Do not re-rank them until each one was asked once or skipped by its own check. Then go back to the usual ranking.", "urls": ["https://aivoiceagency.ai/", "https://aichauffeur.ai/", "https://ai100x.ai/", "https://ai100x.ai/book/", "https://aivoiceagency.ai/solar", "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/", "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/", "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/", "https://ai100x.ai/voice-lab/", "https://aivoiceagency.ai/blog/what-happens-when-you-call-ava", "https://aichauffeur.ai/integrations/gnet/", "https://aichauffeur.ai/integrations/limo-anywhere/", "https://aivoiceagency.ai/answers/hiring-front-desk-vs-ai-phone-agent/", "https://aichauffeur.ai/answers/hiring-reservations-staff-vs-ai-phone-agent/"]},
+  "owner_order_14": {
+    "from": "Shane's Prompt 5 (Gemini HQ), sent Dec 28 2026",
+    "note": "Work these 14 in this exact order: top10 holds the first ten, the first four of next_up are the last four, asked the next morning when the ten daily asks are used. Do not re-rank them until each one was asked once or skipped by its own check. Then go back to the usual ranking.",
+    "urls": [
+      "https://aivoiceagency.ai/",
+      "https://aichauffeur.ai/",
+      "https://ai100x.ai/",
+      "https://ai100x.ai/book/",
+      "https://aivoiceagency.ai/solar",
+      "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/",
+      "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/",
+      "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/",
+      "https://ai100x.ai/voice-lab/",
+      "https://aivoiceagency.ai/blog/what-happens-when-you-call-ava",
+      "https://aichauffeur.ai/integrations/gnet/",
+      "https://aichauffeur.ai/integrations/limo-anywhere/",
+      "https://aivoiceagency.ai/answers/hiring-front-desk-vs-ai-phone-agent/",
+      "https://aichauffeur.ai/answers/hiring-reservations-staff-vs-ai-phone-agent/"
+    ]
+  },
   "top10_ranked_note": "Re-ranked Dec 29 2026 by seo-02. Eleven of the owner's 14 were asked and accepted on Dec 28, so they are left out for 7 days. The last three of the 14 come first, in the owner's order, then next_up moved up in its own order. All ten passed the 200 and noindex check. No morning card, so no Google read date was changed. Older note: Set Dec 28 2026 on the owner's 14-address order (owner_order_14). Older note: Re-ranked Dec 27 2026, about 2:50 PM CT, on Shane's Round 2 order: only addresses that changed on live main and that Google has not read since the change. changed_on is the day the page last changed on main. last_crawl_seen is the last Google read date seen in Search Console (from MEMO INDI 52, read Dec 27); NOT READ means nobody has read that date yet, never that it is zero. The Dec 27 morning run asked nothing, so no address is inside its 7 days. seo-02 keeps both fields on every entry when it re-ranks. Checked again Dec 28 2026 by seo-02: nothing changed on main since Dec 27, there was no morning card, and all ten passed the 200 and noindex check, so the order stands.",
   "top10_note": "Empty means use owner_slots in order. seo-02 fills this each night: owner slots not yet asked come first in their own order, then owner_extra addresses not yet asked in their own order, then the pages with the most impressions and a position from 8 to 30 that changed on main or show a stale cached copy. Copy an entry's check_first text into its top10 entry word for word, and keep the entry even when its check does not pass at night: the morning run does the check.",
   "carry_over": [
-    {"url": "https://aichauffeur.ai/integrations/limo-anywhere/", "property": "sc-domain:aichauffeur.ai", "why": "Quota Exceeded Dec 28, 11:14 PM CT, not accepted. Ask first next time."},
-    {"url": "https://aivoiceagency.ai/answers/hiring-front-desk-vs-ai-phone-agent/", "property": "sc-domain:aivoiceagency.ai", "why": "Not asked Dec 28: Google's daily limit was reached one address earlier. Ask first next time."},
-    {"url": "https://aichauffeur.ai/answers/hiring-reservations-staff-vs-ai-phone-agent/", "property": "sc-domain:aichauffeur.ai", "why": "Not asked Dec 28: Google's daily limit was reached one address earlier. Ask first next time."}
+    {
+      "url": "https://aichauffeur.ai/integrations/limo-anywhere/",
+      "property": "sc-domain:aichauffeur.ai",
+      "why": "Quota Exceeded Dec 28, 11:14 PM CT, and again Dec 29, about 2:17 PM CT; not accepted. Ask first next time, Dec 30 daytime or later."
+    },
+    {
+      "url": "https://aivoiceagency.ai/answers/hiring-front-desk-vs-ai-phone-agent/",
+      "property": "sc-domain:aivoiceagency.ai",
+      "why": "Not asked Dec 28 or Dec 29: Google's daily limit was reached first. Ask first next time, Dec 30 daytime or later."
+    },
+    {
+      "url": "https://aichauffeur.ai/answers/hiring-reservations-staff-vs-ai-phone-agent/",
+      "property": "sc-domain:aichauffeur.ai",
+      "why": "Not asked Dec 28 or Dec 29: Google's daily limit was reached first. Ask first next time, Dec 30 daytime or later."
+    }
   ],
   "asked_log": [
-    {"url": "https://aivoiceagency.ai/", "property": "sc-domain:aivoiceagency.ai", "asked_on": "2026-12-28", "asked_at": "10:37 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Dec 24"},
-    {"url": "https://aichauffeur.ai/", "property": "sc-domain:aichauffeur.ai", "asked_on": "2026-12-28", "asked_at": "10:38 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Dec 24"},
-    {"url": "https://ai100x.ai/", "property": "sc-domain:ai100x.ai", "asked_on": "2026-12-28", "asked_at": "10:40 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Dec 24"},
-    {"url": "https://ai100x.ai/book/", "property": "sc-domain:ai100x.ai", "asked_on": "2026-12-28", "asked_at": "10:41 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Dec 23"},
-    {"url": "https://aivoiceagency.ai/solar", "property": "sc-domain:aivoiceagency.ai", "asked_on": "2026-12-28", "asked_at": "10:42 PM CT", "result": "asked, accepted (Indexing requested)", "before": "not on Google, URL is unknown to Google"},
-    {"url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/", "property": "sc-domain:aivoiceagency.ai", "asked_on": "2026-12-28", "asked_at": "10:44 PM CT", "result": "asked, accepted (Indexing requested)", "before": "not on Google, Discovered - currently not indexed"},
-    {"url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/", "property": "sc-domain:aivoiceagency.ai", "asked_on": "2026-12-28", "asked_at": "10:45 PM CT", "result": "asked, accepted (Indexing requested)", "before": "not on Google, Discovered - currently not indexed"},
-    {"url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/", "property": "sc-domain:aivoiceagency.ai", "asked_on": "2026-12-28", "asked_at": "10:46 PM CT", "result": "asked, accepted (Indexing requested)", "before": "not on Google, URL is unknown to Google"},
-    {"url": "https://ai100x.ai/voice-lab/", "property": "sc-domain:ai100x.ai", "asked_on": "2026-12-28", "asked_at": "10:47 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Dec 27"},
-    {"url": "https://aivoiceagency.ai/blog/what-happens-when-you-call-ava", "property": "sc-domain:aivoiceagency.ai", "asked_on": "2026-12-28", "asked_at": "10:49 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Dec 17; redirects to /watch on purpose"},
-    {"url": "https://aichauffeur.ai/integrations/gnet/", "property": "sc-domain:aichauffeur.ai", "asked_on": "2026-12-28", "asked_at": "11:13 PM CT", "result": "asked, accepted (Indexing requested)", "before": "on Google, last read Oct 26"}
+    {
+      "url": "https://aivoiceagency.ai/",
+      "property": "sc-domain:aivoiceagency.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:37 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Dec 24"
+    },
+    {
+      "url": "https://aichauffeur.ai/",
+      "property": "sc-domain:aichauffeur.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:38 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Dec 24"
+    },
+    {
+      "url": "https://ai100x.ai/",
+      "property": "sc-domain:ai100x.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:40 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Dec 24"
+    },
+    {
+      "url": "https://ai100x.ai/book/",
+      "property": "sc-domain:ai100x.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:41 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Dec 23"
+    },
+    {
+      "url": "https://aivoiceagency.ai/solar",
+      "property": "sc-domain:aivoiceagency.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:42 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "not on Google, URL is unknown to Google"
+    },
+    {
+      "url": "https://aivoiceagency.ai/answers/servicetitan-after-hours-ai-phone-agent/",
+      "property": "sc-domain:aivoiceagency.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:44 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "not on Google, Discovered - currently not indexed"
+    },
+    {
+      "url": "https://aivoiceagency.ai/answers/jobber-missed-call-ai-phone-agent/",
+      "property": "sc-domain:aivoiceagency.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:45 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "not on Google, Discovered - currently not indexed"
+    },
+    {
+      "url": "https://aivoiceagency.ai/answers/housecall-pro-ai-phone-agent/",
+      "property": "sc-domain:aivoiceagency.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:46 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "not on Google, URL is unknown to Google"
+    },
+    {
+      "url": "https://ai100x.ai/voice-lab/",
+      "property": "sc-domain:ai100x.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:47 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Dec 27"
+    },
+    {
+      "url": "https://aivoiceagency.ai/blog/what-happens-when-you-call-ava",
+      "property": "sc-domain:aivoiceagency.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "10:49 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Dec 17; redirects to /watch on purpose"
+    },
+    {
+      "url": "https://aichauffeur.ai/integrations/gnet/",
+      "property": "sc-domain:aichauffeur.ai",
+      "asked_on": "2026-12-28",
+      "asked_at": "11:13 PM CT",
+      "result": "asked, accepted (Indexing requested)",
+      "before": "on Google, last read Oct 26"
+    }
   ],
   "indexnow": {
     "tool": "node scripts/indexnow-ping.mjs (aivoiceagency repo) and the same script in the aichauffeur repo",
-    "last_main_sha_sent": { "aivoiceagency": "6e36d20d", "aichauffeur": "48fc2724" },
+    "last_main_sha_sent": {
+      "aivoiceagency": "6e36d20d",
+      "aichauffeur": "48fc2724"
+    },
     "last_sent_on": "2026-12-28",
-    "changed_since_baseline": {"checked_on": "2026-12-29", "aivoiceagency": ["https://aivoiceagency.ai/", "https://aivoiceagency.ai/backstage/", "https://aivoiceagency.ai/ground-transportation", "https://aivoiceagency.ai/professional-services", "https://aivoiceagency.ai/home-services", "https://aivoiceagency.ai/medical-practices", "https://aivoiceagency.ai/hospitality", "https://aivoiceagency.ai/wisconsin-limo", "https://aivoiceagency.ai/overview", "https://aivoiceagency.ai/roi", "https://aivoiceagency.ai/deck", "https://aivoiceagency.ai/milwaukee-dental", "https://aivoiceagency.ai/madison-hvac", "https://aivoiceagency.ai/madison-electrical", "https://aivoiceagency.ai/west-bend-roofing", "https://aivoiceagency.ai/plumber-answering-service", "https://aivoiceagency.ai/roofing-answering-service", "https://aivoiceagency.ai/24-hour-answering-service", "https://aivoiceagency.ai/pricing", "https://aivoiceagency.ai/answers/can-it-book-appointments-on-my-calendar/", "https://aivoiceagency.ai/answers/does-it-answer-the-phone-at-3-am/", "https://aivoiceagency.ai/answers/does-it-work-with-my-scheduling-software/", "https://aivoiceagency.ai/answers/does-the-caller-get-a-text/", "https://aivoiceagency.ai/answers/what-does-the-owner-get-after-a-call/", "https://aivoiceagency.ai/answers/what-happens-when-a-caller-asks-for-a-price/", "https://aivoiceagency.ai/answers/", "https://aivoiceagency.ai/answers/can-ava-send-an-emergency-call-to-my-cell/", "https://aivoiceagency.ai/answers/can-ava-take-more-than-one-call-at-a-time/", "https://aivoiceagency.ai/answers/does-ava-know-my-rates/", "https://aivoiceagency.ai/answers/how-do-i-get-the-recording-of-an-ava-call/", "https://aivoiceagency.ai/answers/can-ava-answer-calls-in-more-than-one-language/", "https://aivoiceagency.ai/answers/what-if-the-caller-asks-something-ava-cant-answer/", "https://aivoiceagency.ai/answers/ai-phone-agent-vs-answering-service-that-takes-messages/", "https://aivoiceagency.ai/answers/done-for-you-ai-phone-agent-for-plumbers-hvac-electricians/", "https://aivoiceagency.ai/answers/can-a-plumbing-answering-service-book-the-job/", "https://aivoiceagency.ai/answers/can-a-roofing-answering-service-answer-when-my-crew-is-on-a-roof/", "https://aivoiceagency.ai/answers/can-a-roofing-answering-service-book-the-job/", "https://aivoiceagency.ai/answers/can-an-electrician-answering-service-book-the-job/", "https://aivoiceagency.ai/answers/can-an-hvac-answering-service-answer-when-techs-are-on-a-job/", "https://aivoiceagency.ai/answers/can-an-hvac-answering-service-book-the-job/", "https://aivoiceagency.ai/answers/can-ava-answer-only-after-hours-or-missed-calls/", "https://aivoiceagency.ai/answers/can-ava-take-a-message-instead-of-booking/", "https://aivoiceagency.ai/answers/does-an-electrician-answering-service-answer-at-night/", "https://aivoiceagency.ai/answers/does-an-hvac-answering-service-answer-no-heat-calls-at-night/", "https://aivoiceagency.ai/answers/does-an-hvac-phone-answering-service-record-calls/", "https://aivoiceagency.ai/answers/does-ava-answer-calls-on-weekends-and-holidays/", "https://aivoiceagency.ai/answers/does-ava-know-my-hours-and-service-area/", "https://aivoiceagency.ai/answers/does-ava-replace-my-receptionist/", "https://aivoiceagency.ai/answers/does-ava-work-on-my-existing-phone-number/", "https://aivoiceagency.ai/answers/how-does-an-ai-voice-agent-work-for-a-small-business/", "https://aivoiceagency.ai/answers/what-does-a-new-patient-call-look-like-at-a-dental-office/", "https://aivoiceagency.ai/answers/what-does-an-ai-phone-agent-do-for-a-small-business/", "https://aivoiceagency.ai/answers/what-should-a-plumbing-answering-service-do/", "https://aivoiceagency.ai/answers/what-should-a-roofing-answering-service-do/", "https://aivoiceagency.ai/answers/what-should-an-hvac-answering-service-do/", "https://aivoiceagency.ai/answers/what-to-look-for-in-an-ai-answering-service/", "https://aivoiceagency.ai/answers/can-a-roofing-answering-service-handle-calls-after-a-storm/", "https://aivoiceagency.ai/answers/can-an-hvac-answering-service-quote-my-rates/", "https://aivoiceagency.ai/answers/does-a-plumbing-answering-service-answer-calls-at-night/", "https://aivoiceagency.ai/answers/what-does-a-roofing-answering-service-cost/", "https://aivoiceagency.ai/answers/what-does-an-hvac-answering-service-cost/", "https://aivoiceagency.ai/answers/what-should-an-electrician-answering-service-do/", "https://aivoiceagency.ai/answers/what-does-an-electrician-answering-service-cost/", "https://ai100x.ai/"], "aichauffeur": ["https://aichauffeur.ai/pricing/", "https://aichauffeur.ai/overview/"], "left_to_send_by_ledger": {"aivoiceagency": 0, "aichauffeur": 0}, "note": "Dec 29 2026, 3:12 AM CT, listed by seo-02 with the dry run, nothing sent. ALREADY SENT, DO NOT SEND AGAIN: the IndexNow ledger on main in both repos says every address here was sent on Dec 29 2026 (ledger check OK, its diff lists 0 for both). ai100x.ai addresses are in the aivoiceagency list because that repo holds the page. The baseline commits above were left alone because there is no morning card. Older note: Seeded Dec 28 2026, evening, right after the search recovery release was sent (13 addresses in aivoiceagency, 13 in aichauffeur). Everything merged on Dec 28 before that was sent the same day. The 3:12 AM run lists only what changes after these two commits. 7:38 PM CT the same day: the 37 AI Chauffeur software wording pages (pull request 193, main 48fc2724) were sent too. The three /book pages (pull requests 373 and 195) were sent at the same time. 9:31 PM CT the same day: https://aivoiceagency.ai/pricing (pull request 375, main 3eb4e6e2) was sent on its own, so leave it out of the next list unless it changes again. https://ai100x.ai/ shows in the list only because its script tags changed (pull request 372); its words did not change and it was not sent. Dec 29 2026, 12:17 AM CT: https://aivoiceagency.ai/, https://aivoiceagency.ai/home-services and https://ai100x.ai/ (pull request 378, main 79c2a695) were sent, so leave them out of the next list unless they change again. aichauffeur.ai had no changed words (pull request 199, main 79183c59), so nothing was sent there. Dec 29 2026, 1:53 AM CT: https://aichauffeur.ai/pricing/ (pull request 203, main 711f5741) was sent on its own, so leave it out of the next list unless it changes again."},
+    "changed_since_baseline": {
+      "checked_on": "2026-12-29",
+      "aivoiceagency": [
+        "https://aivoiceagency.ai/",
+        "https://aivoiceagency.ai/backstage/",
+        "https://aivoiceagency.ai/ground-transportation",
+        "https://aivoiceagency.ai/professional-services",
+        "https://aivoiceagency.ai/home-services",
+        "https://aivoiceagency.ai/medical-practices",
+        "https://aivoiceagency.ai/hospitality",
+        "https://aivoiceagency.ai/wisconsin-limo",
+        "https://aivoiceagency.ai/overview",
+        "https://aivoiceagency.ai/roi",
+        "https://aivoiceagency.ai/deck",
+        "https://aivoiceagency.ai/milwaukee-dental",
+        "https://aivoiceagency.ai/madison-hvac",
+        "https://aivoiceagency.ai/madison-electrical",
+        "https://aivoiceagency.ai/west-bend-roofing",
+        "https://aivoiceagency.ai/plumber-answering-service",
+        "https://aivoiceagency.ai/roofing-answering-service",
+        "https://aivoiceagency.ai/24-hour-answering-service",
+        "https://aivoiceagency.ai/pricing",
+        "https://aivoiceagency.ai/answers/can-it-book-appointments-on-my-calendar/",
+        "https://aivoiceagency.ai/answers/does-it-answer-the-phone-at-3-am/",
+        "https://aivoiceagency.ai/answers/does-it-work-with-my-scheduling-software/",
+        "https://aivoiceagency.ai/answers/does-the-caller-get-a-text/",
+        "https://aivoiceagency.ai/answers/what-does-the-owner-get-after-a-call/",
+        "https://aivoiceagency.ai/answers/what-happens-when-a-caller-asks-for-a-price/",
+        "https://aivoiceagency.ai/answers/",
+        "https://aivoiceagency.ai/answers/can-ava-send-an-emergency-call-to-my-cell/",
+        "https://aivoiceagency.ai/answers/can-ava-take-more-than-one-call-at-a-time/",
+        "https://aivoiceagency.ai/answers/does-ava-know-my-rates/",
+        "https://aivoiceagency.ai/answers/how-do-i-get-the-recording-of-an-ava-call/",
+        "https://aivoiceagency.ai/answers/can-ava-answer-calls-in-more-than-one-language/",
+        "https://aivoiceagency.ai/answers/what-if-the-caller-asks-something-ava-cant-answer/",
+        "https://aivoiceagency.ai/answers/ai-phone-agent-vs-answering-service-that-takes-messages/",
+        "https://aivoiceagency.ai/answers/done-for-you-ai-phone-agent-for-plumbers-hvac-electricians/",
+        "https://aivoiceagency.ai/answers/can-a-plumbing-answering-service-book-the-job/",
+        "https://aivoiceagency.ai/answers/can-a-roofing-answering-service-answer-when-my-crew-is-on-a-roof/",
+        "https://aivoiceagency.ai/answers/can-a-roofing-answering-service-book-the-job/",
+        "https://aivoiceagency.ai/answers/can-an-electrician-answering-service-book-the-job/",
+        "https://aivoiceagency.ai/answers/can-an-hvac-answering-service-answer-when-techs-are-on-a-job/",
+        "https://aivoiceagency.ai/answers/can-an-hvac-answering-service-book-the-job/",
+        "https://aivoiceagency.ai/answers/can-ava-answer-only-after-hours-or-missed-calls/",
+        "https://aivoiceagency.ai/answers/can-ava-take-a-message-instead-of-booking/",
+        "https://aivoiceagency.ai/answers/does-an-electrician-answering-service-answer-at-night/",
+        "https://aivoiceagency.ai/answers/does-an-hvac-answering-service-answer-no-heat-calls-at-night/",
+        "https://aivoiceagency.ai/answers/does-an-hvac-phone-answering-service-record-calls/",
+        "https://aivoiceagency.ai/answers/does-ava-answer-calls-on-weekends-and-holidays/",
+        "https://aivoiceagency.ai/answers/does-ava-know-my-hours-and-service-area/",
+        "https://aivoiceagency.ai/answers/does-ava-replace-my-receptionist/",
+        "https://aivoiceagency.ai/answers/does-ava-work-on-my-existing-phone-number/",
+        "https://aivoiceagency.ai/answers/how-does-an-ai-voice-agent-work-for-a-small-business/",
+        "https://aivoiceagency.ai/answers/what-does-a-new-patient-call-look-like-at-a-dental-office/",
+        "https://aivoiceagency.ai/answers/what-does-an-ai-phone-agent-do-for-a-small-business/",
+        "https://aivoiceagency.ai/answers/what-should-a-plumbing-answering-service-do/",
+        "https://aivoiceagency.ai/answers/what-should-a-roofing-answering-service-do/",
+        "https://aivoiceagency.ai/answers/what-should-an-hvac-answering-service-do/",
+        "https://aivoiceagency.ai/answers/what-to-look-for-in-an-ai-answering-service/",
+        "https://aivoiceagency.ai/answers/can-a-roofing-answering-service-handle-calls-after-a-storm/",
+        "https://aivoiceagency.ai/answers/can-an-hvac-answering-service-quote-my-rates/",
+        "https://aivoiceagency.ai/answers/does-a-plumbing-answering-service-answer-calls-at-night/",
+        "https://aivoiceagency.ai/answers/what-does-a-roofing-answering-service-cost/",
+        "https://aivoiceagency.ai/answers/what-does-an-hvac-answering-service-cost/",
+        "https://aivoiceagency.ai/answers/what-should-an-electrician-answering-service-do/",
+        "https://aivoiceagency.ai/answers/what-does-an-electrician-answering-service-cost/",
+        "https://ai100x.ai/"
+      ],
+      "aichauffeur": [
+        "https://aichauffeur.ai/pricing/",
+        "https://aichauffeur.ai/overview/"
+      ],
+      "left_to_send_by_ledger": {
+        "aivoiceagency": 0,
+        "aichauffeur": 0
+      },
+      "note": "Dec 29 2026, 3:12 AM CT, listed by seo-02 with the dry run, nothing sent. ALREADY SENT, DO NOT SEND AGAIN: the IndexNow ledger on main in both repos says every address here was sent on Dec 29 2026 (ledger check OK, its diff lists 0 for both). ai100x.ai addresses are in the aivoiceagency list because that repo holds the page. The baseline commits above were left alone because there is no morning card. Older note: Seeded Dec 28 2026, evening, right after the search recovery release was sent (13 addresses in aivoiceagency, 13 in aichauffeur). Everything merged on Dec 28 before that was sent the same day. The 3:12 AM run lists only what changes after these two commits. 7:38 PM CT the same day: the 37 AI Chauffeur software wording pages (pull request 193, main 48fc2724) were sent too. The three /book pages (pull requests 373 and 195) were sent at the same time. 9:31 PM CT the same day: https://aivoiceagency.ai/pricing (pull request 375, main 3eb4e6e2) was sent on its own, so leave it out of the next list unless it changes again. https://ai100x.ai/ shows in the list only because its script tags changed (pull request 372); its words did not change and it was not sent. Dec 29 2026, 12:17 AM CT: https://aivoiceagency.ai/, https://aivoiceagency.ai/home-services and https://ai100x.ai/ (pull request 378, main 79c2a695) were sent, so leave them out of the next list unless they change again. aichauffeur.ai had no changed words (pull request 199, main 79183c59), so nothing was sent there. Dec 29 2026, 1:53 AM CT: https://aichauffeur.ai/pricing/ (pull request 203, main 711f5741) was sent on its own, so leave it out of the next list unless it changes again."
+    },
     "ledger": "tools/indexnow-ledger.json in each repo (on main in both repos, seeded from the same commits). It holds each address with its sitemap date and content hash as last sent. node tools/indexnow-ledger.mjs --diff lists what a change-only send would carry. A blank or missing ledger means send nothing and say so.",
     "note": "A second change-only sender runs at 7:00 AM and 7:00 PM CT for aivoiceagency.ai and aichauffeur.ai (the daily IndexNow workflow), so an address may already be sent when this list is read. Filled Dec 27 2026. Before that it was blank although the Dec 27 merges were sent (12, 1 and 31 addresses), so a change-only send had no baseline."
   },
