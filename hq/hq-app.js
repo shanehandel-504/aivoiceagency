@@ -115,15 +115,15 @@
     });
   }
   function lockNow() {
-    clearTok(); stopPulse(); inboxOn = false; stopInbox(); pauseAll(); if (window.SOW) window.SOW.clear();
-    ["pulse", "inbox", "videos", "calls", "builder", "closer"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
-    CFG = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg(""); signLink = guardLast = null; clearInterval(guardTimer); if ($("guard")) $("guard").hidden = true;
+    clearTok(); stopPulse(); clearInterval(usageTimer); inboxOn = false; stopInbox(); pauseAll(); if (window.SOW) window.SOW.clear();
+    ["pulse", "inbox", "videos", "calls", "builder", "closer", "usage"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
+    CFG = null; usageJ = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg(""); signLink = guardLast = null; clearInterval(guardTimer); if ($("guard")) $("guard").hidden = true;
     keypad(true);
     showLock();
   }
 
   /* ---------- shell ---------- */
-  var NAMES = { pulse: "Pulse", inbox: "Inbox / Drafts", videos: "Videos", calls: "Calls", builder: "Builder", closer: "Closer" };
+  var NAMES = { pulse: "Pulse", inbox: "Inbox / Drafts", videos: "Videos", calls: "Calls", builder: "Builder", closer: "Closer", usage: "Usage" };
   var RENDER = {};
   function show(name) {
     if (!NAMES[name]) name = "pulse";
@@ -139,6 +139,8 @@
     if (name === "closer" && done.closer && RENDER.closerWake) RENDER.closerWake();   /* a fresh read of the deals on every open */
     if (!done[name]) { done[name] = true; RENDER[name]($("v-" + name)); }
     if (name === "pulse") { startPulse(); if (inboxOn) guard(); } else stopPulse();
+    clearInterval(usageTimer);   /* the usage numbers show on Pulse and on their own tab: a fresh read on open, then once a minute */
+    if (name === "pulse" || name === "usage") { loadUsage(); usageTimer = setInterval(function () { if (!document.hidden) loadUsage(); }, 60000); }
     if (name === "inbox" && inboxTimer) loadInbox();   /* a fresh read on open; the 30-second Inbox poll below runs on every tab */
     if (name === "videos" && RENDER.videosWake) RENDER.videosWake();
   }
@@ -344,11 +346,99 @@
       ]);
     })));
   }
+  /* ---------- Usage · how much of the week each AI account has used (Dec 28 2026, /api/hq?op=usage) ----------
+     Every number was typed in or read by a room. It always shows the time it was read, so an old one never looks live. */
+  var usageJ = null, usageOpen = "", usageSkew = 0, usageTimer = 0, usageSaves = 0;
+  var USTATE = { ok: ["ok", "Room left"], ready: ["warn", "Getting close"], "switch": ["bad", "Hand off now"], reset: ["", "New week, needs a number"], none: ["", "Not read yet"] };
+  var USRC = { hand: "typed in here", room: "saved by a work room", auto: "read by itself" };
+  function span(ms) {
+    var m = Math.max(0, Math.floor(ms / 60000)), hr = Math.floor(m / 60), d = Math.floor(hr / 24), n = function (x, w) { return x + " " + w + (x === 1 ? "" : "s"); };
+    return m < 1 ? "less than a minute" : m < 60 ? n(m, "minute") : hr < 24 ? n(hr, "hour") + (m % 60 && hr < 6 ? " " + n(m % 60, "minute") : "") : n(d, "day") + (hr % 24 ? " " + n(hr % 24, "hour") : "");
+  }
+  function uday(ms) { return new Date(ms).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+  function unow() { return Date.now() + usageSkew; }
+  function usageLine(a) { return a.name + ": " + (a.week === null ? "not read yet" : a.state === "reset" ? "new week, needs a number" : a.week + "%, read " + span(unow() - a.read) + " ago"); }
+  function usageAdvice(j) {
+    if (!j.readable) return "The saved numbers did not load. What you see may be old. Trying again in a minute.";
+    var over = j.accounts.filter(function (a) { return a.state === "switch"; }), other = j.accounts.filter(function (a) { return a.state !== "switch"; })[0], near = j.accounts.filter(function (a) { return a.state === "ready"; })[0];
+    if (over.length > 1) return "Both accounts are at " + j.limits["switch"] + "% or more. The first one to reset is " + over.slice().sort(function (a, b) { return (a.resets || Infinity) - (b.resets || Infinity); })[0].name + ".";
+    if (over.length) return over[0].name + " is at " + over[0].week + "%. Hand the work to " + other.name + " now.";
+    if (near) return near.name + " is at " + near.week + "%. Get the handoff ready. Switch at " + j.limits["switch"] + "%.";
+    return "Get the handoff ready at " + j.limits.ready + "%. Switch accounts at " + j.limits["switch"] + "%.";
+  }
+  function localInput(ms) { var d = new Date(ms), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function usageForm(a, j) {
+    var f = function (id, label, attrs, hint) { return h("div", { class: "field" }, [h("label", { "for": id, text: label }), h("input", Object.assign({ id: id }, attrs)), hint ? h("p", { class: "sub", text: hint }) : null]); };
+    var num = { type: "number", inputmode: "numeric", min: "0", max: "100", step: "1", autocomplete: "off" }, k = "us-" + a.id;
+    var err = h("p", { class: "us-err", role: "alert", id: k + "-err" }), go = h("button", { type: "submit", class: "btn btn-pri", text: "Save the number" });
+    var form = h("form", { class: "us-form", novalidate: "novalidate" }, [
+      f(k + "-week", "Weekly percent used", num, j.where), f(k + "-model", j.modelName + " percent used (if shown)", num),
+      f(k + "-resets", "Resets on (if shown)", Object.assign({ type: "datetime-local" }, a.resets ? { value: localInput(a.resets) } : {}), "It resets on " + a.day + "s. Use the day and time on the Usage screen."),
+      err, h("div", { class: "us-btns" }, [go, h("button", { type: "button", class: "btn", text: "Cancel", onclick: function () { usageOpen = ""; drawUsage(); var b = $("us-open-" + a.id); if (b) b.focus(); } })])]);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); if (go.disabled) return;
+      var val = function (x) { return $(k + "-" + x).value.trim(); }, bad = function (x, t) { err.textContent = t; $(k + "-" + x).focus(); }, inRange = function (x) { return /^\d{1,3}(\.\d+)?$/.test(x) && +x <= 100; };
+      err.textContent = "";
+      if (!inRange(val("week"))) return bad("week", "Type the weekly percent, from 0 to 100.");
+      if ((val("model") || $(k + "-model").validity.badInput) && !inRange(val("model"))) return bad("model", "Type a percent from 0 to 100, or leave it empty.");
+      var body = { account: a.id, week: +val("week") }, r = val("resets"), t = r ? new Date(r).getTime() : 0;
+      if (val("model")) body.model = +val("model");
+      if (r || !$(k + "-resets").validity.valid) { if (!(t > unow() && t <= unow() + 7 * 864e5 + 36e5)) return bad("resets", "The reset has to be within the next 7 days."); body.resets = new Date(t).toISOString(); }
+      go.disabled = true; go.textContent = "Saving…";
+      api("usage", body).then(function (x) {
+        if (x.status === 401) return lockNow();
+        if (!CFG) return;
+        if (!x.j.ok) { go.disabled = false; go.textContent = "Save the number"; err.textContent = x.status === 400 ? "That number was not accepted. Check each box." : "It did not save. Try again in a minute."; return; }
+        usageSaves++; usageOpen = ""; gotUsage(x.j); toast(x.j.stored ? "Saved" : "Kept for now, but the private store is not connected"); var b = $("us-open-" + a.id); if (b) b.focus();
+      }).catch(function () { go.disabled = false; go.textContent = "Save the number"; err.textContent = "No connection. Try again."; });
+    });
+    return form;
+  }
+  function usageCard(a, j) {
+    var s = a.old && a.state !== "switch" ? ["warn", "Old number"] : USTATE[a.state] || USTATE.none, has = a.week !== null, live = has && a.state !== "reset", now = unow();
+    return h("article", { class: "card us-card", id: "us-" + a.id }, [
+      h("div", { class: "rowhead" }, [h("h3", { text: a.name + " · " + a.where }), pill(s[0], s[1])]),
+      h("p", { class: "num" }, [live ? a.week + "%" : "—", h("small", { text: live ? " of the week used" : "" })]),
+      live ? h("div", { class: "bar us-bar " + s[0], role: "img", "aria-label": a.week + " percent used. Switch at " + j.limits["switch"] + " percent." }, [h("i", { style: "width:" + a.week + "%" }), h("u", { style: "left:" + j.limits["switch"] + "%" })]) : null,
+      live && a.model !== null ? h("p", { class: "sub", text: j.modelName + ": " + (a.model >= 100 ? "all used" : a.model + "% used") }) : null,
+      h("p", { class: "sub", text: a.resets ? (live ? "Resets " : "Next reset should be ") + uday(a.resets) + ", in " + span(a.resets - now) : "Resets on " + a.day + "s" }),
+      h("p", { class: "sub" + (a.old ? " us-old" : ""), text: !has ? "Nobody has saved a number for this account yet." : a.state === "reset" ? "The last number was " + a.week + "% on " + uday(a.read) + ". That week is over." : "Read " + uday(a.read) + ", " + span(now - a.read) + " ago, " + (USRC[a.src] || "saved") + "." + (a.old ? " It may be higher now." : "") }),
+      usageOpen === a.id ? usageForm(a, j) : h("button", { type: "button", class: "btn", id: "us-open-" + a.id, text: "Enter a new number", "aria-label": "Enter a new number for " + a.name, onclick: function () { usageOpen = a.id; drawUsage(); $("us-" + a.id + "-week").focus(); } })
+    ]);
+  }
+  function drawUsage() {
+    var j = usageJ, box = $("us-body"); if (!j || !box) return;
+    $("us-title").textContent = j.title; $("us-advice").textContent = usageAdvice(j); box.textContent = "";
+    box.appendChild(h("div", { class: "grid cols" }, j.accounts.map(function (a) { return usageCard(a, j); })));
+    var names = {}; j.accounts.forEach(function (a) { names[a.id] = a.name; });
+    if (j.recent.length) box.appendChild(sec("Last readings", [h("div", { class: "vlist" }, j.recent.map(function (r) {
+      return h("div", { class: "vrow us-row" }, [h("b", { text: names[r.account] + " · " + r.week + "%" + (r.model !== null ? " · " + j.modelName + " " + r.model + "%" : "") }), h("span", { class: "sub", text: uday(r.read) + ", " + (USRC[r.src] || "saved") })]);
+    }))]));
+  }
+  function gotUsage(j) {
+    usageJ = j; usageSkew = j.now - Date.now();
+    var t = $("pz-usage-t"), sub = $("pz-usage-sub"), strip = $("pz-usage");
+    if (t && sub) { t.textContent = j.title; sub.textContent = j.accounts.map(usageLine).join(" · "); strip.classList.toggle("us-hot", j.accounts.some(function (a) { return a.state === "switch"; })); }
+    if (!usageOpen) drawUsage();   /* never redraw under an open form */
+  }
+  function loadUsage() {
+    if (!CFG) return;
+    var n = usageSaves;   /* a read that left before a save must not put the older number back */
+    api("usage").then(function (x) { if (x.status === 401) return lockNow(); if (!CFG || n !== usageSaves) return; if (x.j.ok) return gotUsage(x.j); throw 0; }).catch(function () {
+      var m = "The usage numbers did not load. Trying again in a minute.", s = $("pz-usage-sub"), a = $("us-advice"); if (s && !usageJ) s.textContent = m; if (a) a.textContent = m;
+    });
+  }
+  RENDER.usage = function (v) {
+    usageOpen = "";
+    v.appendChild(h("div", { class: "wrap" }, [h("section", { class: "sec" }, [h("h2", { id: "us-title", text: "Weekly usage" }), h("p", { class: "us-advice", id: "us-advice", role: "status", text: "Reading the last numbers…" })]), h("div", { class: "us-body", id: "us-body" })]));
+    drawUsage();
+  };
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
       h("section", { class: "sec", "aria-label": "Inbox and drafts" }, [h("button", { type: "button", class: "ibstrip", id: "pz-inbox", onclick: function () { show("inbox"); } }, [
-        h("span", null, ["Inbox / Drafts", h("small", { id: "pz-inbox-sub", text: "Checking for new messages…" })]), svg(CHEV)])]),
+        h("span", null, ["Inbox / Drafts", h("small", { id: "pz-inbox-sub", text: "Checking for new messages…" })]), svg(CHEV)]),
+        h("button", { type: "button", class: "ibstrip", id: "pz-usage", onclick: function () { show("usage"); } }, [h("span", null, [h("span", { id: "pz-usage-t", text: "Weekly usage" }), h("small", { id: "pz-usage-sub", text: "Reading the last numbers…" })]), svg(CHEV)])]),
       h("section", { class: "sec", id: "pz-visits-sec" }, [
         h("div", { class: "rowhead" }, [h("h2", { text: "Live visitor & room opens" }), h("span", { class: "pill", id: "pz-vlive" }, [h("i"), "Checking"])]),
         h("div", { class: "stats", id: "pz-vstats" }),
