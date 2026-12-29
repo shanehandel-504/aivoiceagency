@@ -51,14 +51,38 @@
       return hasRec ? t + ' & Call Recording' : t;
     };
 
+    // Dec 28 2026: "What You Asked For" shows what the caller wanted, or it is not on the page. Small talk ("It should all be like that.",
+    // "Yeah, okay", "just testing", "That was a good call") never stands in for it. A line is small talk only when every word in it is one:
+    // a sink, a street, a trip or a price keeps the line, whatever the trade.
+    // "No, I need ..." loses its "No,". "No heat in the house" and "Right side door" keep every word: a word that can carry meaning only goes when a pause follows it.
+    var HELLO = /^(?:(?:yeah|yes|yep|yup|nope|nah|ok|okay|um+|uh+|hm+|oh|ah|hi|hello|hey|alright|all right|please|thanks|thank you|sorry|you know|i mean|no (?:thanks|thank you|problem|worries))\b(?!-\w)[\s,.!?;:\u2026-]*|(?:no|so|well|like|right|sure|great|perfect|cool)(?:\s*[,.!?;:\u2026]+(?!\s*\d)\s*|\s+[-\u2013\u2014]+\s+|\s*$)|so\s+(?=(?:i|we|my|our|the|they|it)\b))+/i;
+    var CHAT = {}; ('a an the and or but if so then than as at in on to of for from with by up out off over about around i im ive id ill me my mine we our ours us you your yours youre he she they them their it its this that thats these those there theres here ' +
+      'is are was were be been being am do does did doing done dont didnt doesnt can cant could couldnt will wont would wouldnt should shouldnt shall may might must have has had having get got gets getting go goes going gone gonna wanna gotta let lets make makes made ' +
+      'who whos what whats when where why which how all any some every each both more most much many lot lots little bit few other another one ones two three thing things stuff way ways something anything nothing everything someone anyone everyone nobody ' +
+      'no nope nah not never yes yeah yep yup ok okay um umm uh huh hm hmm mm mhm oh ah wow hi hello hey bye goodbye please thanks thank sorry welcome alright right sure fine good great nice cool perfect awesome amazing wonderful excellent better best bad worse crazy funny weird interesting impressive love loved like liked hate ' +
+      'just really very pretty too also even still again already now later today well maybe perhaps actually basically literally honestly probably kind kinda sort sorta ' +
+      'want wants wanted need needs needed think thinking thought know knows knew known guess mean means meant say says said saying see saw seen look looks looking hear heard hearing listen listening sound sounds sounded talk talks talking talked speak speaking tell told ask asked asking wonder wondering curious sense mind point idea ' +
+      'try tries tried trying test tests testing tested check checking checked browse browsing play playing show showing work working back wait hold hang stop start real robot ai bot joke true correct exactly totally absolutely definitely course whatever same far else').split(' ').forEach(function (w) { CHAT[w] = 1; });
+    // "call", "person", "human" and a time of day carry a request ("Call back tomorrow", "A real person, please"). They are small talk only inside these phrases.
+    var FILL = '(?:(?:a|an|the|real|really|actual|actually|like|just|not|even|live|or|robot|machine|ai|bot) )*(?:person|human|people|humans|machine|robot|bot|ai)\\b';
+    var TALK = new RegExp('\\b(?:good|great|nice|lovely|wonderful|your|the|this|one|some|long) (?:morning|afternoon|evening|night|day)\\b|\\b(?:see you|talk (?:to you )?|call you )\\s*(?:later|soon|tomorrow|tonight)\\b|' +
+      '\\b(?:good|great|nice|cool|fun|bad|weird|funny|test|practice|demo|first|whole|this|that|the|your) (?:phone )?calls?\\b(?! ?back)|\\bjust (?:calling|called) to (?:see|try|test|check|hear|say)\\b|' +
+      '\\b(?:are you|you are|youre|is (?:this|that|it)|this is|its|not|(?:am i|im|i am|i was) (?:\\w+ )?(?:talking|speaking) (?:to|with)|(?:sounds?|sounded|feels?|felt|just|almost|exactly) (?:\\w+ )?like) ' + FILL, 'gi');
+    var need = function (v) {
+      v = plain(v).replace(HELLO, '').trim(); if (bad(v)) return '';
+      var words = v.toLowerCase().replace(/['\u2019]/g, '').replace(TALK, ' ').split(/[\s,.!?;:\u2026"()\/\u2013\u2014-]+/).filter(Boolean);
+      var asks = /\bhow\b.{2,40}\bworks?\b|\b(?:call|text) (?:me|us)\b|(?:^|\b(?:to|can i|could i|may i|let me|please) )(?:talk|speak) (?:to|with) (?!(?:you|this|that|it|an? (?:robot|machine|bot|ai))\b)|\bstop\b.{0,20}\b(?:calls?|texts?)\b|\b(?:not|stopped|quit|(?:is|does|wo|ca)n['\u2019]?t) (?:work|working|start|starting|stop)\b|^(?:today|right now|now)[.!]?$|(?:^|\b(?:i|we)(?: really| just| also)? )(?:need|want)s? (?!to (?:see|try|test|check|know|ask|say|hear)\b|(?:any|no)thing\b)/i.test(v);
+      if (!asks && words.every(function (w) { return CHAT[w]; })) return '';
+      return v.charAt(0).toUpperCase() + v.slice(1);
+    };
+
     // Your Call in 3 Quick Points: what the caller asked for, what the agent did, what happens next.
     // c = { trip, intent, agent, sum: [[label, value]], from, to, total, booked, hasRec, hasTx }
     var points = function (c) {
       var sum = c.sum || [];
       var row = function (re) { for (var i = 0; i < sum.length; i++) if (re.test(sum[i][0])) return sum[i][1]; return ''; };
-      var asked = row(/need|asked|reason|about|request|^trip|route|^plan|goal/i)
-        || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '')
-        || 'You called and ' + (c.agent || 'AVA') + ' answered';
+      var asked = ''; sum.forEach(function (r) { if (!asked && /need|asked|reason|about|request|^trip|route|^plan|goal/i.test(r[0])) asked = need(r[1]); });
+      asked = asked || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '');   // nothing real was said: the row is left out
       var total = c.total || row(/quote|total|\brate\b/i);
       var did = row(/\bdid\b|action|outcome|result|on this call/i);
       if (!did) {
@@ -69,7 +93,7 @@
       var next = c.intent === 'booked' ? (c.trip ? 'Your trip details go to the team. Call us if anything changes.' : 'We call you at the time you picked. Have your questions ready.')
         : (c.intent === 'quote' ? 'No trip was booked on this call. Pick a time for your Discovery Call to see it on your number.' : 'Your Discovery Call is not booked yet. Pick a time and we map your setup with you.');
       return [['What You Asked For', asked], ['What ' + (c.agent || 'AVA') + ' Did', did], ['What Happens Next', next]]
-        .map(function (x) { return [x[0], dot(plain(x[1]))]; }).filter(function (x) { return !bad(x[1]); });
+        .filter(function (x) { return x[1]; }).map(function (x) { return [x[0], dot(plain(x[1]))]; }).filter(function (x) { return !bad(x[1]); });
     };
 
     // Trip details from the summary rows (dl.mp-sum). The table's own value wins; a row fills in what the table leaves out,
@@ -106,7 +130,7 @@
       return MP4.test(String(v.mp4 || '')) ? v : null;
     };
 
-    return { BR: BR, LT: LT, MP4: MP4, plain: plain, bad: bad, dot: dot, title: title, points: points, details: details, plan: plan, film: film, V: '1221b' };
+    return { BR: BR, LT: LT, MP4: MP4, plain: plain, bad: bad, dot: dot, need: need, title: title, points: points, details: details, plan: plan, film: film, V: '1221b' };
   })();
   if (typeof module !== 'undefined' && module && module.exports) module.exports = CORE;
   if (typeof document === 'undefined' || !document.body || document.getElementById('p12')) return;
@@ -207,7 +231,7 @@
       g1.appendChild(el('h1', 'solo', H1)); // no recording on this call: no player, the 3 points lead
     }
     if (pts.length) {
-      var pc = el('div', 'card pts'); pc.appendChild(el('h2', '', 'Your Call in 3 Quick Points'));
+      var pc = el('div', 'card pts'); pc.appendChild(el('h2', '', 'Your Call in ' + pts.length + ' Quick Point' + (pts.length === 1 ? '' : 's')));
       var ol = el('ol'); pts.forEach(function (c) { var li = el('li'); add(li, el('h3', '', c[0]), el('p', '', c[1])); ol.appendChild(li); });
       pc.appendChild(ol); g1.appendChild(pc);
     }
@@ -360,7 +384,7 @@
     // one button, then the offer line
     var s4 = el('section', 's s4'); var w4 = el('div', 'w'); var close = el('div', 'card close');
     var cta = el('a', 'cta', 'Book Your Discovery Call'); cta.href = bookUrl; cta.setAttribute('data-event', 'book_click_textpage');
-    var terms = el('p', 'terms'); add(terms, el('b', '', '$497/month + talk time'), document.createTextNode(' \u00b7 100% Done-For-You \u00b7 Month to month \u00b7 Keep your existing phone number \u00b7 One-time setup scoped on your call'));
+    var terms = el('p', 'terms'); add(terms, el('b', '', '$497/month + talk time'), document.createTextNode(' \u00b7 100% Done-For-You \u00b7 Month to month \u00b7 Keep your existing phone number \u00b7 One-time setup scoped on your call \u00b7 System Dashboard included \u00b7 Custom company & department dashboards available'));
     add(close, cta, terms);
     w4.appendChild(close); s4.appendChild(w4);
 

@@ -12,7 +12,8 @@
       recorded call players a studio master can replace. All of them play through the one session owner, so plays are counted
       only when sound is really heard, and nothing plays while a live talk is on.
    4. One nudge a tab, after 45 seconds of a still, visible page. It never opens the mic: only a tap on Push to talk does.
-   5. The thinking pill and ONE phone plan card. Each step follows a real event on the page. The avatar slot stays empty.
+   5. The thinking pill and ONE phone plan card. Each step follows a real event on the page.
+      Dec 28 2026 (Shane): Chirp sits on the card, the empty square is gone, every label is in an owner's words, and no price is on it.
    6. Keep Your Phone Plan: a dark one-thumb card. The plan and its download need no sign-up, and the card asks for no name,
       email or phone number (Shane, Dec 27 2026: no contact forms). The next step on it is Push to talk or our own booking page.
    A cold page is silent: this file asks for no microphone and no call. tel: links are never touched here. */
@@ -330,12 +331,18 @@
     watch = setInterval(function () { if (d.hidden) { last = Date.now(); return; } if (Date.now() - last >= NUDGE && quietPage()) puff(); }, 1000);
   }
 
-  /* ================= 5. the thinking pill, the avatar slot, ONE phone plan card ================= */
-  var STEPS = ['Listening', 'Checking your hours & rules', 'Mapping your call flow', 'Updating that branch', 'Ready for your review'];
+  /* ================= 5. the thinking pill, ONE phone plan card ================= */
+  /* the still picture of Chirp, drawn by chirp-2027.js. The card may be up before that file is: look again for a few seconds. */
+  function chirpPic() {
+    var s = el('span', 'lw-chirp', null, { 'aria-hidden': 'true' }), n = 0;
+    (function look() { if (w.AVAPuff && w.AVAPuff.svg) s.innerHTML = w.AVAPuff.svg(brand); else if (n++ < 20) setTimeout(look, 400); })();
+    return s;
+  }
+  var STEPS = ['Listening', 'Checking your hours and prices', 'Planning who gets each call', 'Saving your change', 'Your plan is ready'];
   var ROWS = [
-    { k: 'routine', label: 'Routine calls', opts: brand === 'aic' ? ['AI Chauffeur quotes your rate sheet and books the trip.', 'AI Chauffeur takes a message and texts your team.'] : brand === 'ai100x' ? ['Your phone room answers and books the visit at the right location.', 'Your phone room takes a message and texts that location.'] : ['AVA answers and books the visit on your calendar.', 'AVA takes a message and texts your team.'] },
+    { k: 'routine', label: 'Everyday calls', opts: brand === 'aic' ? ['AI Chauffeur quotes your rate sheet and books the trip.', 'AI Chauffeur takes a message and texts your team.'] : brand === 'ai100x' ? ['Your phone room answers and books the visit at the right location.', 'Your phone room takes a message and texts that location.'] : ['AVA answers and books the visit on your calendar.', 'AVA takes a message and texts your team.'] },
     { k: 'urgent', label: 'Urgent calls \u00b7 Live Transfer', opts: brand === 'aic' ? ['Live Transfer to your dispatcher.', 'Live Transfer to the owner.', 'Live Transfer to the on-call manager.'] : ['Live Transfer to the owner.', 'Live Transfer to the on-call person.', 'Live Transfer to the office manager.'] },
-    { k: 'second', label: 'Second question', opts: brand === 'aic' ? ['Your dispatcher gets it by text right after the call.', 'The owner gets it by text right after the call.', 'Your team inbox gets it by email.'] : ['The office manager gets it by text right after the call.', 'The owner gets it by text right after the call.', 'Your team inbox gets it by email.'] }
+    { k: 'second', label: 'Who gets the call details', opts: brand === 'aic' ? ['Your dispatcher gets a text right after the call.', 'The owner gets a text right after the call.', 'Your team inbox gets an email.'] : ['The office manager gets a text right after the call.', 'The owner gets a text right after the call.', 'Your team inbox gets an email.'] }
   ];
   var pick = [0, 0, 0], past = [], at = -1, dock = null, thinkB = null, lis = [], card = null, heard = false, asks = 0, editing = false, cardSeen = null;
   L.step = function () { return at; }; L.plan = function () { return planRows(); };
@@ -347,9 +354,8 @@
   function mountDock(where) {
     if (!dock) {
       thinkB = el('b', '', ''); var ol = el('ol', '', null, { 'aria-hidden': 'true' }); STEPS.forEach(function () { var li = el('li'); lis.push(li); ol.appendChild(li); });
-      var slot = el('div', '', null, { id: 'ava-stage2-avatar-dock', 'data-stage2': 'live-sales-avatar-slot', 'aria-hidden': 'true' });
       dock = el('section', 'lw-dock lw-x', null, { 'aria-label': 'Your phone plan', 'data-nosnippet': '' },
-        el('div', 'lw-dh', null, {}, icon(true), el('p', 'lw-think', null, { role: 'status' }, thinkB, ol), slot));
+        el('div', 'lw-dh', null, {}, chirpPic(), el('p', 'lw-think', null, { role: 'status' }, thinkB, ol)));
     }
     var hook = d.querySelector('[data-lw-plan-hook]');             /* a page can say where its plan card goes */
     if (hook) { if (dock.parentNode !== hook) hook.appendChild(dock); shutNudge(false); return true; }
@@ -381,7 +387,7 @@
     /* Start My Setup Now: shown only when the server says checkout is open. The card is paid on the payment company's own page. */
     payOpen().then(function (o) {
       if (!o || !o.checkout || !acts.isConnected || editing) return;
-      var pay = btn('lw-pb is-wide', 'setup_checkout_open', 'Start My Setup Now ($497/mo + talk time)'), tip = el('p', 'lw-pn', o.checkout_mode === 'test' ? 'Test mode. No charge is made.' : 'Opens a secure payment page in a new tab.');
+      var pay = btn('lw-pb is-wide', 'setup_checkout_open', 'Start My Setup Now'), tip = el('p', 'lw-pn', o.checkout_mode === 'test' ? 'Test mode. No charge is made.' : 'Opens a secure payment page in a new tab.');
       acts.appendChild(pay); card.appendChild(tip);
       pay.addEventListener('click', function () {
         if (pay.disabled) return; pay.disabled = true;
@@ -457,7 +463,7 @@
   function sheet(asPage) {
     var n = 'lws' + (++uid), box = el(asPage ? 'section' : 'dialog', 'lw-sheet lw-x' + (asPage ? ' is-page' : ''), null, { 'aria-labelledby': n + 'h', 'data-nosnippet': '' }), inn = el('div', 'lw-sin');
     var x = asPage ? null : btn('lw-sx', 'plan_keep_close', '\u00d7', { 'aria-label': 'Close' });
-    inn.appendChild(el('div', 'lw-sh1', null, {}, icon(true), el('h2', '', 'Keep Your Phone Plan', { id: n + 'h' }), x));
+    inn.appendChild(el('div', 'lw-sh1', null, {}, chirpPic(), el('h2', '', 'Keep Your Phone Plan', { id: n + 'h' }), x));
     var sum = el('ol', 'lw-sum'); planRows().forEach(function (r) { var li = el('li'); li.appendChild(el('b', '', r[0])); li.appendChild(d.createTextNode(r[1])); sum.appendChild(li); });
     inn.appendChild(sum);
     var dn = btn('lw-pb', 'plan_download_sheet', 'Download Plan'); dn.addEventListener('click', function () { download(dn); }); inn.appendChild(dn);

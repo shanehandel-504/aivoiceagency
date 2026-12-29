@@ -57,6 +57,8 @@ function logged(q, brand, how, id) {
 const NAMES = { ava: 'AI Voice Agency', ai100x: 'AI100X', aic: 'AI Chauffeur' };
 const LINES = { ava: '414-240-8930', ai100x: '414-240-8930', aic: '(414) 775-0019' };
 const BOOK = { ava: 'https://aivoiceagency.ai/book', ai100x: 'https://ai100x.ai/book/', aic: 'https://aichauffeur.ai/book/' };
+// A visitor books on the site they are on (Override 5). A live answer that names a sister site's booking page gets this site's own page.
+const ownBook = (text, brand) => String(text || '').replace(/(https?:\/\/)?(www\.)?(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)\/book(?![\w-])\/?(\?[\w=&%-]*)?/gi, (all, proto) => proto ? BOOK[brand] : BOOK[brand].slice(8));
 
 function allowed(ip, band) {
   const map = band ? bandHits : hits, win = band ? 3600000 : 600000, max = band ? 12 : 30;
@@ -174,12 +176,12 @@ async function handler(req, res) {
   // The price: asked, it is one stored card, every time, before any model is reached. Not asked, no reply below may bring it up.
   // A money question the cards did not catch, answered with our price by a model, is swapped for the stored card too.
   const said = text => {
-    const clean = offerGuard(callsPlain(BLACKBOX.guard(text)));
+    const clean = offerGuard(callsPlain(BLACKBOX.guard(ownBook(text, brand))));
     if (!MATCH.hasPrice(clean)) return clean;
     if (MATCH.moneyQ(q)) { const box = /\b(box|chat|widget|website)\b/i.test(q) && brain.byId('box-price-' + brand, brand), offer = brain.match('What does it cost?', brand).pair; return (box || offer || {}).a || ''; }
     return MATCH.priceGuard(clean, false);
   };
-  if (band && sure && m.pair.price) return done(brainReply(m.pair));
+  if (band && sure && (m.pair.price || m.pair.keep)) return done(brainReply(m.pair));   // keep: who the founder is and which fleets we answer for, always in our own words
 
   // 3. The shared-brain chat agent (ONE door, ONE switch: CHAT_AGENT_LIVE, default OFF; see _ask/chat.js).
   //    A follow-up like "yes" or "tell me more" has no match of its own, so a turn that carries a session token THIS

@@ -41,6 +41,8 @@ What it stamps, each from the same list entry, so the title, the words, the leng
      script, so its clip (M-S04) gets its words from the same list and its AudioObject on the homepage.
      This tool checks that every seat on a page names a slot the list has, and that each approved recording has its 20 Hz sound
      level and its "Push to talk" moment in that site's audio-widget-manifest.json (that is what moves Chirp).
+     One clip, one seat on a page. "twice" names the few pages where a clip may sit in two places (Dec 28 2026: the dashboard clip is
+     in the AVA hero and beside the dashboard). The second seat gets its own word box and no second entry for search.
      After a change here run tools/push_talk_mount.py so visitors get the new file.
   8. "put_away" holds older clips that are off the pages. Nothing in it is shown. Their files stay on disk.
 It writes only inside those marks and on those tags. It never invents a place: a missing mark stops the run.
@@ -205,7 +207,7 @@ BOX = 'M-S04'                                                          # the Ask
 XP_SVG = '<svg class="pt-pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg><svg class="pt-pa" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/></svg>'
 
 
-def seat(m, lib, b, host, linked, errs, page, site=True):
+def seat(m, lib, b, host, linked, errs, page, site=True, had=None):
     """One seat on a page: empty and hidden with no approved recording, else the button, the words and the AudioObject."""
     before, first, after = (m.group(2), m.group(3), m.group(4)) if m.group(1) else (m.group(7), m.group(8), m.group(9)); el = m.group(1) or m.group(6)
     more = re.search(r'\bdata-xp-more="([^"]*)"', before + after); ids = [first] + (more.group(1).split() if more else [])
@@ -213,22 +215,22 @@ def seat(m, lib, b, host, linked, errs, page, site=True):
     rest = re.sub(r'\s*\bhidden\b', '', after); head = '<%s%s data-xp="%s"%s' % (el, before.rstrip(), first, rest.rstrip())
     if not on: return head + ' hidden></%s>' % el
     if el != 'div': errs.append('%s: the seat for %s holds paragraphs now, so it must be a div' % (page, first)); return m.group(0)
-    inner = ''
+    inner = ''; had = set() if had is None else had; new = [i for i, t, x in on if i not in had]      # a second seat for a clip: its own word box, and no second entry for search
     for i, t, x in on:
-        k = 'xpw-' + i.lower()
+        k = 'xpw-' + i.lower() + ('' if i in new else '-b')
         inner += ('<button type="button" class="pt-xp" data-brand="%s" data-xp-play="%s" data-event="play_%s" aria-pressed="false"><span class="pt-xi" aria-hidden="true">%s</span><span class="pt-xw">%s</span><span class="pt-xt">%s</span></button>'
                   '<button type="button" class="pt-rb" data-event="read_%s" aria-expanded="false" aria-controls="%s">Read the words +</button><p class="pt-rp" id="%s" hidden>%s</p>') % (
                   b, i, i.lower().replace('-', '_'), XP_SVG, esc(t), mmss(x['len']), i.lower().replace('-', '_'), k, k, words(x['words']))
-    nodes = [audio_ld(host, i.lower(), dict(x, title=t)) for i, t, x in on]
+    nodes = [audio_ld(host, i.lower(), dict(x, title=t)) for i, t, x in on if i in new]; had.update(i for i, t, x in on)
     if not site: [n.pop('isPartOf') for n in nodes]          # the page's own search data has no WebSite entry to point at
-    inner += ld_script(nodes)
+    if nodes: inner += ld_script(nodes)
     # the style sheet is in the page's own head: show at once. Else the script shows the seat when its styles are in.
     return head + ('' if linked else ' hidden') + '>' + inner + '</%s><!-- /xp -->' % el
 
 
 def explainers(L, roots, write, errs, drift):
     """The short explainers: the approved ones go into push-talk-2027.js and into their seats, and every seat on a page must name a slot of the list."""
-    lib = L['explainers']['slots']; on = {}; brands = L['brands']
+    lib = L['explainers']['slots']; on = {}; brands = L['brands']; twice = L['explainers'].get('twice') or {}
     for sid, x in lib.items():
         if not re.match(r'^M-[A-Z]\d{2}$', sid) or not str(x.get('title') or '').strip(): errs.append('explainers: bad slot %r' % sid)
         for b, y in x['brands'].items():
@@ -258,12 +260,12 @@ def explainers(L, roots, write, errs, drift):
                 f = os.path.join(d, name); h = open(f, encoding='utf-8', errors='replace', newline='').read(); rel = os.path.relpath(f, root)
                 if 'data-xp="' in h:
                     linked = bool(re.search(r'<link[^>]+push-talk-2027\.css', h))
-                    site = bool(re.search(r'"@id":\s*"%s/#website"\s*,|"@type":\s*"WebSite",\s*"@id"' % re.escape(brands[b]['host']), h)); new = SEAT_BOX.sub(lambda m: seat(m, lib, b, brands[b]['host'], linked, errs, b + ':' + rel, site), h)
+                    site = bool(re.search(r'"@id":\s*"%s/#website"\s*,|"@type":\s*"WebSite",\s*"@id"' % re.escape(brands[b]['host']), h)); had = set(); new = SEAT_BOX.sub(lambda m: seat(m, lib, b, brands[b]['host'], linked, errs, b + ':' + rel, site, had), h)
                     if new != h:
                         drift.append(b + ':' + rel)
                         if write and not errs: open(f, 'w', encoding='utf-8', newline='').write(new)
                 named = [i for ids in SEAT.findall(h) for i in ids.split()]
-                for i in sorted({i for i in named if named.count(i) > 1}): errs.append('explainers: %s %s has two seats for %s' % (b, rel, i))
+                for i in sorted({i for i in named if named.count(i) > (2 if i in twice.get(b + ':' + rel, []) else 1)}): errs.append('explainers: %s %s has two seats for %s' % (b, rel, i))
                 for ids in SEAT.findall(h):
                     for sid in ids.split():
                         if sid not in lib: errs.append('explainers: %s %s has a seat for a slot the list does not have: %s' % (b, os.path.relpath(os.path.join(d, name), root), sid))

@@ -8,10 +8,11 @@
       mic first (push-talk-2027.js). Ask Chirp, lower on the page, is the one place to type.
    2. After the hero pill leaves the screen: the one small "Push to talk" button at the bottom right. It belongs to
       push-talk-2027.js and is the same on every page of the site.
-   Dec 28 2026: once a visit, Chirp takes a few quick steps along the clear gap above the hero pill, turns one somersault and hops onto
-   its seat. That is the only opening move on the page (Shane, Prompt 4B): no roll across, no wave. The gap is measured one time before
-   it starts, and the whole move stays inside it. A tap, a
-   key, a scroll or an open talk panel ends it at once. Only transform and opacity move.
+   Dec 28 2026, evening (Shane: "He runs way too fast, it should be his little feet bouncing around ... he needs to point at how it works,
+   that's the player move"): once a visit, Chirp hops onto the clear track above the hero pill, trots along it on little bouncing feet,
+   stops, points at the "Meet Chirp" player, and hops back onto its seat. The move itself is AvaAwakens.stroll. It is the only
+   opening move on the page. The track is kept by the css, so nothing shifts. A tap, a key, a scroll or an open talk panel ends it at once.
+   Only transform and opacity move.
    Chirp breathes slowly, holds still while the page scrolls and for 900ms after.
    A cold page is silent: no microphone and no call until a visitor taps "Push to talk". */
 (function (w, d) {
@@ -29,37 +30,22 @@
   function hold() { A.pause(root.classList.contains('lw-still')); }
   hold(); if (w.MutationObserver) new MutationObserver(function () { hold(); if (root.classList.contains('pt-open')) end(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
-  /* ---------- the one somersault of the visit ---------- */
-  var KEY = 'aa-rolled', body = k.small, stops = ['pointerdown', 'touchstart', 'keydown', 'wheel'], on = false, t = 0;
-  function seen() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return true; } }   /* no storage: no roll, so it can never repeat */
-  function end() { if (!on) return; on = false; clearTimeout(t); drop(); body.cancel(); if (w.AVAPuff && w.AVAPuff.touch) w.AVAPuff.touch(); }
-  function drop() { stops.forEach(function (n) { w.removeEventListener(n, end, true); }); w.removeEventListener('scroll', end); }
-  function roll() {
-    var pill = heroEl.querySelector('.aa-rimbar'), perch = heroEl.querySelector('.aa-perch'), above = heroEl.previousElementSibling, fly = body && body.fly;
-    if (!pill || !perch || !above || !fly || !fly.animate || !w.AVAPuff || seen() || d.hidden || A.paused() || body.busy() || (body.frozen && body.frozen()) || w.scrollY > 4) return;
+  /* ---------- the one trot of the visit ---------- */
+  var KEY = 'aa-trot1', body = k.small, stops = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'resize'], on = false;
+  function seen() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return true; } }   /* no storage: no trot, so it can never repeat */
+  function end() { if (!on) return; off(); body.cancel(); if (w.AVAPuff && w.AVAPuff.touch) w.AVAPuff.touch(); }
+  function off() { on = false; stops.forEach(function (n) { w.removeEventListener(n, end, true); }); w.removeEventListener('scroll', end); }
+  function trot() {
+    var pill = heroEl.querySelector('.aa-rimbar'), perch = heroEl.querySelector('.aa-perch'), above = heroEl.previousElementSibling, play = d.querySelector('.aa-meet .pt-xp');
+    if (!pill || !perch || !above || !play || !A.stroll || !w.AVAPuff || seen() || A.paused() || w.scrollY > 4) return;
     if (w.pushTalk && w.pushTalk.isOpen()) return;
-    var p = pill.getBoundingClientRect(), c = perch.getBoundingClientRect(), gap = p.top - above.getBoundingClientRect().bottom, size = c.height;
-    if (gap < 14 || p.bottom > w.innerHeight || p.top < 0) return;   /* no clear track above the pill: Chirp stays on its seat */
-    /* on the track Chirp is as tall as the gap allows. Its feet stand on the pill's top edge, clear of the headline and of the words in the pill. */
-    var s = Math.min(1, gap / 37 * 38 / size), up = p.top - 1 - (c.bottom - .1 * size * s), left = p.left + 14 - c.left, z = ' scale(' + s.toFixed(3) + ')', turn = fly.firstChild;
-    function at(x, y, k2) { return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + k2; }
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
+    var p = pill.getBoundingClientRect(), m = play.getBoundingClientRect();
+    if (p.top < 0 || p.bottom > w.innerHeight || m.bottom > w.innerHeight) return;   /* the button or the player is off the screen: Chirp stays on its seat */
+    if (!A.stroll({ body: body, pill: pill, perch: perch, play: play, roof: above.getBoundingClientRect().bottom, done: function () { off(); if (w.AVAPuff.touch) w.AVAPuff.touch(); } })) return;
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
     on = true; stops.forEach(function (n) { w.addEventListener(n, end, { capture: true, passive: true }); }); w.addEventListener('scroll', end, { passive: true });
-    body.begin(2100);
-    body.anim(fly, [
-      { transform: at(left, up, z), opacity: 0, offset: 0, easing: 'linear' },
-      { transform: at(left, up, z), opacity: 1, offset: .08, easing: 'cubic-bezier(.45,.1,.6,1)' },
-      { transform: at(0, up, z), opacity: 1, offset: .78, easing: 'cubic-bezier(.4,0,.6,1)' },
-      { transform: at(0, up * .5, ' scale(' + (s + (1 - s) * .45).toFixed(3) + ')'), opacity: 1, offset: .89, easing: 'cubic-bezier(.3,.4,.4,1)' },
-      { transform: 'translate(0,0) scale(1)', opacity: 1, offset: 1 }], 2000);
-    turn.style.transformOrigin = '50% 56%';
-    /* quick steps first, a small crouch, then one full turn */
-    var c1 = body.puff(); if (c1) c1.face(1).mood('fullRun', 760);
-    body.anim(turn, [{ transform: 'rotate(0) scale(1,1)', offset: 0 }, { transform: 'rotate(0) scale(1,1)', offset: .32, easing: 'ease-out' }, { transform: 'rotate(-10deg) scale(1.08,.86)', offset: .4, easing: 'cubic-bezier(.35,0,.3,1)' },
-      { transform: 'rotate(360deg) scale(1,1)', offset: .78 }, { transform: 'rotate(360deg) scale(1,1)', offset: 1 }], 2000);
-    t = setTimeout(function () { if (w.AVAPuff.touch) w.AVAPuff.touch(); on = false; drop(); }, 2010);
   }
-  function soon() { setTimeout(function () { (w.requestIdleCallback || function (f) { f(); })(roll, { timeout: 1500 }); }, 900); }
+  function soon() { setTimeout(function () { (w.requestIdleCallback || function (f) { f(); })(trot, { timeout: 1500 }); }, 900); }
   if (d.readyState === 'complete') soon(); else w.addEventListener('load', soon);
 
 })(window, document);

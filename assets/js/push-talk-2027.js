@@ -8,7 +8,7 @@
    2. The sheet is voice only: Chirp, one state word (Connecting, Listening, Thinking, Talking, Ended), a timer, Mute and End,
       and the line "Live AI Phone Agent". Only the live voice says that calls are recorded (Shane, Dec 28 2026). The buttons that open it say "Push to talk" and nothing else. No box to type in, no form, no transfer button.
    3. Close, End, Escape or leaving the page ends the talk: a waiting request is dropped and every microphone track is stopped.
-   4. Mic off, or too many calls right now: one calm card with "Push to call" and a link to Ask Chirp.
+   4. Mic off, or a talk that did not connect: one calm card with "Push to call" and a link to Ask Chirp.
    5. One small Chirp button at the bottom right, inside the strip at the bottom of the screen (72px plus the safe area).
       Chirp peeks once, opens into "Push to talk" for four seconds in each new part of the page, then is a small circle again.
       It reads the page only after the page has stopped moving, never on every frame. It sits on no word, link, button,
@@ -33,7 +33,7 @@
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt9', talk: 'tt13', chirp: 'aa11', moves: 'cm1', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
+  var V = { css: 'pt9', talk: 'tt14', chirp: 'aa12', moves: 'cm1', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
@@ -41,7 +41,7 @@
     go: 'Push to talk', note: 'Live AI Phone Agent', conn: 'Connecting', allow: 'Tap Allow to use your mic.',
     listen: 'Listening', think: 'Thinking', talk: 'Talking', muted: 'Mic muted', ended: 'Ended',
     mute: 'Mute', unmute: 'Unmute', end: 'End', close: 'Close', call: 'Push to call', ask: 'Ask Chirp', again: 'Talk again', retry: 'Retry', book: 'Book',
-    mic: 'Your mic is off in this browser.', limit: 'Lots of calls right now.', line: 'That did not connect.', way: 'Try again, push to call, or pick a time.',
+    mic: 'Your mic is off in this browser.', limit: 'That didn\'t connect.', line: 'That didn\'t connect.', way: 'Tap to try again, or call us now.', micWay: 'Turn it on and tap Retry, or call us now.',
     quiet: 'Your phone is holding the sound back.'
   };
   var LINES = ['Go ahead.\nPush my buttons.', 'Small button.\nBig ideas.', 'I can wait.\nYour callers won\u2019t.'];   /* what the corner Chirp can say, in this order */
@@ -272,7 +272,7 @@
   function fail(kind) {
     clearInterval(tick); tick = 0;
     var k = kind === 'mic' || kind === 'limit' ? kind : 'line';
-    why.textContent = ''; why.appendChild(el('b', null, W[k])); why.appendChild(d.createTextNode(' ' + W.way));
+    why.textContent = ''; why.appendChild(el('b', null, W[k])); why.appendChild(d.createTextNode(' ' + (k === 'mic' ? W.micWay : W.way)));
     askA.setAttribute('href', askHref());
     phase('fail'); track('push_talk_' + k);
     try { callA.focus({ preventScroll: true }); } catch (e) {}

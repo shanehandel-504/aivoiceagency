@@ -13,7 +13,7 @@
   --aa-c:#E63926;--aa-hi:#FFC2B0;--aa-eye:#FFF3EC;
   --aa-bg:#F7F8FA;--aa-card:#FFFFFF;--aa-tuck:#EFF2F7;--aa-ink:#14161C;--aa-quiet:#434A59;--aa-line:#D5DBE5;--aa-edge:#0A0A0F;
   --aa-btn:#0A0A0F;--aa-btn-ink:#FFFFFF;--aa-me:#0A0A0F;--aa-me-ink:#FFFFFF;--aa-focus:#1D4ED8;
-  --aa-size:72px;--aa-zone:96px;
+  --aa-size:72px;--aa-zone:104px;
   font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--aa-ink);-webkit-font-smoothing:antialiased}
 [data-brand=aic] .aa-dock,[data-brand=aic] .aa-chat,.aa-dock[data-brand=aic],.aa-chat[data-brand=aic]{
   --aa-c:#F5A623;--aa-hi:#FFE3A8;--aa-eye:#FFF4D8;
@@ -237,7 +237,8 @@
 .aa-stage>.aa-go>.aa{position:absolute;z-index:2;left:50%;top:0;margin-left:calc(var(--aa-size)*-.5)}
 .aa-stage>.aa-go>.aa.is-behind{z-index:0;clip-path:inset(-300% -300% -32px -300%)}
 .aa-pill{position:relative;z-index:1;display:grid;place-items:end center;min-width:136px;min-height:54px;padding:0 20px 11px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;transition:transform .12s ease}
-.aa-pill-a,.aa-pill-b{grid-area:1 / 1;transition:opacity .6s ease}
+/* one set of words at a time: the words that leave are gone (.16s) before the next ones start to show */
+.aa-pill-a,.aa-pill-b{grid-area:1 / 1;transition:opacity .3s ease .18s}
 .aa-pill-b{display:none;opacity:0;font-size:14.5px;font-weight:700;letter-spacing:0;line-height:1.2;white-space:normal;text-wrap:balance}
 .aa-go:active .aa-pill{transform:translateY(2px)}
 .aa-go.is-cue .aa-pill{outline:3px solid var(--aa-c);outline-offset:4px}
@@ -246,18 +247,19 @@
 .aa-dock[data-core=curious] .aa-pill::after,.aa-dock[data-core=burst] .aa-pill::after{--aa-s:#22D3EE;opacity:1}
 .aa-dock[data-core=concern] .aa-pill::after{--aa-s:#8FA3C0;opacity:1}
 @media (min-width:768px){.aa-pill{min-width:168px;min-height:60px;padding-bottom:12px;font-size:21px}}
-/* Mode B: the resting pill fades gently between Let's Chat and one line. Its size never changes. */
+/* Mode B: the resting pill fades gently between Push to talk and one line. Its size never changes. */
 [data-mode=B] .aa-pill{width:300px;max-width:100%;min-height:64px}
 /* Mode A keeps the room Mode B's taller pill needs, so a switch between them moves nothing below */
 .aa-dock:not([data-mode=B])>.aa-stage{padding-bottom:10px}
 @media (min-width:768px){.aa-dock:not([data-mode=B])>.aa-stage{padding-bottom:4px}}
 [data-mode=B] .aa-pill-b{display:block}
-[data-mode=B] .aa-pill.is-b .aa-pill-a{opacity:0}
+[data-mode=B] .aa-pill.is-b .aa-pill-a,[data-mode=B] .aa-pill:not(.is-b) .aa-pill-b{opacity:0;transition:opacity .16s ease}
 [data-mode=B] .aa-pill.is-b .aa-pill-b{opacity:1}
 .aa-line{margin:0;font-size:15px;font-weight:600;color:var(--aa-quiet)}
 
-/* the little note AVA puffs out (Mode A). It sits in the reserved zone, so nothing on the page moves. */
-.aa-bub{position:absolute;z-index:5;left:50%;bottom:8px;width:max-content;max-width:min(270px,92%);margin-left:0;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-card);transform:translateX(-50%);animation:aa-bub .34s cubic-bezier(.34,1.56,.64,1) both}
+/* the little note AVA puffs out (Mode A). It sits in the reserved zone, so nothing on the page moves,
+   and it stands clear of the ears and the pointing hand: they reach a third of Chirp's size above its seat. */
+.aa-bub{position:absolute;z-index:5;left:50%;bottom:calc(var(--aa-size)*.34 + 10px);width:max-content;max-width:min(270px,92%);margin-left:0;border:2px solid var(--aa-edge);border-radius:18px;background:var(--aa-card);transform:translateX(-50%);animation:aa-bub .34s cubic-bezier(.34,1.56,.64,1) both}
 .aa-bub::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;border:2px solid var(--aa-edge);border-top:0;border-left:0;background:var(--aa-card);transform:rotate(45deg)}
 .aa-bub-go{position:relative;z-index:1;display:flex;align-items:center;width:100%;min-height:58px;margin:0;padding:8px 40px 8px 14px;border:0;border-radius:inherit;background:none;font-size:15.5px;font-weight:700;line-height:1.3;text-align:left;text-wrap:balance}
 .aa-dock .aa-bub-x{position:absolute;z-index:2;right:-6px;top:-6px;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:none;font-size:20px;line-height:1;color:var(--aa-quiet)}
@@ -280,25 +282,23 @@
 .aa-seat.is-taken svg{opacity:0}
 .aa-dock-bar{display:block;justify-items:normal;max-width:560px}
 
-/* ---------- the other spots: a perch for AVA beside a Let's Chat pill ---------- */
-.aa-spot{--aa-size:64px;position:relative;display:block;justify-items:normal;max-width:560px;padding-top:72px}
+/* ---------- the other spots: a perch for AVA beside a Push to talk pill. The room above holds the note, clear of Chirp's ears. ---------- */
+.aa-spot{--aa-size:64px;position:relative;display:block;justify-items:normal;max-width:560px;padding-top:calc(var(--aa-size)*.34 + 80px)}
 @media (min-width:768px){.aa-spot{--aa-size:76px}}
 .aa-perch{display:block;flex:0 0 auto;width:var(--aa-size);height:var(--aa-size)}
 .aa-go.aa-row{display:inline-flex;align-items:flex-end;gap:8px;text-align:left}
 .aa-row .aa-pill{place-items:center;padding:0 22px;margin-bottom:6px}
-.aa-spot>.aa-bub{left:56px;bottom:calc(100% - 64px);transform:none;animation-name:aa-bub2}
+.aa-spot>.aa-bub{left:56px;bottom:calc(100% - 70px);transform:none;animation-name:aa-bub2}
 .aa-spot>.aa-bub::after{left:116px}
 .aa-spot[data-mode=B] .aa-go.aa-row{display:flex;width:100%;max-width:420px}
 .aa-spot[data-mode=B] .aa-row .aa-pill{flex:1 1 0;width:auto;min-width:0}
 @keyframes aa-bub2{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
-/* the somersault bar: the chat bar is always in the page. With motion on, AVA rolls a cover off it. */
+/* the trot bar: the room above it is Chirp's own clear track. Chirp trots there, points at the sound player and sits back down. */
 .aa-reveal{z-index:0;max-width:560px}
-.aa-go.aa-rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:76px;padding:0 6px 0 24px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);text-align:left}
-.aa-rbar .aa-pill{display:grid;place-items:center start;min-width:0;min-height:0;width:auto;padding:0;border:0;background:none;white-space:normal;font-size:20px}
-.aa-rbar small{display:block;grid-area:2 / 1;font-size:13.5px;font-weight:600;letter-spacing:0}
+.aa-go.aa-rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:76px;padding:0 6px 0 80px;border:2px solid var(--aa-c);border-radius:999px;background:var(--aa-btn);color:var(--aa-btn-ink);text-align:left}
+.aa-rbar .aa-pill{display:grid;flex:1 1 0;place-items:center;text-align:center;min-width:0;min-height:0;width:auto;padding:0;border:0;background:none;white-space:normal;font-size:20px}
 .aa-rbar .aa-perch,.aa-rbar .aa{--aa-size:64px}
 .aa-reveal .aa{z-index:4}
-.aa-curtain{position:absolute;z-index:3;inset:68px -4px -4px -4px;background:var(--aa-bg);transform-origin:100% 50%;pointer-events:none}
 .aa-reveal>.aa-bub{left:auto;right:0}
 .aa-reveal>.aa-bub::after{left:auto;right:30px}
 
@@ -313,7 +313,7 @@
 .aa-dock .aa-tour-r{flex:0 0 100%;min-height:48px;margin:0;padding:4px 6px;text-align:left;border:0;background:none;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .aa-tour-w{flex:1 1 100%;margin:0;font-size:15.5px;line-height:1.5;color:var(--aa-ink)}
 .aa-tour-w span{border-radius:5px}
-.aa-tour-w.is-type .aa-cue-type,.aa-tour-w.is-chat .aa-cue-chat{background:var(--aa-ink);color:var(--aa-card)}
+.aa-tour-w.is-chat .aa-cue-chat{background:var(--aa-ink);color:var(--aa-card)}
 
 /* ================= the chat: AVA grows into it ================= */
 .aa-veil{position:fixed;inset:0;z-index:89;background:#0A0A0F;opacity:.42}
@@ -327,6 +327,8 @@
   .aa-chat.is-in{animation-name:aa-pop}
   @keyframes aa-pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 }
+/* a tablet held upright: one low sheet across the page. The page moves up above it, so no button and no typing box is ever half covered. */
+@media (min-width:768px) and (max-width:1023.98px){html:not(.aa-calm) .aa-chat{left:24px;right:24px;width:auto;height:min(520px,46vh)}}
 .aa-head{position:relative;z-index:2;display:grid;justify-items:center;gap:2px;padding:40px 16px 10px;border-bottom:2px solid var(--aa-line);border-radius:22px 22px 0 0;background:var(--aa-card)}
 /* the state, in words and one icon. It changes with the color, so the color is never the only sign. */
 .aa-chip{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:248px;max-width:100%;min-height:28px;margin:4px 0 0;padding:2px 12px 2px 10px;white-space:nowrap;overflow:hidden;border:2px solid var(--aa-line);border-radius:999px;background:var(--aa-tuck);font-size:13.5px;font-weight:700;line-height:1.2;color:var(--aa-ink)}
@@ -380,8 +382,8 @@ html.aa-calm .aa-chat.is-in{animation:aa-calm-in .28s ease-out both}
 @keyframes aa-dot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 .aa-ask{width:auto;margin:0 12px;min-height:56px}
 .aa-ask input{height:44px}
-.aa-stage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 12px 0}
-.aa-stage[hidden]{display:none}
+.aa-chat .aa-stage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 12px 0}   /* the talk controls in the chat; the hero's own stage stays a centered grid */
+.aa-chat .aa-stage[hidden]{display:none}
 .aa-st-b{flex:0 0 auto;min-height:48px;margin:0;padding:4px 18px;border:2px solid var(--aa-edge);border-radius:999px;background:none;color:var(--aa-ink);font-size:15px;font-weight:700}
 .aa-st-b.is-end{background:var(--aa-ink);color:var(--aa-card);font-weight:800}
 .aa-st-m{flex:1 1 auto;display:flex;align-items:center;gap:10px;min-height:48px;margin:0;font-size:16px;font-weight:600;line-height:1.3;color:var(--aa-ink);cursor:pointer}
@@ -449,7 +451,12 @@ a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transpare
       No room is kept above it. 58px on each side stays clear, so the words are centered and never run under Chirp.
    2. One small pill at the bottom right, shown only after the hero pill has left the screen. */
 .aa-dock.aa-rim{display:block;width:100%;max-width:560px}
-.aa-home.aa-rim{justify-self:stretch;min-height:64px}
+/* Chirp's track (Dec 28 2026): a clear strip of fixed height above the hero pill, always kept, so nothing on the page moves when Chirp
+   trots along it and no headline letter is ever in its way. */
+.aa-home.aa-rim{--aa-run:24px;box-sizing:border-box;justify-self:stretch;min-height:calc(64px + var(--aa-run));padding-top:var(--aa-run)}
+.aa-meet .pt-xp,.aa-tour{position:relative}
+.aa-cue{position:absolute;inset:-6px;border:3px solid var(--pt-c,var(--aa-c,#D92D20));border-radius:999px;opacity:0;pointer-events:none}
+.pt-xp[data-brand=ai100x] .aa-cue{border-color:#7FA6FF}
 .aa-rim .aa-nojs{display:flex;align-items:center;justify-content:center;min-height:64px;padding:0 58px;font-size:20px}
 .aa-go.aa-rimbar{position:relative;justify-content:center;min-height:64px;padding:0 58px;text-align:center}
 .aa-rimbar .aa-pill{place-items:center;font-size:20px}
@@ -458,7 +465,7 @@ a.aa-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transpare
 .aa-go.aa-rimbar.is-cue{outline:3px solid var(--aa-c);outline-offset:4px}
 .aa-go.aa-rimbar.is-cue .aa-pill{outline:0}
 @media (min-width:760px){
-  .aa-home.aa-rim{min-height:64px;justify-self:start}
+  .aa-home.aa-rim{justify-self:start}
   /* the pill row is only as tall as the pill, so the headline sits 18px above it and the offer 18px below */
   .hero .wrap:has(>.aa-rim){grid-template-rows:1fr auto 1fr;align-content:normal}
   .hero .wrap:has(>.sub):has(>.aa-rim){grid-template-rows:1fr auto auto 1fr;align-content:normal}
@@ -489,3 +496,17 @@ html[data-aa-live] .lw-me::before{content:"";width:30px;height:30px;border:2px s
   background:linear-gradient(currentColor,currentColor) 8px 50% / 3px 10px no-repeat,linear-gradient(currentColor,currentColor) 15px 50% / 3px 10px no-repeat}
 /* one bottom thing a screen: on a calm homepage the small Chirp pill takes the place of the slim Ask bar. The Ask box itself is unchanged. */
 html.aa-calm .fbar{display:none!important}
+/* Dec 28 2026: an iPad held upright (760 to 979px). The hero is two even columns, and the sound list keeps the phone's shape: names, times
+   and "Read the words" each have their own room, and nothing runs past the card. */
+@media (min-width:760px) and (max-width:979px){
+  .hero .wrap:has(>.aa-rim){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+  .hero .wrap:has(>.aa-rim)>h1{font-size:clamp(34px,5.4vw,52px)}
+  .hero .xp-list[data-xp]{gap:8px 10px}
+  .hero .xp-list .pt-xp{padding-right:14px;font-size:16px}
+  .hero .xp-list .pt-rb{width:4.7em;font-size:15px;line-height:1.3;white-space:normal;text-align:left}
+  .hero .aa-meet .pt-xp{display:inline-grid;grid-template-columns:36px auto;column-gap:10px;row-gap:0;padding-right:14px}
+  .hero .aa-meet .pt-xi{grid-row:1/3}
+  .hero .aa-meet .pt-xw{align-self:end}
+  .hero .aa-meet .pt-xt{align-self:start;font-size:13px;line-height:1.2}
+  .hero .aa-meet .pt-rb{font-size:15px;white-space:nowrap}
+}

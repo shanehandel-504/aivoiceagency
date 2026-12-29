@@ -1,6 +1,6 @@
 {
  "v": "2026-12-23-future",
- "n": 376,
+ "n": 380,
  "note": "Repaired answer set with the Future of AI cards, the intent list and the no-match line. Built by tools/future-brain-build.mjs. Preview copies are made from this file.",
  "fallback": {
   "ava": "Our team can walk through how that works for your exact business on a 20-Minute Discovery Call — or tap one of the questions below to explore phones, website chat, texts, emails, and social replies.",
@@ -75,6 +75,58 @@
    ],
    "not": [
     "\\b(miss|missed|missing|voice ?mail|on hold|hold|unanswered|los(e|ing|t) (a |any |more )?(calls?|jobs?|customers?)|drop(ped)? calls?|ring(ing)? out|go(es|ing)? to|my (customers?|callers?|clients?)|our (customers?|callers?|clients?))\\b"
+   ]
+  },
+  {
+   "cat": "founder",
+   "b": [
+    "ava",
+    "ai100x",
+    "aic"
+   ],
+   "to": {
+    "ava": "chirp-ava-founder",
+    "ai100x": "chirp-ai100x-founder",
+    "aic": "chirp-aic-founder"
+   },
+   "t": "ask-chirp-2026-12-28",
+   "rx": [
+    "\\b(shane|shayne|shain)('?s)?\\b",
+    "^(?!.*\\b(transfer\\w*|heads[- ]?up|put through|before|during|gets?|hears?|alerts?|alerted|notif\\w+|told|called|texted|recordings?|numbers?|data)\\b).*\\b(who('?s| is| are| was)?|name of|tell me about|meet|where('?s| is| are)?|(can|could|may|let me|want to|like to|need to) (i )?(please )?(talk|speak|chat) (to|with))( (the|your|this|its|it'?s|our|company'?s?|company|business|real|actual|current|ai|voice|agency'?s?|ava'?s?|ai ?100x'?s?|chauffeur'?s?)){0,5} (founders?|co-?founders?|owners?|ceo|president|boss)\\b.{0,30}$",
+    "^(?!.*\\b(transfer\\w*|heads[- ]?up|put through|before|during|gets?|hears?|alerts?|alerted|notif\\w+|told|called|texted|recordings?|numbers?|data)\\b).*\\b(who|whos|who's|who is)\\b( \\w+)? ?\\b(founded|started|owns?|runs|created|behind|leads)( (the|your|this))?( (company|business|agency|brand|team|site|website|ava|ai ?100x|ai chauffeur|ai voice agency|this|it|you))( (company|business|agency|guys|now|here|and\\b.*))?\\W*$",
+    "^\\W*(please )?(talk|speak|chat) (to|with) (the|your) (founder|owner|ceo|president|boss)\\W*$"
+   ],
+   "not": [
+    "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b",
+    "\\b(my|our|an?|every|each|shop|business|fleet|limo|home) (owner|boss|ceo|president|founder)s?\\b",
+    "\\b(owners?|founders?|boss|ceo)\\b.{0,12}\\b(cell|on call|alerts?|gets?|hears?)\\b",
+    "\\b(do|does|did) (business |shop |home )?owners\\b"
+   ]
+  },
+  {
+   "cat": "fleets",
+   "b": [
+    "aic"
+   ],
+   "to": {
+    "aic": "chirp-aic-fleets"
+   },
+   "t": "ask-chirp-2026-12-28",
+   "rx": [
+    "\\b((can|could|do|does|will|would|are|is)\\b.{0,40}\\b(you|it|this|ai chauffeur|agent|chirp)|i|we|my|our|what about|how about|for|also|handle|take|answer|book|help|work)\\b.{0,60}\\b(freight|truck(ing|ers?)?|semis?|box ?trucks?|hot ?shots?|haul(ing|ers?|age)?|cargo|shuttles?|charters?|(mini|school|tour|party|charter)? ?bus(s?es)?|motor ?coach(es)?|tow(ing| ?trucks?|s)?|wreckers?|roadside|deliver(y|ies)|couriers?|packages?|parcels?|last[- ]mile)\\b",
+    "^\\W*(and |so |ok(ay)? |hey |hi |yes |um |uh )*(freight|truck(ing|ers?)?|semis?|box ?trucks?|hot ?shots?|haul(ing|ers?|age)?|cargo|shuttles?|charters?|(mini|school|tour|party|charter)? ?bus(s?es)?|motor ?coach(es)?|tow(ing| ?trucks?|s)?|wreckers?|roadside|deliver(y|ies)|couriers?|packages?|parcels?|last[- ]mile)\\b.{0,40}$",
+    "\\b(freight|truck(ing|ers?)?|semis?|box ?trucks?|hot ?shots?|haul(ing|ers?|age)?|cargo|shuttles?|charters?|(mini|school|tour|party|charter)? ?bus(s?es)?|motor ?coach(es)?|tow(ing| ?trucks?|s)?|wreckers?|roadside|deliver(y|ies)|couriers?|packages?|parcels?|last[- ]mile)\\b.{0,20}\\b(compan(y|ies)|business(es)?|fleets?|firms?|services?|operators?|calls?|jobs?|loads?)\\b"
+   ],
+   "not": [
+    "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b",
+    "\\b(price[sd]?|pricing|fees?|charges?|quotes?|rates?|rate sheet|invoice|tolls?)\\b",
+    "\\b(limo ?anywhere|moovs|fast ?trak|software|system|integrat\\w+|connect\\w*|sync\\w*|dead ?head|circular|garage|miles?|mileage)\\b",
+    "\\b(change|swap|switch|cancel|upgrade|downgrade|different|bigger|smaller|broke|breaks?|late|lost|left)\\b",
+    "\\b(deliver(y|ies)?|haul)\\b.{0,12}\\b(results?|leads?|value|on time|the details|messages?|reports?)\\b",
+    "\\bi (need|want|am looking for|'?m looking for) (an? |to (book|get|rent|find) an? )?((freight|truck(ing|ers?)?|semis?|box ?trucks?|hot ?shots?|haul(ing|ers?|age)?|cargo|shuttles?|charters?|(mini|school|tour|party|charter)? ?bus(s?es)?|motor ?coach(es)?|tow(ing| ?trucks?|s)?|wreckers?|roadside|deliver(y|ies)|couriers?|packages?|parcels?|last[- ]mile))\\b(?!.{0,20}\\b(compan|business|fleet|agent|calls?))",
+    "\\b(deposits?|package deals?|deals?|refunds?|payments?|receipts?|track(ing|ed)?|transfer\\w*|another call|where is my)\\b",
+    "\\b(dispatch(er)?s?)\\b.{0,30}\\b(not|n.t|busy|pick)\\b",
+    "\\b(wedding|airport|prom|casino|wine|night|weekend|hours|languages?|spanish|test(ed|ing)?|contracts?|cancel|how long|how fast|how soon)\\b"
    ]
   },
   {
@@ -2620,7 +2672,7 @@
   {
    "b": "ava",
    "q": "Can AVA tell a repeat customer from a new one?",
-   "a": "Yes. AVA recognizes returning callers, pulls their job history, and routes them differently than a quote-shopper hitting your number for the first time.",
+   "a": "Yes. AVA recognizes returning callers by their number, remembers what they called about before, and routes them differently than a quote-shopper hitting your number for the first time.",
    "src": "https://aivoiceagency.ai/home-services"
   },
   {
@@ -4248,7 +4300,9 @@
    "a": "Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. Then it sends the details to your team, or runs a Live Transfer. You choose which jobs you take.",
    "src": "ask-chirp-2026-12-28",
    "k": "freight delivery package courier hotshot",
-   "id": "chirp-aic-freight"
+   "id": "chirp-aic-freight",
+   "door": 1,
+   "keep": 1
   },
   {
    "b": "aic",
@@ -4390,7 +4444,47 @@
    "k": "all numbers software work connect locations",
    "id": "chirp-ai100x-ex-software",
    "door": 1
+  },
+  {
+   "b": "ava",
+   "q": "Who is Shane?",
+   "a": "Shane is our founder. Book a 20-minute Discovery Call to meet with our team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "shane founder owner",
+   "id": "chirp-ava-founder",
+   "door": 1,
+   "keep": 1
+  },
+  {
+   "b": "ai100x",
+   "q": "Who is Shane?",
+   "a": "Shane is our founder. Book a 20-minute Discovery Call to meet with our team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "shane founder owner",
+   "id": "chirp-ai100x-founder",
+   "door": 1,
+   "keep": 1
+  },
+  {
+   "b": "aic",
+   "q": "Who is Shane?",
+   "a": "Shane is our founder. Book a 20-minute Discovery Call to meet with our team.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "shane founder owner",
+   "id": "chirp-aic-founder",
+   "door": 1,
+   "keep": 1
+  },
+  {
+   "b": "aic",
+   "q": "Do you answer calls for shuttle and tow fleets?",
+   "a": "Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. It answers for shuttle, charter, bus, freight, trucking, towing and delivery fleets. Your team gets the details by text, or it runs a Live Transfer. You choose which jobs you take.",
+   "src": "ask-chirp-2026-12-28",
+   "k": "fleet kinds shuttle charter bus freight truck tow delivery",
+   "id": "chirp-aic-fleets",
+   "door": 1,
+   "keep": 1
   }
  ],
- "hash": "fe432640a918"
+ "hash": "f819ace73a3d"
 }

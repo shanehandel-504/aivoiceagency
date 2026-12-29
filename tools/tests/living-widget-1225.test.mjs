@@ -115,7 +115,8 @@ test('a cold page asks for no microphone and no talk token: both sit behind a ta
   assert.ok(!/getUserMedia/.test(w), 'the widget never opens the microphone itself');
   assert.ok(!/create-web-call/.test(w) && !/create-web-call/.test(s), 'and never asks for a talk token');
   assert.ok(!/<video/i.test(w));
-  assert.match(w, /ava-stage2-avatar-dock/); assert.match(w, /live-sales-avatar-slot/);
+  assert.doesNotMatch(w, /avatar-dock|avatar-slot|Second question|Updating that branch/, 'no empty square and no inside words on the phone plan card'); assert.match(w, /AVAPuff\.svg\(brand\)/);
+  const plan = w.slice(w.indexOf('ONE phone plan card'), w.indexOf('function payOpen')); assert.ok(plan.length > 4000); assert.doesNotMatch(plan, /\$\d/, 'no price on the phone plan card');
   assert.match(w, /45000/); assert.match(w, /5300/); assert.match(w, /7900/); assert.match(w, /11700/);
 });
 test('a browser talk may run twelve minutes', () => {

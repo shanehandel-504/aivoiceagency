@@ -2,8 +2,8 @@
    Staged for the hidden /preview-ava-awakens/ page only. No live page loads this file until Shane types GO.
    Pairs with assets/css/ava-awakens-2027.css.
 
-   var k = AvaAwakens.dock(el, { brand: 'ava', mode: 'A' });     AVA on top of the Let's Chat pill, the typing bar and the chat
-   k.open()  k.close()  k.send('a question')  k.move('peek' | 'hop' | 'kaboom' | 'parkour' | 'somersault' | 'steps' | 'upset' | 'nudge' | 'typing' | 'voice' | 'fail')
+   var k = AvaAwakens.dock(el, { brand: 'ava', mode: 'A' });     AVA on top of the Push to talk pill, the typing bar and the chat
+   k.open()  k.close()  k.send('a question')  k.move('peek' | 'hop' | 'kaboom' | 'seat' | 'trot' | 'steps' | 'upset' | 'nudge' | 'typing' | 'voice' | 'fail')
    k.setBrand('aic')  k.setShape('flick')  k.setMode('B')  k.setRoll(false)  k.spot(el)  k.travel()  k.tour(el, data)
 
    var c = AvaAwakens.character(span, { brand: 'aic' });      the character alone
@@ -15,7 +15,7 @@
    AVA cheers only for a checked answer or a checked plan (hasVerifiedAnswer, hasVerifiedPlan). A failed or late reply never cheers.
    Six color states flow through the core, the eyes and the ears, crest, tail or fins: calm, curious, working, listening and speaking,
    the burst, and concerned. Each one also shows as words and an icon, so color is never the only sign.
-   Talk instead is the page's own mic-first talk button (tap-talk-2027.js): nothing touches the mic, asks for a call or makes a sound
+   Push to talk in the chat is the page's own mic-first talk button (tap-talk-2027.js): nothing touches the mic, asks for a call or makes a sound
    before that tap. The listening glow follows the real mic and the speaking wave follows the real voice. Typing works the whole time.
    Only transform and opacity move. One reaction at a time. Everything holds still with "reduce motion" or Pause Motion. */
 (function (w, d) {
@@ -349,29 +349,22 @@
   /* ================= the words ================= */
   var WHO = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var T = {
-    chat: 'Push to talk', line: 'AI phone agent', hint: 'Type a question', send: 'Send your question', close: 'Close', voice: 'Talk instead',
+    chat: 'Push to talk', line: 'AI phone agent', hint: 'Type a question', send: 'Send your question', close: 'Close', voice: 'Push to talk',
     noteX: 'Close this note', retry: 'Try again',
-    s1: 'Reading your question', s2: 'Checking your business rules', s3: 'Building your phone plan', work: 'Working on it',
-    tap: "Ha. Knew you would. What's your toughest phone question?",
+    s1: 'Reading your question', work: 'Working on it',
+    tap: 'Ask Chirp how we can help your business.',
     fail: 'That did not go through. Tap Try again, or call us anytime.',
-    voiceSub: 'AI phone agent', talkOn: 'You are talking with an AI phone agent. You can type anytime.',
-    voiceOff: 'Voice did not start. Type here, or call us anytime.', tourBusy: 'Finish talking to play this recording', voiceNone: 'Voice is not on this page. Type here.',
+    talkOn: 'You are talking with an AI phone agent. You can type anytime.',
+    voiceOff: 'Voice did not start. Type here, or call us anytime.', tourBusy: 'Finish talking to play this recording', voiceNone: 'Push to talk runs on this brand\u2019s own site. Type here.',
     voiceDemo: 'Practice rhythm. No mic. No call.', failQ: 'Show me a failed request.',
     cReady: 'Ready', cType: 'You are typing', cListen: 'Listening', cTalk: 'Speaking', cThink: 'Thinking', cMuted: 'Mic muted', stEnd: 'End', stMute: 'Mute my mic', stType: 'Type instead', stHere: 'Your talk is on. I am right here.', cPlan: 'Plan ready', cAnswer: 'Answered', cCare: 'Here to help', cFail: 'Did not go through', cConn: 'Connecting',
-    practiceQ: 'How would you answer my phones?', practice: 'Here is a practice plan. It shows how a checked plan lands.', planNote: 'Practice example only.',
-    tour: 'Hear how it works', tourStop: 'Stop', tourRead: 'Read the words', tourFail: 'Sound did not start. Here are the words.'
+    demoQ: 'How would you answer my phones?',
+    tour: 'Meet Chirp', tourStop: 'Stop', tourRead: 'Read the words', tourFail: 'Sound did not start. Here are the words.'
   };
-  /* the fifteen lines, in the order of the Dec 25 brief. AVA says these and nothing else of its own. */
-  var CUES = ['Go ahead. Push my buttons.', 'I can do more than bounce.', "I'm not just here to look cute.", 'Small button. Big ideas.', "I'm good on the phone. Put me to work.",
-    "Psst. I'm more than a button.", 'You found me. Now what?', "I've got ideas for your phones.", "Bet you've got a good question.", 'Think you can stump me?',
-    'I was made for questions.', 'A little tap could be interesting.', 'Your toughest phone question. Go.', 'Fancy a chat?', 'Show me how your phones work.'];
-  /* which line goes with which move */
-  var LINE = { kaboom: 0, hop: 1, peek: 2, price: 4, footer: 5, reveal: 6, parkour: 12 };
-  var PLANS = {
-    ava: { title: 'Your phone plan', rows: [['Answers', 'Every call, day and night'], ['Books', 'Jobs on your calendar'], ['Urgent callers', 'Live Transfer With a 10-Second Heads-Up']] },
-    aic: { title: 'Your phone plan', rows: [['Quotes', 'From your rate sheet'], ['Books', 'Reservations 24/7'], ['Mid-trip changes', 'Live Transfer With a 10-Second Heads-Up']] },
-    ai100x: { title: 'Your phone plan', rows: [['Answers', 'Every location, one phone room'], ['Books', 'Jobs on each calendar'], ['Urgent callers', 'Live Transfer With a 10-Second Heads-Up']] }
-  };
+  /* the four lines Shane approved (Dec 28 2026), in this order. Chirp says these and nothing else of its own. */
+  var CUES = ['Go ahead. Push my buttons.', "I'm not just here to look cute.", 'I can do more than bounce.', 'You found me. Now what?'];
+  /* which line goes with which move or place */
+  var LINE = { kaboom: 0, peek: 1, hop: 2, trot: 3, seat: 0, ask: 1, price: 2, footer: 3 };
   /* the tone of what the visitor typed. calm wins: no emoji, no hop, no jokes for a worried or upset visitor. */
   var CALM = /\b(urgent|emergency|asap|angry|upset|frustrat\w*|furious|mad at|terrible|awful|horrible|worst|scam|rip.?off|refund|cancel\w*|complain\w*|lawyer|lawsuit|broken|wrong|failed|failing|not working|doesn'?t work|never works|hate|useless|stupid|waste of|died|death|funeral|hospital|accident|hurt|injur\w*|scared|worried|can'?t afford|bankrupt\w*|going under|laid off)\b/i;
   var WARM = /\b(thanks?|thank you|thx|love (it|this|that|you)|awesome|amazing|great job|nice work|so cool|you'?re (so )?(cute|great|awesome|the best|funny|sweet|adorable)|good job|well done|impressive|perfect|wow)\b/i;
@@ -390,20 +383,6 @@
     return hasVerifiedAnswer(j, turn) && !!j.plan && j.plan.verified === true && Array.isArray(j.plan.rows) && j.plan.rows.length > 0 &&
       j.plan.rows.every(function (r) { return Array.isArray(r) && r.length === 2 && String(r[0]).trim() && String(r[1]).trim(); });
   }
-  /* a practice service for the owner's test button. It runs its three stages for real, on this page, and says so in its reply. */
-  function practice(q, ctx) {
-    return new Promise(function (ok) {
-      var P = PLANS[ctx.brand] || PLANS.ava, ms = ctx.wait == null ? 650 : ctx.wait;
-      setTimeout(function () {
-        ctx.step(T.s2);
-        setTimeout(function () {
-          ctx.step(T.s3);
-          setTimeout(function () { ok({ ok: true, mode: 'practice', reply: T.practice, plan: { verified: true, title: P.title, rows: P.rows, note: T.planNote } }); }, ms);
-        }, ms);
-      }, ms);
-    });
-  }
-  practice.staged = true;
   function make(tag, cls, text, attrs) {
     var e = d.createElement(tag), k; if (cls) e.className = cls; if (text != null) e.textContent = text;
     if (attrs) for (k in attrs) e.setAttribute(k, attrs[k]);
@@ -449,13 +428,12 @@
     function cue(i) { return CUES[((i % CUES.length) + CUES.length) % CUES.length]; }
 
     /* ---- the hero: AVA on top of the pill, one button ---- */
-    var smallEl = make('span'), pillA = make('span', 'aa-pill-a', T.chat), pillB = make('span', 'aa-pill-b', '', { 'aria-hidden': 'true' });
+    var smallEl = make('span'), pillA = make('span', 'aa-pill-a', T.chat), pillB = make('span', 'aa-pill-b', '', { 'aria-hidden': 'true', 'data-nosnippet': '' });
     var pill = make('span', 'aa-pill', null, null, pillA, pillB), go, zone;
-    var goA = { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'push_talk_hero' };
+    var goA = { type: 'button', 'data-aa-go': '', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-event': 'push_talk_hero' };
     el.classList.add('aa-dock'); el.setAttribute('data-brand', brand); el.setAttribute('data-state', 'idle'); el.setAttribute('data-mode', mode);
     if (rim) {
       /* one pill: the words in the middle, Chirp on the right rim. The button says "Push to talk" and nothing else (Shane, Dec 28 2026). */
-      goA['data-aa-go'] = '';
       go = make('button', 'aa-go aa-rbar aa-rimbar', null, goA, pill, make('span', 'aa-perch', null, { 'data-aa-perch': '' }, smallEl));
       zone = el; el.classList.add('aa-rim'); el.appendChild(go);
     } else {
@@ -480,7 +458,7 @@
     var askSend = make('button', 'aa-send', null, { type: 'submit', 'aria-label': T.send, 'data-event': 'chat_send_panel' }); askSend.innerHTML = ARROW;
     var ask = make('form', 'aa-ask', null, { novalidate: '' }, make('label', 'aa-sr', T.hint, { 'for': uid + 'c' }), askIn, askSend);
     var chipI = make('span', 'aa-chip-i'), chipT = make('span', null, T.cReady), chip = make('p', 'aa-chip', null, { 'data-k': 'ready' }, chipI, chipT); chipI.innerHTML = CHIP.ready;
-    /* Talk instead is the page's own mic-first talk button. Its words name the AI and the recording before any tap. */
+    /* the page's own mic-first talk button. It says Push to talk and nothing else; its second line shows only while a talk connects. */
     var voice, note, foot;
     /* The call service picks the brand from the site the page is on, and takes the Chauffeur brand from any of our sites.
        A skin this site cannot connect gets no live talk button here, so one brand's phone agent never answers under another's name. */
@@ -493,8 +471,8 @@
       var live = reach() === brand, va = { type: 'button', 'data-slug': 'guest', 'data-brand': brand, 'data-event': 'chat_voice_tap' }, fa = {};
       if (live) { va['data-tt-talk'] = ''; fa['data-tt'] = ''; }
       voice = make('button', 'aa-voice', null, va);
-      voice.innerHTML = MIC + '<span class="aa-vw"><b data-pwc-text></b><small data-pwc-sub></small></span>';
-      voice.querySelector('b').textContent = T.voice; voice.querySelector('small').textContent = T.voiceSub;
+      voice.innerHTML = MIC + '<span class="aa-vw"><b data-pwc-text></b><small data-pwc-sub hidden></small></span>';
+      voice.querySelector('b').textContent = T.voice;
       note = make('p', 'aa-note', null, { 'data-pwc-status': '', 'aria-live': 'polite' });
       voice.addEventListener('click', talkTap);
       return make('div', 'aa-foot', null, fa, voice, note);
@@ -559,26 +537,27 @@
       stepAt = text; if (state === 'submitted' || state === 'working') paintChip('think', text);
     }
 
-    /* ---- one line of AVA's own: in the note above it (Mode A), or cross-faded into the pill (Mode B) ---- */
+    /* ---- one line of AVA's own: in the note above it (Mode A), or cross-faded into the pill (Mode B). A line that ends is emptied at once, so no old words can show behind new ones. ---- */
+    function quietSay(s) { clearTimeout(s.sayT); s.bub.hidden = true; s.bubGo.textContent = ''; s.pill.classList.remove('is-b'); s.pillB.textContent = ''; }
     function hideSay(sp) {
-      (sp ? [sp] : spots).forEach(function (s) { clearTimeout(s.sayT); s.bub.hidden = true; s.pill.classList.remove('is-b'); });
+      (sp ? [sp] : spots).forEach(function (s) { quietSay(s); });
     }
     function speak(line, sp, ms) {
       sp = sp || here || spots[0]; if (!sp || open) return;
       if (calm && (scrolling || Date.now() < frozenU)) return;   /* nothing pops up while the page scrolls */
       STAT.bubbles++;
       hideSay(); ms = ms || 4200;
-      if (mode === 'B') { sp.pillB.textContent = line; sp.pill.classList.add('is-b'); sp.sayT = setTimeout(function hold() { if (resting(sp)) sp.sayT = setTimeout(hold, 1500); else sp.pill.classList.remove('is-b'); }, ms); }
+      if (mode === 'B') { sp.pillB.textContent = line; sp.pill.classList.add('is-b'); sp.sayT = setTimeout(function hold() { if (resting(sp)) sp.sayT = setTimeout(hold, 1500); else quietSay(sp); }, ms); }
       else {
         sp.bubGo.textContent = line; sp.bub.hidden = false; sp.bub.style.animation = 'none'; void sp.bub.offsetWidth; sp.bub.style.animation = '';
-        sp.sayT = setTimeout(function tuck() { if (resting(sp)) sp.sayT = setTimeout(tuck, 3000); else sp.bub.hidden = true; }, Math.max(ms, 6000));
+        sp.sayT = setTimeout(function tuck() { if (resting(sp)) sp.sayT = setTimeout(tuck, 3000); else quietSay(sp); }, Math.max(ms, 6000));
       }
       if (!small.upset() && !small.busy()) small.core('curious', Math.min(ms, 5200));
       me.said.push(line); if (me.said.length > 40) me.said.shift();
     }
     /* the visitor is on it: a hover, a focus or a finger. Lines hold still until they let go. */
     function resting(sp) { return Date.now() < held || sp.btn.matches(':hover') || sp.btn.contains(d.activeElement) || sp.bub.matches(':hover') || sp.bub.contains(d.activeElement); }
-    /* Mode B at rest: the pill fades gently between Let's Chat and one line, one pass through the lines, then it rests */
+    /* Mode B at rest: the pill fades gently between Push to talk and one line, one pass through the lines, then it rests */
     function cycle(stop) {
       clearTimeout(cycleT); if (stop || calm || mode !== 'B' || still()) return;
       cycleT = setTimeout(function () {
@@ -588,14 +567,14 @@
       }, 8200);
     }
 
-    /* ---- a spot: a perch for AVA beside a Let's Chat pill. The hero is spot one. ---- */
+    /* ---- a spot: a perch for AVA beside a Push to talk pill. The hero is spot one. ---- */
     function spot(node, o) {
       o = o || {};
       var sp = { el: node, kind: o.kind || node.getAttribute('data-aa-spot') || 'spot', line: o.line || node.getAttribute('data-aa-line') || '', seen: false, ratio: 0 };
       sp.btn = o.btn || node.querySelector('[data-aa-go]'); sp.perch = o.perch || node.querySelector('[data-aa-perch]'); sp.pill = o.pill || sp.btn.querySelector('.aa-pill');
-      sp.pillB = sp.pill.querySelector('.aa-pill-b') || sp.pill.appendChild(make('span', 'aa-pill-b', '', { 'aria-hidden': 'true' }));
+      sp.pillB = sp.pill.querySelector('.aa-pill-b') || sp.pill.appendChild(make('span', 'aa-pill-b', '', { 'aria-hidden': 'true', 'data-nosnippet': '' }));
       sp.bubGo = make('button', 'aa-bub-go', '', { type: 'button', 'data-event': 'chat_open_note' }); sp.bubX = make('button', 'aa-bub-x', '\u00d7', { type: 'button', 'aria-label': T.noteX });
-      sp.bub = make('div', 'aa-bub', null, { hidden: '' }, sp.bubGo, sp.bubX);
+      sp.bub = make('div', 'aa-bub', null, { hidden: '', 'data-nosnippet': '' }, sp.bubGo, sp.bubX);
       (o.zone || node).appendChild(sp.bub);
       sp.target = o.target ? d.querySelector(o.target) : (node.getAttribute('data-aa-target') ? d.querySelector(node.getAttribute('data-aa-target')) : null);
       sp.btn.setAttribute('aria-haspopup', 'dialog'); sp.btn.setAttribute('aria-expanded', 'false');
@@ -617,7 +596,9 @@
     function tapped(sp) {
       if (open) return;
       held = 0; hideSay(); unseat(true); tick();
-      if (w.pushTalk && opt.voice !== false) { w.pushTalk.open({ from: sp && sp.btn ? sp.btn : go }); return; }
+      if (w.pushTalk && opt.voice !== false && w.pushTalk.brand() === brand) {   /* never one brand's voice under another brand's name */
+        w.pushTalk.open({ from: sp && sp.btn ? sp.btn : go }); if (!calm) keep(d.querySelector('.pt-sheet:not([hidden])')); return;
+      }
       show(false, true);
     }
     function put(sp) {
@@ -628,7 +609,8 @@
       here = sp; sp.el.setAttribute('data-core', small.el.getAttribute('data-core') || 'calm'); cycles = Math.min(cycles, CUES.length - 3);
     }
 
-    /* ---- the seat: on focus AVA hops to the left of the typing box, clear of the words, the cursor and the send button ---- */
+    /* ---- the seat: on focus Chirp fades out where it stands and fades in at the left of the typing box, clear of the words, the
+       cursor and the send button. It never travels across anything written on the page. ---- */
     function seatAt() {
       var h = rect(small.el), s = rect(seat), k = s.width / h.width;
       return { x: s.left + s.width / 2 - (h.left + h.width / 2), y: s.bottom - h.bottom + h.height * k * .06, k: k };
@@ -636,19 +618,19 @@
     function near() { return barHost && (here === hero ? barHost === el : here && here.kind === 'ask'); }
     function sit(quick) {
       if (parked || !near() || open || small.upset()) return;
-      var s = seatAt(); parked = true; seat.classList.add('is-taken');
-      small.hold(T3(s.x, s.y, s.k, 0));
-      if (still() || quick) return;
-      small.begin(560);
-      small.anim(small.fly, [{ transform: T3(0, 0, 1, 0), offset: 0, easing: OUT }, { transform: T3(s.x * .5, Math.min(s.y, 0) - 34, (1 + s.k) / 2, 0), offset: .5, easing: FALL }, { transform: T3(s.x, s.y, s.k, 0), offset: 1 }], 520);
-      small.once('p-tuck', 420);
+      var s = seatAt(), to = T3(s.x, s.y, s.k, 0); parked = true; seat.classList.add('is-taken');
+      small.hold(to);
+      if (!still() && !quick) swap(T3(0, 0, 1, 0), to);
+    }
+    function swap(from, to) {
+      small.begin(440);
+      small.anim(small.fly, [{ transform: from, opacity: 1, offset: 0 }, { transform: from, opacity: 0, offset: .4 }, { transform: to, opacity: 0, offset: .41 }, { transform: to, opacity: 1, offset: 1 }], 400);
     }
     function unseat(quick) {
       if (!parked) return;
       var s = seatAt(); parked = false; seat.classList.remove('is-taken'); small.hold('');
       if (still() || quick) return;
-      small.begin(560);
-      small.anim(small.fly, [{ transform: T3(s.x, s.y, s.k, 0), offset: 0, easing: OUT }, { transform: T3(s.x * .5, Math.min(s.y, 0) - 34, (1 + s.k) / 2, 0), offset: .5, easing: FALL }, { transform: T3(0, 0, 1, 0), offset: 1 }], 520);
+      swap(T3(s.x, s.y, s.k, 0), T3(0, 0, 1, 0));
     }
     function reseat() { if (parked) { var s = seatAt(); small.hold(T3(s.x, s.y, s.k, 0)); } }
     w.addEventListener('resize', function () { if (parked) { small.hold(''); reseat(); } });
@@ -704,7 +686,7 @@
       }
       /* the working color climbs one stage for each real step, and only then */
       function next(label) { if (!turn.live) return; shown++; step(label); big.rise(shown / total); if (shown > 1 && state !== 'working') { set('working'); big.state('working'); } }
-      try { t = run(q, { brand: brand, signal: ctl ? ctl.signal : undefined, step: next, wait: opt.practiceWait }); } catch (e) { t = null; }
+      try { t = run(q, { brand: brand, signal: ctl ? ctl.signal : undefined, step: next }); } catch (e) { t = null; }
       if (!t || !t.then) { fail(); return true; }
       /* the question is on its way: one small sign that AVA took it */
       next(T.s1); asks++;
@@ -755,20 +737,40 @@
       else { chat.style[hk] = ''; chat.style.bottom = ''; chat.classList.toggle('is-tight', w.innerHeight < 540); }
       list.scrollTop = list.scrollHeight;
     }
+    /* on a tablet or a computer an open box (the chat, or the voice sheet) floats over the page. It takes the side where the Push to
+       talk button and the typing box are free; where neither side is free, the page moves up until both are above it. They are never
+       half covered. */
+    function aside(box, again) {
+      if (!box) return;
+      box.style.left = box.style.right = ''; if (w.innerWidth < 768) return;
+      var on, low = 0, was = !again && box.classList.contains('is-in'), list = [(here || hero).btn, barHost ? bar : null].filter(function (n) { if (!n) return false; var r = rect(n); return r.width && r.bottom > 0 && r.top < w.innerHeight; });
+      if (again && box.getAnimations) box.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} }); else box.classList.remove('is-in');   /* measured at its resting place, not mid-slide */
+      function hit() { var c = rect(box); return list.filter(function (n) { var r = rect(n); return r.right > c.left - 8 && r.left < c.right + 8 && r.bottom > c.top - 8 && r.top < c.bottom; }); }
+      if (hit().length) { box.style.left = '24px'; box.style.right = 'auto'; if (hit().length) box.style.left = box.style.right = ''; }
+      on = hit(); on.forEach(function (n) { low = Math.max(low, rect(n).bottom); });
+      if (on.length) w.scrollBy(0, low + 16 - rect(box).top);
+      void box.offsetWidth; if (was) box.classList.add('is-in');
+    }
+    /* the voice sheet grows as the talk moves along (connecting, live, try again): place it again each time it does */
+    var kept = null;
+    function keep(box) {
+      aside(box); if (!box || kept || !w.ResizeObserver) return;
+      kept = new ResizeObserver(function () { if (!box.hidden && !d.hidden) aside(box, true); }); kept.observe(box);
+    }
     function show(typed, byTap) {
       if (open) return; open = true; hideSay(); cycle(true); nudged = true; unseat(true); place();
       chat.hidden = false; veil.hidden = false; spots.forEach(function (sp) { sp.btn.setAttribute('aria-expanded', 'true'); });
       chat.classList.remove('is-in'); void chat.offsetWidth; chat.classList.add('is-in');
       small.el.classList.add('is-away'); small.off = true; small.cancel(); big.off = false; big.state('idle');
       if (byTap && !talked) { talked = true; msg(T.tap, false, true); }
-      /* a tap on Let's Chat stops any recording that is playing on the page (Dec 27 2026). Each one keeps its place. */
+      /* a tap on Push to talk stops any recording that is playing on the page (Dec 27 2026). Each one keeps its place. */
       if (byTap && w.avaSession && w.avaSession.stopAll) w.avaSession.stopAll();
       mountTalk();
       if (!talkT) { var P0 = kit(); if (P0 && P0.state !== 'idle' && !mine()) follow(); }   /* a talk is already on from another button: show it here */
       /* Dec 27 2026, the calm page: the chat slides open and Chirp stays at rest. No burst, no bounce, no rings.
          The one cheer is kept for a finished plan (see the answer code above). */
       if (!still() && !typed && !calm) { if (byTap) big.kaboom({ roll: roll, quiet: true }); else big.bounce(); }
-      fit(); list.scrollTop = list.scrollHeight;
+      fit(); list.scrollTop = list.scrollHeight; if (!calm) aside(chat);
       /* a mouse or keyboard visitor lands in the box. A phone keeps its keyboard down until the visitor taps the box. */
       var fine = w.matchMedia && w.matchMedia('(hover:hover) and (pointer:fine)').matches;
       try { (fine ? askIn : chat).focus({ preventScroll: true }); } catch (e) {}
@@ -787,7 +789,7 @@
     x.addEventListener('click', hide); veil.addEventListener('click', hide);
     chat.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); hide(); } });
 
-    /* ---- Talk instead: the page's own talk button does the work. This part only watches it and moves AVA with what is real. ---- */
+    /* ---- Push to talk: the page's own talk button does the work. This part only watches it and moves AVA with what is real. ---- */
     function mountTalk() { if (opt.voice !== false && foot.hasAttribute('data-tt') && w.callKit && w.callKit.mount && !foot.__ck) { try { w.callKit.mount(foot); } catch (e) {} } }
     function kit() { return foot.__ck && w.__pwc ? w.__pwc : null; }
     /* the live levels come from the talk button: copies of the agent's voice track and the visitor's mic track, read only
@@ -827,10 +829,10 @@
       var P = kit(); if (P && P.end && P.state !== 'idle') P.end('Call ended. Your mic is off.');
       talkDone(); try { askIn.focus({ preventScroll: true }); } catch (e) {}
     });
-    /* the pickup: while the line connects Chirp peeks its ears, flips and says hi */
+    /* the pickup: while the line connects Chirp peeks its ears, pads its feet and says hi */
     function pickup() {
       var p = big.puff && big.puff(); if (!p || still()) return;
-      p.star(); p.mood('perk', 420); big.later(function () { if (talkT) p.mood('flip', 700); }, 430); big.later(function () { if (talkT) p.mood('hi', 900); }, 1140);
+      p.star(); p.mood('perk', 420); big.later(function () { if (talkT) p.mood('trot', 700); }, 430); big.later(function () { if (talkT) p.mood('hi', 900); }, 1140);
     }
     function talkDone() {
       clearInterval(talkT); talkT = 0; guest = false; stageOff();
@@ -883,69 +885,29 @@
       quiet += 1000; if (quiet >= nudgeMs) nudge();
     }, 1000);
 
-    /* ================= the seven moves ================= */
-    function view(node) { try { var r = rect(node); if (r.top < 150 || r.bottom > w.innerHeight - 10) node.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); } catch (e) {} }
-    /* 4 · the box run: shrink, scurry along the top rail, dip the head in, grow at the corner, hop to the seat */
-    function railOf(k) { var r = opt[k]; return typeof r === 'function' ? r() : (r && r.nodeType === 1 ? r : null); }
-    function parkour() {
-      var R = railOf('rail'), RI = railOf('railInput') || R;
-      if ((!barHost && !R) || open) return false;
-      unseat(true); small.cancel(); hideSay();
-      var line = cue(LINE.parkour);
-      if (still()) { speak(line); return true; }
-      var h = rect(small.el), b = rect(R || bar), i = rect(R ? RI : barIn), s = R ? { x: 0, y: 0, k: 1 } : seatAt(), cx = h.left + h.width / 2;
-      function P(X, k, r, lift) { return T3(X - cx, b.top - h.bottom + h.height * k * .1 - (lift || 0), k, r); }
-      var x0 = b.left + 34, x1 = i.left + i.width * .5, x2 = clamp(b.right - 34, h.width * .95 + 6, w.innerWidth - h.width * .95 - 6), q = (x1 - x0) / 3;
-      small.begin(5000); small.core('curious', 5000);
-      small.anim(small.fly, [
-        { transform: T3(0, 0, 1, 0), offset: 0, easing: OUT },
-        { transform: P(x0, .75, -8, 18), offset: .08, easing: FALL }, { transform: P(x0, .75, 0, 0), offset: .12 },
-        { transform: P(x0 + q, .75, 8, 5), offset: .17 }, { transform: P(x0 + q * 2, .75, -8, 0), offset: .22 }, { transform: P(x1, .75, 6, 4), offset: .27 },
-        { transform: P(x1, .75, 0, 0), offset: .3, easing: OUT }, { transform: P(x1 + 6, .75, 48, -13), offset: .37 }, { transform: P(x1 + 6, .75, 48, -13), offset: .5, easing: OUT },
-        { transform: P(x1, .75, 0, 0), offset: .55 }, { transform: P((x1 + x2) / 2, .75, -8, 5), offset: .6 }, { transform: P(x2, .75, 0, 0), offset: .65, easing: SPRING },
-        { transform: P(x2, 1.8, 0, 0), offset: .75 }, { transform: P(x2, 1.8, 0, 0), offset: .89, easing: OUT },
-        { transform: T3((x2 - cx + s.x) / 2, Math.min(s.y, b.top - h.bottom) - 40, .8, -190), offset: .95, easing: FALL }, { transform: T3(s.x, s.y, s.k, -360), offset: 1 }], 4800);
-      small.once('p-tuck', 600); small.once('p-trail', 3100);
-      small.later(function () { small.look(.9, .2); }, 500);
-      small.later(function () { small.look(.3, 1); }, 1500);
-      small.later(function () { small.look(.9, .1); }, 2600);
-      small.later(function () { small.once('p-perk', 1100); small.once('is-happy', 700); small.look(0, 0); speak(line); }, 3300);
-      if (!R) {
-      small.later(function () { parked = true; seat.classList.add('is-taken'); small.hold(T3(s.x, s.y, s.k, 0)); bar.classList.add('is-hot'); }, 4780);
-      small.later(function () { bar.classList.remove('is-hot'); }, 5900);
-      }
-      /* the owner's test tap never opens the keyboard. AVA waits in the seat, then goes home if nobody types. */
-      setTimeout(function () { if (parked && here === hero && !barIn.value && d.activeElement !== barIn && !small.busy()) unseat(); }, 9500);
+    /* ================= the moves ================= */
+    /* bring a spot into the clear part of the screen: opt.top gives the lower edge of a bar that stays on top of the page */
+    function view(node) {
+      try { var r = rect(node), top = opt.top ? opt.top() : 0; if (r.top < top + 12 || r.bottom > w.innerHeight - 10) w.scrollBy({ top: r.top + r.height / 2 - (top + w.innerHeight) / 2, behavior: still() ? 'auto' : 'smooth' }); } catch (e) {}
+    }
+    /* 4 · the seat: Chirp fades over to its place at the left of the typing box, and goes home if nobody types.
+       The owner's test tap never opens the keyboard. */
+    function takeSeat() {
+      if (!barHost || open) return false;
+      unseat(true); small.cancel(); hideSay(); sit();
+      small.then(function () { if (open) return; speak(cue(LINE.seat)); bar.classList.add('is-hot'); setTimeout(function () { bar.classList.remove('is-hot'); }, 1400); });
+      setTimeout(function () { if (parked && !barIn.value && d.activeElement !== barIn && !small.busy()) unseat(); }, 7500);
       return true;
     }
-    /* 5 · the somersault bar: fly in from the left, roll across the slot, the chat bar appears behind AVA */
-    function somersault(sp) {
+    /* 5 · the trot: along the clear track above the bar on little bouncing feet, a point at the sound player, then back to its perch */
+    function trotBar(sp) {
       sp = sp || spots.filter(function (s) { return s.kind === 'reveal'; })[0];
       if (!sp || open) return false;
-      var line = cue(LINE.reveal);
+      var line = cue(LINE.trot), play = sp.target && (sp.target.querySelector('.aa-tour') || sp.target);
       put(sp); small.cancel(); sp.seen = true;
-      if (still()) { uncover(sp); speak(line, sp); return true; }
-      var h = rect(small.el), s = rect(sp.el), from = -(h.left + h.width * 1.4), span = Math.max(1, h.left + h.width / 2 - s.left);
-      function sx(X) { return clamp(-X / span, 0, 1); }
-      var xs = [from, from * .5, from * .22, 0], cur = cover(sp);
-      small.begin(2500); small.core('curious', 2500); small.once('p-tuck', 1700);
-      small.onCancel = function () { uncover(sp); };   /* cut short by another move or Pause Motion: never leave the bar covered */
-      small.anim(small.fly, [
-        { transform: T3(xs[0], -h.height * .9, 1, -720), offset: 0, easing: 'cubic-bezier(.3,.5,.5,1)' }, { transform: T3(xs[1], 0, 1, -400), offset: .42 },
-        { transform: T3(xs[2], 0, 1, -176), offset: .64 }, { transform: T3(xs[3], 0, 1, 0), offset: .86, easing: SPRING },
-        { transform: T3(0, -h.height * .16, 1, 0), offset: .93, easing: FALL }, { transform: T3(0, 0, 1, 0), offset: 1 }], 2200);
-      small.anim(cur, [
-        { transform: 'scaleX(' + sx(xs[0]) + ')', offset: 0, easing: 'cubic-bezier(.3,.5,.5,1)' }, { transform: 'scaleX(' + sx(xs[1]) + ')', offset: .42 },
-        { transform: 'scaleX(' + sx(xs[2]) + ')', offset: .64 }, { transform: 'scaleX(0)', offset: .86 }, { transform: 'scaleX(0)', offset: 1 }], 2200, { fill: 'forwards' });
-      small.later(function () { small.onCancel = null; uncover(sp); small.once('is-happy', 600); small.once('p-perk', 900); speak(line, sp); }, 2230);
+      if (!stroll({ body: small, pill: sp.btn, perch: sp.perch, roof: rect(sp.el).top, play: play, done: function () { if (here === sp && !open) speak(line, sp); } })) speak(line, sp);
       return true;
     }
-    function cover(sp) {
-      uncover(sp);
-      sp.curtain = make('span', 'aa-curtain', null, { 'aria-hidden': 'true' }); sp.el.appendChild(sp.curtain);
-      return sp.curtain;
-    }
-    function uncover(sp) { if (sp.curtain && sp.curtain.parentNode) sp.curtain.parentNode.removeChild(sp.curtain); sp.curtain = null; }
     var MOVES = {
       /* 1 · rim peek */
       peek: function () { put(hero); view(el); hideSay(); var l = cue(LINE.peek); small.peek({ line: function () { speak(l, hero); } }); return true; },
@@ -957,10 +919,10 @@
         setTimeout(function () { small.el.classList.remove('is-full'); if (open) return; hideSay(); small.kaboom({ roll: roll, quiet: true }); setTimeout(function () { show(false, true); }, still() ? 0 : 420); }, still() ? 600 : 1500);
         return true;
       },
-      parkour: function () { put(hero.el === barHost ? hero : (spots.filter(function (s) { return s.kind === 'ask'; })[0] || hero)); view(railOf('rail') || bar); return parkour(); },
-      somersault: function () { var sp = spots.filter(function (s) { return s.kind === 'reveal'; })[0]; if (!sp) return false; view(sp.el); return somersault(sp); },
-      /* 6 · one emoji and the real steps: a practice question through the practice service */
-      steps: function () { return send(T.practiceQ, false, practice); },
+      seat: function () { put(hero.el === barHost ? hero : (spots.filter(function (s) { return s.kind === 'ask'; })[0] || hero)); view(bar); return takeSeat(); },
+      trot: function () { var sp = spots.filter(function (s) { return s.kind === 'reveal'; })[0]; if (!sp) return false; view(sp.el); return trotBar(sp); },
+      /* 6 · one emoji and the real steps: a real question, answered from the page's own answer set */
+      steps: function () { return send(T.demoQ); },
       /* 7 · an upset visitor: the same guard a typed message trips, shown on a draft that is never sent */
       upset: function () {
         if (open) return false;
@@ -970,12 +932,12 @@
       },
       /* 8 · the quiet-time note, on demand */
       nudge: function () { if (open) return false; put(hero); view(el); hideSay(); nudge(); return true; },
-      /* typing, then working: the words land in the box (AVA leans in, no mic color), then the practice question goes through its three stages */
+      /* typing, then working: the words land in the box (AVA leans in, no mic color), then the question is really asked */
       typing: function () {
         if (!open) show(true);
         if (state === 'submitted' || state === 'working') return false;
-        askIn.value = T.practiceQ; typing(askIn, big);
-        clearTimeout(demoT); demoT = setTimeout(function () { if (!open || askIn.value !== T.practiceQ) return; askIn.value = ''; send(T.practiceQ, false, practice); }, still() ? 500 : 1700);
+        askIn.value = T.demoQ; typing(askIn, big);
+        clearTimeout(demoT); demoT = setTimeout(function () { if (!open || askIn.value !== T.demoQ) return; askIn.value = ''; send(T.demoQ); }, still() ? 500 : 1700);
         return true;
       },
       /* listening, then speaking, on a practice rhythm. It says so. No mic and no call. */
@@ -999,8 +961,7 @@
     /* ================= one traveling AVA: whichever spot is on screen gets it ================= */
     function arrive(sp) {
       put(sp); sp.seen = true;
-      if (sp.kind === 'reveal') { somersault(sp); return; }
-      if (sp.kind === 'ask') { small.pop(); small.then(function () { if (here === sp && !open) parkour(); }); return; }
+      if (sp.kind === 'reveal') { trotBar(sp); return; }
       small.pop();
       small.then(function () {
         if (here !== sp || open) return;
@@ -1031,7 +992,7 @@
       return me;
     }
 
-    /* a studio clip on the page just said "Let's Chat": one ring on the pill AVA sits on (the sound session sends this) */
+    /* a studio clip on the page just said "Push to talk": one ring on the pill AVA sits on (the sound session sends this) */
     w.addEventListener('ava-session:cue', function () {
       var sp = here || hero; if (!sp || !sp.btn) return;
       sp.btn.classList.add('is-cue'); setTimeout(function () { sp.btn.classList.remove('is-cue'); }, 900);
@@ -1068,15 +1029,14 @@
       function cur() { return data[brand] || data.ava; }
       function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
       function paint() {
-        var D = cur(), parts = D.text.split(/(Type a question|Let's Chat|Push to talk)/);
+        var D = cur(), parts = D.text.split(/(Push to talk)/);
         text.textContent = '';
-        parts.forEach(function (p) { if (!p) return; text.appendChild(p === 'Type a question' ? make('span', 'aa-cue-type', p) : p === "Let's Chat" || p === 'Push to talk' ? make('span', 'aa-cue-chat', p) : d.createTextNode(p)); });
+        parts.forEach(function (p) { if (!p) return; text.appendChild(p === 'Push to talk' ? make('span', 'aa-cue-chat', p) : d.createTextNode(p)); });
         time.textContent = '0:00 / ' + mmss(D.len);
       }
       function level() { var D = cur(); if (!au) return 0; return (D.env.charCodeAt(Math.min(D.env.length - 1, Math.floor(au.currentTime / .05))) - 48) / 9; }
       function marks(ms) {
-        var D = cur(), off = au && /\.mp3(\?|$)/.test(au.currentSrc || '') ? 23 : 0, a = ms >= D.type + off && ms < D.chat + off, c = ms >= D.chat + off && ms < D.end + off + 600;
-        bar.classList.toggle('is-cue', a); text.classList.toggle('is-type', a);
+        var D = cur(), off = au && /\.mp3(\?|$)/.test(au.currentSrc || '') ? 23 : 0, c = ms >= D.chat + off && ms < D.chat + off + 1300;
         if (c !== hero.btn.classList.contains('is-cue')) { spots.forEach(function (sp) { sp.btn.classList.toggle('is-cue', c && sp === (here || hero)); }); text.classList.toggle('is-chat', c); if (c && !small.busy()) small.look(0, 1); }
       }
       function tickT() { if (!au) return; time.textContent = mmss(au.currentTime) + ' / ' + mmss(cur().len); marks(au.currentTime * 1000); }
@@ -1235,9 +1195,62 @@
     return me;
   }
 
+  /* ---------- the trot (Dec 28 2026, Shane: slow and cute, little feet bouncing, then "the player move") ----------
+     Chirp hops off its seat onto the clear track above a button, trots along it on little bouncing feet, stops, points at the sound
+     player, then hops back down onto its seat. It never leaves the track: the track is the button's own top edge, the room above it is kept
+     by the page's css, and the whole move is measured once before it starts. Only transform and opacity move.
+     o.body  the character on the seat          o.pill   the button it trots along      o.perch  its seat (the resting place)
+     o.roof  the lowest edge of what is above   o.play   the player it points at        o.done   called when Chirp is back on its seat
+     Returns how long the move takes, or 0 when there is no room, motion is off, or Chirp is busy: then Chirp just stays on its seat. */
+  function stroll(o) {
+    var b = o && o.body, fly = b && b.fly, puff = b && b.puff && b.puff();
+    if (!fly || !fly.animate || !o.pill || !o.perch || still() || d.hidden || b.busy() || b.frozen()) return 0;
+    var p = rect(o.pill), c = rect(o.perch), m = o.play ? rect(o.play) : null, size = c.height, gap = p.top - o.roof;
+    if (!size || gap < 26 || !m || !m.width) return 0;
+    var s = Math.min(1, (gap - 2) / (1.34 * size)), half = size * s * .66;      /* ears to feet Chirp is 1.34 times its seat, arms 1.32 times */
+    var up = p.top - c.bottom + .06 * size * s, home = c.left + size / 2;       /* the feet stand on the button's top edge */
+    var mx = m.left + Math.min(26, m.width / 2), my = m.top + m.height / 2;     /* the round play button */
+    var right = m.left > p.right - 4;                                           /* the player is beside the button (a wide screen), else it is under it (a phone) */
+    var far = Math.max(p.left + half + 4, right ? home - Math.min(230, p.width * .42) : Math.min(mx + 44, home - 90)) - home;   /* how far left it goes */
+    if (far > -60) return 0;
+    var go = clamp(-far / 84 * 1000, 900, 3300), hop = 560, turn = 220, aim = o.aim || 2000, all = hop + go + (right ? turn + go + aim : aim + turn + go) + hop;
+    function at(x, y, k) { return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(3) + ')'; }
+    var F = [], t = 0, soft = 'cubic-bezier(.35,.1,.65,.9)', st;
+    function key(tr, ms, ease) { F.push({ transform: tr, offset: Math.min(1, t / all), easing: ease || 'linear' }); t += ms; }
+    key(at(0, 0, 1), 120, 'ease-out');
+    key(at(0, 2, .96), hop - 120, 'cubic-bezier(.25,.8,.4,1)');
+    key(at(0, up, s), go, soft);
+    st = right ? 0 : aim; if (st) key(at(far, up, s), st);
+    key(at(far, up, s), turn); key(at(far, up, s), go, soft);
+    if (right) key(at(0, up, s), aim);
+    key(at(0, up, s), hop * .62, 'cubic-bezier(.45,0,.7,.6)');
+    key(at(0, 2, .96), hop * .38, 'ease-out');
+    F.push({ transform: at(0, 0, 1), offset: 1 });
+    b.begin(all + 60); if (!b.anim(fly, F, all)) { b.cancel(); return 0; }
+    var ring = null;
+    function tidy() { b.onCancel = null; if (ring && ring.parentNode) ring.parentNode.removeChild(ring); ring = null; if (puff) puff.rank(o.rank || 1); }
+    b.onCancel = tidy; if (puff) puff.rank(5);        /* while it trots, this is the Chirp that is drawn live */
+    function step(dir, wait) { b.later(function () { b.look(dir * .7, .1); if (puff) puff.face(dir).mood('trot', go + 320); }, Math.max(0, wait - 240)); }   /* the feet are out before it lands and stay out through the turn */
+    function show(wait) {
+      b.later(function () {
+        var x = right ? 1 : -.8, y = right ? clamp((p.top - my) / 60, -.5, .8) : -.55;
+        b.look(x, right ? -.2 : .7); if (puff) puff.point(x, y).mood('handPoint', aim - 120);
+        /* one soft ring around the player while Chirp points at it: it grows and fades, twice. It holds no words. */
+        ring = make('span', 'aa-cue', null, { 'aria-hidden': 'true' }); o.play.appendChild(ring);
+        b.anim(ring, [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: 0, transform: 'scale(1.06)' }], aim / 2 - 40, { iterations: 2, easing: 'ease-out' });
+      }, wait);
+    }
+    step(-1, hop);
+    if (right) { step(1, hop + go + turn); show(hop + 2 * go + turn); } else { show(hop + go); step(1, hop + go + aim + turn); }
+    /* no 3D on this device: the still Chirp gets its small bounce from here */
+    if (!puff || !puff.live()) { var rig = fly.firstChild, bit = { iterations: Math.max(1, Math.round(go / 380)), delay: hop }, hopF = [{ transform: 'translateY(0) rotate(-3deg)' }, { transform: 'translateY(-4px) rotate(0)', offset: .5 }, { transform: 'translateY(0) rotate(3deg)' }];
+      b.anim(rig, hopF, 380, bit); b.anim(rig, hopF, 380, { iterations: bit.iterations, delay: right ? hop + go + turn : hop + go + aim + turn }); }
+    b.later(function () { tidy(); b.look(0, 0); if (puff) puff.happy(700); if (o.done) o.done(); }, all);
+    return all;
+  }
   w.AvaAwakens = {
-    dock: dock, character: character, glyph: glyph, shapes: SHAPES, order: ORDER, norm: norm, cues: CUES, lines: LINE, fromStream: fromStream, sim: sim, tick: tick, toneOf: toneOf, words: T,
-    hasVerifiedAnswer: hasVerifiedAnswer, hasVerifiedPlan: hasVerifiedPlan, practice: practice,
+    dock: dock, character: character, stroll: stroll, glyph: glyph, shapes: SHAPES, order: ORDER, norm: norm, cues: CUES, lines: LINE, fromStream: fromStream, sim: sim, tick: tick, toneOf: toneOf, words: T,
+    hasVerifiedAnswer: hasVerifiedAnswer, hasVerifiedPlan: hasVerifiedPlan,
     pause: function (v) { paused = !!v; d.documentElement.classList.toggle('aa-paused', paused); if (paused) all.forEach(function (c) { c.cancel(); }); return paused; },
     paused: function () { return still(); }
   };

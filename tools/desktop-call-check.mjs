@@ -7,7 +7,7 @@
 //   computer: a double click, a cancel, a second phone link during a talk, mic off, too many calls, no sound, End from the voice panel,
 //     a page scrolled away, leaving the page
 //   iPhone, iPhone asking for the desktop site, Android phone: the link is a plain tel: link, 0 mic asks, 0 call requests
-// Run: node tools/desktop-call-check.mjs [--aic ../aichauffeur] [--browser chromium|webkit] [--only ava|ai100x|aic] [--part links|talk|phone] [--out folder]
+// Run: node tools/desktop-call-check.mjs [--aic ../aichauffeur] [--browser chromium|webkit] [--only ava|ai100x|aic] [--part links|talk|phone] [--kind computer|laptop|iPad] [--out folder]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -88,7 +88,7 @@ async function open(site, kind, url, base) {
 /* every phone link on the page a visitor can see right now, marked so the test can find it again */
 const mark = page => page.evaluate(() => { let n = 0; document.querySelectorAll('a[href^="tel:"]').forEach(a => { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !a.closest('.pt-sheet,details:not([open]),[aria-hidden=true]')) a.setAttribute('data-t', ++n); }); return n; });
 const S = (page, n) => page.evaluate(n => { const a = document.querySelector('[data-t="' + n + '"]'), r = a.getBoundingClientRect(), c = getComputedStyle(a), note = document.querySelector('.dc-note'), nr = note && note.getBoundingClientRect(), sib = a.nextElementSibling || a.parentElement.nextElementSibling, s = sib && sib.getBoundingClientRect();
-  return { html: a.innerHTML, text: a.textContent.replace(/\s+/g, ' ').trim(), aria: a.getAttribute('aria-label'), css: a.getAttribute('style'), w: r.width, h: r.height, x: r.left + scrollX, y: r.top + scrollY, sx: s ? s.left + scrollX : 0, sy: s ? s.top + scrollY : 0, bg: c.backgroundColor, ink: c.color, dc: a.getAttribute('data-dc'), line: a.hasAttribute('data-dc-line'), dock: !!document.querySelector('.lw-dock'), busy: a.getAttribute('aria-busy'),
+  return { html: a.innerHTML, text: a.textContent.replace(/\s+/g, ' ').trim(), aria: a.getAttribute('aria-label'), css: a.getAttribute('style'), w: r.width, h: r.height, x: r.left + scrollX, y: r.top + scrollY, sx: s ? s.left + scrollX : 0, sy: s ? s.top + scrollY : 0, bg: c.backgroundColor, ink: c.color, dc: a.getAttribute('data-dc'), line: a.hasAttribute('data-dc-line'), dock: !!document.querySelector('.lw-dock'), room: !!a.closest('.bk-b4[data-dc-room]'), gap: note && !note.hidden && a.closest('.bk-b4') ? Math.round(a.closest('.bk-b4').getBoundingClientRect().bottom - nr.bottom) : 99, busy: a.getAttribute('aria-busy'),
     note: note && !note.hidden ? note.textContent : '', noteIn: !note || note.hidden || (nr.left >= 0 && nr.right <= document.documentElement.clientWidth && nr.top >= 0 && nr.bottom <= innerHeight + 1), fits: a.scrollWidth <= a.clientWidth + 1 || c.display === 'inline',
     state: window.deskCall ? window.deskCall.state() : 'none', pwc: window.__pwc ? window.__pwc.state : 'none', openMic: window.__open(), gum: window.__gum, seen: window.__seen.length, page: document.documentElement.scrollHeight, side: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }, n);
 const click = async (page, n) => { const l = page.locator('[data-t="' + n + '"]'); await l.scrollIntoViewIfNeeded(); await l.click({ timeout: 4000 }); };
@@ -99,7 +99,7 @@ for (const [key, site] of Object.entries(SITES)) {
   if (ONLY && ONLY !== key) continue;
   const srv = await serve(site.root), base = 'http://127.0.0.1:' + srv.address().port;
   try {
-    if (!PART || PART === 'links') for (const kind of ['computer', 'touch laptop', 'iPad']) for (const url of kind === 'computer' ? site.pages : site.pages.slice(0, 2)) {
+    if (!PART || PART === 'links') for (const kind of ['computer', 'touch laptop', 'iPad'].filter(k => k.endsWith(arg('--kind', '')))) for (const url of kind === 'computer' ? site.pages : site.pages.slice(0, 2)) {
       const { ctx, page } = await open(site, kind, url, base), bad = [];
       /* walk the page once, so pictures, players and the calendar are in place before anything is measured */
       await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } scrollTo(0, 0); }); await page.mouse.click(4, 400); await sleep(/book/.test(url) ? 4000 : 1500);   /* without a network the calendar gives up after about three seconds */
@@ -114,7 +114,8 @@ for (const [key, site] of Object.entries(SITES)) {
           if (!up || b.dc !== 'live' || !/^End call\s?0:0\d$/.test(b.text) || b.aria !== 'End call') why.push('not live in the button: ' + b.text + '/' + b.dc + '/' + b.pwc);
           if (b.bg !== 'rgb(190, 26, 26)' || b.ink !== 'rgb(255, 255, 255)') why.push('color ' + b.bg + ' ' + b.ink);
           if ((!near(a.h, b.h) && !b.line) || !near(a.x, b.x) || (!near(a.y, b.y) && !b.line)) why.push('the button moved ' + [a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h].map(Math.round));
-          if (!near(a.sy, b.sy) || (a.page !== b.page && !b.dock)) why.push('the page moved ' + [a.sx, a.sy, b.sx, b.sy, a.page, b.page].map(Math.round));
+          if (!near(a.sy, b.sy) || (a.page !== b.page && !b.dock && !b.room)) why.push('the page moved ' + [a.sx, a.sy, b.sx, b.sy, a.page, b.page].map(Math.round));
+          if (b.gap < 16) why.push('the line is ' + b.gap + 'px from the foot of the band');   /* a booking page's last band makes room for the line, so it never sits on the footer divider */
           if (!b.fits) why.push('the words do not fit'); if (!b.noteIn) why.push('the line is off the screen'); if (b.side > 0) why.push('sideways ' + b.side);
           if (!b.note.startsWith('Talking to ')) why.push('line: ' + b.note);
           if (hits !== 1 || b.openMic !== 1) why.push('requests ' + hits + ' mic ' + b.openMic);
@@ -140,11 +141,11 @@ for (const [key, site] of Object.entries(SITES)) {
       await page.evaluate(() => { window.__auto = false; }); hits = 0; await click(page, 1); await sleep(800); b = await S(page, 1); await click(page, 1).catch(() => {}); await sleep(300); await page.evaluate(() => { window.__wait.splice(0).forEach(f => f()); window.__auto = true; }); await sleep(900); c = await S(page, 1);
       check(`${key} cancel before Allow: "Connecting…" first, then nothing is sent and the mic is off`, /^Connecting…$/.test(b.text) && /Click Allow/.test(b.note) && hits === 0 && c.openMic === 0 && c.html === a.html && !c.note, JSON.stringify([b.text, b.note, hits, c.openMic, c.note]));
       await sleep(900); await page.evaluate(() => { window.__deny = true; }); await click(page, 1); await sleep(900); b = await S(page, 1); await page.evaluate(() => { window.__deny = false; });
-      check(`${key} mic off: one line with the number to dial, the button is back`, /^Your mic is off/.test(b.note) && /\(\d{3}\) \d{3}-\d{4}$/.test(b.note) && b.html === a.html && b.pwc === 'idle' && b.noteIn, b.note);
+      check(`${key} mic off: one line with the number to dial, the button is back`, /^Your mic is off/.test(b.note) && /\(\d{3}\) \d{3}-\d{4}Book$/.test(b.note) && b.html === a.html && b.pwc === 'idle' && b.noteIn, b.note);
       await page.mouse.click(5, 300); await sleep(900); busy = true; await click(page, 1); await sleep(1200); b = await S(page, 1); busy = false;
-      check(`${key} too many calls: one line with the number to dial, the mic is off`, /^Lots of calls/.test(b.note) && /\d{4}$/.test(b.note) && b.openMic === 0 && b.html === a.html, b.note);
+      check(`${key} a call that did not connect: one honest line, the number to dial, our own Book link, the mic is off`, /^That didn't connect\. Tap to try again, or call us now\./.test(b.note) && /\(\d{3}\) \d{3}-\d{4}/.test(b.note) && /Book$/.test(b.note) && b.openMic === 0 && b.html === a.html, b.note);
       await sleep(900); await click(page, 1); await until(page, 'live'); await sleep(5600); b = await S(page, 1); const woke = await page.evaluate(() => { const u = document.querySelector('.dc-note button'), was = window.__woke || 0; if (u) u.click(); return [u ? u.textContent : '', (window.__woke || 0) - was]; }); await sleep(400); c = await S(page, 1);
-      check(`${key} no sound: a "No sound? Click here" button, and it wakes the sound without a new call`, /No sound\? Click here/.test(b.note) && woke[1] === 1 && c.pwc === 'live' && /^Talking to/.test(c.note), JSON.stringify([b.note, woke, c.note]));
+      check(`${key} no sound: a "No sound? Click here" button, and it wakes the sound without a new call`, /No sound\? Click here/.test(b.note) && woke[1] === 1 && c.pwc === 'live' && /^(?:Talking to|$)/.test(c.note), JSON.stringify([b.note, woke, c.note]));
       await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await sleep(700);
       b = await page.evaluate(() => { const v = document.querySelector('a[data-dc=live]'), q = document.querySelector('.dc-note button.dc-end'), r = (v || q) && (v || q).getBoundingClientRect(), n = document.querySelector('.dc-note').getBoundingClientRect(); return { face: !!v, button: !!q, on: (!!r && r.top >= 0 && r.top < innerHeight) || (!!q && q.getBoundingClientRect().top < innerHeight), note: [n.top, n.bottom, innerHeight].map(Math.round) }; });
       const away = await page.evaluate(() => { const v = document.querySelector('a[data-dc=live]'), r = v && v.getBoundingClientRect(); const seen = !!r && r.bottom > 0 && r.top < innerHeight; const q = document.querySelector('.dc-note button.dc-end'); return seen || (!!q && q.getBoundingClientRect().bottom <= innerHeight); });

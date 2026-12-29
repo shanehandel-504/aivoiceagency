@@ -22,10 +22,10 @@ const SRC = path.join(ROOT, 'api/_ask/brain-band.json');
 const B = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 
 // ---- what each site's console needs before the answer set loads: words, names, links and the 16 starter questions
-// The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), with his Dec 25 2026 Override 8 line for the sub line.
+// The words around the box are Shane's (Dec 23 2026, 10:54 PM CT), and the sub line is his of Dec 28 2026, 10:11 PM CT.
 // Dec 28 2026 (Shane, 1:36 PM CT): the box is named "Have any questions? Ask Chirp." It is the one place to type. It has no 1-2-3 row
 // and no talk sentence: voice is the "Push to talk" button. No price and no shop roleplay in any of it.
-const WORDS = { h: 'Have any questions? Ask Chirp.', sub: 'This box answers questions about our company.',
+const WORDS = { h: 'Have any questions? Ask Chirp.', sub: 'Ask Chirp how we can help your business.',
   hint: 'Ask Chirp anything about your business...', offer: 'Want this box on your website? We build it and teach it your company. Then it answers your customers.',   // Dec 27 2026: on a phone the comma after "it" read as a period
   btn: 'Book Your Discovery Call' };
 // the "+ Examples" button (Shane, Dec 28 2026, Prompt 4B): five things an owner wants, four short steps each, then the question that goes
@@ -57,11 +57,12 @@ const SITE = {
   aic: { name: 'AI Chauffeur', tel: 'tel:+14147750019', num: '(414) 775-0019', book: '/book/' }
 };
 // the questions under the box: four at a time, sixteen a brand, dealt in this order. No price, no dashboard and no "demo" in one.
-// The fourth row of each brand is made by tools/ask-ai-16-build.mjs (Dec 27 2026).
+// The fourth row of each brand is made by tools/ask-ai-16-build.mjs (Dec 27 2026). Dec 28 2026: the card about changing the phone number left
+// it, because the fifth example ("Will it work with my phone number") says the same thing. No two of the sixteen ask one thing.
 const DEAL = {
-  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar after testing', 'hours software discovery prep', 'a-how a-number a-heads-up a-daily'],
-  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-after c-software', 'c-hours c-testing c-discovery c-prep', 'c-how c-number c-heads-up c-daily'],
-  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-after x-testing', 'x-hours x-software x-discovery x-prep', 'x-how x-number x-heads-up x-daily']
+  ava: ['a-box a-ideas a-first a-brain', 'live-transfer calendar after testing', 'hours software discovery prep', 'a-how email a-heads-up a-daily'],
+  aic: ['c-box c-ideas c-riders c-first', 'c-quote c-live-transfer c-after c-software', 'c-hours c-testing c-discovery c-prep', 'c-how chirp-aic-fleets c-heads-up c-daily'],
+  ai100x: ['x-box x-ideas x-leads x-managers', 'x-live-transfer x-calendar x-after x-testing', 'x-hours x-software x-discovery x-prep', 'x-how x-email x-heads-up x-daily']
 };
 // Override 8 (Dec 25 2026): nothing around an Ask box may carry a price or have the visitor play a shop's customer. The build stops on one.
 const NO_PRICE = /\$\s?\d|\b497\b|custom build|scoped on (your|a)\b/i;
@@ -87,7 +88,7 @@ for (const [b, list] of Object.entries(EXAMPLES)) {
 if (process.argv.includes('--data')) {
   const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-band/brain.json'), 'utf8'));
   const sets = b => DEAL[b].map(r => r.split(' ').map(k => {
-    const p = D.pairs.find(x => x.b === b && x.id === 'fut-' + k); if (!p) throw new Error(b + ' has no question fut-' + k);
+    const p = D.pairs.find(x => x.b === b && x.id === (/^chirp-/.test(k) ? k : 'fut-' + k)); if (!p) throw new Error(b + ' has no question ' + k);
     if (/\$|dashboard|demo/i.test(p.q) || ROLEPLAY.test(p.q)) throw new Error('not a starter: ' + p.q);
     return { id: p.id, q: p.q, tags: p.tags || [] }; }));
   const v = D.hash || crypto.createHash('sha256').update(JSON.stringify([D.pairs, D.intents, D.fallback])).digest('hex').slice(0, 12);

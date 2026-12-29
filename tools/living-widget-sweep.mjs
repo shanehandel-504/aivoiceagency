@@ -167,13 +167,13 @@ async function widgetPage(ctx, base, url, site, screen, label) {
   await page.evaluate(() => { for (let i = 0; i < 2; i++) { document.dispatchEvent(new CustomEvent('askband:sent')); document.dispatchEvent(new CustomEvent('askband:answered')); } });
   await page.waitForSelector('.lw-plan', { timeout: 4000 }).catch(() => {});
   const d1 = await page.evaluate(() => {
-    const q = s => document.querySelector(s), slot = q('#ava-stage2-avatar-dock'), r = slot ? slot.getBoundingClientRect() : null;
-    return { slot: !!slot && slot.getAttribute('data-stage2') === 'live-sales-avatar-slot' && slot.children.length === 0 && r.width >= 40 && r.height >= 40, think: (q('.lw-think') || {}).textContent || '',
+    const q = s => document.querySelector(s), pic = q('.lw-dock .lw-chirp svg.chirp-svg'), r = pic ? pic.getBoundingClientRect() : null;
+    return { slot: !!pic && r.width >= 40 && r.height >= 40 && !q('.lw-dock .lw-icon') && !q('#ava-stage2-avatar-dock') && !/\$|Second question|Updating that branch/.test(q('.lw-dock').textContent), think: (q('.lw-think') || {}).textContent || '',
       cards: document.querySelectorAll('.lw-plan').length, btns: [...document.querySelectorAll('.lw-plan button, .lw-plan a')].map(b => b.textContent.trim()), rows: window.__lw.plan().length, sw: document.documentElement.scrollWidth, iw: innerWidth,
       small: [...document.querySelectorAll('.lw-plan button, .lw-plan a')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.height < 44); }).length };
   });
-  check(tag, 'dock: empty stage-two avatar slot holds its place', d1.slot);
-  check(tag, 'dock: thinking steps pill shows a real step', /Listening|Checking your hours & rules|Mapping your call flow|Updating that branch|Ready for your review/.test(d1.think), d1.think);
+  check(tag, 'dock: Chirp is on the card, no empty square, no price, no inside words', d1.slot);
+  check(tag, 'dock: thinking steps pill shows a real step', /Listening|Checking your hours and prices|Planning who gets each call|Saving your change|Your plan is ready/.test(d1.think), d1.think);
   check(tag, 'dock: one plan card with three rows', d1.cards === 1 && d1.rows === 3, `${d1.cards} card(s), ${d1.rows} row(s)`);
   check(tag, 'dock: Edit, Undo, Download Plan, Keep Your Phone Plan and Book are there', ['Edit', 'Undo', 'Download Plan', 'Keep Your Phone Plan'].every(t => d1.btns.includes(t)) && d1.btns.some(t => /Book Your Discovery Call/.test(t)), d1.btns.join(' | '));
   check(tag, 'dock: no sideways scroll and thumb-size buttons', d1.sw <= d1.iw + slack && d1.small === 0, `${d1.sw}/${d1.iw}, ${d1.small} small`);
