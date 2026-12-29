@@ -121,6 +121,8 @@ def build():
     p.swap(f'<link rel="stylesheet" href="/assets/css/book-energy-2027.css?v={energy}">\n', "")
     push = re.search(r'<script defer src="/assets/js/push-talk-2027\.js\?v=\w+" data-brand="', p.t).group(0)  # Push to talk opens this site's own agent
     p.swap(push + 'ava"', push + BRAND + '"')
+    dcall = re.search(r'/js/(desktop-call\.js\?v=\w+)"', p.t).group(1)  # phone links on a computer: the call bar below takes the page's own tag away
+    p.swap(push + BRAND + '"', f'<script defer src="/assets/js/{dcall}"></script>\n' + push + BRAND + '"')
 
     # ---- body
     p.swap("<!-- BRIDGE:NAV -->\n", "")

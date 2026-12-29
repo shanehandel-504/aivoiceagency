@@ -6,7 +6,8 @@
    3. A second tap inside 0.6 seconds is a double tap and does nothing.
    4. Mic off, no mic or a missed connection shows one line under the buttons. No pop-up covers the page.
    5. Live: a "Live · Listening" pill with three moving bars, and its own End Call button.
-   On a phone the first button is a plain tel: link. On a computer it opens the number and a code to scan.
+   On a phone the first button is a plain tel: link. On a computer desktop-call.js starts the talk right in that button; a page
+   without that file shows the number and a code to scan.
    Sound: the tap itself unlocks audio (iPhone rule), before anything waits. No keys or private numbers live here.
    The codes come from tools/tap-talk-qr.py. Run it with --check after a number changes.
    Dec 25 2026 (v11.1): every Talk button asks audio-session-2027.js for the floor inside the tap. That pauses any recording on the
@@ -19,7 +20,7 @@
 (function () {
   'use strict';
   if (window.callKit) return; window.__tt27 = 1;
-  var d = document, host = location.hostname, ua = navigator.userAgent || '';
+  var d = document, host = location.hostname;
   var REAL = /(^|\.)(aivoiceagency\.ai|ai100x\.ai|aichauffeur\.ai)$/.test(host);
   var ORIGIN = /(^|\.)aivoiceagency\.ai$/.test(host) || host === 'localhost' || host === '127.0.0.1' || /^aivoiceagency-[a-z0-9-]+\.vercel\.app$/.test(host) ? '' : 'https://aivoiceagency.ai';
   var API = ORIGIN + '/api/create-web-call', SDK = ORIGIN + '/assets/js/vendor/voice-web-3.0.2.js';
@@ -29,7 +30,15 @@
   var MIC_OFF = 'Your mic is off in this browser. Call us here';
   var NO_LINE = 'That did not connect. Call us here';
   var BUSY = 'Lots of calls right now. Call us here';
-  var canDial = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  /* Who can dial: a phone, also one that asks for the desktop site. The same test sits in desktop-call.js. */
+  function isPhone() {
+    var ua = navigator.userAgent || '', hint = navigator.userAgentData, sc = window.screen, small = !!sc && Math.min(sc.width, sc.height) < 600;
+    if (/iPad/.test(ua)) return false;
+    if (/iPhone|iPod/.test(ua) || (hint && hint.mobile)) return true;
+    if (/Android/.test(ua)) return /Mobile/.test(ua) || small;
+    return /Mobi/.test(ua) || (navigator.maxTouchPoints > 1 && small);
+  }
+  var canDial = isPhone();
   var QR = {
     '+14142408930': 'M4 4.5h7m1 0h1m3 0h2m1 0h1m2 0h7m-25 1h1m5 0h1m2 0h1m3 0h3m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m3 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m1 0h3m2 0h1m2 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h1m1 0h2m1 0h2m-15 1h7m1 0h4m2 0h2m2 0h2m3 0h1m-25 1h1m3 0h2m7 0h2m2 0h1m4 0h1m-21 1h1m1 0h4m1 0h1m2 0h5m1 0h1m2 0h1m1 0h2m-24 1h1m2 0h1m2 0h1m5 0h1m5 0h1m1 0h1m1 0h2m-25 1h1m1 0h7m1 0h1m1 0h1m1 0h3m1 0h3m1 0h3m-25 1h1m2 0h1m1 0h1m2 0h2m1 0h2m4 0h1m3 0h2m-23 1h1m1 0h2m1 0h5m5 0h5m1 0h4m-25 1h1m3 0h1m2 0h1m2 0h6m2 0h1m2 0h1m2 0h1m-25 1h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h9m-17 1h3m1 0h3m1 0h1m3 0h4m-24 1h7m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h3m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h2m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h6m1 0h6m1 0h1m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h1m3 0h4m2 0h4m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h3m6 0h1m-25 1h1m5 0h1m1 0h3m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1m-25 1h7m2 0h1m1 0h1m3 0h1m2 0h2m2 0h3',
     '+14147750019': 'M4 4.5h7m1 0h1m4 0h1m1 0h1m2 0h7m-25 1h1m5 0h1m2 0h7m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h3m2 0h2m-15 1h7m2 0h1m5 0h1m2 0h2m3 0h1m-25 1h4m6 0h5m2 0h1m4 0h1m-23 1h1m3 0h1m1 0h2m1 0h1m3 0h6m2 0h1m1 0h2m-25 1h1m2 0h3m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m-24 1h2m3 0h1m1 0h3m1 0h1m1 0h3m1 0h3m1 0h3m-25 1h1m1 0h3m3 0h1m1 0h1m6 0h1m3 0h2m-23 1h1m1 0h1m1 0h1m1 0h2m6 0h2m1 0h3m1 0h4m-25 1h1m2 0h1m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m-25 1h1m1 0h1m3 0h1m1 0h6m1 0h10m-17 1h1m5 0h1m1 0h1m3 0h4m-24 1h7m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m-25 1h1m5 0h1m1 0h5m1 0h3m3 0h2m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h8m1 0h1m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h5m2 0h4m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h1m6 0h1m-25 1h1m5 0h1m1 0h2m1 0h2m3 0h3m2 0h1m2 0h1m-25 1h7m2 0h2m2 0h1m1 0h1m1 0h3m2 0h3'
@@ -57,6 +66,7 @@
   function withSource(o) {
     try {
       var A = window.AVA_ANALYTICS, e = A && A.engine && A.engine(), l = A && A.landing && A.landing();
+      if (!e && window.AIC_ATTRIB && window.AIC_ATTRIB.channel !== 'web') e = window.AIC_ATTRIB.channel;   /* aichauffeur.ai: a visitor from an ad */
       if (e) o.engine = String(e).slice(0, 40);
       if (l) o.landing = String(l).slice(0, 100);
     } catch (x) {}
@@ -306,8 +316,8 @@
     var link = box.querySelector('[data-tt-call]'), talk = box.querySelector('[data-tt-talk]'), sayAt = box.querySelector('[data-pwc-status]');
     var dialBtn = link, card = null;
     function num() { return link ? (link.getAttribute('href') || '').replace('tel:', '') : ''; }   /* read at the tap: an ad line can change it */
-    if (link && !canDial) {
-      /* a computer: the same button opens the number and a code to scan */
+    if (link && !canDial && !d.querySelector('script[src*="/desktop-call.js"]')) {
+      /* a computer: desktop-call.js starts the talk right in this button. A page without that file shows the number and a code to scan */
       var b = el('button', link.className, null, { type: 'button', 'aria-haspopup': 'dialog', 'data-event': 'dial_card_open' });
       b.innerHTML = link.innerHTML;
       link.parentNode.insertBefore(b, link); link.hidden = true; link.removeAttribute('data-event'); dialBtn = b;
@@ -404,7 +414,7 @@
     x.innerHTML = '<a class="tt-b tt-go" data-tt-call>' + IC.phone + '<span class="tt-w"><b>Call <span data-tt-num></span></b><small data-tt-sub>Dials from your phone.</small></span></a>' +
       '<button type="button" class="tt-b tt-ink" data-tt-talk data-slug="guest">' + IC.mic + '<span class="tt-w"><b data-pwc-text>Push to talk</b><small data-pwc-sub hidden></small></span></button>' +
       '<a class="tt-b tt-book">Book Your Discovery Call</a><p class="tt-say" data-pwc-status aria-live="polite"></p>';
-    x.querySelector('[data-tt-call]').setAttribute('href', o.tel);
+    x.querySelector('[data-tt-call]').setAttribute('href', o.tel); if (!canDial) x.querySelector('[data-tt-sub]').remove();
     x.querySelector('[data-tt-talk]').setAttribute('data-brand', o.brand);
     x.querySelector('.tt-book').setAttribute('href', o.book);
     return x;
