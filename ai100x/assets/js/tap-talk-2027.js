@@ -287,6 +287,7 @@
       c.on('call_ended', function () { if (mine === run) reset(k, 'Call ended. Tap to talk again.'); });
       c.on('agent_start_talking', function () { if (mine === run) { route(); T.talking = true; k.pill.classList.add('is-talk'); if (S) S.voice(ME, true); } });
       c.on('agent_stop_talking', function () { if (mine !== run) return; T.talking = false; k.pill.classList.remove('is-talk'); if (S) S.voice(ME, false); });
+      c.on('update', function (u) { if (mine === run && T.state === 'live' && T.words) try { T.words(u); } catch (e) {} });   /* the live talk's own words, handed to talk-reveal-2028.js in this page and kept nowhere */
       c.on('error', function (e) { err(e); if (mine === run) { reset(k); T.fail = 'line'; k.banner(NO_LINE); } });
       await c.startCall({ callId: j.call_id, accessToken: j.access_token, transport: j.transport, iceServers: j.ice_servers, url: j.url, emitRawAudioSamples: false });
       if (mine !== run) { try { c.removeAllListeners(); c.stopCall(); } catch (e) {} return; }

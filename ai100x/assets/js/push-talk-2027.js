@@ -16,7 +16,7 @@
       keyboard, when a drawer opens, and while another talk button is on screen. Chirp is calm here: no hop, no burst, no ring.
       "Reduce motion" and the footer's Pause motion hold it still.
    6. In the sheet Chirp listens with the visitor's own mic level, thinks in the wait, and talks with the agent's voice level.
-      One 1.5 second flip for a real booking only: see cheer().
+      One 1.5 second flip, and the booked time on a small card, for a real booking only: see cheer().
       The three-line wave beside the state word moves with the same two levels: teal for the visitor, the brand's own color
       for the agent. When a talk will not connect, or the phone holds the sound back, Chirp's ears go down and one slate card
       offers the ways on: No sound? Tap here (only while a live talk is silent), Retry, Push to call, Book.
@@ -25,13 +25,15 @@
       no touch, no key, no scroll, no sound and no talk, when it hops once. The three lines take turns (Shane, Dec 28 2026, Prompt 4B).
       A line sits on nothing, it goes away by itself, and any touch puts it away. The button itself always says "Push to talk".
    9. Chirp's two visits lower on the page (the dashboard card, the Ask Chirp box) live in chirp-moves-2028.js. This file loads it.
-   window.pushTalk = { open(opt), close(), isOpen(), phase(), brand(), door(el), point(why, near), seats(el), cheer(x), fab(), settle(), spot(), hold(on), quiet() }
+   10. While a talk is live the page follows it: ask about the price and the page moves to the price card and rings it for a few
+      seconds. talk-reveal-2028.js. This file loads it.
+   window.pushTalk = { open(opt), close(), isOpen(), phase(), brand(), door(el), point(why, near), seats(el), cheer(x), aim(el), fab(), settle(), spot(), hold(on), quiet() }
    This file opens no microphone and asks for no call by itself. tap-talk-2027.js owns both. A recording plays only on a tap. */
 (function (w, d) {
   'use strict';
   if (w.pushTalk) return;
   var root = d.documentElement, host = location.hostname, me = d.currentScript;
-  var V = { css: 'pt9', talk: 'tt11', chirp: 'aa11', moves: 'cm1', sound: 'ao2' };   /* cache tokens of the five files this one loads */
+  var V = { css: 'pt9', talk: 'tt12', chirp: 'aa11', moves: 'cm1', sound: 'ao2', reveal: 'tr1' };   /* cache tokens of the six files this one loads */
   var NAME = { ava: 'AVA', aic: 'AI Chauffeur', ai100x: 'AI100X' };
   var TEL = { ava: '+14142408930', ai100x: '+14142408930', aic: '+14147750019' };
   var BOOK = { ava: '/book?brand=ava', ai100x: '/book/', aic: '/book/' };
@@ -87,7 +89,7 @@
   function whenCss(f) { if (cssOk) f(); else cssQ.push(f); }
 
   /* ================= the voice sheet ================= */
-  var sheet = null, seat, stW, hint, time, muteB, endB, xB, live, acts, sndB, snd, sndR, wave, res, why, callA, askA, againB, failB, doneB, kitBox, talkB = null;
+  var sheet = null, seat, stW, hint, time, muteB, endB, xB, live, acts, sndB, snd, sndR, wave, res, why, callA, askA, againB, failB, doneB, slotB, kitBox, talkB = null;
   var puff = null, isOpen = false, ph = 'idle', tick = 0, t0 = 0, cheerU = 0, cheered = {}, seen = false, idleN = 0, heard = 0, quietAt = 0, from = null, closeT = 0, want = false;
   function askHref() { return d.querySelector('#ask-band,[data-future-band]') ? '#ask-band' : '/#ask-band'; }
   function build() {
@@ -112,10 +114,11 @@
     failB = el('button', 'pt-b pt-ask', W.retry, { type: 'button', 'data-event': 'push_talk_retry' });
     res = el('div', 'pt-res', null, { hidden: '' }, why, callA, el('div', 'pt-ways', null, null, failB, el('a', 'pt-b pt-ask', W.book, { href: BOOK[brand], 'data-event': 'push_talk_book' })), askA);
     doneB = el('button', 'pt-b pt-done', W.close, { type: 'button', hidden: '' });
+    slotB = el('div', 'pt-res pt-slot', null, { hidden: '', role: 'status' }, el('p', 'pt-why', null, null, el('b', null, 'Booked')), el('p', 'pt-why'));
     kitBox = el('div', 'pt-kit', null, { hidden: '', 'aria-hidden': 'true' });
     sheet = el('section', 'pt-sheet', null, { role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'pt-h', tabindex: '-1', hidden: '', 'data-brand': brand, 'data-ph': 'idle', 'data-nosnippet': '' },
       el('header', 'pt-top', null, null, seat, el('div', 'pt-id', null, null, el('b', null, NAME[brand], { id: 'pt-h' }), el('small', null, W.note)), xB),
-      live, hint, snd, acts, res, el('div', 'pt-after', null, null, againB, doneB), kitBox);
+      live, hint, slotB, snd, acts, res, el('div', 'pt-after', null, null, againB, doneB), kitBox);
     d.body.appendChild(sheet);
     xB.addEventListener('click', function () { close(); });
     doneB.addEventListener('click', function () { close(); });
@@ -195,7 +198,7 @@
   /* the tap: the talk button code starts the talk (mic first). This file only shows what is real. */
   function start(follow) {
     clearTimeout(closeT); clearInterval(tick); tick = 0;
-    t0 = 0; seen = false; idleN = 0; heard = 0; time.textContent = '0:00'; paintMute(false); phase('conn');
+    t0 = 0; seen = false; idleN = 0; heard = 0; time.textContent = '0:00'; paintMute(false); slot(); phase('conn');
     function go(ok) {
       if (!isOpen || !want) return;
       want = false;
@@ -229,17 +232,36 @@
     else if (heard && now - quietAt > 650) { if (ph !== 'think') phase('think'); }
     else if (ph !== 'listen') phase('listen');
   }
-  /* The cheer. One flip, 1.5 seconds, and only for a real booking in this very talk: the message must carry the calendar's own
-     event id and the id of the talk that is live now, and each event id counts once. Spoken words never set it off. */
+  /* The page follows the talk (talk-reveal-2028.js, Shane, Dec 28 2026, Prompt 7). The file is asked for only once a talk is really
+     live, so a page with no talk never loads it, and never while motion is off. It gets the live talk's words from tap-talk-2027.js. */
+  w.addEventListener('talk-live:connected', function () {
+    if (calmPage()) return;
+    need('/assets/js/talk-reveal-2028.js?v=' + V.reveal, function () { return !!w.talkReveal; }, function (ok) { if (ok && w.__pwc) { w.talkReveal.reset(); w.__pwc.words = w.talkReveal.hear; } });
+  });
+  /* Chirp points from the sheet at a part of the page that just got its ring. One short move, then it goes on listening or talking. */
+  function aim(e) {
+    if (!isOpen || !puff || hush || calmPage() || !e || Date.now() < cheerU) return false;
+    var a = seat.getBoundingClientRect(), b = e.getBoundingClientRect(), x = b.left + b.width / 2 - a.left - a.width / 2, y = a.top + a.height / 2 - Math.max(0, b.top) - Math.min(b.height, w.innerHeight) / 2, far = Math.max(Math.abs(x), Math.abs(y), 1), until = Date.now() + 1800;
+    cheerU = until; puff.point(x / far, Math.max(-.3, Math.min(1, y / far))); puff.star(); puff.mood('handPoint', 1800);
+    setTimeout(function () { if (cheerU !== until) return; cheerU = 0; puff.point(); if (isOpen && !calmPage()) puff.mood(hush ? 'calmStepBack' : MOOD[ph] || 'idle'); }, 1800);
+    return true;
+  }
+  /* The cheer. One flip, 1.5 seconds, and only for a real booking in this very talk: the server's own yes (booking_confirmed), the
+     calendar's own event id and the id of the talk that is live now, and each event id counts once. Spoken words never set it off.
+     x.slot is the time in words from that same receipt: the sheet shows it under the word "Booked". */
   function cheer(x) {
     var P = w.__pwc, S = w.avaSession, id = String((x && x.event_id) || ''), call = String((x && x.call_id) || '');
-    if (!isOpen || !t0 || !P || P.state !== 'live' || !S || !S.callId || call !== S.callId || !/^[A-Za-z0-9_-]{10,200}$/.test(id) || cheered[id]) return false;
-    cheered[id] = 1;
+    if (!isOpen || !t0 || !x || x.booking_confirmed !== true || !P || P.state !== 'live' || !S || !S.callId || call !== S.callId || !/^[A-Za-z0-9_-]{10,200}$/.test(id) || cheered[id]) return false;
+    cheered[id] = 1; slot(x.slot);
     if (puff && !calmPage()) {
-      cheerU = Date.now() + 1500; puff.star(); puff.mood('flip', 1500);
-      setTimeout(function () { cheerU = 0; if (isOpen && puff && !calmPage()) puff.mood(MOOD[ph] || 'idle'); }, 1500);
+      var until = cheerU = Date.now() + 1500; puff.point(); puff.star(); puff.mood('flip', 1500);
+      setTimeout(function () { if (cheerU !== until) return; cheerU = 0; if (isOpen && puff && !calmPage()) puff.mood(MOOD[ph] || 'idle'); }, 1500);
     }
     return true;
+  }
+  /* the booked time, as the calendar wrote it. No time in the receipt: no card. */
+  function slot(t) {
+    t = typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 80) : ''; slotB.hidden = !/\d/.test(t); if (!slotB.hidden) slotB.lastChild.textContent = t; fit();
   }
   w.addEventListener('ava-booking:verified', function (e) { cheer(e && e.detail); });
   function ended() {
@@ -277,7 +299,8 @@
     var P = w.__pwc;
     want = false; clearInterval(tick); tick = 0; clearTimeout(closeT);
     if (P && P.state !== 'idle' && P.end) P.end('');   /* drops a waiting request, ends the call, stops every mic track */
-    silent(false); isOpen = false; sheet.hidden = true; sheet.classList.remove('is-in', 'is-tight'); sheet.style.bottom = ''; root.classList.remove('pt-open');
+    if (w.talkReveal) w.talkReveal.reset();
+    silent(false); slot(); isOpen = false; sheet.hidden = true; sheet.classList.remove('is-in', 'is-tight'); sheet.style.bottom = ''; root.classList.remove('pt-open');
     if (puff) { puff.voice(0); puff.mood('idle'); hue('idle'); puff.off(true); }
     ph = 'idle'; sheet.setAttribute('data-ph', 'idle');
     try { if (from && from.focus && d.contains(from)) from.focus({ preventScroll: true }); } catch (e) {}
@@ -572,7 +595,7 @@
   if (mq.addEventListener) mq.addEventListener('change', rest);
   var api = w.pushTalk = {
     open: open, close: close, isOpen: function () { return isOpen; }, phase: function () { return ph; }, brand: function () { return brand; },
-    door: door, point: point, seats: seats, cheer: cheer, fab: function () { return fab; }, settle: function () { clearTimeout(settleT); settle(); return fabIn ? (fabDot ? 'dot' : 'pill') : 'away'; },
+    door: door, point: point, seats: seats, cheer: cheer, aim: aim, fab: function () { return fab; }, settle: function () { clearTimeout(settleT); settle(); return fabIn ? (fabDot ? 'dot' : 'pill') : 'away'; },
     spot: function () { return { on: fabIn, dot: fabDot, up: fabUp, away: awayN, door: doorN, held: held, saying: saying }; },
     hold: hold, quiet: quiet
   };
