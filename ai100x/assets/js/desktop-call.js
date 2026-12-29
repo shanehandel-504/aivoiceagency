@@ -92,11 +92,13 @@
     'a[data-dc]{transition:none!important;animation:none!important}' +
     'a[data-dc-line]{text-align:center}a[data-dc=live][data-dc-line]{box-shadow:0 0 0 5px ' + RED + '!important}' +
     'a[data-dc=live]::before,a[data-dc=live]::after{content:none!important}' +
+    '.bk-b4[data-dc-room]{padding-bottom:var(--dc-room)!important}' +   /* the last band of a booking page grows while the line is up, so it never touches the footer line */
     '.dc-live{white-space:nowrap}.dc-time{margin-left:.5em;font-variant-numeric:tabular-nums}';
   d.head.appendChild(style);
   var note = d.createElement('div'), noteFor = null, noteKind = '', noteKey = '';
   note.className = 'dc-note'; note.hidden = true; note.setAttribute('role', 'status'); note.setAttribute('data-nosnippet', '');
   d.body.appendChild(note);
+  if (w.ResizeObserver) new ResizeObserver(function () { place(); }).observe(d.body);   /* the calendar above grew or shrank: the line moves with its button */
   /* kind: talk (stays through the talk) · miss (stays until a click somewhere else) · more: number, book (this site's own booking page), buttons [{t, cls, f}] */
   function tell(a, kind, text, more) {
     more = more || {}; var btns = more.btns || [];
@@ -112,20 +114,30 @@
     }
     place();
   }
-  function hide() { note.hidden = true; note.textContent = ''; noteFor = null; noteKind = noteKey = ''; }
+  function hide() { roomy(null, 0); note.hidden = true; note.textContent = ''; noteFor = null; noteKind = noteKey = shownKey = ''; }
   function pinned(el) {
     for (; el && el !== d.body; el = el.parentElement) { var p = getComputedStyle(el).position; if (p === 'fixed' || p === 'sticky') return true; }
     return false;
+  }
+  /* Dec 28 2026 (Shane: the line sat on the footer divider of /book): the call band at the foot of a booking page makes room for it */
+  var band = null;
+  function roomy(b, h) {
+    if (band && band !== b) { band.removeAttribute('data-dc-room'); band.style.removeProperty('--dc-room'); }
+    band = b; if (!b) return;
+    b.style.setProperty('--dc-room', Math.max(48, Math.ceil(h) + 38) + 'px'); b.setAttribute('data-dc-room', '');
   }
   function place() {
     if (note.hidden || !noteFor) return;
     var r = noteFor.getBoundingClientRect(), vw = d.documentElement.clientWidth, vh = w.innerHeight, away = act ? !seen(noteFor) : !r.width, fix = away || pinned(noteFor);
     note.style.position = fix ? 'fixed' : 'absolute';
-    var nw = note.offsetWidth, nh = note.offsetHeight, x = away ? 16 : Math.min(Math.max(16, r.left), Math.max(16, vw - 16 - nw)), y = away ? vh - 16 - nh : r.bottom + 10;
-    if (!away && y + nh > vh - 8 && r.top - 10 - nh > 8) y = r.top - 10 - nh;   /* no room below the button: the line sits above it */
+    var nw = note.offsetWidth, nh = note.offsetHeight, foot = fix ? null : noteFor.closest('.bk-b4'); roomy(foot, nh);
+    var x = away ? 16 : Math.min(Math.max(16, r.left), Math.max(16, vw - 16 - nw)), y = away ? vh - 16 - nh : r.bottom + 10;
+    if (!away && !foot && y + nh > vh - 8 && r.top - 10 - nh > 8) y = r.top - 10 - nh;   /* no room below the button: the line sits above it */
     if (!fix) { y += w.pageYOffset; x += w.pageXOffset; }
     note.style.left = Math.round(x) + 'px'; note.style.top = Math.round(y) + 'px';
+    if (foot && noteKey !== shownKey) { shownKey = noteKey; var low = r.bottom + 10 + nh + 20 - vh; if (low > 0) w.scrollBy(0, Math.min(low, Math.max(0, r.top - 90))); }   /* one small nudge for each new line, never on a resize */
   }
+  var shownKey = '';
 
   /* ---------- the button ---------- */
   function wear(a) {

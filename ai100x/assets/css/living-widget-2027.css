@@ -138,15 +138,16 @@
 .lw-ft .lw-tb{justify-self:start;min-height:44px;margin-top:4px;font-size:15px}
 .lw-fx{grid-column:1 / -1;margin:6px 0 0;max-width:none;font-size:15px;line-height:1.45}
 
-/* ---------- the dock: thinking pill, the avatar slot, the plan card ---------- */
+/* ---------- the dock: Chirp, the thinking pill, the plan card ---------- */
+.lw-chirp{display:block;flex:none;width:52px;height:52px}
+.lw-chirp svg{display:block;width:100%;height:100%}
 .lw-dock{box-sizing:border-box;display:grid;gap:12px;width:100%;min-width:0;margin:14px 0 0;padding:14px;border:2px solid #090A0D;border-radius:20px;background:#090A0D;color:#FFFFFF;text-align:left}
-.lw-dh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+.lw-dh{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;min-width:0}
 .lw-think{display:grid;gap:6px;min-width:0;margin:0;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px}
 .lw-think b{display:block;overflow:hidden;font-size:15px;font-weight:700;line-height:1.25;color:#FFFFFF;text-overflow:ellipsis;white-space:nowrap}
 .lw-think ol{display:flex;gap:5px;margin:0;padding:0;list-style:none}
 .lw-think li{width:100%;max-width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
 .lw-think li.is-done{background:var(--lw-soft)}
-#ava-stage2-avatar-dock{box-sizing:border-box;width:72px;height:72px;border:1px dashed rgba(255,255,255,.26);border-radius:16px;overflow:hidden;contain:strict}
 .lw-plan{display:grid;gap:10px;min-width:0;margin:0;padding:14px;border:1px solid rgba(255,255,255,.28);border-radius:16px}
 .lw-plan h3{margin:0;padding:0;font-size:19px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#FFFFFF}
 .lw-plan .lw-pn{margin:0;padding:0;max-width:none;font-size:14px;line-height:1.4;color:#C9CED8}
@@ -187,8 +188,6 @@
 }
 @media (max-width:380px){
   .lw-pa{grid-template-columns:minmax(0,1fr)}
-  .lw-dh{grid-template-columns:auto minmax(0,1fr)}
-  #ava-stage2-avatar-dock{grid-column:1 / -1;justify-self:end;width:56px;height:56px}
 }
 @media (prefers-reduced-motion:reduce){
   .lw-icon *,.lw-icon{animation:none!important;transition:none!important}

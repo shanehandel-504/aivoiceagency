@@ -52,7 +52,9 @@ function preview(site) {
   const [out, LW] = widgetize(h, site);
   return [out, LW];
 }
-function planPage(brand, name, LW) {
+/* the plan page has a Push to talk button too, so it carries the same button style and script, with the same tokens, as that site's homepage */
+function planPage(brand, name, LW, home) {
+  const css = (home.match(/<link rel="stylesheet" href="\/assets\/css\/push-talk-2027\.css\?v=[\w-]+">/) || [''])[0], js = (home.match(/<script defer src="\/assets\/js\/push-talk-2027\.js\?v=[\w-]+" data-brand="\w+"><\/script>/) || [''])[0];
   return `<!doctype html>
 <html lang="en" data-brand="${brand}">
 <head>
@@ -63,8 +65,11 @@ function planPage(brand, name, LW) {
 <title>Keep Your Phone Plan | ${name}</title>
 <meta name="theme-color" content="#050608">
 <link rel="stylesheet" href="/assets/css/living-widget-2027.css?v=${LW}">
+${css}
 <script src="/assets/js/audio-session-2027.js?v=${LW}" defer></script>
+<script src="/assets/js/chirp-2027.js?v=${LW}" defer></script>
 <script src="/assets/js/living-widget-2027.js?v=${LW}" defer></script>
+${js}
 </head>
 <body class="lw-page" data-brand="${brand}">
 <main id="main"><h1 class="lw-sr">Keep Your Phone Plan</h1><div data-lw-plan-page></div>
@@ -80,7 +85,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const out = path.join(site, 'preview-living-widget'), had = path.join(out, 'index.html');
     const [h, LW] = fs.existsSync(had) && read(had).includes('/assets/js/living-widget-2027.js') ? widgetize(read(had), site) : preview(site);
     console.log(`${WRITE ? 'written' : 'would write'} ${path.relative(ROOT, out) || out}/index.html and plan/index.html · ${brand} · ${LW}`);
-    if (WRITE) { fs.mkdirSync(path.join(out, 'plan'), { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), h); fs.writeFileSync(path.join(out, 'plan/index.html'), planPage(brand, name, LW)); }
+    if (WRITE) { fs.mkdirSync(path.join(out, 'plan'), { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), h); fs.writeFileSync(path.join(out, 'plan/index.html'), planPage(brand, name, LW, read(path.join(site, 'index.html')))); }
     // pages that already carry the widget (the voice lab hubs, and the homepages once --roots has run) get the new cache token
     const carry = (brand === 'ai100x' ? ['voice-lab/index.html', 'voice-lab/grok-eve-sal-voice-benchmark/index.html', 'voice-lab/elevenlabs-v4-expressive-business-voices/index.html'] : []).concat('index.html');
     for (const rel of carry) {

@@ -51,14 +51,23 @@
       return hasRec ? t + ' & Call Recording' : t;
     };
 
+    // Dec 28 2026: "What You Asked For" shows a real business need or it is not on the page. Small talk ("It should all be like that.",
+    // "Yeah, okay", "just testing") never stands in for one. A word a business call turns on has to be there.
+    var HELLO = /^(?:(?:yeah|yes|yep|yup|no|nope|nah|ok|okay|um+|uh+|hm+|oh|ah|hi|hello|hey|so|well|like|right|sure|alright|all right|please|thanks|thank you|sorry|great|perfect|cool|you know|i mean)\b[\s,.!?;:\u2026-]*)+/i;
+    var REAL = /\b(how .{2,40} works?|call(?:s|er|ers|ing)?|phones?|answer(?:s|ed|ing)?|voice|agents?|messages?|book(?:s|ed|ing|ings)?|appointments?|schedul\w*|calendar|visits?|jobs?|quotes?|quoted|pric(?:e|es|ing)|costs?|rates?|estimates?|demo|set ?up|service|services|software|dashboards?|website|leads?|customers?|clients?|patients?|locations?|branch(?:es)?|stores?|shops?|office|offices|business|company|crews?|techs?|staff|dispatch\w*|transfers?|after.hours|overnight|weekends?|missed|repairs?|install\w*|replac\w*|leak\w*|burst|flood\w*|water|drain\w*|sewer|toilet|faucet|pipes?|plumb\w*|heat\w*|furnace|boiler|cooling|ac|a\/c|hvac|air condition\w*|thermostat|power|breaker|panels?|outlets?|electric\w*|wiring|roof\w*|shingles?|hail|storm|solar|batter(?:y|ies)|gutters?|siding|windows?|doors?|garage|lawn|landscap\w*|tree|snow|clean\w*|pest|paint\w*|remodel\w*|dent\w*|tooth|teeth|doctor|clinic|exam|vet|pets?|legal|lawyer|attorney|insurance|claims?|rides?|trips?|pick.?ups?|drop.?offs?|airports?|flights?|limos?|limousines?|cars?|sedans?|suvs?|sprinters?|vans?|bus(?:es)?|coach(?:es)?|shuttles?|charters?|wedding|prom|fleets?|trucks?|trucking|freight|loads?|pallets?|deliver\w*|tow\w*|roadside|stranded|tires?|accident|emergency|urgent)\b/i;
+    var need = function (v) {
+      v = plain(v).replace(HELLO, '').trim(); if (bad(v) || !REAL.test(v)) return '';
+      if (/^(?:it|that|this|they|he|she|there)\b/i.test(v) && v.split(/\s+/).length < 7 && !/\b(?:leak|burst|broke|stopp|out|down|flood|no )/i.test(v)) return '';   // "That was a good call." is talk about the call, not a need
+      return v.charAt(0).toUpperCase() + v.slice(1);
+    };
+
     // Your Call in 3 Quick Points: what the caller asked for, what the agent did, what happens next.
     // c = { trip, intent, agent, sum: [[label, value]], from, to, total, booked, hasRec, hasTx }
     var points = function (c) {
       var sum = c.sum || [];
       var row = function (re) { for (var i = 0; i < sum.length; i++) if (re.test(sum[i][0])) return sum[i][1]; return ''; };
-      var asked = row(/need|asked|reason|about|request|^trip|route|^plan|goal/i)
-        || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '')
-        || 'You called and ' + (c.agent || 'AVA') + ' answered';
+      var asked = ''; sum.forEach(function (r) { if (!asked && /need|asked|reason|about|request|^trip|route|^plan|goal/i.test(r[0])) asked = need(r[1]); });
+      asked = asked || (c.from || c.to ? 'A ride' + (c.from ? ' from ' + c.from : '') + (c.to ? ' to ' + c.to : '') : '');   // nothing real was said: the row is left out
       var total = c.total || row(/quote|total|\brate\b/i);
       var did = row(/\bdid\b|action|outcome|result|on this call/i);
       if (!did) {
@@ -69,7 +78,7 @@
       var next = c.intent === 'booked' ? (c.trip ? 'Your trip details go to the team. Call us if anything changes.' : 'We call you at the time you picked. Have your questions ready.')
         : (c.intent === 'quote' ? 'No trip was booked on this call. Pick a time for your Discovery Call to see it on your number.' : 'Your Discovery Call is not booked yet. Pick a time and we map your setup with you.');
       return [['What You Asked For', asked], ['What ' + (c.agent || 'AVA') + ' Did', did], ['What Happens Next', next]]
-        .map(function (x) { return [x[0], dot(plain(x[1]))]; }).filter(function (x) { return !bad(x[1]); });
+        .filter(function (x) { return x[1]; }).map(function (x) { return [x[0], dot(plain(x[1]))]; }).filter(function (x) { return !bad(x[1]); });
     };
 
     // Trip details from the summary rows (dl.mp-sum). The table's own value wins; a row fills in what the table leaves out,
@@ -106,7 +115,7 @@
       return MP4.test(String(v.mp4 || '')) ? v : null;
     };
 
-    return { BR: BR, LT: LT, MP4: MP4, plain: plain, bad: bad, dot: dot, title: title, points: points, details: details, plan: plan, film: film, V: '1221b' };
+    return { BR: BR, LT: LT, MP4: MP4, plain: plain, bad: bad, dot: dot, need: need, title: title, points: points, details: details, plan: plan, film: film, V: '1221b' };
   })();
   if (typeof module !== 'undefined' && module && module.exports) module.exports = CORE;
   if (typeof document === 'undefined' || !document.body || document.getElementById('p12')) return;
@@ -207,7 +216,7 @@
       g1.appendChild(el('h1', 'solo', H1)); // no recording on this call: no player, the 3 points lead
     }
     if (pts.length) {
-      var pc = el('div', 'card pts'); pc.appendChild(el('h2', '', 'Your Call in 3 Quick Points'));
+      var pc = el('div', 'card pts'); pc.appendChild(el('h2', '', 'Your Call in ' + pts.length + ' Quick Point' + (pts.length === 1 ? '' : 's')));
       var ol = el('ol'); pts.forEach(function (c) { var li = el('li'); add(li, el('h3', '', c[0]), el('p', '', c[1])); ol.appendChild(li); });
       pc.appendChild(ol); g1.appendChild(pc);
     }
@@ -360,7 +369,7 @@
     // one button, then the offer line
     var s4 = el('section', 's s4'); var w4 = el('div', 'w'); var close = el('div', 'card close');
     var cta = el('a', 'cta', 'Book Your Discovery Call'); cta.href = bookUrl; cta.setAttribute('data-event', 'book_click_textpage');
-    var terms = el('p', 'terms'); add(terms, el('b', '', '$497/month + talk time'), document.createTextNode(' \u00b7 100% Done-For-You \u00b7 Month to month \u00b7 Keep your existing phone number \u00b7 One-time setup scoped on your call'));
+    var terms = el('p', 'terms'); add(terms, el('b', '', '$497/month + talk time'), document.createTextNode(' \u00b7 100% Done-For-You \u00b7 Month to month \u00b7 Keep your existing phone number \u00b7 One-time setup scoped on your call \u00b7 System Dashboard included \u00b7 Custom company & department dashboards available'));
     add(close, cta, terms);
     w4.appendChild(close); s4.appendChild(w4);
 

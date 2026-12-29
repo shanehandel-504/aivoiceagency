@@ -254,7 +254,7 @@ for (const site of SITES) {
       for (const d of all) { d.querySelector('summary').click(); await new Promise(r => setTimeout(r, 420)); o.opened.push(all.map(k => k.open ? 1 : 0).join(''));
         const b = d.querySelector('.cf-env-in').getBoundingClientRect(), g = d.parentNode.getBoundingClientRect(); o.wide.push(Math.round(b.left - g.left) + ':' + Math.round(b.width - g.width)); o.over = Math.max(o.over, document.documentElement.scrollWidth - innerWidth); }
       all.forEach(k => { k.open = false; }); return o; });
-    check(tag, 'the three pills read 1 Location, 2–5 Locations, 6+ Locations', e.labels.join('|') === '1 Location|2–5 Locations|6+ Locations', e.labels);
+    check(tag, 'the three pills read 1 Location, 2–4 Locations, 5+ Locations', e.labels.join('|') === '1 Location|2–4 Locations|5+ Locations', e.labels);
     check(tag, 'an open envelope is as wide as the row and adds no sideways scroll', e.wide.every(v => /^-?[01]:-?[01]$/.test(v)) && e.over <= screen.slack, { wide: e.wide, over: e.over });
     check(tag, 'a tap opens one envelope at a time', e.opened.join(',') === '100,010,001', e.opened);
     check(tag, 'the tucked cards are in the page from the start and hold no call player', e.words >= 600 && e.players === 0, { words: e.words, players: e.players });
