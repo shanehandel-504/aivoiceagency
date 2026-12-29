@@ -31,7 +31,7 @@ const PRIVATE = new Set(['ai100x/5-second-lead-callback/index.html', 'ai100x/fac
   'tools/limo-toll-and-deadhead-quote-calculator/index.html']);
 const block = (brand, local, priv) => START +
   `<link rel="stylesheet" href="/assets/ask-band/future-console.css?v=${V}">` +
-  `<section class="askband future-band" id="ask-band" data-future-band data-brand="${brand}"${local ? ' data-local="1"' : ''}${priv ? ' data-private' : ''}></section>` +
+  `<section class="askband future-band" data-nosnippet id="ask-band" data-future-band data-brand="${brand}"${local ? ' data-local="1"' : ''}${priv ? ' data-private' : ''}></section>` +
   `<script src="/assets/ask-band/future-data.js?v=${V}" defer></script>` +
   `<script src="/assets/ask-band/future-match.js?v=${V}" defer></script>` +
   `<script src="/assets/ask-band/future-console.js?v=${V}" defer></script>` + END + '\n';

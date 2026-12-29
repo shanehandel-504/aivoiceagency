@@ -71,6 +71,7 @@ def ava():
         label['/' + c] = 'AI phone agent in ' + city(c)
         for t, w in trades.items():
             label['/%s-%s' % (c, t)] = '%s %s answering service' % (city(c), w)
+    label[A('hiring-front-desk-vs-ai-phone-agent')] = 'Hire front-desk help or use an AI phone agent?'
     ans = {
         'plumbing': ['can-a-plumbing-answering-service-book-the-job', 'what-should-a-plumbing-answering-service-do',
                      'does-a-plumbing-answering-service-answer-calls-at-night', 'what-does-a-plumbing-answering-service-cost'],
@@ -92,7 +93,8 @@ def ava():
     choose = [A(x) for x in ('what-does-an-ai-phone-agent-do-for-a-small-business', 'how-does-an-ai-voice-agent-work-for-a-small-business',
                              'ai-phone-agent-vs-answering-service-that-takes-messages', 'ai-phone-agent-vs-traditional-answering-service',
                              'what-to-look-for-in-an-ai-answering-service', 'ai-phone-agent-cost-for-small-business',
-                             'done-for-you-ai-phone-agent-for-plumbers-hvac-electricians')]
+                             'done-for-you-ai-phone-agent-for-plumbers-hvac-electricians',
+                             'hiring-front-desk-vs-ai-phone-agent')]
     soft = [A('servicetitan-after-hours-ai-phone-agent'), A('jobber-missed-call-ai-phone-agent'), A('housecall-pro-ai-phone-agent')]
     stool = [T('servicetitan-after-hours-calls'), T('jobber-missed-calls'), T('housecall-pro-phone-answering')]
     tools = [T('missed-call-csr-calculator'), T('storm-weather-call-surge-readiness'), T('service-area-checker'), T('replace-phone-tree-keep-number'),
@@ -132,15 +134,17 @@ def ava():
     for j, c in enumerate(cities):
         P['/' + c] = ('Pages and tools for %s owners' % city(c), [('By trade in ' + city(c), ['/%s-%s' % (c, t) for t in trades]),
                       ('Nearby cities', ['/' + x for x in cities if x != c] + ['/wisconsin/']), ('Free tools and answers', pick(tools, j, 2) + pick(calls, j, 2))])
-    P['/wisconsin/'] = ('Pages and tools for Wisconsin owners', [('By city', ['/' + c for c in cities]), ('By trade', hubs), ('Free tools', tools[:3] + [study])])
+    P['/wisconsin/'] = ('Pages and tools for Wisconsin owners', [('By city', ['/' + c for c in cities]), ('By trade', hubs + ['/solar']), ('Free tools', tools[:3] + [study])])
     P['/home-services'] = ('Free tools and answers for owners', [('By trade', hubs[:3] + [hub['roofing'], '/solar', '/24-hour-answering-service']), ('Questions roofers ask', ans['roofing']),
                            ('Free tools', tools[:3] + stool), ('Good reads', [study, '/watch', '/lsa/'] + guides)])
     P['/24-hour-answering-service'] = ('More on nights, weekends and holidays', [('Questions owners ask', [ans['plumbing'][2], ans['hvac'][3], ans['electrical'][1], calls[0], calls[1], calls[2]]),
-                                       ('By trade', hubs[:4]), ('Free tools', [tools[0], tools[1], study])])
+                                       ('By trade', hubs[:4] + ['/solar']), ('Free tools', [tools[0], tools[1], study])])
     P['/medical-practices'] = ('More for medical and dental offices', [('Dental offices by city', ['/%s-dental' % c for c in cities]), ('Questions offices ask', [ans['dental'][0], work[0], calls[3], calls[6]])])
-    P['/hospitality'] = ('More answers for hotels and restaurants', [('Questions owners ask', [calls[6], calls[3], calls[1], work[8]]), ('Hear it and see it', hear)])
-    P['/professional-services'] = ('More answers for busy offices', [('Questions owners ask', [calls[5], calls[8], work[0], work[2]]), ('Hear it and see it', hear)])
-    P[study] = ('Free tools and answers for owners', [('Free tools', tools[:4]), ('By trade', hubs), ('Good reads', ['/methodology.html', '/lsa/', '/home-services', choose[3]])])
+    hire = choose[7]   # hire a person, use AVA, or both (Dec 28 2026)
+    P[calls[8]] = (P[calls[8]][0], [('Questions owners ask', [hire] + P[calls[8]][1][0][1][:3]), P[calls[8]][1][1]])
+    P['/hospitality'] = ('More answers for hotels and restaurants', [('Questions owners ask', [hire, calls[6], calls[3], calls[1], work[8]]), ('Hear it and see it', hear)])
+    P['/professional-services'] = ('More answers for busy offices', [('Questions owners ask', [hire, calls[5], calls[8], work[0], work[2]]), ('Hear it and see it', hear)])
+    P[study] = ('Free tools and answers for owners', [('Free tools', tools[:4]), ('By trade', hubs + ['/solar']), ('Good reads', ['/methodology.html', '/lsa/', '/home-services', choose[3]])])
     P[guides[0]] = ('For the shop that answers this call', [('Pages for HVAC shops', ['/hvac-answering-service', guides[1]]), ('Questions owners ask', [ans['hvac'][3], ans['hvac'][0], ans['hvac'][1]])])
     P[guides[1]] = ('For the shop that answers this call', [('Pages for HVAC shops', ['/hvac-answering-service', guides[0]]), ('Questions owners ask', [ans['hvac'][2], ans['hvac'][5], tools[1]])])
     P['/blog/home-services-30-percent-missed'] = ('Free tools and answers for owners', [('Good reads', [study, tools[0], '/24-hour-answering-service']), ('Questions owners ask', [calls[2], calls[3], choose[0]])])
@@ -150,10 +154,10 @@ def ava():
 
 # ---------------------------------------------------------------- ai100x.ai
 def hx():
-    L = {'/5-second-lead-callback/': '5-second lead callback for ad leads', '/facebook-lead-ads-instant-callback/': 'Facebook lead ads, called back in 5 seconds',
+    L = {'/5-second-lead-callback/': 'Opted-in lead callback for ad leads', '/facebook-lead-ads-instant-callback/': 'Facebook lead ads, called right back',
          '/google-lsa-missed-call-ranking-fix/': 'Google LSA calls, answered every time', '/for/solar-phone-rooms/': 'Solar phone rooms',
          '/answers/multi-location-ai-phone-room-cost-and-setup/': None, '/answers/ai-phone-room-vs-in-house-appointment-setters/': None,
-         '/research/2027-5-second-ad-lead-callback-benchmark/': '5-second ad lead callback benchmark',
+         '/research/2027-5-second-ad-lead-callback-benchmark/': '2027 ad lead callback benchmark',
          '/tools/shop-speed-and-missed-call-leak-audit/': 'Website speed and missed-call check'}
     leads, rooms, free = list(L)[:3] + ['/for/solar-phone-rooms/'], list(L)[4:6], list(L)[6:]
     P = {u: ('More on AI phone rooms', [('Call new leads back', [x for x in leads if x != u]), ('Answers and free tools', [x for x in rooms + free if x != u])]) for u in L}

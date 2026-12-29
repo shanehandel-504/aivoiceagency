@@ -60,6 +60,8 @@ def text(t):
 
 def main_of(s):
     b = s[s.find('<body'):]
+    # the Ask Chirp box and the moving dashboard card repeat on many pages and carry data-nosnippet: they are chrome, not page words
+    b = re.sub(r'<section\b[^>]*\sdata-nosnippet\b[^>]*>.*?</section>', ' ', b, flags=re.S)
     m = re.search(r'<main\b.*</main>', b, re.S)
     return m.group(0) if m else re.sub(r'<(nav|footer|header)\b.*?</\1>', ' ', b, flags=re.S)
 
