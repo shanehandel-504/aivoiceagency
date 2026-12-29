@@ -7,6 +7,9 @@
   function multi() { var r = box.querySelector('input[name="scale"]:checked'); return !!r && (r.value === 'mid' || r.value === 'big'); }
   function sync() { if (pill) pill.hidden = !multi(); }
   box.addEventListener('change', sync); sync();
+  /* Safari drops the keyboard ring when an arrow key moves the pick, so the page remembers that the keyboard is in use. A press clears it. */
+  box.addEventListener('keydown', function () { box.classList.add('is-keys'); });
+  window.addEventListener('pointerdown', function () { box.classList.remove('is-keys'); }, true);
   /* The shared page (?brand=aic | ai100x) shows that brand's own name and line. The name is plain text there:
      the booking page sends nobody to another site. */
   var m = /[?&]brand=(aic|ai100x)(?:&|$)/.exec(location.search), b = m && m[1];
