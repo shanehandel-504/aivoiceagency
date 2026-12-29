@@ -17,8 +17,9 @@ A new portal = **one new folder + one data block**. Nothing else is written.
 1. **Pick the address.** `first-last`, lower case, e.g. `jane-doe`. This is also the portal `key`.
 2. **Make the Drive folder** for the client's uploads (Shane's Drive, any name). Copy its id from the URL.
 3. **Add one line to n8n.** Open "AVA portal intake" → `Config` node → add `'jane-doe': '<folder id>',` inside `FOLDERS`.
-   Export the workflow first (n8n-guard: the export is the rollback), then save and publish. An unknown key falls back to
-   the first portal's folder, so a missing line never loses a file, it just files it in the wrong folder.
+   Export the workflow first (n8n-guard: the export is the rollback), then save and publish.
+   Do this before anyone gets the page: since Dec 28 2026 a key that is not in `FOLDERS` is turned away and nothing is
+   saved, so a client's file can never land in another client's folder.
 4. **Copy the page.** `cp -r tanya-boruch jane-doe` (only `index.html` and the `pdf/` folder are needed) and delete the old `pdf/*.jpg`.
 5. **Make the PDF pages.** Put the client's PDF somewhere served (e.g. `/jane/ideas.pdf`), then from the repo root:
    `python portal-template/pdf-pages.py jane/ideas.pdf jane-doe/pdf` — paste the printed list into `pdf.pages`.
