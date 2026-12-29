@@ -91,18 +91,20 @@
     if (!q || busy || (input.value.trim() && input.value !== filled)) return;
     input.value = filled = q; grow(); sync(); note.textContent = 'Change it if you like. Then push Ask.';
   }
+  /* one "Push to talk" at a time: while an example is open its own button is the one, and the one under the box steps back */
+  function one(on) { box.classList.toggle('has-ex', !!on); if (!on) seat(doorRow); }
   var exs = el('div', 'fc-ex', null, { id: 'fc-ex', role: 'group', 'aria-label': 'Examples', hidden: '' });
   (CFG.ex || []).forEach(function (x, i) {
     var item = el('div', 'fc-xi'), b = el('button', 'fc-xb', null, { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'fc-xs' + i, 'data-event': 'ask_example_' + (i + 1) });
     b.appendChild(el('span', '', x[0])); b.appendChild(icon('i-down', ['m6 9 6 6 6-6']));
     var st = el('div', 'fc-xs', null, { id: 'fc-xs' + i, hidden: '' }), ol = el('ol');
     x.slice(1, 5).forEach(function (t) { ol.appendChild(el('li', '', t)); });
-    st.appendChild(ol); st.appendChild(el('p', '', 'Want this built into your system? Push to talk.'));
+    st.appendChild(ol); st.appendChild(el('p', '', 'Want this built into your system?'));
     item.appendChild(b); item.appendChild(st); exs.appendChild(item);
     b.addEventListener('click', function () {
       var on = st.hidden;
       Array.prototype.forEach.call(exs.children, function (n) { n.lastChild.hidden = true; n.firstChild.setAttribute('aria-expanded', 'false'); n.classList.remove('is-on'); });
-      if (!on) return;
+      one(on); if (!on) return;
       if (!st.querySelector('.fc-acts')) {   /* made on the first look, so no hidden Chirp is drawn */
         var row = el('div', 'fc-acts'); if (canTalk()) row.appendChild(talkButton('push_talk_example'));
         row.appendChild(callLink('tel_tap_example', 'Call')); row.appendChild(el('a', 'fc-go', CFG.btn, { href: CFG.book, 'data-event': 'book_click_example' })); st.appendChild(row);
@@ -115,6 +117,7 @@
   if (!exs.firstChild) plus.hidden = true;
   plus.addEventListener('click', function () {
     var on = exs.hidden; exs.hidden = !on; plus.setAttribute('aria-expanded', on ? 'true' : 'false'); plus.classList.toggle('is-on', on);
+    one(on && !!exs.querySelector('.fc-xi.is-on'));
   });
   /* right under the box: the voice button, and one small play pill that tells how this page works */
   var doorRow = el('div', 'fc-door'), guide = el('div', 'fc-guide', null, { 'data-ask-guide': '', 'data-xp': 'M-S04' });
@@ -163,9 +166,10 @@
   function pool() {
     var had = {}, out = [];
     CFG.sets.forEach(function (set) { set.forEach(function (c) { had[c.id] = 1; out.push(c); }); });   /* the sixteen cards first, then short questions from the answer set */
+    var num = /\bphone number\b/i, one = out.some(function (c) { return num.test(c.q); });   /* one question about the phone number is enough */
     if (M) M.pairs.forEach(function (p) {
-      if (!p.id || had[p.id] || p.b !== brand || /\$|dealership|dashboard|demo/i.test(p.q) || p.q.length > 54 || /\$250/.test(p.a)) return;
-      if (/^fut-/.test(p.id) || (p.core && !p.tool)) { had[p.id] = 1; out.push({ id: p.id, q: p.q, tags: p.tags || [] }); }
+      if (!p.id || had[p.id] || p.b !== brand || /\$|dealership|dashboard|demo/i.test(p.q) || p.q.length > 54 || /\$250/.test(p.a) || (one && num.test(p.q))) return;
+      if (/^fut-/.test(p.id) || (p.core && !p.tool)) { if (num.test(p.q)) one = true; had[p.id] = 1; out.push({ id: p.id, q: p.q, tags: p.tags || [] }); }
     });
     return out;
   }
@@ -256,7 +260,7 @@
     try { d.dispatchEvent(new CustomEvent('askband:sent', { detail: { n: turns.length } })); } catch (e) {}
     Promise.all([load(), new Promise(function (r) { setTimeout(r, WAIT_MS); })]).then(function (v) {
       var m = v[0], r = (id && m.byId(id, brand)) || m.answer(q, brand);
-      var out = !id && !PRIVATE && r.kind !== 'card' && !r.price && (cid || r.kind === 'fallback');   /* a price question is always answered from the page's own card */
+      var out = !id && !PRIVATE && r.kind !== 'card' && !r.price && !r.keep && (cid || r.kind === 'fallback');   /* a price question, and an answer marked keep (who the founder is, which fleets), always comes from the page's own card */
       return (out ? askServer(q, mine) : Promise.resolve(null)).then(function (j) {
         if (mine !== turn) return;
         var reply = j ? j.reply : '';
@@ -302,7 +306,9 @@
   grid.addEventListener('pointerdown', function () { if (turnT) { clearTimeout(turnT); turnT = 0; grid.classList.remove('is-turn'); } }, true);
   nextBtn.addEventListener('click', function () { if (!busy) (M ? Promise.resolve() : load()).then(turn4, turn4); });
 
-  /* ---------- dictation: spoken words become typed words. Nothing is sent, and the live talk is never touched. ---------- */
+  /* ---------- dictation: spoken words become typed words. Nothing is sent, and the live talk is never touched.
+     Each time the microphone starts, the box starts empty: new words never land behind old ones (Shane, Dec 28 2026). When no word was
+     heard, what was in the box before comes back. ---------- */
   (function () {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var KEYS = 'Tap the mic on your keyboard to dictate, then tap Ask', tip = null, tipT = 0;
@@ -313,22 +319,23 @@
       tip.hidden = false; tip.textContent = KEYS; tipT = setTimeout(function () { tip.hidden = true; tip.textContent = ''; }, 3000);
     }
     if (!SR || PRIVATE || !window.isSecureContext) { mic.removeAttribute('aria-pressed'); mic.setAttribute('aria-label', 'Say your question with your keyboard mic'); mic.addEventListener('click', keys); return; }
-    var rec = null, had = '', none = false;
+    var rec = null, had = '', heard = false, none = false;
     function talking() { var S = window.avaSession; return !!(S && S.busy && S.busy()) || !!(window.__pwc && window.__pwc.state !== 'idle') || !!(window.pushTalk && window.pushTalk.isOpen()); }
     function off(line) {
       var r = rec; rec = null; mic.setAttribute('aria-pressed', 'false'); form.classList.remove('is-hearing');
       if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+      if (r && !heard && had && !input.value) { input.value = had; grow(); sync(); }
+      had = '';
       if (line != null) note.textContent = line;
     }
     function on() {
       if (busy || talking()) { note.textContent = 'You are on a talk now. End it first.'; return; }
       if (window.avaSession && window.avaSession.pauseClips) window.avaSession.pauseClips();
       var r; try { r = new SR(); } catch (e) { none = true; keys(); return; }
-      had = input.value.replace(/\s+$/, ''); if (had) had += ' ';
       r.lang = d.documentElement.lang || 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
       r.onresult = function (e) {
         var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-        input.value = (had + t.replace(/\s+/g, ' ').replace(/^ /, '')).slice(0, MAXQ); grow(); sync();
+        t = t.replace(/\s+/g, ' ').replace(/^ /, ''); if (t) heard = true; input.value = t.slice(0, MAXQ); grow(); sync();
       };
       r.onerror = function (e) {
         var why = e && e.error;
@@ -337,7 +344,7 @@
         off(why === 'no-speech' ? 'We heard no words. Tap the mic and try again.' : 'The mic did not start. Please type your question.');
       };
       r.onend = function () { if (rec === r) off(input.value.trim() ? 'Check your words. Then push Ask.' : 'We heard no words. Tap the mic and try again.'); };
-      rec = r;
+      rec = r; had = input.value; heard = false; input.value = filled = ''; grow(); sync();
       try { r.start(); } catch (e) { off('The mic did not start. Please type your question.'); return; }
       mic.setAttribute('aria-pressed', 'true'); form.classList.add('is-hearing'); note.textContent = 'Listening. Say your question.';
     }
@@ -346,7 +353,7 @@
     d.addEventListener('click', function (e) { if (rec && e.target && e.target.closest && e.target.closest('[data-pt-go],[data-aa-go],[data-tt-talk]')) off(''); }, true);
     window.addEventListener('ava-session:mode', function (e) { if (rec && e.detail && e.detail.mode !== 'idle') off(''); });
     window.addEventListener('pagehide', function () { if (rec) off(''); });
-    micOff = function () { if (rec) off(null); };
+    micOff = function () { had = ''; if (rec) off(null); };   /* asking never brings old words back */
     d.addEventListener('visibilitychange', function () { if (d.hidden && rec) off(''); });
   })();
 

@@ -1,6 +1,8 @@
 // ask-chirp-build.mjs · Dec 28 2026 · the answers behind "Have any questions? Ask Chirp."
 // It adds, for each brand: the answers to four questions Shane named (What is Chirp? Can I put this on my website? Can I change my
 // prices? Can you call back my solar leads?), and one plain answer for every question the moving dashboard card can put in the box.
+// Dec 28 2026, 10:11 PM CT (Shane): who the founder is, on all three sites, and one clear yes for shuttle, charter, bus, freight, trucking,
+// towing and delivery fleets on AI Chauffeur. keep:1 on an answer means: the page always gives this one itself, also in the middle of a chat.
 // "What does it cost?" keeps its one approved answer; the box shows the price card link and both buttons under it.
 // door:1 on an answer means: end it with Push to talk and our own /book page.
 //
@@ -63,7 +65,7 @@ CARDS.push(
   card('ai100x', 'messages', 'Can you send messages to the right manager?', 'Yes. AI100X takes the message and texts it to the manager for that location. You tell us who gets what.', 'message manager location text'),
   card('aic', 'many', 'Can you answer many calls at the same time?', many('AI Chauffeur'), 'many calls same time busy'),
   card('aic', 'airport', 'Can you book an airport ride for me?', 'Yes. AI Chauffeur asks for the airport, date, time, riders and bags. It quotes from your approved rate sheet. Then it books the reservation and texts your team the trip sheet.', 'airport ride book flight'),
-  card('aic', 'freight', 'Can you take freight and delivery calls?', 'Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. Then it sends the details to your team, or runs a Live Transfer. You choose which jobs you take.', 'freight delivery package courier hotshot'),
+  Object.assign(card('aic', 'freight', 'Can you take freight and delivery calls?', 'Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. Then it sends the details to your team, or runs a Live Transfer. You choose which jobs you take.', 'freight delivery package courier hotshot', 1), { keep: 1 }),
   card('aic', 'wedding', 'Can you book a wedding shuttle for me?', 'Yes. AI Chauffeur asks for the date, the stops, the number of guests and the hours. It quotes from your approved rate sheet and books it. For a big event, it can run a Live Transfer to your team.', 'wedding shuttle guests event'),
   card('aic', 'message', 'Can you take a message from a rider?', 'Yes. AI Chauffeur takes the message, like a bag left in the car. Your team gets it by text with the name and number.', 'message rider left bag lost'),
   card('aic', 'night', 'Can you cover nights and weekends for me?', 'Yes. AI Chauffeur answers nights and weekends. It takes new reservations and rider questions. When a rider needs a person, it runs a Live Transfer to your on-call team.', 'night weekend overnight cover after hours'));
@@ -85,9 +87,28 @@ CARDS.push(
   card('ai100x', 'ex-prices', 'Can I update prices and specials across my locations?', 'Yes, with a custom dashboard. You change a price or turn on a special one time and pick the locations that get it. Then AI100X tells callers what you set. We plan it with you on a 20-minute Discovery Call.', 'update price special across locations dashboard', 1),
   card('ai100x', 'ex-software', 'Will it work with all our numbers and software?', 'Yes. Every location keeps its own phone number and forwards calls to AI100X with one setting. AI100X books on each location\'s calendar and texts that team the details. On your Discovery Call we look at the software you use and plan the connections that fit.', 'all numbers software work connect locations', 1));
 
+// who the founder is: the same words on every site. No last name, ever.
+for (const b of BRANDS) CARDS.push(Object.assign(card(b, 'founder', 'Who is Shane?', 'Shane is our founder. Book a 20-minute Discovery Call to meet with our team.', 'shane founder owner', 1), { keep: 1 }));
+// the fleets AI Chauffeur answers for, next to limo and black car. It is also one of the sixteen starter questions there.
+CARDS.push(Object.assign(card('aic', 'fleets', 'Do you answer calls for shuttle and tow fleets?', 'Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time. It answers for shuttle, charter, bus, freight, trucking, towing and delivery fleets. Your team gets the details by text, or it runs a Live Transfer. You choose which jobs you take.', 'fleet kinds shuttle charter bus freight truck tow delivery', 1), { keep: 1 }));
+
 const to = key => Object.fromEntries(BRANDS.map(b => [b, 'chirp-' + b + '-' + key]));
 const COST = '\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b';
+const MONEY = '\\b(price[sd]?|pricing|fees?|charges?|quotes?|rates?|rate sheet|invoice|tolls?)\\b';
+// a fleet by what it moves, said the way an owner types it or says it out loud
+const JOB = '(freight|truck(ing|ers?)?|semis?|box ?trucks?|hot ?shots?|haul(ing|ers?|age)?|cargo|shuttles?|charters?|(mini|school|tour|party|charter)? ?bus(s?es)?|motor ?coach(es)?|tow(ing| ?trucks?|s)?|wreckers?|roadside|deliver(y|ies)|couriers?|packages?|parcels?|last[- ]mile)';
+const ASKS = '(can|could|do|does|will|would|are|is)\\b.{0,40}\\b(you|it|this|ai chauffeur|agent|chirp)|i|we|my|our|what about|how about|for|also|handle|take|answer|book|help|work';
 const INTENTS = [
+  { cat: 'founder', b: BRANDS, to: to('founder'), t: SRC, rx: [
+    '\\b(shane|shayne|shain)(\'?s)?\\b',
+    '\\b(who|whos|who\'s|name of|tell me about|talk to|speak (to|with)|meet|where)\\b.{0,30}\\b(founders?|co-?founders?|owners?|ceo|president|boss)\\b.{0,30}$',
+    '\\bwho\\b.{0,12}\\b(founded|started|owns|runs|created|is behind|behind|leads)\\b.{0,14}\\b(this|the|your|you|it|ava|ai ?100x|ai chauffeur|ai voice agency|company|business)\\b(?! (calls?|phones?|leads?|visits?))'],
+    not: [COST, '\\b(my|our|an?|every|each|shop|business|fleet|limo|home) (owner|boss|ceo|president|founder)s?\\b', '\\b(owners?|founders?|boss|ceo)\\b.{0,12}\\b(cell|on call|alerts?|gets?|hears?)\\b', '\\b(do|does|did) (business |shop |home )?owners\\b'] },
+  { cat: 'fleets', b: ['aic'], to: { aic: 'chirp-aic-fleets' }, t: SRC, rx: [
+    '\\b(' + ASKS + ')\\b.{0,60}\\b' + JOB + '\\b', '^\\W*(and |so |ok(ay)? |hey |hi |yes |um |uh )*' + JOB + '\\b.{0,40}$', '\\b' + JOB + '\\b.{0,20}\\b(compan(y|ies)|business(es)?|fleets?|firms?|services?|operators?|calls?|jobs?|loads?)\\b'],
+    not: [COST, MONEY, '\\b(limo ?anywhere|moovs|fast ?trak|software|system|integrat\\w+|connect\\w*|sync\\w*|dead ?head|circular|garage|miles?|mileage)\\b', '\\b(change|swap|switch|cancel|upgrade|downgrade|different|bigger|smaller|broke|breaks?|late|lost|left)\\b',
+      '\\b(deliver(y|ies)?|haul)\\b.{0,12}\\b(results?|leads?|value|on time|the details|messages?|reports?)\\b', '\\bi (need|want|am looking for|\'?m looking for) (an? |to (book|get|rent|find) an? )?(' + JOB + ')\\b(?!.{0,20}\\b(compan|business|fleet|agent|calls?))',
+      '\\b(dispatch(er)?s?)\\b.{0,30}\\b(not|n.t|busy|pick)\\b', '\\b(wedding|airport|prom|casino|wine|night|weekend|hours|languages?|spanish|test(ed|ing)?|contracts?|cancel|how long|how fast|how soon)\\b'] },
   { cat: 'chirp_what', b: BRANDS, to: to('what'), t: SRC, rx: ['\\b(what|who|whats|whos|tell me about|meet|explain)\\b.{0,24}\\bchirp\\b', '^\\W*chirp\\W*$'], not: [COST, '\\b(human|real person|robot|website|web site|price|prices|my)\\b'] },
   { cat: 'chirp_website', b: BRANDS, to: to('website'), t: SRC, rx: ['\\b(put|add|have|install|use|place|want)\\b.{0,30}\\b(this|it|that|chirp|one|something like this)\\b.{0,16}\\b(on|to|in|for)\\b.{0,6}\\b(my|our)\\b.{0,16}\\b(web ?site|site|web ?page)\\b'], not: [COST, '\\b(price|prices|fee|charge)\\b'] },
   { cat: 'chirp_prices', b: BRANDS, to: to('prices'), t: SRC, rx: ['\\b(can|could|how (do|can|would)|do|may|let me|able to|want to|need to)\\b.{0,20}\\b(change|update|raise|lower|edit|adjust|control)\\b.{0,16}\\b(my|our|the|own|daily|today\'?s?)\\b.{0,16}\\b(prices?|pricing|rates?|specials?|deals?|discounts?)\\b'], not: ['\\b(sold[- ]out|each location|your (price|pricing|rate)s?|how often|rate sheet)\\b', COST] },
@@ -118,8 +139,17 @@ OUT.hash = crypto.createHash('sha256').update(JSON.stringify([pairs, intents])).
 const M = match.build(OUT), say = (q, b) => M.answer(q, b);
 for (const c of CARDS) { const r = say(c.q, c.b); if (r.id !== c.id || r.a !== c.a || !!r.door !== !!c.door) throw new Error('the box does not give ' + c.id + ' its own answer: ' + JSON.stringify(r).slice(0, 200)); }
 const WAYS = { what: ['what is chirp', 'Who is Chirp?', 'whats chirp', 'What does Chirp do?', 'chirp'], website: ['can i add this to my website', 'Can you put Chirp on our site?', 'I want this on my website'],
+  founder: ['Who is Shane?', 'whos shane', "Where's Shane at?", 'where is shane', 'Is Shane there?', 'can I talk to Shane', 'who is the founder', 'Who owns this company?', 'who started this', 'who runs this company', 'Who is the owner?', 'tell me about Shane', 'who founded AI Voice Agency', 'can i speak with the owner'],
   prices: ['can I change our rates', 'How do I update my prices?', 'can i change the prices any day', 'Can I raise my prices on weekends?'], solar: ['can you call my solar leads back', 'Do you call back solar leads?', 'could AVA call my solar leads'] };
 for (const [key, list] of Object.entries(WAYS)) for (const q of list) for (const b of BRANDS) { const r = say(q, b); if (r.id !== 'chirp-' + b + '-' + key) throw new Error('[' + b + '] "' + q + '" went to ' + (r.id || r.kind)); }
+// a fleet question gets the clear yes, said or typed, and a money, software, mileage or change question still gets its own answer
+const YES = 'Yes. AI Chauffeur asks what it is, the size, the pickup, the drop-off and the time.';
+for (const q of ['Do you do freight?', 'can you answer calls for my freight company', 'I run a trucking company can this help me', 'trucking', 'Do you work with trucking companies?', 'Does this work for a shuttle service', 'can you do shuttles', 'We have a charter bus company',
+  'do you do charter', 'charter buses', 'can you handle bus calls', 'motor coach company', 'I own a towing company', 'Can you answer calls for my towing company?', 'tow truck company', 'do you do towing', 'delivery', 'we do deliveries', 'can it work for a delivery fleet', 'courier company', 'what about box trucks', 'can you take hotshot loads',
+  'hey do you guys do like freight and trucking and stuff like that', 'Can AI Chauffeur answer for a school bus company', 'is this only for limos or can it do shuttles too']) { const r = say(q, 'aic'); if (!r.a.startsWith(YES) || !r.door || !r.keep) throw new Error('[aic] "' + q + '" did not get the clear yes: ' + (r.id || r.kind) + ' · ' + r.a.slice(0, 80)); }
+for (const [q, no] of [['How much does it cost for a trucking company?', /fleets|freight/], ['Does it work with my trucking software?', /fleets|freight/], ['What if a rider wants a bigger bus?', /fleets|freight/], ['How do you handle circular miles for a bus?', /fleets|freight/], ['Do you connect to Limo Anywhere for my shuttle fleet?', /fleets|freight/],
+  ['What does my team receive after every call?', /fleets|freight/], ['Can you book a wedding shuttle for me?', /fleets/], ['Who answers when my dispatcher is busy?', /founder/]]) { const r = say(q, 'aic'); if (no.test(r.id || '')) throw new Error('[aic] "' + q + '" went to ' + r.id); }
+for (const b of BRANDS) for (const q of ['Can the owner get a text?', 'What does my boss hear before a transfer?', 'Who runs the calls at night?', 'Do shop owners like it?']) { const r = say(q, b); if (/founder/.test(r.id || '')) throw new Error('[' + b + '] "' + q + '" went to the founder answer'); }
 for (const b of BRANDS) for (const q of ['What does it cost?', 'How much is Chirp?', 'how much does it cost to put this on my website']) { const r = say(q, b); if (!r.price && !/box-price|price|offer/.test(r.id || '')) throw new Error('[' + b + '] "' + q + '" is not a price answer: ' + r.id); }
 // every question the moving dashboard card can put in the box has a real answer (the hourly rate one was in the set already)
 const DASH = need('../assets/js/dash-2028.js').DAYS;

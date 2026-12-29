@@ -71,7 +71,7 @@ for (const eng of engines) {
         ink: { box: C(q('.fc')).backgroundColor, band: (() => { for (let e = band; e; e = e.parentElement) { const c = C(e), g = /rgb[^)]*\)/.exec(c.backgroundImage); if (g) return g[0]; if (!/, 0\)$|transparent/.test(c.backgroundColor)) return c.backgroundColor; } return 'rgb(255, 255, 255)'; })(), h: C(q('.fb-h')).color, sub: C(q('.fb-sub')).color, card: C(q('.fc-q')).color, cardBg: C(q('.fc-q')).backgroundColor, cardLine: C(q('.fc-q')).borderTopColor, line: C(q('.fc-form')).borderTopColor, ask: C(q('.fc-ask')).color, askBg: C(q('.fc-ask')).backgroundColor, inp: C(q('.fc-in')).color } };
     });
     const g = await look(), I = g.ink;
-    t(g.h === 'Have any questions? Ask Chirp.' && g.sub === 'This box answers questions about our company.' && g.hint === D.hint && g.ask === 'Ask', 'words: ' + [g.h, g.sub, g.hint, g.ask].join(' | '));
+    t(g.h === 'Have any questions? Ask Chirp.' && g.sub === 'Ask Chirp how we can help your business.' && g.hint === D.hint && g.ask === 'Ask', 'words: ' + [g.h, g.sub, g.hint, g.ask].join(' | '));
     t(!g.old, 'an old part is back: the 1-2-3 row, the self-typing line or a file button');
     t(!/push talk live|talk live|let.s chat|live ai agent|\$\s?\d|\b497\b|receptionist|sounds human|guarantee|unlimited|handoff|whisper|\bAPI\b|made with ai/i.test(g.words), 'a word that may not sit in the box');
     t(brand === 'aic' ? !/\bAVA\b|\bCRM\b|\bdesk\b|\balerts?\b|AI100X/.test(g.words) : !/AI Chauffeur/.test(g.words), 'another brand or a word this site never says');

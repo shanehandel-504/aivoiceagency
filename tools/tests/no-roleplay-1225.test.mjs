@@ -79,7 +79,7 @@ for (const [name, root, dir, brands] of sites) {
       assert.equal(c.sets.length, 4); assert.ok(c.sets.every(s => s.length === 4)); assert.equal(new Set(qs).size, 16, 'sixteen different questions a brand');
       assert.equal(c.h, 'Have any questions? Ask Chirp.'); assert.equal(c.hint, 'Ask Chirp anything about your business...');
       for (const t of words.concat(qs)) { assert.doesNotMatch(t, PRICE, b + ' · ' + t); assert.doesNotMatch(t, ROLEPLAY, b + ' · ' + t); }
-      assert.equal(c.sub, 'This box answers questions about our company.');
+      assert.equal(c.sub, 'Ask Chirp how we can help your business.');
       assert.ok(!('mic' in c) && !('steps' in c), 'no talk sentence and no 1-2-3 row in the typed box (Shane, Dec 27 2026)');
     }
     assert.equal(data.v, JSON.parse(read('assets/ask-band/brain.json')).hash, 'future-data.js names an older answer set: run tools/future-brain-build.mjs --data --write');
