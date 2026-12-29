@@ -60,18 +60,18 @@
       'is are was were be been being am do does did doing done dont didnt doesnt can cant could couldnt will wont would wouldnt should shouldnt shall may might must have has had having get got gets getting go goes going gone gonna wanna gotta let lets make makes made ' +
       'who whos what whats when where why which how all any some every each both more most much many lot lots little bit few other another one ones two three thing things stuff way ways something anything nothing everything someone anyone everyone nobody ' +
       'no nope nah not never yes yeah yep yup ok okay um umm uh huh hm hmm mm mhm oh ah wow hi hello hey bye goodbye please thanks thank sorry welcome alright right sure fine good great nice cool perfect awesome amazing wonderful excellent better best bad worse crazy funny weird interesting impressive love loved like liked hate ' +
-      'just really very pretty too also even still again already now later today day night well maybe perhaps actually basically literally honestly probably kind kinda sort sorta ' +
+      'just really very pretty too also even still again already now later today well maybe perhaps actually basically literally honestly probably kind kinda sort sorta ' +
       'want wants wanted need needs needed think thinking thought know knows knew known guess mean means meant say says said saying see saw seen look looks looking hear heard hearing listen listening sound sounds sounded talk talks talking talked speak speaking tell told ask asked asking wonder wondering curious sense mind point idea ' +
-      'try tries tried trying test tests testing tested check checking checked browse browsing play playing show showing work working back wait hold hang stop start real robot machine ai bot joke true correct exactly totally absolutely definitely course whatever same far else').split(' ').forEach(function (w) { CHAT[w] = 1; });
+      'try tries tried trying test tests testing tested check checking checked browse browsing play playing show showing work working back wait hold hang stop start real robot ai bot joke true correct exactly totally absolutely definitely course whatever same far else').split(' ').forEach(function (w) { CHAT[w] = 1; });
     // "call", "person", "human" and a time of day carry a request ("Call back tomorrow", "A real person, please"). They are small talk only inside these phrases.
-    var FILL = '(?:(?:a|an|the|real|really|actual|actually|like|just|not|even|live|or|robot|machine|ai|bot) )*(?:person|human|people|humans)\\b';
-    var TALK = new RegExp('\\b(?:good|great|nice|lovely) (?:morning|afternoon|evening)\\b|\\b(?:see you|talk (?:to you )?|call you )\\s*(?:later|soon|tomorrow|tonight)\\b|' +
+    var FILL = '(?:(?:a|an|the|real|really|actual|actually|like|just|not|even|live|or|robot|machine|ai|bot) )*(?:person|human|people|humans|machine|robot|bot|ai)\\b';
+    var TALK = new RegExp('\\b(?:good|great|nice|lovely|wonderful|your|the|this|one|some|long) (?:morning|afternoon|evening|night|day)\\b|\\b(?:see you|talk (?:to you )?|call you )\\s*(?:later|soon|tomorrow|tonight)\\b|' +
       '\\b(?:good|great|nice|cool|fun|bad|weird|funny|test|practice|demo|first|whole|this|that|the|your) (?:phone )?calls?\\b(?! ?back)|\\bjust (?:calling|called) to (?:see|try|test|check|hear|say)\\b|' +
       '\\b(?:are you|you are|youre|is (?:this|that|it)|this is|its|not|(?:am i|im|i am|i was) (?:\\w+ )?(?:talking|speaking) (?:to|with)|(?:sounds?|sounded|feels?|felt|just|almost|exactly) (?:\\w+ )?like) ' + FILL, 'gi');
     var need = function (v) {
       v = plain(v).replace(HELLO, '').trim(); if (bad(v)) return '';
       var words = v.toLowerCase().replace(/['\u2019]/g, '').replace(TALK, ' ').split(/[\s,.!?;:\u2026"()\/\u2013\u2014-]+/).filter(Boolean);
-      var asks = /\bhow\b.{2,40}\bworks?\b|\b(?:call|text) (?:me|us)\b|(?:^|\b(?:to|can i|could i|may i|let me|please) )(?:talk|speak) (?:to|with) (?!(?:you|this|that|it|an? (?:robot|machine|bot|ai))\b)|\b(?:i|we)(?: really| just| also)? (?:need|want) (?!to (?:see|try|test|check|know|ask|say|hear)\b|(?:any|no)thing\b)/i.test(v);
+      var asks = /\bhow\b.{2,40}\bworks?\b|\b(?:call|text) (?:me|us)\b|(?:^|\b(?:to|can i|could i|may i|let me|please) )(?:talk|speak) (?:to|with) (?!(?:you|this|that|it|an? (?:robot|machine|bot|ai))\b)|\bstop\b.{0,20}\b(?:calls?|texts?)\b|\b(?:not|stopped|quit|(?:is|does|wo|ca)n['\u2019]?t) (?:work|working|start|starting|stop)\b|^(?:today|right now|now)[.!]?$|(?:^|\b(?:i|we)(?: really| just| also)? )(?:need|want)s? (?!to (?:see|try|test|check|know|ask|say|hear)\b|(?:any|no)thing\b)/i.test(v);
       if (!asks && words.every(function (w) { return CHAT[w]; })) return '';
       return v.charAt(0).toUpperCase() + v.slice(1);
     };
