@@ -10,7 +10,7 @@ const SITES = ['aivoiceagency.ai', 'aichauffeur.ai', 'ai100x.ai'];
 const PAGES = [
   { label: 'ava', tel: '(414) 240-8930', url: A + '/book', hue: '#C41C1CFF', frame: 'rgb(196, 28, 28)', own: 'aivoiceagency.ai', foot: ['AI Voice Agency', 'Kewaskum, Wisconsin', '(414) 240-8930', 'Privacy', 'Terms', 'SMS Policy'] },
   { label: 'ai100x', tel: '(414) 240-8930', url: X + '/book/', hue: '#0052FFFF', frame: 'rgb(0, 82, 255)', own: 'ai100x.ai', foot: ['© 2026 AI100X', 'Kewaskum, Wisconsin', '(414) 240-8930', 'Privacy', 'Terms', 'SMS Policy'] },
-  { label: 'aic', tel: '(414) 775-0019', url: C + '/book/', hue: '#0A0D12FF', frame: 'rgb(201, 147, 59)', own: 'aichauffeur.ai', foot: ['AI Chauffeur', 'Privacy', 'Terms'] },
+  { label: 'aic', tel: '(414) 775-0019', url: C + '/book/', hue: '#7D5818FF', frame: 'rgb(201, 147, 59)', own: 'aichauffeur.ai', foot: ['AI Chauffeur', 'Privacy', 'Terms'] },
   { label: 'aic-thanks', url: C + '/book/thanks/', own: 'aichauffeur.ai', foot: ['AI Chauffeur'] }];
 const VIEWS = { wk390: [webkit, 390, 844], wk360: [webkit, 360, 800], ch1440: [chromium, 1440, 900], ch390: [chromium, 390, 844] };
 const lines = []; let fail = 0;

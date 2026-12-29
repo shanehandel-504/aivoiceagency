@@ -32,31 +32,94 @@ html[data-brand] body .bk-head::after{content:none}
 html[data-brand] body .bk-head .bk-h{display:block;margin:0;color:var(--ki)!important;font-size:clamp(29px,8.2vw,46px);font-weight:800;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
 html[data-brand] body .bk-head .bk-meta{display:block;margin:12px 0 0;padding:0;border:0;border-radius:0;background:none;color:var(--ks);font-size:18px;font-weight:500;line-height:1.4}
 
-/* three quick taps */
-html[data-brand] body .pre-cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:760px;margin:20px auto 32px;padding:18px 16px;border:1px solid var(--kl);border-radius:6px;background:var(--k3);color:var(--ki)}
-@media(max-width:791px){html[data-brand] body .pre-cal{margin-left:16px;margin-right:16px}}
+/* three quick taps · Dec 28 2026 (Shane: "those boxes all kinda look the same"). Three kinds of control, three shapes:
+   a big key you press (one of three sizes), an address bar you type in, and small round tags. A pick is always the same:
+   this brand's own color, ink line, a check. The strip at the foot points down to the calendar, the last step.
+   Icons are masks drawn in the text color, so the page words stay the only words. */
+html[data-brand]{--pk:var(--ka);--pkd:#971212;--pko:#FFFFFF;--num:var(--ka);--tnt:#FFF4F2;--lip:#D5DCE6;--fld:#667184;--seg:#E6EBF2;--chp:#E3E8F0;--chl:#B3BCCA;--gl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0F17' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E");--glo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E");
+--i-ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.6 4.6 4.6L19 7.4' stroke-width='3.2'/%3E%3C/svg%3E")}
+html[data-brand="aic"]{--pkd:#A06F22;--pko:#0A0D12;--num:#7D5818;--tnt:#FFF9EC;--lip:#DACDB3;--fld:#766C58;--seg:#EEE6D6;--chp:#E5DAC5;--chl:#BFB194;--glo:var(--gl)}
+html[data-brand="ai100x"]{--pkd:#0038B3;--tnt:#EFF4FF;--lip:#C9D7F0;--fld:#5A6B8B;--seg:#E0E9F8;--chp:#DCE6F6;--chl:#A9BAD9}
+html[data-brand] body .pre-cal{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:760px;margin:20px auto 32px;padding:20px 20px 0;border:1px solid var(--kl);border-radius:8px;background:var(--k3);color:var(--ki);overflow:hidden}
+@media(max-width:791px){html[data-brand] body .pre-cal{gap:16px;margin:18px 16px 24px;padding:16px 16px 0}}
 html[data-brand] body .pre-cal :is(legend,.found-h,.scale-site){color:var(--ki);font-size:16px;font-weight:700}
+html[data-brand] body .pre-cal .scale-set legend{margin-bottom:10px;font-size:18px;letter-spacing:-.01em}
 html[data-brand] body .pre-cal :is(.found-h i,.scale-site i){color:var(--ks)}
-html[data-brand] body .pre-cal :is(legend,.found-h){margin-bottom:8px}
-html[data-brand] body .pre-cal .scale-site input{min-height:52px;border:1.5px solid var(--ki);border-radius:6px;background:#fff;color:var(--ki)}
-html[data-brand] body .pre-cal .scale-site input::placeholder{color:#525B6A;opacity:1}
-html[data-brand] body .pre-cal :is(.scale-opts,.found-opts){gap:8px}
-html[data-brand] body .pre-cal :is(.scale-opt span,.found-opt){min-height:52px;padding:6px;border:1.5px solid var(--ki);border-radius:6px;background:#fff;color:var(--ki);font-size:15px;font-weight:700;box-shadow:none;transform:none;transition:background-color .12s,color .12s}
-html[data-brand] body .pre-cal :is(.scale-opt:hover span,.found-opt:hover){background:var(--k3)}
-html[data-brand] body .pre-cal :is(.scale-opt input:checked + span,.found-opt[aria-pressed="true"]){background:var(--ki);border-color:var(--ki);color:#fff;box-shadow:none}
-html[data-brand] body .pre-cal .found-opt[aria-pressed="true"]::before{content:none}
+html[data-brand] body .pre-cal .found-us .found-h{margin-bottom:8px}
+
+/* 1 · size: a key. Ink line, a tonal lip along the foot, the count big, an empty ring that turns into a check */
+html[data-brand] body .pre-cal .scale-opts{gap:10px}
+html[data-brand] body .pre-cal .scale-opt span{display:grid;grid-template-columns:auto minmax(0,1fr) 22px;align-items:center;justify-content:stretch;gap:0 10px;min-height:72px;padding:8px 14px 12px 16px;border:2px solid var(--ki);border-radius:8px;background:#fff;color:var(--ki);font-size:15px;font-weight:700;line-height:1.2;text-align:left;box-shadow:inset 0 -5px 0 var(--lip);transform:none;transition:background-color .15s,color .15s,box-shadow .15s,transform .15s}
+html[data-brand] body .pre-cal .scale-opt :is(b,em){font-style:normal;transition:color .15s}
+html[data-brand] body .pre-cal .scale-opt b{color:var(--num);white-space:nowrap;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html[data-brand] body .pre-cal .scale-opt span::before{content:none}
+html[data-brand] body .pre-cal .scale-opt span::after{content:"";box-sizing:border-box;width:22px;height:22px;border:2px solid var(--fld);border-radius:50%;background:#fff}
+html[data-brand] body .pre-cal .scale-opt input:checked + span{background:var(--pk);border-color:var(--ki);color:var(--pko);box-shadow:inset 0 -5px 0 var(--pkd)}
+html[data-brand] body .pre-cal .scale-opt input:checked + span b{color:var(--pko)}
+html[data-brand] body .pre-cal .scale-opt input:checked + span::after{border:0;border-radius:0;background:var(--pko);-webkit-mask:var(--i-ck) center/22px no-repeat;mask:var(--i-ck) center/22px no-repeat}
+
+/* 2 · website: an address bar. A tinted end with a globe, a line sunk along the top, thinner border: it takes typing, not a tap */
+html[data-brand] body .pre-cal .scale-site{cursor:text}
+html[data-brand] body .pre-cal .scale-site input{min-height:52px;margin-top:8px;padding:0 14px 0 62px;border:1.5px solid var(--fld);border-radius:8px;background:var(--gl) 13px 50%/22px no-repeat,linear-gradient(var(--fld),var(--fld)) 48px 0/1px 100% no-repeat,linear-gradient(var(--seg),var(--seg)) 0 0/48px 100% no-repeat,#fff;color:var(--ki);font-size:17px;font-weight:500;cursor:text;box-shadow:inset 0 2px 0 var(--lip);transition:border-color .15s,box-shadow .15s}
+html[data-brand] body .pre-cal .scale-site input::placeholder{color:#5A6372;font-weight:400;opacity:1}
+html[data-brand] body .pre-cal .scale-site input:is(:focus,:not(:placeholder-shown)){border-color:var(--ki);background:var(--glo) 13px 50%/22px no-repeat,linear-gradient(var(--ki),var(--ki)) 48px 0/1px 100% no-repeat,linear-gradient(var(--pk),var(--pk)) 0 0/48px 100% no-repeat,#fff;box-shadow:0 0 0 1px var(--ki)}
+
+/* 3 · how you found us: small round tags, tonal, each with its own icon */
+html[data-brand] body .pre-cal .found-opts{gap:8px}
+html[data-brand] body .pre-cal .found-opt{--ic:var(--i-ck);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 8px;border:1.5px solid var(--chl);border-radius:999px;background:var(--chp);color:var(--ki);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:none;transform:none;transition:background-color .15s,border-color .15s,color .15s,transform .15s}
+html[data-brand] body .pre-cal .found-opt::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html[data-brand] body .pre-cal .found-opt[data-found="google"]:not([aria-pressed="true"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.7-4.7'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .found-opt[data-found="maps"]:not([aria-pressed="true"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6 7-11.3A7 7 0 0 0 5 9.7C5 15 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.7' r='2.3'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .found-opt[data-found="ai_chat"]:not([aria-pressed="true"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H10l-5 4v-4H4z'/%3E%3Cpath d='M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .found-opt[data-found="friend"]:not([aria-pressed="true"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c0-3.6 2.8-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.3 14.6c2 .9 3.2 2.8 3.2 5.4'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .found-opt[data-found="social"]:not([aria-pressed="true"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20S4 15.2 4 9.6A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 8 2.3C20 15.2 12 20 12 20z'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .found-opt[data-found="other"]:not([aria-pressed="true"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12h.01M12 12h.01M18.5 12h.01' stroke-width='3.4'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .found-opt[aria-pressed="true"]{background:var(--pk);border-color:var(--ki);color:var(--pko);font-weight:700}
+
+/* hover, press, keyboard */
+@media(hover:hover){
+html[data-brand] body .pre-cal .scale-opt:hover input:not(:checked) + span{background:var(--tnt);box-shadow:inset 0 -5px 0 var(--pk)}
+html[data-brand] body .pre-cal .scale-opt:hover input:not(:checked) + span::after{border-color:var(--ki)}
+html[data-brand] body .pre-cal .scale-site input:hover{border-color:var(--ki)}
+html[data-brand] body .pre-cal .found-opt:not([aria-pressed="true"]):hover{background:#fff;border-color:var(--ki)}
+}
+html[data-brand] body .pre-cal .scale-opt:active span{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--pkd)}
+html[data-brand] body .pre-cal .found-opt:active{transform:scale(.97)}
 html[data-brand] body .pre-cal .scale-opt input:focus-visible + span,html[data-brand] body .pre-cal :is(.found-opt,input):focus-visible{outline:3px solid var(--ki);outline-offset:3px}
-html[data-brand] body .pre-cal .pre-saved{color:var(--ks);font-size:15px;text-align:left}
-html[data-brand] body .pre-cal .pre-saved.is-on{color:#0B4F2E}
-html[data-brand] body .bk-multi{margin:0;padding:14px 16px;border-radius:6px;background:var(--ki);color:#fff;font-size:16px;font-weight:700;line-height:1.35;grid-column:1/-1}
+
+/* the strip at the foot: a message with an arrow, never a box to tap. Green once an answer is saved */
+html[data-brand] body .pre-cal .pre-saved{order:9;display:flex;align-items:center;gap:10px;min-height:52px;margin:0 -20px;padding:12px 20px;border-top:1px solid var(--kl);background:var(--seg);color:var(--ki);font-size:16px;font-weight:600;line-height:1.35;text-align:left;text-wrap:balance;transition:background-color .15s,color .15s}
+html[data-brand] body .pre-cal .pre-saved::before{content:"";flex:none;width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230B0F17' stroke='none'/%3E%3Cpath d='M12 6.8v10M7.6 12.6l4.4 4.4 4.4-4.4'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-brand] body .pre-cal .pre-saved.is-on{border-top-color:#8FCBAB;background:#DDF4E6;color:#0B4F2E;font-weight:700}
+html[data-brand] body .pre-cal .pre-saved.is-on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230B6B3A' stroke='none'/%3E%3Cpath d='M12 6.8v10M7.6 12.6l4.4 4.4 4.4-4.4'/%3E%3C/svg%3E")}
+html[data-brand] body .pre-cal .bk-multi{order:8;display:flex;align-items:flex-start;gap:8px;margin:0;padding:0;border-radius:0;background:none;color:var(--ki);font-size:16px;font-weight:700;line-height:1.35;grid-column:1/-1}
+html[data-brand] body .pre-cal .bk-multi::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;background:var(--num);-webkit-mask:var(--i-ck) center/contain no-repeat;mask:var(--i-ck) center/contain no-repeat}
 html[data-brand] body .bk-multi[hidden]{display:none}
+
+@media(min-width:700px){html[data-brand] body .pre-cal .scale-opts{grid-template-columns:1fr 1.12fr 1.36fr}}
+/* phones: the count sits over the word, the ring in the corner */
+@media(max-width:699px){
+html[data-brand] body .pre-cal .scale-opts{gap:8px}
+html[data-brand] body .pre-cal .scale-opt span{grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:auto 1fr;align-items:start;gap:5px 4px;min-height:84px;padding:10px 9px 13px 10px;font-size:14px;letter-spacing:-.015em}
+html[data-brand] body .pre-cal .scale-opt b{font-size:26px}
+html[data-brand] body .pre-cal .scale-opt em{grid-area:2/1/3/3}
+html[data-brand] body .pre-cal .scale-opt span::after{grid-area:1/2;width:18px;height:18px;margin-top:3px}
+html[data-brand] body .pre-cal .scale-opt input:checked + span::after{-webkit-mask-size:18px;mask-size:18px}
+html[data-brand] body .pre-cal .pre-saved{margin:0 -16px;padding:12px 16px;font-size:15px}
+}
+@media(max-width:374px){html[data-brand] body .pre-cal .scale-opt span{padding-left:8px;padding-right:7px;font-size:13px}html[data-brand] body .pre-cal .scale-opt b{font-size:22px;line-height:26px}html[data-brand] body .pre-cal .found-opts{gap:6px}html[data-brand] body .pre-cal .found-opt{gap:4px;padding:0 4px;font-size:13.5px}html[data-brand] body .pre-cal .found-opt::before{width:15px;height:15px}}
+@media(prefers-reduced-motion:reduce){html[data-brand] body .pre-cal :is(.scale-opt span,.scale-opt b,.scale-opt em,.scale-site input,.found-opt,.pre-saved){transition:none}html[data-brand] body .pre-cal :is(.scale-opt:active span,.found-opt:active){transform:none}}
+/* Windows high contrast: colors are the system's, so a pick gets the system's own highlight line */
+@media(forced-colors:active){html[data-brand] body .pre-cal :is(.scale-opt input:checked + span,.found-opt[aria-pressed="true"]){outline:3px solid Highlight;outline-offset:-5px}html[data-brand] body .pre-cal :is(.found-opt,.bk-multi)::before,html[data-brand] body .pre-cal .scale-opt input:checked + span::after{background:CanvasText}}
 
 /* calendar band · BOX-021 (Shane, Dec 22 2026): one sharp 2px frame in the brand's color, an obsidian bar, white calendar on stone.
    --cb is the band behind the card, --cr is the frame. Gold needs the dark band to read, so AI Chauffeur's band is obsidian. */
 html[data-brand] body .cal-frame{max-width:none;margin:0;padding:24px max(8px,calc(50vw - 500px));border:0;border-top:1px solid var(--kl);border-radius:0;background:var(--cb);box-shadow:none;scroll-margin-top:60px}
 html[data-brand="aic"] body .cal-frame{border-top-color:var(--kdl)}
-html[data-brand] body .cal-card{border:2px solid var(--cr);border-radius:4px;background:#F7F8FA;overflow:hidden}
+html[data-brand] body .cal-card{border:2px solid var(--cr);border-radius:8px;background:#F7F8FA;overflow:hidden}
 html[data-brand] body .cal-card .cal-bar{margin:0;padding:16px;border-bottom:2px solid var(--cr);background:#0A0D12;color:#FFFFFF!important;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-align:center;text-wrap:balance}
+html[data-brand] body .cal-card .cal-bar::before{content:"";display:inline-block;width:1.15em;height:1.15em;margin:0 .5em 0 0;vertical-align:-.2em;background:var(--cbi);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-brand]{--cbi:#FF7A66}html[data-brand="aic"]{--cbi:#E8C27A}html[data-brand="ai100x"]{--cbi:#7FA6FF}
 html[data-brand] body .cal-body{padding:6px}
 html[data-brand] body .cal-frame :is(.shell,.cal-shell){margin:0;border:0;border-radius:2px;box-shadow:none;background:#fff}
 html[data-brand] body .cal-say{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -76,6 +139,13 @@ html[data-brand] body .cal-frame [data-cal-shell][data-cal-fit] iframe{height:va
 html[data-brand] body .bk-after{max-width:none;margin:0;padding:0;background:var(--k3)}
 html[data-brand] body .bk-fullrow{display:block;max-width:none;margin:0;padding:24px max(16px,calc(50vw - 380px)) 0;background:var(--k3)}
 html[data-brand] body .bk-fullrow:last-of-type{padding-bottom:40px}
+/* Expand: a solid ink button like Book Call in the top bar, with the four-corner sign. As wide as the Call button below it */
+html[data-brand] body .bk-fullrow .bk-btn.line{gap:10px;border:2px solid var(--ki);border-radius:6px;background:var(--ki);color:#fff}
+html[data-brand] body .bk-fullrow .bk-btn.line::after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(hover:hover){html[data-brand] body .bk-fullrow .bk-btn.line:hover{border-color:var(--ki);background:var(--pk);color:var(--pko)}}
+html[data-brand] body .bk-fullrow .bk-btn.line:active{transform:translateY(1px)}
+@media(min-width:700px){html[data-brand] body .bk-fullrow .bk-btn.line{width:calc(50% - 5px)}}
+@media(forced-colors:active){html[data-brand] body .bk-fullrow .bk-btn.line::after,html[data-brand] body .cal-card .cal-bar::before{background:CanvasText}}
 html[data-brand] body .bk-after:has(+.trust-line) .bk-fullrow{padding-bottom:0}
 html[data-brand] body .trust-line{max-width:none;margin:0;padding:18px max(16px,calc(50vw - 380px)) 40px;background:var(--k3);color:var(--ks);font-size:15px;line-height:1.5;text-align:left}
 html[data-brand] body .trust-line b{color:var(--ki)}
@@ -105,7 +175,6 @@ html[data-brand] body :is(.bfoot,.bkf){margin:0;padding:20px 16px 28px;backgroun
 html[data-brand] body :is(.bfoot,.bkf) p{max-width:none;margin:0;color:#C9D1DC!important;font-size:15px;text-wrap:balance}
 html[data-brand] body :is(.bfoot,.bkf) :is(span,i){color:#C9D1DC!important;font-style:normal}
 html[data-brand] body :is(.bfoot,.bkf) a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:#F1F4F8!important;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-@media(max-width:480px){html[data-brand] body .pre-cal .scale-opt span{font-size:14px;letter-spacing:-.01em;padding:6px 3px}}
 /* the last band never waits for a scroll fade */
 html body .bk-b4,html body .bk-b4 *{opacity:1!important;transform:none!important}
 html[data-brand] body :is(.bk-head,section.bk-head){border:0!important;padding-bottom:4px}

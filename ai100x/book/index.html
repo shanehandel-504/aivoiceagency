@@ -24,7 +24,7 @@
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/preview-unified/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/book-2027.css?v=eba5dd2a">
+<link rel="stylesheet" href="/assets/css/book-2027.css?v=8eb73e6c">
 <script src="https://aivoiceagency.ai/js/tracking.js?v=20261214c" async></script>
 <script type="application/ld+json">
 {
@@ -71,9 +71,9 @@
     <fieldset class="scale-set" data-scale>
       <legend id="scale-q">How big is your operation?</legend>
       <div class="scale-opts" role="radiogroup" aria-labelledby="scale-q">
-        <label class="scale-opt"><input type="radio" name="scale" value="one" data-event="book_scale_1"><span>1 Location</span></label>
-        <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span>2–4 Locations</span></label>
-        <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span>5+ Locations / Fleet</span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="one" data-event="book_scale_1"><span><b>1</b> <em>Location</em></span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="mid" data-event="book_scale_2_4"><span><b>2–4</b> <em>Locations</em></span></label>
+        <label class="scale-opt"><input type="radio" name="scale" value="big" data-event="book_scale_5plus"><span><b>5+</b> <em>Locations / Fleet</em></span></label>
       </div>
     </fieldset>
     <label class="scale-site" for="book-site">Company website <i>(optional)</i>
@@ -269,7 +269,7 @@
   var b = m && m[1] !== 'ai100x' ? m[1] : null;
   var keep = ['utm_source', 'utm_medium', 'utm_term', 'ai_referral_engine'].filter(function(k){ return q.get(k); });
   if (!b && !keep.length) return;
-  var HUE = { ava: 'C41C1C', aic: '0A0D12', ai100x: '0052FF' };
+  var HUE = { ava: 'C41C1C', aic: '7D5818', ai100x: '0052FF' };
   var swap = function(u){
     if (b) u = u.replace(/brand=ai100x/, 'brand=' + b).replace(/utm_content=ai100x/, 'utm_content=' + b)
       .replace(/primaryColor=[^&]*/, 'primaryColor=%23' + HUE[b] + 'FF'); /* this brand's own color on the shared calendar */
