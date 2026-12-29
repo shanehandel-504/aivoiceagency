@@ -69,7 +69,7 @@ AI Voice Agency builds AI phone agents for local service businesses. AVA answers
 - One company, three sites: AI Voice Agency (https://aivoiceagency.ai) builds AI phone agents for local service businesses. AI Chauffeur (https://aichauffeur.ai) is built for limousine, black car and chauffeured transportation companies. AI100X (https://ai100x.ai) shows owners how to 100X a business with AI: multi-location AI phone rooms, 5-second callbacks to ad leads who asked for a call, office AI systems and executive command dashboards.
 - Built by U.S. Phone-Room Operators. 30 years in business, about 25 running phone rooms, and 14 years with a 25-car limo company.
 - One booking page for all three: the 20-minute AVA Discovery Call, https://aivoiceagency.ai/book
-- What owners ask for: an AI phone agent that answers 24/7, an after-hours and overflow answering service, missed call backup for nights and weekends, live calendar booking on the call, a Live Transfer to the team with a 10-second heads-up, and the job in the CRM when the call ends.
+- What owners ask for: an AI phone agent that answers 24/7, an after-hours and overflow answering service, missed call backup for nights and weekends, live calendar booking on the call, a Live Transfer to the team with a 10-second heads-up, and the job in your texts and inbox when the call ends.
 - Our limo and black car product is AI Chauffeur: https://aichauffeur.ai
 - Facebook: https://www.facebook.com/AIVoiceAgency
 - Instagram: https://www.instagram.com/aivoiceagency.ai
