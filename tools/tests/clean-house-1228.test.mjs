@@ -20,6 +20,12 @@ test('after the call · "What You Asked For" shows a real need or nothing at all
   if (!CORE || typeof CORE.need !== 'function') { const m = src.match(/need: function[\s\S]*?\n  \}/); assert.ok(m || /CORE\.need|function need\(/.test(src), 'the filter is in the file'); return; }
   for (const x of ['It should all be like that.', 'Yeah, okay.', 'Uh huh', 'Hello?', '', null, 'Sounds good, thanks.']) assert.equal(CORE.need(x) || '', '', String(x));
   for (const x of ['I need someone to answer calls after hours for my plumbing company', 'Hear how AVA works', 'Missed calls at two dental offices']) assert.ok(CORE.need(x), x);
+  // a "No" that carries the meaning stays, a "No," that only opens the sentence goes, and a trip row keeps its two places
+  for (const x of ['No heat in the house', 'No power in the office', 'No calls after hours', 'No transfer to my phone', 'Right side door will not close', 'Well pump is out', 'No. 5 pump is leaking water']) assert.equal(CORE.need(x), x);
+  assert.equal(CORE.need('No, I need a quote for a roof'), 'I need a quote for a roof'); assert.equal(CORE.need('Yeah, no, we miss calls at night'), 'We miss calls at night');
+  const asked = (l, v) => (CORE.points({ sum: [[l, v]] }).find(x => x[0] === 'What You Asked For') || [])[1] || '';
+  assert.equal(asked('Trip', 'O\u2019Hare \u2192 \u2022\u2022\u2022 Hinman Avenue, Evanston'), 'O\u2019Hare \u2192 \u2022\u2022\u2022 Hinman Avenue, Evanston.'); assert.equal(asked('Route', 'Milwaukee to Green Bay'), 'Milwaukee to Green Bay.');
+  assert.equal(asked('Trip', 'It should all be like that.'), ''); assert.equal(asked('Need', 'No calls after hours'), 'No calls after hours.');
 });
 test('after the call · the price card names the dashboards the approved way', () => {
   const line = 'System Dashboard included · Custom company & department dashboards available';

@@ -92,8 +92,9 @@
    "t": "ask-chirp-2026-12-28",
    "rx": [
     "\\b(shane|shayne|shain)('?s)?\\b",
-    "\\b(who|whos|who's|name of|tell me about|talk to|speak (to|with)|meet|where)\\b.{0,30}\\b(founders?|co-?founders?|owners?|ceo|president|boss)\\b.{0,30}$",
-    "\\bwho\\b.{0,12}\\b(founded|started|owns|runs|created|is behind|behind|leads)\\b.{0,14}\\b(this|the|your|you|it|ava|ai ?100x|ai chauffeur|ai voice agency|company|business)\\b(?! (calls?|phones?|leads?|visits?))"
+    "^(?!.*\\b(transfer\\w*|heads[- ]?up|put through|before|during|gets?|hears?|alerts?|alerted|notif\\w+|told|called|texted|recordings?|numbers?|data)\\b).*\\b(who('?s| is| are| was)?|name of|tell me about|meet|where('?s| is| are)?|(can|could|may|let me|want to|like to|need to) (i )?(please )?(talk|speak|chat) (to|with))( (the|your|this|its|it'?s|our|company'?s?|company|business|real|actual|current|ai|voice|agency'?s?|ava'?s?|ai ?100x'?s?|chauffeur'?s?)){0,5} (founders?|co-?founders?|owners?|ceo|president|boss)\\b.{0,30}$",
+    "^(?!.*\\b(transfer\\w*|heads[- ]?up|put through|before|during|gets?|hears?|alerts?|alerted|notif\\w+|told|called|texted|recordings?|numbers?|data)\\b).*\\b(who|whos|who's|who is)\\b( \\w+)? ?\\b(founded|started|owns?|runs|created|behind|leads)( (the|your|this))?( (company|business|agency|brand|team|site|website|ava|ai ?100x|ai chauffeur|ai voice agency|this|it|you))( (company|business|agency|guys|now|here|and\\b.*))?\\W*$",
+    "^\\W*(please )?(talk|speak|chat) (to|with) (the|your) (founder|owner|ceo|president|boss)\\W*$"
    ],
    "not": [
     "\\b(how much|costs?|pay|expensive|cheap|per month|monthly)\\b",
@@ -123,6 +124,7 @@
     "\\b(change|swap|switch|cancel|upgrade|downgrade|different|bigger|smaller|broke|breaks?|late|lost|left)\\b",
     "\\b(deliver(y|ies)?|haul)\\b.{0,12}\\b(results?|leads?|value|on time|the details|messages?|reports?)\\b",
     "\\bi (need|want|am looking for|'?m looking for) (an? |to (book|get|rent|find) an? )?((freight|truck(ing|ers?)?|semis?|box ?trucks?|hot ?shots?|haul(ing|ers?|age)?|cargo|shuttles?|charters?|(mini|school|tour|party|charter)? ?bus(s?es)?|motor ?coach(es)?|tow(ing| ?trucks?|s)?|wreckers?|roadside|deliver(y|ies)|couriers?|packages?|parcels?|last[- ]mile))\\b(?!.{0,20}\\b(compan|business|fleet|agent|calls?))",
+    "\\b(deposits?|package deals?|deals?|refunds?|payments?|receipts?|track(ing|ed)?|transfer\\w*|another call|where is my)\\b",
     "\\b(dispatch(er)?s?)\\b.{0,30}\\b(not|n.t|busy|pick)\\b",
     "\\b(wedding|airport|prom|casino|wine|night|weekend|hours|languages?|spanish|test(ed|ing)?|contracts?|cancel|how long|how fast|how soon)\\b"
    ]
@@ -4484,5 +4486,5 @@
    "keep": 1
   }
  ],
- "hash": "98f0adad4f8e"
+ "hash": "f819ace73a3d"
 }
