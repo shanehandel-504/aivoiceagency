@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "file": "tools/page-gap-spec.json",
+  "created": "2026-12-26",
+  "owner_order": "Shane, Dec 26 2026, Wave 4B: the 1:37 AM CT cloud schedule seo-01-overnight-branch-and-pr-factory upgrades the next batch from this file and opens one green-gated draft pull request a night. It never merges.",
+  "state_branch": "claude/overnight-seo-state",
+  "how_it_works": [
+    "This file is the queue the night run reads. It lives on the state branch named above in shanehandel-504/aivoiceagency. Read it from that branch first; if the branch is gone, read it from main.",
+    "Take the first batch whose status is next. If a page in it is blocked tonight (see rule 3), leave its status alone, write one log line and try the following queued batch. The status held is set by Shane only and a night run never takes or changes a held batch.",
+    "Order since Dec 27 2026 (Shane, Round 2): aichauffeur.ai first. The page-one click batch (c), then the duplicate pair batches (d), then b06. When a batch is done, the first queued batch after it in this list becomes next. A batch whose status is held is never taken, and a night run never changes held to anything else. The pair /answers/does-it-work-with-limo-anywhere/ and /integrations/limo-anywhere/ is not in this list: it waits on Shane.",
+    "One batch a night, one repo a night, one draft pull request a night on claude/overnight-seo-YYYYMMDD cut from that repo's origin/main.",
+    "After the pull request is open, write status, done_on, pr and one line in log back to this file on the state branch (a commit on the state branch only, never on main)."
+  ],
+  "limits": {
+    "merges_to_main": 0,
+    "branches": "claude/* only",
+    "pull_requests_per_night": 1,
+    "draft_only": true,
+    "api_js_files_max": 12,
+    "video_tags": 0,
+    "paid_spend_usd": 0,
+    "sends_posts_calls": 0,
+    "file_deletes": 0,
+    "url_changes": 0,
+    "title_changes": "only when the batch says so"
+  },
+  "rules_per_page": [
+    "1. Keep the address, the title and the H1 unless the batch says otherwise. Add depth, do not rewrite what ranks.",
+    "2. Every fact added is checked on a public source that night and the source is listed in the pull request text. No made-up numbers, reviews, client counts or results.",
+    "3. A page is blocked for the night when an open pull request from another branch touches its file, when the claim board shows an active claim on it, or when the live address does not answer 200. Blocked is for that night only and is never written as a status.",
+    "4. Words: grade 5 to 7, short sentences, the house word list in CLAUDE.md section 2 and 3 of the repo being changed. One price card per priced page at most, counted by the overrides guard.",
+    "5. An answer-first capsule is 45 to 55 words, names the brand of that site, and stands on its own with no loose pronouns.",
+    "6. A change to a page that an llms file quotes also updates that llms line, word for word.",
+    "7. Gates before the push, each run by name: node tools/shane-overrides-guard.mjs, python3 tools/blackbox_guard.py, python3 scripts/seo_full_audit.py --gate, node scripts/llms-verify.mjs --local, plus python3 tools/words-guard.py in the aichauffeur repo. Any red gate: no push, write why in the drop."
+  ],
+  "batches": [
+    {
+      "id": "b01",
+      "status": "done",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/madison-limo-answering-service/"],
+      "job": "Dane County and MSN enrichment. Add what a Madison fleet owner asks about: Dane County Regional Airport (MSN) pickups and late flights, the towns the page should name inside Dane County, campus and Capitol event nights, and how a reservation is taken and passed to the office. Add or tighten the 45 to 55 word answer-first capsule and keep the one price card. Link to and from /milwaukee-limo-answering-service/ and the Wisconsin answer page where it fits.",
+      "done_on": "2026-12-27",
+      "pr": "https://github.com/shanehandel-504/aichauffeur/pull/179"
+    },
+    {
+      "id": "c01",
+      "status": "done",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["one page, picked that night"],
+      "job": "Page-one click lift, one page. Pick the aichauffeur.ai page that the newest morning card or Search Console memo in Drive 00-AI-DROPS shows on page one (position 10 or better) with the most impressions and the weakest click rate. If no file from the last 7 days gives those numbers, write PAGE-ONE NUMBERS NOT READ in the log and the drop, leave this batch as next, and do the first queued pair batch tonight instead. Never guess a position. Never pick /integrations/limo-anywhere/, /terms/ or the homepage. On the picked page: keep the address and the H1. Tighten the meta description to say in owner words what the caller gets, and make the 45 to 55 word quick answer open with the answer to the search the page shows for. A title change is allowed only when the title does not hold the words of the top search, and then the old and the new title go side by side at the top of the pull request text for Shane. This batch repeats: after it is done, add a copy of it at the end of the list as queued with the next id (c02, c03).",
+      "done_on": "2026-12-29",
+      "pr": "https://github.com/shanehandel-504/aichauffeur/pull/203"
+    },
+    {
+      "id": "d01",
+      "status": "done",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-gnet/", "/integrations/gnet/"],
+      "job": "Duplicate pair, GNet. The answer page and the software page chase the same search. Make them stop competing, with 0 address changes: the software page stays the full guide and keeps its title and H1. The answer page becomes the short question page: its quick answer says in 45 to 55 words what AI Chauffeur does for a fleet on that software, in the true words of the brief, and its first link goes to the software page. Remove wording both pages share word for word from the answer page, and give the answer page a meta description that reads as the question, not the guide. Both pages get the true trip-sheet words (the reservations team gets the trip sheet by text, a connection to the software is scoped on the 20-minute Discovery Call). Update tools/depth27.json and any llms line that quotes either page, word for word. No redirect, no canonical change and no delete: if one address should fold into the other, say so in the pull request text as a choice for Shane.",
+      "done_on": "2027-01-02",
+      "pr": "https://github.com/shanehandel-504/aichauffeur/pull/207"
+    },
+    {
+      "id": "d02",
+      "status": "next",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-moovs/", "/integrations/moovs/"],
+      "job": "Duplicate pair, Moovs. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "d03",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-livery-coach/", "/integrations/livery-coach/"],
+      "job": "Duplicate pair, Livery Coach. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "d04",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-fasttrak/", "/integrations/fasttrak/"],
+      "job": "Duplicate pair, FASTTRAK. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "d05",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-hudson/", "/integrations/hudson/"],
+      "job": "Duplicate pair, Hudson. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "d06",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-limoexpress/", "/integrations/limoexpress/"],
+      "job": "Duplicate pair, LimoExpress. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "d07",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-ridebits/", "/integrations/ridebits/"],
+      "job": "Duplicate pair, Ridebits. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "d08",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/answers/does-it-work-with-a-to-z-dispatch/", "/integrations/a-to-z-dispatch/"],
+      "job": "Duplicate pair, A to Z Dispatch. Same job as d01.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b02",
+      "status": "held",
+      "held_why": "Shane, Dec 27 2026, Round 2: 0 new city-page churn. Stays held until Shane says otherwise.",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/madison-hvac", "/madison-plumbing", "/madison-electrical", "/madison-roofing", "/madison-dental"],
+      "job": "Inner city and trade capsules, Madison set. Each page gets one 45 to 55 word answer-first capsule that names the city, the trade and AI Voice Agency, plus two or three true local lines (county, nearby towns, the kind of call that trade gets there). Link each page to its city hub and its trade hub.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b03",
+      "status": "held",
+      "held_why": "Shane, Dec 27 2026, Round 2: 0 new city-page churn. Stays held until Shane says otherwise.",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/milwaukee-hvac", "/milwaukee-plumbing", "/milwaukee-electrical", "/milwaukee-roofing", "/milwaukee-dental"],
+      "job": "Inner city and trade capsules, Milwaukee set. Same job as b02.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b04",
+      "status": "held",
+      "held_why": "Shane, Dec 27 2026, Round 2: 0 new city-page churn. Stays held until Shane says otherwise.",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/waukesha-hvac", "/waukesha-plumbing", "/waukesha-electrical", "/waukesha-roofing", "/waukesha-dental"],
+      "job": "Inner city and trade capsules, Waukesha set. Same job as b02.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b05",
+      "status": "held",
+      "held_why": "Shane, Dec 27 2026, Round 2: 0 new city-page churn. Stays held until Shane says otherwise.",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/green-bay-hvac", "/green-bay-plumbing", "/green-bay-electrical", "/green-bay-roofing", "/green-bay-dental"],
+      "job": "Inner city and trade capsules, Green Bay set. Same job as b02.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b06",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["/milwaukee-limo-answering-service/"],
+      "job": "Milwaukee County and MKE enrichment, to the same depth the Madison page reaches after b01. Same rules as b01, with the true trip-sheet words of the brief. Taken after the pair batches d01 to d08.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "b07",
+      "status": "held",
+      "held_why": "Shane, Dec 27 2026, Round 2: 0 new city-page churn. Stays held until Shane says otherwise.",
+      "repo": "shanehandel-504/aivoiceagency",
+      "pages": ["/madison", "/milwaukee", "/waukesha", "/green-bay"],
+      "job": "City hub capsules. One 45 to 55 word answer-first capsule per hub and a short linked list of that city's trade pages. Skip a hub that tonight's seo-02 queue shows already on page one.",
+      "done_on": null,
+      "pr": null
+    },
+    {
+      "id": "c02",
+      "status": "queued",
+      "repo": "shanehandel-504/aichauffeur",
+      "pages": ["one page, picked that night"],
+      "job": "Page-one click lift, one page. Pick the aichauffeur.ai page that the newest morning card or Search Console memo in Drive 00-AI-DROPS shows on page one (position 10 or better) with the most impressions and the weakest click rate. If no file from the last 7 days gives those numbers, write PAGE-ONE NUMBERS NOT READ in the log and the drop, leave this batch as next, and do the first queued pair batch tonight instead. Never guess a position. Never pick /integrations/limo-anywhere/, /terms/ or the homepage. On the picked page: keep the address and the H1. Tighten the meta description to say in owner words what the caller gets, and make the 45 to 55 word quick answer open with the answer to the search the page shows for. A title change is allowed only when the title does not hold the words of the top search, and then the old and the new title go side by side at the top of the pull request text for Shane. This batch repeats: after it is done, add a copy of it at the end of the list as queued with the next id (c02, c03).",
+      "done_on": null,
+      "pr": null
+    }
+  ],
+  "when_the_list_is_empty": "Held batches do not count as work left. Take the top aichauffeur.ai gap first, then the top gap from the newest seo-02 drop in Drive 00-AI-DROPS (the page with the most impressions and the weakest position that no open pull request touches), add it here as the next batch, and do that one.",
+  "log": [
+    "2027-01-02 seo-01 (1:37 AM CT cloud run): d01 done. aichauffeur branch claude/overnight-seo-20270102, draft pull request 207, /answers/does-it-work-with-gnet/ and /integrations/gnet/. All named gates green, Chromium render green at 360, 390 and 1440. d02 is next.",
+    "2026-12-29 1:52 AM CT: pull request 203 (c01, /pricing/) is LIVE under the standing GO of Dec 28 2026, 10:51 PM CT. aichauffeur squash 711f5741, main before 9695a898. Undo: git revert 711f5741. d01 is still next.",
+    "2026-12-29 seo-01 (1:37 AM CT cloud run): c01 done. aichauffeur branch claude/overnight-seo-20261229, draft pull request 203, /pricing/ only. All named gates green, Chromium render green at 390, 360 and 1440. c02 added at the end as queued. d01 is next.",
+    "2026-12-28 seo-01 (1:37 AM CT cloud run): no batch taken, no pull request opened, every batch status unchanged. c01 stays next. All 89 sitemap pages of the aichauffeur repo are inside draft pull request 181 (88 of them also in 180), so d04 to d08 and b06 are blocked the same way until Shane types GO on them.",
+    "2026-12-28 c01 blocked tonight: the picked page is /pricing/. Its file is in open pull requests 180 and 181, which wait on Shane's GO.",
+    "2026-12-28 d01 blocked tonight: /answers/does-it-work-with-gnet/ and /integrations/gnet/ are in open pull requests 180 and 181, which wait on Shane's GO.",
+    "2026-12-28 d02 blocked tonight: /answers/does-it-work-with-moovs/ and /integrations/moovs/ are in open pull requests 180 and 181, which wait on Shane's GO.",
+    "2026-12-28 d03 blocked tonight: /answers/does-it-work-with-livery-coach/ and /integrations/livery-coach/ are in open pull requests 180 and 181, which wait on Shane's GO.",
+    "2026-12-27 daytime (Round 2, Shane 1:50 PM CT): order changed. c01 is next, d01 to d08 queued, then b06. b02 to b05 and b07 held (0 new city-page churn). Draft pull request 179 was reworded to the true trip-sheet words and stays held.",
+    "2026-12-27 seo-01 (1:37 AM CT cloud run): b01 done. aichauffeur branch claude/overnight-seo-20261227, draft pull request 179, Madison page only. All named gates green, Chromium render green at 390 and 1440. Milwaukee page and Wisconsin answer page already linked to Madison, so neither was touched. b02 is next."
+  ]
+}
