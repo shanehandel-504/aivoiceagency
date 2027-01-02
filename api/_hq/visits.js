@@ -294,7 +294,7 @@ async function feed(f) {
       ask: t.reduce((n, r) => n + (r.ask || 0), 0),
       aiTel: t.reduce((n, r) => n + (r.ai ? (r.tel || 0) : 0), 0),
       ai: t.reduce((o, r) => { if (r.ai) o[r.ai] = (o[r.ai] || 0) + 1; return o; }, {}),
-      cta }
+      cta, read: !!(tx && tx.loaded) }   // read: false = today's saved counts could not be read, so a 0 here is not a count
   };
 }
 

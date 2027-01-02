@@ -16,6 +16,9 @@
 //     responder-approve is the only door that can start a customer message: one owner tap, one card, one send. This file still sends
 //     nothing itself: the tap marks the card and tells the sender, and the sender takes the card once. The feed secret cannot approve,
 //     and neither can a sign-in made with the board's read token: the tap works only when HQ_PASSCODE_HASH is set.
+//   Voice recorder (api/_hq/voice-recorder.js): GET voice_status · POST voice_chunk (a 30-second bundle) · POST voice_finalize (one file in
+//     Drive). Owner token, this phone's own cookie, or the send-only key below. ?action= works as well as ?op= for these three.
+//     unlock and boot also answer { voice }: a key that can add voice notes and open nothing else, good for as long as that sign-in.
 //
 // Passcode: the hosting env holds HQ_PASSCODE_HASH = "pbkdf2$<rounds>$<salt hex>$<hash hex>" (PBKDF2-SHA256).
 // The passcode itself is never in the repo, the env or the page. If that key is missing, the existing board
@@ -38,6 +41,7 @@ const bookings = require('./bookings.js');
 const inbox = require('./inbox.js');
 const checks = require('./checks.js');
 const usage = require('./usage.js');
+const recorder = require('./voice-recorder.js');
 const boardStore = require('./board.js');
 const pulseLib = require('../_analytics/ai-pulse.js');
 
@@ -125,14 +129,17 @@ function deviceOf(src, req) {   // the id of a device we know, 'old' for a mark 
   if (!m || !same(signMark(src, m[2]), m[1])) return '';
   return m[2].startsWith(eraOf(src)) ? m[2] : 'old';
 }
+const freshMark = src => eraOf(src) + b64u(crypto.randomBytes(18));
 function markDevice(res, src, id) {
-  res.setHeader('Set-Cookie', MARK + '=' + signMark(src, id || eraOf(src) + b64u(crypto.randomBytes(18))) + '; Path=/api/hq; Max-Age=' + MARK_DAYS * 86400 + '; HttpOnly; Secure; SameSite=Strict');
+  res.setHeader('Set-Cookie', MARK + '=' + signMark(src, id) + '; Path=/api/hq; Max-Age=' + MARK_DAYS * 86400 + '; HttpOnly; Secure; SameSite=Strict');
 }
 // A device that is already signed in and remembered gets its mark when it opens the app or the board, so nobody has to sign in again for
 // it. The mark is worked out from the sign-in itself: one sign-in can only ever make one mark.
-function markSignedIn(req, res, src, auth) {
-  const exp = auth.replace(/^Bearer\s+/i, '').split('.')[1], dev = deviceOf(src, req);
-  if (Number(exp) - Date.now() > SHORT && (!dev || dev === 'old')) markDevice(res, src, eraOf(src) + b64u(mac(markKey(src), 'signed-in|' + eraOf(src) + exp)).slice(0, 24));
+function markSignedIn(req, res, src, auth) {   // -> this device's recorder key
+  const exp = auth.replace(/^Bearer\s+/i, '').split('.')[1]; let dev = deviceOf(src, req);
+  if (dev === 'old') dev = '';
+  if (!dev && Number(exp) - Date.now() > SHORT) markDevice(res, src, dev = eraOf(src) + b64u(mac(markKey(src), 'signed-in|' + eraOf(src) + exp)).slice(0, 24));
+  return recorder.key(src, dev, exp);
 }
 const signLink = (src, body) => 'n1.' + body + '.' + b64u(mac(codeKey(src), 'link|' + body)).slice(0, 32);
 function linkOf(src, raw) {   // the id of a sign-in link that is real and still good, or ''
@@ -362,7 +369,8 @@ async function handler(req, res, fetchImpl) {
   const f = fetchImpl || module.exports._fetch || fetch;
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
-  const op = new URL(req.url, 'https://x.local').searchParams.get('op') || (req.query && req.query.op) || '';
+  const asked = k => new URL(req.url, 'https://x.local').searchParams.get(k) || (req.query && req.query[k]) || '', act = asked('action');
+  const op = asked('op') || (/^voice_/.test(act) ? act : '');
   const src = secretSource();
 
   if (op === 'state' && req.method === 'GET') return send(res, 200, { ok: true, configured: !!src });
@@ -382,9 +390,10 @@ async function handler(req, res, fetchImpl) {
       return send(res, 200, { ok: false, reason: 'wrong', msg: 'That passcode did not match.' });
     }
     await forgive(f, a.who);
-    if (body.remember !== false) markDevice(res, src, a.dev && a.dev !== 'old' ? a.dev : '');   // let in another way than by its mark: a fresh mark, with an empty count
+    const dev = body.remember === false ? '' : a.dev && a.dev !== 'old' ? a.dev : freshMark(src);   // let in another way than by its mark: a fresh mark, with an empty count
+    if (dev) markDevice(res, src, dev);
     const s = mint(src, body.remember === false ? SHORT : LONG);
-    return send(res, 200, { ok: true, token: s.token, exp: s.exp, config: await freshConfig() });
+    return send(res, 200, { ok: true, token: s.token, exp: s.exp, voice: recorder.key(src, dev, s.exp), config: await freshConfig() });
   }
 
   // The owner's look at the wrong tries, and the tap that makes a sign-in link for a new device while strangers are held off.
@@ -522,17 +531,24 @@ async function handler(req, res, fetchImpl) {
     const auth = String((req.headers && req.headers.authorization) || '');
     if (!src || !tokenOk(src, auth.replace(/^Bearer\s+/i, ''))) return send(res, op === 'boot' ? 200 : 401, { ok: false, reason: 'locked' });
     if (op === 'boot') {
-      markSignedIn(req, res, src, auth);
-      return send(res, 200, { ok: true, config: await freshConfig() });
+      const voice = markSignedIn(req, res, src, auth);
+      return send(res, 200, { ok: true, voice, config: await freshConfig() });
     }
     return send(res, 200, await pulse(f));
+  }
+
+  if (op === 'voice_status' || op === 'voice_chunk' || op === 'voice_finalize') {
+    const h = req.headers || {}, dev = src ? deviceOf(src, req) : '';
+    const allowed = !!src && (tokenOk(src, String(h.authorization || '').replace(/^Bearer\s+/i, '')) || (!!dev && dev !== 'old') || recorder.keyOk(src, h['x-hq-voice'], dev));
+    const r = await recorder.handle(op, req, { f, allowed, limit: (kind, max) => inbox.limit('voice-' + kind + ':' + ipOf(req), max) });
+    return send(res, r.code, r.body);
   }
   return send(res, 404, { ok: false });
 }
 
 module.exports = (req, res) => handler(req, res);
 module.exports.handler = handler;
-module.exports._reset = () => { visits._reset(); inbox._reset(); usage._reset(); tries._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; searchCache = { t: 0, v: null }; };
+module.exports._reset = () => { visits._reset(); inbox._reset(); usage._reset(); tries._reset(); recorder._reset(); held.clear(); local.clear(); flying.clear(); pulseCache = { t: 0, v: null }; searchCache = { t: 0, v: null }; };
 // Make the env value for a new passcode (run on a private machine, never commit the output):
 //   node -e "console.log(require('./api/_hq/index.js').hashFor(process.argv[1]))" "the new passcode"
 module.exports.hashFor = pass => {

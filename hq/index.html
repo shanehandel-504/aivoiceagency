@@ -18,13 +18,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/hq/icon-192.png?v=1218a">
 <link rel="icon" type="image/png" sizes="512x512" href="/hq/icon-512.png?v=1218a">
 <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/hq/hq-app.css?v=1228us">
+<link rel="stylesheet" href="/hq/hq-app.css?v=0101vr">
 <link rel="stylesheet" href="/hq/hq-sow.css?v=1222ce">
 </head>
 <body>
-<!-- AVA HQ · private owner app. This page holds the lock only. Nothing else loads until the passcode is checked on the server. -->
+<!-- AVA HQ · private owner app. This page holds the lock and the voice recorder. The recorder keeps its sound on this phone and shows counts only. Nothing else loads until the passcode is checked on the server. -->
 <main id="lock" class="lock" aria-labelledby="lock-h">
   <div class="lock-in">
+    <section class="lock-rec" id="rec-lock" aria-label="Voice note"></section>
     <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="25" fill="none" stroke="#2B303B" stroke-width="6"/><path d="M32 7a25 25 0 0 1 25 25" fill="none" stroke="#E63926" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#E63926"/></svg></div>
     <h1 id="lock-h">AVA HQ</h1>
     <p class="lock-sub" id="lock-sub">Enter your passcode</p>
@@ -42,8 +43,10 @@
       <input id="longcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
       <div class="longrow"><button type="submit" class="btn btn-pri">Unlock</button><button type="button" class="btn" id="pad-back">Use keypad</button></div>
     </form>
-    <label class="remember"><input type="checkbox" id="remember" checked> <span>Remember this device</span></label>
-    <a class="lock-links" href="/look">All My Links · no passcode</a>
+    <div class="lock-foot">
+      <label class="remember"><input type="checkbox" id="remember" checked> <span>Remember this device</span></label>
+      <a class="lock-links" href="/look">All My Links<span class="lk-x"> · no passcode</span></a>
+    </div>
   </div>
 </main>
 
@@ -74,6 +77,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/hq/hq-sow.js?v=1222ce" defer></script>
-<script src="/hq/hq-app.js?v=1228us" defer></script>
+<script src="/hq/hq-recorder.js?v=0101vr" defer></script>
+<script src="/hq/hq-app.js?v=0101vr" defer></script>
 </body>
 </html>

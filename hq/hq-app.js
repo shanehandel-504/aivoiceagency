@@ -37,6 +37,9 @@
   function getTok() { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
   function setTok(t, keep) { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); (keep ? localStorage : sessionStorage).setItem(KEY, t); } catch (e) {} }
   function clearTok() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} }
+  function kept() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }   /* signed in with "Remember this device" on */
+  /* Voice notes live in hq-recorder.js. An older page saved on the phone may not have it, so every call checks first. */
+  function voice(fn, a, b) { if (window.AvaRec) window.AvaRec[fn](a, b); }
   function api(op, body) {
     var o = { cache: "no-store", headers: {} }, t = getTok();
     if (t) o.headers.Authorization = "Bearer " + t;
@@ -83,7 +86,7 @@
     busy = true; lockMsg(""); $("lock-sub").textContent = "Checking…";
     api("unlock", { passcode: pass, remember: $("remember").checked, link: /^#in=/.test(location.hash) ? location.hash.slice(4) : undefined }).then(function (x) {
       busy = false; $("lock-sub").textContent = "Enter your passcode";
-      if (x.status === 200 && x.j.ok && x.j.token) { setTok(x.j.token, $("remember").checked); code = ""; dots(); $("longcode").value = ""; start(x.j.config); return; }
+      if (x.status === 200 && x.j.ok && x.j.token) { setTok(x.j.token, $("remember").checked); code = ""; dots(); $("longcode").value = ""; voice("auth", x.j.voice, $("remember").checked); start(x.j.config); return; }
       code = ""; dots(); $("longcode").value = "";
       $("dots").classList.remove("shake"); void $("dots").offsetWidth; $("dots").classList.add("shake");
       lockMsg(x.j.msg || "That did not work. Try again.");
@@ -119,7 +122,7 @@
     ["pulse", "inbox", "videos", "calls", "builder", "closer", "usage"].forEach(function (n) { var v = $("v-" + n); v.textContent = ""; v.className = "view"; });
     CFG = null; usageJ = null; done = {}; boardP = null; current = ""; code = ""; dots(); lockMsg(""); signLink = guardLast = null; clearInterval(guardTimer); if ($("guard")) $("guard").hidden = true;
     keypad(true);
-    showLock();
+    showLock(); voice("paint");   /* a note that is being recorded goes on behind the lock */
   }
 
   /* ---------- shell ---------- */
@@ -143,6 +146,7 @@
     if (name === "pulse" || name === "usage") { loadUsage(); usageTimer = setInterval(function () { if (!document.hidden) loadUsage(); }, 60000); }
     if (name === "inbox" && inboxTimer) loadInbox();   /* a fresh read on open; the 30-second Inbox poll below runs on every tab */
     if (name === "videos" && RENDER.videosWake) RENDER.videosWake();
+    voice("paint");
   }
   function start(config) {
     CFG = config || {};
@@ -247,31 +251,49 @@
       });
     }).catch(function () {});
   }
+  /* Today's counts (Jan 1 2027, CD 187 Fix A). Three rules. Taps stand as they were recorded, also when no page view was counted.
+     No percent: one page view can bring several taps, and a tap can come in without a view, so that math went over 100.
+     And a count that was never read says so. It is never a zero. */
+  var TAP_NOTE = "Recorded only. Total not verified.";   /* the line under every tap count. Change it here and every card changes */
+  var NO_COUNT = "No count available";
+  var CTA = [["call", "Call button"], ["talk", "Talk Live button"], ["chat", "Let's Chat button"], ["book", "Book button"]], SITES3 = ["AVA", "AI100X", "AI Chauffeur"];
+  function countCard(title, n, subs) {     /* n is null when there is no count */
+    return h("div", { class: "card" }, [h("h3", { text: title }), h("div", { class: "num" + (n == null ? " nc" : ""), text: n == null ? NO_COUNT : nfmt(n) })].concat(subs.map(function (x) { return x ? h("p", { class: "sub", text: x }) : null; })));
+  }
+  function views(n) { return nfmt(n) + (n === 1 ? " page view" : " page views"); }
+  function paintCounts(t, read, aiN, aiTxt) {
+    var st = $("pz-vstats"), ar = $("pz-vai"), cr = $("pz-vcta"), none = [];
+    function put(box, title, n, sub, tap) { var v = n || (read ? 0 : null); box.appendChild(countCard(title, v, [v == null ? "It tries again by itself." : sub, v != null && tap ? TAP_NOTE : ""])); }
+    st.textContent = "";
+    put(st, "Visits", t.visits, "today"); put(st, "Room opens", t.rooms, "deal rooms today"); put(st, "Pricing + book", (t.pricing || 0) + (t.book || 0), "today");
+    // Dec 20 2026 (Wave 5): its own row, counted on every page of the 3 sites.
+    ar.textContent = "";
+    put(ar, "AI referrals", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"); put(ar, "Phone taps", t.tel, "tap-to-call today, all pages", 1);
+    put(ar, "Phone taps from AI", t.aiTel, "taps by AI-search visitors", 1); put(ar, "Ask box", t.ask, "questions and mic taps today", 1);
+    // Dec 26 2026 (Wave 1): each button's taps next to how many page views had it on screen, all 3 sites, today.
+    cr.textContent = "";
+    CTA.forEach(function (k) {
+      var n = [0, 0, 0, 0], got = 0;
+      SITES3.forEach(function (site) { var v = ((t.cta || {})[site] || {})[k[0]]; if (v) { got++; for (var i = 0; i < 4; i++) n[i] += v[i] || 0; } });
+      if (!got) { cr.appendChild(countCard(k[1], null, [read ? "Nothing recorded for this button yet today." : "It tries again by itself."])); return; }
+      cr.appendChild(countCard(k[1], n[1], [(n[1] === 1 ? "tap today" : "taps today") + " · " + (n[0] ? "on screen in " + views(n[0]) : "page views: " + NO_COUNT.toLowerCase()),
+        n[2] || n[3] ? "From AI search: " + nfmt(n[3]) + (n[3] === 1 ? " tap" : " taps") + " · " + (n[2] ? views(n[2]) : "page views: " + NO_COUNT.toLowerCase()) : "From AI search: nothing recorded yet today", TAP_NOTE]));
+    });
+    SITES3.forEach(function (site) { if (!(t.cta || {})[site]) none.push(site); });
+    var nt = $("pz-vcta-note"); nt.hidden = !none.length;
+    nt.textContent = !none.length ? "" : !read ? "Today's saved counts could not be read. " + NO_COUNT + " until they are." : NO_COUNT + " yet today for " + none.join(", ").replace(/, ([^,]*)$/, " and $1") + ".";
+  }
   function loadVisits() {
     if (!CFG || !$("pz-visits")) return;
+    function unread() { var c = $("pz-vcta"); if (c && !c.children.length) paintCounts({}, false, 0, ""); }   /* numbers read a moment ago stay. Nothing read yet says so */
     api("visits").then(function (x) {
       if (x.status === 401) return lockNow();
-      var box = $("pz-visits"); if (!box || !x.j.ok) return;
+      var box = $("pz-visits"); if (!box) return;
+      if (!x.j.ok) return unread();
       var j = x.j, items = j.items || [], t = j.today || {};
       var lp = $("pz-vlive"); lp.className = "pill " + (t.live ? "ok" : ""); lp.textContent = ""; lp.appendChild(h("i")); lp.appendChild(document.createTextNode(t.live ? t.live + " on a page now" : "Nobody on now"));
-      var st = $("pz-vstats"); st.textContent = "";
       var aiN = 0, aiTxt = Object.keys(t.ai || {}).map(function (k) { aiN += t.ai[k]; return k + " " + t.ai[k]; }).join(" · ");
-      [["Visits", t.visits, "today"], ["Room opens", t.rooms, "deal rooms today"], ["Pricing + book", (t.pricing || 0) + (t.book || 0), "today"]].forEach(function (r) {
-        st.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
-      });
-      // Dec 20 2026 (Wave 5): its own row, counted on every page of the 3 sites.
-      var ar = $("pz-vai"); if (ar) { ar.textContent = "";
-        [["AI referrals", aiN, aiTxt || "ChatGPT, Perplexity, Gemini, Claude, Copilot"], ["Phone taps", t.tel || 0, "tap-to-call today, all pages"], ["Phone taps from AI", t.aiTel || 0, "taps by AI-search visitors"], ["Ask box", t.ask || 0, "questions and mic taps today"]].forEach(function (r) {
-          ar.appendChild(h("div", { class: "card" }, [h("h3", { text: r[0] }), h("div", { class: "num", text: nfmt(r[1] || 0) }), h("p", { class: "sub", text: r[2] })]));
-        }); }
-      // Dec 26 2026 (Wave 1): each button's taps next to how many page views had it on screen, all 3 sites, today.
-      var cr = $("pz-vcta"); if (cr) { cr.textContent = "";
-        [["call", "Call button"], ["talk", "Talk Live button"], ["chat", "Let's Chat button"], ["book", "Book button"]].forEach(function (k) {
-          var n = [0, 0, 0, 0]; Object.keys(t.cta || {}).forEach(function (site) { var v = (t.cta[site] || {})[k[0]]; if (v) for (var i = 0; i < 4; i++) n[i] += v[i] || 0; });
-          var rate = n[0] ? Math.round(1000 * n[1] / n[0]) / 10 + "% tapped" : "not seen yet today";
-          cr.appendChild(h("div", { class: "card" }, [h("h3", { text: k[1] }), h("div", { class: "num", text: nfmt(n[1]) }), h("p", { class: "sub", text: "taps · seen on " + nfmt(n[0]) + " page views · " + rate }),
-            h("p", { class: "sub", text: "From AI search: seen " + nfmt(n[2]) + " · tapped " + nfmt(n[3]) })]));
-        }); }
+      paintCounts(t, t.read !== false, aiN, aiTxt);
       // A new deal-room open since the last read gets a toast (not on the first read).
       var rooms = items.filter(function (r) { return r.hot === "room"; }).map(function (r) { return r.id; });
       if (seenRooms) { var fresh = items.filter(function (r) { return r.hot === "room" && seenRooms.indexOf(r.id) < 0; })[0]; if (fresh) toast("Room open: " + whoOf(fresh)); }
@@ -290,7 +312,7 @@
       if (!j.stored) notes.push("Saved store not connected, so this shows recent visits only.");
       notes.push(j.clarity ? "Session replays are on." : "Session replays are off until a free replay ID is added in hosting.");
       $("pz-vnote").textContent = notes.join(" ");
-    }).catch(function () { var b = $("pz-visits"); if (b && !b.querySelector(".vrow")) { b.textContent = ""; b.appendChild(h("p", { class: "skel", text: "No connection. It tries again in 20 seconds." })); } });
+    }).catch(function () { unread(); var b = $("pz-visits"); if (b && !b.querySelector(".vrow")) { b.textContent = ""; b.appendChild(h("p", { class: "skel", text: "No connection. It tries again in 20 seconds." })); } });
   }
   function pill(kind, text) { return h("span", { class: "pill " + (kind || "") }, [h("i"), text]); }
   var ALL_LINKS = [["Google Colors Studio", "New \u00b7 not public", [["See the Google colors", "All 3 homepages, side by side", "https://aivoiceagency.ai/preview-google-energy/"]]], ["1-Tap Phone Test Lines", "Call and hear it live", [["AVA \u00b7 414-240-8930", "AI Voice Agency line", "tel:+14142408930"], ["AI Chauffeur \u00b7 414-775-0019", "Limo and fleet line", "tel:+14147750019"]]], ["Pick AVA Face & Voice", "$0 casting board", [["Casting board", "8 faces \u00b7 6 voices \u00b7 4 demos", "https://aivoiceagency.ai/preview-casting/"]]], ["3 Public Sites + Booking", "What customers see", [["AI Voice Agency", "aivoiceagency.ai", "https://aivoiceagency.ai/"], ["AI Chauffeur", "aichauffeur.ai", "https://aichauffeur.ai/"], ["AI100X", "ai100x.ai", "https://ai100x.ai/"], ["Book a Discovery Call", "aivoiceagency.ai/book", "https://aivoiceagency.ai/book"], ["Command Board \u00b7 Live Builder", "aivoiceagency.ai/command-board/#live-builder", "https://aivoiceagency.ai/command-board/#live-builder"]]]];
@@ -436,6 +458,7 @@
   RENDER.pulse = function (v) {
     var q = (CFG.quick || []).map(function (x) { return linkRow(x.label, x.sub, x.url); });
     v.appendChild(h("div", { class: "wrap" }, [
+      window.AvaRec ? h("section", { class: "sec", id: "pz-rec", "aria-label": "Voice note" }) : null,
       h("section", { class: "sec", "aria-label": "Inbox and drafts" }, [h("button", { type: "button", class: "ibstrip", id: "pz-inbox", onclick: function () { show("inbox"); } }, [
         h("span", null, ["Inbox / Drafts", h("small", { id: "pz-inbox-sub", text: "Checking for new messages…" })]), svg(CHEV)]),
         h("button", { type: "button", class: "ibstrip", id: "pz-usage", onclick: function () { show("usage"); } }, [h("span", null, [h("span", { id: "pz-usage-t", text: "Weekly usage" }), h("small", { id: "pz-usage-sub", text: "Reading the last numbers…" })]), svg(CHEV)])]),
@@ -445,7 +468,7 @@
         h("h3", { class: "subhead", text: "AI Referrals & Phone Taps" }),
         h("div", { class: "stats", id: "pz-vai" }),
         h("h3", { class: "subhead", text: "Buttons Seen & Tapped" }),
-        h("div", { class: "stats", id: "pz-vcta" }),
+        h("div", { class: "stats", id: "pz-vcta" }), h("p", { class: "note", id: "pz-vcta-note", hidden: true }),
         h("div", { class: "vlist", id: "pz-visits" }, [h("p", { class: "skel", text: "Reading who is on your pages…" })]),
         h("p", { class: "note", id: "pz-vnote", text: "" })
       ]),
@@ -463,6 +486,7 @@
       sec("Systems", [h("div", { class: "grid cols", id: "pz-sys" })]),
       sec("Quick links", [h("div", { class: "grid cols3" }, q)])
     ]));
+    voice("mount", $("pz-rec"));
   };
   function loadPulse(manual) {
     if (!CFG || !$("pz-sites")) return;
@@ -669,7 +693,7 @@
   function ibDraw(id) {
     var x = ibBy[id], b = ibBox[id]; if (!x || !b) return;
     var a = ibState(x), s = a ? a.s : "", busy = s === "post" || s === "wait", can = ibCan(x), show = s === "count" || busy || (can && s !== "sent" && s !== "unsure"), kind = "", t = "", line = "";
-    if (s === "count") { var left = Math.max(0, a.at + SEND_MS - Date.now()); t = "Sending in " + Math.max(1, Math.ceil(left / 1000)) + "… "; b.bar.style.transform = "scaleX(" + (left / SEND_MS).toFixed(3) + ")"; }
+    if (s === "count") { var sec4, left = Math.max(0, a.at + SEND_MS - Date.now()); sec4 = Math.max(1, Math.ceil(left / 1000)); t = "Sending in " + sec4 + "… "; line = "Sending a " + (x.test ? "test" : "real") + " message in " + sec4 + ". Tap Undo to stop."; b.bar.style.transform = "scaleX(" + (left / SEND_MS).toFixed(3) + ")"; }
     else if (busy) { t = "Sending…"; if (a.why === "hold") { kind = "warn"; line = "It may still go out. Do not send it by hand yet."; } }
     else t = "Approve & Send" + (x.test ? " (test, goes nowhere)" : "");
     if (s === "sent") { kind = "ok"; line = "Sent" + (a.at ? " " + ibWhen(a.at) : "") + (a.test ? " (test, went nowhere)" : ""); }
@@ -813,7 +837,8 @@
     v.appendChild(h("div", { class: "wrap" }, [
       h("section", { class: "sec" }, [
         h("div", { class: "ibhead" }, [h("h2", { text: "Inbox / Drafts" }), h("span", { class: "pill ok", id: "ib-mode" }, [h("i"), h("span", { text: LOCKL })])]),
-        h("p", { class: "note", text: "Read the draft, then tap Approve & Send. You get 4 seconds to undo." }),
+        h("p", { class: "ibwarn", id: "ib-warn", text: "Approve & Send sends a real message to a real person. Nothing sends by itself." }),
+        h("p", { class: "note", text: "Read the draft first. After you tap, you get 4 seconds to undo." }),
         h("div", { class: "ibpills", role: "group", "aria-label": "Show one channel" }, IBP.map(function (p) { return h("button", { type: "button", class: "ibpill", id: "ib-p-" + p[0], "aria-pressed": String(p[0] === ibPick), onclick: function () { pick(p[0]); } }, [h("span", { text: p[1] }), " ", h("b", { text: "0" })]); })),
         h("button", { type: "button", class: "btn ibhint", id: "ib-hint", hidden: true, onclick: function () { pick("all"); $("ib-p-all").focus(); } }),
         h("div", { class: "ibcols", id: "ib-cols" }, [h("p", { class: "skel", text: "Reading your inbox…" })]),
@@ -1253,7 +1278,7 @@
     $("lock-sub").textContent = "Opening…";
     api("boot").then(function (x) {
       $("lock-sub").textContent = "Enter your passcode";
-      if (x.status === 200 && x.j.ok) start(x.j.config); else { clearTok(); showLock(); }
+      if (x.status === 200 && x.j.ok) { voice("auth", x.j.voice, kept()); start(x.j.config); } else { clearTok(); showLock(); }
     }).catch(function () { $("lock-sub").textContent = "Enter your passcode"; lockMsg("No connection. Try again."); });
   }
 })();

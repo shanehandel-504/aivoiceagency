@@ -97,7 +97,7 @@ http.createServer((req,res)=>{
   if(p==='/api/hq'){req.query=Object.assign({fn:'hq'},Object.fromEntries(u.searchParams));return analytics(req,res);}
   if(p==='/api/domain-check'){const names=(u.searchParams.get('names')||'').split(',').filter(Boolean);res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({ok:true,results:names.map((n,i)=>({name:n,status:i%2?'open':'taken'}))}));}
   if(p.startsWith('/api/')){res.statusCode=404;return res.end('{}');}
-  if(p==='/hq'||p.startsWith('/hq/'))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
+  if(p==='/hq'||p.startsWith('/hq/')){res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');res.setHeader('Permissions-Policy','microphone=(self)');}
   if(/^\/site\/[^/.]+\/?$/.test(p)||p==='/site')p='/site/index.html';
   let f=path.join(ROOT,p);
   if(!f.startsWith(ROOT)){res.statusCode=403;return res.end();}

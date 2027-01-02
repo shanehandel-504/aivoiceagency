@@ -29,7 +29,7 @@ const read = () => [...document.querySelectorAll('#pz-ai .airow')].map(r => ({ n
   await new Promise(r => srv.listen(PORT, r));
   const base = 'http://localhost:' + PORT, res = {};
   const out = await fetch(base + '/api/hq?op=boot'), body = await out.text(); ok('signed out boot is refused with no numbers', body === '{"ok":false,"reason":"locked"}', body);
-  const pub = ['index.html', 'hq-app.js', 'hq-app.css', 'sw.js'].map(f => fs.readFileSync(path.join(ROOT, 'hq', f), 'utf8')).join('\n');
+  const pub = ['index.html', 'hq-app.js', 'hq-recorder.js', 'hq-app.css', 'sw.js'].map(f => fs.readFileSync(path.join(ROOT, 'hq', f), 'utf8')).join('\n');
   REAL.forEach(s => s.rows.forEach(r => { [r.top, r.none, / to /.test(r.range) && r.range].filter(Boolean).forEach(x => ok('public files hold no snapshot: ' + r.name, !pub.includes(x), x)); }));
   const b = await require('playwright').chromium.launch();
   for (const [size, w, h, mob] of [['360', 360, 800, true], ['390', 390, 844, true], ['1440', 1440, 900, false]]) for (const [set, rows] of [['real', REAL], ['made-up', MADE_UP]]) {

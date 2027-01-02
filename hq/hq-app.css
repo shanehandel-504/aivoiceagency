@@ -408,3 +408,46 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
 .us-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px}
 .us-row .sub{color:var(--mute);font-size:14px}
 .ibstrip.us-hot{border-left-color:var(--bad)}.us-hot small{color:var(--bad)}
+
+/* ---------- voice note (hq-recorder.js) · lock screen and top of Pulse · Jan 1 2027 ----------
+   White on #A3190E is 7.8 to 1, so the big key reads in the sun. #E63926 is the rim only. The key is 72px, one thumb, one tap. */
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;width:100%;padding:8px 10px 8px 8px;background:var(--panel);border:1px solid var(--line);border-radius:20px;text-align:left}
+.rec-btn{position:relative;width:72px;height:72px;padding:0;border-radius:50%;border:3px solid var(--accent);background:var(--accent-btn);color:#FFFFFF;display:grid;place-items:center}
+.rec-btn svg{width:32px;height:32px}
+.rec-btn:active{transform:scale(.96)}
+.rec-btn:disabled{cursor:default}
+.rec-btn:focus-visible,.rec-fin:focus-visible,.rec-chip:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.rec .i-stop,.rec[data-s="recording"] .i-mic,.rec[data-s="stopping"] .i-mic{display:none}
+.rec[data-s="recording"] .i-stop,.rec[data-s="stopping"] .i-stop{display:block}
+.rec-main{min-width:0}
+.rec-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:var(--text);font-size:16px;font-weight:700;line-height:1.25}
+.rec-clock{font-variant-numeric:tabular-nums}
+.rec-clock:empty{display:none}
+.rec-n{margin:0;color:var(--mute);font-size:13px;line-height:18px;letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.rec-more{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 2px 0;border-top:1px solid var(--line)}
+.rec-msg{margin:0;color:var(--text);font-size:14px;line-height:19px;text-wrap:pretty}
+.rec-msg.warn{color:var(--warn)}.rec-msg.ok{color:var(--ok)}.rec-msg.bad{color:var(--bad)}
+.rec-fin{flex:none;margin-left:auto}
+.rec[data-s="recording"]{border-color:var(--accent)}
+.rec[data-s="recording"] .rec-btn::after{content:"";position:absolute;inset:-6px;border:2px solid var(--accent-ink);border-radius:50%;animation:recbeat 1.6s ease-in-out infinite}   /* moves only while the microphone is open */
+@keyframes recbeat{0%,100%{opacity:.9}50%{opacity:.25}}
+.rec[data-s="paused"]{border-color:var(--warn)}
+.rec[data-s="paused"] .rec-t{min-height:44px;padding:4px 10px;border-radius:12px;background:var(--warn);color:#090B0F;cursor:pointer}
+.rec-chip{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 14px;border-radius:999px;border:2px solid var(--accent);background:var(--accent-btn);color:#FFFFFF;font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rec-chip[data-s="paused"]{border-color:var(--warn);background:var(--warn);color:#090B0F}
+.sec>.rec{max-width:560px}
+/* The lock screen. The card takes the place of the round mark, so the keypad and Unlock stay on the first screen. */
+.lock-rec{width:100%;min-height:90px;margin-bottom:12px}
+.lock-rec .rec-t{font-size:15px}   /* the card is narrower here: one line in every state, so the keypad does not move */
+.lock-rec:has(.rec)+.lock-mark{display:none}
+.lock-foot{display:flex;flex-direction:column;align-items:center}
+@media(max-height:880px){.lock-foot{flex-direction:row;gap:6px}.lock-foot .lock-links{padding:0 8px}.lk-x{display:none}}
+@media(max-height:700px){.lock-rec{margin-bottom:6px}.lock.rec-tall h1{display:none}.lock.rec-tall .pad button{width:62px;height:62px}}
+@media(max-height:600px){.lock h1{display:none}.lock.rec-tall .pad button{width:56px;height:56px}}
+@media(max-width:359px){.lock{padding-left:12px;padding-right:12px}.rec{column-gap:10px}.rec-btn{width:64px;height:64px}.rec-n{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.rec[data-s="recording"] .rec-btn::after{animation:none}}
+/* A count that is not there is said in words. The Inbox warning is read before the first tap. */
+.num.nc{padding:6px 0;color:var(--text);font-size:18px;line-height:1.25;letter-spacing:0}
+.stats .num.nc{font-size:18px}
+@media(min-width:360px) and (max-width:699px){#pz-vai,#pz-vcta{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* four cards each: two by two on a phone */
+.ibwarn{margin:0;padding:12px 14px;border:1px solid var(--warn);border-radius:12px;color:var(--text);font-size:15px;font-weight:700;line-height:1.4;text-wrap:pretty}
