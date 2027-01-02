@@ -43,10 +43,12 @@ The two Google cards read live, 28 days and read only, once `GOOGLE_CLOUD_SA_JSO
 Voice recorder check (Jan 1 2027, Ticket 4): `node scripts/hq-gate/voice.js` runs nine groups in a real Chromium, each with its own server
 (ports 8781 to 8789), browser, made-up passcode and made-up Google Drive. `ONLY=offline,desk` runs the named groups. About a minute, $0. It
 records from a pretend microphone that plays a rising tone, so a lost or misplaced piece is heard in the finished file (this part needs
-ffmpeg). It covers: no signal and no sign-in, the browser killed mid-note, a call or a locked screen mid-note, a nearly full and a full
-phone, bad signal, Drive not connected, a changed passcode, two open windows, a last piece that comes late, one SIMULATED hour (1,200
-pieces), every state at four screen sizes, the tap-count cards, and the Inbox warning with its 4-second Undo on made-up `zz-test-noop`
-cards. Nothing is sent or called.
+ffmpeg), and a real player in the page plays the joined files from the first moment to the last. It covers: no signal and no sign-in, the
+browser killed mid-note, a call or a locked screen mid-note, a nearly full and a full phone, bad signal, Drive not connected, a changed
+passcode, a sign-in that is over while the phone still has its cookie, two open windows, a last piece that comes late, one SIMULATED hour
+(1,200 pieces), every state at four screen sizes with the Unlock key always on the screen, the tap-count cards, and the Inbox warning with
+its 4-second Undo on made-up `zz-test-noop` cards. Nothing is sent or called. The card shows three counts: on the phone, uploaded, and
+checked in Drive.
 It is not an iPhone. These six stay open until they are run on the phone itself: 4.1 twenty minutes in airplane mode, 4.2 a real call
 mid-note, 4.3 screen lock and app switch, 4.4 a hard page close, 4.5 a nearly full phone, 4.6 one hour. The server side has its own offline
 test: `node --test tools/tests/hq-voice-recorder.test.mjs`. What the live site needs before a note can land in Drive is listed at the top of

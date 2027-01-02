@@ -423,7 +423,7 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
 .rec-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:var(--text);font-size:16px;font-weight:700;line-height:1.25}
 .rec-clock{font-variant-numeric:tabular-nums}
 .rec-clock:empty{display:none}
-.rec-n{margin:0;color:var(--mute);font-size:13px;line-height:18px;letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.rec-n{margin:0;color:var(--mute);font-size:13px;line-height:17px;letter-spacing:-.005em;font-variant-numeric:tabular-nums}
 .rec-more{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 2px 0;border-top:1px solid var(--line)}
 .rec-msg{margin:0;color:var(--text);font-size:14px;line-height:19px;text-wrap:pretty}
 .rec-msg.warn{color:var(--warn)}.rec-msg.ok{color:var(--ok)}.rec-msg.bad{color:var(--bad)}
@@ -438,12 +438,12 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 "Geist",syst
 .sec>.rec{max-width:560px}
 /* The lock screen. The card takes the place of the round mark, so the keypad and Unlock stay on the first screen. */
 .lock-rec{width:100%;min-height:90px;margin-bottom:12px}
-.lock-rec .rec-t{font-size:15px}   /* the card is narrower here: one line in every state, so the keypad does not move */
+.lock-rec .rec-t{font-size:15px;margin-bottom:2px}   /* the card is narrower here: one line in every state, so the keypad does not move */
 .lock-rec:has(.rec)+.lock-mark{display:none}
 .lock-foot{display:flex;flex-direction:column;align-items:center}
 @media(max-height:880px){.lock-foot{flex-direction:row;gap:6px}.lock-foot .lock-links{padding:0 8px}.lk-x{display:none}}
 @media(max-height:700px){.lock-rec{margin-bottom:6px}.lock.rec-tall h1{display:none}.lock.rec-tall .pad button{width:62px;height:62px}}
-@media(max-height:600px){.lock h1{display:none}.lock.rec-tall .pad button{width:56px;height:56px}}
+@media(max-height:600px){.lock h1{display:none}.lock.rec-tall{padding-top:calc(var(--st) + 8px)}.lock.rec-tall .dots{margin:4px 0 2px}.lock.rec-tall .pad{row-gap:8px;margin-top:2px}.lock.rec-tall .pad button{width:54px;height:54px}}
 @media(max-width:359px){.lock{padding-left:12px;padding-right:12px}.rec{column-gap:10px}.rec-btn{width:64px;height:64px}.rec-n{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.rec[data-s="recording"] .rec-btn::after{animation:none}}
 /* A count that is not there is said in words. The Inbox warning is read before the first tap. */

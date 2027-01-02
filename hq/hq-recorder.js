@@ -4,7 +4,8 @@
    finished file is checked in Google Drive.
    It works before the passcode. The card shows counts only, never what a note is about. Without a sign-in nothing leaves the phone.
    Going up: ten pieces at a time (30 seconds), oldest first. When the note is finished and every piece is held, the server makes ONE
-   audio file in Drive and checks it. "Saved in Drive" counts only pieces inside a file that was checked there. */
+   audio file in Drive and checks it. The card shows three counts: "Saved on phone", "Uploaded" (our private store holds the piece) and
+   "Saved in Drive" (the piece is inside a file that was checked there). */
 (function () {
   "use strict";
   var API = "/api/hq", DB = "ava_hq_recorder_v1", VKEY = "avahq.v", TKEY = "avahq.t";
@@ -400,10 +401,10 @@
   function mount(host) {
     if (!host || host.querySelector(".rec")) return;
     var m = { host: host, card: el("div", "rec"), btn: el("button", "rec-btn", [icon("i-mic", "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"), icon("i-stop", "M7 7h10v10H7z", true)]),
-      say: el("span", "rec-say"), clock: el("span", "rec-clock"), phone: el("p", "rec-n rec-phone"), drive: el("p", "rec-n rec-drive"), more: el("div", "rec-more"), msg: el("p", "rec-msg"), fin: el("button", "btn btn-sm rec-fin") };
+      say: el("span", "rec-say"), clock: el("span", "rec-clock"), phone: el("p", "rec-n rec-phone"), sent: el("p", "rec-n rec-sent"), drive: el("p", "rec-n rec-drive"), more: el("div", "rec-more"), msg: el("p", "rec-msg"), fin: el("button", "btn btn-sm rec-fin") };
     m.btn.type = m.fin.type = "button"; m.fin.textContent = "Finish note"; m.clock.setAttribute("aria-hidden", "true"); m.say.setAttribute("role", "status"); m.msg.setAttribute("role", "status");
     m.top = el("p", "rec-t", [m.say, m.clock]); m.more.appendChild(m.msg); m.more.appendChild(m.fin);
-    m.card.appendChild(m.btn); m.card.appendChild(el("div", "rec-main", [m.top, m.phone, m.drive])); m.card.appendChild(m.more);
+    m.card.appendChild(m.btn); m.card.appendChild(el("div", "rec-main", [m.top, m.phone, m.sent, m.drive])); m.card.appendChild(m.more);
     m.btn.addEventListener("click", tap); m.fin.addEventListener("click", finish);
     m.top.addEventListener("click", function () { if (state === "paused") tap(); });   /* the banner says tap, so it takes the tap too */
     host.appendChild(m.card); mounts.push(m); paint();
@@ -421,7 +422,7 @@
     if (link === "offline") return { t: "No signal. " + it + " safe on this phone. With signal, " + go + ".", k: "" };
     if (link === "weak") return { t: "Weak signal. " + it + " safe on this phone. Trying again by itself.", k: "" };
     if (link === "file") return { t: "All sent. Making one audio file in Drive…", k: "" };
-    return { t: "Sending: " + nf(view.parts_sent) + " of " + nf(view.total_parts) + " pieces sent.", k: "" };
+    return { t: it + " going up.", k: "" };
   }
   function paint() {
     var n = cur || view || {}, w = words(), s = CAN ? state : "off", x = n.local_parts_saved || 0;
@@ -430,7 +431,8 @@
     mounts = mounts.filter(function (m) { return m.host.isConnected; });
     mounts.forEach(function (m) {
       if (m.card.getAttribute("data-s") !== s) m.card.setAttribute("data-s", s);
-      put(m.say, title); put(m.phone, "Saved on phone: " + nf(x) + " pieces (" + mmss(n.duration_ms) + ")"); put(m.drive, "Saved in Drive: " + nf(n.drive_parts_verified) + " of " + nf(x) + " pieces");
+      put(m.say, title); put(m.phone, "Saved on phone: " + nf(x) + " pieces (" + mmss(n.duration_ms) + ")");
+      put(m.sent, "Uploaded: " + nf(n.parts_sent) + " of " + nf(x) + " pieces"); put(m.drive, "Saved in Drive: " + nf(n.drive_parts_verified) + " of " + nf(x) + " pieces");
       if (m.btn.getAttribute("aria-label") !== label) m.btn.setAttribute("aria-label", label);
       m.btn.disabled = !CAN || s === "starting" || s === "stopping";
       put(m.msg, w.t); m.msg.className = "rec-msg" + (w.k ? " " + w.k : ""); m.fin.hidden = s !== "paused"; m.more.hidden = !w.t && s !== "paused";

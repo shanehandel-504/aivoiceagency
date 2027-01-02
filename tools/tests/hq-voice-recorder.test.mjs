@@ -41,10 +41,15 @@ test('a stranger can never write: no bundle, no note, no Drive, and the body is 
   for (const who of no) for (const [op, body] of [['voice_chunk', n.bundle(0)], ['voice_finalize', n.end()]]) { const r = await go(op, { ...who, body }); assert.deepEqual([r.s, r.j, r.read], [401, { ok: false, reason: 'locked' }, false]); }
   const s = await go('voice_status'); assert.deepEqual([s.s, s.j], [200, { ok: false, reason: 'locked' }]); assert.deepEqual([W.calls.length, W.store.size, W.drive.size], [0, 0, 0]);
 });
-test('three ways in: the sign-in, this phone\'s own cookie, and the send-only key', async () => {
+test('two ways in: the sign-in, and the send-only key on its own phone', async () => {
   fresh(); const me = await signIn(), n = note(TWO);
-  for (const who of [{ token: me.token }, { cookie: me.cookie }, { key: me.key, cookie: me.cookie }]) { const r = await go('voice_chunk', { ...who, body: n.bundle(0) }); assert.deepEqual([r.s, r.j.held], [200, 10]); assert.deepEqual((await go('voice_status', who)).j, { ok: true, drive: true }); }
+  for (const who of [{ token: me.token }, { key: me.key, cookie: me.cookie }]) { const r = await go('voice_chunk', { ...who, body: n.bundle(0) }); assert.deepEqual([r.s, r.j.held], [200, 10]); assert.deepEqual((await go('voice_status', who)).j, { ok: true, drive: true }); }
   assert.equal((await go('voice_status', { alias: true, token: me.token })).j.drive, true, '?action= works too'); assert.equal((await go('boot', { alias: true, token: me.token })).s, 404, 'for the recorder only');
+});
+test('the phone\'s cookie only says which phone it is: by itself it sends nothing, and the body is not even read', async () => {
+  fresh(); const me = await signIn(), n = note(TWO); assert.match(me.cookie, /^ava_hq_d=d1\./); const calls = W.calls.length;
+  for (const [op, body] of [['voice_chunk', n.bundle(0)], ['voice_finalize', n.end()]]) { const r = await go(op, { cookie: me.cookie, body }); assert.deepEqual([r.s, r.j, r.read], [401, { ok: false, reason: 'locked' }, false], op); }
+  assert.deepEqual((await go('voice_status', { cookie: me.cookie })).j, { ok: false, reason: 'locked' }); assert.deepEqual([W.calls.length - calls, W.drive.size, [...W.store.keys()].filter((k) => k.startsWith('hq-voice/')).length], [0, 0, 0]);
 });
 test('the send-only key: one phone, one sign-in, one job', async () => {
   fresh(); const me = await signIn(), other = await signIn(), n = note(TWO), body = n.bundle(0);

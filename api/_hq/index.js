@@ -17,8 +17,9 @@
 //     nothing itself: the tap marks the card and tells the sender, and the sender takes the card once. The feed secret cannot approve,
 //     and neither can a sign-in made with the board's read token: the tap works only when HQ_PASSCODE_HASH is set.
 //   Voice recorder (api/_hq/voice-recorder.js): GET voice_status · POST voice_chunk (a 30-second bundle) · POST voice_finalize (one file in
-//     Drive). Owner token, this phone's own cookie, or the send-only key below. ?action= works as well as ?op= for these three.
-//     unlock and boot also answer { voice }: a key that can add voice notes and open nothing else, good for as long as that sign-in.
+//     Drive). Owner token, or the send-only key below. ?action= works as well as ?op= for these three. unlock and boot also answer
+//     { voice }: a key that can add voice notes and open nothing else, good for as long as that sign-in. This phone's own cookie is not
+//     a way in: it only says which phone is asking, so a key cannot be used from another one.
 //
 // Passcode: the hosting env holds HQ_PASSCODE_HASH = "pbkdf2$<rounds>$<salt hex>$<hash hex>" (PBKDF2-SHA256).
 // The passcode itself is never in the repo, the env or the page. If that key is missing, the existing board
@@ -538,8 +539,7 @@ async function handler(req, res, fetchImpl) {
   }
 
   if (op === 'voice_status' || op === 'voice_chunk' || op === 'voice_finalize') {
-    const h = req.headers || {}, dev = src ? deviceOf(src, req) : '';
-    const allowed = !!src && (tokenOk(src, String(h.authorization || '').replace(/^Bearer\s+/i, '')) || (!!dev && dev !== 'old') || recorder.keyOk(src, h['x-hq-voice'], dev));
+    const h = req.headers || {}, allowed = !!src && (tokenOk(src, String(h.authorization || '').replace(/^Bearer\s+/i, '')) || recorder.keyOk(src, h['x-hq-voice'], deviceOf(src, req)));
     const r = await recorder.handle(op, req, { f, allowed, limit: (kind, max) => inbox.limit('voice-' + kind + ':' + ipOf(req), max) });
     return send(res, r.code, r.body);
   }

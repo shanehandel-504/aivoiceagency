@@ -6,8 +6,8 @@
 //   POST /api/hq?op=voice_chunk      one bundle: up to 10 pieces of 3 seconds -> { ok, held }
 //   POST /api/hq?op=voice_finalize   the note is finished -> ONE audio file in Drive, checked -> { ok, verified, words }
 //
-// Who may send: a signed-in HQ, this phone's own HQ cookie, or the send-only key the phone gets at sign-in. Everybody else gets 401
-// before a byte is read, so a stranger can never write to Drive or to the private store.
+// Who may send, checked on every call: a signed-in HQ, or the send-only key the phone gets at sign-in. The phone's own HQ cookie only
+// says which phone this is. Everybody else gets 401 before a byte is read, so a stranger can never write to Drive or to the private store.
 //
 // A bundle waits in the private store. Every piece is checked against its own fingerprint when it comes in, and again before the file is
 // made. The file's Drive number is set aside and written down BEFORE the file is made, and Drive takes a number only once, so a lost
